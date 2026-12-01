@@ -1006,7 +1006,7 @@ export default function ImmersiveEditor({
     : '18px';
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#F6EFE3] dark:bg-[#14100D] flex flex-col" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+    <div className="fixed inset-0 z-[100] bg-[#F8F5EC] dark:bg-[#14100D] flex flex-col" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className={`shrink-0 px-3 h-14 flex items-center gap-1.5 border-b-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] transition-all duration-200 ${chromeVisible ? 'opacity-100' : 'opacity-0 -translate-y-2 pointer-events-none'}`}>
         <button onClick={() => { persistNow(); onClose(); }} className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label="Retour">
           <ChevronLeft className="w-5 h-5" />
@@ -1019,15 +1019,15 @@ export default function ImmersiveEditor({
         />
         <span className="text-[#6B5A48] dark:text-[#B8A992] w-5 flex justify-center shrink-0" title={saveState === 'saving' ? 'Sauvegarde...' : 'A jour'}>
           {saveState === 'saving' ? <Loader2 className="w-4 h-4 animate-spin" />
-            : saveState === 'saved' ? <Check className="w-4 h-4 text-[#1C2FA8] dark:text-[#93A2F0]" />
-            : saveState === 'dirty' ? <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B4A] block" /> : null}
+            : saveState === 'saved' ? <Check className="w-4 h-4 text-[#3F5287] dark:text-[#9EA9C4]" />
+            : saveState === 'dirty' ? <span className="w-1.5 h-1.5 rounded-full bg-[#8E9475] block" /> : null}
         </span>
         <button
           onClick={togglePublish}
-          className={`flex items-center gap-1 text-[11px] font-extrabold uppercase min-h-[36px] px-2.5 rounded-[5px] border-[1.5px] border-[#241A14] shrink-0 transition rotate-[-4deg] shadow-[1px_2px_0_rgba(36,26,20,.35)] ${
+          className={`flex items-center gap-1 text-[11px] font-extrabold uppercase min-h-[36px] px-2.5 rounded-[5px] border-[1.5px] border-[#E6DFCF] shrink-0 transition rotate-[-4deg] shadow-[1px_2px_0_rgba(36,26,20,.35)] ${
             isPublished
-              ? 'bg-[#FFD84A] text-[#241A14]'
-              : 'bg-[#FF6B4A] text-[#241A14]'
+              ? 'bg-[#ECE6CF] text-[#241A14]'
+              : 'bg-[#8E9475] text-[#241A14]'
           }`}
           title={isPublished ? 'Chapitre publié — toucher pour repasser en brouillon' : 'Brouillon — toucher pour publier'}
           aria-label={isPublished ? 'Repasser en brouillon' : 'Publier le chapitre'}
@@ -1035,7 +1035,7 @@ export default function ImmersiveEditor({
           {isPublished ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
           <span className="hidden sm:inline">{isPublished ? 'Publié' : 'Brouillon'}</span>
         </button>
-        <button onClick={saveManually} className="flex items-center gap-1 text-[12px] font-extrabold bg-[#FF6B4A] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#241A14] dark:border-[#F1E8DA] shadow-[2px_2px_0_#241A14] min-h-[36px] px-3 rounded-full shrink-0" aria-label="Enregistrer">
+        <button onClick={saveManually} className="flex items-center gap-1 text-[12px] font-extrabold bg-[#8E9475] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#E6DFCF] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(60,50,30,0.07)] min-h-[36px] px-3 rounded-full shrink-0" aria-label="Enregistrer">
           <Save className="w-3.5 h-3.5" />
         </button>
         <button onClick={() => setShowSommaire(true)} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label="Sommaire"><List className="w-5 h-5" /></button>
@@ -1081,7 +1081,7 @@ export default function ImmersiveEditor({
             fontSize: sizeStyle,
             lineHeight: 1.7,
             padding: `10px 14px ${Math.max(120, keyboardH + 80)}px 14px`,
-            caretColor: '#1C2FA8',
+            caretColor: '#3F5287',
             whiteSpace: 'pre-wrap',
             overflowWrap: 'anywhere',
             width: '100%',
@@ -1091,7 +1091,7 @@ export default function ImmersiveEditor({
       </div>
 
       <div
-        className={`shrink-0 bg-[#FBF7EF] dark:bg-[#1E1814] border-t-[1.5px] border-[#241A14] dark:border-[#3A2F27] flex items-center justify-around px-2 transition-opacity ${chromeVisible || keyboardH > 0 ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        className={`shrink-0 bg-[#FBF7EF] dark:bg-[#1E1814] border-t-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] flex items-center justify-around px-2 transition-opacity ${chromeVisible || keyboardH > 0 ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         style={{ height: 48, marginBottom: keyboardH, paddingBottom: keyboardH ? 0 : 'env(safe-area-inset-bottom)' }}
       >
         <button onMouseDown={(e) => e.preventDefault()} onClick={() => applyFormat('bold')} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#2A221C]" aria-label="Gras"><Bold className="w-4 h-4" /></button>
@@ -1100,14 +1100,14 @@ export default function ImmersiveEditor({
         <button onMouseDown={(e) => e.preventDefault()} onClick={insertSeparator} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#2A221C]" aria-label="Séparateur"><Minus className="w-4 h-4" /></button>
         <button onMouseDown={(e) => e.preventDefault()} onClick={doUndo} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#2A221C]" aria-label="Annuler"><Undo2 className="w-4 h-4" /></button>
         <button onMouseDown={(e) => e.preventDefault()} onClick={doRedo} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#2A221C]" aria-label="Rétablir"><Redo2 className="w-4 h-4" /></button>
-        <button onMouseDown={(e) => e.preventDefault()} onClick={openAIAssistant} className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full bg-[#FFD84A] text-[#241A14] border-[1.5px] border-[#241A14] -rotate-6" aria-label="Assistant d'écriture IA" title="Assistant d'écriture IA"><Sparkles className="w-4 h-4" /></button>
-        <button onMouseDown={(e) => e.preventDefault()} onClick={() => { editorRef.current?.blur(); setChromeVisible(false); }} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#1C2FA8] dark:text-[#93A2F0]" aria-label="Immersion"><Maximize2 className="w-4 h-4" /></button>
+        <button onMouseDown={(e) => e.preventDefault()} onClick={openAIAssistant} className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full bg-[#ECE6CF] text-[#241A14] border-[1.5px] border-[#E6DFCF] -rotate-6" aria-label="Assistant d'écriture IA" title="Assistant d'écriture IA"><Sparkles className="w-4 h-4" /></button>
+        <button onMouseDown={(e) => e.preventDefault()} onClick={() => { editorRef.current?.blur(); setChromeVisible(false); }} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#3F5287] dark:text-[#9EA9C4]" aria-label="Immersion"><Maximize2 className="w-4 h-4" /></button>
       </div>
 
       {aiOpen && (
         <div className="fixed inset-0 z-[112] bg-[#241A14]/50 flex items-end sm:items-center justify-center p-3" onClick={() => setAiOpen(false)}>
           <div
-            className="w-full max-w-xl mx-auto bg-[#F6EFE3] dark:bg-[#1E1814] rounded-[22px] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] overflow-hidden flex flex-col max-h-[82vh] shadow-[5px_5px_0_#241A14] rotate-[-0.4deg] bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_27px,rgba(28,47,168,0.07)_27px,rgba(28,47,168,0.07)_28px)] dark:bg-none"
+            className="w-full max-w-xl mx-auto bg-[#F8F5EC] dark:bg-[#1E1814] rounded-[22px] border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] overflow-hidden flex flex-col max-h-[82vh] shadow-[0_2px_12px_rgba(60,50,30,0.07)] rotate-[-0.4deg] bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_27px,rgba(28,47,168,0.07)_27px,rgba(28,47,168,0.07)_28px)] dark:bg-none"
             onClick={(e) => e.stopPropagation()}
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
           >
@@ -1115,7 +1115,7 @@ export default function ImmersiveEditor({
               {aiMode !== 'menu' && (
                 <button onClick={() => setAiMode('menu')} className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label="Retour"><ChevronLeft className="w-5 h-5" /></button>
               )}
-              <span className="w-9 h-9 rounded-full bg-[#FFD84A] text-[#241A14] border-[1.5px] border-[#241A14] flex items-center justify-center shrink-0 -rotate-6">
+              <span className="w-9 h-9 rounded-full bg-[#ECE6CF] text-[#241A14] border-[1.5px] border-[#E6DFCF] flex items-center justify-center shrink-0 -rotate-6">
                 <Sparkles className="w-4 h-4" />
               </span>
               <div className="min-w-0 flex-1">
@@ -1128,7 +1128,7 @@ export default function ImmersiveEditor({
                     : aiMode === 'rewrite' ? 'Réécrire (IA)'
                     : 'Titre du chapitre'}
                 </h3>
-                {aiMode !== 'menu' && <p className="plume-hand text-[17px] leading-none text-[#FF6B4A] mt-1 truncate">{aiNote}</p>}
+                {aiMode !== 'menu' && <p className="plume-hand text-[17px] leading-none text-[#8E9475] mt-1 truncate">{aiNote}</p>}
               </div>
               <button onClick={() => setAiOpen(false)} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label="Fermer"><X className="w-4 h-4" /></button>
             </div>
@@ -1136,45 +1136,45 @@ export default function ImmersiveEditor({
             {/* MENU */}
             {aiMode === 'menu' && (
               <div className="p-3 space-y-2">
-                <button onClick={runAIParagraphs} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#241A14] dark:hover:border-[#F1E8DA] text-left transition">
-                  <span className="w-10 h-10 rounded-full bg-[#DDE2FA] dark:bg-[#1C2FA8]/30 text-[#1C2FA8] dark:text-[#93A2F0] flex items-center justify-center shrink-0"><AlignLeft className="w-4.5 h-4.5" /></span>
+                <button onClick={runAIParagraphs} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#E6DFCF] dark:hover:border-[#F1E8DA] text-left transition">
+                  <span className="w-10 h-10 rounded-full bg-[#E1E5EE] dark:bg-[#3F5287]/30 text-[#3F5287] dark:text-[#9EA9C4] flex items-center justify-center shrink-0"><AlignLeft className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0">
                     <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#241A14] dark:text-[#F1E8DA]">Découper en paragraphes</span>
                     <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">Aère un long bloc en paragraphes lisibles (IA si disponible).</span>
                   </span>
                 </button>
-                <button onClick={runAITypo} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#241A14] dark:hover:border-[#F1E8DA] text-left transition">
-                  <span className="w-10 h-10 rounded-full bg-[#DDE2FA] dark:bg-[#1C2FA8]/30 text-[#1C2FA8] dark:text-[#93A2F0] flex items-center justify-center shrink-0"><Type className="w-4.5 h-4.5" /></span>
+                <button onClick={runAITypo} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#E6DFCF] dark:hover:border-[#F1E8DA] text-left transition">
+                  <span className="w-10 h-10 rounded-full bg-[#E1E5EE] dark:bg-[#3F5287]/30 text-[#3F5287] dark:text-[#9EA9C4] flex items-center justify-center shrink-0"><Type className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0">
                     <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#241A14] dark:text-[#F1E8DA]">Typographie & ponctuation</span>
                     <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">Corrige espaces, ponctuation, majuscules, apostrophes (IA si disponible).</span>
                   </span>
                 </button>
-                <button onClick={runAITitle} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#241A14] dark:hover:border-[#F1E8DA] text-left transition">
-                  <span className="w-10 h-10 rounded-full bg-[#DDE2FA] dark:bg-[#1C2FA8]/30 text-[#1C2FA8] dark:text-[#93A2F0] flex items-center justify-center shrink-0"><Tag className="w-4.5 h-4.5" /></span>
+                <button onClick={runAITitle} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#E6DFCF] dark:hover:border-[#F1E8DA] text-left transition">
+                  <span className="w-10 h-10 rounded-full bg-[#E1E5EE] dark:bg-[#3F5287]/30 text-[#3F5287] dark:text-[#9EA9C4] flex items-center justify-center shrink-0"><Tag className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0">
                     <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#241A14] dark:text-[#F1E8DA]">Suggérer un titre</span>
                     <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">Des titres de chapitre analysés à partir du contenu.</span>
                   </span>
                 </button>
-                <button onClick={runAnalyze} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#241A14] dark:hover:border-[#F1E8DA] text-left transition">
-                  <span className="w-10 h-10 rounded-full bg-[#DDE2FA] dark:bg-[#1C2FA8]/30 text-[#1C2FA8] dark:text-[#93A2F0] flex items-center justify-center shrink-0"><Wand2 className="w-4.5 h-4.5" /></span>
+                <button onClick={runAnalyze} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#E6DFCF] dark:hover:border-[#F1E8DA] text-left transition">
+                  <span className="w-10 h-10 rounded-full bg-[#E1E5EE] dark:bg-[#3F5287]/30 text-[#3F5287] dark:text-[#9EA9C4] flex items-center justify-center shrink-0"><Wand2 className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#241A14] dark:text-[#F1E8DA]">Analyser le texte</span>
                     <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">Statistiques, phrases longues, répétitions, conseils d’écriture.</span>
                   </span>
                 </button>
-                <button onClick={runSummary} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#241A14] dark:hover:border-[#F1E8DA] text-left transition">
-                  <span className="w-10 h-10 rounded-full bg-[#DDE2FA] dark:bg-[#1C2FA8]/30 text-[#1C2FA8] dark:text-[#93A2F0] flex items-center justify-center shrink-0"><Quote className="w-4.5 h-4.5" /></span>
+                <button onClick={runSummary} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#E6DFCF] dark:hover:border-[#F1E8DA] text-left transition">
+                  <span className="w-10 h-10 rounded-full bg-[#E1E5EE] dark:bg-[#3F5287]/30 text-[#3F5287] dark:text-[#9EA9C4] flex items-center justify-center shrink-0"><Quote className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#241A14] dark:text-[#F1E8DA]">Résumé express</span>
                     <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">Un résumé clair de ton chapitre (rédigé par l’IA si disponible).</span>
                   </span>
                 </button>
-                <button onClick={runRewrite} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#241A14] dark:hover:border-[#F1E8DA] text-left transition">
-                  <span className="w-10 h-10 rounded-full bg-[#FF6B4A] text-[#241A14] border-[1.5px] border-[#241A14] flex items-center justify-center shrink-0"><Wand2 className="w-4.5 h-4.5" /></span>
+                <button onClick={runRewrite} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#E6DFCF] dark:hover:border-[#F1E8DA] text-left transition">
+                  <span className="w-10 h-10 rounded-full bg-[#8E9475] text-[#241A14] border-[1.5px] border-[#E6DFCF] flex items-center justify-center shrink-0"><Wand2 className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5 font-serif text-[15px] font-bold tracking-[-0.01em] text-[#241A14] dark:text-[#F1E8DA]">Réécrire le passage <span className="font-sans text-[10px] font-extrabold bg-[#FFD84A] text-[#241A14] border border-[#241A14] px-1.5 py-0.5 rounded-[4px] rotate-[-6deg]">IA</span></span>
+                    <span className="flex items-center gap-1.5 font-serif text-[15px] font-bold tracking-[-0.01em] text-[#241A14] dark:text-[#F1E8DA]">Réécrire le passage <span className="font-sans text-[10px] font-extrabold bg-[#ECE6CF] text-[#241A14] border border-[#E6DFCF] px-1.5 py-0.5 rounded-[4px] rotate-[-6deg]">IA</span></span>
                     <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">Améliore le style et la fluidité sans changer l’histoire.</span>
                   </span>
                 </button>
@@ -1186,7 +1186,7 @@ export default function ImmersiveEditor({
               <>
                 <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
                   {aiBusy ? (
-                    <div className="flex flex-col items-center justify-center py-10 gap-2 text-[#1C2FA8] dark:text-[#93A2F0]">
+                    <div className="flex flex-col items-center justify-center py-10 gap-2 text-[#3F5287] dark:text-[#9EA9C4]">
                       <Loader2 className="w-6 h-6 animate-spin" />
                       <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992]">{aiNote}</p>
                     </div>
@@ -1195,7 +1195,7 @@ export default function ImmersiveEditor({
                   ) : (
                     aiParas.map((p, i) => (
                       <div key={i} className="flex gap-2.5">
-                        <span className="shrink-0 mt-0.5 w-5 h-5 rounded-full bg-[#FFD84A] text-[#241A14] border border-[#241A14] text-[10px] font-extrabold flex items-center justify-center">{i + 1}</span>
+                        <span className="shrink-0 mt-0.5 w-5 h-5 rounded-full bg-[#ECE6CF] text-[#241A14] border border-[#E6DFCF] text-[10px] font-extrabold flex items-center justify-center">{i + 1}</span>
                         <p className="flex-1 min-w-0 text-[12.5px] leading-relaxed text-[#241A14] dark:text-[#F1E8DA] break-words">{p}</p>
                       </div>
                     ))
@@ -1203,8 +1203,8 @@ export default function ImmersiveEditor({
                 </div>
                 {!aiBusy && aiParas.length > 0 && (
                   <div className="shrink-0 px-4 py-3 border-t-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] flex items-center gap-2" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#241A14] dark:border-[#F1E8DA] text-[13px] font-bold">Retour</button>
-                    <button onClick={applyAIParagraphs} className="flex-1 min-h-[44px] rounded-full bg-[#FF6B4A] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#241A14] dark:border-[#F1E8DA] shadow-[2px_2px_0_#241A14] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> Appliquer</button>
+                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#E6DFCF] dark:border-[#F1E8DA] text-[13px] font-bold">Retour</button>
+                    <button onClick={applyAIParagraphs} className="flex-1 min-h-[44px] rounded-full bg-[#8E9475] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#E6DFCF] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(60,50,30,0.07)] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> Appliquer</button>
                   </div>
                 )}
               </>
@@ -1215,7 +1215,7 @@ export default function ImmersiveEditor({
               <>
                 <div className="flex-1 overflow-y-auto px-4 py-3">
                   {aiBusy ? (
-                    <div className="flex flex-col items-center justify-center py-10 gap-2 text-[#1C2FA8] dark:text-[#93A2F0]">
+                    <div className="flex flex-col items-center justify-center py-10 gap-2 text-[#3F5287] dark:text-[#9EA9C4]">
                       <Loader2 className="w-6 h-6 animate-spin" />
                       <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992]">{aiNote}</p>
                     </div>
@@ -1227,8 +1227,8 @@ export default function ImmersiveEditor({
                 </div>
                 {!aiBusy && aiTypo && (
                   <div className="shrink-0 px-4 py-3 border-t-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] flex items-center gap-2" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#241A14] dark:border-[#F1E8DA] text-[13px] font-bold">Retour</button>
-                    <button onClick={applyAITypo} className="flex-1 min-h-[44px] rounded-full bg-[#FF6B4A] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#241A14] dark:border-[#F1E8DA] shadow-[2px_2px_0_#241A14] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> Appliquer</button>
+                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#E6DFCF] dark:border-[#F1E8DA] text-[13px] font-bold">Retour</button>
+                    <button onClick={applyAITypo} className="flex-1 min-h-[44px] rounded-full bg-[#8E9475] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#E6DFCF] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(60,50,30,0.07)] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> Appliquer</button>
                   </div>
                 )}
               </>
@@ -1238,15 +1238,15 @@ export default function ImmersiveEditor({
             {aiMode === 'title' && (
               <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
                 {aiBusy && (
-                  <div className="flex flex-col items-center justify-center py-8 gap-2 text-[#1C2FA8] dark:text-[#93A2F0]">
+                  <div className="flex flex-col items-center justify-center py-8 gap-2 text-[#3F5287] dark:text-[#9EA9C4]">
                     <Loader2 className="w-6 h-6 animate-spin" />
                     <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992]">{aiNote}</p>
                   </div>
                 )}
                 {!aiBusy && aiTitles.map((t, i) => (
-                  <button key={i} onClick={() => applyAITitle(t)} className="w-full flex items-center justify-between gap-3 p-3 rounded-[16px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#241A14] dark:hover:border-[#F1E8DA] text-left transition">
+                  <button key={i} onClick={() => applyAITitle(t)} className="w-full flex items-center justify-between gap-3 p-3 rounded-[16px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#E6DFCF] dark:hover:border-[#F1E8DA] text-left transition">
                     <span className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] break-words min-w-0">{t}</span>
-                    <Check className="w-4 h-4 text-[#1C2FA8] dark:text-[#93A2F0] shrink-0" />
+                    <Check className="w-4 h-4 text-[#3F5287] dark:text-[#9EA9C4] shrink-0" />
                   </button>
                 ))}
               </div>
@@ -1271,8 +1271,8 @@ export default function ImmersiveEditor({
                         { k: 'Adverbes -ment', v: String(aiAnalysis.adverbCount) },
                         { k: 'Verbes faibles', v: `${aiAnalysis.weakVerbPct.toFixed(0)} %` },
                       ].map((s) => (
-                        <div key={s.k} className="rounded-[14px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] p-2 text-center odd:-rotate-1 even:rotate-1">
-                          <div className="font-serif text-xl font-bold text-[#1C2FA8] dark:text-[#93A2F0] leading-none">{s.v}</div>
+                        <div key={s.k} className="rounded-[14px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] p-2 text-center odd:-rotate-1 even:rotate-1">
+                          <div className="font-serif text-xl font-bold text-[#3F5287] dark:text-[#9EA9C4] leading-none">{s.v}</div>
                           <div className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] mt-1">{s.k}</div>
                         </div>
                       ))}
@@ -1280,12 +1280,12 @@ export default function ImmersiveEditor({
 
                     <div>
                       <h4 className="font-serif text-base font-bold tracking-[-0.01em] text-[#241A14] dark:text-[#F1E8DA] mb-1.5 flex items-center gap-1.5">
-                        Conseils {aiBusy && <Loader2 className="w-3 h-3 animate-spin text-[#1C2FA8]" />}
+                        Conseils {aiBusy && <Loader2 className="w-3 h-3 animate-spin text-[#3F5287]" />}
                       </h4>
                       <ul className="space-y-1.5">
                         {aiAnalysis.tips.map((t, i) => (
                           <li key={i} className="flex gap-2 text-[12px] leading-snug text-[#241A14] dark:text-[#F1E8DA]">
-                            <span className="text-[#FF6B4A] font-bold shrink-0">›</span><span className="min-w-0">{t}</span>
+                            <span className="text-[#8E9475] font-bold shrink-0">›</span><span className="min-w-0">{t}</span>
                           </li>
                         ))}
                       </ul>
@@ -1308,7 +1308,7 @@ export default function ImmersiveEditor({
                         <ul className="space-y-1.5">
                           {aiAnalysis.longSentences.map((s, i) => (
                             <li key={i} className="text-[11.5px] leading-snug text-[#241A14] dark:text-[#F1E8DA] bg-[#FBF7EF] dark:bg-[#14100D] border border-[#CDBFAE] dark:border-[#3A2F27] rounded-[12px] p-2">
-                              <span className="text-[10px] font-extrabold text-[#241A14] bg-[#FFD84A] rounded px-1 mr-1">{s.len} mots</span>
+                              <span className="text-[10px] font-extrabold text-[#241A14] bg-[#ECE6CF] rounded px-1 mr-1">{s.len} mots</span>
                               {s.text.length > 160 ? s.text.slice(0, 157) + '…' : s.text}
                             </li>
                           ))}
@@ -1316,7 +1316,7 @@ export default function ImmersiveEditor({
                       </div>
                     )}
 
-                    <button onClick={() => setAiMode('menu')} className="w-full min-h-[44px] rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#241A14] dark:border-[#F1E8DA] text-[13px] font-bold mt-1">Retour au menu</button>
+                    <button onClick={() => setAiMode('menu')} className="w-full min-h-[44px] rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#E6DFCF] dark:border-[#F1E8DA] text-[13px] font-bold mt-1">Retour au menu</button>
                   </>
                 )}
               </div>
@@ -1327,7 +1327,7 @@ export default function ImmersiveEditor({
               <>
                 <div className="flex-1 overflow-y-auto px-4 py-3">
                   {aiBusy ? (
-                    <div className="flex flex-col items-center justify-center py-10 gap-2 text-[#1C2FA8] dark:text-[#93A2F0]">
+                    <div className="flex flex-col items-center justify-center py-10 gap-2 text-[#3F5287] dark:text-[#9EA9C4]">
                       <Loader2 className="w-6 h-6 animate-spin" />
                       <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992]">{aiNote}</p>
                     </div>
@@ -1339,8 +1339,8 @@ export default function ImmersiveEditor({
                 </div>
                 {!aiBusy && aiResult && (
                   <div className="shrink-0 px-4 py-3 border-t-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] flex items-center gap-2" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#241A14] dark:border-[#F1E8DA] text-[13px] font-bold">Retour</button>
-                    <button onClick={applySummaryAtTop} className="flex-1 min-h-[44px] rounded-full bg-[#FF6B4A] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#241A14] dark:border-[#F1E8DA] shadow-[2px_2px_0_#241A14] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> Insérer au début</button>
+                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#E6DFCF] dark:border-[#F1E8DA] text-[13px] font-bold">Retour</button>
+                    <button onClick={applySummaryAtTop} className="flex-1 min-h-[44px] rounded-full bg-[#8E9475] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#E6DFCF] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(60,50,30,0.07)] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> Insérer au début</button>
                   </div>
                 )}
               </>
@@ -1351,7 +1351,7 @@ export default function ImmersiveEditor({
               <>
                 <div className="flex-1 overflow-y-auto px-4 py-3">
                   {aiBusy ? (
-                    <div className="flex flex-col items-center justify-center py-10 gap-2 text-[#1C2FA8] dark:text-[#93A2F0]">
+                    <div className="flex flex-col items-center justify-center py-10 gap-2 text-[#3F5287] dark:text-[#9EA9C4]">
                       <Loader2 className="w-6 h-6 animate-spin" />
                       <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992]">{aiNote}</p>
                     </div>
@@ -1363,8 +1363,8 @@ export default function ImmersiveEditor({
                 </div>
                 {!aiBusy && aiResult && (
                   <div className="shrink-0 px-4 py-3 border-t-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] flex items-center gap-2" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#241A14] dark:border-[#F1E8DA] text-[13px] font-bold">Retour</button>
-                    <button onClick={applyRewrite} className="flex-1 min-h-[44px] rounded-full bg-[#FF6B4A] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#241A14] dark:border-[#F1E8DA] shadow-[2px_2px_0_#241A14] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> Remplacer</button>
+                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#E6DFCF] dark:border-[#F1E8DA] text-[13px] font-bold">Retour</button>
+                    <button onClick={applyRewrite} className="flex-1 min-h-[44px] rounded-full bg-[#8E9475] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#E6DFCF] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(60,50,30,0.07)] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> Remplacer</button>
                   </div>
                 )}
               </>
@@ -1376,7 +1376,7 @@ export default function ImmersiveEditor({
 
       {showSommaire && (
         <div className="fixed inset-0 z-[110] bg-[#241A14]/50 flex items-end" onClick={() => setShowSommaire(false)}>
-          <div className="w-full max-w-xl mx-auto bg-[#F6EFE3] dark:bg-[#1E1814] rounded-t-[22px] border-[1.5px] border-b-0 border-[#241A14] dark:border-[#3A2F27] p-4 max-h-[70vh] overflow-y-auto" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
+          <div className="w-full max-w-xl mx-auto bg-[#F8F5EC] dark:bg-[#1E1814] rounded-t-[22px] border-[1.5px] border-b-0 border-[#E6DFCF] dark:border-[#3A2F27] p-4 max-h-[70vh] overflow-y-auto" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-serif font-bold text-xl tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA]">Chapitres - {wordCount} mots ici</h3>
               {!isNew && onDelete && createdIdRef.current && (
@@ -1385,12 +1385,12 @@ export default function ImmersiveEditor({
             </div>
             {story.chapters.map((c, i) => (
               <button key={c.id} onClick={() => { setShowSommaire(false); persistNow(); onSwitchChapter(c); }}
-                className={`w-full text-left px-3 min-h-[44px] rounded-full mb-1 flex items-center justify-between ${c.id === createdIdRef.current ? 'bg-[#1C2FA8] text-[#F6EFE3] dark:bg-[#93A2F0] dark:text-[#14100D]' : 'text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#2A221C]'}`}>
+                className={`w-full text-left px-3 min-h-[44px] rounded-full mb-1 flex items-center justify-between ${c.id === createdIdRef.current ? 'bg-[#3F5287] text-[#F8F5EC] dark:bg-[#9EA9C4] dark:text-[#14100D]' : 'text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#2A221C]'}`}>
                 <span className="text-[14px] font-bold truncate">{i + 1}. {c.title || 'Sans titre'}</span>
                 <span className="text-[11px] font-bold opacity-80 shrink-0 ml-2">{c.isPublished ? 'Publié' : 'Brouillon'}</span>
               </button>
             ))}
-            <button onClick={() => { setShowSommaire(false); persistNow(); onSwitchChapter('new'); }} className="w-full mt-2 min-h-[44px] rounded-full bg-[#FF6B4A] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#241A14] dark:border-[#F1E8DA] shadow-[2px_2px_0_#241A14] text-sm font-extrabold">+ Nouveau chapitre</button>
+            <button onClick={() => { setShowSommaire(false); persistNow(); onSwitchChapter('new'); }} className="w-full mt-2 min-h-[44px] rounded-full bg-[#8E9475] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#E6DFCF] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(60,50,30,0.07)] text-sm font-extrabold">+ Nouveau chapitre</button>
           </div>
         </div>
       )}

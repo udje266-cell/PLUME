@@ -62,58 +62,58 @@
 
 
 
-/* Direction artistique « Carnet × Atelier » : papier et encre, touches cobalt / corail / soleil. */
+/* Direction artistique « Carnet × Atelier » : papier et encre, version douce : creme, bleu marine, sauge. */
 @theme {
-  --color-purple-50: #EEF0FC;
-  --color-purple-100: #DDE2FA;
-  --color-purple-200: #BCC5F4;
-  --color-purple-300: #929FEB;
-  --color-purple-400: #6B7DE3;
-  --color-purple-500: #3A4CCB;
-  --color-purple-600: #1C2FA8;
-  --color-purple-700: #17268A;
-  --color-purple-800: #121E6D;
-  --color-purple-900: #0E1752;
-  --color-purple-950: #090F36;
-  --color-violet-50: #EEF0FC;
-  --color-violet-100: #DDE2FA;
-  --color-violet-200: #BCC5F4;
-  --color-violet-300: #929FEB;
-  --color-violet-400: #6B7DE3;
-  --color-violet-500: #3A4CCB;
-  --color-violet-600: #1C2FA8;
-  --color-violet-700: #17268A;
-  --color-violet-800: #121E6D;
-  --color-violet-900: #0E1752;
-  --color-violet-950: #090F36;
-  --color-fuchsia-50: #EEF0FC;
-  --color-fuchsia-100: #DDE2FA;
-  --color-fuchsia-200: #BCC5F4;
-  --color-fuchsia-300: #929FEB;
-  --color-fuchsia-400: #6B7DE3;
-  --color-fuchsia-500: #3A4CCB;
-  --color-fuchsia-600: #1C2FA8;
-  --color-fuchsia-700: #17268A;
-  --color-fuchsia-800: #121E6D;
-  --color-fuchsia-900: #0E1752;
-  --color-fuchsia-950: #090F36;
-  --color-indigo-50: #EEF0FC;
-  --color-indigo-100: #DDE2FA;
-  --color-indigo-200: #BCC5F4;
-  --color-indigo-300: #929FEB;
-  --color-indigo-400: #6B7DE3;
-  --color-indigo-500: #3A4CCB;
-  --color-indigo-600: #1C2FA8;
-  --color-indigo-700: #17268A;
-  --color-indigo-800: #121E6D;
-  --color-indigo-900: #0E1752;
-  --color-indigo-950: #090F36;
-  --color-plume-cream: #F6EFE3;
+  --color-purple-50: #F0F2F7;
+  --color-purple-100: #E1E5EE;
+  --color-purple-200: #C4CBDC;
+  --color-purple-300: #9EA9C4;
+  --color-purple-400: #7584A6;
+  --color-purple-500: #56678F;
+  --color-purple-600: #3F5287;
+  --color-purple-700: #34446F;
+  --color-purple-800: #2A3758;
+  --color-purple-900: #1F2942;
+  --color-purple-950: #141B2C;
+  --color-violet-50: #F0F2F7;
+  --color-violet-100: #E1E5EE;
+  --color-violet-200: #C4CBDC;
+  --color-violet-300: #9EA9C4;
+  --color-violet-400: #7584A6;
+  --color-violet-500: #56678F;
+  --color-violet-600: #3F5287;
+  --color-violet-700: #34446F;
+  --color-violet-800: #2A3758;
+  --color-violet-900: #1F2942;
+  --color-violet-950: #141B2C;
+  --color-fuchsia-50: #F0F2F7;
+  --color-fuchsia-100: #E1E5EE;
+  --color-fuchsia-200: #C4CBDC;
+  --color-fuchsia-300: #9EA9C4;
+  --color-fuchsia-400: #7584A6;
+  --color-fuchsia-500: #56678F;
+  --color-fuchsia-600: #3F5287;
+  --color-fuchsia-700: #34446F;
+  --color-fuchsia-800: #2A3758;
+  --color-fuchsia-900: #1F2942;
+  --color-fuchsia-950: #141B2C;
+  --color-indigo-50: #F0F2F7;
+  --color-indigo-100: #E1E5EE;
+  --color-indigo-200: #C4CBDC;
+  --color-indigo-300: #9EA9C4;
+  --color-indigo-400: #7584A6;
+  --color-indigo-500: #56678F;
+  --color-indigo-600: #3F5287;
+  --color-indigo-700: #34446F;
+  --color-indigo-800: #2A3758;
+  --color-indigo-900: #1F2942;
+  --color-indigo-950: #141B2C;
+  --color-plume-cream: #F8F5EC;
   --color-plume-ink: #241A14;
   --font-hand: "Caveat", cursive;
-  --color-plume-coral: #FF6B4A;
-  --color-plume-sun: #FFD84A;
-  --color-plume-cobalt: #1C2FA8;
+  --color-plume-coral: #8E9475;
+  --color-plume-sun: #ECE6CF;
+  --color-plume-cobalt: #3F5287;
 }
 
 @variant dark (&:where(.dark, .dark *));
@@ -169,7 +169,7 @@ img, video, canvas, svg {
 .native-app body {
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
-  background: #F6EFE3;
+  background: #F8F5EC;
 }
 .native-app.dark body {
   background: #14100D;
@@ -265,7 +265,7 @@ img, video, canvas, svg {
 @font-face { font-family: "OpenDyslexic"; src: url("https://cdn.jsdelivr.net/fontsource/fonts/opendyslexic@latest/latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 
 /* Carnet × Atelier : fond papier en mode clair, titres serif, ombres d'encre. */
-html:not(.dark) body { background: #F6EFE3; color: #241A14; }
+html:not(.dark) body { background: #F8F5EC; color: #241A14; }
 html.dark body { background: #14100D; color: #F1E8DA; }
 .font-serif { letter-spacing: -0.02em; }
 .plume-hand { font-family: "Caveat", cursive; font-weight: 600; }

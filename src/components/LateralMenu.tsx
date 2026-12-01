@@ -55,25 +55,25 @@ export default function LateralMenu({
   const sections = [
     {
       title: 'Genres',
-      icon: <BookOpen className="w-4 h-4 text-[#1C2FA8] dark:text-[#93A2F0]" />,
+      icon: <BookOpen className="w-4 h-4 text-[#3F5287] dark:text-[#9EA9C4]" />,
       items: GENRES,
       type: 'genre' as const
     },
     {
       title: 'Catégories',
-      icon: <Layers className="w-4 h-4 text-[#1C2FA8] dark:text-[#93A2F0]" />,
+      icon: <Layers className="w-4 h-4 text-[#3F5287] dark:text-[#9EA9C4]" />,
       items: CATEGORIES,
       type: 'category' as const
     },
     {
       title: 'Ambiances',
-      icon: <Sparkles className="w-4 h-4 text-[#1C2FA8] dark:text-[#93A2F0]" />,
+      icon: <Sparkles className="w-4 h-4 text-[#3F5287] dark:text-[#9EA9C4]" />,
       items: AMBIANCES,
       type: 'ambiance' as const
     },
     {
       title: 'Formats',
-      icon: <Clock className="w-4 h-4 text-[#1C2FA8] dark:text-[#93A2F0]" />,
+      icon: <Clock className="w-4 h-4 text-[#3F5287] dark:text-[#9EA9C4]" />,
       items: FORMATS,
       type: 'format' as const
     }
@@ -91,7 +91,7 @@ export default function LateralMenu({
 
       {/* Sidebar Container */}
       <aside
-        className={`absolute inset-y-0 left-0 w-72 bg-[#F6EFE3] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] border-r-[1.5px] border-[#241A14] dark:border-[#3A2F27] shadow-[4px_0_0_#241A14] dark:shadow-none z-50 transform transition-transform duration-300 ease-in-out overflow-y-auto ${
+        className={`absolute inset-y-0 left-0 w-72 bg-[#F8F5EC] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] border-r-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(60,50,30,0.07)] dark:shadow-none z-50 transform transition-transform duration-300 ease-in-out overflow-y-auto ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -100,7 +100,7 @@ export default function LateralMenu({
           <Logo size="md" showText={true} />
           <button
             onClick={onClose}
-            className="h-11 w-11 flex items-center justify-center rounded-full border-[1.5px] border-[#241A14] bg-[#FBF7EF] text-[#241A14] hover:bg-[#FFD84A] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#F1E8DA] transition-colors"
+            className="h-11 w-11 flex items-center justify-center rounded-full border-[1.5px] border-[#E6DFCF] bg-[#FBF7EF] text-[#241A14] hover:bg-[#ECE6CF] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#F1E8DA] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -111,7 +111,7 @@ export default function LateralMenu({
           {/* Rankings Quick Filter */}
           <div>
             <div className="flex items-center gap-2 px-3 mb-2 font-serif text-[19px] font-bold tracking-[-0.02em]">
-              <Crown className="w-4 h-4 text-[#FF6B4A]" />
+              <Crown className="w-4 h-4 text-[#8E9475]" />
               <span>Classements</span>
             </div>
             <div className="space-y-1">
@@ -131,7 +131,7 @@ export default function LateralMenu({
                     }}
                     className={`w-full min-h-[44px] text-left px-4 py-2 rounded-full text-[15px] font-semibold transition-all border-[1.5px] ${
                       isSelected
-                        ? 'bg-[#1C2FA8] text-[#F6EFE3] border-[#241A14]'
+                        ? 'bg-[#3F5287] text-[#F8F5EC] border-[#E6DFCF]'
                         : 'border-transparent hover:bg-[#EFE6D6] dark:hover:bg-[#1E1814]'
                     }`}
                   >
@@ -181,7 +181,7 @@ export default function LateralMenu({
                           }}
                           className={`w-full min-h-[40px] text-left px-4 py-1.5 rounded-full text-[14px] font-medium transition-all truncate border-[1.5px] ${
                             isSelected
-                              ? 'bg-[#FFD84A] text-[#241A14] border-[#241A14] font-bold'
+                              ? 'bg-[#ECE6CF] text-[#241A14] border-[#E6DFCF] font-bold'
                               : 'border-transparent text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#1E1814]'
                           }`}
                           title={item}

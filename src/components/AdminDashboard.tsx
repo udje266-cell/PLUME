@@ -72,7 +72,7 @@ export default function AdminDashboard({
       {/* Intro banner */}
       <div>
         <h1 className="font-serif text-[28px] md:text-[38px] font-bold leading-[1.02] tracking-[-0.035em] flex items-center gap-3">
-          <ShieldCheck className="w-8 h-8 shrink-0 -rotate-6 text-[#1C2FA8] dark:text-[#93A2F0]" />
+          <ShieldCheck className="w-8 h-8 shrink-0 -rotate-6 text-[#3F5287] dark:text-[#9EA9C4]" />
           <span>Panneau de Modération Administrative</span>
         </h1>
         <p className="plume-hand -rotate-1 origin-left text-[20px] leading-tight text-[#6B5A48] dark:text-[#B8A992] mt-2 max-w-2xl">
@@ -87,14 +87,14 @@ export default function AdminDashboard({
           id="stat-card-members"
           type="button"
           onClick={() => goToSegment('users-management')}
-          className="text-left bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[20px] p-5 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#241A14] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1C2FA8]/50"
+          className="text-left bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] rounded-[20px] p-5 transition hover:-translate-y-0.5 hover:shadow-[0_2px_12px_rgba(60,50,30,0.07)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#3F5287]/50"
         >
           <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992] block">Membres Actifs</span>
           <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] mt-2">{allUsers.length}</p>
-          <div className="text-[12px] text-[#1C2FA8] dark:text-[#93A2F0] mt-1.5 font-bold">Cliquez pour gérer les comptes →</div>
+          <div className="text-[12px] text-[#3F5287] dark:text-[#9EA9C4] mt-1.5 font-bold">Cliquez pour gérer les comptes →</div>
         </button>
 
-        <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[20px] p-5">
+        <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] rounded-[20px] p-5">
           <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992] block">Publications Globales</span>
           <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] mt-2">{stories.length}</p>
           <div className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] mt-1">{(() => { const n = stories.filter(s => s.status === 'Publié').length; return `${n} récit${n > 1 ? 's' : ''} publié${n > 1 ? 's' : ''}`; })()}</div>
@@ -104,14 +104,14 @@ export default function AdminDashboard({
           id="stat-card-reports"
           type="button"
           onClick={() => goToSegment('moderation')}
-          className="relative text-left bg-[#FFD84A] border-[1.5px] border-[#241A14] rounded-[20px] p-5 shadow-[4px_4px_0_#241A14] transition hover:-translate-y-0.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1C2FA8]/50"
+          className="relative text-left bg-[#ECE6CF] border-[1.5px] border-[#E6DFCF] rounded-[20px] p-5 shadow-[0_2px_12px_rgba(60,50,30,0.07)] transition hover:-translate-y-0.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#3F5287]/50"
         >
           <span className="text-[13px] font-bold text-[#241A14] block">Signalements Actifs</span>
           <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] mt-2">{flaggedStories.length + flaggedUsers.length}</p>
           <div className="text-[12px] text-[#241A14] mt-1.5 font-bold">Cliquez pour traiter les signalements →</div>
         </button>
 
-        <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[20px] p-5">
+        <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] rounded-[20px] p-5">
           <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992] block">Lectures Cumulées</span>
           <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] mt-2">{aggregateVols}</p>
           <div className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] mt-1">Vues de chapitres cumulées</div>
@@ -126,8 +126,8 @@ export default function AdminDashboard({
           onClick={() => setActiveSegment('moderation')}
           className={`flex min-h-[44px] items-center gap-1.5 px-5 py-2 rounded-full border-[1.5px] text-[14px] font-bold transition-all ${
             activeSegment === 'moderation'
-              ? 'bg-[#1C2FA8] text-[#F6EFE3] border-[#241A14]'
-              : 'bg-[#EFE6D6] text-[#241A14] border-transparent hover:border-[#241A14] dark:bg-[#1E1814] dark:text-[#F1E8DA] dark:border-[#3A2F27]'
+              ? 'bg-[#3F5287] text-[#F8F5EC] border-[#E6DFCF]'
+              : 'bg-[#EFE6D6] text-[#241A14] border-transparent hover:border-[#E6DFCF] dark:bg-[#1E1814] dark:text-[#F1E8DA] dark:border-[#3A2F27]'
           }`}
         >
           <ShieldAlert className="w-4 h-4" />
@@ -139,8 +139,8 @@ export default function AdminDashboard({
           onClick={() => setActiveSegment('users-management')}
           className={`flex min-h-[44px] items-center gap-1.5 px-5 py-2 rounded-full border-[1.5px] text-[14px] font-bold transition-all ${
             activeSegment === 'users-management'
-              ? 'bg-[#1C2FA8] text-[#F6EFE3] border-[#241A14]'
-              : 'bg-[#EFE6D6] text-[#241A14] border-transparent hover:border-[#241A14] dark:bg-[#1E1814] dark:text-[#F1E8DA] dark:border-[#3A2F27]'
+              ? 'bg-[#3F5287] text-[#F8F5EC] border-[#E6DFCF]'
+              : 'bg-[#EFE6D6] text-[#241A14] border-transparent hover:border-[#E6DFCF] dark:bg-[#1E1814] dark:text-[#F1E8DA] dark:border-[#3A2F27]'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -162,7 +162,7 @@ export default function AdminDashboard({
 
             {flaggedStories.length === 0 ? (
               <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] rounded-[20px] py-8 text-center min-h-[140px] flex flex-col justify-center items-center">
-                <CheckCircle className="w-8 h-8 -rotate-6 text-[#1C2FA8] dark:text-[#93A2F0] mb-2" />
+                <CheckCircle className="w-8 h-8 -rotate-6 text-[#3F5287] dark:text-[#9EA9C4] mb-2" />
                 <h4 className="font-serif text-[18px] font-bold leading-tight">Aucun récit signalé</h4>
                 <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1">Félicitations ! Tous les récits respectent pleinement la charte de PLUME.</p>
               </div>
@@ -172,13 +172,13 @@ export default function AdminDashboard({
                   <div 
                     key={story.id} 
                     id={`flagged-story-admin-card-${story.id}`}
-                    className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[20px] p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-[4px_4px_0_#FF6B4A] dark:shadow-none"
+                    className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] rounded-[20px] p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-[0_2px_12px_rgba(60,50,30,0.07)] dark:shadow-none"
                   >
                     
                     {/* Left part: details on why the story is flagged */}
                     <div className="space-y-2 flex-1 text-left">
                       <div className="flex items-center space-x-2">
-                        <span className="inline-block rotate-[-3deg] text-[12px] font-extrabold text-[#241A14] bg-[#FF6B4A] border-[1.5px] border-[#241A14] px-2 py-0.5 rounded-md">
+                        <span className="inline-block rotate-[-3deg] text-[12px] font-extrabold text-[#241A14] bg-[#8E9475] border-[1.5px] border-[#E6DFCF] px-2 py-0.5 rounded-md">
                           Récit Signalé
                         </span>
                         <span className="text-[12px] font-mono text-[#6B5A48] dark:text-[#B8A992]">ID: {story.id}</span>
@@ -189,7 +189,7 @@ export default function AdminDashboard({
                         Synopsis: {story.description}
                       </p>
 
-                      <div className="p-3 bg-[#FFF3C4] dark:bg-[#2E2610] border-[1.5px] border-dashed border-[#241A14]/40 dark:border-[#FFD84A]/40 rounded-[14px]">
+                      <div className="p-3 bg-[#FFF3C4] dark:bg-[#2E2610] border-[1.5px] border-dashed border-[#E6DFCF]/40 dark:border-[#ECE6CF]/40 rounded-[14px]">
                         <p className="text-[14px] text-[#241A14] dark:text-[#FFE89A] leading-relaxed">
                           <strong className="font-bold mr-1 block sm:inline">Motif du signalement :</strong>
                           {story.flagReason || 'Aucun motif de signalement spécifié.'}
@@ -211,7 +211,7 @@ export default function AdminDashboard({
                           onDismissFlag(story.id);
                           alert(`Le signalement de "${story.title}" a été annulé avec succès.`);
                         }}
-                        className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#241A14] bg-[#FBF7EF] text-[#241A14] hover:bg-[#FFD84A] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#E6DFCF] bg-[#FBF7EF] text-[#241A14] hover:bg-[#ECE6CF] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Rétablir le récit</span>
@@ -224,7 +224,7 @@ export default function AdminDashboard({
                             onDeleteStory(story.id);
                           }
                         }}
-                        className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#241A14] bg-[#241A14] text-[#F6EFE3] hover:bg-[#B3361A] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer dark:border-[#FF6B4A]"
+                        className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#E6DFCF] bg-[#241A14] text-[#F8F5EC] hover:bg-[#B3361A] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer dark:border-[#8E9475]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Supprimer le récit</span>
@@ -246,7 +246,7 @@ export default function AdminDashboard({
 
             {flaggedUsers.length === 0 ? (
               <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] rounded-[20px] py-8 text-center min-h-[140px] flex flex-col justify-center items-center">
-                <CheckCircle className="w-8 h-8 -rotate-6 text-[#1C2FA8] dark:text-[#93A2F0] mb-2" />
+                <CheckCircle className="w-8 h-8 -rotate-6 text-[#3F5287] dark:text-[#9EA9C4] mb-2" />
                 <h4 className="font-serif text-[18px] font-bold leading-tight">Aucun compte signalé</h4>
                 <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1">Tous les membres de PLUME se comportent de manière exemplaire.</p>
               </div>
@@ -256,13 +256,13 @@ export default function AdminDashboard({
                   <div 
                     key={user.id} 
                     id={`flagged-user-admin-card-${user.id}`}
-                    className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[20px] p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-[4px_4px_0_#FF6B4A] dark:shadow-none"
+                    className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] rounded-[20px] p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-[0_2px_12px_rgba(60,50,30,0.07)] dark:shadow-none"
                   >
                     
                     {/* Left part: details on why the user is flagged */}
                     <div className="space-y-2 flex-1 text-left">
                       <div className="flex items-center space-x-2">
-                        <span className="inline-block rotate-[-3deg] text-[12px] font-extrabold text-[#241A14] bg-[#FF6B4A] border-[1.5px] border-[#241A14] px-2 py-0.5 rounded-md">
+                        <span className="inline-block rotate-[-3deg] text-[12px] font-extrabold text-[#241A14] bg-[#8E9475] border-[1.5px] border-[#E6DFCF] px-2 py-0.5 rounded-md">
                           Compte Signalé
                         </span>
                         <span className="text-[12px] font-mono text-[#6B5A48] dark:text-[#B8A992]">ID: {user.id}</span>
@@ -272,7 +272,7 @@ export default function AdminDashboard({
                         <img
                           src={user.avatar}
                           alt={user.username}
-                          className="w-11 h-11 rounded-full object-cover border-[1.5px] border-[#241A14] dark:border-[#3A2F27]"
+                          className="w-11 h-11 rounded-full object-cover border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27]"
                           referrerPolicy="no-referrer"
                         />
                         <div>
@@ -284,7 +284,7 @@ export default function AdminDashboard({
                         </div>
                       </div>
 
-                      <div className="p-3 bg-[#FFF3C4] dark:bg-[#2E2610] border-[1.5px] border-dashed border-[#241A14]/40 dark:border-[#FFD84A]/40 rounded-[14px]">
+                      <div className="p-3 bg-[#FFF3C4] dark:bg-[#2E2610] border-[1.5px] border-dashed border-[#E6DFCF]/40 dark:border-[#ECE6CF]/40 rounded-[14px]">
                         <p className="text-[14px] text-[#241A14] dark:text-[#FFE89A] leading-relaxed">
                           <strong className="font-bold mr-1 block sm:inline">Motif du signalement :</strong>
                           {user.flagReason || 'Aucun motif de signalement spécifié.'}
@@ -300,7 +300,7 @@ export default function AdminDashboard({
                           onDismissUserFlag(user.id);
                           alert(`Le signalement du compte de @${user.username} a été absous avec succès.`);
                         }}
-                        className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#241A14] bg-[#FBF7EF] text-[#241A14] hover:bg-[#FFD84A] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#E6DFCF] bg-[#FBF7EF] text-[#241A14] hover:bg-[#ECE6CF] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Rétablir le compte</span>
@@ -314,7 +314,7 @@ export default function AdminDashboard({
                             alert(`Le compte de @${user.username} a été banni avec succès.`);
                           }
                         }}
-                        className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#241A14] bg-[#241A14] text-[#F6EFE3] hover:bg-[#B3361A] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer dark:border-[#FF6B4A]"
+                        className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#E6DFCF] bg-[#241A14] text-[#F8F5EC] hover:bg-[#B3361A] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer dark:border-[#8E9475]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Bannir le compte</span>
@@ -335,7 +335,7 @@ export default function AdminDashboard({
             Attribution des certifications d'Authenticité Plume
           </h3>
 
-          <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[20px] overflow-hidden divide-y divide-[#E3D8C6] dark:divide-[#3A2F27]">
+          <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] rounded-[20px] overflow-hidden divide-y divide-[#E3D8C6] dark:divide-[#3A2F27]">
             {allUsers.map((user) => {
               return (
                 <div 
@@ -349,7 +349,7 @@ export default function AdminDashboard({
                     <img
                       src={user.avatar}
                       alt={user.username}
-                      className="w-11 h-11 rounded-full object-cover border-[1.5px] border-[#241A14] dark:border-[#3A2F27]"
+                      className="w-11 h-11 rounded-full object-cover border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27]"
                       referrerPolicy="no-referrer"
                     />
                     <div>
@@ -359,7 +359,7 @@ export default function AdminDashboard({
                         </span>
                         {user.isVerified && <VerifiedBadge size="sm" />}
                         {user.isBanned && (
-                          <span className="rotate-[-3deg] text-[11px] font-extrabold text-[#241A14] bg-[#FF6B4A] border border-[#241A14] px-1.5 py-0.5 rounded">
+                          <span className="rotate-[-3deg] text-[11px] font-extrabold text-[#241A14] bg-[#8E9475] border border-[#E6DFCF] px-1.5 py-0.5 rounded">
                             Suspendu
                           </span>
                         )}
@@ -377,8 +377,8 @@ export default function AdminDashboard({
                         onClick={() => onToggleUserFeatured(user.id)}
                         className={`min-h-[40px] px-3.5 rounded-full text-[13px] font-bold transition flex items-center gap-1.5 border-[1.5px] ${
                           user.featured
-                            ? 'bg-[#FFD84A] text-[#241A14] border-[#241A14]'
-                            : 'bg-[#FBF7EF] text-[#241A14] border-[#CDBFAE] hover:border-[#241A14] dark:bg-[#14100D] dark:text-[#F1E8DA] dark:border-[#3A2F27]'
+                            ? 'bg-[#ECE6CF] text-[#241A14] border-[#E6DFCF]'
+                            : 'bg-[#FBF7EF] text-[#241A14] border-[#CDBFAE] hover:border-[#E6DFCF] dark:bg-[#14100D] dark:text-[#F1E8DA] dark:border-[#3A2F27]'
                         }`}
                         title="Mettre ce compte en avant"
                       >
@@ -393,8 +393,8 @@ export default function AdminDashboard({
                         onClick={() => onToggleUserVerification(user.id)}
                         className={`min-h-[40px] px-3.5 rounded-full text-[13px] font-bold transition flex items-center gap-1.5 border-[1.5px] cursor-pointer ${
                           user.isVerified
-                            ? 'bg-[#1C2FA8] text-[#F6EFE3] border-[#241A14] hover:bg-[#17268A]'
-                            : 'bg-[#DDE2FA] text-[#121E6D] border-[#1C2FA8] hover:bg-[#C9D0F5] dark:bg-[#121E6D]/40 dark:text-[#DDE2FA] dark:border-[#93A2F0]/50'
+                            ? 'bg-[#3F5287] text-[#F8F5EC] border-[#E6DFCF] hover:bg-[#34446F]'
+                            : 'bg-[#E1E5EE] text-[#2A3758] border-[#3F5287] hover:bg-[#C9D0F5] dark:bg-[#2A3758]/40 dark:text-[#E1E5EE] dark:border-[#9EA9C4]/50'
                         }`}
                       >
                         <Award className="w-3.5 h-3.5" />
@@ -410,7 +410,7 @@ export default function AdminDashboard({
                         <button
                           id={`unban-user-btn-${user.id}`}
                           onClick={() => onUnbanUser(user.id)}
-                          className="shrink-0 whitespace-nowrap min-h-[40px] px-3.5 text-[13px] font-bold text-[#241A14] bg-[#FFD84A] border-[1.5px] border-[#241A14] hover:brightness-105 rounded-full transition cursor-pointer flex items-center gap-1.5"
+                          className="shrink-0 whitespace-nowrap min-h-[40px] px-3.5 text-[13px] font-bold text-[#241A14] bg-[#ECE6CF] border-[1.5px] border-[#E6DFCF] hover:brightness-105 rounded-full transition cursor-pointer flex items-center gap-1.5"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>Réactiver</span>

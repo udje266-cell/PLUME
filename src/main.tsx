@@ -7,7 +7,6 @@ import { initPWA } from './utils/pwa';
 import { primeAudio } from './utils/notify';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import SplashIntro from './components/SplashIntro';
 import { reportClientError } from './utils/reportError';
 import './index.css';
 
@@ -32,7 +31,7 @@ function showFatal(message: string) {
     '<h1 style="font-size:18px;font-weight:800;margin:0 0 8px">Démarrage impossible</h1>' +
     '<p style="font-size:13px;opacity:.7;max-width:420px;margin:0 0 16px">' +
     'Recharge l\'application ; si cela persiste, envoie-nous ce message.</p>' +
-    '<button onclick="window.location.reload()" style="background:#1C2FA8;color:#fff;' +
+    '<button onclick="window.location.reload()" style="background:#3F5287;color:#fff;' +
     'border:none;border-radius:12px;padding:12px 28px;font-size:14px;font-weight:800">Recharger</button>' +
     '<pre style="font-size:11px;text-align:left;background:rgba(255,255,255,.06);' +
     'border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px;max-width:520px;' +
@@ -54,7 +53,6 @@ try {
     <StrictMode>
       <ErrorBoundary>
         <App />
-        <SplashIntro />
       </ErrorBoundary>
     </StrictMode>,
   );

@@ -72,9 +72,9 @@ export default function StoryDetailView({
   const chapterNumber = (chapterId: string) => chapters.findIndex((c) => c.id === chapterId);
 
   return (
-    <div className="min-h-screen bg-[#F6EFE3] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] pb-28">
+    <div className="min-h-screen bg-[#F8F5EC] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] pb-28">
       {/* En-tête */}
-      <div className="sticky top-0 z-30 bg-[#F6EFE3]/95 dark:bg-[#14100D]/95 border-b-[1.5px] border-[#241A14]/15 dark:border-[#3A2F27]" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
+      <div className="sticky top-0 z-30 bg-[#F8F5EC]/95 dark:bg-[#14100D]/95 border-b-[1.5px] border-[#E6DFCF]/15 dark:border-[#3A2F27]" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
         <div className="max-w-2xl mx-auto px-4 py-2 flex items-center gap-3">
           <button onClick={onBack} className="flex min-h-[44px] items-center gap-1.5 text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA] underline-offset-4 hover:underline">
             <ArrowLeft className="w-5 h-5" /> Retour
@@ -82,7 +82,7 @@ export default function StoryDetailView({
           {onToggleFavorite && (
             <button
               onClick={() => onToggleFavorite(story.id)}
-              className={`ml-auto flex min-h-[40px] items-center gap-1.5 px-3.5 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] text-[13px] font-bold transition ${isFavorited ? 'bg-[#FFD84A] text-[#241A14]' : 'bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA]'}`}
+              className={`ml-auto flex min-h-[40px] items-center gap-1.5 px-3.5 rounded-full border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] text-[13px] font-bold transition ${isFavorited ? 'bg-[#ECE6CF] text-[#241A14]' : 'bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA]'}`}
             >
               <Bookmark className="w-4 h-4" fill={isFavorited ? 'currentColor' : 'none'} /> {isFavorited ? 'En favori' : 'Favori'}
             </button>
@@ -98,17 +98,17 @@ export default function StoryDetailView({
               src={story.cover || generateCoverDataUri(story.title)}
               alt={story.title}
               referrerPolicy="no-referrer"
-              className="w-[112px] h-[166px] -rotate-2 rounded-[8px] object-cover border-[1.5px] border-[#241A14] dark:border-[#3A2F27] shadow-[3px_4px_0_rgba(36,26,20,.25)]"
+              className="w-[112px] h-[166px] -rotate-2 rounded-[8px] object-cover border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] shadow-[3px_4px_0_rgba(36,26,20,.25)]"
             />
             {genres[0] && (
-              <span className="absolute -bottom-2 -right-3 max-w-[120px] truncate rotate-[6deg] rounded-md bg-[#FFD84A] px-2 py-0.5 text-[11px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">{genres[0]}</span>
+              <span className="absolute -bottom-2 -right-3 max-w-[120px] truncate rotate-[6deg] rounded-md bg-[#ECE6CF] px-2 py-0.5 text-[11px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">{genres[0]}</span>
             )}
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="font-serif text-[27px] font-bold leading-[1.02] tracking-[-0.03em] text-balance">{story.title}</h1>
             <button
               onClick={() => onViewProfile?.(story.authorId)}
-              className="mt-1 min-h-[32px] text-[14px] text-[#6B5A48] dark:text-[#B8A992] underline-offset-4 hover:underline hover:text-[#1C2FA8] dark:hover:text-[#93A2F0] transition"
+              className="mt-1 min-h-[32px] text-[14px] text-[#6B5A48] dark:text-[#B8A992] underline-offset-4 hover:underline hover:text-[#3F5287] dark:hover:text-[#9EA9C4] transition"
             >
               Par {story.authorName}
             </button>
@@ -133,7 +133,7 @@ export default function StoryDetailView({
           <div>
             <button
               onClick={() => onStartReading(hasStarted ? null : story.chapters.findIndex((c) => c.id === chapters[0]?.id))}
-              className="w-full min-h-[52px] flex items-center justify-center gap-2 px-5 rounded-full border-[1.5px] border-[#241A14] bg-[#FF6B4A] text-[#241A14] text-[15px] font-extrabold shadow-[4px_4px_0_#241A14] dark:shadow-[4px_4px_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition"
+              className="w-full min-h-[52px] flex items-center justify-center gap-2 px-5 rounded-full border-[1.5px] border-[#E6DFCF] bg-[#8E9475] text-[#241A14] text-[15px] font-extrabold shadow-[0_2px_12px_rgba(60,50,30,0.07)] dark:shadow-[4px_4px_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition"
             >
               <Play className="w-4 h-4" fill="currentColor" />
               {hasStarted ? `Reprendre au chapitre ${startedIndex + 1}` : 'Commencer la lecture'}
@@ -152,7 +152,7 @@ export default function StoryDetailView({
               {story.description}
             </p>
             {story.description.length > 320 && (
-              <button onClick={() => setSynopsisOpen((v) => !v)} className="mt-1.5 min-h-[36px] text-[13px] font-bold text-[#1C2FA8] dark:text-[#93A2F0] underline underline-offset-4">
+              <button onClick={() => setSynopsisOpen((v) => !v)} className="mt-1.5 min-h-[36px] text-[13px] font-bold text-[#3F5287] dark:text-[#9EA9C4] underline underline-offset-4">
                 {synopsisOpen ? 'Réduire' : 'Lire la suite'}
               </button>
             )}
@@ -171,9 +171,9 @@ export default function StoryDetailView({
               {groups.map((g) => (
                 <div key={g.key}>
                   {g.title && (
-                    <h3 className="font-serif italic text-[17px] font-semibold text-[#1C2FA8] dark:text-[#93A2F0] mb-2">{g.title}</h3>
+                    <h3 className="font-serif italic text-[17px] font-semibold text-[#3F5287] dark:text-[#9EA9C4] mb-2">{g.title}</h3>
                   )}
-                  <div className="rounded-[20px] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] divide-y divide-[#241A14]/10 dark:divide-[#3A2F27] overflow-hidden">
+                  <div className="rounded-[20px] border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] divide-y divide-[#241A14]/10 dark:divide-[#3A2F27] overflow-hidden">
                     {g.items.map((ch) => {
                       const idx = chapterNumber(ch.id);
                       const isRead = readChapters.includes(ch.id);
@@ -184,14 +184,14 @@ export default function StoryDetailView({
                           onClick={() => onStartReading(isCurrent ? null : story.chapters.findIndex((c) => c.id === ch.id))}
                           className={`w-full min-h-[56px] text-left px-4 py-3 flex items-center gap-3 transition hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C] ${isCurrent ? 'bg-[#FFF3C4] dark:bg-[#2A2312]' : ''}`}
                         >
-                          <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-extrabold shrink-0 ${isRead ? 'bg-[#1C2FA8] text-[#FBF7EF] dark:bg-[#93A2F0] dark:text-[#14100D]' : 'border border-[#CDBFAE] dark:border-[#3A2F27] text-[#6B5A48] dark:text-[#B8A992]'}`}>
+                          <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-extrabold shrink-0 ${isRead ? 'bg-[#3F5287] text-[#FBF7EF] dark:bg-[#9EA9C4] dark:text-[#14100D]' : 'border border-[#CDBFAE] dark:border-[#3A2F27] text-[#6B5A48] dark:text-[#B8A992]'}`}>
                             {isRead ? <Check className="w-3.5 h-3.5" /> : idx + 1}
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block font-serif text-[16px] font-semibold tracking-[-0.01em] truncate">{ch.title}</span>
                             <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{formatMinutes(chapterMinutes(ch))} de lecture</span>
                           </span>
-                          {isCurrent && <span className="shrink-0 rotate-[4deg] rounded-md bg-[#FFD84A] px-1.5 py-0.5 text-[11px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">En cours</span>}
+                          {isCurrent && <span className="shrink-0 rotate-[4deg] rounded-md bg-[#ECE6CF] px-1.5 py-0.5 text-[11px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">En cours</span>}
                         </button>
                       );
                     })}
