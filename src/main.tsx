@@ -7,6 +7,7 @@ import { initPWA } from './utils/pwa';
 import { primeAudio } from './utils/notify';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import SplashIntro from './components/SplashIntro';
 import { reportClientError } from './utils/reportError';
 import './index.css';
 
@@ -53,6 +54,7 @@ try {
     <StrictMode>
       <ErrorBoundary>
         <App />
+        <SplashIntro />
       </ErrorBoundary>
     </StrictMode>,
   );
