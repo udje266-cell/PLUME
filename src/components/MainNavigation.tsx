@@ -141,7 +141,7 @@ export default function MainNavigation({
       {/* TOP ACTIONS APP HEADER — fond OPAQUE qui remonte jusqu'en haut de
           l'ecran (integre la barre systeme) : un seul bloc continu avec le corps,
           sans bande separee ni transparence qui se superpose. */}
-      <header className="w-full bg-[#F6EFE3] dark:bg-[#14100D] transition-colors pb-1 px-[18px]" style={{ paddingTop: 'calc(0.375rem + env(safe-area-inset-top))' }}>
+      <header className="w-full bg-white dark:bg-[#14100D] transition-colors pb-1 px-[18px]" style={{ paddingTop: 'calc(0.375rem + env(safe-area-inset-top))' }}>
         <div className="flex items-center justify-between">
           
           <div className="flex items-center gap-1">
