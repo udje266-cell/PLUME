@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { authHeaders } from '../../utils/auth';
+import { useFeatures } from '../../utils/features';
 import {
   defaultTranslationTarget, isTranslationLanguage, translationPrefKey, translationTargets,
   type TranslationLanguage,
@@ -33,8 +34,12 @@ function readPref(storyId: string, targets: TranslationLanguage[]): TranslationL
 export function useChapterTranslation({ storyId, storyLanguage, allowTranslation, chapterId, uiLanguage }: Params) {
   const targets = useMemo(() => translationTargets(storyLanguage), [storyLanguage]);
   const defaultTarget = useMemo(() => defaultTranslationTarget(storyLanguage, uiLanguage), [storyLanguage, uiLanguage]);
-  const available = allowTranslation !== false && targets.length > 0;
-  const [target, setTarget] = useState<TranslationLanguage | null>(() => (available ? readPref(storyId, targets) : null));
+  // Traduction IA desactivable cote serveur : la preference memorisee est
+  // conservee mais ignoree tant que la fonction est coupee.
+  const { aiTranslation } = useFeatures();
+  const available = aiTranslation && allowTranslation !== false && targets.length > 0;
+  const [storedTarget, setTarget] = useState<TranslationLanguage | null>(() => (allowTranslation !== false && targets.length > 0 ? readPref(storyId, targets) : null));
+  const target = available ? storedTarget : null;
   const [cache, setCache] = useState<Record<string, ChapterTranslationText>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

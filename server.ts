@@ -591,6 +591,13 @@ const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
 const GEMINI_FALLBACK_MODEL = 'gemini-flash-latest';
 const AI_PROVIDER: 'deepseek' | 'gemini' | 'none' = DEEPSEEK_API_KEY ? 'deepseek' : (GEMINI_API_KEY ? 'gemini' : 'none');
 const AI_CONFIGURED = AI_PROVIDER !== 'none';
+// Fonctions IA payantes : DESACTIVEES par defaut. Activees seulement si la
+// variable vaut exactement 'true' ET qu'un fournisseur IA est configure.
+const aiFlag = (name: string): boolean => AI_CONFIGURED && process.env[name] === 'true';
+const AI_ASSIST_ENABLED = aiFlag('AI_ASSIST_ENABLED');
+const AI_TRANSLATION_ENABLED = aiFlag('AI_TRANSLATION_ENABLED');
+const AI_RECO_ENABLED = aiFlag('AI_RECO_ENABLED');
+const AI_DISABLED_BODY = (error: string) => ({ error, unavailable: true, disabled: true });
 const AI_MODEL = AI_PROVIDER === 'deepseek' ? DEEPSEEK_MODEL : GEMINI_MODEL;
 
 // Appel IA unifie. Renvoie le texte genere (chaine). Leve en cas d'erreur.
@@ -1629,7 +1636,7 @@ export async function createServerInstance() {
   });
   app.post('/api/admin/reco/analyze', requireAuth, async (req: any, res) => {
     if (roleFromPrisma(req.user.role) !== 'Administrateur') return res.status(403).json({ error: 'Action interdite.' });
-    if (!AI_CONFIGURED) return res.status(503).json({ error: 'Analyse IA non configurée (DEEPSEEK_API_KEY).' });
+    if (!AI_RECO_ENABLED) return res.status(503).json(AI_DISABLED_BODY('Analyse IA du contenu désactivée.'));
     try { res.json({ ok: true, analyzed: await analyzePendingContent(10) }); }
     catch (e: any) { res.status(500).json({ error: String(e?.message || e).slice(0, 200) }); }
   });
@@ -1679,6 +1686,16 @@ export async function createServerInstance() {
   // ─────────────────────────────────────────────────────────────────────────
   const ELEVEN_KEY = process.env.ELEVENLABS_API_KEY || '';
   const ELEVEN_MODEL = process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2';
+
+  // Fonctions disponibles (public) : le client masque les UI IA desactivees.
+  app.get('/api/features', (_req, res) => {
+    res.json({
+      aiAssist: AI_ASSIST_ENABLED,
+      aiTranslation: AI_TRANSLATION_ENABLED,
+      aiReco: AI_RECO_ENABLED,
+      neuralVoice: !!ELEVEN_KEY,
+    });
+  });
   // Voix : si ELEVENLABS_VOICE_ID est fourni, on l'utilise. SINON on resout
   // AUTOMATIQUEMENT une voix du compte (les comptes gratuits ne peuvent utiliser
   // que LEURS voix « premade », pas les voix de bibliotheque -> sinon 402).
@@ -6484,7 +6501,8 @@ export async function createServerInstance() {
         { key: 'webrtcTurn', severity: 'optional', ok: has(env.TURN_URLS),
           detail: has(env.TURN_URLS) ? 'serveur TURN configure' : 'appels possiblement KO en reseau restreint' },
         { key: 'ia', severity: 'optional', ok: !!(env.DEEPSEEK_API_KEY || env.GEMINI_API_KEY),
-          detail: env.DEEPSEEK_API_KEY ? 'assistant IA : DeepSeek' : (env.GEMINI_API_KEY ? 'assistant IA : Gemini (repli)' : 'fonction IA desactivee') },
+          detail: (env.DEEPSEEK_API_KEY ? 'fournisseur IA : DeepSeek' : (env.GEMINI_API_KEY ? 'fournisseur IA : Gemini (repli)' : 'aucun fournisseur IA'))
+            + ` ; assistant ${AI_ASSIST_ENABLED ? 'actif' : 'desactive'}, traduction ${AI_TRANSLATION_ENABLED ? 'active' : 'desactivee'}, analyse reco ${AI_RECO_ENABLED ? 'active' : 'desactivee'}` },
       ];
 
       const readyToPublish = checks.filter((c) => c.severity === 'critical').every((c) => c.ok);
@@ -6912,15 +6930,19 @@ export async function createServerInstance() {
   // Resultat mis en cache 60 s pour eviter tout abus (1 vrai appel/minute max).
   let aiHealthCache: { at: number; body: any } | null = null;
   app.get('/api/ai/health', async (_req, res) => {
-    if (!AI_CONFIGURED) return res.json({ configured: false, ok: false, provider: AI_PROVIDER, model: AI_MODEL });
+    const features = { aiAssist: AI_ASSIST_ENABLED, aiTranslation: AI_TRANSLATION_ENABLED, aiReco: AI_RECO_ENABLED };
+    if (!AI_CONFIGURED) return res.json({ configured: false, ok: false, provider: AI_PROVIDER, model: AI_MODEL, features });
+    if (!AI_ASSIST_ENABLED && !AI_TRANSLATION_ENABLED && !AI_RECO_ENABLED) {
+      return res.json({ configured: true, ok: false, disabled: true, provider: AI_PROVIDER, model: AI_MODEL, features });
+    }
     const now = Date.now();
     if (aiHealthCache && now - aiHealthCache.at < 60000) return res.json(aiHealthCache.body);
     let body: any;
     try {
       const sample = await callGemini('Reponds uniquement par le mot: PONG', 'ping', 16);
-      body = { configured: true, ok: !!sample, provider: AI_PROVIDER, model: AI_MODEL, sample: (sample || '').slice(0, 40) };
+      body = { configured: true, ok: !!sample, provider: AI_PROVIDER, model: AI_MODEL, features, sample: (sample || '').slice(0, 40) };
     } catch (e: any) {
-      body = { configured: true, ok: false, provider: AI_PROVIDER, model: AI_MODEL, error: String(e?.message || '').slice(0, 200) };
+      body = { configured: true, ok: false, provider: AI_PROVIDER, model: AI_MODEL, features, error: String(e?.message || '').slice(0, 200) };
     }
     aiHealthCache = { at: now, body };
     res.json(body);
@@ -6962,6 +6984,7 @@ export async function createServerInstance() {
   }
 
   app.post('/api/chapters/:id/translate', requireAuth, translateLimiter, async (req: any, res) => {
+    if (!AI_TRANSLATION_ENABLED) return res.status(503).json(AI_DISABLED_BODY('La traduction automatique est désactivée pour le moment.'));
     try {
       const lang = String(req.body?.lang || '');
       if (!isTranslationLanguage(lang)) return res.status(400).json({ error: 'Langue de traduction non prise en charge.' });
@@ -6998,7 +7021,7 @@ export async function createServerInstance() {
   });
 
   app.post('/api/ai/assist', requireAuth, async (req: any, res) => {
-    if (!AI_CONFIGURED) return res.status(503).json({ error: 'Assistant IA indisponible.', unavailable: true });
+    if (!AI_ASSIST_ENABLED) return res.status(503).json(AI_DISABLED_BODY('Assistant IA désactivé.'));
     const mode = String(req.body?.mode || '');
     const conf = AI_PROMPTS[mode];
     if (!conf) return res.status(400).json({ error: 'Mode IA inconnu.' });
@@ -7172,7 +7195,7 @@ if (process.env.NODE_ENV !== 'test') {
 
     // Analyse IA de contenu (Phase 3) : quelques récits par heure, si Gemini
     // est configuré (sinon no-op). Étalé pour respecter le quota.
-    if (AI_CONFIGURED) {
+    if (AI_RECO_ENABLED) {
       const runContentAI = () => {
         analyzePendingContent(5)
           .then((n) => { if (n) console.log(`[RECO-AI] récits analysés : ${n}`); })

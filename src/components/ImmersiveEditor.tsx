@@ -19,6 +19,7 @@ import i18n from '../i18n';
 import { formatNumber } from '../i18n/format';
 import { useAndroidBack } from '../utils/backButton';
 import { authHeaders } from '../utils/auth';
+import { loadFeatures, useFeatures } from '../utils/features';
 
 // Assistant d'ecriture en priorite LOCAL. On tente le serveur (DeepSeek) avec un
 // TIMEOUT court ; a la moindre indisponibilite (quota/429, erreur, lenteur,
@@ -26,6 +27,8 @@ import { authHeaders } from '../utils/auth';
 // local (aucun blocage, aucune erreur affichee). Ainsi le volet fonctionne
 // toujours, meme sans cle IA valide.
 async function requestAI(mode: string, text: string): Promise<string | null> {
+  // Assistant IA desactive (drapeau serveur) : aucun appel, repli local direct.
+  if (!(await loadFeatures()).aiAssist) return null;
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 7000);
@@ -536,6 +539,7 @@ export default function ImmersiveEditor({
   story, chapter, fontFamily, fontSize, onPersistNew, onPersistUpdate, onDelete, onClose, onSwitchChapter,
 }: ImmersiveEditorProps) {
   const { t } = useTranslation('editor');
+  const { aiAssist } = useFeatures();
   const isNew = !chapter;
   const [title, setTitle] = useState(chapter ? chapter.title : t('chapterTemplate', { n: story.chapters.length + 1 }));
   // Statut de publication PAR CHAPITRE. Un nouveau chapitre d'un récit DÉJÀ publié
@@ -1205,7 +1209,7 @@ export default function ImmersiveEditor({
                 <button onClick={runRewrite} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
                   <span className="w-10 h-10 rounded-full bg-[#9B78EA] text-white border-[1.5px] border-[#ECE7F3] flex items-center justify-center shrink-0"><Wand2 className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5 font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.rewrite')} <span className="font-sans text-[11px] font-extrabold bg-[#EBE4FB] text-[#241A14] border border-[#ECE7F3] px-1.5 py-0.5 rounded-[4px] rotate-[-6deg]">{t('ai.badge')}</span></span>
+                    <span className="flex items-center gap-1.5 font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.rewrite')} {aiAssist && <span className="font-sans text-[11px] font-extrabold bg-[#EBE4FB] text-[#241A14] border border-[#ECE7F3] px-1.5 py-0.5 rounded-[4px] rotate-[-6deg]">{t('ai.badge')}</span>}</span>
                     <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.rewriteDesc')}</span>
                   </span>
                 </button>

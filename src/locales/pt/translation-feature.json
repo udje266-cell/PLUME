@@ -13,7 +13,8 @@
   },
   "author": {
     "switchLabel": "Permitir a tradução automática da minha obra",
-    "switchHelp": "Leitores de outros idiomas poderão ler uma tradução gerada por IA. O teu texto original nunca é alterado."
+    "switchHelp": "Leitores de outros idiomas poderão ler uma tradução gerada por IA. O teu texto original nunca é alterado.",
+    "comingSoon": "Em breve: a tradução automática ainda não está ativa. A tua escolha fica guardada."
   },
   "detail": {
     "available": "Tradução disponível"
