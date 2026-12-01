@@ -6531,6 +6531,57 @@ export async function createServerInstance() {
     }
   });
 
+  // Portabilité des données (RGPD art. 20, CCPA, LGPD…) : export JSON des
+  // données de l'utilisateur courant. Aucun secret : ni hash de mot de passe,
+  // ni version de jeton, ni identifiant Google, ni jetons d'appareils.
+  app.get('/api/me/export', requireAuth, contentLimiter, async (req: any, res) => {
+    try {
+      const uid = req.user.id as string;
+      const EXPORT_CAP = 5000;
+      const p: any = prisma;
+      const safe = (fn: () => Promise<unknown>) => fn().catch(() => []);
+      const [user, stories, comments, replies, messages, groupMessages, follows, followers, friendships,
+        favorites, likes, ratings, progress, readingList, history, quotes, notes, blocked, notifications, collections] = await Promise.all([
+        prisma.user.findUnique({ where: { id: uid } }),
+        safe(() => p.story.findMany({ where: { authorId: uid }, include: { chapters: true } })),
+        safe(() => p.comment.findMany({ where: { userId: uid }, take: EXPORT_CAP })),
+        safe(() => p.commentReply.findMany({ where: { userId: uid }, take: EXPORT_CAP })),
+        safe(() => p.message.findMany({ where: { senderId: uid }, take: EXPORT_CAP, orderBy: { createdAt: 'desc' } })),
+        safe(() => p.groupMessage.findMany({ where: { senderId: uid }, take: EXPORT_CAP, orderBy: { createdAt: 'desc' } })),
+        safe(() => p.follow.findMany({ where: { followerId: uid } })),
+        safe(() => p.follow.findMany({ where: { followingId: uid } })),
+        safe(() => p.friendship.findMany({ where: { OR: [{ requesterId: uid }, { receiverId: uid }] } })),
+        safe(() => p.favorite.findMany({ where: { userId: uid } })),
+        safe(() => p.storyLike.findMany({ where: { userId: uid } })),
+        safe(() => p.storyRating.findMany({ where: { userId: uid } })),
+        safe(() => p.readingProgress.findMany({ where: { userId: uid } })),
+        safe(() => p.readingListEntry.findMany({ where: { userId: uid } })),
+        safe(() => p.readingHistory.findMany({ where: { userId: uid }, take: EXPORT_CAP, orderBy: { createdAt: 'desc' } })),
+        safe(() => p.savedQuote.findMany({ where: { userId: uid } })),
+        safe(() => p.passageNote.findMany({ where: { userId: uid } })),
+        safe(() => p.blockedUser.findMany({ where: { blockerId: uid } })),
+        safe(() => p.notification.findMany({ where: { userId: uid }, take: EXPORT_CAP, orderBy: { createdAt: 'desc' } })),
+        safe(() => p.bookCollection.findMany({ where: { userId: uid }, include: { books: true } })),
+      ]);
+      if (!user) return res.status(404).json({ error: 'Utilisateur introuvable' });
+      const { passwordHash, tokenVersion, googleId, xpMeta, isFlagged, flagReason, ...profile } = user as any;
+      res.setHeader('Content-Disposition', `attachment; filename="plume-export-${new Date().toISOString().slice(0, 10)}.json"`);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({
+        exportedAt: new Date().toISOString(),
+        format: 'plume-export/v1',
+        profile: { ...profile, hasPassword: !!passwordHash, linkedGoogleAccount: !!googleId },
+        stories, comments, commentReplies: replies, messagesSent: messages, groupMessagesSent: groupMessages,
+        following: follows, followers, friendships, favorites, likes, ratings,
+        readingProgress: progress, readingList, readingHistory: history, savedQuotes: quotes,
+        passageNotes: notes, blockedUsers: blocked, notifications, collections,
+      });
+    } catch (error) {
+      console.error('[EXPORT]', error);
+      res.status(500).json({ error: "Impossible de générer l'export pour le moment." });
+    }
+  });
+
   // Position de REPRISE multi-appareils : dernière progression enregistrée
   // pour CE récit (chapitre + % de défilement). Alimentée par le client via
   // POST /api/chapters/:id/progress pendant la lecture.

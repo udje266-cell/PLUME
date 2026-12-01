@@ -24,6 +24,7 @@ import MainNavigation from './components/MainNavigation';
 import TopNav from './components/TopNav';
 import SiteFooter from './components/SiteFooter';
 import WelcomeBirthdateModal from './components/WelcomeBirthdateModal';
+import { SETTINGS_SECTION_IDS, type SettingsSectionId, type ThemeMode } from './components/settings/types';
 import LateralMenu from './components/LateralMenu';
 // NB : vues importées en STATIQUE (un seul bundle). Le code-splitting (React.lazy
 // + import dynamique) s'est révélé incompatible avec certaines WebView Android de
@@ -1562,6 +1563,46 @@ export default function App() {
     return saved ? JSON.parse(saved) : false; // Thème CLAIR par défaut (choix produit).
   });
 
+  // Mode d'apparence (Paramètres › Apparence) : clair, sombre ou « système »
+  // (suit prefers-color-scheme). darkMode reste l'état effectif appliqué.
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
+    try {
+      const m = localStorage.getItem('plume_theme_mode');
+      if (m === 'light' || m === 'dark' || m === 'system') return m;
+      return localStorage.getItem('plume_dark_mode') === 'true' ? 'dark' : 'light';
+    } catch { return 'light'; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem('plume_theme_mode', themeMode); } catch { /* stockage indisponible */ }
+    if (themeMode !== 'system') { setDarkMode(themeMode === 'dark'); return; }
+    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
+    if (!mq) return;
+    setDarkMode(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setDarkMode(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, [themeMode]);
+
+  // Ouverture des Paramètres depuis n'importe où :
+  // window.dispatchEvent(new CustomEvent('plume:open-settings', { detail: { section: 'privacy' } })).
+  // (plume:navigate est géré par MainNavigation, pas ici.)
+  const [openSettingsRequest, setOpenSettingsRequest] = useState<{ section: SettingsSectionId | null; nonce: number } | null>(null);
+  useEffect(() => {
+    const onOpenSettings = (e: Event) => {
+      const raw = (e as CustomEvent<{ section?: unknown } | undefined>).detail?.section;
+      const id = raw === 'security' ? 'privacy' : raw;
+      const section = typeof id === 'string' && SETTINGS_SECTION_IDS.includes(id as SettingsSectionId) ? (id as SettingsSectionId) : null;
+      setViewedUser(null);
+      setSelectedStoryForReading(null);
+      setSelectedStoryForDetail(null);
+      setIsSidebarOpen(false);
+      setActiveTab('profile');
+      setOpenSettingsRequest({ section, nonce: Date.now() });
+    };
+    window.addEventListener('plume:open-settings', onOpenSettings);
+    return () => window.removeEventListener('plume:open-settings', onOpenSettings);
+  }, []);
+
   // Gestion du bouton retour physique Android (déclenché depuis utils/native).
   // On ferme l'élément ouvert le plus prioritaire ; si rien n'est ouvert, on
   // renvoie false pour laisser l'app se fermer.
@@ -2105,7 +2146,7 @@ export default function App() {
 
   // Toggle dark/light theme
   const handleToggleDarkMode = () => {
-    setDarkMode(!darkMode);
+    setThemeMode(darkMode ? 'light' : 'dark');
   };
 
   // Update profile attributes (bio, preferences)
@@ -4240,6 +4281,9 @@ export default function App() {
                       onBlockUser={handleBlockUser}
                       allUsers={allUsers}
                       friendIds={!viewedUser ? serverFriendIds : undefined}
+                      themeMode={themeMode}
+                      onSetThemeMode={setThemeMode}
+                      openSettingsRequest={openSettingsRequest}
                     />
                   )}
 

@@ -30,6 +30,7 @@ import { User, UserRole, AppNotification } from '../types';
 import HeaderLogo from './HeaderLogo';
 import { VerifiedBadge } from './VerifiedBadge';
 import { showToast } from '../utils/native';
+import { publishMenuContext, MENU_EVENTS, type MenuTab } from './lateralMenu/menuBridge';
 
 interface MainNavigationProps {
   activeTab: 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements';
@@ -72,6 +73,41 @@ export default function MainNavigation({
   ];
 
   const unreadCount = notifications.filter((notification) => !notification.read).length;
+
+  // Pont vers le volet lateral (rendu par App sans ces props).
+  useEffect(() => {
+    publishMenuContext({
+      activeTab,
+      darkMode,
+      unreadMessages: unreadMessagesCount,
+      unreadNotifications: unreadCount,
+      user: {
+        username: currentUser.username,
+        avatar: currentUser.avatar,
+        role: currentUser.role,
+        isVerified: currentUser.isVerified,
+        followersCount: currentUser.followers?.length ?? 0,
+        followingCount: currentUser.following?.length ?? 0,
+      },
+    });
+  }, [activeTab, darkMode, unreadMessagesCount, unreadCount, currentUser]);
+
+  useEffect(() => {
+    const onNavigate = (e: Event) => {
+      const tab = (e as CustomEvent<{ tab?: MenuTab }>).detail?.tab;
+      if (tab) onChangeTab(tab);
+    };
+    const onTheme = () => onToggleDarkMode();
+    const onNotifs = () => setIsNotificationsOpen(true);
+    window.addEventListener(MENU_EVENTS.navigate, onNavigate);
+    window.addEventListener(MENU_EVENTS.toggleTheme, onTheme);
+    window.addEventListener(MENU_EVENTS.openNotifications, onNotifs);
+    return () => {
+      window.removeEventListener(MENU_EVENTS.navigate, onNavigate);
+      window.removeEventListener(MENU_EVENTS.toggleTheme, onTheme);
+      window.removeEventListener(MENU_EVENTS.openNotifications, onNotifs);
+    };
+  }, [onChangeTab, onToggleDarkMode]);
   const countFor = (types: AppNotification['type'][] | null) =>
     types ? notifications.filter((n) => types.includes(n.type)).length : notifications.length;
 

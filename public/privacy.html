@@ -5,72 +5,176 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PLUME — Politique de confidentialité</title>
   <meta name="robots" content="index, follow" />
+  <!-- Généré depuis src/content/privacyPolicy.ts (source unique). À faire relire par un juriste. -->
   <style>
-    :root { color-scheme: light dark; }
-    body { margin:0; background:#0E0E14; color:#E7E7EC; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height:1.65; }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 40px 22px 80px; }
-    h1 { color:#fff; font-size: 1.7rem; margin-bottom: .2rem; }
-    h2 { color:#A78BFA; font-size: 1.05rem; margin-top: 2rem; }
-    a { color:#A78BFA; }
-    .muted { color:#9A9AA6; font-size:.85rem; }
-    code { background:#1c1c26; padding:1px 6px; border-radius:6px; }
-    ul { padding-left: 1.2rem; }
-    li { margin:.3rem 0; }
-    .badge { display:inline-block; background:#7C3AED; color:#fff; font-weight:800; padding:2px 10px; border-radius:999px; font-size:.7rem; letter-spacing:.05em; }
+    :root { color-scheme: light dark; --bg:#FAF8FD; --card:#F5F2FD; --line:#ECE7F3; --text:#241A14; --muted:#6B5A48; --accent:#7C3AED; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#14100D; --card:#1E1814; --line:#3A2F27; --text:#F1E8DA; --muted:#B8A992; --accent:#B9A2F1; } }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    .wrap { max-width:760px; margin:0 auto; padding:40px 16px 80px; }
+    h1,h2 { font-family: Fraunces, Georgia, serif; color:var(--accent); }
+    h1 { font-size:1.9rem; margin-bottom:.2rem; } h2 { font-size:1.2rem; margin-top:2.2rem; } h3 { font-size:1rem; }
+    a { color:var(--accent); } .muted { color:var(--muted); font-size:.9rem; }
+    nav { background:var(--card); border-radius:18px; padding:12px 20px; margin-top:1.5rem; }
+    ul,ol { padding-left:1.2rem; } li { margin:.35rem 0; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <span class="badge">PLUME</span>
+  <main class="wrap">
     <h1>Politique de confidentialité</h1>
-    <p class="muted">Dernière mise à jour : 10 juin 2026</p>
+    <p class="muted">Version 2.0 · en vigueur le 1er décembre 2026</p>
+    <p>PLUME est une application sociale de lecture et d'écriture. Cette politique explique quelles données personnelles nous traitons, pourquoi, combien de temps, avec qui nous les partageons et comment vous pouvez exercer vos droits, où que vous soyez dans le monde.</p>
+    <nav aria-label="Sommaire"><ol>
+      <li><a href="#responsable">1. Qui est responsable de vos données ?</a></li>
+      <li><a href="#donnees">2. Données que nous collectons</a></li>
+      <li><a href="#finalites">3. Finalités et bases légales</a></li>
+      <li><a href="#conservation">4. Durées de conservation</a></li>
+      <li><a href="#destinataires">5. Destinataires et sous-traitants</a></li>
+      <li><a href="#transferts">6. Transferts internationaux</a></li>
+      <li><a href="#droits">7. Vos droits</a></li>
+      <li><a href="#mineurs">8. Mineurs</a></li>
+      <li><a href="#stockage-local">9. Cookies et stockage local</a></li>
+      <li><a href="#securite">10. Sécurité</a></li>
+      <li><a href="#violations">11. Violation de données</a></li>
+      <li><a href="#modifications">12. Modifications</a></li>
+      <li><a href="#contact">13. Nous contacter</a></li>
+    </ol></nav>
+    <h2 id="responsable">1. Qui est responsable de vos données ?</h2>
+    <p>Le responsable du traitement (ou « entreprise » au sens du droit californien, « agent de traitement » au sens du droit brésilien) est l'éditeur de PLUME : [raison sociale et adresse à compléter].</p>
+    <p>Pour toute question relative à vos données ou pour exercer vos droits : [adresse e-mail de contact à compléter], ou directement depuis l'application (Paramètres &gt; Données).</p>
+    <p>Lorsque la loi l'exige, nous désignerons un délégué à la protection des données (DPO), un représentant dans l'Union européenne et/ou au Royaume-Uni (art. 27 RGPD), un « Information Officer » (POPIA), un « Grievance Officer » (DPDP Act) ou un représentant local ; leurs coordonnées seront indiquées ici : [à compléter le cas échéant].</p>
 
-    <p>La présente politique explique quelles données personnelles l'application <strong>PLUME</strong> (« nous ») collecte, pourquoi, et quels sont vos droits. PLUME est une plateforme de lecture et d'écriture sociale.</p>
-
-    <h2>1. Données que nous collectons</h2>
+    <h2 id="donnees">2. Données que nous collectons</h2>
+    <h3>Données que vous nous fournissez</h3>
     <ul>
-      <li><strong>Compte</strong> : adresse e-mail, nom d'utilisateur, mot de passe (stocké chiffré), date de naissance, genre (facultatif).</li>
-      <li><strong>Profil</strong> : avatar, bannière, biographie, genres favoris, paramètres de confidentialité.</li>
-      <li><strong>Contenu que vous publiez</strong> : récits, chapitres, commentaires, messages privés et de groupe, signalements.</li>
-      <li><strong>Activité</strong> : favoris, « j'aime », abonnements, historique et progression de lecture, accomplissements.</li>
-      <li><strong>Données techniques</strong> : informations de session et journaux nécessaires au fonctionnement et à la sécurité.</li>
+      <li>Compte : adresse e-mail, pseudo, mot de passe (stocké uniquement sous forme de hash, jamais en clair), type de compte (Lecteur / Auteur), date de naissance, sexe (facultatif).</li>
+      <li>Connexion avec Google : identifiant Google, adresse e-mail, nom et photo de profil transmis par Google.</li>
+      <li>Profil public : photo de profil, bannière, biographie, genres préférés, trophées mis en vitrine, stickers personnalisés.</li>
+      <li>Contenus : histoires, chapitres, couvertures, commentaires, réponses, notes de passages, citations enregistrées, collections, sondages, réactions.</li>
+      <li>Messages privés et messages de groupes de lecture, y compris les images ou fichiers partagés.</li>
+      <li>Signalements de contenus ou de comptes et rapports envoyés au support (texte et modèle d'appareil/navigateur).</li>
+      <li>Réglages : confidentialité (profil privé, visibilité des abonnés, qui peut vous écrire, vous suivre ou commenter), préférences de lecture et d'écriture, notifications.</li>
+    </ul>
+    <h3>Données générées par votre utilisation</h3>
+    <ul>
+      <li>Activité de lecture : progression par chapitre, historique, listes de lecture, favoris, « j'aime », notes, événements de lecture servant aux statistiques des auteurs.</li>
+      <li>Relations sociales : abonnements, amitiés, comptes bloqués.</li>
+      <li>Gamification : points d'expérience, niveaux, accomplissements.</li>
+      <li>Données techniques : jetons de notification de l'appareil (Firebase Cloud Messaging / Web Push), adresse IP et horodatages traités dans les journaux du serveur et pour la limitation anti-abus, type d'appareil.</li>
+      <li>Sécurité et modération : indicateurs de confiance, signalements, codes de vérification à usage unique envoyés par e-mail.</li>
+    </ul>
+    <p>Nous ne collectons pas vos contacts téléphoniques, votre géolocalisation précise ni de données biométriques. Nous ne vendons pas vos données et n'affichons pas de publicité ciblée.</p>
+    <p>Données sensibles : vos lectures et écrits peuvent, indirectement, révéler des opinions ou des aspects de votre vie privée. Nous ne les utilisons jamais pour vous profiler à des fins publicitaires.</p>
+
+    <h2 id="finalites">3. Finalités et bases légales</h2>
+    <ul>
+      <li>Créer et gérer votre compte, vous authentifier, sécuriser l'accès — exécution du contrat.</li>
+      <li>Publier vos histoires, afficher votre profil, permettre la lecture, les commentaires, la messagerie et les groupes — exécution du contrat.</li>
+      <li>Synchroniser votre progression entre appareils et vous proposer des recommandations dans l'application — exécution du contrat et intérêt légitime.</li>
+      <li>Envoyer des notifications push — votre consentement (autorisation donnée sur l'appareil, retirable à tout moment).</li>
+      <li>Envoyer des e-mails transactionnels (codes de vérification, réinitialisation de mot de passe) — exécution du contrat.</li>
+      <li>Fonctions d'assistance par intelligence artificielle et de lecture audio, lorsque vous les utilisez — exécution du contrat ; vous pouvez ne pas les utiliser.</li>
+      <li>Modération, lutte contre le spam, la fraude et les abus, protection des mineurs — intérêt légitime et obligations légales.</li>
+      <li>Statistiques agrégées pour les auteurs et amélioration du service — intérêt légitime.</li>
+      <li>Vérifier l'âge minimum et appliquer les protections adaptées aux mineurs — obligation légale.</li>
+      <li>Répondre aux demandes des autorités et défendre nos droits — obligation légale et intérêt légitime.</li>
+    </ul>
+    <p>Lorsque le traitement repose sur votre consentement, vous pouvez le retirer à tout moment, sans remettre en cause les traitements déjà effectués. Au Brésil (LGPD), en Inde (DPDP Act), en Chine (PIPL), en Corée (PIPA) et dans les autres pays où le consentement est la base principale, votre inscription et vos réglages valent consentement aux traitements décrits ici, que vous pouvez retirer en supprimant votre compte ou en modifiant vos réglages.</p>
+
+    <h2 id="conservation">4. Durées de conservation</h2>
+    <ul>
+      <li>Données de compte, profil, contenus et messages : tant que votre compte est actif.</li>
+      <li>À la suppression du compte : effacement immédiat des données liées dans la base de production ; les copies de sauvegarde sont écrasées selon le cycle de rotation de notre hébergeur (au maximum [durée à compléter, ex. 30 jours]).</li>
+      <li>Codes de vérification à usage unique : quelques minutes, jusqu'à leur expiration ou utilisation.</li>
+      <li>Jetons de notification : jusqu'à la déconnexion, la désinstallation ou leur invalidation par le fournisseur.</li>
+      <li>Journaux techniques et de sécurité : durée limitée fixée par notre hébergeur, [à compléter, ex. 30 jours].</li>
+      <li>Signalements et décisions de modération : le temps nécessaire au traitement, puis jusqu'à 12 mois pour prévenir la récidive, sauf obligation légale contraire.</li>
     </ul>
 
-    <h2>2. Finalités &amp; base légale</h2>
+    <h2 id="destinataires">5. Destinataires et sous-traitants</h2>
+    <p>Vos données publiques (pseudo, avatar, bannière, biographie, histoires publiées, commentaires, et les éléments que vos réglages rendent visibles) sont accessibles aux autres membres. Vos messages privés ne sont visibles que de leurs participants ; les administrateurs peuvent y accéder uniquement en cas de signalement ou d'obligation légale.</p>
+    <p>Nous faisons appel aux prestataires suivants, liés par contrat et n'agissant que sur nos instructions :</p>
     <ul>
-      <li>Fournir et sécuriser le service, authentifier votre compte (exécution du contrat).</li>
-      <li>Envoyer des codes de vérification (OTP) par e-mail (exécution du contrat).</li>
-      <li>Personnaliser les recommandations de récits et les notifications (intérêt légitime / consentement).</li>
+      <li>Render (hébergement du serveur et de l'application web) — États-Unis / région [à compléter].</li>
+      <li>Fournisseur de base de données PostgreSQL managée [à compléter : Neon ou Render Postgres, région] — stockage de toutes les données de compte et de contenu.</li>
+      <li>Cloudinary — hébergement des images (avatars, bannières, couvertures, images partagées).</li>
+      <li>Brevo — envoi des e-mails transactionnels (codes, réinitialisation).</li>
+      <li>Google — connexion « Continuer avec Google » (Google Identity) et notifications push sur Android (Firebase Cloud Messaging).</li>
+      <li>Services Web Push des navigateurs (Google, Mozilla, Apple, Microsoft) — notifications sur le web.</li>
+      <li>DeepSeek (Chine) ou, à défaut, Google Gemini — fonctions d'assistance IA, uniquement pour les textes que vous soumettez à ces fonctions.</li>
+      <li>ElevenLabs — synthèse vocale (lecture audio), uniquement pour les passages que vous écoutez.</li>
+      <li>Le cas échéant, un service de cache Redis hébergé — compteurs techniques temporaires.</li>
+    </ul>
+    <p>Nous pouvons aussi communiquer des données aux autorités lorsque la loi l'impose, ou à un acquéreur en cas de fusion ou de cession, avec information préalable.</p>
+
+    <h2 id="transferts">6. Transferts internationaux</h2>
+    <p>Nos prestataires sont situés principalement aux États-Unis et, pour certains services d'IA, en Chine. Vos données peuvent donc être traitées hors de votre pays.</p>
+    <ul>
+      <li>Depuis l'UE/EEE, le Royaume-Uni et la Suisse : clauses contractuelles types de la Commission européenne (et addendum britannique), ou certification au Data Privacy Framework UE-États-Unis lorsque le prestataire y adhère, complétées par des mesures techniques (chiffrement en transit).</li>
+      <li>Depuis le Brésil (LGPD), l'Afrique du Sud (POPIA), le Nigeria (NDPA), la Côte d'Ivoire, le Sénégal et le Canada : garanties contractuelles équivalentes et, lorsque requis, autorisation ou déclaration auprès de l'autorité compétente (ARTCI, CDP…). Au Québec, une évaluation des facteurs relatifs à la vie privée précède tout transfert hors province.</li>
+      <li>Depuis la Chine (PIPL) : nous recueillons votre consentement distinct avant tout transfert transfrontalier et appliquons le contrat type de la CAC lorsque requis.</li>
+      <li>Depuis l'Inde (DPDP Act) : transferts autorisés sauf vers les pays faisant l'objet d'une restriction gouvernementale.</li>
+      <li>Fonctions IA : le texte que vous soumettez peut être transmis à DeepSeek (Chine) ou Google (États-Unis). N'y incluez pas d'informations personnelles sensibles.</li>
     </ul>
 
-    <h2>3. Sous-traitants &amp; partage</h2>
-    <p>Nous ne vendons jamais vos données. Elles sont traitées par des prestataires strictement nécessaires :</p>
+    <h2 id="droits">7. Vos droits</h2>
+    <p>Quel que soit votre pays, vous pouvez : accéder à vos données, les rectifier, les supprimer, en obtenir une copie portable, retirer votre consentement et vous opposer à certains traitements.</p>
+    <h3>Comment les exercer</h3>
     <ul>
-      <li><strong>Render</strong> — hébergement de l'application et de la base de données.</li>
-      <li><strong>Cloudinary</strong> — stockage et diffusion des images (avatars, bannières, couvertures).</li>
-      <li><strong>Brevo</strong> — envoi des e-mails transactionnels (codes OTP).</li>
+      <li>Dans l'application : Paramètres &gt; Compte (rectification), Paramètres &gt; Confidentialité &amp; sécurité (visibilité, blocages), Paramètres &gt; Données (télécharger mes données au format JSON, supprimer mon compte).</li>
+      <li>Par e-mail : [adresse e-mail de contact à compléter]. Nous pouvons vous demander de prouver votre identité. Réponse sous 30 jours (1 mois RGPD, 45 jours CCPA, 15 jours LGPD, délais locaux applicables), prolongeable dans les cas prévus par la loi.</li>
+    </ul>
+    <h3>Précisions par juridiction</h3>
+    <ul>
+      <li>UE / EEE / Royaume-Uni (RGPD, UK GDPR) : droits d'accès, rectification, effacement, limitation, portabilité, opposition, et de ne pas faire l'objet d'une décision exclusivement automatisée produisant des effets juridiques. Réclamation possible auprès de votre autorité (ex. CNIL en France, ICO au Royaume-Uni).</li>
+      <li>Californie (CCPA/CPRA) et autres États américains dotés d'une loi (Virginie, Colorado, Connecticut, Utah, Texas, Oregon, etc.) : droit de savoir, d'accéder, de corriger, de supprimer, de limiter l'usage des données sensibles et de refuser la « vente » ou le « partage » — PLUME ne vend ni ne partage vos données à des fins de publicité comportementale. Aucune discrimination en cas d'exercice de vos droits. Vous pouvez désigner un agent autorisé. Recours possible auprès du procureur général de votre État.</li>
+      <li>Brésil (LGPD) : confirmation du traitement, accès, correction, anonymisation, portabilité, information sur les partages, révocation du consentement ; réclamation auprès de l'ANPD.</li>
+      <li>Canada (PIPEDA, Loi 25 du Québec) : accès, rectification, retrait du consentement, désindexation et portabilité (Québec) ; plainte auprès du Commissariat à la protection de la vie privée ou de la Commission d'accès à l'information.</li>
+      <li>Chine (PIPL) : droits d'information, de décision, de consultation, de copie, de portabilité, de correction, de suppression et d'explication des règles de traitement.</li>
+      <li>Japon (APPI) : divulgation, correction, cessation d'utilisation et de transfert à des tiers ; réclamation auprès de la PPC.</li>
+      <li>Corée du Sud (PIPA) : accès, correction, suppression, suspension du traitement, retrait du consentement ; réclamation auprès de la PIPC.</li>
+      <li>Inde (DPDP Act 2023) : accès, correction, effacement, réclamation auprès de notre Grievance Officer puis du Data Protection Board, et désignation d'une personne pour exercer vos droits en cas de décès ou d'incapacité.</li>
+      <li>Afrique du Sud (POPIA) : accès, correction, suppression, opposition ; plainte auprès de l'Information Regulator.</li>
+      <li>Nigeria (NDPA 2023) : accès, rectification, effacement, portabilité, opposition ; plainte auprès de la Nigeria Data Protection Commission.</li>
+      <li>Côte d'Ivoire (loi 2013-450) et Sénégal (loi 2008-12) : droits d'information, d'accès, d'opposition, de rectification et de suppression ; recours auprès de l'ARTCI ou de la Commission de protection des données personnelles (CDP).</li>
+      <li>Australie (Privacy Act 1988, APP) : accès et correction ; plainte auprès de l'OAIC si notre réponse ne vous satisfait pas.</li>
     </ul>
 
-    <h2>4. Conservation</h2>
-    <p>Vos données sont conservées tant que votre compte est actif. À la suppression du compte, elles sont effacées (voir section 6).</p>
-
-    <h2>5. Sécurité</h2>
-    <p>Les mots de passe sont stockés sous forme de hachage. Les échanges avec le serveur sont chiffrés (HTTPS). Les jetons d'authentification sont protégés (cookie httpOnly en web, stockage sécurisé natif sur mobile).</p>
-
-    <h2>6. Vos droits</h2>
+    <h2 id="mineurs">8. Mineurs</h2>
+    <p>PLUME n'est pas destiné aux enfants de moins de 13 ans. Nous demandons votre date de naissance à l'inscription et n'ouvrons pas de compte en dessous de cet âge.</p>
     <ul>
-      <li><strong>Accès, rectification, portabilité</strong> de vos données.</li>
-      <li><strong>Suppression de compte</strong> : directement dans l'app via <em>Profil → Paramètres → Zone dangereuse → Supprimer</em>. Cette action efface définitivement votre compte et l'ensemble de vos données associées.</li>
-      <li><strong>Opposition / retrait du consentement</strong> à tout moment.</li>
+      <li>États-Unis (COPPA) : nous ne collectons pas sciemment de données d'enfants de moins de 13 ans ; si cela arrive, nous les supprimons dès que nous en avons connaissance.</li>
+      <li>Union européenne : en dessous de l'âge du consentement numérique fixé par votre pays (de 13 à 16 ans ; 15 ans en France), l'autorisation d'un titulaire de l'autorité parentale est requise.</li>
+      <li>Corée du Sud (moins de 14 ans), Chine (moins de 14 ans, données traitées comme sensibles), Brésil (moins de 18 ans : intérêt supérieur de l'enfant, consentement parental pour les moins de 12 ans), Inde (moins de 18 ans : consentement parental vérifiable), Afrique du Sud (moins de 18 ans), Nigeria, Québec (moins de 14 ans) : consentement parental requis selon les seuils locaux.</li>
+      <li>Pour les mineurs, nous appliquons des protections renforcées : contenus réservés aux adultes masqués selon l'âge déclaré, possibilité de profil privé, restriction des messages privés et absence de publicité.</li>
     </ul>
+    <p>Si vous êtes parent et pensez que votre enfant nous a fourni des données sans autorisation, écrivez-nous à [adresse e-mail de contact à compléter].</p>
 
-    <h2>7. Mineurs</h2>
-    <p>PLUME n'est pas destinée aux enfants de moins de 13 ans. Certains contenus disposent d'une classification d'âge (12+/16+/18+) et ne sont pas proposés aux utilisateurs dont l'âge déclaré est insuffisant.</p>
+    <h2 id="stockage-local">9. Cookies et stockage local</h2>
+    <p>PLUME n'utilise ni cookies publicitaires ni traceurs tiers de mesure d'audience. Nous utilisons uniquement :</p>
+    <ul>
+      <li>Un cookie de session sécurisé (httpOnly) et/ou un jeton d'authentification, strictement nécessaires à la connexion.</li>
+      <li>Le stockage local de votre appareil (localStorage) pour vos préférences : thème, réglages de lecture, sons et catégories de notifications, brouillons, cache d'affichage.</li>
+    </ul>
+    <p>Ces éléments étant strictement nécessaires ou liés à vos préférences, ils ne requièrent pas de consentement préalable au sens de la directive ePrivacy. Vous pouvez les effacer depuis les réglages de votre navigateur ou de votre appareil (vous serez alors déconnecté).</p>
 
-    <h2>8. Contact</h2>
-    <p>Pour toute question relative à vos données : <a href="mailto:udje266@gmail.com">udje266@gmail.com</a>.</p>
+    <h2 id="securite">10. Sécurité</h2>
+    <ul>
+      <li>Chiffrement des échanges (HTTPS/TLS) entre l'application, le serveur et nos prestataires.</li>
+      <li>Mots de passe hachés, jamais stockés en clair ; invalidation des sessions lors d'un changement de mot de passe.</li>
+      <li>Codes de vérification par e-mail pour les opérations sensibles, limitation du nombre de tentatives et protection anti-abus.</li>
+      <li>Accès administrateur restreint et journalisé.</li>
+    </ul>
+    <p>Aucun système n'est infaillible : utilisez un mot de passe unique et signalez-nous toute activité suspecte.</p>
 
-    <p class="muted" style="margin-top:2.5rem;"><a href="/terms.html">Conditions générales d'utilisation</a> · <a href="/">Retour à l'application</a></p>
-  </div>
+    <h2 id="violations">11. Violation de données</h2>
+    <p>En cas de violation de données présentant un risque, nous notifierons l'autorité compétente dans les délais légaux (72 heures au titre du RGPD, de la NDPA et de la loi 25 « avec diligence » ; « dès que possible » pour POPIA, le DPDP Act, l'APPI et le régime australien des Notifiable Data Breaches) et vous informerons directement lorsque la loi l'exige ou que le risque est élevé, avec les mesures à prendre.</p>
+
+    <h2 id="modifications">12. Modifications</h2>
+    <p>Nous pouvons mettre à jour cette politique pour refléter l'évolution du service ou de la loi. En cas de changement important, nous vous en informerons dans l'application avant son entrée en vigueur et, si nécessaire, recueillerons à nouveau votre consentement. La version et la date d'effet figurent en haut de ce document.</p>
+
+    <h2 id="contact">13. Nous contacter</h2>
+    <p>Questions, demandes ou réclamations : [adresse e-mail de contact à compléter]. Vous pouvez aussi saisir à tout moment l'autorité de protection des données de votre pays.</p>
+
+  </main>
 </body>
 </html>

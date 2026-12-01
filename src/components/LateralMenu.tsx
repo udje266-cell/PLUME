@@ -1,24 +1,20 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
+ *
+ * Volet de navigation lateral (inspire du navigation drawer Material 3) :
+ * profil compact, raccourcis principaux, « Decouvrir » replie, reglages en bas.
+ * Les donnees d'etat viennent de menuBridge (publiees par MainNavigation).
  */
 
-import React, { useState } from 'react';
-import { GENRES, CATEGORIES, AMBIANCES, FORMATS } from '../data';
-import Logo from './Logo';
-import { showToast } from '../utils/native';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  BookOpen,
-  Layers,
-  Sparkles,
-  Clock,
-  Crown,
-  HelpCircle,
-  LogOut,
-  X,
-  ChevronDown,
-  ChevronRight
+  Home, Compass, LibraryBig, PenTool, MessageSquare, Bell, Trophy, ShieldCheck,
+  Settings, Lock, HelpCircle, Moon, Sun, LogOut, X, ChevronRight,
 } from 'lucide-react';
+import { showToast } from '../utils/native';
+import DiscoverSection from './lateralMenu/DiscoverSection';
+import { MENU_EVENTS, emitMenuEvent, useMenuContext, type MenuTab } from './lateralMenu/menuBridge';
 
 interface LateralMenuProps {
   isOpen: boolean;
@@ -28,207 +24,190 @@ interface LateralMenuProps {
   onLogout: () => void;
 }
 
-type CollapsibleSection = 'genre' | 'category' | 'ambiance' | 'format' | 'language';
+const APP_VERSION: string = (import.meta.env.VITE_APP_VERSION as string | undefined) ?? '1.0';
+const SWIPE_CLOSE_PX = 60;
+const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
 
-export default function LateralMenu({
-  isOpen,
-  onClose,
-  onFilterSelect,
-  activeFilter,
-  onLogout
-}: LateralMenuProps) {
-  const [openSections, setOpenSections] = useState<Record<CollapsibleSection, boolean>>({
-    genre: true,
-    category: false,
-    ambiance: false,
-    format: false,
-    language: false
-  });
+const rowBase = 'w-full min-h-[48px] flex items-center gap-3 px-3 rounded-full text-[15px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A2F1]';
+const rowIdle = 'text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814]';
+const rowActive = 'bg-[#EBE4FB] text-[#5626A8] font-semibold dark:bg-[#2A2140] dark:text-[#D7C9F7]';
+const sectionTitle = 'px-6 pt-4 pb-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9A8F86] dark:text-[#8C7F72]';
 
-  const toggleSection = (section: CollapsibleSection) => {
-    setOpenSections(prev => ({
-      ...prev,
-      [section]: !prev[section]
-    }));
-  };
+function Badge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span className="ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#7C3AED] text-white dark:bg-[#B9A2F1] dark:text-[#14100D] text-[12px] font-bold flex items-center justify-center">
+      {count > 99 ? '99+' : count}
+    </span>
+  );
+}
 
+export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFilter, onLogout }: LateralMenuProps) {
+  const ctx = useMenuContext();
+  const panelRef = useRef<HTMLElement>(null);
+  const touchStartX = useRef<number | null>(null);
+  const [dragX, setDragX] = useState(0);
+  const [confirmLogout, setConfirmLogout] = useState(false);
 
-  const sections = [
-    {
-      title: 'Genres',
-      icon: <BookOpen className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />,
-      items: GENRES,
-      type: 'genre' as const
-    },
-    {
-      title: 'Catégories',
-      icon: <Layers className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />,
-      items: CATEGORIES,
-      type: 'category' as const
-    },
-    {
-      title: 'Ambiances',
-      icon: <Sparkles className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />,
-      items: AMBIANCES,
-      type: 'ambiance' as const
-    },
-    {
-      title: 'Formats',
-      icon: <Clock className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />,
-      items: FORMATS,
-      type: 'format' as const
-    }
+  // Echap, piege de focus, focus initial et restitution.
+  useEffect(() => {
+    if (!isOpen) { setConfirmLogout(false); return; }
+    const previous = document.activeElement as HTMLElement | null;
+    panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { onClose(); return; }
+      if (e.key !== 'Tab' || !panelRef.current) return;
+      const nodes = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (nodes.length === 0) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); previous?.focus?.(); };
+  }, [isOpen, onClose]);
+
+  const go = (tab: MenuTab) => { emitMenuEvent(MENU_EVENTS.navigate, { tab }); onClose(); };
+  const act = (fn: () => void) => () => { fn(); onClose(); };
+
+  const user = ctx.user;
+  const isAdmin = user?.role === 'Administrateur';
+  const canWrite = user ? user.role !== 'Lecteur' : false;
+
+  const mainItems: { tab: MenuTab; label: string; Icon: typeof Home; badge?: number }[] = [
+    { tab: 'home', label: 'Accueil', Icon: Home },
+    { tab: 'explore', label: 'Explorer', Icon: Compass },
+    { tab: 'library', label: 'Ma bibliothèque', Icon: LibraryBig },
+    ...(canWrite ? [{ tab: 'write' as MenuTab, label: 'Mon atelier', Icon: PenTool }] : []),
+    { tab: 'messages', label: 'Messages & clubs', Icon: MessageSquare, badge: ctx.unreadMessages },
+    { tab: 'achievements', label: 'Succès', Icon: Trophy },
   ];
+
+  const onTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
+  const onTouchMove = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    setDragX(Math.min(0, e.touches[0].clientX - touchStartX.current));
+  };
+  const onTouchEnd = () => {
+    if (dragX < -SWIPE_CLOSE_PX) onClose();
+    touchStartX.current = null;
+    setDragX(0);
+  };
 
   return (
     <>
-      {/* Background Overlay */}
-      {isOpen && (
-        <div
-          className="absolute inset-0 bg-[#241A14]/50 z-40 transition-opacity"
-          onClick={onClose}
-        />
-      )}
-
-      {/* Sidebar Container */}
+      <div
+        aria-hidden
+        onClick={onClose}
+        className={`absolute inset-0 z-40 bg-[#241A14]/40 dark:bg-black/55 transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+      />
       <aside
-        className={`absolute inset-y-0 left-0 w-72 bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] z-50 transform transition-transform duration-300 ease-in-out overflow-y-auto ${
-          isOpen
-            ? 'translate-x-0 border-r-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none'
-            : '-translate-x-full border-0 shadow-none invisible'
-        }`}
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu principal"
         aria-hidden={!isOpen}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        style={dragX ? { transform: `translateX(${dragX}px)`, transition: 'none' } : undefined}
+        className={`absolute inset-y-0 left-0 z-50 w-[84%] max-w-[340px] flex flex-col bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] rounded-r-[24px] shadow-[8px_0_32px_rgba(36,26,20,0.10)] dark:shadow-[8px_0_32px_rgba(0,0,0,0.4)] transition-transform duration-300 ease-out pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ${isOpen ? 'translate-x-0' : '-translate-x-full invisible'}`}
       >
-        {/* Header / Brand */}
-        <div className="flex items-center justify-between px-5 py-5 border-b-[1.5px] border-dashed border-[#D7C9F7] dark:border-[#3A2F27]">
-          <Logo size="md" showText={true} />
-          <button
-            onClick={onClose}
-            aria-label="Fermer le menu"
-            className="h-11 w-11 flex items-center justify-center rounded-full border-[1.5px] border-[#ECE7F3] bg-[#F5F2FD] text-[#241A14] hover:bg-[#EBE4FB] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#F1E8DA] transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Navigation Filters */}
-        <div className="p-4 space-y-6">
-          {/* Rankings Quick Filter */}
-          <div>
-            <div className="flex items-center gap-2 px-3 mb-2 font-serif text-[19px] font-bold tracking-[-0.02em]">
-              <Crown className="w-4 h-4 text-[#9B78EA]" />
-              <span>Classements</span>
-            </div>
-            <div className="space-y-1">
-              {[
-                { name: 'Top Lectures', val: 'reads' },
-                { name: 'Top Favoris', val: 'favorites' },
-                { name: 'Tendance de la semaine', val: 'trending' }
-              ].map((r) => {
-                const isSelected = activeFilter?.type === 'ranking' && activeFilter?.value === r.val;
-                return (
-                  <button
-                    key={r.val}
-                    id={`ranking-btn-${r.val}`}
-                    onClick={() => {
-                      onFilterSelect('ranking', r.val);
-                      onClose();
-                    }}
-                    className={`w-full min-h-[44px] text-left px-4 py-2 rounded-full text-[15px] font-semibold transition-all border-[1.5px] ${
-                      isSelected
-                        ? 'bg-[#7C3AED] text-[#FAF8FD] border-[#ECE7F3]'
-                        : 'border-transparent hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814]'
-                    }`}
-                  >
-                    {r.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Regular filters */}
-          {sections.map((section) => {
-            const isOpenSection = openSections[section.type];
-
-            return (
-              <div key={section.title} className="space-y-2">
-                <button
-                  type="button"
-                  onClick={() => toggleSection(section.type)}
-                  className="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-[14px] font-serif text-[17px] font-bold tracking-[-0.02em] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814] transition-colors"
-                  aria-expanded={isOpenSection}
-                >
-                  <span className="flex items-center gap-2">
-                    {section.icon}
-                    <span>{section.title}</span>
-                  </span>
-
-                  {isOpenSection ? (
-                    <ChevronDown className="w-4 h-4 text-[#6B5A48] dark:text-[#B8A992]" />
-                  ) : (
-                    <ChevronRight className="w-4 h-4 text-[#6B5A48] dark:text-[#B8A992]" />
-                  )}
-                </button>
-
-                {isOpenSection && (
-                  <div className="space-y-1 pl-1 animate-slide-down">
-                    {section.items.map((item) => {
-                      const isSelected = activeFilter?.type === section.type && activeFilter?.value === item;
-
-                      return (
-                        <button
-                          key={item}
-                          id={`filter-btn-${section.type}-${item.replace(/\s+/g, '-')}`}
-                          onClick={() => {
-                            onFilterSelect(section.type, item);
-                            onClose();
-                          }}
-                          className={`w-full min-h-[40px] text-left px-4 py-1.5 rounded-full text-[14px] font-medium transition-all truncate border-[1.5px] ${
-                            isSelected
-                              ? 'bg-[#EBE4FB] text-[#241A14] border-[#ECE7F3] font-bold'
-                              : 'border-transparent text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814]'
-                          }`}
-                          title={item}
-                        >
-                          {item}
-                        </button>
-                      );
-                    })}
-                  </div>
+        <div className="flex-1 overflow-y-auto overscroll-contain">
+          {/* En-tete : profil compact */}
+          <div className="px-4 pt-4 pb-2">
+            <div className="flex items-start gap-3 p-3 rounded-[20px] bg-[#F3EFF9] dark:bg-[#1E1814]">
+              {user?.avatar ? (
+                <img src={user.avatar} alt="" className="w-12 h-12 rounded-full object-cover shrink-0" />
+              ) : (
+                <div className="w-12 h-12 rounded-full bg-[#D7C9F7] dark:bg-[#3A2F27] shrink-0" aria-hidden />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="font-serif text-[17px] font-semibold leading-tight truncate">{user?.username ?? 'Lecteur'}</p>
+                {user && <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992] truncate">@{user.username}</p>}
+                {user && (
+                  <p className="mt-1 text-[12px] text-[#6B5A48] dark:text-[#B8A992]">
+                    <strong className="text-[#241A14] dark:text-[#F1E8DA]">{user.followersCount}</strong> abonnés · <strong className="text-[#241A14] dark:text-[#F1E8DA]">{user.followingCount}</strong> abonnements
+                  </p>
                 )}
               </div>
-            );
-          })}
-        </div>
-
-        {/* Footer actions inside the drawer */}
-        <div className="p-4 border-t-[1.5px] border-dashed border-[#D7C9F7] dark:border-[#3A2F27] mt-auto bg-[#F5F2FD] dark:bg-[#1E1814]">
-          <div className="space-y-1">
-            <button
-              id="sidebar-help-btn"
-              onClick={() => {
-                // Avant : appliquait par erreur un filtre « ranking » parasite.
-                showToast('Aide : bienvenue sur PLUME ! Pour toute question ou assistance, écrivez directement à l\'équipe depuis la Messagerie (compte vérifié de l\'administrateur) ou consultez les réglages › À propos.');
-                onClose();
-              }}
-              className="flex items-center gap-3 w-full min-h-[44px] px-3 py-2 rounded-full text-[15px] font-semibold text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F5F2FD] dark:hover:bg-[#14100D] transition-colors"
-            >
-              <HelpCircle className="w-4 h-4 text-[#6B5A48]" />
-              <span>Aide & Support</span>
-            </button>
-            <button
-              id="sidebar-logout-btn"
-              onClick={() => {
-                onLogout();
-                onClose();
-              }}
-              className="flex items-center gap-3 w-full min-h-[44px] px-3 py-2 rounded-full text-[15px] font-bold text-[#B3361A] dark:text-[#FF8A6E] hover:bg-[#FFE1D8] dark:hover:bg-[#3A1E16] transition-colors"
-            >
-              <LogOut className="w-4 h-4" />
-              <span>Déconnexion</span>
+              <button type="button" onClick={onClose} aria-label="Fermer le menu" className="-mr-1 -mt-1 h-10 w-10 shrink-0 flex items-center justify-center rounded-full text-[#6B5A48] dark:text-[#B8A992] hover:bg-[#EBE4FB] dark:hover:bg-[#2A221C]">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <button type="button" onClick={() => go('profile')} className="mt-1 ml-2 min-h-[44px] inline-flex items-center gap-1 px-2 text-[14px] font-semibold text-[#7C3AED] dark:text-[#B9A2F1]">
+              Voir mon profil <ChevronRight className="w-4 h-4" aria-hidden />
             </button>
           </div>
+
+          {/* Navigation principale */}
+          <nav aria-label="Navigation principale" className="px-3">
+            {mainItems.map(({ tab, label, Icon, badge }) => {
+              const active = ctx.activeTab === tab;
+              return (
+                <button key={tab} type="button" aria-current={active ? 'page' : undefined} onClick={() => go(tab)} className={`${rowBase} ${active ? rowActive : rowIdle}`}>
+                  <Icon className="w-5 h-5 shrink-0" aria-hidden />
+                  <span>{label}</span>
+                  {badge !== undefined && <Badge count={badge} />}
+                </button>
+              );
+            })}
+            <button type="button" onClick={act(() => emitMenuEvent(MENU_EVENTS.openNotifications))} className={`${rowBase} ${rowIdle}`}>
+              <Bell className="w-5 h-5 shrink-0" aria-hidden />
+              <span>Notifications</span>
+              <Badge count={ctx.unreadNotifications} />
+            </button>
+            {isAdmin && (
+              <button type="button" aria-current={ctx.activeTab === 'admin' ? 'page' : undefined} onClick={() => go('admin')} className={`${rowBase} ${ctx.activeTab === 'admin' ? rowActive : rowIdle}`}>
+                <ShieldCheck className="w-5 h-5 shrink-0" aria-hidden />
+                <span>Administration</span>
+              </button>
+            )}
+          </nav>
+
+          <div className="mx-6 my-2 h-px bg-[#ECE7F3] dark:bg-[#3A2F27]" />
+          <p className={sectionTitle}>Découvrir</p>
+          <DiscoverSection activeFilter={activeFilter} onSelect={(type, value) => { onFilterSelect(type, value); onClose(); }} />
+
+          <div className="mx-6 my-2 h-px bg-[#ECE7F3] dark:bg-[#3A2F27]" />
+          <div className="px-3 pb-2">
+            <button type="button" onClick={act(() => emitMenuEvent(MENU_EVENTS.openSettings))} className={`${rowBase} ${rowIdle}`}>
+              <Settings className="w-5 h-5 shrink-0" aria-hidden /><span>Paramètres</span>
+            </button>
+            <button type="button" onClick={act(() => emitMenuEvent(MENU_EVENTS.openSettings, { section: 'privacy' }))} className={`${rowBase} ${rowIdle}`}>
+              <Lock className="w-5 h-5 shrink-0" aria-hidden /><span>Confidentialité</span>
+            </button>
+            <button
+              id="sidebar-help-btn"
+              type="button"
+              onClick={act(() => showToast('Besoin d\'aide ? Écris à l\'équipe depuis la Messagerie (compte vérifié de l\'administrateur) ou consulte Paramètres › À propos.'))}
+              className={`${rowBase} ${rowIdle}`}
+            >
+              <HelpCircle className="w-5 h-5 shrink-0" aria-hidden /><span>Aide & support</span>
+            </button>
+            <button type="button" role="switch" aria-checked={ctx.darkMode} onClick={() => emitMenuEvent(MENU_EVENTS.toggleTheme)} className={`${rowBase} ${rowIdle}`}>
+              {ctx.darkMode ? <Sun className="w-5 h-5 shrink-0" aria-hidden /> : <Moon className="w-5 h-5 shrink-0" aria-hidden />}
+              <span>Thème sombre</span>
+              <span className={`ml-auto w-10 h-6 rounded-full p-0.5 transition-colors ${ctx.darkMode ? 'bg-[#B9A2F1]' : 'bg-[#D7C9F7]'}`} aria-hidden>
+                <span className={`block w-5 h-5 rounded-full bg-white dark:bg-[#14100D] transition-transform ${ctx.darkMode ? 'translate-x-4' : ''}`} />
+              </span>
+            </button>
+            {confirmLogout ? (
+              <div className="mt-1 p-3 rounded-[16px] bg-[#FFF1EC] dark:bg-[#2A1812]" role="alertdialog" aria-label="Confirmer la déconnexion">
+                <p className="text-[14px] mb-2">Te déconnecter de PLUME ?</p>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setConfirmLogout(false)} className="flex-1 min-h-[44px] rounded-full text-[14px] font-semibold bg-white dark:bg-[#1E1814]">Annuler</button>
+                  <button id="sidebar-logout-btn" type="button" onClick={act(onLogout)} className="flex-1 min-h-[44px] rounded-full text-[14px] font-semibold bg-[#B3361A] text-white dark:bg-[#FF8A6E] dark:text-[#14100D]">Se déconnecter</button>
+                </div>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setConfirmLogout(true)} className={`${rowBase} text-[#B3361A] dark:text-[#FF8A6E] hover:bg-[#FFF1EC] dark:hover:bg-[#2A1812]`}>
+                <LogOut className="w-5 h-5 shrink-0" aria-hidden /><span>Déconnexion</span>
+              </button>
+            )}
+          </div>
+          <p className="px-6 pb-4 text-[12px] text-[#9A8F86] dark:text-[#8C7F72]">PLUME · version {APP_VERSION}</p>
         </div>
       </aside>
     </>
