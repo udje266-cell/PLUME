@@ -59,6 +59,10 @@ import { spatializeElement, makeOrbitPanner, type SpatialHandle } from '../utils
 import { ttsSupported, loadVoices, pickFrenchVoice, speakText, speakNeural, neuralTtsAvailable, unlockNeuralAudio, ttsCancel } from '../utils/tts';
 import { trackEvent, flushEvents } from '../utils/telemetry';
 import SimilarStories from './SimilarStories';
+import { useTranslation } from 'react-i18next';
+import TranslationBar from './reader/TranslationBar';
+import { useChapterTranslation } from './reader/useChapterTranslation';
+import { normalizeStoryLanguage, isRtlLanguage } from '../utils/storyLanguage';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Share } from '@capacitor/share';
@@ -689,6 +693,29 @@ export default function ReadingView({
 
   const isOwnStory = story.authorId === currentUser.id;
 
+  // ── Traduction automatique (langue cible mémorisée par livre) ──
+  const { i18n: i18nInstance } = useTranslation('translation-feature');
+  const storyLang = normalizeStoryLanguage(story.language);
+  const translation = useChapterTranslation({
+    storyId: story.id,
+    storyLanguage: story.language,
+    allowTranslation: story.allowTranslation,
+    chapterId: activeChapter.id,
+    uiLanguage: i18nInstance.language,
+  });
+  const translatedText = translation.active;
+  const originalParagraphs = React.useMemo(() => contentToParagraphs(activeChapter.content), [activeChapter.content]);
+  const translatedParagraphs = React.useMemo(
+    () => (translatedText ? contentToParagraphs(translatedText.content) : null),
+    [translatedText],
+  );
+  // Index de paragraphes non alignés => commentaires/surlignage/notes coupés
+  // en mode traduit plutôt que rattachés au mauvais paragraphe.
+  const paragraphFeaturesOff = !!translatedParagraphs && translatedParagraphs.length !== originalParagraphs.length;
+  const displayLang = translatedText ? translatedText.lang : storyLang;
+  const getCachedTranslationRef = useRef(translation.getCached);
+  getCachedTranslationRef.current = translation.getCached;
+
   // Tomes (optionnels) indexés par id : vide => œuvre à lecture plate, aucun
   // changement visuel. Sert au sommaire groupé et au libellé « Tome X ».
   const tomesById = React.useMemo(() => {
@@ -1210,7 +1237,7 @@ export default function ReadingView({
 
   // Gérer la sélection manuelle de paragraphe (click)
   const handleParagraphSelect = (pIdx: number) => {
-    setToolsIdx((cur) => (cur === pIdx ? null : pIdx));
+    if (!paragraphFeaturesOff) setToolsIdx((cur) => (cur === pIdx ? null : pIdx));
     setActiveParagraphIndex(pIdx);
     // Livre audio : taper un paragraphe déplace le point de lecture vocale ; si
     // la narration est en cours, elle reprend depuis ce paragraphe.
@@ -1286,7 +1313,12 @@ export default function ReadingView({
     const alive = () => speakingRef.current && speakSessionRef.current === session;
     const speakOne = (i: number) => {
       if (!alive()) return;
-      const chapParas = contentToParagraphs(story.chapters?.[chapterIdxRef.current]?.content || '');
+      // Mode traduit : on lit le texte traduit (si déjà chargé) avec une voix de la langue cible.
+      const curCh = story.chapters?.[chapterIdxRef.current];
+      const trCh = curCh ? getCachedTranslationRef.current(curCh.id) : null;
+      const chapParas = contentToParagraphs(trCh?.content ?? curCh?.content ?? '');
+      const voiceLang = normalizeStoryLanguage(trCh ? trCh.lang : story.language);
+      const bcp47 = ({ fr: 'fr-FR', en: 'en-US', es: 'es-ES', pt: 'pt-PT', ar: 'ar-SA', de: 'de-DE' } as Record<string, string>)[voiceLang];
       if (i >= chapParas.length) {
         // Fin de chapitre : on enchaîne sur le suivant s'il existe, sinon on s'arrête.
         const nextCh = chapterIdxRef.current + 1;
@@ -1319,11 +1351,12 @@ export default function ReadingView({
       };
       const nativeSpeak = () => speakText(text, {
         rate: speechRateRef.current,
-        voice: frVoiceRef.current,
+        voice: voiceLang === 'fr' ? frVoiceRef.current : null,
+        lang: voiceLang === 'fr' ? undefined : bcp47,
         onend: guardedEnd(Date.now()),
         onerror: () => { if (alive()) failAudiobook(); },
       });
-      if (neuralReadyRef.current) {
+      if (neuralReadyRef.current && voiceLang === 'fr') {
         // Voix neuronale « premium » ; repli automatique sur la voix native si
         // ce passage echoue (quota epuise, reseau...).
         speakNeural(text, {
@@ -1561,7 +1594,7 @@ export default function ReadingView({
   }, [T.bg]);
 
   // Split chapter text into readable paragraphs
-  const paragraphs = activeChapter ? contentToParagraphs(activeChapter.content) : [];
+  const paragraphs = translatedParagraphs ?? originalParagraphs;
 
   if (!story.chapters || story.chapters.length === 0) {
     return (
@@ -2309,7 +2342,7 @@ export default function ReadingView({
               {' · '}{formatMinutes(chapterMinutes(activeChapter))} de lecture
             </span>
             <h2 className="text-[1.75rem] md:text-[2.2rem] font-serif font-bold tracking-[-0.03em] mb-3 leading-tight text-balance">
-              {activeChapter.title}
+              {translatedText?.title || activeChapter.title}
             </h2>
 
             {!isImmersive && (
@@ -2320,6 +2353,20 @@ export default function ReadingView({
               </div>
             )}
           </div>
+
+          {translation.available && hasChapters && !isImmersive && (
+            <TranslationBar
+              targets={translation.targets}
+              defaultTarget={translation.defaultTarget}
+              target={translation.target}
+              translated={!!translatedText}
+              loading={translation.loading}
+              error={translation.error}
+              paragraphFeaturesOff={paragraphFeaturesOff}
+              onTranslate={(l) => { stopAudiobook(); translation.enable(l); }}
+              onShowOriginal={() => { stopAudiobook(); translation.disable(); }}
+            />
+          )}
 
           {/* Carte « Lecture audio » en tête de chapitre (comme sur les liseuses). */}
           {audiobookEnabled && !isImmersive && hasChapters && (
@@ -2355,7 +2402,8 @@ export default function ReadingView({
             id={`chapter-content-${activeChapter.id}`}
             className="select-text"
             style={{ fontSize: `${prefs.fontSize}px`, fontFamily: fontCss(prefs.font), lineHeight: prefs.lineHeight, textAlign: prefs.align, hyphens: prefs.align === 'justify' ? 'auto' : 'manual', WebkitHyphens: prefs.align === 'justify' ? 'auto' : 'manual' } as React.CSSProperties}
-            lang="fr"
+            lang={displayLang}
+            dir={isRtlLanguage(displayLang) ? 'rtl' : undefined}
           >
             {paragraphs.map((para, pIdx) => {
               const pText = para.text;
@@ -2363,7 +2411,7 @@ export default function ReadingView({
               const isPFocus = activeParagraphIndex === pIdx;
               const plikes = passageLikes[capKey] || 0;
               const hasLikedPass = likedPassagesMe[capKey];
-              const ann = annotations[annKey(activeChapter.id, pIdx)];
+              const ann = paragraphFeaturesOff ? undefined : annotations[annKey(activeChapter.id, pIdx)];
 
               return (
                 <div
@@ -2384,7 +2432,7 @@ export default function ReadingView({
                   }`}
                 >
                   {/* Bulle de commentaires dans la marge (comme sur les liseuses web). */}
-                  {!isImmersive && (() => {
+                  {!isImmersive && !paragraphFeaturesOff && (() => {
                     const n = paraCommentCounts[pIdx] || 0;
                     return (
                       <button
@@ -2414,7 +2462,7 @@ export default function ReadingView({
                     </button>
                   )}
                   {/* Floating discrete react toolbar next to hovered/focused paragraph */}
-                  {!isImmersive && (
+                  {!isImmersive && !paragraphFeaturesOff && (
                     <div className={`relative mt-2 ml-auto w-fit z-10 items-center space-x-2.5 bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-full py-1.5 px-3.5 text-[11px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] animate-fade-in ${toolsIdx === pIdx ? 'flex' : 'hidden'}`}>
                       {/* Like paragraph line (hidden in Cinema mode) */}
                       {!isCinemaMode && (

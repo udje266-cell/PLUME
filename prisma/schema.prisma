@@ -143,6 +143,8 @@ model Story {
   ambiance       String?
   format         String?
   language       String      @default("fr")
+  // L'auteur peut refuser la traduction automatique de son œuvre.
+  allowTranslation Boolean   @default(true)
   tags String @default("[]")
   status         String      @default("BROUILLON")
   views          Int         @default(0)
@@ -200,6 +202,7 @@ model Chapter {
   readingProgress ReadingProgress[]
   readingHistory ReadingHistory[]
   chapterReads ChapterRead[]
+  translations ChapterTranslation[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -824,4 +827,21 @@ model StoryReport {
 
   @@unique([reporterId, storyId])
   @@index([storyId])
+}
+
+// Cache des traductions automatiques d'un chapitre (une par langue). Invalide
+// quand le titre/contenu change (contentHash = sha256 titre+contenu).
+model ChapterTranslation {
+  id          String   @id @default(cuid())
+  chapterId   String
+  chapter     Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  lang        String
+  contentHash String
+  title       String
+  content     String   @db.Text
+  model       String
+  createdAt   DateTime @default(now())
+
+  @@unique([chapterId, lang])
+  @@index([chapterId])
 }

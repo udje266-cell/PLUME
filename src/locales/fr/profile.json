@@ -1,0 +1,323 @@
+{
+  "sharing": {
+    "ariaSection": "Partage de lecture en direct",
+    "title": "Lecture en direct",
+    "saving": "Enregistrement…",
+    "on": "Partage activé",
+    "off": "Partage désactivé",
+    "toggleAria": "Partager ma lecture en direct",
+    "manageAria": "Gérer le partage des lectures",
+    "manage": "Gérer",
+    "privateHint": "Ton profil est privé. Gère sa confidentialité pour autoriser le partage.",
+    "hint": "Partage ta progression en temps réel avec ta communauté.",
+    "error": "Le partage n’a pas pu être enregistré. Réessaie quand la connexion sera rétablie."
+  },
+  "avatarOf": "Avatar de {{name}}",
+  "toast": {
+    "usernameLocked": "Pseudo modifiable à partir du {{date}}.",
+    "emailLocked": "E-mail modifiable à partir du {{date}}.",
+    "invalidEmail": "Adresse e-mail invalide.",
+    "codeSendFailed": "Impossible d'envoyer le code de confirmation.",
+    "codeSent": "Code envoyé à {{email}} — saisis-le pour confirmer.",
+    "codeNetwork": "Erreur réseau : code de confirmation non envoyé.",
+    "enterCode": "Entre le code reçu par e-mail pour confirmer la nouvelle adresse.",
+    "saved": "Modifications enregistrées !",
+    "passwordSecured": "Mot de passe sécurisé !",
+    "pushNoServer": "Alertes activées sur cet appareil, mais l'envoi à distance (app fermée) n'est pas configuré côté serveur.",
+    "bannerUpdated": "Bannière mise à jour avec succès !",
+    "avatarUpdated": "Avatar mis à jour avec succès !",
+    "unblocked": "@{{name}} débloqué.",
+    "blocked": "@{{name}} bloqué."
+  },
+  "confirm": {
+    "block": "Bloquer @{{name}} ? Tu ne verras plus son contenu et vos échanges seront coupés."
+  },
+  "password": {
+    "fillBoth": "Indique ton mot de passe actuel et le nouveau.",
+    "mismatch": "Les mots de passe ne correspondent pas !",
+    "rules": "Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre.",
+    "updateFailed": "Échec de la mise à jour du mot de passe.",
+    "network": "Une erreur réseau s'est produite. Réessaie.",
+    "rulesShort": "Au moins 8 caractères, dont une lettre et un chiffre.",
+    "mismatchBoth": "Les deux mots de passe ne correspondent pas.",
+    "createFailed": "Création impossible.",
+    "created": "Mot de passe créé ! Tu peux désormais te connecter par e-mail."
+  },
+  "report": {
+    "reasonDetails": "{{reason}} - Précisions : {{details}}",
+    "failed": "Échec du signalement",
+    "accountDone": "Le compte de @{{name}} a été signalé pour : « {{reason}} ». L’équipe de modération va examiner les faits.",
+    "accountNetwork": "Oups ! Une erreur réseau s'est produite lors de l'envoi du signalement.",
+    "storyDone": "Merci : « {{title}} » a été signalée pour « {{reason}} ». L’équipe de modération va l’examiner.",
+    "storyFailed": "Le signalement n’a pas pu être envoyé : {{error}}.",
+    "networkError": "erreur réseau",
+    "title": "Rapport de signalement",
+    "introAccount": "Tu signales le compte de {{name}}. Notre équipe regardera sous 24 h.",
+    "introStory": "Tu signales le livre « {{title}} » de {{name}}.",
+    "reasonLabel": "Motif principal de signalement",
+    "reasons": {
+      "spamAccount": "Spam (publicité abusive)",
+      "harassment": "Harcèlement ou malveillance",
+      "impersonation": "Usurpation d'identité",
+      "inappropriate": "Contenu inapproprié",
+      "illegal": "Contenu illégal",
+      "otherAccount": "Autre motif de comportement",
+      "offensive": "Contenu offensant / haineux",
+      "plagiarism": "Plagiat (droits d'auteur)",
+      "spamStory": "Spam ou publicité clandestine",
+      "forbidden": "Contenu interdit ou choquant",
+      "otherStory": "Autre infraction éditoriale"
+    },
+    "detailsLabel": "Précisions additionnelles (optionnel)",
+    "detailsPlaceholder": "Décris précisément les indices ou liens qui enfreignent la charte d'utilisation…",
+    "submit": "Envoyer le signalement"
+  },
+  "image": {
+    "selectImage": "Sélectionne une image.",
+    "tooLarge": "L'image ne doit pas dépasser 5 Mo.",
+    "bannerFailed": "Impossible d'envoyer la bannière. Réessaie.",
+    "avatarFailed": "Impossible d'envoyer l'image. Réessaie.",
+    "cropAvatar": "Rogner l'avatar",
+    "cropAvatarHint": "Déplace l'image et ajuste le zoom avant de valider.",
+    "cropBanner": "Rogner la bannière",
+    "cropBannerHint": "Déplace l'image et ajuste le zoom pour obtenir une bannière horizontale.",
+    "zoom": "Zoom",
+    "sending": "Envoi…",
+    "confirm": "Valider",
+    "cropFailed": "Impossible de rogner l'image."
+  },
+  "banner": {
+    "alt": "Bannière du profil",
+    "settings": "Paramètres de profil",
+    "change": "Changer la bannière",
+    "changeDecor": "Changer de décor",
+    "import": "Importer une bannière",
+    "image": "Image",
+    "preset": "Bannière prédéfinie {{n}}"
+  },
+  "avatar": {
+    "change": "Changer l'avatar"
+  },
+  "header": {
+    "editProfile": "Modifier mon profil"
+  },
+  "follow": {
+    "friends": "Amis",
+    "unfollow": "Ne plus suivre",
+    "followBack": "Suivre en retour",
+    "follow": "Suivre",
+    "following": "Abonné"
+  },
+  "actions": {
+    "message": "Message",
+    "reportProfile": "Signaler ce profil",
+    "unblockProfile": "Débloquer ce profil",
+    "blockProfile": "Bloquer ce profil",
+    "unblock": "Débloquer",
+    "noBlocked": "Aucun utilisateur n'est actuellement bloqué."
+  },
+  "stats": {
+    "following": "Suivis",
+    "followers": "Abonnés",
+    "friends": "Amis",
+    "likes": "J'aime",
+    "likesReceived": "J'aime reçus",
+    "followerCount": "Abonnés : {{count}}"
+  },
+  "bio": {
+    "edit": "Modifier",
+    "empty": "Un univers à découvrir, une histoire à partager.",
+    "placeholder": "Parle de ce que tu aimes lire et écrire…",
+    "favoriteGenres": "Mes genres de prédilection",
+    "noGenre": "Aucun genre à l'affiche.",
+    "addGenre": "Ajouter",
+    "removeGenre": "Retirer {{genre}}",
+    "save": "Sauvegarder"
+  },
+  "journey": {
+    "mine": "Mon parcours",
+    "theirs": "Son parcours",
+    "reader": "Lecteur",
+    "author": "Auteur",
+    "level": "Niveau {{level}}",
+    "progress": "Progression {{label}}",
+    "toNext": "Encore {{xp}} XP avant le niveau {{level}}."
+  },
+  "showcase": {
+    "aria": "Trophées à la une",
+    "pick": "À mettre en avant",
+    "empty": "À découvrir",
+    "seeMine": "Voir mes trophées et légendes",
+    "seeTheirs": "Voir ses trophées et légendes",
+    "myTrophies": "Mes trophées",
+    "theirTrophies": "Ses trophées",
+    "tapToPick": "Touche un emplacement pour choisir",
+    "chooseTitle": "Choisir un trophée",
+    "remove": "Retirer",
+    "noneUnlocked": "Aucun trophée débloqué pour le moment. Continue ton aventure !",
+    "allMine": "Tous mes trophées"
+  },
+  "activity": {
+    "title": "Activité littéraire",
+    "booksRead": "Livres lus",
+    "booksWritten": "Livres écrits"
+  },
+  "popularity": {
+    "tooltip": "Popularité Plume — basée sur les lectures (40 %), les j'aime reçus (25 %) et les abonnés (35 %).",
+    "badge": "Popularité niv. {{level}} · {{name}}",
+    "toNext": "{{percent}} % vers {{name}}"
+  },
+  "tabs": {
+    "aria": "Publications et lectures",
+    "myWritings": "Mes écrits ({{count}})",
+    "theirWritings": "Ses écrits ({{count}})",
+    "myReadings": "Mes lectures",
+    "theirReadings": "Ses lectures"
+  },
+  "writings": {
+    "emptyOwnTitle": "Ta première histoire commence ici",
+    "emptyTitle": "Une première histoire à venir",
+    "emptyOwnText": "Donne vie à tes idées, un chapitre à la fois.",
+    "emptyText": "Les histoires publiées apparaîtront ici.",
+    "writeFirst": "Écrire mon premier chapitre",
+    "published": "Livres publiés",
+    "total": "Total : {{count}}",
+    "publishedOwnHint": "Tes livres publiés. Touche un livre pour gérer ses chapitres.",
+    "publishedHint": "Les livres publiés par {{name}}.",
+    "noPublished": "Aucun livre n'a encore été publié.",
+    "drafts": "Brouillons",
+    "draftsHint": "Tes textes en cours d’écriture, visibles par toi seul.",
+    "noDrafts": "Aucun brouillon pour le moment.",
+    "draftBadge": "Brouillon"
+  },
+  "story": {
+    "options": "Options de l'histoire",
+    "report": "Signaler l'histoire",
+    "edit": "Modifier l'histoire",
+    "continue": "Continuer l'écriture",
+    "unpublish": "Dépublier l'histoire",
+    "publish": "Publier l'histoire",
+    "delete": "Supprimer l'histoire",
+    "read": "Lire l'histoire"
+  },
+  "library": {
+    "all": "Tout",
+    "inProgress": "En cours",
+    "completed": "Terminés",
+    "favorites": "Favoris",
+    "readLater": "À lire",
+    "emptyTitle": "Étagère inoccupée",
+    "emptyText": "Ajoute des livres en favoris ou à ta liste de lecture pour les retrouver ici.",
+    "tapHint": "Touche un livre pour changer son statut de lecture.",
+    "favorite": "Favori",
+    "by": "Par {{name}}",
+    "markInProgress": "En cours",
+    "markCompleted": "Terminée",
+    "markReadLater": "À lire plus tard",
+    "remove": "Retirer",
+    "notShared": "Ce lecteur ne partage pas ses lectures."
+  },
+  "discover": {
+    "title": "À découvrir",
+    "previous": "Précédent",
+    "next": "Suivant"
+  },
+  "book": {
+    "chapterOne": "Chapitre I",
+    "motto": "La Plume et l'Ancre",
+    "opening": "Ouverture du grimoire…"
+  },
+  "manage": {
+    "title": "Régie de manuscrit",
+    "toDraft": "Brouillon",
+    "publish": "Publier",
+    "publishAnother": "Publier un autre chapitre",
+    "noChapters": "Aucun chapitre n'a encore été publié pour cette œuvre.",
+    "writeFirst": "Composer le premier chapitre",
+    "publishedOn": "Paru le {{date}} • ",
+    "words": "{{count}} mots",
+    "edit": "Éditer"
+  },
+  "chapter": {
+    "defaultTitle": "Chapitre {{n}} : ",
+    "revise": "Réviser le texte",
+    "publishNew": "Publier un chapitre",
+    "titleLabel": "Titre du chapitre",
+    "titlePlaceholder": "Ex. Chapitre 5 : Les Voiles célestes",
+    "contentLabel": "Contenu du récit",
+    "tip": "Astuce : sépare tes paragraphes par une ligne vide.",
+    "contentPlaceholder": "Écris ton chapitre ici…",
+    "deleteConfirm": "Supprimer définitivement ce chapitre ?",
+    "delete": "Détruire",
+    "saveAndPublish": "Sauvegarder et publier"
+  },
+  "trophies": {
+    "closeAria": "Fermer les trophées",
+    "intro": "Débloque des trophées en lisant et en écrivant.",
+    "tabReader": "Lecteur ({{count}})",
+    "tabAuthor": "Auteur ({{count}})",
+    "search": "Rechercher…",
+    "globalProgress": "Progression globale",
+    "earnedRemaining": "Obtenus : {{earned}} • Restants : {{remaining}}",
+    "readingTitle": "Trophées de lecture",
+    "readingText": "La certification d'authenticité est réservée aux auteurs ; tes trophées de lecture restent suivis ici.",
+    "certified": "✓ Auteur certifié",
+    "certifiedText": "Cet auteur a débloqué au moins 80 % des accomplissements auteur.",
+    "notCertified": "Non certifié",
+    "required": "Requis : {{required}} accomplissements (80/100). Encore {{left}} à débloquer.",
+    "byRarity": "Répartition par rareté",
+    "commonShare": "Commun (60 %)",
+    "recent": "Derniers trophées débloqués",
+    "searchResults": "Recherche ({{query}}) : {{count}} résultats",
+    "revealRiddle": "Touche pour révéler l'énigme",
+    "riddleToFind": "Énigme à découvrir",
+    "seeDetail": "Touche pour revoir le détail",
+    "earnedOn": "Obtenu le {{date}}",
+    "noMatch": "Aucun trophée ne correspond à ta recherche.",
+    "adminTitle": "Statut de certification (réservé à l'administration)",
+    "adminAnalyzed": "Compte analysé : <b>{{name}}</b> ({{role}})",
+    "adminCompliance": "Conformité de certification automatique :",
+    "adminCertified": "✓ CERTIFIÉ AUTOMATIQUEMENT",
+    "adminNotCertified": "NON CERTIFIÉ (seuil de 80 % des accomplissements auteur non atteint)",
+    "adminNotApplicable": "NON APPLICABLE (certification réservée aux auteurs)",
+    "adminNote": "✓ Les comptes Auteur sont certifiés automatiquement dès qu'ils franchissent le seuil de 80 % des trophées d'écriture."
+  },
+  "enigma": {
+    "mysteryBadge": "??? — Badge mystère",
+    "unlocked": "Trophée débloqué",
+    "title": "Énigme",
+    "hidden": " • Caché",
+    "hint": "Indice",
+    "secret": "Ce badge reste secret : sa nature exacte ne se révélera qu'une fois débloqué."
+  },
+  "meta": {
+    "title": "Modifier les métadonnées de l'œuvre",
+    "storyTitle": "Titre de l'histoire",
+    "synopsis": "Synopsis / description",
+    "genre": "Genre",
+    "ageRating": "Classification d'âge",
+    "ageAll": "Tout public",
+    "age16": "Ado averti (16+)",
+    "age18": "Strict (+18)",
+    "tags": "Mots-clés / tags (séparés par une virgule)",
+    "tagsPlaceholder": "Ex. : Cyberpunk, Romance, Enquête",
+    "save": "Enregistrer"
+  },
+  "delete": {
+    "title": "Supprimer « {{title}} » ?",
+    "text": "Cette action est irréversible. L'œuvre, ses chapitres parus, ses brouillons, ses commentaires et ses statistiques de lecture seront définitivement effacés de la plateforme."
+  },
+  "role": {
+    "confirmTitle": "Confirmer la modification ?",
+    "confirmText": "Cette modification ne pourra être faite qu'une <b>seule et unique fois</b> par compte. Une fois confirmée, ton type de compte sera définitivement réglé sur <u>{{role}}</u>."
+  },
+  "list": {
+    "aria": "Liste",
+    "private": "Cette information est privée.",
+    "privateText": "L'utilisateur a restreint l'accès public à cette section de son profil.",
+    "noLikes": "Aucun j'aime reçu pour le moment.",
+    "likesOn": "J'aime reçus sur les œuvres de {{name}}.",
+    "likesNote": "Ce total cumule les j'aime de toutes les œuvres publiées.",
+    "noUser": "Aucun utilisateur trouvé"
+  }
+}

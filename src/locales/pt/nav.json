@@ -1,0 +1,70 @@
+{
+  "tabs": {
+    "home": "Início",
+    "library": "Biblioteca",
+    "libraryFull": "Biblioteca",
+    "messages": "Mensagens",
+    "profile": "Perfil",
+    "admin": "Admin",
+    "write": "Escrever",
+    "activeTab": "(aba ativa)"
+  },
+  "header": {
+    "openMenu": "Abrir menu",
+    "homeLogo": "Início do PLUME",
+    "lightMode": "Mudar para o modo claro",
+    "darkMode": "Mudar para o modo escuro",
+    "myProfile": "Meu perfil"
+  },
+  "notifications": {
+    "title": "Notificações",
+    "unread": "Notificações, não lidas: {{count}}",
+    "subtitle": "seguidores, comentários e curtidas",
+    "markAllRead": "Marcar tudo como lido",
+    "empty": "Nenhuma notificação aqui.",
+    "unreadItem": "Não lida.",
+    "cat": {
+      "all": "Tudo",
+      "social": "Social",
+      "comment": "Coment.",
+      "reaction": "Reações",
+      "message": "Msg"
+    }
+  },
+  "writeReaderToast": "Para publicar suas próprias histórias, mude para uma conta de “Autor”: Perfil → Configurações → Conta → Tipo de conta.",
+  "menu": {
+    "label": "Menu principal",
+    "close": "Fechar menu",
+    "guest": "Leitor",
+    "stats": "<b>{{followers}}</b> seguidores · <b>{{following}}</b> seguindo",
+    "viewProfile": "Ver meu perfil",
+    "mainNav": "Navegação principal",
+    "home": "Início",
+    "explore": "Explorar",
+    "library": "Minha biblioteca",
+    "workshop": "Meu ateliê",
+    "messages": "Mensagens e clubes",
+    "achievements": "Conquistas",
+    "notifications": "Notificações",
+    "admin": "Administração",
+    "discover": "Descobrir",
+    "settings": "Configurações",
+    "privacy": "Privacidade",
+    "help": "Ajuda e suporte",
+    "helpToast": "Precisa de ajuda? Escreva para a equipe pelas Mensagens (conta verificada do administrador) ou veja Configurações › Sobre.",
+    "darkTheme": "Tema escuro",
+    "logoutConfirmLabel": "Confirmar saída",
+    "logoutQuestion": "Sair do PLUME?",
+    "logoutAction": "Sair",
+    "logout": "Sair"
+  },
+  "discover": {
+    "topReads": "Mais lidos",
+    "topFavorites": "Mais favoritados",
+    "trending": "Em alta",
+    "genres": "Gêneros",
+    "categories": "Categorias",
+    "ambiances": "Climas",
+    "formats": "Formatos"
+  }
+}

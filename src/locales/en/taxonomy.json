@@ -1,0 +1,71 @@
+{
+  "genre": {
+    "scienceFiction": "Science fiction",
+    "thrillerPolicier": "Thriller & Crime",
+    "thriller": "Thriller",
+    "thrillerPsychologique": "Psychological thriller",
+    "huisClos": "Locked room",
+    "romance": "Romance",
+    "fantasy": "Fantasy",
+    "fantastique": "Fantastic",
+    "realiste": "Realistic",
+    "contemporain": "Contemporary",
+    "drame": "Drama",
+    "poesie": "Poetry",
+    "historique": "Historical",
+    "action": "Action",
+    "aventure": "Adventure",
+    "mystere": "Mystery",
+    "policier": "Crime",
+    "surnaturel": "Supernatural",
+    "horreur": "Horror",
+    "epouvante": "Gothic horror",
+    "dystopie": "Dystopia",
+    "comedie": "Comedy",
+    "jeunesse": "Children",
+    "youngAdult": "Young Adult",
+    "nouvelle": "Short story",
+    "bibliotheque": "Library"
+  },
+  "category": {
+    "roman": "Novel",
+    "nouvelle": "Short story",
+    "fanfiction": "Fanfiction",
+    "poesie": "Poetry",
+    "essai": "Essay"
+  },
+  "ambiance": {
+    "sombre": "Dark",
+    "lumineux": "Bright",
+    "melancolique": "Melancholic",
+    "captivant": "Gripping",
+    "onirique": "Dreamlike",
+    "mysterieux": "Mysterious"
+  },
+  "format": {
+    "romanFleuve": "Saga",
+    "courtMetrageLitteraire": "Literary short",
+    "recueil": "Collection",
+    "microFictions": "Flash fiction"
+  },
+  "status": {
+    "brouillon": "Draft",
+    "publie": "Published",
+    "enCours": "Ongoing",
+    "termine": "Completed"
+  },
+  "language": {
+    "fr": "French",
+    "en": "English",
+    "es": "Spanish",
+    "pt": "Portuguese",
+    "ar": "Arabic",
+    "de": "German",
+    "francais": "French",
+    "anglais": "English",
+    "espagnol": "Spanish",
+    "portugais": "Portuguese",
+    "arabe": "Arabic",
+    "allemand": "German"
+  }
+}

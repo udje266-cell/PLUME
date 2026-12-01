@@ -1,0 +1,88 @@
+{
+  "similar": {
+    "title": "A los lectores también les gustó"
+  },
+  "live": {
+    "title": "Lectura en directo",
+    "sharedProgress": "Progreso compartido",
+    "nobodyReading": "Lectura en directo · nadie está leyendo ahora",
+    "connectionLost": "Conexión interrumpida. Reintentando automáticamente.",
+    "noCurrentReading": "No hay lectura en curso ahora.",
+    "noRecentReading": "Ninguna lectura compartida en los últimos 5 minutos.",
+    "percentOfChapter": "{{percent}} del capítulo",
+    "progressOf": "Progreso de {{name}}"
+  },
+  "topNav": {
+    "home": "Inicio",
+    "library": "Biblioteca",
+    "explore": "Explorar",
+    "write": "Escribir",
+    "messages": "Mensajes",
+    "achievements": "Logros",
+    "admin": "Admin",
+    "becomeAuthorAlert": "Para publicar tus propias historias, cambia a una cuenta de «Autor»: Perfil → Ajustes → Cuenta → Tipo de cuenta.",
+    "searchPlaceholder": "Busca una obra, un autor…",
+    "search": "Buscar",
+    "theme": "Tema",
+    "notifications": "Notificaciones",
+    "markAllRead": "Marcar todo leído",
+    "noNotifications": "No hay notificaciones.",
+    "profile": "Perfil"
+  },
+  "footer": {
+    "tagline": "Lee, escribe y comparte historias. Una comunidad de lectores y autores.",
+    "discover": "Descubrir",
+    "home": "Inicio",
+    "browse": "Explorar la biblioteca",
+    "achievements": "Logros",
+    "create": "Crear",
+    "writeWork": "Escribir una obra",
+    "becomeAuthor": "Hacerse autor",
+    "messages": "Mensajes",
+    "myProfile": "Mi perfil",
+    "community": "Comunidad",
+    "rules": "Normas de la comunidad",
+    "privacy": "Privacidad",
+    "terms": "Condiciones de uso",
+    "logout": "Cerrar sesión",
+    "copyright": "© {{year}} PLUME — Todos los derechos reservados.",
+    "madeWith": "Hecho con"
+  },
+  "welcome": {
+    "title": "Bienvenido a PLUME",
+    "greeting": "Qué alegría tenerte con nosotros, <b>{{username}}</b>",
+    "tagline": "Lee, escribe, comparte: tu imaginación cobra vida.",
+    "readerMode": "Tu cuenta se creó en <mode>modo Lector</mode>. Puedes hacerte <b>Autor</b> cuando quieras desde <b>Perfil → Ajustes → Tipo de cuenta</b>.",
+    "birthDate": "Tu fecha de nacimiento",
+    "birthDateHint": "Necesaria para mostrarte obras adecuadas a tu edad. Sin ella, algunas obras permanecen ocultas.",
+    "saving": "Guardando…",
+    "start": "Empezar a leer",
+    "tip": "Consejo: también puedes crear una contraseña en <b>Perfil → Ajustes</b> para iniciar sesión con tu correo.",
+    "errors": {
+      "missing": "Indica tu fecha de nacimiento.",
+      "invalid": "Fecha no válida.",
+      "tooYoung": "Debes tener al menos 13 años para usar PLUME.",
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+    }
+  },
+  "install": {
+    "title": "Instalar PLUME",
+    "iosHint": "Toca <share></share> y luego <b>«Añadir a pantalla de inicio»</b> <plus></plus>",
+    "benefits": "Acceso rápido, notificaciones y pantalla completa, como una app de verdad.",
+    "install": "Instalar"
+  },
+  "google": {
+    "continue": "Continuar con Google",
+    "connecting": "Conectando…",
+    "failed": "No se pudo iniciar sesión con Google.",
+    "failedRetry": "No se pudo iniciar sesión con Google. Inténtalo de nuevo.",
+    "noToken": "Google no devolvió ningún token.",
+    "cancelled": "Inicio de sesión cancelado.",
+    "offline": "Sin conexión a Internet."
+  },
+  "verified": {
+    "label": "Cuenta verificada",
+    "title": "Cuenta verificada",
+    "tooltip": "Cuenta verificada por el equipo de PLUME."
+  }
+}

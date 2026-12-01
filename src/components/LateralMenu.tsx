@@ -13,6 +13,8 @@ import {
   Settings, Lock, HelpCircle, Moon, Sun, LogOut, X, ChevronRight,
 } from 'lucide-react';
 import { showToast } from '../utils/native';
+import { Trans, useTranslation } from 'react-i18next';
+import { getCurrentLanguage, isRtl } from '../i18n';
 import DiscoverSection from './lateralMenu/DiscoverSection';
 import { MENU_EVENTS, emitMenuEvent, useMenuContext, type MenuTab } from './lateralMenu/menuBridge';
 
@@ -36,13 +38,15 @@ const sectionTitle = 'px-6 pt-4 pb-1 text-[12px] font-semibold uppercase trackin
 function Badge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#7C3AED] text-white dark:bg-[#B9A2F1] dark:text-[#14100D] text-[12px] font-bold flex items-center justify-center">
+    <span className="ms-auto min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#7C3AED] text-white dark:bg-[#B9A2F1] dark:text-[#14100D] text-[12px] font-bold flex items-center justify-center">
       {count > 99 ? '99+' : count}
     </span>
   );
 }
 
 export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFilter, onLogout }: LateralMenuProps) {
+  const { t } = useTranslation('nav');
+  const rtl = isRtl(getCurrentLanguage());
   const ctx = useMenuContext();
   const panelRef = useRef<HTMLElement>(null);
   const touchStartX = useRef<number | null>(null);
@@ -76,12 +80,12 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
   const canWrite = user ? user.role !== 'Lecteur' : false;
 
   const mainItems: { tab: MenuTab; label: string; Icon: typeof Home; badge?: number }[] = [
-    { tab: 'home', label: 'Accueil', Icon: Home },
-    { tab: 'explore', label: 'Explorer', Icon: Compass },
-    { tab: 'library', label: 'Ma bibliothèque', Icon: LibraryBig },
-    ...(canWrite ? [{ tab: 'write' as MenuTab, label: 'Mon atelier', Icon: PenTool }] : []),
-    { tab: 'messages', label: 'Messages & clubs', Icon: MessageSquare, badge: ctx.unreadMessages },
-    { tab: 'achievements', label: 'Succès', Icon: Trophy },
+    { tab: 'home', label: t('menu.home'), Icon: Home },
+    { tab: 'explore', label: t('menu.explore'), Icon: Compass },
+    { tab: 'library', label: t('menu.library'), Icon: LibraryBig },
+    ...(canWrite ? [{ tab: 'write' as MenuTab, label: t('menu.workshop'), Icon: PenTool }] : []),
+    { tab: 'messages', label: t('menu.messages'), Icon: MessageSquare, badge: ctx.unreadMessages },
+    { tab: 'achievements', label: t('menu.achievements'), Icon: Trophy },
   ];
 
   const touchStartY = useRef<number | null>(null);
@@ -99,10 +103,11 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
     if (!swipeAxis.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
       swipeAxis.current = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
     }
-    if (swipeAxis.current === 'x') setDragX(Math.min(0, dx));
+    // En RTL le volet est a droite : on le referme en glissant vers la droite.
+    if (swipeAxis.current === 'x') setDragX(rtl ? Math.max(0, dx) : Math.min(0, dx));
   };
   const onTouchEnd = () => {
-    if (dragX < -SWIPE_CLOSE_PX) onClose();
+    if (Math.abs(dragX) > SWIPE_CLOSE_PX) onClose();
     touchStartX.current = null;
     touchStartY.current = null;
     swipeAxis.current = null;
@@ -120,13 +125,13 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Menu principal"
+        aria-label={t('menu.label')}
         aria-hidden={!isOpen}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
         style={dragX ? { transform: `translateX(${dragX}px)`, transition: 'none' } : undefined}
-        className={`fixed inset-y-0 left-0 z-50 h-[100dvh] w-[84%] max-w-[340px] flex flex-col bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] rounded-r-[24px] shadow-[8px_0_32px_rgba(36,26,20,0.10)] dark:shadow-[8px_0_32px_rgba(0,0,0,0.4)] transition-transform duration-300 ease-out pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ${isOpen ? 'translate-x-0' : '-translate-x-full invisible'}`}
+        className={`fixed inset-y-0 start-0 z-50 h-[100dvh] w-[84%] max-w-[340px] flex flex-col bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] rounded-e-[24px] shadow-[8px_0_32px_rgba(36,26,20,0.10)] rtl:shadow-[-8px_0_32px_rgba(36,26,20,0.10)] dark:shadow-[8px_0_32px_rgba(0,0,0,0.4)] transition-transform duration-300 ease-out pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ${isOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full invisible'}`}
       >
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]">
           {/* En-tete : profil compact */}
@@ -138,25 +143,25 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
                 <div className="w-12 h-12 rounded-full bg-[#D7C9F7] dark:bg-[#3A2F27] shrink-0" aria-hidden />
               )}
               <div className="min-w-0 flex-1">
-                <p className="font-serif text-[17px] font-semibold leading-tight truncate">{user?.username ?? 'Lecteur'}</p>
+                <p className="font-serif text-[17px] font-semibold leading-tight truncate">{user?.username ?? t('menu.guest')}</p>
                 {user && <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992] truncate">@{user.username}</p>}
                 {user && (
                   <p className="mt-1 text-[12px] text-[#6B5A48] dark:text-[#B8A992]">
-                    <strong className="text-[#241A14] dark:text-[#F1E8DA]">{user.followersCount}</strong> abonnés · <strong className="text-[#241A14] dark:text-[#F1E8DA]">{user.followingCount}</strong> abonnements
+                    <Trans t={t} i18nKey="menu.stats" values={{ followers: user.followersCount, following: user.followingCount }} components={{ b: <strong className="text-[#241A14] dark:text-[#F1E8DA]" /> }} />
                   </p>
                 )}
               </div>
-              <button type="button" onClick={onClose} aria-label="Fermer le menu" className="-mr-1 -mt-1 h-10 w-10 shrink-0 flex items-center justify-center rounded-full text-[#6B5A48] dark:text-[#B8A992] hover:bg-[#EBE4FB] dark:hover:bg-[#2A221C]">
+              <button type="button" onClick={onClose} aria-label={t('menu.close')} className="-me-1 -mt-1 h-10 w-10 shrink-0 flex items-center justify-center rounded-full text-[#6B5A48] dark:text-[#B8A992] hover:bg-[#EBE4FB] dark:hover:bg-[#2A221C]">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <button type="button" onClick={() => go('profile')} className="mt-1 ml-2 min-h-[44px] inline-flex items-center gap-1 px-2 text-[14px] font-semibold text-[#7C3AED] dark:text-[#B9A2F1]">
-              Voir mon profil <ChevronRight className="w-4 h-4" aria-hidden />
+            <button type="button" onClick={() => go('profile')} className="mt-1 ms-2 min-h-[44px] inline-flex items-center gap-1 px-2 text-[14px] font-semibold text-[#7C3AED] dark:text-[#B9A2F1]">
+              {t('menu.viewProfile')} <ChevronRight className="w-4 h-4 rtl:rotate-180" aria-hidden />
             </button>
           </div>
 
           {/* Navigation principale */}
-          <nav aria-label="Navigation principale" className="px-3">
+          <nav aria-label={t('menu.mainNav')} className="px-3">
             {mainItems.map(({ tab, label, Icon, badge }) => {
               const active = ctx.activeTab === tab;
               return (
@@ -169,59 +174,59 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
             })}
             <button type="button" onClick={act(() => emitMenuEvent(MENU_EVENTS.openNotifications))} className={`${rowBase} ${rowIdle}`}>
               <Bell className="w-5 h-5 shrink-0" aria-hidden />
-              <span>Notifications</span>
+              <span>{t('menu.notifications')}</span>
               <Badge count={ctx.unreadNotifications} />
             </button>
             {isAdmin && (
               <button type="button" aria-current={ctx.activeTab === 'admin' ? 'page' : undefined} onClick={() => go('admin')} className={`${rowBase} ${ctx.activeTab === 'admin' ? rowActive : rowIdle}`}>
                 <ShieldCheck className="w-5 h-5 shrink-0" aria-hidden />
-                <span>Administration</span>
+                <span>{t('menu.admin')}</span>
               </button>
             )}
           </nav>
 
           <div className="mx-6 my-2 h-px bg-[#ECE7F3] dark:bg-[#3A2F27]" />
-          <p className={sectionTitle}>Découvrir</p>
+          <p className={sectionTitle}>{t('menu.discover')}</p>
           <DiscoverSection activeFilter={activeFilter} onSelect={(type, value) => { onFilterSelect(type, value); onClose(); }} />
 
           <div className="mx-6 my-2 h-px bg-[#ECE7F3] dark:bg-[#3A2F27]" />
           <div className="px-3 pb-2">
             <button type="button" onClick={act(() => emitMenuEvent(MENU_EVENTS.openSettings))} className={`${rowBase} ${rowIdle}`}>
-              <Settings className="w-5 h-5 shrink-0" aria-hidden /><span>Paramètres</span>
+              <Settings className="w-5 h-5 shrink-0" aria-hidden /><span>{t('menu.settings')}</span>
             </button>
             <button type="button" onClick={act(() => emitMenuEvent(MENU_EVENTS.openSettings, { section: 'privacy' }))} className={`${rowBase} ${rowIdle}`}>
-              <Lock className="w-5 h-5 shrink-0" aria-hidden /><span>Confidentialité</span>
+              <Lock className="w-5 h-5 shrink-0" aria-hidden /><span>{t('menu.privacy')}</span>
             </button>
             <button
               id="sidebar-help-btn"
               type="button"
-              onClick={act(() => showToast('Besoin d\'aide ? Écris à l\'équipe depuis la Messagerie (compte vérifié de l\'administrateur) ou consulte Paramètres › À propos.'))}
+              onClick={act(() => showToast(t('menu.helpToast')))}
               className={`${rowBase} ${rowIdle}`}
             >
-              <HelpCircle className="w-5 h-5 shrink-0" aria-hidden /><span>Aide & support</span>
+              <HelpCircle className="w-5 h-5 shrink-0" aria-hidden /><span>{t('menu.help')}</span>
             </button>
             <button type="button" role="switch" aria-checked={ctx.darkMode} onClick={() => emitMenuEvent(MENU_EVENTS.toggleTheme)} className={`${rowBase} ${rowIdle}`}>
               {ctx.darkMode ? <Sun className="w-5 h-5 shrink-0" aria-hidden /> : <Moon className="w-5 h-5 shrink-0" aria-hidden />}
-              <span>Thème sombre</span>
-              <span className={`ml-auto w-10 h-6 rounded-full p-0.5 transition-colors ${ctx.darkMode ? 'bg-[#B9A2F1]' : 'bg-[#D7C9F7]'}`} aria-hidden>
-                <span className={`block w-5 h-5 rounded-full bg-white dark:bg-[#14100D] transition-transform ${ctx.darkMode ? 'translate-x-4' : ''}`} />
+              <span>{t('menu.darkTheme')}</span>
+              <span className={`ms-auto w-10 h-6 rounded-full p-0.5 transition-colors ${ctx.darkMode ? 'bg-[#B9A2F1]' : 'bg-[#D7C9F7]'}`} aria-hidden>
+                <span className={`block w-5 h-5 rounded-full bg-white dark:bg-[#14100D] transition-transform ${ctx.darkMode ? 'translate-x-4 rtl:-translate-x-4' : ''}`} />
               </span>
             </button>
             {confirmLogout ? (
-              <div className="mt-1 p-3 rounded-[16px] bg-[#FFF1EC] dark:bg-[#2A1812]" role="alertdialog" aria-label="Confirmer la déconnexion">
-                <p className="text-[14px] mb-2">Te déconnecter de PLUME ?</p>
+              <div className="mt-1 p-3 rounded-[16px] bg-[#FFF1EC] dark:bg-[#2A1812]" role="alertdialog" aria-label={t('menu.logoutConfirmLabel')}>
+                <p className="text-[14px] mb-2">{t('menu.logoutQuestion')}</p>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setConfirmLogout(false)} className="flex-1 min-h-[44px] rounded-full text-[14px] font-semibold bg-white dark:bg-[#1E1814]">Annuler</button>
-                  <button id="sidebar-logout-btn" type="button" onClick={act(onLogout)} className="flex-1 min-h-[44px] rounded-full text-[14px] font-semibold bg-[#B3361A] text-white dark:bg-[#FF8A6E] dark:text-[#14100D]">Se déconnecter</button>
+                  <button type="button" onClick={() => setConfirmLogout(false)} className="flex-1 min-h-[44px] rounded-full text-[14px] font-semibold bg-white dark:bg-[#1E1814]">{t('common:cancel')}</button>
+                  <button id="sidebar-logout-btn" type="button" onClick={act(onLogout)} className="flex-1 min-h-[44px] rounded-full text-[14px] font-semibold bg-[#B3361A] text-white dark:bg-[#FF8A6E] dark:text-[#14100D]">{t('menu.logoutAction')}</button>
                 </div>
               </div>
             ) : (
               <button type="button" onClick={() => setConfirmLogout(true)} className={`${rowBase} text-[#B3361A] dark:text-[#FF8A6E] hover:bg-[#FFF1EC] dark:hover:bg-[#2A1812]`}>
-                <LogOut className="w-5 h-5 shrink-0" aria-hidden /><span>Déconnexion</span>
+                <LogOut className="w-5 h-5 shrink-0" aria-hidden /><span>{t('menu.logout')}</span>
               </button>
             )}
           </div>
-          <p className="px-6 pb-4 text-[12px] text-[#9A8F86] dark:text-[#8C7F72]">PLUME · version {APP_VERSION}</p>
+          <p className="px-6 pb-4 text-[12px] text-[#9A8F86] dark:text-[#8C7F72]">PLUME · {t('common:version', { version: APP_VERSION })}</p>
         </div>
       </aside>
     </>

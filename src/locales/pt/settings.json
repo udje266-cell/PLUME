@@ -1,0 +1,377 @@
+{
+  "title": "Configurações",
+  "backToSettings": "Voltar às configurações",
+  "closeSettings": "Fechar configurações",
+  "searchLabel": "Pesquisar nas configurações",
+  "searchPlaceholder": "Pesquisar uma configuração",
+  "noResults": "Nenhuma configuração corresponde a “{{query}}”.",
+  "groups": {
+    "account": "Conta",
+    "preferences": "Preferências",
+    "support": "Suporte"
+  },
+  "sections": {
+    "account": {
+      "title": "Conta",
+      "desc": "Nome de usuário, e-mail, senha, tipo de conta",
+      "keywords": "nome usuário biografia e-mail email endereço senha tipo de conta leitor autor data de nascimento idade estatísticas sair sessão"
+    },
+    "public-profile": {
+      "title": "Perfil público",
+      "desc": "O que a comunidade vê de você",
+      "keywords": "perfil público avatar foto banner bio vitrine prévia"
+    },
+    "privacy": {
+      "title": "Privacidade e segurança",
+      "desc": "Visibilidade, mensagens, bloqueios, acessos",
+      "keywords": "perfil privado seguidores seguindo amigos menções compartilhar minhas leituras conquistas sexo popularidade vitrine mensagens privadas quem pode me escrever seguir comentar contas bloqueadas bloqueio segurança senha sessões autenticação"
+    },
+    "notifications": {
+      "title": "Notificações",
+      "desc": "Push, sons e categorias",
+      "keywords": "notificações push sons alertas capítulos comentários respostas seguidores conquistas mensagens"
+    },
+    "reading": {
+      "title": "Leitura",
+      "desc": "Tema de leitura, tamanho, fonte",
+      "keywords": "leitura leitor tema tamanho fonte tipografia entrelinha tela cheia histórico"
+    },
+    "write": {
+      "title": "Escrita",
+      "desc": "Rascunhos e confirmações",
+      "keywords": "escrita rascunhos salvar excluir confirmação autor"
+    },
+    "appearance": {
+      "title": "Aparência",
+      "desc": "Claro, escuro ou sistema",
+      "keywords": "aparência tema claro escuro sistema modo noturno"
+    },
+    "language": {
+      "title": "Idioma e região",
+      "desc": "Português",
+      "keywords": "idioma região francês inglês espanhol português árabe alemão país"
+    },
+    "data": {
+      "title": "Dados",
+      "desc": "Baixar meus dados, excluir minha conta",
+      "keywords": "dados baixar exportar portabilidade excluir conta exclusão lgpd rgpd"
+    },
+    "help": {
+      "title": "Ajuda",
+      "desc": "Perguntas frequentes e relatar um problema",
+      "keywords": "ajuda faq suporte problema bug relatar contato"
+    },
+    "terms": {
+      "title": "Termos de uso",
+      "desc": "As regras do PLUME",
+      "keywords": "termos de uso regras direitos autorais"
+    },
+    "privacy-policy": {
+      "title": "Política de privacidade",
+      "desc": "Como protegemos seus dados",
+      "keywords": "política de privacidade lgpd dados cookies direitos menores"
+    },
+    "about": {
+      "title": "Sobre",
+      "desc": "Versão do app",
+      "keywords": "sobre versão aplicativo plume"
+    }
+  },
+  "about": {
+    "tagline": "Escrita e leitura",
+    "version": "Versão {{version}}"
+  },
+  "appearance": {
+    "groupLabel": "Tema do app",
+    "light": {
+      "label": "Claro",
+      "desc": "Fundo creme, ideal durante o dia"
+    },
+    "dark": {
+      "label": "Escuro",
+      "desc": "Descansa os olhos à noite"
+    },
+    "system": {
+      "label": "Sistema",
+      "desc": "Segue a configuração do seu aparelho"
+    },
+    "readerNote": "O tema de leitura é ajustado à parte, em Configurações › Leitura."
+  },
+  "language": {
+    "groupLabel": "Idioma do app",
+    "note": "A mudança é imediata. Datas e números seguem o idioma escolhido. As histórias continuam no idioma do autor."
+  },
+  "terms": {
+    "summary": "Boas-vindas ao Plume. Ao usar nosso serviço de divulgação de histórias, você concorda em não publicar plágio, respeitar os direitos autorais dos criadores e agir com respeito e cortesia nos comentários. Qualquer obra que viole nossas regras editoriais será moderada sem aviso prévio.",
+    "fullVersion": "Versão completa: <a>termos de uso</a>."
+  },
+  "privacyPolicy": {
+    "meta": "Versão {{version}} · em vigor desde {{date}}",
+    "toc": "Sumário",
+    "frenchOnly": "Por enquanto, esta política está disponível apenas em francês."
+  },
+  "publicProfile": {
+    "editName": "Editar meu nome de usuário e biografia",
+    "chooseVisible": "Escolher o que fica visível (seguidores, leituras, vitrine…)",
+    "noBio": "Ainda não há biografia.",
+    "private": "Perfil privado",
+    "public": "Perfil público",
+    "photoNote": "Sua foto e seu banner são alterados direto no seu perfil, tocando na imagem.",
+    "viewProfile": "Ver meu perfil"
+  },
+  "data": {
+    "httpError": "Erro {{status}}",
+    "networkError": "erro de rede",
+    "serverError": "erro do servidor",
+    "exportReady": "Sua exportação está pronta: o arquivo JSON foi baixado.",
+    "exportFailed": "A exportação falhou: {{reason}}.",
+    "deleteConfirm": "ATENÇÃO: você quer mesmo excluir sua conta do Plume para sempre? Essa ação é irreversível.",
+    "deleted": "Sua conta e seus dados foram excluídos. Até logo!",
+    "deleteFailed": "A exclusão falhou: {{reason}}. Tente novamente mais tarde.",
+    "exportTitle": "Baixar meus dados",
+    "exportDesc": "Receba uma cópia do seu perfil, histórias, comentários, mensagens enviadas, leituras e configurações em formato JSON. Senhas e tokens de segurança nunca são incluídos.",
+    "preparing": "Preparando…",
+    "deleteTitle": "Excluir minha conta",
+    "deleteDesc": "Todos os seus dados do Plume serão apagados para sempre: perfil, histórias, comentários, mensagens e progresso.",
+    "deleteAction": "Excluir definitivamente"
+  },
+  "help": {
+    "intro": "Avisos legais, suporte e artigos de ajuda do app Plume.",
+    "reportTitle": "Relatar um problema técnico",
+    "reportPlaceholder": "Descreva o problema encontrado…",
+    "reportSent": "Obrigado! Seu relato foi enviado à equipe do PLUME.",
+    "reportFailed": "Não foi possível enviar o relato: {{reason}}. Tente de novo.",
+    "connection": "conexão",
+    "reportEmpty": "Escreva uma explicação antes de enviar.",
+    "sendToSupport": "Enviar ao suporte",
+    "faqTitle": "Perguntas frequentes (ajuda)",
+    "hide": "Ocultar",
+    "show": "Ver",
+    "faq1q": "P: Como adiciono um livro?",
+    "faq1a": "R: Vá até a aba “Escrever” (se sua conta for de Autor) e toque no ícone da pena.",
+    "faq2q": "P: Os leitores veem quem eu sou?",
+    "faq2a": "R: Sim, mas você pode deixar seu perfil privado ou ocultar seus seguidores em “Privacidade”."
+  },
+  "writing": {
+    "intro": "Configurações do seu ateliê de escrita.",
+    "draftsTitle": "Rascunhos",
+    "draftsDesc": "Suas obras arquivadas ou não publicadas.",
+    "draftsSaved": "Rascunhos salvos: {{count}}",
+    "confirmDeleteTitle": "Confirmar antes de excluir",
+    "confirmDeleteDesc": "Pedir confirmação antes de excluir seus capítulos ou histórias.",
+    "overview": "Visão geral",
+    "published": "Publicadas",
+    "drafts": "Rascunhos"
+  },
+  "reading": {
+    "intro": "Tamanho do texto, fonte e tema de leitura.",
+    "themeTitle": "Tema de leitura",
+    "themes": {
+      "light": "Claro",
+      "dark": "Escuro",
+      "sepia": "Sépia"
+    },
+    "themeSet": "Tema de leitura: {{theme}}",
+    "fontSize": "Tamanho da fonte",
+    "sizes": {
+      "small": "Pequena (12px)",
+      "standard": "Padrão (15px)",
+      "large": "Grande (18px)",
+      "xlarge": "Muito grande (22px)"
+    },
+    "fontFamily": "Fonte",
+    "fonts": {
+      "sans": "Sem serifa (Inter, moderna)",
+      "serif": "Serifada (Playfair, literária)",
+      "mono": "Monoespaçada (JetBrains, técnica)"
+    },
+    "fullscreen": "Ocultar a barra de abas (tela cheia)",
+    "history": "Histórico de leitura",
+    "clearConfirm": "Apagar todo o seu histórico de leitura? É definitivo.",
+    "cleared": "Histórico de leitura apagado!",
+    "clearFailed": "Não foi possível apagar. Tente de novo.",
+    "clearAll": "Apagar todo o histórico",
+    "historyPrivate": "Seu histórico de leitura é privado: só você o vê."
+  },
+  "notifications": {
+    "intro": "Escolha quais notificações você recebe.",
+    "push": "Notificações push",
+    "pushDesc": "Receba alertas mesmo com o app fechado (web / PWA instalado).",
+    "enabled": "Ativadas",
+    "blocked": "Bloqueadas: permita no navegador",
+    "enable": "Ativar",
+    "sounds": "Sons de notificação",
+    "soundsDesc": "Ative ou desative os sons e ajuste o volume.",
+    "volume": "Volume",
+    "soundTypes": {
+      "message": "Mensagem privada",
+      "reply": "Resposta / comentário",
+      "groupInvite": "Convite para grupo",
+      "achievement": "Conquista desbloqueada"
+    },
+    "test": "Testar",
+    "cats": {
+      "newChapters": "Novos capítulos de autores que você segue",
+      "newChaptersDesc": "Receba um alerta quando sair um novo capítulo.",
+      "comments": "Comentários recebidos",
+      "commentsDesc": "Receba uma notificação para cada comentário na sua história.",
+      "replies": "Respostas aos comentários",
+      "repliesDesc": "Quando alguém responde à sua mensagem.",
+      "followers": "Novos seguidores",
+      "followersDesc": "Receba um incentivo quando um novo leitor seguir você.",
+      "achievements": "Conquistas desbloqueadas",
+      "achievementsDesc": "Comemore novas insígnias ou conquistas desbloqueadas.",
+      "dms": "Mensagens privadas",
+      "dmsDesc": "Alerta quando você recebe uma nova mensagem privada."
+    }
+  },
+  "security": {
+    "intro": "Proteja sua conta contra acessos não autorizados.",
+    "sessions": "Sessões ativas",
+    "thisDevice": "Este aparelho (sessão atual)",
+    "active": "Ativa",
+    "singleDevice": "O acompanhamento de vários aparelhos não está ativado: só sua sessão atual é exibida.",
+    "changePassword": "Alterar senha",
+    "currentPassword": "Senha atual",
+    "newPassword": "Nova senha",
+    "confirmPassword": "Confirmar nova senha",
+    "saving": "Salvando…",
+    "editPassword": "Alterar senha…",
+    "authStatus": "Status de verificação",
+    "verified": "Conta verificada",
+    "notVerified": "Não verificada",
+    "blocked": "Contas bloqueadas"
+  },
+  "privacy": {
+    "intro": "Escolha o que os outros veem da sua atividade.",
+    "privateProfile": {
+      "label": "Perfil privado",
+      "desc": "Só os seguidores que você aceitar verão seus comentários e favoritos.",
+      "on": "Perfil agora é privado!",
+      "off": "Perfil público de novo!"
+    },
+    "showFollowers": {
+      "label": "Mostrar meus seguidores",
+      "desc": "Permitir que outras pessoas vejam minha lista de seguidores.",
+      "on": "Seguidores visíveis publicamente!",
+      "off": "Seguidores ocultos!"
+    },
+    "showFollowing": {
+      "label": "Mostrar quem eu sigo",
+      "desc": "Permitir que outras pessoas vejam os autores que eu sigo.",
+      "on": "Quem você segue agora é público!",
+      "off": "Quem você segue está oculto!"
+    },
+    "showFriends": {
+      "label": "Mostrar meus amigos",
+      "desc": "Permitir que outras pessoas vejam minha lista de amigos.",
+      "on": "Amigos visíveis publicamente!",
+      "off": "Amigos ocultos!"
+    },
+    "showMentions": {
+      "label": "Mostrar minhas menções",
+      "desc": "Permitir que outras pessoas vejam as menções que recebi.",
+      "on": "Menções visíveis publicamente!",
+      "off": "Menções ocultas!"
+    },
+    "showBooksRead": {
+      "label": "Compartilhar minhas leituras",
+      "desc": "Compartilhe sua leitura ao vivo e quantos livros você terminou. O compartilhamento fica desativado em perfil privado.",
+      "on": "Compartilhamento de leituras ativado!",
+      "off": "Compartilhamento de leituras desativado!"
+    },
+    "showBooksWritten": {
+      "label": "Mostrar quantos livros escrevi",
+      "desc": "Mostre no seu perfil quantos livros você escreveu.",
+      "on": "Número de livros escritos exibido!",
+      "off": "Número de livros escritos oculto!"
+    },
+    "showPalmares": {
+      "label": "Mostrar minhas conquistas",
+      "desc": "Mostre seu nível e seus troféus no perfil público. (Visível por padrão)",
+      "on": "Conquistas agora são públicas!",
+      "off": "Conquistas ocultas!"
+    },
+    "showGender": {
+      "label": "Mostrar meu gênero",
+      "desc": "Mostre seu gênero no seu perfil.",
+      "on": "Gênero agora é público!",
+      "off": "Gênero oculto!"
+    },
+    "showPlumePopularity": {
+      "label": "Mostrar minha popularidade no Plume",
+      "desc": "Mostre seu nível de popularidade no perfil (leituras, menções, seguidores). (Visível por padrão)",
+      "on": "Popularidade no Plume agora é pública!",
+      "off": "Popularidade no Plume oculta!"
+    },
+    "showcase": {
+      "label": "Mostrar a vitrine das minhas conquistas",
+      "desc": "Mostre no seu perfil os 3 troféus em destaque. (Visível por padrão)",
+      "on": "Vitrine de conquistas ativada!",
+      "off": "Vitrine de conquistas oculta!"
+    },
+    "allowMessages": {
+      "label": "Permitir mensagens privadas",
+      "desc": "Permita que visitantes iniciem uma conversa privada com você.",
+      "on": "Mensagens privadas ativadas!",
+      "off": "Mensagens privadas restritas!"
+    },
+    "whoCanFollow": "Quem pode me seguir",
+    "followSaved": "Preferências de seguidores salvas!",
+    "everyone": "Todo mundo",
+    "nobodyFollow": "Ninguém (bloquear novos seguidores)",
+    "whoCanComment": "Quem pode comentar minhas histórias",
+    "commentSaved": "Preferências de comentários salvas!",
+    "everyoneLoggedIn": "Todo mundo (leitores conectados)",
+    "followersOnly": "Só meus seguidores",
+    "nobodyComment": "Ninguém (desativar comentários)"
+  },
+  "account": {
+    "intro": "Seu nome, e-mail e tipo de conta.",
+    "editProfile": "Editar perfil",
+    "username": "Nome de usuário",
+    "unrestricted": "Alteração sem restrição.",
+    "usernameLocked": "Pode ser alterado a partir de {{date}} (1 vez a cada 30 dias).",
+    "usernameRule": "Só pode ser alterado uma vez a cada 30 dias.",
+    "bio": "Biografia",
+    "email": "Endereço de e-mail",
+    "emailCode": "Código de confirmação recebido por e-mail",
+    "emailCodeSent": "Um código de 6 dígitos foi enviado ao novo endereço para provar que ele é seu.",
+    "adminUnrestricted": "Administrador: alteração sem restrição.",
+    "emailLocked": "Pode ser alterado a partir de {{date}} (1 vez a cada 90 dias).",
+    "emailRule": "Só pode ser alterado uma vez a cada 90 dias. Um código de confirmação será enviado ao novo endereço.",
+    "saving": "Salvando…",
+    "saveChanges": "Salvar alterações",
+    "accountType": "Tipo de conta",
+    "roleAlreadyChanged": "Você já usou sua única alteração.",
+    "roleLocked": "Cada conta do Plume fica travada no tipo definitivo (atualmente: {{role}}).",
+    "roleImposed": "Este tipo de conta é fixo para esta conta.",
+    "chooseRole": "Escolha seu tipo de conta.",
+    "onlyOnce": "Você só pode fazer isso uma vez!",
+    "readerDesc": "Descobrir histórias e escrever comentários.",
+    "authorDesc": "Escrever e publicar suas próprias histórias.",
+    "confirmRole": "Confirmar esta alteração única",
+    "privateStats": "Minhas estatísticas privadas",
+    "privateStatsNote": "Só você vê esses números.",
+    "stats": {
+      "views": "Visualizações",
+      "visits": "Visitas",
+      "reads": "Leituras",
+      "finished": "Concluídas",
+      "mentions": "Menções",
+      "votes": "Votos",
+      "loyalty": "Fidelidade",
+      "completion": "Conclusão"
+    },
+    "createPassword": "Criar uma senha",
+    "createPasswordDesc": "Sua conta foi criada com o Google. Adicione uma senha para também entrar com e-mail.",
+    "confirmPassword": "Confirmar senha",
+    "creating": "Criando…",
+    "createPasswordAction": "Criar senha",
+    "session": "Sessão",
+    "sessionDesc": "Sair deste aparelho.",
+    "logoutConfirm": "Sair do PLUME neste aparelho?",
+    "dangerZone": "Zona de perigo",
+    "dangerDesc": "Todos os seus dados do Plume serão apagados para sempre."
+  }
+}

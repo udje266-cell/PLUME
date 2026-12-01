@@ -1,0 +1,59 @@
+{
+  "greeting": {
+    "morning": "bom dia, {{name}},",
+    "afternoon": "boa tarde, {{name}},",
+    "evening": "boa noite, {{name}},"
+  },
+  "header": {
+    "title": "O que você quer ler hoje?"
+  },
+  "search": {
+    "aria": "Buscar um livro ou um autor",
+    "placeholder": "O que você procura?",
+    "books": "Livros ({{count}})",
+    "accounts": "Contas ({{count}})",
+    "byAuthorGenre": "De {{author}} · {{genre}}",
+    "communityMember": "Membro da comunidade",
+    "noResults": "Nenhum resultado para “{{query}}”."
+  },
+  "section": {
+    "seeAll": "Ver tudo",
+    "seeAllOf": "Ver tudo: {{title}}"
+  },
+  "book": {
+    "discover": "Descobrir {{title}}"
+  },
+  "resume": {
+    "title": "Continuar lendo",
+    "seeLibrary": "Ver minha biblioteca",
+    "resumeBook": "Retomar {{title}}",
+    "progress": "Progresso de leitura",
+    "authorChapter": "{{author}} · Capítulo {{chapter}}",
+    "options": "Opções de leitura",
+    "closeOptions": "Fechar opções",
+    "addFavorite": "Adicionar aos favoritos",
+    "removeFavorite": "Remover dos favoritos",
+    "share": "Compartilhar esta história"
+  },
+  "forYou": {
+    "title": "Seleção para você",
+    "filterByGenre": "Filtrar por gênero",
+    "all": "Tudo",
+    "emptyGenre": "Ainda não há histórias deste gênero.",
+    "emptyAll": "As primeiras histórias chegam em breve. Seu próximo favorito espera por você aqui."
+  },
+  "trending": {
+    "title": "Em alta"
+  },
+  "offline": {
+    "title": "Disponíveis offline",
+    "badge": "Offline",
+    "remove": "Remover download"
+  },
+  "share": {
+    "title": "Compartilhar a história",
+    "text": "“{{title}}” de {{author}} na PLUME",
+    "copy": "Copiar",
+    "copied": "Copiado"
+  }
+}

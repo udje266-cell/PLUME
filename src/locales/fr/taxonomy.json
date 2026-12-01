@@ -1,0 +1,71 @@
+{
+  "genre": {
+    "scienceFiction": "Science-Fiction",
+    "thrillerPolicier": "Thriller & Policier",
+    "thriller": "Thriller",
+    "thrillerPsychologique": "Thriller psychologique",
+    "huisClos": "Huis clos",
+    "romance": "Romance",
+    "fantasy": "Fantasy",
+    "fantastique": "Fantastique",
+    "realiste": "Réaliste",
+    "contemporain": "Contemporain",
+    "drame": "Drame",
+    "poesie": "Poésie",
+    "historique": "Historique",
+    "action": "Action",
+    "aventure": "Aventure",
+    "mystere": "Mystère",
+    "policier": "Policier",
+    "surnaturel": "Surnaturel",
+    "horreur": "Horreur",
+    "epouvante": "Épouvante",
+    "dystopie": "Dystopie",
+    "comedie": "Comédie",
+    "jeunesse": "Jeunesse",
+    "youngAdult": "Young Adult",
+    "nouvelle": "Nouvelle",
+    "bibliotheque": "Bibliothèque"
+  },
+  "category": {
+    "roman": "Roman",
+    "nouvelle": "Nouvelle",
+    "fanfiction": "Fanfiction",
+    "poesie": "Poésie",
+    "essai": "Essai"
+  },
+  "ambiance": {
+    "sombre": "Sombre",
+    "lumineux": "Lumineux",
+    "melancolique": "Mélancolique",
+    "captivant": "Captivant",
+    "onirique": "Onirique",
+    "mysterieux": "Mystérieux"
+  },
+  "format": {
+    "romanFleuve": "Roman Fleuve",
+    "courtMetrageLitteraire": "Court Métrage Littéraire",
+    "recueil": "Recueil",
+    "microFictions": "Micro-fictions"
+  },
+  "status": {
+    "brouillon": "Brouillon",
+    "publie": "Publié",
+    "enCours": "En cours",
+    "termine": "Terminé"
+  },
+  "language": {
+    "fr": "Français",
+    "en": "Anglais",
+    "es": "Espagnol",
+    "pt": "Portugais",
+    "ar": "Arabe",
+    "de": "Allemand",
+    "francais": "Français",
+    "anglais": "Anglais",
+    "espagnol": "Espagnol",
+    "portugais": "Portugais",
+    "arabe": "Arabe",
+    "allemand": "Allemand"
+  }
+}

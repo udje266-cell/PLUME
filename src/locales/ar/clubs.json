@@ -1,0 +1,116 @@
+{
+  "roles": {
+    "owner": "المالك",
+    "admin": "مشرف",
+    "moderator": "منسّق",
+    "member": "عضو"
+  },
+  "toast": {
+    "actionFailed": "تعذّر تنفيذ الإجراء.",
+    "networkError": "خطأ في الشبكة.",
+    "nameEmpty": "لا يمكن أن يكون الاسم فارغًا.",
+    "infoUpdated": "تم تحديث المعلومات.",
+    "chooseImage": "اختر صورة.",
+    "imageTooLarge": "الصورة كبيرة جدًا (5 ميغابايت كحد أقصى).",
+    "photoUpdated": "تم تحديث الصورة.",
+    "imageUploadFailed": "تعذّر رفع الصورة.",
+    "linkCopied": "تم نسخ الرابط.",
+    "newLink": "تم إنشاء رابط جديد.",
+    "roleUpdated": "تم تحديث الدور.",
+    "memberRemoved": "تمت إزالة العضو.",
+    "memberBanned": "تم حظر العضو.",
+    "banLifted": "تم رفع الحظر.",
+    "requestApproved": "تمت الموافقة على الطلب.",
+    "requestRejected": "تم رفض الطلب.",
+    "membersAdded": "تمت إضافة الأعضاء."
+  },
+  "invite": {
+    "shareText": "انضم إلى نادي القراءة الخاص بي «{{name}}» على PLUME 🪶",
+    "shareTitle": "دعوة إلى PLUME",
+    "shareDialog": "مشاركة الدعوة",
+    "title": "رابط الدعوة",
+    "disabled": "الرابط معطّل",
+    "copy": "نسخ",
+    "share": "مشاركة رابط الدعوة",
+    "reset": "إعادة تعيين",
+    "enable": "تفعيل",
+    "disable": "تعطيل"
+  },
+  "member": {
+    "you": "{{name}} (أنت)",
+    "joined": "انضم في {{date}}",
+    "count": "الأعضاء: {{count}}"
+  },
+  "visibility": {
+    "public": "عام",
+    "private": "خاص",
+    "invite": "بالدعوة"
+  },
+  "title": "إعدادات النادي",
+  "back": "رجوع",
+  "changePhoto": "تغيير الصورة",
+  "namePlaceholder": "اسم النادي",
+  "descriptionPlaceholder": "وصف النادي",
+  "cancel": "إلغاء",
+  "save": "حفظ",
+  "editInfo": "تعديل المعلومات",
+  "settings": {
+    "title": "الإعدادات",
+    "visibility": "الظهور",
+    "visibilityPublic": "عام — ظاهر ومفتوح",
+    "visibilityPrivate": "خاص — بإضافة من مشرف",
+    "visibilityInvite": "بالدعوة فقط",
+    "whoCanEdit": "من يمكنه تعديل المعلومات",
+    "adminsOnly": "المشرفون فقط",
+    "everyone": "الجميع",
+    "announce": "وضع الإعلانات",
+    "announceDesc": "المشرفون فقط يمكنهم الكتابة.",
+    "reactions": "السماح بالتفاعلات",
+    "media": "السماح بمشاركة الوسائط",
+    "approval": "الموافقة اليدوية",
+    "approvalDesc": "مراجعة كل طلب انضمام."
+  },
+  "sections": {
+    "pending": "طلبات قيد الانتظار",
+    "admins": "الإدارة",
+    "members": "الأعضاء",
+    "banned": "الأعضاء المحظورون",
+    "removed": "المستبعدون / المغادرون مؤخرًا"
+  },
+  "reject": "رفض",
+  "approve": "قبول",
+  "add": "إضافة",
+  "noPlainMembers": "لا يوجد أعضاء عاديون.",
+  "unban": "رفع الحظر",
+  "reAdd": "إعادة الإضافة",
+  "danger": {
+    "delete": "حذف النادي",
+    "deleteMessage": "سيُحذف النادي ورسائله وأعضاؤه نهائيًا. لا يمكن التراجع عن هذا الإجراء.",
+    "leave": "مغادرة النادي",
+    "leaveMessage": "لن تصلك رسائل هذا النادي بعد الآن."
+  },
+  "sheet": {
+    "message": "إرسال رسالة",
+    "makeAdmin": "تعيين مشرفًا",
+    "removeAdmin": "إزالة الإشراف",
+    "removeAdminMessage": "إزالة صلاحيات الإشراف من {{name}}؟",
+    "makeMod": "تعيين منسّقًا",
+    "removeMod": "إزالة التنسيق",
+    "transfer": "نقل الملكية",
+    "transferMessage": "سيصبح {{name}} مالكًا وستصبح أنت مشرفًا. متابعة؟",
+    "remove": "استبعاد من النادي",
+    "removeTitle": "استبعاد هذا العضو",
+    "removeMessage": "استبعاد {{name}} من النادي؟",
+    "ban": "حظر",
+    "banTitle": "حظر هذا العضو",
+    "banMessage": "لن يتمكن {{name}} من الانضمام إلى النادي عبر رابط. متابعة؟",
+    "none": "لا توجد إجراءات متاحة."
+  },
+  "confirm": "تأكيد",
+  "addMembers": {
+    "title": "إضافة أعضاء",
+    "search": "بحث…",
+    "empty": "لا يوجد مستخدمون.",
+    "submit": "إضافة ({{count}})"
+  }
+}

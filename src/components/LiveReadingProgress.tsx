@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { authHeaders } from '../utils/auth';
+import { useTranslation } from 'react-i18next';
+import { formatNumber } from '../i18n/format';
 
 type Row = {
   userId: string; chapterId: string; progressPercent: number;
@@ -17,6 +19,7 @@ export default function LiveReadingProgress({ userId, storyId, groupId, embedded
   /** Utilisateur courant : jamais affiché (on ne se voit pas lire soi-même). */
   excludeUserId?: string;
 }) {
+  const { t } = useTranslation('misc');
   const [allRows, setRows] = useState<Row[]>([]);
   const rows = excludeUserId ? allRows.filter(r => r.userId !== excludeUserId) : allRows;
   const [failed, setFailed] = useState(false);
@@ -57,16 +60,16 @@ export default function LiveReadingProgress({ userId, storyId, groupId, embedded
   // bandeau explicatif qui mangeait le haut de la discussion.
   // Dans le lecteur : rien à montrer tant que personne d'autre ne lit ce livre.
   if (storyId && !userId && !groupId && !rows.length) return null;
-  if (groupId && !failed && !rows.length) return <p role="status" className="shrink-0 px-4 py-1.5 text-[11px] text-[#6A2FCF] dark:text-[#B9A2F1] bg-[#F5F2FD] dark:bg-[#1E1814] border-b border-[#ECE7F3] dark:border-[#3A2F27]">📖 Lecture en direct · personne ne lit en ce moment</p>;
-  return <section aria-label={embedded ? "Progression partagée" : "Lecture en direct"} className={`shrink-0 p-3 ${groupId ? 'border-b border-[#ECE7F3] dark:border-[#3A2F27]' : 'rounded-xl border border-[#ECE7F3] dark:border-[#3A2F27]'} bg-[#F5F2FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] text-xs space-y-2 max-h-44 overflow-y-auto`}>
-    {!embedded && <p className="font-bold">Lecture en direct</p>}
-    {failed ? <p>Connexion interrompue. Nouvelle tentative automatique.</p> : !rows.length ?
-      <p className="text-[#6A2FCF] dark:text-[#B9A2F1]">{userId && userId !== excludeUserId ? 'Pas de lecture en cours en ce moment.' : 'Aucune lecture partagée ces 5 dernières minutes.'}</p> :
+  if (groupId && !failed && !rows.length) return <p role="status" className="shrink-0 px-4 py-1.5 text-[11px] text-[#6A2FCF] dark:text-[#B9A2F1] bg-[#F5F2FD] dark:bg-[#1E1814] border-b border-[#ECE7F3] dark:border-[#3A2F27]">📖 {t('live.nobodyReading')}</p>;
+  return <section aria-label={embedded ? t('live.sharedProgress') : t('live.title')} className={`shrink-0 p-3 ${groupId ? 'border-b border-[#ECE7F3] dark:border-[#3A2F27]' : 'rounded-xl border border-[#ECE7F3] dark:border-[#3A2F27]'} bg-[#F5F2FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] text-xs space-y-2 max-h-44 overflow-y-auto`}>
+    {!embedded && <p className="font-bold">{t('live.title')}</p>}
+    {failed ? <p>{t('live.connectionLost')}</p> : !rows.length ?
+      <p className="text-[#6A2FCF] dark:text-[#B9A2F1]">{userId && userId !== excludeUserId ? t('live.noCurrentReading') : t('live.noRecentReading')}</p> :
       rows.map(row => {
         const pct = clampPercent(row.progressPercent);
         return <div key={row.userId} className="space-y-1">
-          <p><strong>{row.user.username}</strong> · {row.story.title} · {row.chapter.title} · {pct} % du chapitre</p>
-          <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`Progression de ${row.user.username}`} className="w-full h-2 rounded-full bg-[#EBE4FB] dark:bg-[#3A2F27] overflow-hidden">
+          <p><strong>{row.user.username}</strong> · {row.story.title} · {row.chapter.title} · {t('live.percentOfChapter', { percent: formatNumber(pct / 100, { style: 'percent' }) })}</p>
+          <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={t('live.progressOf', { name: row.user.username })} className="w-full h-2 rounded-full bg-[#EBE4FB] dark:bg-[#3A2F27] overflow-hidden">
             <div className="h-full rounded-full bg-[#7C3AED] transition-[width]" style={{ width: `${pct}%` }} />
           </div>
         </div>;

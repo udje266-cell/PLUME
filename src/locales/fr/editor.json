@@ -1,0 +1,143 @@
+{
+  "chapterN": "Chapitre {{n}}",
+  "chapterTemplate": "Chapitre {{n}} : ",
+  "chapterFallback": "Chapitre",
+  "placeholder": "Commence ton chapitre…",
+  "draftRestoreConfirm": "Un brouillon non enregistré a été retrouvé pour ce chapitre. Le restaurer ?",
+  "formattingLossConfirm": "Cette action réorganise le texte : la mise en forme (gras / italique / souligné) sera perdue. Continuer ?",
+  "rewriteConfirm": "Remplacer ton texte par la version réécrite ? (Il sera remis en forme en paragraphes.)",
+  "deleteConfirm": "Supprimer ce chapitre ?",
+  "status": {
+    "published": "Publié",
+    "draft": "Brouillon"
+  },
+  "header": {
+    "backAria": "Retour (modifications enregistrées automatiquement)",
+    "backTitle": "Retour — tes modifications sont enregistrées automatiquement",
+    "titlePlaceholder": "Titre du chapitre",
+    "saving": "Enregistrement…",
+    "autoSaved": "Enregistré automatiquement",
+    "savingShort": "Sauvegarde…",
+    "upToDate": "À jour",
+    "publishedTitle": "Chapitre publié — touche pour repasser en brouillon",
+    "draftTitle": "Brouillon — touche pour publier",
+    "toDraft": "Repasser en brouillon",
+    "publish": "Publier le chapitre",
+    "summary": "Sommaire"
+  },
+  "toolbar": {
+    "bold": "Gras",
+    "italic": "Italique",
+    "underline": "Souligné",
+    "separator": "Séparateur",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "assistant": "Assistant d'écriture IA",
+    "immersion": "Mode immersion"
+  },
+  "ai": {
+    "titles": {
+      "menu": "Assistant d’écriture",
+      "paragraphs": "Découper en paragraphes",
+      "typo": "Typographie française",
+      "analyze": "Analyse du texte",
+      "summary": "Résumé express",
+      "rewrite": "Réécrire (IA)",
+      "title": "Titre du chapitre"
+    },
+    "menu": {
+      "paragraphs": "Découper en paragraphes",
+      "paragraphsDesc": "Aère un long bloc en paragraphes lisibles (IA si disponible).",
+      "typo": "Typographie française",
+      "typoDesc": "Corrige espaces, ponctuation, majuscules et apostrophes selon les règles françaises (IA si disponible).",
+      "title": "Suggérer un titre",
+      "titleDesc": "Des titres de chapitre inspirés du contenu.",
+      "analyze": "Analyser le texte",
+      "analyzeDesc": "Statistiques, phrases longues, répétitions, conseils d’écriture.",
+      "summary": "Résumé express",
+      "summaryDesc": "Un résumé clair de ton chapitre (rédigé par l’IA si disponible).",
+      "rewrite": "Réécrire le passage",
+      "rewriteDesc": "Améliore le style et la fluidité sans changer l’histoire."
+    },
+    "badge": "IA",
+    "apply": "Appliquer",
+    "insertTop": "Insérer au début",
+    "replace": "Remplacer",
+    "backToMenu": "Retour au menu"
+  },
+  "notes": {
+    "paragraphs": {
+      "tooShort": "Écris ou colle d'abord un texte un peu plus long (au moins ~25 mots) pour que l'assistant puisse le découper.",
+      "busy": "L’assistant découpe ton texte…",
+      "single": "Le texte forme déjà un seul bloc cohérent : aucun découpage supplémentaire trouvé.",
+      "proposedAi": "Paragraphes proposés par l’IA : {{count}} (à partir de {{words}} mots).",
+      "proposedLocal": "Paragraphes proposés : {{count}} (à partir de {{words}} mots).",
+      "proposed": "Paragraphes proposés : {{count}}."
+    },
+    "typo": {
+      "empty": "Écris d'abord un peu de texte à nettoyer.",
+      "busy": "L’assistant nettoie la typographie…",
+      "ai": "Typographie corrigée par l’IA. Relis avant d’appliquer.",
+      "none": "Rien à corriger : ta typographie est impeccable.",
+      "changes": "Corrections (ponctuation, espaces, majuscules) : {{count}}.",
+      "local": "Typographie nettoyée localement."
+    },
+    "title": {
+      "tooShort": "Écris un peu plus de texte pour des suggestions plus fines.",
+      "busy": "L’assistant réfléchit à des titres…",
+      "ai": "Titres proposés par l’IA. Touche-en un pour l’adopter.",
+      "local": "Suggestions générées localement. Touches-en une pour l’adopter.",
+      "fallback": "Suggestions locales."
+    },
+    "analyze": {
+      "tooShort": "Écris au moins une trentaine de mots pour une analyse utile.",
+      "busy": "L’assistant analyse ton texte…",
+      "ai": "Conseils rédigés par l’IA."
+    },
+    "summary": {
+      "tooShort": "Écris un peu plus de texte pour en extraire un résumé.",
+      "busy": "L’assistant rédige un résumé…",
+      "ai": "Résumé rédigé par l’IA.",
+      "local": "Résumé construit à partir des phrases clés de ton texte.",
+      "fallback": "Résumé local."
+    },
+    "rewrite": {
+      "tooShort": "Écris au moins une vingtaine de mots à réécrire.",
+      "busy": "L’assistant réécrit ton texte…",
+      "ai": "Version réécrite par l’IA. Relis avant d’appliquer.",
+      "local": "Amélioration locale : typographie (règles françaises) et structure soignées. Relis avant d’appliquer.",
+      "localFallback": "Amélioration locale effectuée. Relis avant d’appliquer."
+    }
+  },
+  "tips": {
+    "longAvg": "Phrases longues en moyenne ({{count}} mots) : coupes-en quelques-unes pour le rythme.",
+    "longSentences": "Phrases de plus de 30 mots : {{count}} — à vérifier.",
+    "repeated": "Mots répétés : {{words}}. Varie le vocabulaire.",
+    "adverbs": "Beaucoup d'adverbes en « -ment » ({{count}}) : préfère des verbes précis.",
+    "weakVerbs": "Verbes faibles fréquents (être/avoir/faire/dire) : cherche des verbes d'action.",
+    "startRepeats": "Plusieurs phrases commencent par « {{word}} » — varie tes ouvertures.",
+    "richness": "Richesse lexicale faible ({{pct}}) : diversifie ton vocabulaire.",
+    "balanced": "Texte équilibré — rien de majeur à signaler. Continue comme ça !"
+  },
+  "stats": {
+    "words": "Mots",
+    "sentences": "Phrases",
+    "reading": "Lecture",
+    "minutes": "{{count}} min",
+    "paragraphs": "Paragraphes",
+    "avgSentence": "Phrase moy.",
+    "wordsValue": "{{count}} mots",
+    "richness": "Richesse",
+    "dialogue": "Dialogue",
+    "adverbs": "Adverbes",
+    "weakVerbs": "Verbes faibles",
+    "tips": "Conseils",
+    "repeatedWords": "Mots répétés",
+    "longestSentences": "Phrases les plus longues"
+  },
+  "toc": {
+    "title": "Chapitres — {{count}} mots ici",
+    "untitled": "Sans titre",
+    "newChapter": "+ Nouveau chapitre"
+  }
+}

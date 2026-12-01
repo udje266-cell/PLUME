@@ -1,0 +1,88 @@
+{
+  "similar": {
+    "title": "Readers also liked"
+  },
+  "live": {
+    "title": "Live reading",
+    "sharedProgress": "Shared progress",
+    "nobodyReading": "Live reading · nobody is reading right now",
+    "connectionLost": "Connection lost. Retrying automatically.",
+    "noCurrentReading": "Not reading anything right now.",
+    "noRecentReading": "No shared reading in the last 5 minutes.",
+    "percentOfChapter": "{{percent}} of the chapter",
+    "progressOf": "{{name}}’s progress"
+  },
+  "topNav": {
+    "home": "Home",
+    "library": "Library",
+    "explore": "Browse",
+    "write": "Write",
+    "messages": "Messages",
+    "achievements": "Achievements",
+    "admin": "Admin",
+    "becomeAuthorAlert": "To publish your own stories, switch to an “Author” account: Profile → Settings → Account → Account type.",
+    "searchPlaceholder": "Search for a story, an author…",
+    "search": "Search",
+    "theme": "Theme",
+    "notifications": "Notifications",
+    "markAllRead": "Mark all read",
+    "noNotifications": "No notifications.",
+    "profile": "Profile"
+  },
+  "footer": {
+    "tagline": "Read, write and share stories. A community of readers and authors.",
+    "discover": "Discover",
+    "home": "Home",
+    "browse": "Browse the library",
+    "achievements": "Achievements",
+    "create": "Create",
+    "writeWork": "Write a story",
+    "becomeAuthor": "Become an author",
+    "messages": "Messages",
+    "myProfile": "My profile",
+    "community": "Community",
+    "rules": "Community guidelines",
+    "privacy": "Privacy",
+    "terms": "Terms of use",
+    "logout": "Log out",
+    "copyright": "© {{year}} PLUME — All rights reserved.",
+    "madeWith": "Made with"
+  },
+  "welcome": {
+    "title": "Welcome to PLUME",
+    "greeting": "So glad to have you with us, <b>{{username}}</b>",
+    "tagline": "Read, write, share — your imagination comes to life.",
+    "readerMode": "Your account was created in <mode>Reader mode</mode>. You can become an <b>Author</b> anytime from <b>Profile → Settings → Account type</b>.",
+    "birthDate": "Your date of birth",
+    "birthDateHint": "Needed to show you stories suited to your age. Without it, some stories stay hidden.",
+    "saving": "Saving…",
+    "start": "Start reading",
+    "tip": "Tip: you can also create a password in <b>Profile → Settings</b> to sign in with email.",
+    "errors": {
+      "missing": "Enter your date of birth.",
+      "invalid": "Invalid date.",
+      "tooYoung": "You must be at least 13 to use PLUME.",
+      "saveFailed": "Couldn’t save. Try again."
+    }
+  },
+  "install": {
+    "title": "Install PLUME",
+    "iosHint": "Tap <share></share> then <b>“Add to Home Screen”</b> <plus></plus>",
+    "benefits": "Quick access, notifications and full screen, just like a real app.",
+    "install": "Install"
+  },
+  "google": {
+    "continue": "Continue with Google",
+    "connecting": "Signing in…",
+    "failed": "Google sign-in failed.",
+    "failedRetry": "Google sign-in failed. Try again.",
+    "noToken": "Google returned no token.",
+    "cancelled": "Sign-in cancelled.",
+    "offline": "No internet connection."
+  },
+  "verified": {
+    "label": "Verified account",
+    "title": "Verified account",
+    "tooltip": "Account verified by the PLUME team."
+  }
+}

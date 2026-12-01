@@ -1,0 +1,58 @@
+{
+  "title": "Panneau de modération",
+  "subtitle": "Veille sur la sécurité de PLUME, attribue les certifications d'authenticité et traite les signalements de la communauté.",
+  "stats": {
+    "members": "Membres actifs",
+    "manageAccounts": "Gérer les comptes →",
+    "publications": "Publications",
+    "publishedCount": "Récits publiés : {{count}}",
+    "reports": "Signalements actifs",
+    "handleReports": "Traiter les signalements →",
+    "reads": "Lectures cumulées",
+    "readsHint": "Vues de chapitres cumulées"
+  },
+  "tabs": {
+    "reports": "Signalements ({{count}})",
+    "certifications": "Certification des auteurs"
+  },
+  "noReason": "Aucun motif précisé.",
+  "reasonLabel": "Motif du signalement :",
+  "roleLine": "{{email}} • Rôle : {{role}}",
+  "stories": {
+    "title": "Récits signalés ({{count}})",
+    "emptyTitle": "Aucun récit signalé",
+    "emptyDesc": "Bravo ! Tous les récits respectent la charte de PLUME.",
+    "badge": "Récit signalé",
+    "synopsis": "Synopsis : {{text}}",
+    "author": "Auteur : <b>{{name}}</b>",
+    "genre": "Genre : <b>{{genre}}</b>",
+    "restore": "Rétablir le récit",
+    "delete": "Supprimer le récit",
+    "dismissedToast": "Le signalement de « {{title}} » a été annulé.",
+    "deleteConfirm": "Supprimer définitivement « {{title}} » et le retirer de la publication ?"
+  },
+  "users": {
+    "title": "Comptes signalés ({{count}})",
+    "emptyTitle": "Aucun compte signalé",
+    "emptyDesc": "Tous les membres de PLUME se comportent de façon exemplaire.",
+    "badge": "Compte signalé",
+    "restore": "Rétablir le compte",
+    "ban": "Bannir le compte",
+    "dismissedToast": "Le signalement du compte @{{username}} a été levé.",
+    "banConfirm": "Suspendre définitivement @{{username}} de PLUME ?",
+    "bannedToast": "Le compte @{{username}} a été banni."
+  },
+  "certif": {
+    "title": "Certifications d'authenticité PLUME",
+    "suspended": "Suspendu",
+    "featureTitle": "Mettre ce compte en avant",
+    "feature": "À la une",
+    "featuredOn": "À la une ✓",
+    "revoke": "Retirer la certification",
+    "certify": "Certifier (auteur)",
+    "authorsOnly": "Certification réservée aux auteurs",
+    "reactivate": "Réactiver",
+    "ban": "Bannir",
+    "banConfirm": "Suspendre @{{username}} de PLUME ? (réversible)"
+  }
+}

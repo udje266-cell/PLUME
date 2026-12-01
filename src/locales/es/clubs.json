@@ -1,0 +1,116 @@
+{
+  "roles": {
+    "owner": "Propietario",
+    "admin": "Administrador",
+    "moderator": "Moderador",
+    "member": "Miembro"
+  },
+  "toast": {
+    "actionFailed": "No se pudo realizar la acción.",
+    "networkError": "Error de red.",
+    "nameEmpty": "El nombre no puede estar vacío.",
+    "infoUpdated": "Información actualizada.",
+    "chooseImage": "Elige una imagen.",
+    "imageTooLarge": "Imagen demasiado pesada (máx. 5 MB).",
+    "photoUpdated": "Foto actualizada.",
+    "imageUploadFailed": "No se pudo subir la imagen.",
+    "linkCopied": "Enlace copiado.",
+    "newLink": "Nuevo enlace generado.",
+    "roleUpdated": "Rol actualizado.",
+    "memberRemoved": "Miembro eliminado.",
+    "memberBanned": "Miembro expulsado.",
+    "banLifted": "Expulsión anulada.",
+    "requestApproved": "Solicitud aprobada.",
+    "requestRejected": "Solicitud rechazada.",
+    "membersAdded": "Miembros añadidos."
+  },
+  "invite": {
+    "shareText": "Únete a mi club de lectura «{{name}}» en PLUME 🪶",
+    "shareTitle": "Invitación a PLUME",
+    "shareDialog": "Compartir la invitación",
+    "title": "Enlace de invitación",
+    "disabled": "Enlace desactivado",
+    "copy": "Copiar",
+    "share": "Compartir enlace de invitación",
+    "reset": "Restablecer",
+    "enable": "Activar",
+    "disable": "Desactivar"
+  },
+  "member": {
+    "you": "{{name}} (tú)",
+    "joined": "Se unió el {{date}}",
+    "count": "Miembros: {{count}}"
+  },
+  "visibility": {
+    "public": "Público",
+    "private": "Privado",
+    "invite": "Por invitación"
+  },
+  "title": "Ajustes del club",
+  "back": "Atrás",
+  "changePhoto": "Cambiar foto",
+  "namePlaceholder": "Nombre del club",
+  "descriptionPlaceholder": "Descripción del club",
+  "cancel": "Cancelar",
+  "save": "Guardar",
+  "editInfo": "Editar información",
+  "settings": {
+    "title": "Ajustes",
+    "visibility": "Visibilidad",
+    "visibilityPublic": "Público — visible y abierto",
+    "visibilityPrivate": "Privado — lo añade un admin",
+    "visibilityInvite": "Solo por invitación",
+    "whoCanEdit": "Quién puede editar la información",
+    "adminsOnly": "Solo administradores",
+    "everyone": "Todos",
+    "announce": "Modo anuncio",
+    "announceDesc": "Solo los admins pueden escribir.",
+    "reactions": "Permitir reacciones",
+    "media": "Permitir compartir archivos",
+    "approval": "Aprobación manual",
+    "approvalDesc": "Revisar cada solicitud para unirse."
+  },
+  "sections": {
+    "pending": "Solicitudes pendientes",
+    "admins": "Administración",
+    "members": "Miembros",
+    "banned": "Miembros expulsados",
+    "removed": "Eliminados / salieron recientemente"
+  },
+  "reject": "Rechazar",
+  "approve": "Aprobar",
+  "add": "Añadir",
+  "noPlainMembers": "Ningún miembro sin rol.",
+  "unban": "Readmitir",
+  "reAdd": "Volver a añadir",
+  "danger": {
+    "delete": "Eliminar el club",
+    "deleteMessage": "El club, sus mensajes y sus miembros se eliminarán definitivamente. Esta acción no se puede deshacer.",
+    "leave": "Salir del club",
+    "leaveMessage": "Ya no recibirás los mensajes de este club."
+  },
+  "sheet": {
+    "message": "Enviar un mensaje",
+    "makeAdmin": "Nombrar administrador",
+    "removeAdmin": "Quitar administrador",
+    "removeAdminMessage": "¿Quitar los permisos de administrador a {{name}}?",
+    "makeMod": "Nombrar moderador",
+    "removeMod": "Quitar moderador",
+    "transfer": "Transferir la propiedad",
+    "transferMessage": "{{name}} será el propietario y tú pasarás a ser administrador. ¿Continuar?",
+    "remove": "Eliminar del club",
+    "removeTitle": "Eliminar a este miembro",
+    "removeMessage": "¿Eliminar a {{name}} del club?",
+    "ban": "Expulsar",
+    "banTitle": "Expulsar a este miembro",
+    "banMessage": "{{name}} ya no podrá unirse al club mediante un enlace. ¿Continuar?",
+    "none": "No hay acciones disponibles."
+  },
+  "confirm": "Confirmar",
+  "addMembers": {
+    "title": "Añadir miembros",
+    "search": "Buscar…",
+    "empty": "Ningún usuario.",
+    "submit": "Añadir ({{count}})"
+  }
+}

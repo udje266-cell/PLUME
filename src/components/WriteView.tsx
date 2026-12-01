@@ -35,7 +35,9 @@ import {
 } from 'lucide-react';
 import { Story, Chapter, User, Comment } from '../types';
 import ImmersiveEditor from './ImmersiveEditor';
-import { GENRES, CATEGORIES, AMBIANCES, FORMATS, LANGUAGES } from '../data';
+import { GENRES, CATEGORIES, AMBIANCES, FORMATS } from '../data';
+import { TRANSLATION_LANGUAGES, STORY_LANGUAGE_NAMES, normalizeStoryLanguage, isTranslationLanguage } from '../utils/storyLanguage';
+import TranslationConsentSwitch from './translation/TranslationConsentSwitch';
 import { uploadImageToCloudinary } from '../utils/uploadImage';
 import { generateCoverDataUri } from '../utils/coverImage';
 import { useAndroidBack } from '../utils/backButton';
@@ -165,7 +167,8 @@ export default function WriteView({
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [ambiance, setAmbiance] = useState(AMBIANCES[0]);
   const [format, setFormat] = useState(FORMATS[0]);
-  const [language, setLanguage] = useState(LANGUAGES[0]);
+  const [language, setLanguage] = useState<string>('fr');
+  const [allowTranslation, setAllowTranslation] = useState(true);
   const [tagsInput, setTagsInput] = useState('');
   const [ageRating, setAgeRating] = useState<'all' | '12' | '16' | '18'>('all');
   // Mode d'organisation choisi à la création : chapitres (simple) ou tomes.
@@ -279,7 +282,8 @@ export default function WriteView({
     setCategory(CATEGORIES[0]);
     setAmbiance(AMBIANCES[0]);
     setFormat(FORMATS[0]);
-    setLanguage(LANGUAGES[0]);
+    setLanguage('fr');
+    setAllowTranslation(true);
     setTagsInput('');
     setAgeRating('all');
     setStoryStructure('chapters');
@@ -301,7 +305,8 @@ export default function WriteView({
     setCategory(story.category || CATEGORIES[0]);
     setAmbiance(story.ambiance || AMBIANCES[0]);
     setFormat(story.format || FORMATS[0]);
-    setLanguage(story.language || LANGUAGES[0]);
+    setLanguage(normalizeStoryLanguage(story.language));
+    setAllowTranslation(story.allowTranslation !== false);
     setTagsInput(story.tags.join(', '));
     setAgeRating(story.ageRating || 'all');
     setStoryStructure(story.structure === 'tomes' ? 'tomes' : 'chapters');
@@ -411,6 +416,7 @@ export default function WriteView({
         ambiance,
         format,
         language,
+        allowTranslation,
         tags: tagsArray,
         ageRating,
         cover: coverImage || selectedStoryToEdit.cover,
@@ -437,6 +443,7 @@ export default function WriteView({
         ambiance,
         format,
         language,
+        allowTranslation,
         likes: 0,
         favoritesCount: 0,
         views: 0,
@@ -473,7 +480,8 @@ export default function WriteView({
       setCategory(CATEGORIES[0]);
       setAmbiance(AMBIANCES[0]);
       setFormat(FORMATS[0]);
-      setLanguage(LANGUAGES[0]);
+      setLanguage('fr');
+    setAllowTranslation(true);
       setTagsInput('');
       setAgeRating('all');
       setStoryStructure('chapters');
@@ -854,14 +862,15 @@ export default function WriteView({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992] mb-1.5">Langue</label>
+                <label htmlFor="create-story-language" className="block text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992] mb-1.5">Langue d'écriture de l'œuvre</label>
                 <select
                   id="create-story-language"
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
                   className="w-full bg-[#F1ECF8] dark:bg-[#1E1814] border-0 rounded-[22px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-3 py-2 text-xs focus:outline-none animate-fade-in"
                 >
-                  {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
+                  {TRANSLATION_LANGUAGES.map(l => <option key={l} value={l}>{STORY_LANGUAGE_NAMES[l]}</option>)}
+                  {!isTranslationLanguage(language) && <option value={language}>{language}</option>}
                 </select>
               </div>
 
@@ -880,6 +889,9 @@ export default function WriteView({
                 </select>
               </div>
             </div>
+
+            <p className="-mt-2 text-[11px] text-[#6B5A48] dark:text-[#B8A992]">La langue dans laquelle tu écris : les lecteurs d'autres langues pourront demander une traduction.</p>
+            <TranslationConsentSwitch checked={allowTranslation} onChange={setAllowTranslation} />
 
             {/* MODE D'ORGANISATION : chapitres (simple) ou tomes (volumes). */}
             <div>

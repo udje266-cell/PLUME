@@ -1,0 +1,116 @@
+{
+  "roles": {
+    "owner": "Propriétaire",
+    "admin": "Administrateur",
+    "moderator": "Modérateur",
+    "member": "Membre"
+  },
+  "toast": {
+    "actionFailed": "Action impossible.",
+    "networkError": "Erreur réseau.",
+    "nameEmpty": "Le nom ne peut pas être vide.",
+    "infoUpdated": "Infos mises à jour.",
+    "chooseImage": "Choisis une image.",
+    "imageTooLarge": "Image trop lourde (5 Mo max).",
+    "photoUpdated": "Photo mise à jour.",
+    "imageUploadFailed": "Échec de l'envoi de l'image.",
+    "linkCopied": "Lien copié.",
+    "newLink": "Nouveau lien généré.",
+    "roleUpdated": "Rôle mis à jour.",
+    "memberRemoved": "Membre retiré.",
+    "memberBanned": "Membre banni.",
+    "banLifted": "Bannissement levé.",
+    "requestApproved": "Demande approuvée.",
+    "requestRejected": "Demande refusée.",
+    "membersAdded": "Membres ajoutés."
+  },
+  "invite": {
+    "shareText": "Rejoins mon club de lecture « {{name}} » sur PLUME 🪶",
+    "shareTitle": "Invitation PLUME",
+    "shareDialog": "Partager l’invitation",
+    "title": "Lien d'invitation",
+    "disabled": "Lien désactivé",
+    "copy": "Copier",
+    "share": "Partager le lien d'invitation",
+    "reset": "Réinitialiser",
+    "enable": "Activer",
+    "disable": "Désactiver"
+  },
+  "member": {
+    "you": "{{name}} (toi)",
+    "joined": "Entré le {{date}}",
+    "count": "Membres : {{count}}"
+  },
+  "visibility": {
+    "public": "Public",
+    "private": "Privé",
+    "invite": "Sur invitation"
+  },
+  "title": "Paramètres du club",
+  "back": "Retour",
+  "changePhoto": "Changer la photo",
+  "namePlaceholder": "Nom du club",
+  "descriptionPlaceholder": "Description du club",
+  "cancel": "Annuler",
+  "save": "Enregistrer",
+  "editInfo": "Modifier les infos",
+  "settings": {
+    "title": "Paramètres",
+    "visibility": "Visibilité",
+    "visibilityPublic": "Public — visible et ouvert",
+    "visibilityPrivate": "Privé — sur ajout d'un admin",
+    "visibilityInvite": "Sur invitation uniquement",
+    "whoCanEdit": "Qui peut modifier les infos",
+    "adminsOnly": "Administrateurs uniquement",
+    "everyone": "Tout le monde",
+    "announce": "Mode annonce",
+    "announceDesc": "Seuls les admins peuvent écrire.",
+    "reactions": "Autoriser les réactions",
+    "media": "Autoriser le partage de médias",
+    "approval": "Approbation manuelle",
+    "approvalDesc": "Valider chaque demande d'adhésion."
+  },
+  "sections": {
+    "pending": "Demandes en attente",
+    "admins": "Administration",
+    "members": "Membres",
+    "banned": "Membres bannis",
+    "removed": "Récemment exclus / partis"
+  },
+  "reject": "Refuser",
+  "approve": "Approuver",
+  "add": "Ajouter",
+  "noPlainMembers": "Aucun membre simple.",
+  "unban": "Débannir",
+  "reAdd": "Ré-ajouter",
+  "danger": {
+    "delete": "Supprimer le club",
+    "deleteMessage": "Le club, ses messages et ses membres seront définitivement supprimés. Cette action est irréversible.",
+    "leave": "Quitter le club",
+    "leaveMessage": "Tu ne recevras plus les messages de ce club."
+  },
+  "sheet": {
+    "message": "Envoyer un message",
+    "makeAdmin": "Nommer administrateur",
+    "removeAdmin": "Retirer administrateur",
+    "removeAdminMessage": "Retirer les droits d'administrateur de {{name}} ?",
+    "makeMod": "Nommer modérateur",
+    "removeMod": "Retirer modérateur",
+    "transfer": "Transférer la propriété",
+    "transferMessage": "{{name}} deviendra propriétaire et tu deviendras administrateur. Continuer ?",
+    "remove": "Exclure du club",
+    "removeTitle": "Exclure ce membre",
+    "removeMessage": "Exclure {{name}} du club ?",
+    "ban": "Bannir",
+    "banTitle": "Bannir ce membre",
+    "banMessage": "{{name}} ne pourra plus rejoindre le club via un lien. Continuer ?",
+    "none": "Aucune action disponible."
+  },
+  "confirm": "Confirmer",
+  "addMembers": {
+    "title": "Ajouter des membres",
+    "search": "Rechercher…",
+    "empty": "Aucun utilisateur.",
+    "submit": "Ajouter ({{count}})"
+  }
+}

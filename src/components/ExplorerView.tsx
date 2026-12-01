@@ -27,6 +27,9 @@ import { displayRole } from '../utils/role';
 import { VerifiedBadge } from './VerifiedBadge';
 import { GENRES } from '../data';
 import { showToast } from '../utils/native';
+import { useTranslation } from 'react-i18next';
+import { formatNumber } from '../i18n/format';
+import { labelGenre } from '../i18n/taxonomy';
 
 interface ExplorerViewProps {
   stories: Story[];
@@ -69,6 +72,7 @@ export default function ExplorerView({
   onOpenDiscussion,
   onViewProfile
 }: ExplorerViewProps) {
+  const { t } = useTranslation('explore');
   
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGenre, setSelectedGenre] = useState<string>('Tous');
@@ -145,7 +149,7 @@ export default function ExplorerView({
     setSavedFilters([...savedFilters, newFilter]);
     setFilterNameInput('');
     setShowSaveDialog(false);
-    showToast('Filtre sauvegardé. Retrouvez-le en tête de page.');
+    showToast(t('savedFilters.savedToast'));
   };
 
   const handleApplySavedFilter = (filter: SavedFilter) => {
@@ -249,12 +253,12 @@ export default function ExplorerView({
   const fieldCls = 'w-full h-11 rounded-[14px] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-white dark:bg-[#14100D] px-3 text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA] outline-none focus:ring-2 focus:ring-[#7C3AED]/50';
 
   return (
-    <div className="max-w-xl lg:max-w-none mx-auto px-4 sm:px-7 lg:px-10 xl:px-16 pt-2 space-y-6 animate-fade-in text-left select-none pb-32 text-[#241A14] dark:text-[#F1E8DA]">
+    <div className="max-w-xl lg:max-w-none mx-auto px-4 sm:px-7 lg:px-10 xl:px-16 pt-2 space-y-6 animate-fade-in text-start select-none pb-32 text-[#241A14] dark:text-[#F1E8DA]">
       
       {/* 1. Header Banner */}
       <header>
-                <h1 className="font-serif text-[26px] font-semibold leading-tight tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1]">Explorer</h1>
-        <p className="mt-1.5 text-[14px] text-[#6B5A48] dark:text-[#B8A992] sm:text-base">Toutes les histoires de PLUME, à portée de main.</p>
+                <h1 className="font-serif text-[26px] font-semibold leading-tight tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('header.title')}</h1>
+        <p className="mt-1.5 text-[14px] text-[#6B5A48] dark:text-[#B8A992] sm:text-base">{t('header.subtitle')}</p>
       </header>
 
       {/* Mise en page DESKTOP : filtres a gauche (colonne collante) + resultats
@@ -264,13 +268,13 @@ export default function ExplorerView({
       {/* 2. Saved filters row */}
       {savedFilters.length > 0 && (
         <div className="space-y-2">
-          <h2 className="font-serif text-[18px] font-bold tracking-[-0.02em]">Mes filtres sauvegardés</h2>
+          <h2 className="font-serif text-[18px] font-bold tracking-[-0.02em]">{t('savedFilters.title')}</h2>
           <div className="flex flex-wrap gap-2">
             {savedFilters.map((f) => (
               <span 
                 key={f.id} 
                 onClick={() => handleApplySavedFilter(f)}
-                className="inline-flex min-h-[36px] items-center gap-1.5 pl-3 pr-1 rounded-full bg-[#F3EFF9] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] text-[13px] font-bold cursor-pointer transition hover:bg-[#EBE4FB] dark:hover:bg-[#2A221C]"
+                className="inline-flex min-h-[36px] items-center gap-1.5 ps-3 pe-1 rounded-full bg-[#F3EFF9] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] text-[13px] font-bold cursor-pointer transition hover:bg-[#EBE4FB] dark:hover:bg-[#2A221C]"
               >
                 <Bookmark className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#B9A2F1]" />
                 <span>{f.name}</span>
@@ -278,7 +282,8 @@ export default function ExplorerView({
                   id={`del-saved-filter-${f.id}`}
                   onClick={(e) => handleDeleteSavedFilter(f.id, e)}
                   className="w-7 h-7 rounded-full hover:bg-white dark:hover:bg-[#14100D] text-[#6B5A48] dark:text-[#B8A992] font-bold"
-                  title="Supprimer ce filtre"
+                  title={t('savedFilters.delete')}
+                  aria-label={t('savedFilters.delete')}
                 >
                   ×
                 </button>
@@ -293,19 +298,21 @@ export default function ExplorerView({
         
         {/* Search input bar */}
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#8A7A68]" />
+          <Search className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#8A7A68]" />
           <input
             id="explorer-search-field"
             type="text"
-            placeholder="Titre, auteur, mot-clé, tag…"
+            placeholder={t('search.placeholder')}
+            aria-label={t('search.placeholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-12 w-full rounded-full border-0 bg-white dark:bg-[#14100D] pl-11 pr-11 text-[14px] outline-none placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#7C3AED]/50 text-[#241A14] dark:text-[#F1E8DA]"
+            className="h-12 w-full rounded-full border-0 bg-white dark:bg-[#14100D] ps-11 pe-11 text-[14px] outline-none placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#7C3AED]/50 text-[#241A14] dark:text-[#F1E8DA]"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full text-[#6B5A48] dark:text-[#B8A992] hover:bg-[#EBE4FB] dark:hover:bg-[#2A221C]"
+              aria-label={t('search.clear')}
+              className="absolute end-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full text-[#6B5A48] dark:text-[#B8A992] hover:bg-[#EBE4FB] dark:hover:bg-[#2A221C]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -315,32 +322,32 @@ export default function ExplorerView({
         {/* Dropdown selectors for exact Genres */}
         <div className="flex flex-col min-[420px]:flex-row min-[420px]:items-center gap-2">
           <div className="flex-1 min-w-0">
-            <label className="block text-[12px] font-bold text-[#6B5A48] dark:text-[#B8A992] mb-1 pl-1">Genre littéraire</label>
+            <label className="block text-[12px] font-bold text-[#6B5A48] dark:text-[#B8A992] mb-1 ps-1">{t('filters.genre')}</label>
             <select
               id="explorer-genre-dropdown"
               value={selectedGenre}
               onChange={(e) => setSelectedGenre(e.target.value)}
               className={fieldCls}
             >
-              <option value="Tous">Tous les genres</option>
-              {ALL_SPEC_GENRES.map(g => <option key={g} value={g}>{g}</option>)}
+              <option value="Tous">{t('filters.allGenres')}</option>
+              {ALL_SPEC_GENRES.map(g => <option key={g} value={g}>{labelGenre(g)}</option>)}
             </select>
           </div>
 
           <div className="flex-1 min-w-0">
-            <label className="block text-[12px] font-bold text-[#6B5A48] dark:text-[#B8A992] mb-1 pl-1">Trier par</label>
+            <label className="block text-[12px] font-bold text-[#6B5A48] dark:text-[#B8A992] mb-1 ps-1">{t('filters.sortBy')}</label>
             <select
               id="explorer-sort-dropdown"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               className={fieldCls}
             >
-              <option value="trending">Tendances</option>
-              <option value="reads">Plus populaires</option>
-              <option value="rating">Mieux notées</option>
-              <option value="newest">Plus récentes</option>
-              <option value="favorites">Plus de favoris</option>
-              <option value="chapters">Plus de chapitres</option>
+              <option value="trending">{t('sort.trending')}</option>
+              <option value="reads">{t('sort.reads')}</option>
+              <option value="rating">{t('sort.rating')}</option>
+              <option value="newest">{t('sort.newest')}</option>
+              <option value="favorites">{t('sort.favorites')}</option>
+              <option value="chapters">{t('sort.chapters')}</option>
             </select>
           </div>
         </div>
@@ -348,14 +355,14 @@ export default function ExplorerView({
         {/* Actions row: Save filter button */}
         <div className="pt-1 flex flex-wrap justify-between items-center gap-2">
           <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992] flex items-center gap-2">
-            {filteredStories.length} résultat{filteredStories.length > 1 ? 's' : ''} filtré{filteredStories.length > 1 ? 's' : ''}
+            {t('results.count', { count: formatNumber(filteredStories.length) })}
             {hasActiveFilters && (
               <button
                 id="explorer-clear-filters"
                 onClick={resetFilters}
                 className="min-h-[32px] px-1 text-[13px] font-bold text-[#7C3AED] dark:text-[#B9A2F1] underline underline-offset-4"
               >
-                ✕ Tout effacer
+                ✕ {t('results.clearAll')}
               </button>
             )}
           </span>
@@ -367,14 +374,15 @@ export default function ExplorerView({
               className="shrink-0 min-h-[40px] px-3.5 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-white dark:bg-[#14100D] text-[13px] font-bold flex items-center gap-1.5 transition hover:bg-[#EBE4FB] hover:text-[#241A14]"
             >
               <BookmarkCheck className="w-4 h-4" />
-              <span>Sauvegarder ce filtre</span>
+              <span>{t('savedFilters.save')}</span>
             </button>
           ) : (
             <form onSubmit={handleSaveFilter} className="flex items-center gap-1.5 w-full justify-end">
               <input
                 id="save-filter-input"
                 type="text"
-                placeholder="Nom (Ex. Thrillers Sombre)"
+                placeholder={t('savedFilters.namePlaceholder')}
+                aria-label={t('savedFilters.namePlaceholder')}
                 value={filterNameInput}
                 onChange={(e) => setFilterNameInput(e.target.value)}
                 className="min-w-0 flex-1 h-10 rounded-[14px] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-white dark:bg-[#14100D] px-3 text-[14px] outline-none focus:ring-2 focus:ring-[#7C3AED]/50"
@@ -385,12 +393,13 @@ export default function ExplorerView({
                 id="save-filter-submit"
                 className="h-10 px-4 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-[#241A14] text-[13px] font-extrabold"
               >
-                Ok
+                {t('savedFilters.ok')}
               </button>
               <button
                 type="button"
                 id="save-filter-cancel"
                 onClick={() => setShowSaveDialog(false)}
+                aria-label={t('common:cancel')}
                 className="w-10 h-10 rounded-full text-[#6B5A48] dark:text-[#B8A992] font-bold text-lg hover:bg-[#EBE4FB] dark:hover:bg-[#2A221C]"
               >
                 ×
@@ -411,7 +420,7 @@ export default function ExplorerView({
           <div className="flex items-center gap-2">
             <UserCheck className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
             <h3 className="font-serif text-[22px] font-bold tracking-[-0.02em]">
-              Profils ({matchedUsers.length})
+              {t('results.profiles', { count: matchedUsers.length })}
             </h3>
           </div>
           <div className="space-y-2">
@@ -441,7 +450,8 @@ export default function ExplorerView({
                     onOpenDiscussion(u.id);
                   }}
                   className="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-[#7C3AED] dark:text-[#B9A2F1] hover:bg-[#EBE4FB] dark:hover:bg-[#2A221C] transition"
-                  title="Envoyer un message"
+                  title={t('profile.sendMessage')}
+                  aria-label={t('profile.sendMessage')}
                 >
                   <MessageCircle className="w-5 h-5" />
                 </button>
@@ -455,9 +465,9 @@ export default function ExplorerView({
       {sortedStories.length === 0 && matchedUsers.length === 0 ? (
         <div className="py-10 px-5 text-center rounded-[22px] border-[1.5px] border-dashed border-[#8A7A68] dark:border-[#3A2F27]">
           <SlidersHorizontal className="w-9 h-9 mx-auto -rotate-6 text-[#8A7A68]" />
-          <h4 className="font-serif text-[20px] font-bold tracking-[-0.02em] mt-2">Aucun résultat trouvé</h4>
+          <h4 className="font-serif text-[20px] font-bold tracking-[-0.02em] mt-2">{t('empty.title')}</h4>
           <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1 max-w-xs mx-auto text-center">
-            Modifiez la recherche, changez de genre ou désactivez les filtres pour découvrir de nouvelles œuvres.
+            {t('empty.hint')}
           </p>
           {hasActiveFilters && (
             <button
@@ -465,7 +475,7 @@ export default function ExplorerView({
               onClick={resetFilters}
               className="mt-4 min-h-[44px] px-5 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-[#241A14] text-[14px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] transition"
             >
-              Réinitialiser les filtres
+              {t('empty.reset')}
             </button>
           )}
         </div>
@@ -492,14 +502,14 @@ export default function ExplorerView({
                 {/* Floating genre pill — genre COMPLET (« Huis clos », pas « Huis »).
                     Troncature propre par CSS si vraiment long, jamais coupée en
                     plein mot par un split(' '). */}
-                <div className="absolute top-1.5 left-1.5 max-w-[75%]">
+                <div className="absolute top-1.5 start-1.5 max-w-[75%]">
                   <span className="block truncate rounded-full bg-[#EBE4FB] px-1.5 py-0.5 text-[11px] font-extrabold text-[#241A14] ">
-                    {story.genre}
+                    {labelGenre(story.genre)}
                   </span>
                 </div>
 
                 {story.ageRating && story.ageRating !== 'all' && (
-                  <div className="absolute top-2 right-1.5">
+                  <div className="absolute top-2 end-1.5">
                     <span className="block rounded-full bg-[#241A14]/75 px-1.5 py-0.5 text-[11px] font-extrabold text-[#FAF8FD]">
                       {story.ageRating}+
                     </span>
@@ -510,11 +520,11 @@ export default function ExplorerView({
                 <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between rounded-full bg-[#FAF8FD]/95 dark:bg-[#14100D]/90 px-2 py-0.5 text-[11px] font-bold text-[#241A14] dark:text-[#F1E8DA]">
                   <span className="flex items-center gap-0.5">
                     <Eye className="w-3 h-3" />
-                    <span>{story.reads}</span>
+                    <span>{formatNumber(story.reads || 0)}</span>
                   </span>
                   <span className="flex items-center gap-0.5">
                     <Heart className="w-3 h-3 text-[#9B78EA] fill-[#9B78EA]" />
-                    <span>{story.likes}</span>
+                    <span>{formatNumber(story.likes || 0)}</span>
                   </span>
                   <span className="flex items-center gap-0.5">
                     <BookOpen className="w-3 h-3 text-[#7C3AED] dark:text-[#B9A2F1]" />
@@ -524,7 +534,7 @@ export default function ExplorerView({
               </div>
 
               {/* Title & Author Info Section */}
-              <div className="pt-2.5 text-left space-y-1">
+              <div className="pt-2.5 text-start space-y-1">
                 <h4 
                   onClick={() => onSelectStory(story)}
                   className="font-serif text-[13px] font-semibold leading-snug line-clamp-2 hover:text-[#7C3AED] dark:hover:text-[#B9A2F1] cursor-pointer"
@@ -540,7 +550,7 @@ export default function ExplorerView({
                     onClick={() => setViewedAuthor(story)}
                     className="w-5 h-5 rounded-full object-cover border border-[#ECE7F3] dark:border-[#3A2F27] cursor-pointer hover:scale-110 transition-transform" 
                     referrerPolicy="no-referrer"
-                    title="Consulter cet auteur"
+                    title={t('profile.viewAuthor')}
                   />
                   <span 
                     onClick={() => {
@@ -551,9 +561,9 @@ export default function ExplorerView({
                       }
                     }}
                     className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] line-clamp-1 hover:text-[#7C3AED] dark:hover:text-[#B9A2F1] cursor-pointer transition-colors"
-                    title="Consulter le profil de l'auteur"
+                    title={t('profile.viewAuthorProfile')}
                   >
-                    Par {story.authorName}
+                    {t('profile.byAuthor', { author: story.authorName })}
                   </span>
                 </div>
               </div>
@@ -578,7 +588,8 @@ export default function ExplorerView({
             <button 
               id="close-author-modal"
               onClick={() => setViewedAuthor(null)}
-              className="absolute top-1.5 right-1.5 w-11 h-11 flex items-center justify-center rounded-full hover:bg-[#EBE4FB] dark:hover:bg-[#2A221C] text-[#6B5A48] dark:text-[#B8A992]"
+              aria-label={t('common:close')}
+              className="absolute top-1.5 end-1.5 w-11 h-11 flex items-center justify-center rounded-full hover:bg-[#EBE4FB] dark:hover:bg-[#2A221C] text-[#6B5A48] dark:text-[#B8A992]"
             >
               <X className="w-5 h-5" />
             </button>
@@ -595,7 +606,7 @@ export default function ExplorerView({
                 <span>{viewedAuthor.authorName}</span>
                 {viewedAuthor.authorVerified && <VerifiedBadge size="sm" />}
               </h3>
-              <span className="mt-1.5 inline-block -rotate-3 rounded-md bg-[#EBE4FB] px-2 py-0.5 text-[11px] font-extrabold text-[#241A14] ">Auteur Plume</span>
+              <span className="mt-1.5 inline-block -rotate-3 rounded-md bg-[#EBE4FB] px-2 py-0.5 text-[11px] font-extrabold text-[#241A14] ">{t('authorModal.badge')}</span>
             </div>
 
             {(() => {
@@ -604,7 +615,7 @@ export default function ExplorerView({
               const realBio = (users || []).find((u) => u.id === viewedAuthor.authorId)?.bio?.trim();
               return (
                 <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] leading-normal">
-                  {realBio ? realBio : `Auteur sur PLUME — écrit notamment du ${viewedAuthor.genre}.`}
+                  {realBio ? realBio : t('authorModal.fallbackBio', { genre: labelGenre(viewedAuthor.genre) })}
                 </p>
               );
             })()}
@@ -619,7 +630,7 @@ export default function ExplorerView({
                   }}
                   className="min-h-[44px] px-5 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-white dark:bg-[#14100D] text-[14px] font-bold transition"
                 >
-                  Profil
+                  {t('authorModal.profile')}
                 </button>
               )}
               <button
@@ -630,7 +641,7 @@ export default function ExplorerView({
                 }}
                 className="min-h-[44px] px-5 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-[#241A14] text-[14px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] transition"
               >
-                Message
+                {t('authorModal.message')}
               </button>
             </div>
 

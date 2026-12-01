@@ -1,0 +1,88 @@
+{
+  "similar": {
+    "title": "Leser mochten auch"
+  },
+  "live": {
+    "title": "Live-Lesen",
+    "sharedProgress": "Geteilter Fortschritt",
+    "nobodyReading": "Live-Lesen · gerade liest niemand",
+    "connectionLost": "Verbindung unterbrochen. Neuer Versuch erfolgt automatisch.",
+    "noCurrentReading": "Gerade wird nichts gelesen.",
+    "noRecentReading": "Keine geteilte Lektüre in den letzten 5 Minuten.",
+    "percentOfChapter": "{{percent}} des Kapitels",
+    "progressOf": "Fortschritt von {{name}}"
+  },
+  "topNav": {
+    "home": "Start",
+    "library": "Bibliothek",
+    "explore": "Stöbern",
+    "write": "Schreiben",
+    "messages": "Nachrichten",
+    "achievements": "Erfolge",
+    "admin": "Admin",
+    "becomeAuthorAlert": "Um eigene Geschichten zu veröffentlichen, wechsle zu einem „Autor“-Konto: Profil → Einstellungen → Konto → Kontotyp.",
+    "searchPlaceholder": "Werk oder Autor suchen…",
+    "search": "Suchen",
+    "theme": "Design",
+    "notifications": "Benachrichtigungen",
+    "markAllRead": "Alle gelesen",
+    "noNotifications": "Keine Benachrichtigungen.",
+    "profile": "Profil"
+  },
+  "footer": {
+    "tagline": "Lies, schreibe und teile Geschichten. Eine Community aus Lesern und Autoren.",
+    "discover": "Entdecken",
+    "home": "Start",
+    "browse": "Bibliothek durchstöbern",
+    "achievements": "Erfolge",
+    "create": "Erstellen",
+    "writeWork": "Ein Werk schreiben",
+    "becomeAuthor": "Autor werden",
+    "messages": "Nachrichten",
+    "myProfile": "Mein Profil",
+    "community": "Community",
+    "rules": "Community-Regeln",
+    "privacy": "Datenschutz",
+    "terms": "Nutzungsbedingungen",
+    "logout": "Abmelden",
+    "copyright": "© {{year}} PLUME – Alle Rechte vorbehalten.",
+    "madeWith": "Gemacht mit"
+  },
+  "welcome": {
+    "title": "Willkommen bei PLUME",
+    "greeting": "Schön, dass du dabei bist, <b>{{username}}</b>",
+    "tagline": "Lesen, schreiben, teilen – deine Fantasie wird lebendig.",
+    "readerMode": "Dein Konto wurde im <mode>Lesemodus</mode> erstellt. Du kannst jederzeit <b>Autor</b> werden unter <b>Profil → Einstellungen → Kontotyp</b>.",
+    "birthDate": "Dein Geburtsdatum",
+    "birthDateHint": "Nötig, um dir altersgerechte Werke zu zeigen. Ohne sie bleiben manche Werke verborgen.",
+    "saving": "Wird gespeichert…",
+    "start": "Mit dem Lesen beginnen",
+    "tip": "Tipp: Du kannst unter <b>Profil → Einstellungen</b> auch ein Passwort erstellen, um dich per E-Mail anzumelden.",
+    "errors": {
+      "missing": "Gib dein Geburtsdatum ein.",
+      "invalid": "Ungültiges Datum.",
+      "tooYoung": "Du musst mindestens 13 Jahre alt sein, um PLUME zu nutzen.",
+      "saveFailed": "Speichern fehlgeschlagen. Versuch es erneut."
+    }
+  },
+  "install": {
+    "title": "PLUME installieren",
+    "iosHint": "Tippe auf <share></share> und dann auf <b>„Zum Home-Bildschirm“</b> <plus></plus>",
+    "benefits": "Schneller Zugriff, Benachrichtigungen und Vollbild – wie eine echte App.",
+    "install": "Installieren"
+  },
+  "google": {
+    "continue": "Weiter mit Google",
+    "connecting": "Anmeldung…",
+    "failed": "Google-Anmeldung fehlgeschlagen.",
+    "failedRetry": "Google-Anmeldung fehlgeschlagen. Versuch es erneut.",
+    "noToken": "Google hat kein Token zurückgegeben.",
+    "cancelled": "Anmeldung abgebrochen.",
+    "offline": "Keine Internetverbindung."
+  },
+  "verified": {
+    "label": "Verifiziertes Konto",
+    "title": "Verifiziertes Konto",
+    "tooltip": "Von PLUME verifiziertes Konto."
+  }
+}

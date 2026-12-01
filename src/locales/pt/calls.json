@@ -1,0 +1,23 @@
+{
+  "user": "Usuário",
+  "incoming": "Chamada recebida…",
+  "calling": "Chamando…",
+  "reject": "Recusar",
+  "accept": "Atender",
+  "mute": "Silenciar microfone",
+  "unmute": "Ativar microfone",
+  "noiseEnable": "Ativar redução de ruído",
+  "noiseDisable": "Desativar redução de ruído",
+  "noiseOnTitle": "Redução de ruído: ativada",
+  "noiseOffTitle": "Redução de ruído: desativada",
+  "hangup": "Desligar",
+  "group": {
+    "fallbackName": "Grupo",
+    "title": "Chamada em grupo",
+    "invite": "Chamada em grupo — {{name}} está ligando…",
+    "aMember": "um membro",
+    "join": "Entrar",
+    "participants": "Participantes: {{count}} · em andamento…",
+    "you": "Você"
+  }
+}

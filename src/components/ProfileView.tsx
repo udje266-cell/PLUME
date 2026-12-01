@@ -6,6 +6,10 @@ import ProfileReadingSharing from './ProfileReadingSharing';
  */
 
 import React, { useState, useMemo } from 'react';
+import { useTranslation, Trans } from 'react-i18next';
+import i18n from '../i18n';
+import { formatDate, formatNumber } from '../i18n/format';
+import { labelGenre } from '../i18n/taxonomy';
 import { createPortal } from 'react-dom';
 import Cropper from 'react-easy-crop';
 import type { Area } from 'react-easy-crop';
@@ -71,6 +75,9 @@ import {
   realAuthorStats,
   statsWithRealAuthorData,
   getAchievementEnigma,
+  localizeAchievement,
+  achievementTitleById,
+  formatUnlockDate,
   UserStats,
   Achievement
 } from '../utils/achievements';
@@ -113,9 +120,10 @@ interface ProfileViewProps {
 }
 
 function ProfileAvatar({ user, className }: { user: Pick<User, 'username' | 'avatar'>; className: string }) {
+  const { t: tp } = useTranslation('profile');
   const [failed, setFailed] = useState(false);
   React.useEffect(() => setFailed(false), [user.avatar]);
-  return <div role="img" aria-label={`Avatar de ${user.username}`} className={`relative overflow-hidden shrink-0 flex items-center justify-center bg-[#8656E6] text-white ${className}`}>
+  return <div role="img" aria-label={tp('avatarOf', { name: user.username })} className={`relative overflow-hidden shrink-0 flex items-center justify-center bg-[#8656E6] text-white ${className}`}>
     <span aria-hidden="true" className="font-serif text-2xl font-bold">{user.username.slice(0, 1).toUpperCase()}</span>
     {user.avatar && !failed && <img src={user.avatar} alt="" className="absolute inset-0 w-full h-full object-cover" referrerPolicy="no-referrer" onError={() => setFailed(true)} />}
   </div>;
@@ -211,6 +219,19 @@ const createVisualBannerPreset = (scene: 'library' | 'forest' | 'city' | 'cosmos
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 };
 
+// Motifs de signalement : la VALEUR (francaise) est envoyee a l'API ; seul le
+// libelle est traduit.
+const REPORT_REASON_KEYS: Record<'account' | 'story', Array<[string, string]>> = {
+  account: [
+    ['Spam', 'spamAccount'], ['Harcèlement', 'harassment'], ["Usurpation d'identité", 'impersonation'],
+    ['Contenu inapproprié', 'inappropriate'], ['Contenu illégal', 'illegal'], ['Autre', 'otherAccount'],
+  ],
+  story: [
+    ['Contenu offensant', 'offensive'], ['Plagiat', 'plagiarism'], ['Spam', 'spamStory'],
+    ['Contenu interdit', 'forbidden'], ['Autre', 'otherStory'],
+  ],
+};
+
 const BANNER_PRESETS = [
   createVisualBannerPreset('library'),
   createVisualBannerPreset('forest'),
@@ -251,7 +272,7 @@ const getCroppedImageFile = async (
   const context = canvas.getContext('2d');
 
   if (!context) {
-    throw new Error("Impossible de préparer l'image rognée.");
+    throw new Error(i18n.t('profile:image.cropFailed'));
   }
 
   canvas.width = pixelCrop.width;
@@ -272,7 +293,7 @@ const getCroppedImageFile = async (
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (!blob) {
-        reject(new Error("Impossible de rogner l'image."));
+        reject(new Error(i18n.t('profile:image.cropFailed')));
         return;
       }
 
@@ -335,6 +356,7 @@ export default function ProfileView({
   friendIds,
   onStartWriting,
 }: ProfileViewProps) {
+  const { t: tp } = useTranslation('profile');
   
 const freshCurrentUser = allUsers?.find((u) => u.id === currentUser.id) || currentUser;
 
@@ -422,18 +444,18 @@ const user = freshViewedUser || freshCurrentUser;
   };
   const usernameLockedUntil = lockedUntil(currentUser.usernameChangedAt, 30);
   const emailLockedUntil = lockedUntil(currentUser.emailChangedAt, 90);
-  const fmtDate = (d: Date) => d.toLocaleDateString('fr-FR');
+  const fmtDate = (d: Date) => formatDate(d);
 
   const handleSaveProfile = async () => {
     if (isSavingProfile || !profileDirty) return; // anti double-clic + rien à sauver
     // Pré-vérification des délais (le serveur revalide de toute façon).
     if (usernameChanged && usernameLockedUntil) {
-      setShowStatusToast(`Pseudo modifiable à partir du ${fmtDate(usernameLockedUntil)}.`);
+      setShowStatusToast(tp('toast.usernameLocked', { date: fmtDate(usernameLockedUntil) }));
       setTimeout(() => setShowStatusToast(null), 4000);
       return;
     }
     if (emailChanged && emailLockedUntil) {
-      setShowStatusToast(`E-mail modifiable à partir du ${fmtDate(emailLockedUntil)}.`);
+      setShowStatusToast(tp('toast.emailLocked', { date: fmtDate(emailLockedUntil) }));
       setTimeout(() => setShowStatusToast(null), 4000);
       return;
     }
@@ -443,7 +465,7 @@ const user = freshViewedUser || freshCurrentUser;
     if (emailChanged) {
       const cleanEmail = localEmail.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-        setShowStatusToast('Adresse e-mail invalide.');
+        setShowStatusToast(tp('toast.invalidEmail'));
         setTimeout(() => setShowStatusToast(null), 3000);
         return;
       }
@@ -459,15 +481,15 @@ const user = freshViewedUser || freshCurrentUser;
           });
           const payload = await res.json().catch(() => ({}));
           if (!res.ok) {
-            setShowStatusToast(payload.error || "Impossible d'envoyer le code de confirmation.");
+            setShowStatusToast(payload.error || tp('toast.codeSendFailed'));
             setTimeout(() => setShowStatusToast(null), 5000);
             return;
           }
           setEmailOtpSent(true);
-          setShowStatusToast(`Code envoyé à ${cleanEmail} — saisis-le pour confirmer.`);
+          setShowStatusToast(tp('toast.codeSent', { email: cleanEmail }));
           setTimeout(() => setShowStatusToast(null), 5000);
         } catch {
-          setShowStatusToast('Erreur réseau : code de confirmation non envoyé.');
+          setShowStatusToast(tp('toast.codeNetwork'));
           setTimeout(() => setShowStatusToast(null), 4000);
         } finally {
           setIsSavingProfile(false);
@@ -477,7 +499,7 @@ const user = freshViewedUser || freshCurrentUser;
       // Étape 2 : joindre le code saisi à la sauvegarde.
       if (!isAdmin) {
         if (emailOtpCode.trim().length < 4) {
-          setShowStatusToast('Entre le code reçu par e-mail pour confirmer la nouvelle adresse.');
+          setShowStatusToast(tp('toast.enterCode'));
           setTimeout(() => setShowStatusToast(null), 4000);
           return;
         }
@@ -492,7 +514,7 @@ const user = freshViewedUser || freshCurrentUser;
       if (ok !== false) {
         setEmailOtpSent(false);
         setEmailOtpCode('');
-        setShowStatusToast('Modifications enregistrées !');
+        setShowStatusToast(tp('toast.saved'));
         setTimeout(() => setShowStatusToast(null), 3000);
       }
     } finally {
@@ -509,15 +531,15 @@ const user = freshViewedUser || freshCurrentUser;
 
   const handleChangePassword = async () => {
     if (!currentPassword || !newPassword) {
-      alert('Indique ton mot de passe actuel et le nouveau.');
+      alert(tp('password.fillBoth'));
       return;
     }
     if (newPassword !== confirmNewPassword) {
-      alert('Les mots de passe ne correspondent pas !');
+      alert(tp('password.mismatch'));
       return;
     }
     if (newPassword.length < 8 || !/[a-zA-Z]/.test(newPassword) || !/\d/.test(newPassword)) {
-      alert('Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre.');
+      alert(tp('password.rules'));
       return;
     }
     setIsSavingPassword(true);
@@ -530,7 +552,7 @@ const user = freshViewedUser || freshCurrentUser;
       });
       const payload = await res.json().catch(() => ({}));
       if (!res.ok) {
-        alert(payload.error || 'Échec de la mise à jour du mot de passe.');
+        alert(payload.error || tp('password.updateFailed'));
         return;
       }
       // Le serveur révoque les anciens tokens (déconnexion des autres appareils)
@@ -540,11 +562,11 @@ const user = freshViewedUser || freshCurrentUser;
       setNewPassword('');
       setConfirmNewPassword('');
       setIsChangingPassword(false);
-      setShowStatusToast('Mot de passe sécurisé !');
+      setShowStatusToast(tp('toast.passwordSecured'));
       setTimeout(() => setShowStatusToast(null), 3000);
     } catch (e) {
       console.error('[PLUME] Erreur changement de mot de passe :', e);
-      alert("Une erreur réseau s'est produite. Veuillez réessayer.");
+      alert(tp('password.network'));
     } finally {
       setIsSavingPassword(false);
     }
@@ -579,7 +601,7 @@ const user = freshViewedUser || freshCurrentUser;
         const r = await fetch('/api/push/vapid');
         const d = await r.json().catch(() => ({}));
         if (!d?.key) {
-          setShowStatusToast("Alertes activées sur cet appareil, mais l'envoi à distance (app fermée) n'est pas configuré côté serveur.");
+          setShowStatusToast(tp('toast.pushNoServer'));
           setTimeout(() => setShowStatusToast(null), 5000);
         }
       } catch { /* hors-ligne : on ne dit rien */ }
@@ -591,7 +613,12 @@ const user = freshViewedUser || freshCurrentUser;
   const [expandedLegalSection, setExpandedLegalSection] = useState<'terms' | 'policy' | 'help' | null>(null);
 
   const handleSendReport = () => {
+    // Valeur envoyee a la moderation : reste en francais (donnee stockee).
     const finalReason = selectedReportReason + (customReportDetails.trim() ? ` - Précisions: ${customReportDetails.trim()}` : '');
+    const reasonLabel = (() => {
+      const entry = REPORT_REASON_KEYS[reportTarget].find(([value]) => value === selectedReportReason);
+      return entry ? tp(`report.reasons.${entry[1]}`) : selectedReportReason;
+    })();
     
     if (reportTarget === 'account') {
       fetch(`/api/users/${user.id}/report`, {
@@ -601,14 +628,14 @@ const user = freshViewedUser || freshCurrentUser;
         body: JSON.stringify({ reason: finalReason })
       })
       .then(async (res) => {
-        if (!res.ok) throw new Error('Échec du signalement');
-        alert(`Le compte de @${user.username} a été signalé avec succès pour : "${selectedReportReason}". Les curateurs administratifs vont examiner les faits.`);
+        if (!res.ok) throw new Error(tp('report.failed'));
+        alert(tp('report.accountDone', { name: user.username, reason: reasonLabel }));
         setIsReportModalOpen(false);
         setCustomReportDetails('');
       })
       .catch(e => {
         console.error('[PLUME] Erreur lors de l\'envoi du signalement de compte:', e);
-        alert("Oups ! Une erreur réseau s'est produite lors de l'enregistrement du signalement.");
+        alert(tp('report.accountNetwork'));
       });
     } else if (reportTarget === 'story' && reportedStory) {
       const st = reportedStory;
@@ -618,13 +645,13 @@ const user = freshViewedUser || freshCurrentUser;
         body: JSON.stringify({ reason: finalReason }),
       })
         .then(async (res) => {
-          if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Échec du signalement');
-          alert(`Merci : « ${st.title} » a été signalée pour « ${selectedReportReason} ». L'équipe de modération va l'examiner.`);
+          if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || tp('report.failed'));
+          alert(tp('report.storyDone', { title: st.title, reason: reasonLabel }));
           setIsReportModalOpen(false);
           setReportedStory(null);
           setCustomReportDetails('');
         })
-        .catch((e) => alert(`Le signalement n'a pas pu être envoyé : ${e.message || 'erreur réseau'}.`));
+        .catch((e) => alert(tp('report.storyFailed', { error: e.message || tp('report.networkError') })));
     }
   };
   
@@ -700,6 +727,7 @@ const user = freshViewedUser || freshCurrentUser;
       ...generateAuthorAchievements(uStats, currentUser.id, ownerAllUnlocked),
     ];
   }, [currentUser.id, currentUser.role, currentUser.username, stories]);
+  // Titre FRANCAIS source : stocke dans le snapshot serveur de la vitrine.
   const resolveAchTitle = (id: string | null) => (id ? (myAchievementsList.find((a) => a.id === id)?.title || id) : '');
 
   // Étagère à 3 trophées mis en avant sur le profil (choisis par l'utilisateur).
@@ -775,11 +803,11 @@ const user = freshViewedUser || freshCurrentUser;
   const handleCreatePassword = async () => {
     setPwdMsg(null);
     if (newPwd.length < 8 || !/[a-zA-Z]/.test(newPwd) || !/\d/.test(newPwd)) {
-      setPwdMsg({ type: 'err', text: 'Au moins 8 caractères, dont une lettre et un chiffre.' });
+      setPwdMsg({ type: 'err', text: tp('password.rulesShort') });
       return;
     }
     if (newPwd !== newPwdConfirm) {
-      setPwdMsg({ type: 'err', text: 'Les deux mots de passe ne correspondent pas.' });
+      setPwdMsg({ type: 'err', text: tp('password.mismatchBoth') });
       return;
     }
     setPwdBusy(true);
@@ -790,8 +818,8 @@ const user = freshViewedUser || freshCurrentUser;
         body: JSON.stringify({ password: newPwd }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Création impossible.');
-      setPwdMsg({ type: 'ok', text: 'Mot de passe créé ! Tu peux désormais te connecter par e-mail.' });
+      if (!res.ok) throw new Error(data.error || tp('password.createFailed'));
+      setPwdMsg({ type: 'ok', text: tp('password.created') });
       setNewPwd(''); setNewPwdConfirm('');
       // Le compte a maintenant un mot de passe : on masque la section — mais on
       // DIFFERE le passage `hasPassword:true` de ~2,2 s, sinon la section (gatée
@@ -799,7 +827,7 @@ const user = freshViewedUser || freshCurrentUser;
       // succès n'est jamais visible par l'utilisateur.
       setTimeout(() => onUpdateProfile({ hasPassword: true } as any), 2200);
     } catch (e: any) {
-      setPwdMsg({ type: 'err', text: e?.message || 'Création impossible.' });
+      setPwdMsg({ type: 'err', text: e?.message || tp('password.createFailed') });
     } finally {
       setPwdBusy(false);
     }
@@ -902,12 +930,12 @@ const user = freshViewedUser || freshCurrentUser;
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      alert('Veuillez sélectionner une image.');
+      alert(tp('image.selectImage'));
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("L'image ne doit pas dépasser 5 Mo.");
+      alert(tp('image.tooLarge'));
       return;
     }
 
@@ -956,12 +984,12 @@ const user = freshViewedUser || freshCurrentUser;
       // Persistance serveur : la bannière devient visible par toute la communauté.
       onUpdateProfile({ banner: imageUrl });
 
-      setShowStatusToast('Bannière mise à jour avec succès !');
+      setShowStatusToast(tp('toast.bannerUpdated'));
       setTimeout(() => setShowStatusToast(null), 3000);
       handleCancelBannerCrop();
     } catch (error: any) {
       console.error('[PLUME] Erreur upload bannière Cloudinary:', error);
-      alert(error?.message || "Impossible d'envoyer la bannière. Réessayez.");
+      alert(error?.message || tp('image.bannerFailed'));
     } finally {
       setIsUploadingBanner(false);
     }
@@ -974,12 +1002,12 @@ const user = freshViewedUser || freshCurrentUser;
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      alert('Veuillez sélectionner une image.');
+      alert(tp('image.selectImage'));
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("L'image ne doit pas dépasser 5 Mo.");
+      alert(tp('image.tooLarge'));
       return;
     }
 
@@ -1022,12 +1050,12 @@ const user = freshViewedUser || freshCurrentUser;
         avatar: imageUrl,
       });
 
-      setShowStatusToast('Avatar mis à jour avec succès !');
+      setShowStatusToast(tp('toast.avatarUpdated'));
       setTimeout(() => setShowStatusToast(null), 3000);
       handleCancelAvatarCrop();
     } catch (error: any) {
       console.error('[PLUME] Erreur upload avatar Cloudinary:', error);
-      alert(error?.message || "Impossible d'envoyer l'image. Réessayez.");
+      alert(error?.message || tp('image.avatarFailed'));
     } finally {
       setIsUploadingAvatar(false);
     }
@@ -1044,7 +1072,7 @@ const user = freshViewedUser || freshCurrentUser;
   // Petit rendu réutilisable de la liste des comptes bloqués (avec « Débloquer »).
   const renderBlockedList = () => (
     blockedUserList.length === 0 ? (
-      <p className="text-[9.5px] text-[#8A7A6A] italic">Aucun utilisateur n'est actuellement bloqué.</p>
+      <p className="text-[9.5px] text-[#8A7A6A] italic">{tp('actions.noBlocked')}</p>
     ) : (
       <div className="space-y-1.5">
         {blockedUserList.map((u) => (
@@ -1054,7 +1082,7 @@ const user = freshViewedUser || freshCurrentUser;
               onClick={() => onBlockUser?.(u.id, false)}
               className="text-[9px] font-black uppercase tracking-wide text-[#7C3AED] hover:text-[#6A2FCF] px-2 py-1 rounded-lg hover:bg-[#8656E6]/10 shrink-0"
             >
-              Débloquer
+              {tp('actions.unblock')}
             </button>
           </div>
         ))}
@@ -1065,11 +1093,11 @@ const user = freshViewedUser || freshCurrentUser;
   const renderSingleBook = (story: Story, globalIndex: number, isDraft: boolean) => {
     // Determine context menu position to prevent overflow/clipping on mobile edges
     const colIndex = globalIndex % 3;
-    let menuPositionClass = "absolute right-0 top-7 w-44 bg-white dark:bg-[#1B1B26] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl shadow-[0_2px_10px_rgba(124,58,237,0.10)] py-1 z-50 animate-fade-in text-left font-sans origin-top-right";
+    let menuPositionClass = "absolute end-0 top-7 w-44 bg-white dark:bg-[#1B1B26] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl shadow-[0_2px_10px_rgba(124,58,237,0.10)] py-1 z-50 animate-fade-in text-start font-sans origin-top-right";
     if (colIndex === 0) {
-      menuPositionClass = "absolute left-0 top-7 w-44 bg-white dark:bg-[#1B1B26] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl shadow-[0_2px_10px_rgba(124,58,237,0.10)] py-1 z-50 animate-fade-in text-left font-sans origin-top-left";
+      menuPositionClass = "absolute start-0 top-7 w-44 bg-white dark:bg-[#1B1B26] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl shadow-[0_2px_10px_rgba(124,58,237,0.10)] py-1 z-50 animate-fade-in text-start font-sans origin-top-left";
     } else if (colIndex === 1) {
-      menuPositionClass = "absolute left-1/2 -translate-x-1/2 top-7 w-44 bg-white dark:bg-[#1B1B26] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl shadow-[0_2px_10px_rgba(124,58,237,0.10)] py-1 z-50 animate-fade-in text-left font-sans origin-top";
+      menuPositionClass = "absolute left-1/2 -translate-x-1/2 top-7 w-44 bg-white dark:bg-[#1B1B26] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl shadow-[0_2px_10px_rgba(124,58,237,0.10)] py-1 z-50 animate-fade-in text-start font-sans origin-top";
     }
 
     return (
@@ -1096,7 +1124,7 @@ const user = freshViewedUser || freshCurrentUser;
           </div>
           
           {/* Options : gestion pour le propriétaire, signalement pour un visiteur */}
-          <div className="absolute top-1.5 right-1.5 z-20">
+          <div className="absolute top-1.5 end-1.5 z-20">
             <button
               id={`profile-opt-btn-${story.id}`}
               onClick={(e) => {
@@ -1105,8 +1133,8 @@ const user = freshViewedUser || freshCurrentUser;
                 setExpandedMenuStoryId(expandedMenuStoryId === story.id ? null : story.id);
               }}
               className="w-6 h-6 rounded-lg bg-black/60 hover:bg-black/85 text-white flex items-center justify-center transition border border-white/10 backdrop-blur-xs cursor-pointer shadow-sm active:scale-95"
-              title={isOwnProfile ? "Options de l'histoire" : "Signaler l'histoire"}
-              aria-label={isOwnProfile ? "Options de l'histoire" : "Signaler l'histoire"}
+              title={isOwnProfile ? tp('story.options') : tp('story.report')}
+              aria-label={isOwnProfile ? tp('story.options') : tp('story.report')}
             >
               <MoreVertical className="w-3.5 h-3.5" />
             </button>
@@ -1136,7 +1164,7 @@ const user = freshViewedUser || freshCurrentUser;
                         className="w-full px-3.5 py-2 text-[10.5px] font-bold text-[#3A2F27] dark:text-[#ECE7F3] hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
                       >
                         <Edit className="w-3.5 h-3.5 text-[#8A7A6A]" />
-                        <span>Modifier l'histoire</span>
+                        <span>{tp('story.edit')}</span>
                       </button>
                       
                       <button
@@ -1148,7 +1176,7 @@ const user = freshViewedUser || freshCurrentUser;
                         className="w-full px-3.5 py-2 text-[10.5px] font-bold text-[#3A2F27] dark:text-[#ECE7F3] hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
                       >
                         <FileText className="w-3.5 h-3.5 text-[#8A7A6A]" />
-                        <span>Continuer l'écriture</span>
+                        <span>{tp('story.continue')}</span>
                       </button>
                       
                       <button
@@ -1161,7 +1189,7 @@ const user = freshViewedUser || freshCurrentUser;
                         className="w-full px-3.5 py-2 text-[10.5px] font-bold text-[#3A2F27] dark:text-[#ECE7F3] hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
                       >
                         <Power className="w-3.5 h-3.5 text-[#8A7A6A]" />
-                        <span>{story.status === 'Publié' ? "Dépublier l'histoire" : "Publier l'histoire"}</span>
+                        <span>{story.status === 'Publié' ? tp('story.unpublish') : tp('story.publish')}</span>
                       </button>
                       
                       <div className="border-t border-[#F5F2FD] dark:border-[#3A2F27] my-1" />
@@ -1181,7 +1209,7 @@ const user = freshViewedUser || freshCurrentUser;
                         className="w-full px-3.5 py-2 text-[10.5px] font-black text-red-600 hover:bg-red-500/10 transition flex items-center gap-2 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5 text-red-500" />
-                        <span>Supprimer l'histoire</span>
+                        <span>{tp('story.delete')}</span>
                       </button>
                     </>
                   ) : (
@@ -1195,7 +1223,7 @@ const user = freshViewedUser || freshCurrentUser;
                         className="w-full px-3.5 py-2 text-[10.5px] font-bold text-[#3A2F27] dark:text-[#ECE7F3] hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
                       >
                         <BookOpen className="w-3.5 h-3.5 text-[#8656E6]" />
-                        <span>Lire l'histoire</span>
+                        <span>{tp('story.read')}</span>
                       </button>
 
                       <button
@@ -1209,7 +1237,7 @@ const user = freshViewedUser || freshCurrentUser;
                         className="w-full px-3.5 py-2 text-[10.5px] font-black text-red-600 hover:bg-red-500/10 transition flex items-center gap-2 cursor-pointer"
                       >
                         <ShieldAlert className="w-3.5 h-3.5 text-red-500" />
-                        <span>Signaler l'histoire</span>
+                        <span>{tp('story.report')}</span>
                       </button>
                     </>
                   )}
@@ -1226,18 +1254,18 @@ const user = freshViewedUser || freshCurrentUser;
           </p>
           
           {isDraft ? (
-            <div className="flex items-center justify-center space-x-1 text-[8px] font-mono text-[#8A7A6A] dark:text-[#6B5A48] mt-1">
-              <span className="bg-[#ECE7F3] dark:bg-[#14100D] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">Brouillon</span>
+            <div className="flex items-center justify-center space-x-1 rtl:space-x-reverse text-[8px] font-mono text-[#8A7A6A] dark:text-[#6B5A48] mt-1">
+              <span className="bg-[#ECE7F3] dark:bg-[#14100D] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">{tp('writings.draftBadge')}</span>
             </div>
           ) : (
-            <div className="flex items-center justify-center space-x-1.5 text-[8px] font-mono text-[#6B5A48] dark:text-[#6B5A48] mt-1">
+            <div className="flex items-center justify-center space-x-1.5 rtl:space-x-reverse text-[8px] font-mono text-[#6B5A48] dark:text-[#6B5A48] mt-1">
               <span className="flex items-center">
-                <Eye className="w-2.5 h-2.5 mr-0.5" />
+                <Eye className="w-2.5 h-2.5 me-0.5" />
                 {story.views}
               </span>
               <span>•</span>
               <span className="flex items-center">
-                <Heart className="w-2.5 h-2.5 text-[#8656E6] fill-[#8656E6] mr-0.5" />
+                <Heart className="w-2.5 h-2.5 text-[#8656E6] fill-[#8656E6] me-0.5" />
                 {story.likes}
               </span>
             </div>
@@ -1270,7 +1298,7 @@ const user = freshViewedUser || freshCurrentUser;
               </div>
               
               {/* Wood Shelf element centered nicely under the books base */}
-              <div className="absolute bottom-[-11px] left-0 right-0 h-px bg-[#ECE7F3] dark:bg-[#3A2F27] z-0">
+              <div className="absolute bottom-[-11px] start-0 end-0 h-px bg-[#ECE7F3] dark:bg-[#3A2F27] z-0">
                 {/* Fine wood accent highlight */}
                 
                 {/* Under depth shadow within the shelf */}
@@ -1370,7 +1398,7 @@ const user = freshViewedUser || freshCurrentUser;
   // Turn chapter form draft into reality
   const handleOpenChapterEditor = (story: Story, chapterToEdit: Chapter | null) => {
     setEditingChapterInStory({ story, chapter: chapterToEdit });
-    setChapterTitle(chapterToEdit ? chapterToEdit.title : `Chapitre ${story.chapters.length + 1} : `);
+    setChapterTitle(chapterToEdit ? chapterToEdit.title : tp('chapter.defaultTitle', { n: story.chapters.length + 1 }));
     setChapterContent(chapterToEdit ? htmlToPlainText(chapterToEdit.content) : '');
   };
 
@@ -1431,17 +1459,17 @@ const user = freshViewedUser || freshCurrentUser;
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-2 pb-32 space-y-4 animate-fade-in text-left relative min-h-screen">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-2 pb-32 space-y-4 animate-fade-in text-start relative min-h-screen">
       
       {avatarImageSrc && (
         <div className="fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 font-sans">
           <div className="w-full max-w-md bg-[#FAF8FD] dark:bg-[#14100D] rounded-[22px] border border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none overflow-hidden animate-scale-up">
             <div className="px-5 py-4 border-b border-[#ECE7F3] dark:border-[#3A2F27]">
               <h3 className="font-serif font-bold text-xl tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA]">
-                Rogner l'avatar
+                {tp('image.cropAvatar')}
               </h3>
               <p className="text-[10px] text-[#8A7A6A] mt-1">
-                Déplacez l'image et ajustez le zoom avant de valider.
+                {tp('image.cropAvatarHint')}
               </p>
             </div>
 
@@ -1462,7 +1490,7 @@ const user = freshViewedUser || freshCurrentUser;
             <div className="p-5 space-y-4">
               <div className="space-y-1.5">
                 <label className="text-[10px] font-black uppercase tracking-wider text-[#8A7A6A]">
-                  Zoom
+                  {tp('image.zoom')}
                 </label>
                 <input
                   type="range"
@@ -1482,7 +1510,7 @@ const user = freshViewedUser || freshCurrentUser;
                   disabled={isUploadingAvatar}
                   className="min-h-[44px] rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] text-sm font-bold hover:bg-[#EFE6D6] transition disabled:opacity-50"
                 >
-                  Annuler
+                  {tp('common:cancel')}
                 </button>
 
                 <button
@@ -1491,7 +1519,7 @@ const user = freshViewedUser || freshCurrentUser;
                   disabled={isUploadingAvatar}
                   className="min-h-[44px] rounded-full bg-[#9B78EA] border border-[#ECE7F3] text-[#241A14] text-sm font-extrabold transition hover:brightness-105 disabled:opacity-50"
                 >
-                  {isUploadingAvatar ? 'Envoi...' : 'Valider'}
+                  {isUploadingAvatar ? tp('image.sending') : tp('image.confirm')}
                 </button>
               </div>
             </div>
@@ -1504,10 +1532,10 @@ const user = freshViewedUser || freshCurrentUser;
           <div className="w-full max-w-xl bg-[#FAF8FD] dark:bg-[#14100D] rounded-[22px] border border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none overflow-hidden animate-scale-up">
             <div className="px-5 py-4 border-b border-[#ECE7F3] dark:border-[#3A2F27]">
               <h3 className="font-serif font-bold text-xl tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA]">
-                Rogner la bannière
+                {tp('image.cropBanner')}
               </h3>
               <p className="text-[10px] text-[#8A7A6A] mt-1">
-                Déplacez l'image et ajustez le zoom pour obtenir une bannière horizontale.
+                {tp('image.cropBannerHint')}
               </p>
             </div>
 
@@ -1528,7 +1556,7 @@ const user = freshViewedUser || freshCurrentUser;
             <div className="p-5 space-y-4">
               <div className="space-y-1.5">
                 <label className="text-[10px] font-black uppercase tracking-wider text-[#8A7A6A]">
-                  Zoom
+                  {tp('image.zoom')}
                 </label>
                 <input
                   type="range"
@@ -1548,7 +1576,7 @@ const user = freshViewedUser || freshCurrentUser;
                   disabled={isUploadingBanner}
                   className="min-h-[44px] rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] text-sm font-bold hover:bg-[#EFE6D6] transition disabled:opacity-50"
                 >
-                  Annuler
+                  {tp('common:cancel')}
                 </button>
 
                 <button
@@ -1557,7 +1585,7 @@ const user = freshViewedUser || freshCurrentUser;
                   disabled={isUploadingBanner}
                   className="min-h-[44px] rounded-full bg-[#9B78EA] border border-[#ECE7F3] text-[#241A14] text-sm font-extrabold transition hover:brightness-105 disabled:opacity-50"
                 >
-                  {isUploadingBanner ? 'Envoi...' : 'Valider'}
+                  {isUploadingBanner ? tp('image.sending') : tp('image.confirm')}
                 </button>
               </div>
             </div>
@@ -1570,7 +1598,7 @@ const user = freshViewedUser || freshCurrentUser;
       <div className="relative h-40 sm:h-56 rounded-[22px] overflow-hidden select-none group border border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none">
         <img 
           src={profileBanner} 
-          alt="Bannière du profil"
+          alt={tp('banner.alt')}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-102"
           onError={() => setProfileBanner(BANNER_PRESETS[0])}
         />
@@ -1584,8 +1612,8 @@ const user = freshViewedUser || freshCurrentUser;
               setSelectedRoleType(currentUser.role);
               openSettings(null);
             }}
-            className="absolute top-3 right-3 bg-[#FBF7EF] hover:bg-[#EBE4FB] text-[#241A14] rounded-full w-11 h-11 flex items-center justify-center transition cursor-pointer border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:scale-95 z-20"
-            title="Paramètres de profil" aria-label="Paramètres de profil"
+            className="absolute top-3 end-3 bg-[#FBF7EF] hover:bg-[#EBE4FB] text-[#241A14] rounded-full w-11 h-11 flex items-center justify-center transition cursor-pointer border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:scale-95 z-20"
+            title={tp('banner.settings')} aria-label={tp('banner.settings')}
           >
             <Settings className="w-4 h-4 text-[#241A14]" />
           </button>
@@ -1595,28 +1623,28 @@ const user = freshViewedUser || freshCurrentUser;
         {isOwnProfile && (
           <button
             id="banner-picker-toggle"
-            aria-label="Changer la bannière"
+            aria-label={tp('banner.change')}
             onClick={() => setIsBannerPickerOpen(!isBannerPickerOpen)}
-            className="absolute top-3 right-16 bg-[#FBF7EF] hover:bg-[#EBE4FB] text-[#241A14] rounded-full h-11 px-3.5 text-xs flex items-center space-x-1.5 transition whitespace-nowrap cursor-pointer border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] z-20"
+            className="absolute top-3 end-16 bg-[#FBF7EF] hover:bg-[#EBE4FB] text-[#241A14] rounded-full h-11 px-3.5 text-xs flex items-center space-x-1.5 rtl:space-x-reverse transition whitespace-nowrap cursor-pointer border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] z-20"
           >
             <ImageIcon className="w-4 h-4 text-[#241A14] shrink-0" />
-            <span className="text-xs font-extrabold hidden sm:inline">Changer de Décor</span>
+            <span className="text-xs font-extrabold hidden sm:inline">{tp('banner.changeDecor')}</span>
           </button>
         )}
 
         {isOwnProfile && isBannerPickerOpen && (
-          <div className="absolute top-16 left-2 right-2 overflow-x-auto bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-[20px] p-3 z-50 flex space-x-2 shadow-[0_2px_12px_rgba(124,58,237,0.08)] animate-fade-in">
+          <div className="absolute top-16 start-2 end-2 overflow-x-auto bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-[20px] p-3 z-50 flex space-x-2 rtl:space-x-reverse shadow-[0_2px_12px_rgba(124,58,237,0.08)] animate-fade-in">
             <label
               htmlFor="banner-upload"
               className="w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-dashed border-[#8656E6]/50 hover:border-[#7C3AED] transition hover:scale-105 shadow-sm flex flex-col items-center justify-center cursor-pointer bg-[#8656E6]/5 text-[#7C3AED] dark:text-[#B9A2F1]"
-              title="Importer une bannière"
+              title={tp('banner.import')}
             >
               {isUploadingBanner ? (
                 <span className="text-[9px] font-black animate-pulse">...</span>
               ) : (
                 <>
                   <ImageIcon className="w-4 h-4" />
-                  <span className="text-[7px] font-black uppercase mt-1">Image</span>
+                  <span className="text-[7px] font-black uppercase mt-1">{tp('banner.image')}</span>
                 </>
               )}
             </label>
@@ -1639,7 +1667,7 @@ const user = freshViewedUser || freshCurrentUser;
               >
                 <img
                   src={preset}
-                  alt={`Bannière prédéfinie ${idx + 1}`}
+                  alt={tp('banner.preset', { n: idx + 1 })}
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none';
@@ -1652,7 +1680,7 @@ const user = freshViewedUser || freshCurrentUser;
 
         {/* Badge de rôle — placé en HAUT-gauche : en bas, l'avatar centré (qui
             déborde sur la couverture) le recouvrait à moitié (« Curateur Littér… »). */}
-        <div className="absolute top-3 left-3 flex items-center space-x-1.5 bg-[#EBE4FB] text-[#241A14] font-extrabold text-xs px-3 py-1.5 rounded-md -rotate-3 select-none border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)]">
+        <div className="absolute top-3 start-3 flex items-center space-x-1.5 rtl:space-x-reverse bg-[#EBE4FB] text-[#241A14] font-extrabold text-xs px-3 py-1.5 rounded-md -rotate-3 select-none border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)]">
           <BookMarked className="w-3.5 h-3.5 text-[#241A14]" />
           <span>{displayRole(user.role)}</span>
         </div>
@@ -1667,8 +1695,8 @@ const user = freshViewedUser || freshCurrentUser;
             <>
               <label
                 htmlFor="avatar-upload"
-                className="absolute bottom-0 right-0 z-20 w-10 h-10 rounded-full bg-[#9B78EA] hover:brightness-105 text-[#241A14] flex items-center justify-center cursor-pointer border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] transition"
-                title="Changer l'avatar"
+                className="absolute bottom-0 end-0 z-20 w-10 h-10 rounded-full bg-[#9B78EA] hover:brightness-105 text-[#241A14] flex items-center justify-center cursor-pointer border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] transition"
+                title={tp('avatar.change')}
               >
                 {isUploadingAvatar ? (
                   <span className="text-[9px] font-black animate-pulse">...</span>
@@ -1698,7 +1726,7 @@ const user = freshViewedUser || freshCurrentUser;
           <p className="plume-hand text-xl text-[#6B5A48] dark:text-[#B8A992] -rotate-1 break-all">@{toHandle(user.username)}</p>
           {isOwnProfile && (
             <button id="profile-edit-button" onClick={() => { setSelectedRoleType(currentUser.role); openSettings('account'); }} className="mt-3 inline-flex items-center gap-2 min-h-[44px] rounded-full border border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-[#1E1814] px-5 text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none hover:bg-[#EBE4FB] dark:hover:text-[#241A14] transition">
-              <Edit className="h-3.5 w-3.5" /> Modifier mon profil
+              <Edit className="h-3.5 w-3.5" /> {tp('header.editProfile')}
             </button>
           )}
           
@@ -1727,13 +1755,13 @@ const user = freshViewedUser || freshCurrentUser;
               const iFollow = (currentUser.following || []).includes(user.id);
               const theyFollowMe = (user.following || []).includes(currentUser.id);
               const label = iFollow
-                ? (theyFollowMe ? 'Amis' : 'Ne plus suivre')
-                : (theyFollowMe ? 'Suivre en retour' : 'Suivre');
+                ? (theyFollowMe ? tp('follow.friends') : tp('follow.unfollow'))
+                : (theyFollowMe ? tp('follow.followBack') : tp('follow.follow'));
               return (
                 <button
                   id={`profile-follow-action-${user.id}`}
                   onClick={() => onFollowAuthor?.(user.id)}
-                  className={`flex-1 min-h-[44px] py-2.5 px-3 rounded-full border border-[#ECE7F3] text-sm font-extrabold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center justify-center space-x-1.5 shadow ${
+                  className={`flex-1 min-h-[44px] py-2.5 px-3 rounded-full border border-[#ECE7F3] text-sm font-extrabold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center justify-center space-x-1.5 rtl:space-x-reverse shadow ${
                     iFollow
                       ? (theyFollowMe
                           ? 'bg-[#7C3AED] text-white hover:bg-[#6A2FCF]'
@@ -1751,10 +1779,10 @@ const user = freshViewedUser || freshCurrentUser;
             <button
               id={`profile-message-action-${user.id}`}
               onClick={() => onOpenDiscussion?.(user.id)}
-              className="flex-1 min-h-[44px] py-2.5 px-3 bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] dark:border-[#3A2F27] hover:bg-[#EBE4FB] dark:hover:text-[#241A14] rounded-full text-sm font-extrabold whitespace-nowrap transition duration-200 cursor-pointer flex items-center justify-center space-x-1.5 shadow-sm"
+              className="flex-1 min-h-[44px] py-2.5 px-3 bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] dark:border-[#3A2F27] hover:bg-[#EBE4FB] dark:hover:text-[#241A14] rounded-full text-sm font-extrabold whitespace-nowrap transition duration-200 cursor-pointer flex items-center justify-center space-x-1.5 rtl:space-x-reverse shadow-sm"
             >
               <Mail className="w-3.5 h-3.5" />
-              <span>Message</span>
+              <span>{tp('actions.message')}</span>
             </button>
 
             {/* BUTTON 3: SIGNALER */}
@@ -1765,7 +1793,7 @@ const user = freshViewedUser || freshCurrentUser;
                 setIsReportModalOpen(true);
               }}
               className="min-h-[44px] min-w-[44px] py-2.5 px-3 bg-[#FBF7EF] dark:bg-[#1E1814] text-red-700 dark:text-red-400 hover:bg-red-500/10 border border-[#ECE7F3] dark:border-[#3A2F27] rounded-full text-xs font-black transition duration-200 cursor-pointer flex items-center justify-center"
-              title="Signaler ce profil"
+              title={tp('actions.reportProfile')} aria-label={tp('actions.reportProfile')}
             >
               <ShieldAlert className="w-4 h-4" />
             </button>
@@ -1779,11 +1807,11 @@ const user = freshViewedUser || freshCurrentUser;
                   onClick={() => {
                     if (isBlocked) {
                       onBlockUser?.(user.id, false);
-                      setShowStatusToast(`@${user.username} débloqué.`);
+                      setShowStatusToast(tp('toast.unblocked', { name: user.username }));
                     } else {
-                      if (!window.confirm(`Bloquer @${user.username} ? Tu ne verras plus son contenu et vos échanges seront coupés.`)) return;
+                      if (!window.confirm(tp('confirm.block', { name: user.username }))) return;
                       onBlockUser?.(user.id, true);
-                      setShowStatusToast(`@${user.username} bloqué.`);
+                      setShowStatusToast(tp('toast.blocked', { name: user.username }));
                     }
                     setTimeout(() => setShowStatusToast(null), 2500);
                   }}
@@ -1792,7 +1820,8 @@ const user = freshViewedUser || freshCurrentUser;
                       ? 'bg-[#1E1814] dark:bg-[#ECE7F3] text-white dark:text-[#14100D] border-[#3A2F27] dark:border-[#D7C9F7]'
                       : 'bg-[#6B5A48]/10 text-[#4A3B2F] dark:text-[#D7C9F7] hover:bg-[#6B5A48]/20 border-[#6B5A48]/20 hover:border-[#6B5A48]/40'
                   }`}
-                  title={isBlocked ? 'Débloquer ce profil' : 'Bloquer ce profil'}
+                  title={isBlocked ? tp('actions.unblockProfile') : tp('actions.blockProfile')}
+                  aria-label={isBlocked ? tp('actions.unblockProfile') : tp('actions.blockProfile')}
                 >
                   <Lock className="w-4 h-4" />
                 </button>
@@ -1812,10 +1841,10 @@ const user = freshViewedUser || freshCurrentUser;
             <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
               {canSeeFollowing ? (user.following?.length ?? 0) : <Lock className="w-3 h-3 text-[#8A7A6A] dark:text-[#6B5A48] inline-block mb-0.5" />}
             </span>
-            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">Suivis</span>
+            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">{tp('stats.following')}</span>
           </button>
 
-          <div className="border-r-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] h-7 my-auto shrink-0" />
+          <div className="border-e-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] h-7 my-auto shrink-0" />
 
           {/* Abonnés */}
           <button
@@ -1826,10 +1855,10 @@ const user = freshViewedUser || freshCurrentUser;
             <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
               {canSeeFollowers ? (user.followers?.length || 0) : <Lock className="w-3 h-3 text-[#8A7A6A] dark:text-[#6B5A48] inline-block mb-0.5" />}
             </span>
-            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">Abonnés</span>
+            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">{tp('stats.followers')}</span>
           </button>
 
-          <div className="border-r-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] h-7 my-auto shrink-0" />
+          <div className="border-e-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] h-7 my-auto shrink-0" />
 
           {/* Amis */}
           <button
@@ -1840,10 +1869,10 @@ const user = freshViewedUser || freshCurrentUser;
             <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
               {canSeeFriends ? friendsCount : <Lock className="w-3 h-3 text-[#8A7A6A] dark:text-[#6B5A48] inline-block mb-0.5" />}
             </span>
-            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">Amis</span>
+            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">{tp('stats.friends')}</span>
           </button>
 
-          <div className="border-r-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] h-7 my-auto shrink-0" />
+          <div className="border-e-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] h-7 my-auto shrink-0" />
 
           {/* Mentions */}
           <button
@@ -1854,13 +1883,13 @@ const user = freshViewedUser || freshCurrentUser;
             <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
               {canSeeMentions ? totalLikes : <Lock className="w-3 h-3 text-[#8A7A6A] dark:text-[#6B5A48] inline-block mb-0.5" />}
             </span>
-            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">J'aime</span>
+            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">{tp('stats.likes')}</span>
           </button>
         </div>
 
         {/* 4. BIOGRAPHY PARCHMENT BOX */}
-        <div className="relative w-full px-2 text-left space-y-2">
-          <div className="absolute top-0 right-1">
+        <div className="relative w-full px-2 text-start space-y-2">
+          <div className="absolute top-0 end-1">
             {isOwnProfile && !isEditingBio && (
               <button
                 id="tiktok-modifier-profil-btn"
@@ -1871,15 +1900,15 @@ const user = freshViewedUser || freshCurrentUser;
                 className="min-h-[36px] px-3 bg-[#FBF7EF] hover:bg-[#EBE4FB] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] dark:hover:text-[#241A14] rounded-full text-xs font-bold transition cursor-pointer flex items-center gap-1 border border-[#ECE7F3] dark:border-[#3A2F27]"
               >
                 <Edit className="w-3 h-3" />
-                Modifier
+                {tp('bio.edit')}
               </button>
             )}
           </div>
 
 
           {!isEditingBio ? (
-            <p className="text-[15px] text-[#241A14] dark:text-[#F1E8DA] italic font-serif leading-relaxed pr-24 border-l-[3px] border-[#9B78EA] pl-3">
-              {user.bio || "Un univers à découvrir, une histoire à partager."}
+            <p className="text-[15px] text-[#241A14] dark:text-[#F1E8DA] italic font-serif leading-relaxed pe-24 border-s-[3px] border-[#9B78EA] ps-3">
+              {user.bio || tp('bio.empty')}
             </p>
           ) : (
             <div className="space-y-4 pt-1 rounded-[20px] p-3 bg-[#EFE6D6] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27]">
@@ -1888,19 +1917,19 @@ const user = freshViewedUser || freshCurrentUser;
                 value={bioText}
                 onChange={(e) => setBioText(e.target.value)}
                 rows={3}
-                placeholder="Parle de ce que tu aimes lire et écrire..."
+                placeholder={tp('bio.placeholder')}
                 className="w-full bg-[#FBF7EF] dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] text-sm rounded-[14px] p-3 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] text-[#241A14] dark:text-[#F1E8DA]"
               />
               
               <div className="space-y-2 pt-1">
-                <label className="block font-serif text-base font-bold text-[#241A14] dark:text-[#F1E8DA]">Mes Genres de prédilection</label>
+                <label className="block font-serif text-base font-bold text-[#241A14] dark:text-[#F1E8DA]">{tp('bio.favoriteGenres')}</label>
                 <div className="flex flex-wrap gap-1 bg-white dark:bg-[#1E1814] p-2 rounded-xl border border-[#ECE7F3] dark:border-[#3A2F27]">
                   {currentUser.favoriteGenres.length === 0 && (
-                    <span className="text-[10px] text-[#8A7A6A] italic">Aucun genre à l'affiche.</span>
+                    <span className="text-[10px] text-[#8A7A6A] italic">{tp('bio.noGenre')}</span>
                   )}
                   {currentUser.favoriteGenres.map(g => (
-                    <span key={g} className="px-2 py-0.5 rounded bg-[#8656E6]/10 text-[#5626A8] dark:text-[#B9A2F1] text-[9px] font-bold border border-[#8656E6]/10 flex items-center space-x-1">
-                      <span>{g}</span>
+                    <span key={g} className="px-2 py-0.5 rounded bg-[#8656E6]/10 text-[#5626A8] dark:text-[#B9A2F1] text-[9px] font-bold border border-[#8656E6]/10 flex items-center space-x-1 rtl:space-x-reverse">
+                      <span>{labelGenre(g)}</span>
                       <button
                         id={`remove-fav-genre-${g.replace(/\s+/g, '-')}`}
                         onClick={() => handleRemoveGenre(g)}
@@ -1912,26 +1941,26 @@ const user = freshViewedUser || freshCurrentUser;
                   ))}
                 </div>
 
-                <div className="flex items-center space-x-1.5 pt-1">
+                <div className="flex items-center space-x-1.5 rtl:space-x-reverse pt-1">
                   <select
                     id="genre-picker-profile"
                     value={selectedGenre}
                     onChange={(e) => setSelectedGenre(e.target.value)}
                     className="bg-white dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] text-[10px] rounded px-2.5 py-1 focus:outline-none text-[#1E1814] dark:text-[#F5F2FD]"
                   >
-                    {GENRES.map(g => <option key={g} value={g}>{g}</option>)}
+                    {GENRES.map(g => <option key={g} value={g}>{labelGenre(g)}</option>)}
                   </select>
                   <button
                     id="add-genre-btn"
                     onClick={handleAddGenre}
                     className="bg-[#7C3AED] hover:bg-[#5626A8] text-white rounded px-3 py-1 text-[10px] font-bold transform transition active:scale-95 cursor-pointer"
                   >
-                    Ajouter
+                    {tp('bio.addGenre')}
                   </button>
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-2 pt-2 border-t border-[#ECE7F3]/50 dark:border-[#3A2F27]">
+              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2 border-t border-[#ECE7F3]/50 dark:border-[#3A2F27]">
                 <button
                   id="cancel-bio-btn"
                   onClick={() => {
@@ -1940,14 +1969,14 @@ const user = freshViewedUser || freshCurrentUser;
                   }}
                   className="px-3 py-1 bg-[#F5F2FD] dark:bg-[#14100D] text-[#3A2F27] text-[10px] rounded-lg font-bold cursor-pointer"
                 >
-                  Annuler
+                  {tp('common:cancel')}
                 </button>
                 <button
                   id="save-bio-btn"
                   onClick={handleSaveBio}
                   className="px-4 py-1 bg-[#7C3AED] hover:bg-[#6A2FCF] text-white text-[10px] rounded-lg font-bold transition cursor-pointer"
                 >
-                  Sauvegarder
+                  {tp('bio.save')}
                 </button>
               </div>
             </div>
@@ -1969,8 +1998,8 @@ const user = freshViewedUser || freshCurrentUser;
         openSettings('privacy');
       }} />
 
-      {canSeePalmares && <section aria-label={isOwnProfile ? "Mon parcours" : "Son parcours"} className="rounded-[22px] border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none p-4 sm:p-5 space-y-4">
-        <h2 className="flex items-center gap-2 font-serif text-2xl font-bold tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]"><BarChart3 className="w-5 h-5 text-[#9B78EA]" />{isOwnProfile ? 'Mon parcours' : 'Son parcours'}</h2>
+      {canSeePalmares && <section aria-label={isOwnProfile ? tp('journey.mine') : tp('journey.theirs')} className="rounded-[22px] border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none p-4 sm:p-5 space-y-4">
+        <h2 className="flex items-center gap-2 font-serif text-2xl font-bold tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]"><BarChart3 className="w-5 h-5 text-[#9B78EA]" />{isOwnProfile ? tp('journey.mine') : tp('journey.theirs')}</h2>
 
       {/* NIVEAUX (XP) — deux jauges séparées Lecteur / Auteur, selon le rôle */}
       {canSeePalmares && (() => {
@@ -1982,25 +2011,25 @@ const user = freshViewedUser || freshCurrentUser;
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="flex flex-wrap items-center gap-1 text-sm font-bold text-[#241A14] dark:text-[#F1E8DA]">
-                <span>Niveau {p.level}</span> · {label} · <span className="font-serif italic font-semibold text-[#6B5A48] dark:text-[#B8A992]">{p.title}</span>
+                <span>{tp('journey.level', { level: p.level })}</span> · {label} · <span className="font-serif italic font-semibold text-[#6B5A48] dark:text-[#B8A992]">{p.title}</span>
               </span>
               <span className="text-xs font-semibold shrink-0 text-[#6B5A48] dark:text-[#B8A992]">{p.inLevel}/{p.levelSpan} XP</span>
             </div>
-            <div role="progressbar" aria-label={`Progression ${label}`} aria-valuenow={p.percent} aria-valuemin={0} aria-valuemax={100} className="h-3.5 w-full rounded-full bg-[#EFE6D6] dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] overflow-hidden">
+            <div role="progressbar" aria-label={tp('journey.progress', { label })} aria-valuenow={p.percent} aria-valuemin={0} aria-valuemax={100} className="h-3.5 w-full rounded-full bg-[#EFE6D6] dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] overflow-hidden">
               <div className={`h-full rounded-full ${accent} transition-all`} style={{ width: `${p.percent}%` }} />
             </div>
-            <p className="plume-hand text-lg leading-none text-[#6B5A48] dark:text-[#B8A992]">Encore {p.nextLevelXp - p.xp} XP avant le niveau {p.level + 1}.</p>
+            <p className="plume-hand text-lg leading-none text-[#6B5A48] dark:text-[#B8A992]">{tp('journey.toNext', { xp: formatNumber(p.nextLevelXp - p.xp), level: p.level + 1 })}</p>
           </div>
         );
         return (
-          <div className="space-y-3 font-sans text-left">
-            {showReaderLvl && Gauge(rp, 'Lecteur', 'bg-[#EBE4FB]')}
-            {showAuthorLvl && Gauge(ap, 'Auteur', 'bg-[#EBE4FB]')}
+          <div className="space-y-3 font-sans text-start">
+            {showReaderLvl && Gauge(rp, tp('journey.reader'), 'bg-[#EBE4FB]')}
+            {showAuthorLvl && Gauge(ap, tp('journey.author'), 'bg-[#EBE4FB]')}
           </div>
         );
       })()}
 
-      <div className="grid grid-cols-3 gap-2" aria-label="Trophées à la une">
+      <div className="grid grid-cols-3 gap-2" aria-label={tp('showcase.aria')}>
         {[0, 1, 2].map(slot => {
           const snapshot = isOwnProfile && showcaseEnabled
             ? myAchievementsList.find(a => a.id === showcase[slot] && a.isUnlocked)
@@ -2009,24 +2038,24 @@ const user = freshViewedUser || freshCurrentUser;
           return <button key={slot} type="button" disabled={!pickable}
             // Mon profil : ouvre l'étagère (dans le volet replié) et le choix du trophée.
             onClick={() => { if (!pickable) return; if (parcoursDetailsRef.current) parcoursDetailsRef.current.open = true; setPickerSlot(slot); }}
-            className={`rounded-md border-[1.5px] px-2 py-3 min-h-[64px] flex flex-col sm:flex-row items-center gap-1.5 text-center sm:text-left ${slot === 1 ? 'rotate-2' : slot === 0 ? '-rotate-2' : 'rotate-1'} ${pickable ? 'cursor-pointer active:scale-95 transition' : 'cursor-default'} ${snapshot ? 'border-[#ECE7F3] bg-[#EBE4FB] shadow-[0_2px_12px_rgba(124,58,237,0.08)]' : 'border-dashed border-[#CDBFAE] dark:border-[#3A2F27] bg-[#EFE6D6] dark:bg-[#14100D]'}`}>
+            className={`rounded-md border-[1.5px] px-2 py-3 min-h-[64px] flex flex-col sm:flex-row items-center gap-1.5 text-center sm:text-start ${slot === 1 ? 'rotate-2' : slot === 0 ? '-rotate-2' : 'rotate-1'} ${pickable ? 'cursor-pointer active:scale-95 transition' : 'cursor-default'} ${snapshot ? 'border-[#ECE7F3] bg-[#EBE4FB] shadow-[0_2px_12px_rgba(124,58,237,0.08)]' : 'border-dashed border-[#CDBFAE] dark:border-[#3A2F27] bg-[#EFE6D6] dark:bg-[#14100D]'}`}>
             <Trophy className={`w-5 h-5 shrink-0 ${snapshot ? 'text-[#241A14]' : 'text-[#8A7A68]'}`} />
-            <span className={`text-xs font-extrabold leading-snug ${snapshot ? 'text-[#241A14]' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>{snapshot?.title || (isOwnProfile ? 'À mettre en avant' : 'À découvrir')}</span>
+            <span className={`text-xs font-extrabold leading-snug ${snapshot ? 'text-[#241A14]' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>{snapshot ? achievementTitleById(snapshot.id, snapshot.title) : (isOwnProfile ? tp('showcase.pick') : tp('showcase.empty'))}</span>
           </button>;
         })}
       </div>
       <details ref={parcoursDetailsRef} className="group/parcours border-t-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] pt-2">
         <summary className="list-none cursor-pointer flex items-center gap-2 min-h-[44px] text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
-          <Trophy className="w-4 h-4 text-[#9B78EA]" /> {isOwnProfile ? 'Voir mes trophées et légendes' : 'Voir ses trophées et légendes'}
-          <ChevronRight className="w-4 h-4 ml-auto transition-transform group-open/parcours:rotate-90" />
+          <Trophy className="w-4 h-4 text-[#9B78EA]" /> {isOwnProfile ? tp('showcase.seeMine') : tp('showcase.seeTheirs')}
+          <ChevronRight className="w-4 h-4 ms-auto transition-transform rtl:rotate-180 group-open/parcours:rotate-90" />
         </summary>
         <div className="pt-3 space-y-3">
-          {isOwnProfile && <button type="button" onClick={() => setShowAllAchievements(true)} className="flex items-center gap-2 rounded-full min-h-[44px] px-4 text-sm font-bold bg-[#FBF7EF] dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EBE4FB] dark:hover:text-[#241A14] whitespace-nowrap"><Award className="w-4 h-4 shrink-0" />Tous mes trophées<ChevronRight className="w-4 h-4 shrink-0" /></button>}
+          {isOwnProfile && <button type="button" onClick={() => setShowAllAchievements(true)} className="flex items-center gap-2 rounded-full min-h-[44px] px-4 text-sm font-bold bg-[#FBF7EF] dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EBE4FB] dark:hover:text-[#241A14] whitespace-nowrap"><Award className="w-4 h-4 shrink-0" />{tp('showcase.allMine')}<ChevronRight className="w-4 h-4 shrink-0 rtl:rotate-180" /></button>}
       {/* LÉGENDES : trophées légendaires/secrets débloqués. En mode `owner` (mon
           profil) l'évaluation serveur se déclenche et célèbre les nouveautés ;
           en mode `public` on n'affiche que les légendes déjà obtenues. */}
       {canSeePalmares && (
-        <div className="text-left">
+        <div className="text-start">
           <LegendaryTrophies
             mode={isOwnProfile ? 'owner' : 'public'}
             userId={isOwnProfile ? undefined : user.id}
@@ -2047,13 +2076,13 @@ const user = freshViewedUser || freshCurrentUser;
         const byId = (id: string | null) => (id ? allAch.find((a) => a.id === id) || null : null);
 
         return (
-          <div className="p-4 rounded-2xl space-y-3 font-sans text-left bg-[#FAF8FD]/70 dark:bg-white/[0.03]">
+          <div className="p-4 rounded-2xl space-y-3 font-sans text-start bg-[#FAF8FD]/70 dark:bg-white/[0.03]">
             <div className="flex justify-between items-center">
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-2 rtl:space-x-reverse">
                 <Trophy className="w-4 h-4 text-[#8656E6] shrink-0" />
-                <span className="font-bold text-[10px] uppercase tracking-wider text-[#3A2F27] dark:text-[#D7C9F7]">Mes trophées</span>
+                <span className="font-bold text-[10px] uppercase tracking-wider text-[#3A2F27] dark:text-[#D7C9F7]">{tp('showcase.myTrophies')}</span>
               </div>
-              {isOwnProfile && <span className="text-[9px] text-[#8A7A6A]">Touche un emplacement pour choisir</span>}
+              {isOwnProfile && <span className="text-[9px] text-[#8A7A6A]">{tp('showcase.tapToPick')}</span>}
             </div>
 
             {/* Étagère à 3 emplacements */}
@@ -2075,7 +2104,7 @@ const user = freshViewedUser || freshCurrentUser;
                     {ach ? (
                       <>
                         <Trophy className="w-6 h-6 text-[#8656E6] mb-1" />
-                        <span className="text-[9px] font-black text-[#1E1814] dark:text-[#F5F2FD] leading-tight line-clamp-2">{ach.title}</span>
+                        <span className="text-[9px] font-black text-[#1E1814] dark:text-[#F5F2FD] leading-tight line-clamp-2">{achievementTitleById(ach.id, ach.title)}</span>
                       </>
                     ) : (
                       <span className="text-2xl text-[#D7C9F7] dark:text-[#3A2F27] font-black">+</span>
@@ -2093,25 +2122,25 @@ const user = freshViewedUser || freshCurrentUser;
               <div className="fixed inset-0 z-[2147483000] bg-black/60 flex items-end sm:items-center justify-center p-3 sm:p-4" onClick={() => setPickerSlot(null)}>
                 <div className="w-full max-w-md bg-[#FAF8FD] dark:bg-[#14100D] rounded-3xl overflow-hidden flex flex-col max-h-[80vh] shadow-[0_2px_10px_rgba(124,58,237,0.10)]" onClick={(e) => e.stopPropagation()}>
                   <div className="flex items-center justify-between p-4 pb-2 shrink-0">
-                    <h3 className="font-serif font-bold text-xl tracking-[-0.02em]">Choisir un trophée</h3>
+                    <h3 className="font-serif font-bold text-xl tracking-[-0.02em]">{tp('showcase.chooseTitle')}</h3>
                     {showcase[pickerSlot] && (
-                      <button onClick={() => setShowcaseSlot(pickerSlot, null)} className="text-red-500 text-xs font-bold">Retirer</button>
+                      <button onClick={() => setShowcaseSlot(pickerSlot, null)} className="text-red-500 text-xs font-bold">{tp('showcase.remove')}</button>
                     )}
                   </div>
                   {unlocked.length === 0 ? (
-                    <p className="text-sm text-[#8A7A6A] py-8 px-4 text-center">Aucun trophée débloqué pour le moment. Continue ton aventure !</p>
+                    <p className="text-sm text-[#8A7A6A] py-8 px-4 text-center">{tp('showcase.noneUnlocked')}</p>
                   ) : (
                     <div className="grid grid-cols-1 gap-1.5 overflow-y-auto px-4 pt-1" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
                       {unlocked.map((a) => (
                         <button
                           key={a.id}
                           onClick={() => setShowcaseSlot(pickerSlot, a.id)}
-                          className="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-[#8656E6]/10 active:bg-[#8656E6]/15 text-left shrink-0"
+                          className="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-[#8656E6]/10 active:bg-[#8656E6]/15 text-start shrink-0"
                         >
                           <Trophy className="w-4 h-4 text-[#8656E6] shrink-0" />
                           <span className="min-w-0 flex-1">
-                            <span className="block text-xs font-black text-[#14100D] dark:text-white truncate">{a.title}</span>
-                            <span className="block text-[10px] text-[#8A7A6A] truncate">{a.realDesc}</span>
+                            <span className="block text-xs font-black text-[#14100D] dark:text-white truncate">{localizeAchievement(a).title}</span>
+                            <span className="block text-[10px] text-[#8A7A6A] truncate">{localizeAchievement(a).realDesc}</span>
                           </span>
                         </button>
                       ))}
@@ -2127,10 +2156,10 @@ const user = freshViewedUser || freshCurrentUser;
 
       {/* Vitrine de trophées d'un AUTRE utilisateur (lecture seule, snapshots serveur). */}
       {!isOwnProfile && Array.isArray(user.showcase) && user.showcase.length > 0 && (
-        <div className="p-4 rounded-2xl space-y-3 font-sans text-left bg-[#FAF8FD]/70 dark:bg-white/[0.03]">
-          <div className="flex items-center space-x-2">
+        <div className="p-4 rounded-2xl space-y-3 font-sans text-start bg-[#FAF8FD]/70 dark:bg-white/[0.03]">
+          <div className="flex items-center space-x-2 rtl:space-x-reverse">
             <Trophy className="w-4 h-4 text-[#8656E6] shrink-0" />
-            <span className="font-bold text-[10px] uppercase tracking-wider text-[#3A2F27] dark:text-[#D7C9F7]">Ses trophées</span>
+            <span className="font-bold text-[10px] uppercase tracking-wider text-[#3A2F27] dark:text-[#D7C9F7]">{tp('showcase.theirTrophies')}</span>
           </div>
           <div className="grid grid-cols-3 gap-2">
             {[0, 1, 2].map((slot) => {
@@ -2147,7 +2176,7 @@ const user = freshViewedUser || freshCurrentUser;
                   {ach ? (
                     <>
                       <Trophy className="w-6 h-6 text-[#8656E6] mb-1" />
-                      <span className="text-[9px] font-black text-[#1E1814] dark:text-[#F5F2FD] leading-tight line-clamp-2">{ach.title}</span>
+                      <span className="text-[9px] font-black text-[#1E1814] dark:text-[#F5F2FD] leading-tight line-clamp-2">{achievementTitleById(ach.id, ach.title)}</span>
                     </>
                   ) : (
                     <span className="text-2xl text-[#D7C9F7] dark:text-[#3A2F27] font-black">·</span>
@@ -2179,10 +2208,10 @@ const user = freshViewedUser || freshCurrentUser;
           if (!displaysRead && !displaysWritten) return null;
 
           return (
-            <div className="w-full bg-[#FAF8FD] dark:bg-[#14100D] border border-[#8656E6]/10 dark:border-[#5626A8]/15 p-3.5 rounded-2xl text-left space-y-2.5 shadow-xs select-none animate-fade-in">
-              <div className="flex items-center space-x-2 text-[10px] font-mono font-black uppercase text-[#6B5A48] dark:text-[#6B5A48] tracking-wider">
+            <div className="w-full bg-[#FAF8FD] dark:bg-[#14100D] border border-[#8656E6]/10 dark:border-[#5626A8]/15 p-3.5 rounded-2xl text-start space-y-2.5 shadow-xs select-none animate-fade-in">
+              <div className="flex items-center space-x-2 rtl:space-x-reverse text-[10px] font-mono font-black uppercase text-[#6B5A48] dark:text-[#6B5A48] tracking-wider">
                 <BookOpen className="w-3.5 h-3.5 text-[#7C3AED] animate-pulse" />
-                <span>Activité Littéraire</span>
+                <span>{tp('activity.title')}</span>
               </div>
 
               {(() => {
@@ -2202,8 +2231,8 @@ const user = freshViewedUser || freshCurrentUser;
                 );
                 return (
                   <div className={both ? 'grid grid-cols-2 gap-3' : ''}>
-                    {displaysRead && tile('Livres lus', booksReadCount)}
-                    {displaysWritten && tile('Livres écrits', booksWrittenCount)}
+                    {displaysRead && tile(tp('activity.booksRead'), booksReadCount)}
+                    {displaysWritten && tile(tp('activity.booksWritten'), booksWrittenCount)}
                   </div>
                 );
               })()}
@@ -2216,14 +2245,14 @@ const user = freshViewedUser || freshCurrentUser;
           {canSeePlumePopularity && (
             <div className="mt-2.5 flex flex-col items-center gap-1.5">
               <span
-                title={`Popularité Plume — basée sur les lectures (40%), les mentions j'aime reçues (25%) et les abonnés (35%).`}
+                title={tp('popularity.tooltip')}
                 className="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-[#8656E6]/15 text-[#6A2FCF] dark:text-[#B9A2F1] border border-[#7C3AED]/20 flex items-center gap-1.5"
               >
                 <span className="text-sm leading-none">{plumePopularity.icon}</span>
-                Popularité niv.{plumePopularity.level} · {plumePopularity.name}
+                {tp('popularity.badge', { level: plumePopularity.level, name: plumePopularity.name })}
               </span>
               {plumePopularity.next && (
-                <div className="w-40 max-w-full" title={`${plumePopularity.percentToNext}% vers ${plumePopularity.next.name}`}>
+                <div className="w-40 max-w-full" title={tp('popularity.toNext', { percent: plumePopularity.percentToNext, name: plumePopularity.next.name })}>
                   <div className="h-1.5 w-full rounded-full bg-[#ECE7F3] dark:bg-[#1E1814] overflow-hidden">
                     <div className="h-full rounded-full bg-[#8656E6] transition-all" style={{ width: `${plumePopularity.percentToNext}%` }} />
                   </div>
@@ -2235,12 +2264,12 @@ const user = freshViewedUser || freshCurrentUser;
       </details>
       </section>}
 
-      <div role="tablist" aria-label="Publications et lectures" className="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-[#F3EFF9] dark:bg-[#1E1814]">
+      <div role="tablist" aria-label={tp('tabs.aria')} className="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-[#F3EFF9] dark:bg-[#1E1814]">
         <button id="profile-tab-writings" role="tab" aria-selected={activeSubTab === 'writings'} aria-controls="profile-writings" onClick={() => setActiveSubTab('writings')} className={`min-h-[44px] rounded-full text-sm font-bold transition ${activeSubTab === 'writings' ? 'bg-[#7C3AED] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C]'}`}>
-          {isOwnProfile ? 'Mes écrits' : 'Ses écrits'} ({writtenStories.length})
+          {isOwnProfile ? tp('tabs.myWritings', { count: writtenStories.length }) : tp('tabs.theirWritings', { count: writtenStories.length })}
         </button>
         <button id="profile-tab-favorites" role="tab" aria-selected={activeSubTab === 'favorites'} aria-controls="profile-readings" onClick={() => setActiveSubTab('favorites')} className={`min-h-[44px] rounded-full text-sm font-bold transition ${activeSubTab === 'favorites' ? 'bg-[#7C3AED] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C]'}`}>
-          {isOwnProfile ? 'Mes lectures' : 'Ses lectures'}
+          {isOwnProfile ? tp('tabs.myReadings') : tp('tabs.theirReadings')}
         </button>
       </div>
 
@@ -2249,35 +2278,35 @@ const user = freshViewedUser || freshCurrentUser;
         
         {/* TAB 1: Mon Cabinet d'Écriture */}
         {activeSubTab === 'writings' && (
-          <div id="profile-writings" role="tabpanel" aria-labelledby="profile-tab-writings" className="space-y-8 animate-fade-in text-left">
+          <div id="profile-writings" role="tabpanel" aria-labelledby="profile-tab-writings" className="space-y-8 animate-fade-in text-start">
             {writtenStories.length === 0 ? (
               <div className="relative overflow-hidden text-center py-6 px-4 rounded-[22px] border-[1.5px] border-dashed border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814]">
                                 <img src="/app-icon.png" alt="" className="relative w-20 h-20 rounded-full object-contain mx-auto -rotate-3" />
-                <h2 className="relative font-serif font-bold text-xl tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] mt-2">{isOwnProfile ? 'Ta première histoire commence ici' : 'Une première histoire à venir'}</h2>
-                <p className="relative text-xs text-[#6B5A48] dark:text-[#8A7A6A] mt-1">{isOwnProfile ? 'Donne vie à tes idées, un chapitre à la fois.' : 'Les histoires publiées apparaîtront ici.'}</p>
+                <h2 className="relative font-serif font-bold text-xl tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] mt-2">{isOwnProfile ? tp('writings.emptyOwnTitle') : tp('writings.emptyTitle')}</h2>
+                <p className="relative text-xs text-[#6B5A48] dark:text-[#8A7A6A] mt-1">{isOwnProfile ? tp('writings.emptyOwnText') : tp('writings.emptyText')}</p>
                 {isOwnProfile && <button onClick={() => {
                   if (currentUser.role !== 'Lecteur') onStartWriting?.();
                   else { setSelectedRoleType('Auteur'); openSettings('account'); }
                 }} className="relative mt-4 inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-6 bg-[#9B78EA] text-[#241A14] text-sm font-extrabold border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[0_2px_12px_rgba(124,58,237,0.08)]">
-                  <Edit className="w-4 h-4" />Écrire mon premier chapitre
+                  <Edit className="w-4 h-4" />{tp('writings.writeFirst')}
                 </button>}
               </div>
             ) : (
-              <div className="space-y-8 text-left">
+              <div className="space-y-8 text-start">
                 
                 {/* SHELF 1: Published Writings */}
                 <div className="space-y-3">
                   <div className="flex items-baseline justify-between gap-2">
-                    <h4 className="font-serif font-bold text-[20px] tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1]">Livres publiés</h4>
-                    <span className="text-[12px] text-[#9A8F86] shrink-0">{writtenStories.filter(s => s.status === 'Publié').length} au total</span>
+                    <h4 className="font-serif font-bold text-[20px] tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1]">{tp('writings.published')}</h4>
+                    <span className="text-[12px] text-[#9A8F86] shrink-0">{tp('writings.total', { count: writtenStories.filter(s => s.status === 'Publié').length })}</span>
                   </div>
                   <p className="text-xs text-[#6B5A48] dark:text-[#B8A992] font-sans leading-relaxed">
-                    {isOwnProfile ? "Tes livres publiés. Touche un livre pour gérer ses chapitres." : `Les livres publiés par ${user.username}.`}
+                    {isOwnProfile ? tp('writings.publishedOwnHint') : tp('writings.publishedHint', { name: user.username })}
                   </p>
 
                   {writtenStories.filter(s => s.status === 'Publié').length === 0 ? (
                     <div className="py-8 bg-[#EFE6D6] dark:bg-[#1E1814] text-center rounded-[20px] border-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
-                      <span className="text-sm text-[#6B5A48] dark:text-[#B8A992] italic">Aucun livre n'a encore été mis sous presse.</span>
+                      <span className="text-sm text-[#6B5A48] dark:text-[#B8A992] italic">{tp('writings.noPublished')}</span>
                     </div>
                   ) : (
                     <div className="relative p-4 bg-[#F3EFF9] dark:bg-[#1E1814] rounded-[20px]">
@@ -2292,16 +2321,16 @@ const user = freshViewedUser || freshCurrentUser;
                 {/* SHELF 2: Drafts — réservé au propriétaire */}
                 {isOwnProfile && <div className="space-y-3">
                   <div className="flex items-baseline justify-between gap-2">
-                    <h4 className="font-serif font-bold text-[20px] tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1]">Brouillons</h4>
-                    <span className="text-[12px] text-[#9A8F86] shrink-0">{writtenStories.filter(s => s.status === 'Brouillon').length} au total</span>
+                    <h4 className="font-serif font-bold text-[20px] tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1]">{tp('writings.drafts')}</h4>
+                    <span className="text-[12px] text-[#9A8F86] shrink-0">{tp('writings.total', { count: writtenStories.filter(s => s.status === 'Brouillon').length })}</span>
                   </div>
                   <p className="text-xs text-[#6B5A48] dark:text-[#B8A992] font-sans leading-relaxed">
-                    Tes textes en cours d’écriture, visibles par toi seul.
+                    {tp('writings.draftsHint')}
                   </p>
 
                   {writtenStories.filter(s => s.status === 'Brouillon').length === 0 ? (
                     <div className="py-8 bg-[#F5F2FD]/50 dark:bg-[#14100D]/20 text-center rounded-2xl border border-dashed border-[#ECE7F3] dark:border-[#3A2F27]">
-                      <span className="text-sm text-[#6B5A48] dark:text-[#B8A992] italic">Aucun brouillon pour le moment.</span>
+                      <span className="text-sm text-[#6B5A48] dark:text-[#B8A992] italic">{tp('writings.noDrafts')}</span>
                     </div>
                   ) : (
                     <div className="relative p-4 bg-[#F3EFF9] dark:bg-[#1E1814] rounded-[20px]">
@@ -2320,7 +2349,7 @@ const user = freshViewedUser || freshCurrentUser;
 
         {/* TAB 2: Bibliothèque de Favoris / Cabinet de Lecture */}
         {activeSubTab === 'favorites' && isOwnProfile && (
-          <div id="profile-readings" role="tabpanel" aria-labelledby="profile-tab-favorites" className="space-y-6 animate-fade-in text-left">
+          <div id="profile-readings" role="tabpanel" aria-labelledby="profile-tab-favorites" className="space-y-6 animate-fade-in text-start">
             
             {/* Elegant headers filters */}
             <div className="flex gap-1 p-1 overflow-x-auto scrollbar-none bg-[#F5F2FD] dark:bg-[#1E1814] rounded-2xl border border-[#ECE7F3]/50 dark:border-[#14100D] select-none">
@@ -2335,10 +2364,10 @@ const user = freshViewedUser || freshCurrentUser;
                       : 'text-[#6B5A48] dark:text-[#8A7A6A] hover:text-[#7C3AED] dark:hover:text-[#8656E6]'
                   }`}
                 >
-                  {filter === 'all' ? 'Tout' :
-                   filter === 'in_progress' ? 'En cours' :
-                   filter === 'completed' ? 'Terminés' :
-                   filter === 'favorites' ? 'Favoris' : 'À lire'}
+                  {filter === 'all' ? tp('library.all') :
+                   filter === 'in_progress' ? tp('library.inProgress') :
+                   filter === 'completed' ? tp('library.completed') :
+                   filter === 'favorites' ? tp('library.favorites') : tp('library.readLater')}
                 </button>
               ))}
             </div>
@@ -2346,15 +2375,15 @@ const user = freshViewedUser || freshCurrentUser;
             {libraryStories.length === 0 ? (
               <div className="text-center py-16 px-4 bg-[#FAF8FD]/50 dark:bg-[#1E1814]/20 border border-[#ECE7F3]/50 dark:border-[#3A2F27] rounded-3xl">
                 <BookOpen className="w-10 h-10 mx-auto text-[#8A7A6A] stroke-1" />
-                <h4 className="font-serif font-bold text-xs text-[#3A2F27] dark:text-[#D7C9F7] mt-2">Étagère inoccupée</h4>
+                <h4 className="font-serif font-bold text-xs text-[#3A2F27] dark:text-[#D7C9F7] mt-2">{tp('library.emptyTitle')}</h4>
                 <p className="text-[11px] text-[#8A7A6A] mt-1 max-w-xs mx-auto">
-                  Ajoute des livres en favoris ou à ta liste de lecture pour les retrouver ici.
+                  {tp('library.emptyText')}
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
                 <p className="text-[10px] text-[#8A7A6A] italic">
-                  Touche un livre pour changer son statut de lecture.
+                  {tp('library.tapHint')}
                 </p>
 
                 {/* PHYSICAL BOOKS DISPLAY GRID */}
@@ -2384,9 +2413,9 @@ const user = freshViewedUser || freshCurrentUser;
                             <div className="absolute inset-0 bg-gradient-to-t from-[#241A14]/40 via-transparent to-transparent pointer-events-none" />
 
                             {/* Minimal shelf flag markers */}
-                            <div className="absolute top-1 right-1 flex flex-col gap-0.5 items-end">
+                            <div className="absolute top-1 end-1 flex flex-col gap-0.5 items-end">
                               {isFav && (
-                                <span className="bg-[#7C3AED]/90 text-white rounded p-1 text-[7px] leading-none shrink-0 shadow flex items-center justify-center" title="Favori">
+                                <span className="bg-[#7C3AED]/90 text-white rounded p-1 text-[7px] leading-none shrink-0 shadow flex items-center justify-center" title={tp('library.favorite')}>
                                   <Star className="w-1.5 h-1.5 fill-white text-white" />
                                 </span>
                               )}
@@ -2400,7 +2429,7 @@ const user = freshViewedUser || freshCurrentUser;
                             <p className="text-[10px] font-serif font-black text-[#1E1814] dark:text-[#F5F2FD] truncate leading-tight">
                               {story.title}
                             </p>
-                            <p className="text-[8px] text-[#8A7A6A] truncate leading-tight mt-0.5">Par {story.authorName}</p>
+                            <p className="text-[8px] text-[#8A7A6A] truncate leading-tight mt-0.5">{tp('library.by', { name: story.authorName })}</p>
                             
                             {/* Fast status switcher triggers */}
                             <div className="flex items-center justify-center gap-1 mt-2 p-1 bg-[#F5F2FD] dark:bg-[#14100D]/40 rounded-lg border border-[#8656E6]/5 dark:border-[#3A2F27]">
@@ -2414,7 +2443,7 @@ const user = freshViewedUser || freshCurrentUser;
                                 className={`p-1 rounded text-[7px] font-black transition cursor-pointer ${
                                   isInProgress ? 'bg-[#7C3AED] text-white animate-pulse' : 'text-[#8A7A6A] hover:text-[#7C3AED]'
                                 }`}
-                                title="En cours"
+                                title={tp('library.markInProgress')}
                               >
                                 <BookOpen className="w-2.5 h-2.5" />
                               </button>
@@ -2428,7 +2457,7 @@ const user = freshViewedUser || freshCurrentUser;
                                 className={`p-1 rounded text-[7px] font-black transition cursor-pointer ${
                                   isCompleted ? 'bg-[#7C3AED] text-white' : 'text-[#8A7A6A] hover:text-[#7C3AED]'
                                 }`}
-                                title="Terminée"
+                                title={tp('library.markCompleted')}
                               >
                                 <Check className="w-2.5 h-2.5" />
                               </button>
@@ -2441,7 +2470,7 @@ const user = freshViewedUser || freshCurrentUser;
                                 className={`p-1 rounded text-[7px] font-black transition cursor-pointer ${
                                   isReadLater ? 'bg-[#5626A8] text-white' : 'text-[#8A7A6A] hover:text-[#9B78EA]'
                                 }`}
-                                title="À lire plus tard"
+                                title={tp('library.markReadLater')}
                               >
                                 <BookmarkCheck className="w-2.5 h-2.5" />
                               </button>
@@ -2455,7 +2484,7 @@ const user = freshViewedUser || freshCurrentUser;
                                   if (isReadLater) onToggleReadLater(story.id);
                                 }}
                                 className="p-1 rounded text-[#8A7A6A] hover:text-red-500 transition-colors cursor-pointer"
-                                title="Retirer"
+                                title={tp('library.remove')}
                               >
                                 <Trash2 className="w-2.5 h-2.5" />
                               </button>
@@ -2475,7 +2504,7 @@ const user = freshViewedUser || freshCurrentUser;
         )}
 
         {activeSubTab === 'favorites' && !isOwnProfile && <div id="profile-readings" role="tabpanel" aria-labelledby="profile-tab-favorites" className="rounded-2xl border border-[#ECE7F3] dark:border-[#3A2F27] p-4 text-sm text-[#6B5A48] dark:text-[#8A7A6A]">
-          {user.showBooksRead && !user.privateProfile ? <LiveReadingProgress userId={user.id} /> : <p>Ce lecteur ne partage pas ses lectures.</p>}
+          {user.showBooksRead && !user.privateProfile ? <LiveReadingProgress userId={user.id} /> : <p>{tp('library.notShared')}</p>}
         </div>}
 
         {/* 8. CAROUSEL DES PROFILS SUGGÉRÉS DE DÉCOUVERTE */}
@@ -2486,37 +2515,37 @@ const user = freshViewedUser || freshCurrentUser;
           return (
             <div className="pt-6 border-t-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] space-y-4">
               <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-2 rtl:space-x-reverse">
                   <Sparkles className="w-4 h-4 text-[#9B78EA]" />
                   <h4 className="font-serif font-bold text-2xl tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">
-                    À découvrir
+                    {tp('discover.title')}
                   </h4>
                 </div>
                 
                 {/* Carousel navigation arrows */}
-                <div className="flex items-center space-x-1 font-sans">
+                <div className="flex items-center space-x-1 rtl:space-x-reverse font-sans">
                   <button
                     id="suggest-scroll-prev"
                     onClick={() => scrollCarousel('left')}
                     className="w-11 h-11 flex items-center justify-center bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EBE4FB] dark:hover:text-[#241A14] transition cursor-pointer"
-                    title="Précédent"
+                    title={tp('discover.previous')} aria-label={tp('discover.previous')}
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
                   </button>
                   <button
                     id="suggest-scroll-next"
                     onClick={() => scrollCarousel('right')}
                     className="w-11 h-11 flex items-center justify-center bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EBE4FB] dark:hover:text-[#241A14] transition cursor-pointer"
-                    title="Suivant"
+                    title={tp('discover.next')} aria-label={tp('discover.next')}
                   >
-                    <ChevronLeft className="w-4 h-4 rotate-180" />
+                    <ChevronLeft className="w-4 h-4 rotate-180 rtl:rotate-0" />
                   </button>
                 </div>
               </div>
 
               <div 
                 ref={carouselRef}
-                className="flex items-center space-x-3.5 overflow-x-auto scrollbar-none scroll-smooth pb-1"
+                className="flex items-center space-x-3.5 rtl:space-x-reverse overflow-x-auto scrollbar-none scroll-smooth pb-1"
               >
                 {suggestedUsers.map(su => {
                   const followsSu = currentUser.following.includes(su.id);
@@ -2525,7 +2554,7 @@ const user = freshViewedUser || freshCurrentUser;
                       key={su.id}
                       id={`suggested-user-card-${su.id}`}
                       onClick={() => onViewProfile?.(su.id)}
-                      className="flex-none w-[220px] bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] hover:shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:hover:shadow-none p-3 rounded-[20px] grid grid-cols-[40px_1fr] items-center text-left gap-x-3 gap-y-2 shadow-xs hover:shadow-[0_2px_10px_rgba(124,58,237,0.10)] transition duration-200 cursor-pointer group"
+                      className="flex-none w-[220px] bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] hover:shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:hover:shadow-none p-3 rounded-[20px] grid grid-cols-[40px_1fr] items-center text-start gap-x-3 gap-y-2 shadow-xs hover:shadow-[0_2px_10px_rgba(124,58,237,0.10)] transition duration-200 cursor-pointer group"
                     >
                       <ProfileAvatar user={su} className="w-10 h-10 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] row-span-2" />
 
@@ -2535,7 +2564,7 @@ const user = freshViewedUser || freshCurrentUser;
                         </p>
                         {su.showFollowers !== false && (
                           <p className="text-[9px] text-[#8A7A6A] truncate leading-tight mt-0.5">
-                            {su.followers.length} abonné{su.followers.length > 1 ? 's' : ''}
+                            {tp('stats.followerCount', { count: su.followers.length })}
                           </p>
                         )}
                       </div>
@@ -2550,13 +2579,13 @@ const user = freshViewedUser || freshCurrentUser;
                           e.stopPropagation();
                           onFollowAuthor?.(su.id);
                         }}
-                        className={`col-span-2 w-full py-2 px-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition cursor-pointer flex items-center justify-center space-x-1 ${
+                        className={`col-span-2 w-full py-2 px-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition cursor-pointer flex items-center justify-center space-x-1 rtl:space-x-reverse ${
                           followsSu
                             ? 'bg-[#ECE7F3] dark:bg-[#14100D] text-[#3A2F27] dark:text-[#D7C9F7] hover:bg-[#D7C9F7]'
                             : 'bg-[#7C3AED] hover:bg-[#5626A8] text-white hover:scale-105'
                         }`}
                       >
-                        <span>{followsSu ? 'Abonné' : 'Suivre'}</span>
+                        <span>{followsSu ? tp('follow.following') : tp('follow.follow')}</span>
                       </button>
                     </div>
                   );
@@ -2577,24 +2606,24 @@ const user = freshViewedUser || freshCurrentUser;
               }}
             />
 
-            <div className="relative w-full max-w-sm bg-[#FAF8FD] dark:bg-[#14100D] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-[#ECE7F3] dark:border-[#5626A8]/40 p-5 space-y-4 animate-scale-up text-left z-10 font-sans">
-              <div className="flex items-center space-x-2 text-rose-500">
+            <div className="relative w-full max-w-sm bg-[#FAF8FD] dark:bg-[#14100D] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-[#ECE7F3] dark:border-[#5626A8]/40 p-5 space-y-4 animate-scale-up text-start z-10 font-sans">
+              <div className="flex items-center space-x-2 rtl:space-x-reverse text-rose-500">
                 <ShieldAlert className="w-5 h-5 animate-pulse" />
                 <h4 className="font-serif font-black text-sm text-[#F5F2FD] dark:text-white uppercase tracking-wider">
-                  Rapport de signalement
+                  {tp('report.title')}
                 </h4>
               </div>
 
               <p className="text-[11px] text-[#6B5A48] leading-relaxed font-serif">
                 {reportTarget === 'account' 
-                  ? `Tu signales le compte de ${user.username}. Notre équipe regardera sous 24 h.`
-                  : `Tu signales le livre "${reportedStory?.title}" de ${user.username}.`}
+                  ? tp('report.introAccount', { name: user.username })
+                  : tp('report.introStory', { title: reportedStory?.title ?? '', name: user.username })}
               </p>
 
               {/* Select motif */}
               <div className="space-y-1.5">
                 <label className="block text-[10px] uppercase font-black tracking-wider text-[#8A7A6A] font-sans">
-                  Motif principal de signalement
+                  {tp('report.reasonLabel')}
                 </label>
                 
                 <select
@@ -2604,22 +2633,9 @@ const user = freshViewedUser || freshCurrentUser;
                   className="w-full bg-[#FAF8FD] dark:bg-[#15151D] border border-[#D7C9F7] dark:border-[#3A2F27] rounded-xl p-2.5 text-xs text-[#14100D] dark:text-white focus:outline-none focus:ring-1 focus:ring-[#7C3AED] font-bold"
                 >
                   {reportTarget === 'account' ? (
-                    <>
-                      <option value="Spam">Spam (Publicité abusive)</option>
-                      <option value="Harcèlement">Harcèlement ou malveillance</option>
-                      <option value="Usurpation d'identité">Usurpation d'identité</option>
-                      <option value="Contenu inapproprié">Contenu inapproprié</option>
-                      <option value="Contenu illégal">Contenu illégal</option>
-                      <option value="Autre">Autre motif de comportement</option>
-                    </>
+                    REPORT_REASON_KEYS.account.map(([value, key]) => <option key={value} value={value}>{tp(`report.reasons.${key}`)}</option>)
                   ) : (
-                    <>
-                      <option value="Contenu offensant">Contenu offensant / Haineux</option>
-                      <option value="Plagiat">Plagiat (Droits d'auteur)</option>
-                      <option value="Spam">Spam ou publicité clandestine</option>
-                      <option value="Contenu interdit">Contenu interdit ou choquant</option>
-                      <option value="Autre">Autre infraction éditoriale</option>
-                    </>
+                    REPORT_REASON_KEYS.story.map(([value, key]) => <option key={value} value={value}>{tp(`report.reasons.${key}`)}</option>)
                   )}
                 </select>
               </div>
@@ -2627,26 +2643,26 @@ const user = freshViewedUser || freshCurrentUser;
               {/* Supplementary description text area */}
               <div className="space-y-1.5">
                 <label className="block text-[10px] uppercase font-black tracking-wider text-[#8A7A6A] font-sans">
-                  Précisions additionnelles (optionnel)
+                  {tp('report.detailsLabel')}
                 </label>
                 <textarea
                   id="report-precision-textarea"
                   value={customReportDetails}
                   onChange={(e) => setCustomReportDetails(e.target.value)}
                   rows={3}
-                  placeholder="Décrivez avec précision les indices ou liens contredisant la charte d'utilisation..."
+                  placeholder={tp('report.detailsPlaceholder')}
                   className="w-full bg-[#FAF8FD] dark:bg-[#15151D] border border-[#D7C9F7] dark:border-[#3A2F27] rounded-xl p-3 text-xs focus:outline-none focus:ring-1 focus:ring-[#7C3AED] text-[#14100D] dark:text-white"
                 />
               </div>
 
               {/* Submit actions */}
-              <div className="flex items-center space-x-2 pt-1 font-sans">
+              <div className="flex items-center space-x-2 rtl:space-x-reverse pt-1 font-sans">
                 <button
                   id="report-submit-btn"
                   onClick={handleSendReport}
                   className="flex-1 py-2.5 bg-red-650 hover:bg-red-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer text-center"
                 >
-                  Soumettre le signalement
+                  {tp('report.submit')}
                 </button>
                 
                 <button
@@ -2658,7 +2674,7 @@ const user = freshViewedUser || freshCurrentUser;
                   }}
                   className="py-2.5 px-4 bg-[#ECE7F3] dark:bg-[#14100D] hover:bg-[#ECE7F3] dark:hover:bg-[#1E1814] text-[#3A2F27] dark:text-[#D7C9F7] rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer"
                 >
-                  Annuler
+                  {tp('common:cancel')}
                 </button>
               </div>
             </div>
@@ -2686,7 +2702,7 @@ const user = freshViewedUser || freshCurrentUser;
             >
               {/* Inside Page Block (behind cover) */}
               <div 
-                className="absolute inset-0 bg-white dark:bg-[#F5F2FD] rounded-r shadow-[0_2px_10px_rgba(124,58,237,0.10)] border-y border-r border-[#ECE7F3] dark:border-[#D7C9F7] flex flex-col justify-between p-4 text-center transition-transform duration-1000 ease-out select-none"
+                className="absolute inset-0 bg-white dark:bg-[#F5F2FD] rounded-r shadow-[0_2px_10px_rgba(124,58,237,0.10)] border-y border-e border-[#ECE7F3] dark:border-[#D7C9F7] flex flex-col justify-between p-4 text-center transition-transform duration-1000 ease-out select-none"
                 style={{ 
                   transform: 'rotateY(-12deg) translateZ(-1px)',
                   transformOrigin: 'left'
@@ -2697,10 +2713,10 @@ const user = freshViewedUser || freshCurrentUser;
                     {animatingStory.title}
                   </p>
                   <div className="w-8 h-[1px] bg-[#B9A2F1] mx-auto my-1.5" />
-                  <span className="text-[7.5px] text-[#7C3AED] font-mono tracking-widest uppercase font-black">Chapitre I</span>
+                  <span className="text-[7.5px] text-[#7C3AED] font-mono tracking-widest uppercase font-black">{tp('book.chapterOne')}</span>
                 </div>
                 <div className="text-[7px] text-[#8A7A6A] font-serif italic mb-2">
-                  La Plume et l'Ancre
+                  {tp('book.motto')}
                 </div>
               </div>
 
@@ -2720,8 +2736,8 @@ const user = freshViewedUser || freshCurrentUser;
                   referrerPolicy="no-referrer"
                 />
                 {/* Book spine shadows & fine highlights */}
-                <div className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/45 to-transparent pointer-events-none" />
-                <div className="absolute inset-y-0 left-3 w-[0.1px] bg-white/20 pointer-events-none" />
+                <div className="absolute inset-y-0 start-0 w-3 bg-gradient-to-r from-black/45 to-transparent pointer-events-none" />
+                <div className="absolute inset-y-0 start-3 w-[0.1px] bg-white/20 pointer-events-none" />
               </div>
 
               {/* Spine/Back cover block */}
@@ -2732,7 +2748,7 @@ const user = freshViewedUser || freshCurrentUser;
                   zIndex: 5
                 }}
               >
-                <div className="absolute inset-y-0 left-0 w-2 h-full bg-[#14100D] border-r border-white/5 pointer-events-none" />
+                <div className="absolute inset-y-0 start-0 w-2 h-full bg-[#14100D] border-e border-white/5 pointer-events-none" />
               </div>
             </div>
 
@@ -2749,7 +2765,7 @@ const user = freshViewedUser || freshCurrentUser;
               </h4>
               <p className="text-[9px] font-mono uppercase tracking-widest text-[#9B78EA] font-bold flex items-center justify-center gap-2">
                 <span className="w-1.5 h-1.5 bg-[#8656E6] rounded-full animate-ping" />
-                Ouverture du grimoire...
+                {tp('book.opening')}
               </p>
             </div>
           </div>
@@ -2773,8 +2789,8 @@ const user = freshViewedUser || freshCurrentUser;
 
             {/* Header portion */}
             <div className="px-5 pb-3 border-b border-[#F5F2FD] dark:border-[#14100D] flex items-center justify-between">
-              <div className="text-left min-w-0 pr-3">
-                <span className="text-[10px] uppercase font-mono tracking-wider font-extrabold text-[#7C3AED] dark:text-[#9B78EA]">Régie de manuscrit</span>
+              <div className="text-start min-w-0 pe-3">
+                <span className="text-[10px] uppercase font-mono tracking-wider font-extrabold text-[#7C3AED] dark:text-[#9B78EA]">{tp('manage.title')}</span>
                 <h3 className="font-serif font-black text-sm text-[#14100D] dark:text-white truncate mt-0.5">
                   {selectedStoryToManage.title}
                 </h3>
@@ -2790,7 +2806,7 @@ const user = freshViewedUser || freshCurrentUser;
             </div>
 
             {/* Scrollable contents box */}
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5 scrollbar-none text-left">
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5 scrollbar-none text-start">
               
               {/* Cover mini thumbnail & Synopsis overview */}
               <div className="p-4 bg-[#FAF8FD] dark:bg-[#1E1814]/40 rounded-2xl border border-[#ECE7F3] dark:border-[#3A2F27]/60 flex gap-4">
@@ -2811,18 +2827,18 @@ const user = freshViewedUser || freshCurrentUser;
                     </p>
                   </div>
 
-                  <div className="flex items-center space-x-2 pt-2">
+                  <div className="flex items-center space-x-2 rtl:space-x-reverse pt-2">
                     <button
                       id={`profile-publish-toggle-${selectedStoryToManage.id}`}
                       onClick={() => handleToggleStoryPublish(selectedStoryToManage)}
-                      className={`flex items-center space-x-1.5 px-3 py-1 border rounded-lg text-[9px] font-black uppercase tracking-wider transition cursor-pointer ${
+                      className={`flex items-center space-x-1.5 rtl:space-x-reverse px-3 py-1 border rounded-lg text-[9px] font-black uppercase tracking-wider transition cursor-pointer ${
                         selectedStoryToManage.status === 'Publié' 
                           ? 'bg-[#7C3AED]/10 border-[#8656E6]/20 text-[#7C3AED] hover:bg-[#6A2FCF]/15' 
                           : 'bg-[#6B5A48]/10 border-[#6B5A48]/20 text-[#6B5A48] hover:bg-[#4A3B2F]/15'
                       }`}
                     >
                       <Power className="w-3 h-3" />
-                      <span>{selectedStoryToManage.status === 'Publié' ? 'Brouillon' : 'Publier'}</span>
+                      <span>{selectedStoryToManage.status === 'Publié' ? tp('manage.toDraft') : tp('manage.publish')}</span>
                     </button>
                   </div>
                 </div>
@@ -2839,22 +2855,22 @@ const user = freshViewedUser || freshCurrentUser;
                   <button
                     id="profile-add-chapter-btn"
                     onClick={() => handleOpenChapterEditor(selectedStoryToManage, null)}
-                    className="flex items-center space-x-1 text-[#7C3AED] hover:text-[#6A2FCF] dark:text-[#9B78EA] font-black text-[10px] uppercase tracking-wider bg-[#8656E6]/10 hover:bg-[#8656E6]/15 px-3 py-1.5 rounded-xl transition cursor-pointer"
+                    className="flex items-center space-x-1 rtl:space-x-reverse text-[#7C3AED] hover:text-[#6A2FCF] dark:text-[#9B78EA] font-black text-[10px] uppercase tracking-wider bg-[#8656E6]/10 hover:bg-[#8656E6]/15 px-3 py-1.5 rounded-xl transition cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Publier un autre chapitre</span>
+                    <span>{tp('manage.publishAnother')}</span>
                   </button>
                 </div>
 
                 {selectedStoryToManage.chapters.length === 0 ? (
                   <div className="text-center py-8">
-                    <p className="text-xs text-[#8A7A6A]">Aucun chapitre n'a encore été publié sur cet ouvrage.</p>
+                    <p className="text-xs text-[#8A7A6A]">{tp('manage.noChapters')}</p>
                     <button
                       id="profile-first-chapter-btn"
                       onClick={() => handleOpenChapterEditor(selectedStoryToManage, null)}
                       className="mt-3 bg-[#7C3AED] text-white rounded-lg px-4 py-2 text-[10px] font-black uppercase tracking-wider transition hover:bg-[#6A2FCF]"
                     >
-                      Composer le premier chapitre
+                      {tp('manage.writeFirst')}
                     </button>
                   </div>
                 ) : (
@@ -2864,13 +2880,13 @@ const user = freshViewedUser || freshCurrentUser;
                         key={ch.id} 
                         className="flex items-center justify-between p-3.5 bg-[#FAF8FD] dark:bg-[#1E1814]/40 rounded-xl border border-[#F5F2FD] dark:border-[#3A2F27]/50"
                       >
-                        <div className="flex items-center space-x-3 text-left">
+                        <div className="flex items-center space-x-3 rtl:space-x-reverse text-start">
                           <span className="text-[10px] font-mono font-black bg-[#7C3AED]/15 text-[#7C3AED] dark:text-[#9B78EA] w-6 h-6 rounded-full flex items-center justify-center">
                             {idx + 1}
                           </span>
                           <div>
                             <p className="text-xs font-bold text-[#1E1814] dark:text-[#F5F2FD] line-clamp-1">{ch.title}</p>
-                            <p className="text-[9px] text-[#8A7A6A] mt-0.5">{(() => { const d = ch.publishDate ? new Date(ch.publishDate) : null; return d && !isNaN(d.getTime()) ? `Paru le ${d.toLocaleDateString('fr-FR')} • ` : ''; })()}{Math.round(ch.content.length / 5)} mots</p>
+                            <p className="text-[9px] text-[#8A7A6A] mt-0.5">{(() => { const d = ch.publishDate ? new Date(ch.publishDate) : null; return d && !isNaN(d.getTime()) ? tp('manage.publishedOn', { date: formatDate(d) }) : ''; })()}{tp('manage.words', { count: formatNumber(Math.round(ch.content.length / 5)) })}</p>
                           </div>
                         </div>
 
@@ -2879,7 +2895,7 @@ const user = freshViewedUser || freshCurrentUser;
                           onClick={() => handleOpenChapterEditor(selectedStoryToManage, ch)}
                           className="px-3 py-1.5 bg-white hover:bg-[#F5F2FD] dark:bg-[#1E1814] dark:hover:bg-[#1E1814] rounded-lg text-[9px] font-extrabold uppercase tracking-wider text-[#4A3B2F] dark:text-[#D7C9F7] border border-[#ECE7F3] dark:border-[#3A2F27] transition shadow-2xs"
                         >
-                          Éditer
+                          {tp('manage.edit')}
                         </button>
                       </div>
                     ))}
@@ -2895,7 +2911,7 @@ const user = freshViewedUser || freshCurrentUser;
 
       {/* 8. CHAPTER COMPOSER OVERLAY LAYOUT (Gives the premium document composer vibe!) */}
       {editingChapterInStory && (
-        <div className="fixed inset-0 z-[100] bg-white dark:bg-[#0F0F14] flex flex-col animate-fade-in text-left">
+        <div className="fixed inset-0 z-[100] bg-white dark:bg-[#0F0F14] flex flex-col animate-fade-in text-start">
           {/* Editor Header */}
           <div className="px-5 py-4 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]/80 flex items-center justify-between">
             <div>
@@ -2903,7 +2919,7 @@ const user = freshViewedUser || freshCurrentUser;
                 {editingChapterInStory.story.title}
               </span>
               <h2 className="text-base font-extrabold text-[#14100D] dark:text-white font-sans">
-                {editingChapterInStory.chapter ? 'Réviser le texte' : 'Publier un chapitre'}
+                {editingChapterInStory.chapter ? tp('chapter.revise') : tp('chapter.publishNew')}
               </h2>
             </div>
             
@@ -2912,7 +2928,7 @@ const user = freshViewedUser || freshCurrentUser;
               onClick={() => setEditingChapterInStory(null)}
               className="px-4 py-2 text-[10px] font-black uppercase tracking-wider text-[#6B5A48] hover:text-[#7C3AED] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl transition"
             >
-              Fermer
+              {tp('common:close')}
             </button>
           </div>
 
@@ -2920,14 +2936,14 @@ const user = freshViewedUser || freshCurrentUser;
           <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5 max-w-2xl mx-auto w-full pb-20">
             <div>
               <label className="block text-[10px] font-black uppercase tracking-widest text-[#7C3AED] dark:text-[#9B78EA] mb-2">
-                Titre du Chapitre
+                {tp('chapter.titleLabel')}
               </label>
               <input
                 id="chapter-title-profile-input"
                 type="text"
                 value={chapterTitle}
                 onChange={(e) => setChapterTitle(e.target.value)}
-                placeholder="Ex. Chapitre 5 : Les Voiles Célestes"
+                placeholder={tp('chapter.titlePlaceholder')}
                 className="w-full bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#14100D] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#7C3AED] text-[#14100D] dark:text-white font-bold"
               />
             </div>
@@ -2935,16 +2951,16 @@ const user = freshViewedUser || freshCurrentUser;
             <div className="flex flex-col flex-1 h-[55vh]">
               <div className="flex items-center justify-between mb-2">
                 <label className="block text-[10px] font-black uppercase tracking-widest text-[#7C3AED] dark:text-[#9B78EA]">
-                  Contenu du Récit
+                  {tp('chapter.contentLabel')}
                 </label>
-                <span className="text-[9px] text-[#8A7A6A] font-mono">Astuce : sépare tes paragraphes par une ligne vide.</span>
+                <span className="text-[9px] text-[#8A7A6A] font-mono">{tp('chapter.tip')}</span>
               </div>
               
               <textarea
                 id="chapter-content-profile-textarea"
                 value={chapterContent}
                 onChange={(e) => setChapterContent(e.target.value)}
-                placeholder="Écris ton chapitre ici..."
+                placeholder={tp('chapter.contentPlaceholder')}
                 className="w-full flex-1 font-serif bg-[#F5F2FD] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#14100D] rounded-xl p-4 text-[#1F2937] dark:text-[#F5F2FD] focus:outline-none focus:ring-1 focus:ring-[#7C3AED] leading-relaxed resize-none text-[15px]"
               />
             </div>
@@ -2956,7 +2972,7 @@ const user = freshViewedUser || freshCurrentUser;
                 <button
                   id="profile-delete-chapter-btn"
                   onClick={() => {
-                    if (confirm("Détruire définitivement ce chapitre ?")) {
+                    if (confirm(tp('chapter.deleteConfirm'))) {
                       onDeleteChapter(editingChapterInStory.story.id, editingChapterInStory.chapter!.id);
                       
                       // Also remove from local sheet presentation list
@@ -2970,34 +2986,34 @@ const user = freshViewedUser || freshCurrentUser;
                       setEditingChapterInStory(null);
                     }
                   }}
-                  className="flex items-center space-x-1.5 text-[10px] font-black uppercase tracking-wider text-red-500 hover:text-red-700 bg-red-500/10 px-4 py-3 rounded-xl transition"
+                  className="flex items-center space-x-1.5 rtl:space-x-reverse text-[10px] font-black uppercase tracking-wider text-red-500 hover:text-red-700 bg-red-500/10 px-4 py-3 rounded-xl transition"
                 >
                   <Trash2 className="w-4 h-4" />
-                  <span>Détruire</span>
+                  <span>{tp('chapter.delete')}</span>
                 </button>
               ) : (
                 <div />
               )}
 
-              <div className="flex items-center justify-end space-x-2">
+              <div className="flex items-center justify-end space-x-2 rtl:space-x-reverse">
                 <button
                   id="profile-cancel-ch-editor"
                   type="button"
                   onClick={() => setEditingChapterInStory(null)}
                   className="px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-wider text-[#4A3B2F] dark:text-[#D7C9F7] bg-[#FAF8FD] dark:bg-[#1E1814] hover:bg-[#F5F2FD] dark:hover:bg-[#14100D] transition"
                 >
-                  Annuler
+                  {tp('common:cancel')}
                 </button>
                 <button
                   id="profile-save-chapter-btn"
                   onClick={handleSaveChapter}
                   disabled={!chapterTitle.trim() || !chapterContent.trim()}
-                  className={`flex items-center space-x-1.5 bg-[#7C3AED] text-white rounded-xl px-5 py-3 text-[10px] font-black uppercase tracking-wider hover:bg-[#6A2FCF] transition ${
+                  className={`flex items-center space-x-1.5 rtl:space-x-reverse bg-[#7C3AED] text-white rounded-xl px-5 py-3 text-[10px] font-black uppercase tracking-wider hover:bg-[#6A2FCF] transition ${
                     (!chapterTitle.trim() || !chapterContent.trim()) ? 'opacity-40 cursor-not-allowed' : ''
                   }`}
                 >
                   <Save className="w-4 h-4" />
-                  <span>Sauvegarder et publier</span>
+                  <span>{tp('chapter.saveAndPublish')}</span>
                 </button>
               </div>
 
@@ -3014,7 +3030,7 @@ const user = freshViewedUser || freshCurrentUser;
           onClick={() => { setShowAllAchievements(false); setAchievementsSearch(''); }}
         >
           <div
-            role="dialog" aria-modal="true" aria-label="Mes trophées" onKeyDown={event => { if (event.key === 'Escape') setShowAllAchievements(false); }}
+            role="dialog" aria-modal="true" aria-label={tp('showcase.myTrophies')} onKeyDown={event => { if (event.key === 'Escape') setShowAllAchievements(false); }}
             className="bg-[#FAF8FD] dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-3xl max-w-2xl w-full p-6 shadow-[0_2px_10px_rgba(124,58,237,0.10)] relative flex flex-col max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
@@ -3023,23 +3039,23 @@ const user = freshViewedUser || freshCurrentUser;
                 setShowAllAchievements(false);
                 setAchievementsSearch('');
               }}
-              className="absolute top-5 right-5 text-[#8A7A6A] hover:text-[#4A3B2F] dark:hover:text-[#ECE7F3] text-lg transition font-black cursor-pointer focus:outline-none"
-              title="Fermer" aria-label="Fermer les trophées"
+              className="absolute top-5 end-5 text-[#8A7A6A] hover:text-[#4A3B2F] dark:hover:text-[#ECE7F3] text-lg transition font-black cursor-pointer focus:outline-none"
+              title={tp('common:close')} aria-label={tp('trophies.closeAria')}
             >
               ✕
             </button>
 
             {/* Header section with Trophy logo */}
-            <div className="flex items-start space-x-3 pb-4 border-b border-[#ECE7F3] dark:border-[#3A2F27]">
+            <div className="flex items-start space-x-3 rtl:space-x-reverse pb-4 border-b border-[#ECE7F3] dark:border-[#3A2F27]">
               <div className="p-3 bg-[#8656E6]/10 text-[#7C3AED] dark:text-[#9B78EA] rounded-2xl shrink-0">
                 <Trophy className="w-6 h-6" />
               </div>
               <div>
                 <h3 className="font-serif font-black text-lg text-[#14100D] dark:text-[#FAF8FD] leading-tight">
-                  Mes trophées
+                  {tp('showcase.myTrophies')}
                 </h3>
                 <p className="text-[11px] text-[#6B5A48] dark:text-[#8A7A6A] leading-snug mt-1">
-                  Débloque des trophées en lisant et en écrivant.
+                  {tp('trophies.intro')}
                 </p>
               </div>
             </div>
@@ -3059,7 +3075,7 @@ const user = freshViewedUser || freshCurrentUser;
                         : 'text-[#6B5A48] hover:text-[#1E1814] dark:hover:text-[#D7C9F7]'
                     }`}
                   >
-                    Lecteur (125)
+                    {tp('trophies.tabReader', { count: 125 })}
                   </button>
                 )}
                 {currentUser.role !== 'Lecteur' && (
@@ -3074,7 +3090,7 @@ const user = freshViewedUser || freshCurrentUser;
                         : 'text-[#6B5A48] hover:text-[#1E1814] dark:hover:text-[#D7C9F7]'
                     }`}
                   >
-                    Auteur (100)
+                    {tp('trophies.tabAuthor', { count: 100 })}
                   </button>
                 )}
               </div>
@@ -3084,12 +3100,12 @@ const user = freshViewedUser || freshCurrentUser;
                 <div className="relative w-full sm:w-48">
                   <input
                     type="text"
-                    placeholder="Rechercher..."
+                    placeholder={tp('trophies.search')}
                     value={achievementsSearch}
                     onChange={(e) => setAchievementsSearch(e.target.value)}
-                    className="w-full pl-7 pr-3 py-1.5 bg-[#F5F2FD] dark:bg-[#14100D] border border-[#ECE7F3]/50 dark:border-[#3A2F27]/80 rounded-xl text-xs text-[#1E1814] dark:text-[#ECE7F3] placeholder-[#8A7A6A] focus:outline-none focus:border-[#8656E6]"
+                    className="w-full ps-7 pe-3 py-1.5 bg-[#F5F2FD] dark:bg-[#14100D] border border-[#ECE7F3]/50 dark:border-[#3A2F27]/80 rounded-xl text-xs text-[#1E1814] dark:text-[#ECE7F3] placeholder-[#8A7A6A] focus:outline-none focus:border-[#8656E6]"
                   />
-                  <div className="absolute left-2.5 top-2.5 text-[#8A7A6A]">
+                  <div className="absolute start-2.5 top-2.5 text-[#8A7A6A]">
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
@@ -3099,15 +3115,15 @@ const user = freshViewedUser || freshCurrentUser;
             </div>
 
             {/* Main Interactive Content container */}
-            <div className="flex-1 overflow-y-auto py-4 space-y-4 pr-1 min-h-[250px]">
+            <div className="flex-1 overflow-y-auto py-4 space-y-4 pe-1 min-h-[250px]">
               
 
               {(() => {
                 const isReaderMode = achievementsTab === 'reader';
                 const ownerAllUnlocked = currentUser.role === 'Administrateur';
                 const list = isReaderMode
-                  ? generateReaderAchievements(statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id)), currentUser.id, ownerAllUnlocked)
-                  : generateAuthorAchievements(statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id)), currentUser.id, ownerAllUnlocked);
+                  ? generateReaderAchievements(statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id)), currentUser.id, ownerAllUnlocked).map(localizeAchievement)
+                  : generateAuthorAchievements(statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id)), currentUser.id, ownerAllUnlocked).map(localizeAchievement);
                 
                 const unlockedList = list.filter(a => a.isUnlocked);
                 const pct = list.length ? Math.round((unlockedList.length / list.length) * 100) : 0;
@@ -3147,19 +3163,19 @@ const user = freshViewedUser || freshCurrentUser;
                 });
 
                 return (
-                  <div className="space-y-4 text-left">
+                  <div className="space-y-4 text-start">
                     {/* Dashboard Metrics Header */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {/* Percent and quick check */}
                       <div className="p-4 bg-[#FAF8FD] dark:bg-[#1E1814] rounded-3xl border border-[#ECE7F3]/50 dark:border-[#3A2F27] flex items-center justify-between">
                         <div className="space-y-1">
-                          <span className="text-[10px] uppercase tracking-wider font-extrabold text-[#8A7A6A]">Progression globale</span>
-                          <div className="flex items-baseline space-x-1">
+                          <span className="text-[10px] uppercase tracking-wider font-extrabold text-[#8A7A6A]">{tp('trophies.globalProgress')}</span>
+                          <div className="flex items-baseline space-x-1 rtl:space-x-reverse">
                             <span className="text-3xl font-serif font-black text-black dark:text-white leading-none">{pct}%</span>
                             <span className="text-xs text-[#8656E6] font-mono font-bold">({unlockedList.length} / {list.length})</span>
                           </div>
                           <p className="text-[10px] text-[#6B5A48]">
-                            {unlockedList.length} obtenu{unlockedList.length > 1 ? 's' : ''} • {remainingCount} restant{remainingCount > 1 ? 's' : ''}
+                            {tp('trophies.earnedRemaining', { earned: unlockedList.length, remaining: remainingCount })}
                           </p>
                         </div>
                         {/* Circle progress overlay */}
@@ -3173,28 +3189,28 @@ const user = freshViewedUser || freshCurrentUser;
                         {isReaderMode ? (
                           <div className="space-y-1">
                             <span className="text-xs font-serif font-black text-[#7C3AED] dark:text-[#9B78EA] flex items-center">
-                              Trophées de lecture
+                              {tp('trophies.readingTitle')}
                             </span>
                             <p className="text-[10px] text-[#6B5A48] leading-snug">
-                              La certification d'authenticité est réservée aux auteurs ; tes trophées de lecture restent suivis ici.
+                              {tp('trophies.readingText')}
                             </p>
                           </div>
                         ) : isCertified ? (
                           <div className="space-y-1">
                             <span className="text-xs font-serif font-black text-[#7C3AED] dark:text-[#9B78EA] flex items-center">
-                              ✓ Auteur Certifié
+                              {tp('trophies.certified')}
                             </span>
                             <p className="text-[10px] text-[#6B5A48] leading-snug">
-                              Cet auteur a débloqué au moins 80% des accomplissements auteur.
+                              {tp('trophies.certifiedText')}
                             </p>
                           </div>
                         ) : (
                           <div className="space-y-1">
                             <span className="text-xs font-serif font-black text-[#8A7A6A] flex items-center">
-                              Non certifié
+                              {tp('trophies.notCertified')}
                             </span>
                             <p className="text-[10px] text-[#6B5A48] leading-snug">
-                              Requis : {requiredToCertify} accomplissements (80/100). Encore {Math.max(0, requiredToCertify - unlockedList.length)} à débloquer.
+                              {tp('trophies.required', { required: requiredToCertify, left: Math.max(0, requiredToCertify - unlockedList.length) })}
                             </p>
                           </div>
                         )}
@@ -3204,32 +3220,32 @@ const user = freshViewedUser || freshCurrentUser;
                     {/* Rarity distribution panel */}
                     <div className="p-4 bg-[#FAF8FD] dark:bg-[#1E1814] rounded-3xl border border-[#ECE7F3]/50 dark:border-[#5626A8]/15 space-y-3">
                       <span className="text-[10px] font-bold text-[#6B5A48] dark:text-[#8A7A6A] uppercase tracking-widest block border-b border-[#ECE7F3] dark:border-[#3A2F27] pb-1">
-                        Répartition par rareté
+                        {tp('trophies.byRarity')}
                       </span>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                         <div className="p-2.5 bg-[#F5F2FD] dark:bg-[#14100D] rounded-2xl border border-[#ECE7F3]/50 dark:border-[#5626A8]/15 text-center">
-                          <span className="text-[8.5px] uppercase font-bold text-[#8A7A6A] dark:text-[#6B5A48]">Commun (60%)</span>
+                          <span className="text-[8.5px] uppercase font-bold text-[#8A7A6A] dark:text-[#6B5A48]">{tp('trophies.commonShare')}</span>
                           <div className="text-xs font-mono font-black text-[#1E1814] dark:text-[#F5F2FD] mt-1">
                             {communStats.unlocked} / {communStats.total}
                           </div>
                           <span className="text-[8.5px] font-mono text-[#8656E6]/90">({communStats.percent}%)</span>
                         </div>
                         <div className="p-2.5 bg-[#8656E6]/5 rounded-2xl border border-[#8656E6]/10 text-center">
-                          <span className="text-[8.5px] uppercase font-bold text-[#9B78EA]">Rare</span>
+                          <span className="text-[8.5px] uppercase font-bold text-[#9B78EA]">{tp('achievements:rarity.rare')}</span>
                           <div className="text-xs font-mono font-black text-[#7C3AED] dark:text-[#9B78EA] mt-1">
                             {rareStats.unlocked} / {rareStats.total}
                           </div>
                           <span className="text-[8.5px] font-mono text-[#8656E6]/90">({rareStats.percent}%)</span>
                         </div>
                         <div className="p-2.5 bg-[#6A2FCF]/10 rounded-2xl border border-[#6A2FCF]/20 text-center">
-                          <span className="text-[8.5px] uppercase font-bold text-[#B9A2F1]">Épique</span>
+                          <span className="text-[8.5px] uppercase font-bold text-[#B9A2F1]">{tp('achievements:rarity.epic')}</span>
                           <div className="text-xs font-mono font-black text-[#8656E6] dark:text-[#D7C9F7] mt-1">
                             {epicStats.unlocked} / {epicStats.total}
                           </div>
                           <span className="text-[8.5px] font-mono text-[#8656E6]/90">({epicStats.percent}%)</span>
                         </div>
                         <div className="p-2.5 bg-black rounded-2xl border border-[#8656E6]/30 text-center">
-                          <span className="text-[8.5px] uppercase font-extrabold text-white">Mythique</span>
+                          <span className="text-[8.5px] uppercase font-extrabold text-white">{tp('achievements:rarity.mythic')}</span>
                           <div className="text-xs font-mono font-black text-[#8656E6] dark:text-[#9B78EA] mt-1 animate-pulse">
                             {mythicStats.unlocked} / {mythicStats.total}
                           </div>
@@ -3242,33 +3258,33 @@ const user = freshViewedUser || freshCurrentUser;
                     {recentTrophies.length > 0 && (
                       <div className="p-4 bg-[#FAF8FD] dark:bg-[#1E1814] rounded-3xl border border-[#ECE7F3]/40 dark:border-[#5626A8]/15 space-y-2">
                         <span className="text-[10px] font-bold text-[#8A7A6A] uppercase tracking-wider block">
-                          Derniers trophées débloqués
+                          {tp('trophies.recent')}
                         </span>
                         <div className="flex flex-col sm:flex-row gap-2">
                           {recentTrophies.map(t => {
-                            let rarityBadge = "Commun";
+                            let rarityBadge = tp('achievements:rarity.commun');
                             let cardStyle = "bg-[#F5F2FD] dark:bg-[#14100D] text-[#6B5A48] dark:text-[#6B5A48] border-[#ECE7F3] dark:border-[#5626A8]/15";
                             if (t.rarity === 'rare') {
-                              rarityBadge = "Rare";
+                              rarityBadge = tp('achievements:rarity.rare');
                               cardStyle = "bg-[#8656E6]/5 text-[#7C3AED] dark:text-[#9B78EA] border-[#8656E6]/10";
                             } else if (t.rarity === 'epic') {
-                              rarityBadge = "Épique";
+                              rarityBadge = tp('achievements:rarity.epic');
                               cardStyle = "bg-[#7C3AED] text-white border-[#7C3AED]";
                             } else if (t.rarity === 'mythic') {
-                              rarityBadge = "Mythique";
+                              rarityBadge = tp('achievements:rarity.mythic');
                               cardStyle = "bg-black text-[#9B78EA] border-[#8656E6]/45 shadow-sm";
                             }
                             
                             return (
                               <div key={t.id} className={`flex-1 p-2.5 rounded-2xl border flex items-center justify-between text-xs font-sans ${cardStyle}`}>
                                 <div className="space-y-0.5 min-w-0">
-                                  <div className="flex items-center space-x-1.5 min-w-0">
+                                  <div className="flex items-center space-x-1.5 rtl:space-x-reverse min-w-0">
                                     <span className="font-serif font-black truncate">{t.title}</span>
                                     <span className="text-[7.5px] uppercase font-bold shrink-0 opacity-80">{rarityBadge}</span>
                                   </div>
                                   <p className="text-[8.5px] opacity-75 truncate">{t.realDesc}</p>
                                 </div>
-                                <span className="px-1.5 py-0.5 rounded-md bg-black/10 dark:bg-white/10 shrink-0 ml-1" aria-hidden="true">
+                                <span className="px-1.5 py-0.5 rounded-md bg-black/10 dark:bg-white/10 shrink-0 ms-1" aria-hidden="true">
                                   <Trophy className="w-3 h-3" />
                                 </span>
                               </div>
@@ -3280,8 +3296,8 @@ const user = freshViewedUser || freshCurrentUser;
 
                     {/* Results count indicator */}
                     {query && (
-                      <p className="text-[10px] text-[#8A7A6A] pl-1">
-                        Recherche ({achievementsSearch}) : {filteredList.length} accomplissements trouvés
+                      <p className="text-[10px] text-[#8A7A6A] ps-1">
+                        {tp('trophies.searchResults', { query: achievementsSearch, count: filteredList.length })}
                       </p>
                     )}
 
@@ -3299,8 +3315,8 @@ const user = freshViewedUser || freshCurrentUser;
                               type="button"
                               key={ach.id}
                               onClick={() => setSelectedAchievement(ach)}
-                              title="Cliquer pour révéler l'énigme"
-                              className="p-3 rounded-2xl bg-[#FAF8FD]/70 dark:bg-[#1E1814] border border-dashed border-[#ECE7F3] dark:border-[#5626A8]/15 opacity-70 hover:opacity-100 hover:border-[#9B78EA]/40 flex items-center space-x-3 text-left font-sans transition-all duration-300 cursor-pointer w-full"
+                              title={tp('trophies.revealRiddle')}
+                              className="p-3 rounded-2xl bg-[#FAF8FD]/70 dark:bg-[#1E1814] border border-dashed border-[#ECE7F3] dark:border-[#5626A8]/15 opacity-70 hover:opacity-100 hover:border-[#9B78EA]/40 flex items-center space-x-3 rtl:space-x-reverse text-start font-sans transition-all duration-300 cursor-pointer w-full"
                             >
                               <div className="p-2.5 bg-[#ECE7F3] dark:bg-[#14100D] text-[#6B5A48] dark:text-[#6B5A48] rounded-2xl shrink-0 border border-[#ECE7F3]/20">
                                 <Lock className="w-4 h-4 text-[#8A7A6A]" />
@@ -3308,11 +3324,11 @@ const user = freshViewedUser || freshCurrentUser;
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-serif font-black text-[#8A7A6A] tracking-wide">???</span>
-                                  <span className="text-[7.5px] bg-[#F5F2FD] dark:bg-[#14100D] text-[#8A7A6A] px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">Commun</span>
+                                  <span className="text-[7.5px] bg-[#F5F2FD] dark:bg-[#14100D] text-[#8A7A6A] px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">{tp('achievements:rarity.commun')}</span>
                                 </div>
                                 <p className="text-[9.5px] text-[#8656E6] dark:text-[#9B78EA] leading-normal mt-0.5 flex items-center gap-1">
                                   <KeyRound className="w-2.5 h-2.5 shrink-0" />
-                                  Énigme à découvrir
+                                  {tp('trophies.riddleToFind')}
                                 </p>
                               </div>
                             </button>
@@ -3321,13 +3337,13 @@ const user = freshViewedUser || freshCurrentUser;
 
                         // If difficult & Locked: shown as mysterious but name/presence is revealed!
                         if (!isSimple && !isUnlocked) {
-                          let rarityBadge = "Rare";
+                          let rarityBadge = tp('achievements:rarity.rare');
                           let colorStyle = "bg-[#8656E6]/5 text-[#7C3AED] dark:text-[#9B78EA] border-[#8656E6]/10";
                           if (ach.rarity === 'epic') {
-                            rarityBadge = "Épique";
+                            rarityBadge = tp('achievements:rarity.epic');
                             colorStyle = "bg-[#6A2FCF]/5 text-[#8656E6] border-[#6A2FCF]/10";
                           } else if (ach.rarity === 'mythic') {
-                            rarityBadge = "Mythique";
+                            rarityBadge = tp('achievements:rarity.mythic');
                             colorStyle = "bg-black/35 text-white border-[#8656E6]/20 shadow-xs";
                           }
 
@@ -3336,8 +3352,8 @@ const user = freshViewedUser || freshCurrentUser;
                               type="button"
                               key={ach.id}
                               onClick={() => setSelectedAchievement(ach)}
-                              title="Cliquer pour révéler l'énigme"
-                              className={`p-3 rounded-2xl border flex items-center space-x-3 text-left font-sans transition-all duration-300 hover:scale-[1.01] cursor-pointer w-full ${colorStyle}`}
+                              title={tp('trophies.revealRiddle')}
+                              className={`p-3 rounded-2xl border flex items-center space-x-3 rtl:space-x-reverse text-start font-sans transition-all duration-300 hover:scale-[1.01] cursor-pointer w-full ${colorStyle}`}
                             >
                               <div className="p-2.5 bg-[#8656E6]/10 rounded-2xl shrink-0">
                                 <Lock className="w-4 h-4" />
@@ -3347,9 +3363,9 @@ const user = freshViewedUser || freshCurrentUser;
                                   <span className="text-xs font-serif font-black tracking-wide line-clamp-1">{ach.title}</span>
                                   <span className="text-[7.5px] bg-black/10 dark:bg-white/10 px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">{rarityBadge}</span>
                                 </div>
-                                <p className="text-[9.5px] leading-normal mt-0.5 opacity-90 italic pr-2 flex items-center gap-1">
+                                <p className="text-[9.5px] leading-normal mt-0.5 opacity-90 italic pe-2 flex items-center gap-1">
                                   <KeyRound className="w-2.5 h-2.5 shrink-0" />
-                                  Énigme à découvrir
+                                  {tp('trophies.riddleToFind')}
                                 </p>
                               </div>
                             </button>
@@ -3357,24 +3373,24 @@ const user = freshViewedUser || freshCurrentUser;
                         }
 
                         // Unlocked achievements: Full detailed gorgeous layout!
-                        let rarityBadge = "Commun";
+                        let rarityBadge = tp('achievements:rarity.commun');
                         let cardStyle = "bg-[#FAF8FD] dark:bg-[#1E1814] border-[#D7C9F7] dark:border-[#5626A8]/15 text-[#14100D] dark:text-[#F5F2FD]";
                         let glowClass = "";
                         let iconClass = "bg-[#ECE7F3] text-[#3A2F27] dark:bg-[#1E1814] dark:text-[#D7C9F7]";
 
                         if (ach.rarity === 'rare') {
-                          rarityBadge = "Rare";
+                          rarityBadge = tp('achievements:rarity.rare');
                           cardStyle = "bg-[#8656E6]/5 border-[#8656E6]/20 dark:bg-[#5626A8]/10 text-[#14100D] dark:text-[#FAF8FD]";
                           iconClass = "bg-[#8656E6]/15 text-[#7C3AED] dark:text-[#B9A2F1]";
                         } else if (ach.rarity === 'epic') {
-                          rarityBadge = "Épique";
+                          rarityBadge = tp('achievements:rarity.epic');
                           cardStyle = "bg-[#5626A8] text-white border-[#6A2FCF]";
                           glowClass = "shadow-[0_2px_10px_rgba(124,58,237,0.10)] shadow-[#5626A8]/25";
                           iconClass = "bg-[#7C3AED] text-white";
                         } else if (ach.rarity === 'mythic') {
-                          rarityBadge = "Mythique";
+                          rarityBadge = tp('achievements:rarity.mythic');
                           cardStyle = "bg-black text-white border-[#8656E6]/40 relative overflow-hidden";
-                          glowClass = "shadow-[0_2px_10px_rgba(124,58,237,0.10)] shadow-[#5626A8]/50 border-l-4 border-l-purple-500";
+                          glowClass = "shadow-[0_2px_10px_rgba(124,58,237,0.10)] shadow-[#5626A8]/50 border-s-4 border-s-purple-500";
                           iconClass = "bg-[#8656E6] text-white animate-pulse";
                         }
 
@@ -3383,8 +3399,8 @@ const user = freshViewedUser || freshCurrentUser;
                             type="button"
                             key={ach.id}
                             onClick={() => setSelectedAchievement(ach)}
-                            title="Cliquer pour revoir le détail"
-                            className={`p-3 rounded-2xl border flex items-center space-x-3 text-left font-sans transition hover:scale-[1.01] duration-150 cursor-pointer w-full ${cardStyle} ${glowClass}`}
+                            title={tp('trophies.seeDetail')}
+                            className={`p-3 rounded-2xl border flex items-center space-x-3 rtl:space-x-reverse text-start font-sans transition hover:scale-[1.01] duration-150 cursor-pointer w-full ${cardStyle} ${glowClass}`}
                           >
                             <div className={`p-2.5 rounded-2xl shrink-0 shadow-xs ${iconClass}`}>
                               {achievementsTab === 'author' ? <PenTool className="w-4 h-4" /> : <BookOpen className="w-4 h-4" />}
@@ -3399,7 +3415,7 @@ const user = freshViewedUser || freshCurrentUser;
                               <p className="text-[9.5px] leading-relaxed mt-1 opacity-90">{ach.realDesc}</p>
                               {ach.unlockedDate && (
                                 <p className="text-[8.5px] text-[#8A7A6A] font-mono mt-0.5">
-                                  Obtenu le {ach.unlockedDate}
+                                  {tp('trophies.earnedOn', { date: formatUnlockDate(ach.unlockedDate) })}
                                 </p>
                               )}
                             </div>
@@ -3409,7 +3425,7 @@ const user = freshViewedUser || freshCurrentUser;
 
                       {filteredList.length === 0 && (
                         <div className="col-span-2 py-8 text-center text-[#8A7A6A] text-xs">
-                          Aucun trophée ne correspond à ta recherche.
+                          {tp('trophies.noMatch')}
                         </div>
                       )}
                     </div>
@@ -3425,34 +3441,34 @@ const user = freshViewedUser || freshCurrentUser;
               if (!isAdminView) return null;
 
               return (
-                <div className="mt-4 p-4 bg-[#5626A8]/20 border border-[#8656E6]/25 rounded-2xl space-y-2 text-left">
-                  <div className="flex items-center space-x-1.5 text-[#9B78EA] dark:text-[#B9A2F1] font-bold text-xs uppercase tracking-wider">
+                <div className="mt-4 p-4 bg-[#5626A8]/20 border border-[#8656E6]/25 rounded-2xl space-y-2 text-start">
+                  <div className="flex items-center space-x-1.5 rtl:space-x-reverse text-[#9B78EA] dark:text-[#B9A2F1] font-bold text-xs uppercase tracking-wider">
                     <Award className="w-4 h-4 text-[#9B78EA]" />
-                    <span>Statut de Certification (Réservé à l'Administration)</span>
+                    <span>{tp('trophies.adminTitle')}</span>
                   </div>
                   <div className="text-[10.5px] text-[#D7C9F7] space-y-1 leading-normal">
                     <p>
-                      Auteur de lecture analysé : <strong className="text-white font-black">{currentUser.username}</strong> ({displayRole(currentUser.role)})
+                      <Trans t={tp} i18nKey="trophies.adminAnalyzed" values={{ name: currentUser.username, role: displayRole(currentUser.role) }} components={{ b: <strong className="text-white font-black" /> }} />
                     </p>
                     <p>
-                      Conformité de certification automatique :{' '}
+                      {tp('trophies.adminCompliance')}{' '}
                       {currentUser.isVerified ? (
                         <span className="text-[#9B78EA] font-bold bg-[#9B78EA]/10 px-2 py-0.5 rounded-full text-[9px] uppercase border border-[#8656E6]/20">
-                          ✓ CERTIFIÉ AUTOMATIQUEMENT
+                          {tp('trophies.adminCertified')}
                         </span>
                       ) : currentUser.role === 'Auteur' ? (
                         <span className="text-[#8A7A6A] font-bold bg-black/40 px-2 py-0.5 rounded-full text-[9px] uppercase border border-[#5626A8]/20">
-                          NON CERTIFIÉ (seuil de 80% des accomplissements auteur non atteint)
+                          {tp('trophies.adminNotCertified')}
                         </span>
                       ) : (
                         <span className="text-[#8A7A6A] font-bold bg-black/40 px-2 py-0.5 rounded-full text-[9px] uppercase border border-[#5626A8]/20">
-                          NON APPLICABLE (certification réservée aux auteurs)
+                          {tp('trophies.adminNotApplicable')}
                         </span>
                       )}
                     </p>
                     {currentUser.role === 'Auteur' && (
                       <p className="text-[#9B78EA] text-[10px] bg-[#5626A8]/20 p-2 rounded-lg border border-[#5626A8]/25 mt-1">
-                        ✓ Les comptes Auteur bénéficient de la certification automatique dès le franchissement du seuil de 80% des trophées d'Écriture.
+                        {tp('trophies.adminNote')}
                       </p>
                     )}
                   </div>
@@ -3469,7 +3485,7 @@ const user = freshViewedUser || freshCurrentUser;
                 }}
                 className="min-h-[44px] px-5 rounded-xl text-xs font-black uppercase tracking-wider whitespace-nowrap transition cursor-pointer text-center bg-[#7C3AED] hover:bg-[#5626A8] text-white"
               >
-                Fermer
+                {tp('common:close')}
               </button>
             </div>
           </div>
@@ -3482,11 +3498,9 @@ const user = freshViewedUser || freshCurrentUser;
         const enigma = getAchievementEnigma(ach);
         const isUnlocked = ach.isUnlocked;
         const isHidden = ach.difficulty === 'facile' && !isUnlocked; // badge caché
-        const rarityLabel = ach.rarity === 'mythic' ? 'Mythique'
-          : ach.rarity === 'epic' ? 'Épique'
-          : ach.rarity === 'rare' ? 'Rare' : 'Commun';
+        const rarityLabel = tp(`achievements:rarity.${ach.rarity}`);
         // Pour un badge caché, on n'affiche jamais son vrai titre.
-        const displayTitle = isUnlocked || ach.difficulty === 'difficile' ? ach.title : '??? — Badge mystère';
+        const displayTitle = isUnlocked || ach.difficulty === 'difficile' ? ach.title : tp('enigma.mysteryBadge');
 
         return (
           <div
@@ -3494,14 +3508,15 @@ const user = freshViewedUser || freshCurrentUser;
             onClick={() => setSelectedAchievement(null)}
           >
             <div
-              className="bg-white dark:bg-[#15151F] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-3xl max-w-sm w-full p-6 shadow-[0_2px_10px_rgba(124,58,237,0.10)] relative text-left"
+              className="bg-white dark:bg-[#15151F] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-3xl max-w-sm w-full p-6 shadow-[0_2px_10px_rgba(124,58,237,0.10)] relative text-start"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
                 onClick={() => setSelectedAchievement(null)}
-                className="absolute top-0 right-1 p-1.5 rounded-full text-[#8A7A6A] hover:text-[#7C3AED] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814] transition"
-                title="Fermer"
+                className="absolute top-0 end-1 p-1.5 rounded-full text-[#8A7A6A] hover:text-[#7C3AED] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814] transition"
+                title={tp('common:close')}
+                aria-label={tp('common:close')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3512,7 +3527,7 @@ const user = freshViewedUser || freshCurrentUser;
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] uppercase tracking-widest font-black text-[#8656E6]">
-                    {isUnlocked ? 'Trophée débloqué' : 'Énigme'}
+                    {isUnlocked ? tp('enigma.unlocked') : tp('enigma.title')}
                   </p>
                   <h3 className="text-sm font-serif font-black text-[#14100D] dark:text-white leading-tight line-clamp-2">
                     {displayTitle}
@@ -3521,33 +3536,33 @@ const user = freshViewedUser || freshCurrentUser;
               </div>
 
               <span className="inline-block text-[8px] bg-[#8656E6]/10 text-[#7C3AED] dark:text-[#B9A2F1] px-2 py-0.5 rounded-full font-black uppercase tracking-wider mb-3">
-                {rarityLabel}{isHidden ? ' • Caché' : ''}
+                {`${rarityLabel}${isHidden ? tp('enigma.hidden') : ''}`}
               </span>
 
               {isUnlocked ? (
                 <div className="space-y-2">
                   <p className="text-xs text-[#3A2F27] dark:text-[#ECE7F3] leading-relaxed">{ach.realDesc}</p>
                   {ach.unlockedDate && (
-                    <p className="text-[10px] text-[#8A7A6A] font-mono">Obtenu le {ach.unlockedDate}</p>
+                    <p className="text-[10px] text-[#8A7A6A] font-mono">{tp('trophies.earnedOn', { date: formatUnlockDate(ach.unlockedDate) })}</p>
                   )}
                 </div>
               ) : (
                 <div className="space-y-3">
                   {/* L'énigme : citation poétique */}
-                  <blockquote className="text-[13px] font-serif italic text-[#1E1814] dark:text-[#F5F2FD] leading-relaxed border-l-2 border-[#8656E6]/50 pl-3">
+                  <blockquote className="text-[13px] font-serif italic text-[#1E1814] dark:text-[#F5F2FD] leading-relaxed border-s-2 border-[#8656E6]/50 ps-3">
                     {enigma.riddle}
                   </blockquote>
                   {/* L'indice d'action qui aide à progresser */}
                   <div className="flex items-start gap-2 bg-[#8656E6]/5 border border-[#8656E6]/15 rounded-xl p-3">
                     <Sparkles className="w-3.5 h-3.5 text-[#8656E6] shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-[9px] uppercase tracking-wider font-black text-[#8656E6] mb-0.5">Indice</p>
+                      <p className="text-[9px] uppercase tracking-wider font-black text-[#8656E6] mb-0.5">{tp('enigma.hint')}</p>
                       <p className="text-[11px] text-[#3A2F27] dark:text-[#ECE7F3] leading-snug">{enigma.hint}</p>
                     </div>
                   </div>
                   {isHidden && (
                     <p className="text-[9.5px] text-[#8A7A6A] italic leading-snug">
-                      Ce badge reste secret : sa nature exacte ne se révélera qu'une fois débloqué.
+                      {tp('enigma.secret')}
                     </p>
                   )}
                 </div>
@@ -3560,24 +3575,25 @@ const user = freshViewedUser || freshCurrentUser;
       {/* 10. EDIT STORY METADATA OVERLAY MODAL */}
       {editingStoryMeta && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in font-sans">
-          <div className="bg-white dark:bg-[#15151F] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-2xl max-w-md w-full p-6 shadow-[0_2px_10px_rgba(124,58,237,0.10)] relative text-left">
+          <div className="bg-white dark:bg-[#15151F] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-2xl max-w-md w-full p-6 shadow-[0_2px_10px_rgba(124,58,237,0.10)] relative text-start">
             <button
               onClick={() => setEditingStoryMeta(null)}
-              className="absolute top-4 right-4 text-[#8A7A6A] hover:text-[#3A2F27] dark:hover:text-[#ECE7F3] text-base transition font-black cursor-pointer"
+              aria-label={tp('common:close')}
+              className="absolute top-4 end-4 text-[#8A7A6A] hover:text-[#3A2F27] dark:hover:text-[#ECE7F3] text-base transition font-black cursor-pointer"
             >
               ✕
             </button>
             <div className="space-y-4">
-              <div className="flex items-center space-x-2 pb-2 border-b border-[#F5F2FD] dark:border-[#3A2F27]/50">
+              <div className="flex items-center space-x-2 rtl:space-x-reverse pb-2 border-b border-[#F5F2FD] dark:border-[#3A2F27]/50">
                 <Edit className="w-4 h-4 text-[#7C3AED]" />
                 <h3 className="font-serif font-black text-sm text-[#14100D] dark:text-[#FAF8FD] leading-tight">
-                  Modifier les métadonnées de l'œuvre
+                  {tp('meta.title')}
                 </h3>
               </div>
 
-              <form onSubmit={handleSaveStoryMetaSubmit} className="space-y-3.5 max-h-[420px] overflow-y-auto pr-1">
+              <form onSubmit={handleSaveStoryMetaSubmit} className="space-y-3.5 max-h-[420px] overflow-y-auto pe-1">
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">Titre de l'histoire</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">{tp('meta.storyTitle')}</label>
                   <input
                     type="text"
                     required
@@ -3588,7 +3604,7 @@ const user = freshViewedUser || freshCurrentUser;
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">Synopsis / Description</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">{tp('meta.synopsis')}</label>
                   <textarea
                     required
                     rows={3}
@@ -3600,7 +3616,7 @@ const user = freshViewedUser || freshCurrentUser;
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">Genre</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">{tp('meta.genre')}</label>
                     <select
                       value={editGenre}
                       onChange={(e) => setEditGenre(e.target.value)}
@@ -3613,25 +3629,25 @@ const user = freshViewedUser || freshCurrentUser;
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">Classification d'âge</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">{tp('meta.ageRating')}</label>
                     <select
                       value={editAgeRating}
                       onChange={(e) => setEditAgeRating(e.target.value as any)}
                       className="w-full bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#D7C9F7] dark:border-[#3A2F27] rounded-xl px-2 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#7C3AED] text-[#14100D] dark:text-[#F5F2FD]"
                     >
-                      <option value="all">Tout Public</option>
+                      <option value="all">{tp('meta.ageAll')}</option>
                       <option value="12">12 Ans & Plus</option>
-                      <option value="16">Ado Averti (16+)</option>
-                      <option value="18">Strict (+18)</option>
+                      <option value="16">{tp('meta.age16')}</option>
+                      <option value="18">{tp('meta.age18')}</option>
                     </select>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">Mots-clés / Tags (séparés par une virgule)</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">{tp('meta.tags')}</label>
                   <input
                     type="text"
-                    placeholder="Ex: Cyberpunk, Romancé, Enquête"
+                    placeholder={tp('meta.tagsPlaceholder')}
                     value={editTags}
                     onChange={(e) => setEditTags(e.target.value)}
                     className="w-full bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#D7C9F7] dark:border-[#3A2F27] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#7C3AED] text-[#14100D] dark:text-[#F5F2FD]"
@@ -3644,13 +3660,13 @@ const user = freshViewedUser || freshCurrentUser;
                     onClick={() => setEditingStoryMeta(null)}
                     className="w-full py-2 bg-[#F5F2FD] dark:bg-[#14100D] hover:bg-[#ECE7F3] dark:hover:bg-[#1E1814] text-[#3A2F27] dark:text-[#ECE7F3] rounded-xl text-[10px] font-black uppercase tracking-wider transition cursor-pointer"
                   >
-                    Annuler
+                    {tp('common:cancel')}
                   </button>
                   <button
                     type="submit"
                     className="w-full py-2 bg-[#7C3AED] hover:bg-[#6A2FCF] text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition cursor-pointer shadow-[0_2px_10px_rgba(124,58,237,0.10)] shadow-[#8656E6]/10"
                   >
-                    Enregistrer
+                    {tp('meta.save')}
                   </button>
                 </div>
               </form>
@@ -3668,10 +3684,10 @@ const user = freshViewedUser || freshCurrentUser;
                 <Trash2 className="w-5 h-5" />
               </div>
               <h3 className="font-serif font-black text-base text-[#14100D] dark:text-[#FAF8FD] leading-tight">
-                Supprimer "{storyToDelete.title}" ?
+                {tp('delete.title', { title: storyToDelete.title })}
               </h3>
               <p className="text-xs text-[#8A7A6A] dark:text-[#8A7A6A] leading-relaxed font-sans">
-                Cette action est irréversible. L'œuvre, ses chapitres parus, ses brouillons associés, ses commentaires et ses statistiques de lecture seront définitivement effacés de la plateforme.
+                {tp('delete.text')}
               </p>
               <div className="grid grid-cols-2 gap-3 pt-2 font-sans">
                 <button
@@ -3679,7 +3695,7 @@ const user = freshViewedUser || freshCurrentUser;
                   onClick={() => setStoryToDelete(null)}
                   className="w-full py-2 bg-[#F5F2FD] dark:bg-[#14100D] hover:bg-[#ECE7F3] dark:hover:bg-[#1E1814] text-[#1E1814] dark:text-[#ECE7F3] rounded-xl text-[10px] font-black uppercase tracking-wider transition cursor-pointer"
                 >
-                  Annuler
+                  {tp('common:cancel')}
                 </button>
                 <button
                   id="profile-delete-ok"
@@ -3689,7 +3705,7 @@ const user = freshViewedUser || freshCurrentUser;
                   }}
                   className="w-full py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition shadow-[0_2px_10px_rgba(124,58,237,0.10)] shadow-red-500/10 cursor-pointer"
                 >
-                  Confirmer
+                  {tp('common:confirm')}
                 </button>
               </div>
             </div>
@@ -3720,13 +3736,10 @@ const user = freshViewedUser || freshCurrentUser;
                 <Settings className="w-5 h-5" />
               </div>
               <h3 className="font-serif font-black text-base text-[#14100D] dark:text-[#FAF8FD] leading-tight">
-                Confirmer la modification ?
+                {tp('role.confirmTitle')}
               </h3>
               <p className="text-xs text-[#6B5A48] dark:text-[#8A7A6A] leading-relaxed font-sans">
-                Cette modification ne pourra être faite qu'une <span className="font-extrabold text-[#7C3AED] dark:text-[#9B78EA]">seule et unique fois</span> par compte. 
-                Une fois confirmé, ton type de compte sera définitivement réglé sur <span className="font-bold underline text-[#14100D] dark:text-white">
-                  {selectedRoleType}
-                </span>.
+                <Trans t={tp} i18nKey="role.confirmText" values={{ role: displayRole(selectedRoleType) }} components={{ b: <span className="font-extrabold text-[#7C3AED] dark:text-[#9B78EA]" />, u: <span className="font-bold underline text-[#14100D] dark:text-white" /> }} />
               </p>
               <div className="grid grid-cols-2 gap-3 pt-2 font-sans text-[10px]">
                 <button
@@ -3734,7 +3747,7 @@ const user = freshViewedUser || freshCurrentUser;
                   onClick={() => setShowRoleChangeConfirm(false)}
                   className="py-2.5 bg-[#FAF8FD] dark:bg-[#1E1814] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814] text-[#3A2F27] dark:text-[#ECE7F3] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl font-black uppercase tracking-wider transition cursor-pointer"
                 >
-                  Annuler
+                  {tp('common:cancel')}
                 </button>
                 <button
                   id="settings-confirm-ok"
@@ -3748,7 +3761,7 @@ const user = freshViewedUser || freshCurrentUser;
                   }}
                   className="py-2.5 bg-[#7C3AED] hover:bg-[#6A2FCF] text-white rounded-xl font-black uppercase tracking-wider transition shadow-[0_2px_10px_rgba(124,58,237,0.10)] shadow-[#8656E6]/15 cursor-pointer"
                 >
-                  Confirmer
+                  {tp('common:confirm')}
                 </button>
               </div>
             </div>
@@ -3763,20 +3776,21 @@ const user = freshViewedUser || freshCurrentUser;
           onClick={() => setActiveUserListModal(null)}
         >
           <div
-            role="dialog" aria-modal="true" aria-label="Liste"
-            className="bg-[#FAF8FD] dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#5626A8]/40 rounded-2xl max-w-sm w-full h-[380px] shadow-[0_24px_70px_rgba(0,0,0,0.65)] relative flex flex-col overflow-hidden text-left animate-scale-up"
+            role="dialog" aria-modal="true" aria-label={tp('list.aria')}
+            className="bg-[#FAF8FD] dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#5626A8]/40 rounded-2xl max-w-sm w-full h-[380px] shadow-[0_24px_70px_rgba(0,0,0,0.65)] relative flex flex-col overflow-hidden text-start animate-scale-up"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
             <div className="px-5 py-4 border-b border-[#ECE7F3] dark:border-[#3A2F27] flex items-center justify-between shrink-0">
               <span className="font-serif font-black text-xs uppercase tracking-wider text-[#6A2FCF] dark:text-[#9B78EA]">
-                {activeUserListModal === 'following' && 'Suivis'}
-                {activeUserListModal === 'followers' && 'Abonnés'}
-                {activeUserListModal === 'friends' && 'Amis'}
-                {activeUserListModal === 'mentions' && "J'aime reçus"}
+                {activeUserListModal === 'following' && tp('stats.following')}
+                {activeUserListModal === 'followers' && tp('stats.followers')}
+                {activeUserListModal === 'friends' && tp('stats.friends')}
+                {activeUserListModal === 'mentions' && tp('stats.likesReceived')}
               </span>
               <button
                 onClick={() => setActiveUserListModal(null)}
+                aria-label={tp('common:close')}
                 className="p-1 text-[#8A7A6A] hover:text-black dark:hover:text-white transition font-black text-xs cursor-pointer"
               >
                 ✕
@@ -3798,8 +3812,8 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="p-3 bg-[#ECE7F3] dark:bg-[#1E1814] rounded-full text-[#8A7A6A]">
                         <Lock className="w-6 h-6 stroke-[2]" />
                       </div>
-                      <p className="text-[#1E1814] dark:text-[#ECE7F3] text-xs font-bold uppercase tracking-wider">Cette information est privée.</p>
-                      <p className="text-[#8A7A6A] text-[9px] leading-relaxed max-w-[210px]">L'utilisateur a restreint l'accès public à cette section de son profil.</p>
+                      <p className="text-[#1E1814] dark:text-[#ECE7F3] text-xs font-bold uppercase tracking-wider">{tp('list.private')}</p>
+                      <p className="text-[#8A7A6A] text-[9px] leading-relaxed max-w-[210px]">{tp('list.privateText')}</p>
                     </div>
                   );
                 }
@@ -3812,9 +3826,9 @@ const user = freshViewedUser || freshCurrentUser;
                     <div className="flex flex-col items-center justify-center py-12 text-center space-y-2">
                       <p className="font-serif text-2xl font-black text-[#7C3AED] dark:text-[#9B78EA]">{totalLikes}</p>
                       <p className="text-[#6B5A48] dark:text-[#8A7A6A] text-xs font-bold leading-normal">
-                        {totalLikes === 0 ? "Aucun j'aime reçu pour le moment." : `j'aime reçus sur ${totalLikes > 1 ? 'les œuvres' : "l'œuvre"} de ${user.username}.`}
+                        {totalLikes === 0 ? tp('list.noLikes') : tp('list.likesOn', { name: user.username })}
                       </p>
-                      <p className="text-[#8A7A6A] text-[9px]">Ce total cumule les j'aime de toutes les œuvres publiées.</p>
+                      <p className="text-[#8A7A6A] text-[9px]">{tp('list.likesNote')}</p>
                     </div>
                   );
                 }
@@ -3827,7 +3841,7 @@ const user = freshViewedUser || freshCurrentUser;
                 if (listIds.length === 0) {
                   return (
                     <div className="flex flex-col items-center justify-center py-12 text-center text-[#8A7A6A] dark:text-[#6B5A48]">
-                      <span className="text-[11px] font-medium font-serif italic">Aucun utilisateur trouvé</span>
+                      <span className="text-[11px] font-medium font-serif italic">{tp('list.noUser')}</span>
                     </div>
                   );
                 }
@@ -3846,7 +3860,7 @@ const user = freshViewedUser || freshCurrentUser;
                           }}
                           className="flex items-center justify-between p-2 rounded-xl bg-[#FAF8FD] hover:bg-[#8656E6]/5 dark:bg-[#1E1814]/35 dark:hover:bg-[#5626A8]/15 border border-transparent hover:border-[#8656E6]/10 cursor-pointer transition"
                         >
-                          <div className="flex items-center space-x-2.5 min-w-0">
+                          <div className="flex items-center space-x-2.5 rtl:space-x-reverse min-w-0">
                             <img 
                               src={foundUser.avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100"} 
                               alt={foundUser.username}
@@ -3865,7 +3879,7 @@ const user = freshViewedUser || freshCurrentUser;
                               </span>
                             </div>
                           </div>
-                          <ChevronRight className="w-3.5 h-3.5 text-[#8A7A6A] stroke-[2.5]" />
+                          <ChevronRight className="w-3.5 h-3.5 text-[#8A7A6A] stroke-[2.5] rtl:rotate-180" />
                         </div>
                       );
                     })}
@@ -3880,7 +3894,7 @@ const user = freshViewedUser || freshCurrentUser;
                 onClick={() => setActiveUserListModal(null)}
                 className="min-h-[44px] px-5 rounded-xl text-xs font-black uppercase tracking-wider whitespace-nowrap transition cursor-pointer text-center sm:w-auto bg-white dark:bg-[#14100D] hover:bg-[#EBE4FB] text-[#241A14] dark:text-[#ECE7F3] border border-[#ECE7F3] dark:border-[#3A2F27]"
               >
-                Fermer
+                {tp('common:close')}
               </button>
             </div>
           </div>

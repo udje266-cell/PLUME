@@ -13,7 +13,10 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { ChevronLeft, Check, Loader2, Bold, Italic, Underline, Minus, Undo2, Redo2, Maximize2, List, Trash2, Save, Sparkles, X, AlignLeft, Type, Tag, Wand2, Quote, Eye, EyeOff } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Story, Chapter } from '../types';
+import i18n from '../i18n';
+import { formatNumber } from '../i18n/format';
 import { useAndroidBack } from '../utils/backButton';
 import { authHeaders } from '../utils/auth';
 
@@ -291,9 +294,10 @@ function titleCase(w: string): string {
   return w ? w.charAt(0).toUpperCase() + w.slice(1) : w;
 }
 
-function suggestChapterTitles(input: string, fallbackIndex: number): string[] {
+// Patrons de titres francais (moteur local) ; le titre de repli est localise.
+function suggestChapterTitles(input: string, fallbackTitle: string): string[] {
   const text = input.replace(/\s+/g, ' ').trim();
-  if (!text) return [`Chapitre ${fallbackIndex}`];
+  if (!text) return [fallbackTitle];
 
   const sentences = text.split(/(?<=[.!?…])\s+/).map((s) => s.trim()).filter(Boolean);
   const firstSentence = sentences[0] || text;
@@ -361,7 +365,7 @@ function suggestChapterTitles(input: string, fallbackIndex: number): string[] {
 
   const cleaned = out.map((t) => t.trim()).filter((t) => t.length >= 3 && t.length <= 52);
   const uniq = [...new Set(cleaned)].slice(0, 5);
-  uniq.push(`Chapitre ${fallbackIndex}`);
+  uniq.push(fallbackTitle);
   return [...new Set(uniq)].slice(0, 5);
 }
 
@@ -475,15 +479,16 @@ function analyzeText(input: string): TextAnalysis {
   // Richesse lexicale (mots uniques / total).
   const richnessPct = words ? (new Set(tokens.map(deAccentKey)).size / words) * 100 : 0;
 
+  const tr = (key: string, opts?: Record<string, unknown>): string => i18n.t(`editor:tips.${key}`, opts);
   const tips: string[] = [];
-  if (avgSentenceLen > 25) tips.push(`Phrases longues en moyenne (${avgSentenceLen.toFixed(0)} mots) : coupe-en quelques-unes pour le rythme.`);
-  if (longSentences.length) tips.push(`${longSentences.length} phrase(s) dépassent 30 mots — à vérifier.`);
-  if (repeatedWords.length) tips.push(`Mots répétés : « ${repeatedWords.slice(0, 3).map((r) => r.word).join(' », « ')} ». Varie le vocabulaire.`);
-  if (words > 60 && adverbCount / words > 0.04) tips.push(`Beaucoup d'adverbes en « -ment » (${adverbCount}) : préfère des verbes précis.`);
-  if (words > 60 && weakVerbPct > 12) tips.push(`Verbes faibles fréquents (être/avoir/faire/dire) : cherche des verbes d'action.`);
-  if (startRepeats.length) tips.push(`Plusieurs phrases commencent par « ${startRepeats[0].word} » — varie tes ouvertures.`);
-  if (words > 120 && richnessPct < 40) tips.push(`Richesse lexicale faible (${richnessPct.toFixed(0)} %) : diversifie ton vocabulaire.`);
-  if (!tips.length) tips.push('Texte équilibré — rien de majeur à signaler. Continue ainsi !');
+  if (avgSentenceLen > 25) tips.push(tr('longAvg', { count: formatNumber(Math.round(avgSentenceLen)) }));
+  if (longSentences.length) tips.push(tr('longSentences', { count: formatNumber(longSentences.length) }));
+  if (repeatedWords.length) tips.push(tr('repeated', { words: repeatedWords.slice(0, 3).map((r) => r.word).join(', ') }));
+  if (words > 60 && adverbCount / words > 0.04) tips.push(tr('adverbs', { count: formatNumber(adverbCount) }));
+  if (words > 60 && weakVerbPct > 12) tips.push(tr('weakVerbs'));
+  if (startRepeats.length) tips.push(tr('startRepeats', { word: startRepeats[0].word }));
+  if (words > 120 && richnessPct < 40) tips.push(tr('richness', { pct: formatNumber(richnessPct / 100, { style: 'percent', maximumFractionDigits: 0 }) }));
+  if (!tips.length) tips.push(tr('balanced'));
 
   return { words, sentences: sentCount, paragraphs: paragraphs.length, readingMin, avgSentenceLen, longSentences, repeatedWords, adverbCount, weakVerbPct, dialoguePct, startRepeats, richnessPct, tips };
 }
@@ -530,8 +535,9 @@ function useKeyboardHeight() {
 export default function ImmersiveEditor({
   story, chapter, fontFamily, fontSize, onPersistNew, onPersistUpdate, onDelete, onClose, onSwitchChapter,
 }: ImmersiveEditorProps) {
+  const { t } = useTranslation('editor');
   const isNew = !chapter;
-  const [title, setTitle] = useState(chapter ? chapter.title : `Chapitre ${story.chapters.length + 1} : `);
+  const [title, setTitle] = useState(chapter ? chapter.title : t('chapterTemplate', { n: story.chapters.length + 1 }));
   // Statut de publication PAR CHAPITRE. Un nouveau chapitre d'un récit DÉJÀ publié
   // démarre en BROUILLON (pour ne pas exposer un chapitre à moitié écrit) ; sinon
   // publié par défaut (le récit lui-même est encore masqué).
@@ -590,7 +596,7 @@ export default function ImmersiveEditor({
         const savedText = plainTextOf(chapter?.content || '');
         const differs = draftText !== savedText || (typeof draft?.title === 'string' && draft.title.trim() && draft.title !== (chapter?.title || ''));
         if (differs && (draftText || (draft?.title || '').trim())) {
-          if (window.confirm('Un brouillon non enregistré a été retrouvé pour ce chapitre. Le restaurer ?')) {
+          if (window.confirm(t('draftRestoreConfirm'))) {
             if (typeof draft.title === 'string' && draft.title.trim()) { setTitle(draft.title); titleRef.current = draft.title; }
             if (typeof draft.content === 'string') {
               contentRef.current = draft.content;
@@ -620,16 +626,17 @@ export default function ImmersiveEditor({
     // Pas de chapitre FANTOME (corps vide + titre resté au gabarit)… mais un
     // titre réellement saisi SUFFIT à persister : avant, taper un titre puis
     // fermer sans corps le perdait silencieusement.
-    const titleIsMeaningful = !!cleanTitle && !/^Chapitre\s+\d+$/i.test(cleanTitle);
+    const defaultTitle = i18n.t('editor:chapterN', { n: story.chapters.length + 1 });
+    const titleIsMeaningful = !!cleanTitle && !/^Chapitre\s+\d+$/i.test(cleanTitle) && cleanTitle !== defaultTitle;
     if (!createdIdRef.current && !plainTextOf(nextContent) && !titleIsMeaningful) return;
 
     setSaveState('saving');
     try {
       if (createdIdRef.current) {
-        onPersistUpdate(createdIdRef.current, { title: cleanTitle || 'Chapitre', content: nextContent, isPublished: isPublishedRef.current });
+        onPersistUpdate(createdIdRef.current, { title: cleanTitle || i18n.t('editor:chapterFallback'), content: nextContent, isPublished: isPublishedRef.current });
       } else {
         const created = onPersistNew({
-          title: cleanTitle || `Chapitre ${story.chapters.length + 1}`,
+          title: cleanTitle || defaultTitle,
           content: nextContent,
           isPublished: isPublishedRef.current,
           publishDate: new Date().toISOString(),
@@ -753,12 +760,12 @@ export default function ImmersiveEditor({
     setAiMode('paragraphs');
     if (words < 25) {
       setAiParas([]);
-      setAiNote("Écris ou colle d'abord un texte un peu plus long (au moins ~25 mots) pour que l'assistant puisse le découper.");
+      setAiNote(t('notes.paragraphs.tooShort'));
       return;
     }
     setAiBusy(true);
     setAiParas([]);
-    setAiNote('L’assistant IA découpe ton texte…');
+    setAiNote(t('notes.paragraphs.busy'));
     try {
       const ai = await requestAI('paragraphs', text);
       const paras = ai
@@ -766,12 +773,12 @@ export default function ImmersiveEditor({
         : segmentIntoParagraphs(text);
       setAiParas(paras);
       setAiNote(paras.length <= 1
-        ? "Le texte forme déjà un seul bloc cohérent : aucun découpage supplémentaire n'a été trouvé."
-        : `${paras.length} paragraphes proposés${ai ? ' par l’IA' : ''} à partir de ${words} mots.`);
+        ? t('notes.paragraphs.single')
+        : t(ai ? 'notes.paragraphs.proposedAi' : 'notes.paragraphs.proposedLocal', { count: formatNumber(paras.length), words: formatNumber(words) }));
     } catch (e: any) {
       const paras = segmentIntoParagraphs(text);
       setAiParas(paras);
-      setAiNote(e?.message || `${paras.length} paragraphes proposés.`);
+      setAiNote(e?.message || t('notes.paragraphs.proposed', { count: formatNumber(paras.length) }));
     } finally {
       setAiBusy(false);
     }
@@ -782,7 +789,7 @@ export default function ImmersiveEditor({
   const confirmFormattingLoss = (): boolean => {
     const html = editorRef.current?.innerHTML || '';
     if (!/<(b|strong|i|em|u)\b/i.test(html)) return true;
-    return window.confirm('Cette action réorganise le texte : la mise en forme (gras / italique / souligné) sera perdue. Continuer ?');
+    return window.confirm(t('formattingLossConfirm'));
   };
 
   const applyAIParagraphs = () => {
@@ -803,26 +810,26 @@ export default function ImmersiveEditor({
     setAiMode('typo');
     if (!text) {
       setAiTypo('');
-      setAiNote("Écris d'abord un peu de texte à nettoyer.");
+      setAiNote(t('notes.typo.empty'));
       return;
     }
     setAiBusy(true);
     setAiTypo('');
-    setAiNote('L’assistant IA nettoie la typographie…');
+    setAiNote(t('notes.typo.busy'));
     try {
       const ai = await requestAI('typo', text);
       if (ai) {
         setAiTypo(ai);
-        setAiNote('Typographie corrigée par l’IA. Relis avant d’appliquer.');
+        setAiNote(t('notes.typo.ai'));
       } else {
         const { text: cleaned, changes } = cleanFrenchTypography(text);
         setAiTypo(cleaned);
-        setAiNote(changes === 0 ? "Rien à corriger : ta typographie est déjà impeccable." : `${changes} correction(s) de ponctuation / espaces / majuscules.`);
+        setAiNote(changes === 0 ? t('notes.typo.none') : t('notes.typo.changes', { count: formatNumber(changes) }));
       }
     } catch (e: any) {
       const { text: cleaned } = cleanFrenchTypography(text);
       setAiTypo(cleaned);
-      setAiNote(e?.message || 'Typographie nettoyée localement.');
+      setAiNote(e?.message || t('notes.typo.local'));
     } finally {
       setAiBusy(false);
     }
@@ -844,26 +851,27 @@ export default function ImmersiveEditor({
   const runAITitle = async () => {
     const text = currentEditorText();
     setAiMode('title');
+    const fallbackTitle = t('chapterN', { n: story.chapters.length + (isNew ? 1 : 0) || 1 });
     if (text.trim().length < 20) {
-      setAiTitles(suggestChapterTitles(text, story.chapters.length + (isNew ? 1 : 0) || 1));
-      setAiNote("Écris un peu plus de texte pour des suggestions plus fines.");
+      setAiTitles(suggestChapterTitles(text, fallbackTitle));
+      setAiNote(t('notes.title.tooShort'));
       return;
     }
     setAiBusy(true);
-    setAiNote('L’assistant IA réfléchit à des titres…');
+    setAiNote(t('notes.title.busy'));
     try {
       const ai = await requestAI('title', text);
       if (ai) {
         const titles = ai.split(/\n+/).map((l) => l.replace(/^[\d.\-•*"'\s]+/, '').replace(/["']$/, '').trim()).filter(Boolean).slice(0, 5);
-        setAiTitles(titles.length ? titles : suggestChapterTitles(text, story.chapters.length + (isNew ? 1 : 0) || 1));
-        setAiNote('Titres proposés par l’IA. Touche-en un pour l’adopter.');
+        setAiTitles(titles.length ? titles : suggestChapterTitles(text, fallbackTitle));
+        setAiNote(t('notes.title.ai'));
       } else {
-        setAiTitles(suggestChapterTitles(text, story.chapters.length + (isNew ? 1 : 0) || 1));
-        setAiNote('Suggestions générées localement. Touche-en une pour l’adopter.');
+        setAiTitles(suggestChapterTitles(text, fallbackTitle));
+        setAiNote(t('notes.title.local'));
       }
     } catch (e: any) {
-      setAiTitles(suggestChapterTitles(text, story.chapters.length + (isNew ? 1 : 0) || 1));
-      setAiNote(e?.message || 'Suggestions locales.');
+      setAiTitles(suggestChapterTitles(text, fallbackTitle));
+      setAiNote(e?.message || t('notes.title.fallback'));
     } finally {
       setAiBusy(false);
     }
@@ -883,20 +891,20 @@ export default function ImmersiveEditor({
     setAiMode('analyze');
     if (countWords(text) < 30) {
       setAiAnalysis(null);
-      setAiNote("Écris au moins une trentaine de mots pour une analyse utile.");
+      setAiNote(t('notes.analyze.tooShort'));
       return;
     }
     // Stats locales affichees tout de suite.
     const local = analyzeText(text);
     setAiAnalysis(local);
     setAiBusy(true);
-    setAiNote('L’assistant IA analyse ton texte…');
+    setAiNote(t('notes.analyze.busy'));
     try {
       const ai = await requestAI('analyze', text);
       if (ai) {
         const tips = ai.split(/\n+/).map((l) => l.replace(/^[\s\-•*]+/, '').trim()).filter(Boolean);
         if (tips.length) setAiAnalysis({ ...local, tips });
-        setAiNote('Conseils rédigés par l’IA.');
+        setAiNote(t('notes.analyze.ai'));
       } else {
         setAiNote('');
       }
@@ -913,19 +921,19 @@ export default function ImmersiveEditor({
     setAiMode('summary');
     if (countWords(text) < 40) {
       setAiResult('');
-      setAiNote("Écris un peu plus de texte pour en extraire un résumé.");
+      setAiNote(t('notes.summary.tooShort'));
       return;
     }
     setAiBusy(true);
     setAiResult('');
-    setAiNote('L’assistant IA rédige un résumé…');
+    setAiNote(t('notes.summary.busy'));
     try {
       const ai = await requestAI('summary', text);
       setAiResult(ai || extractiveSummary(text, 3));
-      setAiNote(ai ? 'Résumé rédigé par l’IA.' : 'Résumé construit à partir des phrases-clés de ton texte.');
+      setAiNote(ai ? t('notes.summary.ai') : t('notes.summary.local'));
     } catch (e: any) {
       setAiResult(extractiveSummary(text, 3));
-      setAiNote(e?.message || 'Résumé local.');
+      setAiNote(e?.message || t('notes.summary.fallback'));
     } finally {
       setAiBusy(false);
     }
@@ -937,29 +945,29 @@ export default function ImmersiveEditor({
     setAiMode('rewrite');
     if (countWords(text) < 20) {
       setAiResult('');
-      setAiNote("Écris au moins une vingtaine de mots à réécrire.");
+      setAiNote(t('notes.rewrite.tooShort'));
       return;
     }
     setAiBusy(true);
     setAiResult('');
-    setAiNote('L’assistant IA réécrit ton texte…');
+    setAiNote(t('notes.rewrite.busy'));
     try {
       const ai = await requestAI('rewrite', text);
       if (ai) {
         setAiResult(ai);
-        setAiNote('Version réécrite par l’IA. Relis avant d’appliquer.');
+        setAiNote(t('notes.rewrite.ai'));
       } else {
         // Pas d'IA distante : AMÉLIORATION LOCALE — nettoyage typographique
         // (ponctuation, espaces, majuscules) + redécoupage soigné en paragraphes.
         const { text: cleaned } = cleanFrenchTypography(text);
         const polished = segmentIntoParagraphs(cleaned).join('\n\n');
         setAiResult(polished || cleaned);
-        setAiNote('Amélioration locale : typographie et structure soignées. Relis avant d’appliquer.');
+        setAiNote(t('notes.rewrite.local'));
       }
     } catch {
       const { text: cleaned } = cleanFrenchTypography(text);
       setAiResult(cleaned);
-      setAiNote('Amélioration locale appliquée. Relis avant d’appliquer.');
+      setAiNote(t('notes.rewrite.localFallback'));
     } finally {
       setAiBusy(false);
     }
@@ -968,7 +976,7 @@ export default function ImmersiveEditor({
   // Applique la reecriture : remplace tout le contenu de l'editeur.
   const applyRewrite = () => {
     if (!aiResult || !editorRef.current) { setAiOpen(false); return; }
-    if (!window.confirm('Remplacer ton texte par la version réécrite ? (La mise en forme sera reformatée en paragraphes.)')) return;
+    if (!window.confirm(t('rewriteConfirm'))) return;
     const html = paragraphsToEditorHtml(aiResult.split(/\n\s*\n+/).map((p) => p.trim()).filter(Boolean));
     editorRef.current.innerHTML = html;
     contentRef.current = html;
@@ -1016,6 +1024,8 @@ export default function ImmersiveEditor({
   // Mapping ROBUSTE des préférences de police : accepte les valeurs du profil
   // ('Sans-Serif'/'Serif'/'Monospace', 'Petit'/'Standard'/'Grand'/'Tres Grand')
   // ET les anciennes valeurs courtes ('sans'/'mono'/'small'/'large').
+  const pct = (value: number): string => formatNumber(value / 100, { style: 'percent', maximumFractionDigits: 0 });
+
   const familyClass =
     fontFamily === 'sans' || fontFamily === 'Sans-Serif' ? 'font-sans'
     : fontFamily === 'mono' || fontFamily === 'Monospace' ? 'font-mono'
@@ -1030,21 +1040,21 @@ export default function ImmersiveEditor({
   return (
     <div className="fixed inset-0 z-[100] bg-[#FAF8FD] dark:bg-[#14100D] flex flex-col" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className={`shrink-0 px-3 h-14 flex items-center gap-1.5 border-b border-[#ECE7F3] dark:border-[#3A2F27] transition-all duration-200 ${chromeVisible ? 'opacity-100' : 'opacity-0 -translate-y-2 pointer-events-none'}`}>
-        <button onClick={() => { persistNow(); onClose(); }} className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label="Retour (modifications enregistrées automatiquement)" title="Retour — tes modifications sont enregistrées automatiquement">
-          <ChevronLeft className="w-5 h-5" />
+        <button onClick={() => { persistNow(); onClose(); }} className="min-h-[44px] min-w-[44px] -ms-2 flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label={t('header.backAria')} title={t('header.backTitle')}>
+          <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
         </button>
         <div className="flex-1 min-w-0 flex flex-col">
           <input
             value={title}
             onChange={(e) => { setTitle(e.target.value); scheduleSave(); wakeChrome(); }}
-            placeholder="Titre du chapitre"
+            placeholder={t('header.titlePlaceholder')}
             className="w-full min-w-0 bg-transparent text-[17px] leading-tight font-serif font-bold tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1] placeholder:text-[#8A7A68] focus:outline-none truncate"
           />
           <span className="text-[10.5px] leading-tight text-[#6B5A48] dark:text-[#B8A992] truncate">
-            {saveState === 'saving' ? 'Enregistrement…' : 'Enregistré automatiquement'}
+            {saveState === 'saving' ? t('header.saving') : t('header.autoSaved')}
           </span>
         </div>
-        <span className="text-[#6B5A48] dark:text-[#B8A992] w-5 flex justify-center shrink-0" title={saveState === 'saving' ? 'Sauvegarde…' : 'À jour'}>
+        <span className="text-[#6B5A48] dark:text-[#B8A992] w-5 flex justify-center shrink-0" title={saveState === 'saving' ? t('header.savingShort') : t('header.upToDate')}>
           {saveState === 'saving' ? <Loader2 className="w-4 h-4 animate-spin" />
             : saveState === 'saved' ? <Check className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
             : saveState === 'dirty' ? <span className="w-1.5 h-1.5 rounded-full bg-[#9B78EA] block" /> : null}
@@ -1056,16 +1066,16 @@ export default function ImmersiveEditor({
               ? 'bg-[#EBE4FB] text-[#241A14]'
               : 'bg-[#9B78EA] text-white'
           }`}
-          title={isPublished ? 'Chapitre publié — toucher pour repasser en brouillon' : 'Brouillon — toucher pour publier'}
-          aria-label={isPublished ? 'Repasser en brouillon' : 'Publier le chapitre'}
+          title={isPublished ? t('header.publishedTitle') : t('header.draftTitle')}
+          aria-label={isPublished ? t('header.toDraft') : t('header.publish')}
         >
           {isPublished ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-          <span className="hidden sm:inline">{isPublished ? 'Publié' : 'Brouillon'}</span>
+          <span className="hidden sm:inline">{isPublished ? t('status.published') : t('status.draft')}</span>
         </button>
-        <button onClick={saveManually} className="flex items-center gap-1 text-[12px] font-extrabold bg-[#9B78EA] hover:brightness-105 text-white border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] min-h-[36px] px-3 rounded-full shrink-0" aria-label="Enregistrer">
+        <button onClick={saveManually} className="flex items-center gap-1 text-[12px] font-extrabold bg-[#9B78EA] hover:brightness-105 text-white border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] min-h-[36px] px-3 rounded-full shrink-0" aria-label={t('common:save')}>
           <Save className="w-3.5 h-3.5" />
         </button>
-        <button onClick={() => setShowSommaire(true)} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label="Sommaire"><List className="w-5 h-5" /></button>
+        <button onClick={() => setShowSommaire(true)} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label={t('header.summary')}><List className="w-5 h-5" /></button>
       </div>
 
       <div
@@ -1102,7 +1112,7 @@ export default function ImmersiveEditor({
           suppressContentEditableWarning
           onInput={onEditorInput}
           onFocus={wakeChrome}
-          data-placeholder="Commence ton chapitre..."
+          data-placeholder={t('placeholder')}
           className={`plume-editor w-full min-h-full bg-transparent focus:outline-none break-words ${familyClass} text-[#241A14] dark:text-[#F1E8DA]`}
           style={{
             fontSize: sizeStyle,
@@ -1121,14 +1131,14 @@ export default function ImmersiveEditor({
         className={`shrink-0 bg-white dark:bg-[#1E1814] border-t-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] flex items-center justify-around px-2 transition-opacity ${chromeVisible || keyboardH > 0 ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         style={{ height: 48, marginBottom: keyboardH, paddingBottom: keyboardH ? 0 : 'env(safe-area-inset-bottom)' }}
       >
-        <button onMouseDown={(e) => e.preventDefault()} onClick={() => applyFormat('bold')} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label="Gras"><Bold className="w-4 h-4" /></button>
-        <button onMouseDown={(e) => e.preventDefault()} onClick={() => applyFormat('italic')} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label="Italique"><Italic className="w-4 h-4" /></button>
-        <button onMouseDown={(e) => e.preventDefault()} onClick={() => applyFormat('underline')} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label="Souligné"><Underline className="w-4 h-4" /></button>
-        <button onMouseDown={(e) => e.preventDefault()} onClick={insertSeparator} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label="Séparateur"><Minus className="w-4 h-4" /></button>
-        <button onMouseDown={(e) => e.preventDefault()} onClick={doUndo} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label="Annuler"><Undo2 className="w-4 h-4" /></button>
-        <button onMouseDown={(e) => e.preventDefault()} onClick={doRedo} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label="Rétablir"><Redo2 className="w-4 h-4" /></button>
-        <button onMouseDown={(e) => e.preventDefault()} onClick={openAIAssistant} className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full bg-[#EBE4FB] text-[#241A14] border-[1.5px] border-[#ECE7F3] -rotate-6" aria-label="Assistant d'écriture IA" title="Assistant d'écriture IA"><Sparkles className="w-4 h-4" /></button>
-        <button onMouseDown={(e) => e.preventDefault()} onClick={() => { editorRef.current?.blur(); setChromeVisible(false); }} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#7C3AED] dark:text-[#B9A2F1]" aria-label="Immersion"><Maximize2 className="w-4 h-4" /></button>
+        <button onMouseDown={(e) => e.preventDefault()} onClick={() => applyFormat('bold')} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label={t('toolbar.bold')}><Bold className="w-4 h-4" /></button>
+        <button onMouseDown={(e) => e.preventDefault()} onClick={() => applyFormat('italic')} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label={t('toolbar.italic')}><Italic className="w-4 h-4" /></button>
+        <button onMouseDown={(e) => e.preventDefault()} onClick={() => applyFormat('underline')} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label={t('toolbar.underline')}><Underline className="w-4 h-4" /></button>
+        <button onMouseDown={(e) => e.preventDefault()} onClick={insertSeparator} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label={t('toolbar.separator')}><Minus className="w-4 h-4" /></button>
+        <button onMouseDown={(e) => e.preventDefault()} onClick={doUndo} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label={t('toolbar.undo')}><Undo2 className="w-4 h-4" /></button>
+        <button onMouseDown={(e) => e.preventDefault()} onClick={doRedo} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label={t('toolbar.redo')}><Redo2 className="w-4 h-4" /></button>
+        <button onMouseDown={(e) => e.preventDefault()} onClick={openAIAssistant} className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full bg-[#EBE4FB] text-[#241A14] border-[1.5px] border-[#ECE7F3] -rotate-6" aria-label={t('toolbar.assistant')} title={t('toolbar.assistant')}><Sparkles className="w-4 h-4" /></button>
+        <button onMouseDown={(e) => e.preventDefault()} onClick={() => { editorRef.current?.blur(); setChromeVisible(false); }} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#7C3AED] dark:text-[#B9A2F1]" aria-label={t('toolbar.immersion')}><Maximize2 className="w-4 h-4" /></button>
       </div>
 
       {aiOpen && (
@@ -1140,69 +1150,63 @@ export default function ImmersiveEditor({
           >
             <div className="shrink-0 px-4 py-3 flex items-center gap-2 border-b border-[#ECE7F3] dark:border-[#3A2F27]">
               {aiMode !== 'menu' && (
-                <button onClick={() => setAiMode('menu')} className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label="Retour"><ChevronLeft className="w-5 h-5" /></button>
+                <button onClick={() => setAiMode('menu')} className="min-h-[44px] min-w-[44px] -ms-2 flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label={t('common:back')}><ChevronLeft className="w-5 h-5 rtl:rotate-180" /></button>
               )}
               <span className="w-9 h-9 rounded-full bg-[#EBE4FB] text-[#241A14] border-[1.5px] border-[#ECE7F3] flex items-center justify-center shrink-0 -rotate-6">
                 <Sparkles className="w-4 h-4" />
               </span>
               <div className="min-w-0 flex-1">
                 <h3 className="font-serif text-xl font-bold tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1] leading-none">
-                  {aiMode === 'menu' ? "Assistant d’écriture"
-                    : aiMode === 'paragraphs' ? 'Découper en paragraphes'
-                    : aiMode === 'typo' ? 'Typographie & ponctuation'
-                    : aiMode === 'analyze' ? 'Analyse du texte'
-                    : aiMode === 'summary' ? 'Résumé express'
-                    : aiMode === 'rewrite' ? 'Réécrire (IA)'
-                    : 'Titre du chapitre'}
+                  {t(`ai.titles.${aiMode}`)}
                 </h3>
                 {aiMode !== 'menu' && !(aiMode === 'summary' && !aiResult && !aiBusy) && <p className="plume-hand text-[17px] leading-none text-[#9B78EA] mt-1 truncate">{aiNote}</p>}
               </div>
-              <button onClick={() => setAiOpen(false)} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label="Fermer"><X className="w-4 h-4" /></button>
+              <button onClick={() => setAiOpen(false)} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label={t('common:close')}><X className="w-4 h-4" /></button>
             </div>
 
             {/* MENU */}
             {aiMode === 'menu' && (
               <div className="p-3 space-y-2">
-                <button onClick={runAIParagraphs} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA] text-left transition">
+                <button onClick={runAIParagraphs} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
                   <span className="w-10 h-10 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/30 text-[#7C3AED] dark:text-[#B9A2F1] flex items-center justify-center shrink-0"><AlignLeft className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0">
-                    <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">Découper en paragraphes</span>
-                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">Aère un long bloc en paragraphes lisibles (IA si disponible).</span>
+                    <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.paragraphs')}</span>
+                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.paragraphsDesc')}</span>
                   </span>
                 </button>
-                <button onClick={runAITypo} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA] text-left transition">
+                <button onClick={runAITypo} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
                   <span className="w-10 h-10 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/30 text-[#7C3AED] dark:text-[#B9A2F1] flex items-center justify-center shrink-0"><Type className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0">
-                    <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">Typographie & ponctuation</span>
-                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">Corrige espaces, ponctuation, majuscules, apostrophes (IA si disponible).</span>
+                    <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.typo')}</span>
+                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.typoDesc')}</span>
                   </span>
                 </button>
-                <button onClick={runAITitle} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA] text-left transition">
+                <button onClick={runAITitle} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
                   <span className="w-10 h-10 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/30 text-[#7C3AED] dark:text-[#B9A2F1] flex items-center justify-center shrink-0"><Tag className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0">
-                    <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">Suggérer un titre</span>
-                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">Des titres de chapitre analysés à partir du contenu.</span>
+                    <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.title')}</span>
+                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.titleDesc')}</span>
                   </span>
                 </button>
-                <button onClick={runAnalyze} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA] text-left transition">
+                <button onClick={runAnalyze} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
                   <span className="w-10 h-10 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/30 text-[#7C3AED] dark:text-[#B9A2F1] flex items-center justify-center shrink-0"><Wand2 className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">Analyser le texte</span>
-                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">Statistiques, phrases longues, répétitions, conseils d’écriture.</span>
+                    <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.analyze')}</span>
+                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.analyzeDesc')}</span>
                   </span>
                 </button>
-                <button onClick={runSummary} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA] text-left transition">
+                <button onClick={runSummary} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
                   <span className="w-10 h-10 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/30 text-[#7C3AED] dark:text-[#B9A2F1] flex items-center justify-center shrink-0"><Quote className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">Résumé express</span>
-                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">Un résumé clair de ton chapitre (rédigé par l’IA si disponible).</span>
+                    <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.summary')}</span>
+                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.summaryDesc')}</span>
                   </span>
                 </button>
-                <button onClick={runRewrite} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA] text-left transition">
+                <button onClick={runRewrite} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
                   <span className="w-10 h-10 rounded-full bg-[#9B78EA] text-white border-[1.5px] border-[#ECE7F3] flex items-center justify-center shrink-0"><Wand2 className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5 font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">Réécrire le passage <span className="font-sans text-[11px] font-extrabold bg-[#EBE4FB] text-[#241A14] border border-[#ECE7F3] px-1.5 py-0.5 rounded-[4px] rotate-[-6deg]">IA</span></span>
-                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">Améliore le style et la fluidité sans changer l’histoire.</span>
+                    <span className="flex items-center gap-1.5 font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.rewrite')} <span className="font-sans text-[11px] font-extrabold bg-[#EBE4FB] text-[#241A14] border border-[#ECE7F3] px-1.5 py-0.5 rounded-[4px] rotate-[-6deg]">{t('ai.badge')}</span></span>
+                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.rewriteDesc')}</span>
                   </span>
                 </button>
               </div>
@@ -1230,8 +1234,8 @@ export default function ImmersiveEditor({
                 </div>
                 {!aiBusy && aiParas.length > 0 && (
                   <div className="shrink-0 px-4 py-3 border-t-[1.5px] border-dashed border-[#ECE7F3] dark:border-[#3A2F27] flex items-center gap-2" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-white dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] text-[13px] font-bold">Retour</button>
-                    <button onClick={applyAIParagraphs} className="flex-1 min-h-[44px] rounded-full bg-[#9B78EA] hover:brightness-105 text-white border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> Appliquer</button>
+                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-white dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] text-[13px] font-bold">{t('common:back')}</button>
+                    <button onClick={applyAIParagraphs} className="flex-1 min-h-[44px] rounded-full bg-[#9B78EA] hover:brightness-105 text-white border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> {t('ai.apply')}</button>
                   </div>
                 )}
               </>
@@ -1254,8 +1258,8 @@ export default function ImmersiveEditor({
                 </div>
                 {!aiBusy && aiTypo && (
                   <div className="shrink-0 px-4 py-3 border-t-[1.5px] border-dashed border-[#ECE7F3] dark:border-[#3A2F27] flex items-center gap-2" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-white dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] text-[13px] font-bold">Retour</button>
-                    <button onClick={applyAITypo} className="flex-1 min-h-[44px] rounded-full bg-[#9B78EA] hover:brightness-105 text-white border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> Appliquer</button>
+                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-white dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] text-[13px] font-bold">{t('common:back')}</button>
+                    <button onClick={applyAITypo} className="flex-1 min-h-[44px] rounded-full bg-[#9B78EA] hover:brightness-105 text-white border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> {t('ai.apply')}</button>
                   </div>
                 )}
               </>
@@ -1271,7 +1275,7 @@ export default function ImmersiveEditor({
                   </div>
                 )}
                 {!aiBusy && aiTitles.map((t, i) => (
-                  <button key={i} onClick={() => applyAITitle(t)} className="w-full flex items-center justify-between gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA] text-left transition">
+                  <button key={i} onClick={() => applyAITitle(t)} className="w-full flex items-center justify-between gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
                     <span className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] break-words min-w-0">{t}</span>
                     <Check className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1] shrink-0" />
                   </button>
@@ -1288,15 +1292,15 @@ export default function ImmersiveEditor({
                   <>
                     <div className="grid grid-cols-3 gap-2">
                       {[
-                        { k: 'Mots', v: String(aiAnalysis.words) },
-                        { k: 'Phrases', v: String(aiAnalysis.sentences) },
-                        { k: 'Lecture', v: `${aiAnalysis.readingMin} min` },
-                        { k: 'Paragraphes', v: String(aiAnalysis.paragraphs) },
-                        { k: 'Phrase moy.', v: `${aiAnalysis.avgSentenceLen.toFixed(0)} mots` },
-                        { k: 'Richesse', v: `${aiAnalysis.richnessPct.toFixed(0)} %` },
-                        { k: 'Dialogue', v: `${aiAnalysis.dialoguePct.toFixed(0)} %` },
-                        { k: 'Adv. en ‑ment', v: String(aiAnalysis.adverbCount) },
-                        { k: 'Verbes faibles', v: `${aiAnalysis.weakVerbPct.toFixed(0)} %` },
+                        { k: t('stats.words'), v: formatNumber(aiAnalysis.words) },
+                        { k: t('stats.sentences'), v: formatNumber(aiAnalysis.sentences) },
+                        { k: t('stats.reading'), v: t('stats.minutes', { count: formatNumber(aiAnalysis.readingMin) }) },
+                        { k: t('stats.paragraphs'), v: formatNumber(aiAnalysis.paragraphs) },
+                        { k: t('stats.avgSentence'), v: t('stats.wordsValue', { count: formatNumber(Math.round(aiAnalysis.avgSentenceLen)) }) },
+                        { k: t('stats.richness'), v: pct(aiAnalysis.richnessPct) },
+                        { k: t('stats.dialogue'), v: pct(aiAnalysis.dialoguePct) },
+                        { k: t('stats.adverbs'), v: formatNumber(aiAnalysis.adverbCount) },
+                        { k: t('stats.weakVerbs'), v: pct(aiAnalysis.weakVerbPct) },
                       ].map((s) => (
                         <div key={s.k} className="rounded-[14px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] p-2 text-center odd:-rotate-1 even:rotate-1">
                           <div className="font-serif text-xl font-bold text-[#7C3AED] dark:text-[#B9A2F1] leading-none">{s.v}</div>
@@ -1307,7 +1311,7 @@ export default function ImmersiveEditor({
 
                     <div>
                       <h4 className="font-serif text-base font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1] mb-1.5 flex items-center gap-1.5">
-                        Conseils {aiBusy && <Loader2 className="w-3 h-3 animate-spin text-[#7C3AED]" />}
+                        {t('stats.tips')} {aiBusy && <Loader2 className="w-3 h-3 animate-spin text-[#7C3AED]" />}
                       </h4>
                       <ul className="space-y-1.5">
                         {aiAnalysis.tips.map((t, i) => (
@@ -1320,10 +1324,10 @@ export default function ImmersiveEditor({
 
                     {aiAnalysis.repeatedWords.length > 0 && (
                       <div>
-                        <h4 className="font-serif text-base font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1] mb-1.5">Mots répétés</h4>
+                        <h4 className="font-serif text-base font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1] mb-1.5">{t('stats.repeatedWords')}</h4>
                         <div className="flex flex-wrap gap-1.5">
                           {aiAnalysis.repeatedWords.map((r) => (
-                            <span key={r.word} className="text-[11px] px-2 py-0.5 rounded-full bg-[#EAE0CE] dark:bg-[#2A221C] text-[#241A14] dark:text-[#F1E8DA] font-bold">{r.word} · {r.count}</span>
+                            <span key={r.word} className="text-[11px] px-2 py-0.5 rounded-full bg-[#EAE0CE] dark:bg-[#2A221C] text-[#241A14] dark:text-[#F1E8DA] font-bold">{r.word} · {formatNumber(r.count)}</span>
                           ))}
                         </div>
                       </div>
@@ -1331,11 +1335,11 @@ export default function ImmersiveEditor({
 
                     {aiAnalysis.longSentences.length > 0 && (
                       <div>
-                        <h4 className="font-serif text-base font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1] mb-1.5">Phrases les plus longues</h4>
+                        <h4 className="font-serif text-base font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1] mb-1.5">{t('stats.longestSentences')}</h4>
                         <ul className="space-y-1.5">
                           {aiAnalysis.longSentences.map((s, i) => (
                             <li key={i} className="text-[11.5px] leading-snug text-[#241A14] dark:text-[#F1E8DA] bg-white dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-[12px] p-2">
-                              <span className="text-[11px] font-extrabold text-[#241A14] bg-[#EBE4FB] rounded px-1 mr-1">{s.len} mots</span>
+                              <span className="text-[11px] font-extrabold text-[#241A14] bg-[#EBE4FB] rounded px-1 me-1">{t('stats.wordsValue', { count: formatNumber(s.len) })}</span>
                               {s.text.length > 160 ? s.text.slice(0, 157) + '…' : s.text}
                             </li>
                           ))}
@@ -1343,7 +1347,7 @@ export default function ImmersiveEditor({
                       </div>
                     )}
 
-                    <button onClick={() => setAiMode('menu')} className="w-full min-h-[44px] rounded-full bg-white dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] text-[13px] font-bold mt-1">Retour au menu</button>
+                    <button onClick={() => setAiMode('menu')} className="w-full min-h-[44px] rounded-full bg-white dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] text-[13px] font-bold mt-1">{t('ai.backToMenu')}</button>
                   </>
                 )}
               </div>
@@ -1366,8 +1370,8 @@ export default function ImmersiveEditor({
                 </div>
                 {!aiBusy && aiResult && (
                   <div className="shrink-0 px-4 py-3 border-t-[1.5px] border-dashed border-[#ECE7F3] dark:border-[#3A2F27] flex items-center gap-2" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-white dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] text-[13px] font-bold">Retour</button>
-                    <button onClick={applySummaryAtTop} className="flex-1 min-h-[44px] rounded-full bg-[#9B78EA] hover:brightness-105 text-white border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> Insérer au début</button>
+                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-white dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] text-[13px] font-bold">{t('common:back')}</button>
+                    <button onClick={applySummaryAtTop} className="flex-1 min-h-[44px] rounded-full bg-[#9B78EA] hover:brightness-105 text-white border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> {t('ai.insertTop')}</button>
                   </div>
                 )}
               </>
@@ -1390,8 +1394,8 @@ export default function ImmersiveEditor({
                 </div>
                 {!aiBusy && aiResult && (
                   <div className="shrink-0 px-4 py-3 border-t-[1.5px] border-dashed border-[#ECE7F3] dark:border-[#3A2F27] flex items-center gap-2" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-white dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] text-[13px] font-bold">Retour</button>
-                    <button onClick={applyRewrite} className="flex-1 min-h-[44px] rounded-full bg-[#9B78EA] hover:brightness-105 text-white border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> Remplacer</button>
+                    <button onClick={() => setAiMode('menu')} className="flex-1 min-h-[44px] rounded-full bg-white dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] text-[13px] font-bold">{t('common:back')}</button>
+                    <button onClick={applyRewrite} className="flex-1 min-h-[44px] rounded-full bg-[#9B78EA] hover:brightness-105 text-white border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[13px] font-extrabold flex items-center justify-center gap-1.5"><Check className="w-3.5 h-3.5" /> {t('ai.replace')}</button>
                   </div>
                 )}
               </>
@@ -1405,19 +1409,19 @@ export default function ImmersiveEditor({
         <div className="fixed inset-0 z-[110] bg-[#241A14]/50 flex items-end" onClick={() => setShowSommaire(false)}>
           <div className="w-full max-w-xl mx-auto bg-[#FAF8FD] dark:bg-[#1E1814] rounded-t-[22px] border-[1.5px] border-b-0 border-[#ECE7F3] dark:border-[#3A2F27] p-4 max-h-[70vh] overflow-y-auto" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-serif font-bold text-xl tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1]">Chapitres - {wordCount} mots ici</h3>
+              <h3 className="font-serif font-bold text-xl tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('toc.title', { count: formatNumber(wordCount) })}</h3>
               {!isNew && onDelete && createdIdRef.current && (
-                <button onClick={() => { if (confirm('Supprimer ce chapitre ?')) { onDelete(createdIdRef.current!); onClose(); } }} className="min-h-[44px] text-[#C2412A] dark:text-[#FF8A6E] text-[13px] font-bold underline underline-offset-4 flex items-center gap-1"><Trash2 className="w-3.5 h-3.5" />Supprimer</button>
+                <button onClick={() => { if (confirm(t('deleteConfirm'))) { onDelete(createdIdRef.current!); onClose(); } }} className="min-h-[44px] text-[#C2412A] dark:text-[#FF8A6E] text-[13px] font-bold underline underline-offset-4 flex items-center gap-1"><Trash2 className="w-3.5 h-3.5" />{t('common:delete')}</button>
               )}
             </div>
             {story.chapters.map((c, i) => (
               <button key={c.id} onClick={() => { setShowSommaire(false); persistNow(); onSwitchChapter(c); }}
-                className={`w-full text-left px-3 min-h-[44px] rounded-full mb-1 flex items-center justify-between ${c.id === createdIdRef.current ? 'bg-[#7C3AED] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]'}`}>
-                <span className="text-[14px] font-bold truncate">{i + 1}. {c.title || 'Sans titre'}</span>
-                <span className="text-[11px] font-bold opacity-80 shrink-0 ml-2">{c.isPublished ? 'Publié' : 'Brouillon'}</span>
+                className={`w-full text-start px-3 min-h-[44px] rounded-full mb-1 flex items-center justify-between ${c.id === createdIdRef.current ? 'bg-[#7C3AED] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]'}`}>
+                <span className="text-[14px] font-bold truncate">{formatNumber(i + 1)}. {c.title || t('toc.untitled')}</span>
+                <span className="text-[11px] font-bold opacity-80 shrink-0 ms-2">{c.isPublished ? t('status.published') : t('status.draft')}</span>
               </button>
             ))}
-            <button onClick={() => { setShowSommaire(false); persistNow(); onSwitchChapter('new'); }} className="w-full mt-2 min-h-[44px] rounded-full bg-[#9B78EA] hover:brightness-105 text-white border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-sm font-extrabold">+ Nouveau chapitre</button>
+            <button onClick={() => { setShowSommaire(false); persistNow(); onSwitchChapter('new'); }} className="w-full mt-2 min-h-[44px] rounded-full bg-[#9B78EA] hover:brightness-105 text-white border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-sm font-extrabold">{t('toc.newChapter')}</button>
           </div>
         </div>
       )}

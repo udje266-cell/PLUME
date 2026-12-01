@@ -68,6 +68,7 @@ import {
   UserStats,
   Achievement
 } from '../../utils/achievements';
+import { useTranslation } from 'react-i18next';
 import type { LegacySettingsCtx } from './types';
 
 export default function WritingSection({ ctx }: { ctx: LegacySettingsCtx }) {
@@ -76,10 +77,11 @@ export default function WritingSection({ ctx }: { ctx: LegacySettingsCtx }) {
     onUpdateProfile,
     stories,
   } = ctx;
+  const { t } = useTranslation('settings');
   return (
                   <div className="space-y-4 animate-scale-up">
                     <p className="text-[11px] text-[#8A7A6A] font-serif leading-relaxed">
-                      Paramètres du pupitre créateur d'histoire. Paramétrez les automatismes de composition.
+                      {t('writing.intro')}
                     </p>
 
                     <div className="bg-[#FAF8FD] dark:bg-[#1E1814]/20 border border-[#8656E6]/5 p-4 rounded-2xl space-y-4">
@@ -87,14 +89,14 @@ export default function WritingSection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* Brouillons en cours */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5">
-                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Statut des Brouillons</label>
-                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Réseau d'oeuvres archivées ou non-publiées.</span>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('writing.draftsTitle')}</label>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">{t('writing.draftsDesc')}</span>
                         </div>
                         {(() => {
                           const draftCount = stories.filter((s) => s.authorId === currentUser.id && s.status === 'Brouillon').length;
                           return (
                             <span className="text-[11px] bg-[#8656E6]/10 text-[#7C3AED] px-2 py-0.5 rounded-full font-bold">
-                              {draftCount} brouillon{draftCount > 1 ? 's' : ''} sauvegardé{draftCount > 1 ? 's' : ''}
+                              {t('writing.draftsSaved', { count: draftCount })}
                             </span>
                           );
                         })()}
@@ -103,8 +105,8 @@ export default function WritingSection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* Confirmation suppression */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5">
-                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Confirmation avant suppression</label>
-                          <span className="text-[11px] text-[#6B5A48] block font-medium">Exiger une double validation authentifiée avant de supprimer tes chapitres ou histoires.</span>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('writing.confirmDeleteTitle')}</label>
+                          <span className="text-[11px] text-[#6B5A48] block font-medium">{t('writing.confirmDeleteDesc')}</span>
                         </div>
                         <input 
                           type="checkbox" role="switch"
@@ -118,19 +120,19 @@ export default function WritingSection({ ctx }: { ctx: LegacySettingsCtx }) {
 
                       {/* Gestion rapide des Histoires */}
                       <div className="space-y-1.5 pt-1">
-                        <span className="text-[11px] font-bold text-[#6B5A48] uppercase tracking-wider block font-mono">Vue globale du pupitre</span>
+                        <span className="text-[11px] font-bold text-[#6B5A48] uppercase tracking-wider block font-mono">{t('writing.overview')}</span>
                         <div className="grid grid-cols-2 gap-2 text-center">
                           <div className="p-3 bg-white dark:bg-[#14100D] rounded-xl border border-[#ECE7F3] dark:border-[#3A2F27]">
                             <span className="block text-lg font-serif font-black text-[#7C3AED] leading-tight">
                               {stories.filter(s => s.authorId === currentUser.id && s.status === 'Publié').length}
                             </span>
-                            <span className="text-[11px] text-[#8A7A6A] uppercase font-bold">Publiées</span>
+                            <span className="text-[11px] text-[#8A7A6A] uppercase font-bold">{t('writing.published')}</span>
                           </div>
                           <div className="p-3 bg-white dark:bg-[#14100D] rounded-xl border border-[#ECE7F3] dark:border-[#3A2F27]">
                             <span className="block text-lg font-serif font-black text-[#7C3AED] leading-tight">
                               {stories.filter(s => s.authorId === currentUser.id && s.status === 'Brouillon').length}
                             </span>
-                            <span className="text-[11px] text-[#8A7A6A] uppercase font-bold font-serif">Brouillons</span>
+                            <span className="text-[11px] text-[#8A7A6A] uppercase font-bold font-serif">{t('writing.drafts')}</span>
                           </div>
                         </div>
                       </div>

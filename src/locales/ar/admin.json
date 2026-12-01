@@ -1,0 +1,58 @@
+{
+  "title": "لوحة الإشراف",
+  "subtitle": "احرص على أمان PLUME، وامنح شهادات الأصالة، وعالج بلاغات المجتمع.",
+  "stats": {
+    "members": "الأعضاء النشطون",
+    "manageAccounts": "إدارة الحسابات ←",
+    "publications": "المنشورات",
+    "publishedCount": "القصص المنشورة: {{count}}",
+    "reports": "البلاغات النشطة",
+    "handleReports": "معالجة البلاغات ←",
+    "reads": "إجمالي القراءات",
+    "readsHint": "إجمالي مشاهدات الفصول"
+  },
+  "tabs": {
+    "reports": "البلاغات ({{count}})",
+    "certifications": "توثيق الكتّاب"
+  },
+  "noReason": "لم يُذكر سبب.",
+  "reasonLabel": "سبب البلاغ:",
+  "roleLine": "{{email}} • الدور: {{role}}",
+  "stories": {
+    "title": "القصص المبلَّغ عنها ({{count}})",
+    "emptyTitle": "لا توجد قصص مبلَّغ عنها",
+    "emptyDesc": "رائع! كل القصص تحترم ميثاق PLUME.",
+    "badge": "قصة مبلَّغ عنها",
+    "synopsis": "الملخص: {{text}}",
+    "author": "الكاتب: <b>{{name}}</b>",
+    "genre": "النوع: <b>{{genre}}</b>",
+    "restore": "استعادة القصة",
+    "delete": "حذف القصة",
+    "dismissedToast": "تم إلغاء البلاغ عن «{{title}}».",
+    "deleteConfirm": "هل تريد حذف «{{title}}» نهائيًا وإلغاء نشرها؟"
+  },
+  "users": {
+    "title": "الحسابات المبلَّغ عنها ({{count}})",
+    "emptyTitle": "لا توجد حسابات مبلَّغ عنها",
+    "emptyDesc": "جميع أعضاء PLUME يتصرفون بشكل مثالي.",
+    "badge": "حساب مبلَّغ عنه",
+    "restore": "استعادة الحساب",
+    "ban": "حظر الحساب",
+    "dismissedToast": "تم إلغاء البلاغ عن ‎@{{username}}.",
+    "banConfirm": "هل تريد حظر ‎@{{username}} من PLUME نهائيًا؟",
+    "bannedToast": "تم حظر الحساب ‎@{{username}}."
+  },
+  "certif": {
+    "title": "شهادات الأصالة في PLUME",
+    "suspended": "موقوف",
+    "featureTitle": "تمييز هذا الحساب",
+    "feature": "مميّز",
+    "featuredOn": "مميّز ✓",
+    "revoke": "سحب التوثيق",
+    "certify": "توثيق (كاتب)",
+    "authorsOnly": "التوثيق للكتّاب فقط",
+    "reactivate": "إعادة التفعيل",
+    "ban": "حظر",
+    "banConfirm": "هل تريد إيقاف ‎@{{username}} في PLUME؟ (قابل للتراجع)"
+  }
+}

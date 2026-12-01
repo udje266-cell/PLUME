@@ -1,0 +1,53 @@
+{
+  "header": {
+    "title": "Entdecken",
+    "subtitle": "Alle Geschichten von PLUME, griffbereit."
+  },
+  "savedFilters": {
+    "title": "Meine gespeicherten Filter",
+    "delete": "Filter löschen",
+    "save": "Filter speichern",
+    "namePlaceholder": "Name (z. B. Düstere Thriller)",
+    "ok": "OK",
+    "savedToast": "Filter gespeichert. Du findest ihn oben auf der Seite."
+  },
+  "search": {
+    "placeholder": "Titel, Autor, Stichwort, Tag…",
+    "clear": "Suche löschen"
+  },
+  "filters": {
+    "genre": "Literarisches Genre",
+    "allGenres": "Alle Genres",
+    "sortBy": "Sortieren nach"
+  },
+  "sort": {
+    "trending": "Im Trend",
+    "reads": "Am beliebtesten",
+    "rating": "Am besten bewertet",
+    "newest": "Neueste",
+    "favorites": "Meiste Favoriten",
+    "chapters": "Meiste Kapitel"
+  },
+  "results": {
+    "count": "Ergebnisse: {{count}}",
+    "clearAll": "Alle löschen",
+    "profiles": "Profile ({{count}})"
+  },
+  "profile": {
+    "sendMessage": "Nachricht senden",
+    "viewAuthor": "Autor ansehen",
+    "viewAuthorProfile": "Profil des Autors ansehen",
+    "byAuthor": "Von {{author}}"
+  },
+  "empty": {
+    "title": "Keine Ergebnisse gefunden",
+    "hint": "Ändere deine Suche, wähle ein anderes Genre oder deaktiviere die Filter, um neue Werke zu entdecken.",
+    "reset": "Filter zurücksetzen"
+  },
+  "authorModal": {
+    "badge": "PLUME-Autor",
+    "fallbackBio": "Autor auf PLUME – schreibt vor allem: {{genre}}.",
+    "profile": "Profil",
+    "message": "Nachricht"
+  }
+}

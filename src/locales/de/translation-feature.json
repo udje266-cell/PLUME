@@ -1,0 +1,21 @@
+{
+  "translateTo": "Übersetzen ins {{lang}}",
+  "otherLanguage": "Andere Sprache wählen",
+  "translateToMenu": "Übersetzen in…",
+  "loading": "Übersetzung ins {{lang}}…",
+  "banner": "Automatische Übersetzung ({{lang}})",
+  "showOriginal": "Original anzeigen",
+  "featuresDisabled": "Kommentare, Markierungen und Notizen sind in diesem übersetzten Text nicht verfügbar (andere Absätze).",
+  "error": {
+    "unavailable": "Die automatische Übersetzung ist derzeit nicht verfügbar.",
+    "refused": "Der Autor erlaubt keine Übersetzung dieses Werks.",
+    "failed": "Die Übersetzung ist fehlgeschlagen. Versuche es später erneut."
+  },
+  "author": {
+    "switchLabel": "Automatische Übersetzung meines Werks erlauben",
+    "switchHelp": "Leser anderer Sprachen können eine KI-generierte Übersetzung lesen. Dein Originaltext wird nie verändert."
+  },
+  "detail": {
+    "available": "Übersetzung verfügbar"
+  }
+}

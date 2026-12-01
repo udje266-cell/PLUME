@@ -1,0 +1,93 @@
+{
+  "errors": {
+    "messageNotSent": "No se pudo enviar tu mensaje.",
+    "editFailed": "No se pudo modificar.",
+    "addFailed": "No se pudo añadir.",
+    "removeFailed": "No se pudo quitar.",
+    "callUnavailable": "La llamada de audio no está disponible (sin conexión en tiempo real).",
+    "groupCallUnavailable": "La llamada de grupo no está disponible.",
+    "startConversation": "No se pudo iniciar la conversación: {{reason}}",
+    "profileUpdate": "No se pudo actualizar el perfil en el servidor.",
+    "profileSaveNetwork": "Error de conexión. No se pudo guardar el perfil.",
+    "followNeedsLogin": "Sesión caducada o sin iniciar. Vuelve a iniciar sesión para seguir.",
+    "unfollowFailed": "No se pudo dejar de seguir a este usuario.",
+    "followFailed": "No se pudo seguir a este usuario.",
+    "followNetwork": "Error de conexión. No se pudo guardar el seguimiento.",
+    "blockFailed": "No se pudo guardar el bloqueo. Inténtalo de nuevo.",
+    "commentFailed": "No se pudo publicar tu comentario (¿conexión?). Inténtalo de nuevo.",
+    "replyFailed": "No se pudo publicar tu respuesta (¿conexión?). Inténtalo de nuevo.",
+    "commentDeleteFailed": "No se pudo eliminar el comentario (¿conexión?). Inténtalo de nuevo.",
+    "tomeFailed": "No se pudo crear el tomo.",
+    "tomeNetwork": "Error de red al crear el tomo.",
+    "messageSend": "Error al enviar el mensaje",
+    "messageSendNetwork": "No se pudo enviar el mensaje. Problema de conexión o del servidor.",
+    "editFailedNetwork": "No se pudo modificar (red).",
+    "deleteFailed": "No se pudo eliminar.",
+    "deleteFailedNetwork": "No se pudo eliminar (red).",
+    "conversationDelete": "No se pudo eliminar la conversación.",
+    "conversationDeleteNetwork": "Error de conexión: no se pudo eliminar la conversación.",
+    "requestFailed": "No se pudo procesar la solicitud.",
+    "requestFailedNetwork": "Error de conexión: no se pudo procesar la solicitud.",
+    "conversationCreate": "Error al crear la conversación",
+    "storyDeleteFailed": "La eliminación falló. Inténtalo de nuevo.",
+    "ageRestricted": "Acceso denegado. Esta obra está clasificada como {{rating}} y tienes {{age}} años.",
+    "allAges": "para todos los públicos",
+    "agePlus": "+{{age}} años",
+    "server": "error del servidor"
+  },
+  "groups": {
+    "invalidInvite": "Enlace de invitación no válido.",
+    "joinRequested": "Tu solicitud para unirte se ha enviado. Un administrador debe aprobarla.",
+    "joinFailed": "No se pudo unir al grupo (error de red)."
+  },
+  "admin": {
+    "featureFailed": "No se pudo destacar.",
+    "userFeatured": "Cuenta destacada ✨",
+    "userUnfeatured": "Cuenta retirada de portada.",
+    "storyFeatured": "Historia destacada ✨",
+    "storyUnfeatured": "Historia retirada de portada.",
+    "banFailed": "La suspensión falló.",
+    "banned": "Cuenta suspendida. El inicio de sesión está bloqueado y sus obras se han despublicado.",
+    "banNetwork": "Error de conexión: no se pudo aplicar la suspensión.",
+    "unbanFailed": "La reactivación falló.",
+    "unbanned": "Cuenta reactivada. El usuario puede volver a iniciar sesión.",
+    "unbanNetwork": "Error de conexión: no se pudo aplicar la reactivación."
+  },
+  "banner": {
+    "offline": "Sin conexión: puedes leer los libros descargados",
+    "pending": "acciones pendientes: {{count}}",
+    "syncing": "Sincronizando… acciones pendientes: {{count}}"
+  },
+  "waking": {
+    "title": "PLUME se está desperezando…",
+    "body": "El servidor se está despertando, unos segundos más.",
+    "thanks": "Gracias por tu paciencia 🪶"
+  },
+  "session": {
+    "expired": "Sesión caducada: tus acciones ya no se guardan"
+  },
+  "recovery": {
+    "unreachable": "Servidor inaccesible",
+    "body": "No se pudo cargar tu perfil. Puede que el servidor esté arrancando (puede tardar ~1 min) o tu conexión sea inestable.",
+    "loading": "Cargando tu perfil…"
+  },
+  "trophy": {
+    "unlocked": "Trofeo desbloqueado • {{rarity}}",
+    "rarity": {
+      "common": "Común",
+      "rare": "Rara",
+      "epic": "Épica",
+      "mythic": "Mítica"
+    }
+  },
+  "reconnect": "Volver a iniciar sesión",
+  "crash": {
+    "title": "Algo salió mal",
+    "body": "La app tuvo un problema de visualización. Recarga la página; si persiste, envíanos el mensaje de abajo."
+  },
+  "fatal": {
+    "title": "No se pudo iniciar",
+    "body": "Recarga la app; si persiste, envíanos este mensaje.",
+    "rejected": "Promesa rechazada"
+  }
+}

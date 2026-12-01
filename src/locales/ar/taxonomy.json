@@ -1,0 +1,71 @@
+{
+  "genre": {
+    "scienceFiction": "خيال علمي",
+    "thrillerPolicier": "إثارة وبوليسي",
+    "thriller": "إثارة",
+    "thrillerPsychologique": "إثارة نفسية",
+    "huisClos": "مكان مغلق",
+    "romance": "رومانسية",
+    "fantasy": "فانتازيا",
+    "fantastique": "عجائبي",
+    "realiste": "واقعي",
+    "contemporain": "معاصر",
+    "drame": "دراما",
+    "poesie": "شعر",
+    "historique": "تاريخي",
+    "action": "حركة",
+    "aventure": "مغامرة",
+    "mystere": "غموض",
+    "policier": "بوليسي",
+    "surnaturel": "خارق للطبيعة",
+    "horreur": "رعب",
+    "epouvante": "ذعر",
+    "dystopie": "ديستوبيا",
+    "comedie": "كوميديا",
+    "jeunesse": "أطفال",
+    "youngAdult": "لليافعين",
+    "nouvelle": "قصة قصيرة",
+    "bibliotheque": "مكتبة"
+  },
+  "category": {
+    "roman": "رواية",
+    "nouvelle": "قصة قصيرة",
+    "fanfiction": "قصص المعجبين",
+    "poesie": "شعر",
+    "essai": "مقالة"
+  },
+  "ambiance": {
+    "sombre": "قاتم",
+    "lumineux": "مشرق",
+    "melancolique": "حزين",
+    "captivant": "آسر",
+    "onirique": "حالم",
+    "mysterieux": "غامض"
+  },
+  "format": {
+    "romanFleuve": "رواية ملحمية",
+    "courtMetrageLitteraire": "نص قصير أدبي",
+    "recueil": "مجموعة",
+    "microFictions": "قصص قصيرة جدًا"
+  },
+  "status": {
+    "brouillon": "مسودة",
+    "publie": "منشور",
+    "enCours": "مستمر",
+    "termine": "مكتمل"
+  },
+  "language": {
+    "fr": "الفرنسية",
+    "en": "الإنجليزية",
+    "es": "الإسبانية",
+    "pt": "البرتغالية",
+    "ar": "العربية",
+    "de": "الألمانية",
+    "francais": "الفرنسية",
+    "anglais": "الإنجليزية",
+    "espagnol": "الإسبانية",
+    "portugais": "البرتغالية",
+    "arabe": "العربية",
+    "allemand": "الألمانية"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "genre": {
+    "scienceFiction": "Ciencia ficción",
+    "thrillerPolicier": "Thriller y policiaca",
+    "thriller": "Thriller",
+    "thrillerPsychologique": "Thriller psicológico",
+    "huisClos": "Puertas cerradas",
+    "romance": "Romance",
+    "fantasy": "Fantasía épica",
+    "fantastique": "Fantástico",
+    "realiste": "Realista",
+    "contemporain": "Contemporáneo",
+    "drame": "Drama",
+    "poesie": "Poesía",
+    "historique": "Histórico",
+    "action": "Acción",
+    "aventure": "Aventura",
+    "mystere": "Misterio",
+    "policier": "Policiaca",
+    "surnaturel": "Sobrenatural",
+    "horreur": "Terror",
+    "epouvante": "Espanto",
+    "dystopie": "Distopía",
+    "comedie": "Comedia",
+    "jeunesse": "Infantil",
+    "youngAdult": "Juvenil",
+    "nouvelle": "Relato",
+    "bibliotheque": "Biblioteca"
+  },
+  "category": {
+    "roman": "Novela",
+    "nouvelle": "Relato",
+    "fanfiction": "Fanfic",
+    "poesie": "Poesía",
+    "essai": "Ensayo"
+  },
+  "ambiance": {
+    "sombre": "Oscuro",
+    "lumineux": "Luminoso",
+    "melancolique": "Melancólico",
+    "captivant": "Cautivador",
+    "onirique": "Onírico",
+    "mysterieux": "Misterioso"
+  },
+  "format": {
+    "romanFleuve": "Saga",
+    "courtMetrageLitteraire": "Cortometraje literario",
+    "recueil": "Recopilación",
+    "microFictions": "Microrrelatos"
+  },
+  "status": {
+    "brouillon": "Borrador",
+    "publie": "Publicado",
+    "enCours": "En curso",
+    "termine": "Terminado"
+  },
+  "language": {
+    "fr": "Francés",
+    "en": "Inglés",
+    "es": "Español",
+    "pt": "Portugués",
+    "ar": "Árabe",
+    "de": "Alemán",
+    "francais": "Francés",
+    "anglais": "Inglés",
+    "espagnol": "Español",
+    "portugais": "Portugués",
+    "arabe": "Árabe",
+    "allemand": "Alemán"
+  }
+}

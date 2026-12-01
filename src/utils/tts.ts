@@ -92,6 +92,8 @@ export function pickFrenchVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesis
 
 interface SpeakOpts {
   rate?: number;
+  /** Tag BCP 47 de la voix voulue (défaut fr-FR) — ex. en-US pour un texte traduit. */
+  lang?: string;
   voice?: SpeechSynthesisVoice | null;
   onend?: () => void;
   onerror?: () => void;
@@ -110,7 +112,7 @@ export function speakText(text: string, opts: SpeakOpts): void {
   if (isNative()) {
     const opt: any = {
       text,
-      lang: 'fr-FR',
+      lang: opts.lang || 'fr-FR',
       rate,
       // Pitch très légèrement adouci : rend la voix un peu moins métallique.
       pitch: 0.95,
@@ -118,7 +120,7 @@ export function speakText(text: string, opts: SpeakOpts): void {
       category: 'playback',
     };
     // Voix française de meilleure qualité si on en a trouvé une.
-    if (nativeVoiceIndex !== null) opt.voice = nativeVoiceIndex;
+    if (nativeVoiceIndex !== null && !opts.lang) opt.voice = nativeVoiceIndex;
     TextToSpeech.speak(opt).then(finishEnd).catch(finishErr);
     return;
   }
@@ -128,7 +130,7 @@ export function speakText(text: string, opts: SpeakOpts): void {
   try {
     const u = new SpeechSynthesisUtterance(text);
     u.rate = rate;
-    u.lang = 'fr-FR';
+    u.lang = opts.lang || 'fr-FR';
     if (opts.voice) u.voice = opts.voice;
     u.onend = finishEnd;
     u.onerror = finishErr;

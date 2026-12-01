@@ -1,0 +1,58 @@
+{
+  "title": "Painel de moderação",
+  "subtitle": "Cuide da segurança da PLUME, conceda certificações de autenticidade e trate as denúncias da comunidade.",
+  "stats": {
+    "members": "Membros ativos",
+    "manageAccounts": "Gerenciar contas →",
+    "publications": "Publicações",
+    "publishedCount": "Histórias publicadas: {{count}}",
+    "reports": "Denúncias ativas",
+    "handleReports": "Tratar denúncias →",
+    "reads": "Leituras totais",
+    "readsHint": "Visualizações de capítulos"
+  },
+  "tabs": {
+    "reports": "Denúncias ({{count}})",
+    "certifications": "Certificação de autores"
+  },
+  "noReason": "Nenhum motivo informado.",
+  "reasonLabel": "Motivo da denúncia:",
+  "roleLine": "{{email}} • Função: {{role}}",
+  "stories": {
+    "title": "Histórias denunciadas ({{count}})",
+    "emptyTitle": "Nenhuma história denunciada",
+    "emptyDesc": "Ótimo! Todas as histórias respeitam as regras da PLUME.",
+    "badge": "História denunciada",
+    "synopsis": "Sinopse: {{text}}",
+    "author": "Autor: <b>{{name}}</b>",
+    "genre": "Gênero: <b>{{genre}}</b>",
+    "restore": "Restaurar história",
+    "delete": "Excluir história",
+    "dismissedToast": "A denúncia de “{{title}}” foi descartada.",
+    "deleteConfirm": "Excluir definitivamente “{{title}}” e despublicá-la?"
+  },
+  "users": {
+    "title": "Contas denunciadas ({{count}})",
+    "emptyTitle": "Nenhuma conta denunciada",
+    "emptyDesc": "Todos os membros da PLUME estão se comportando muito bem.",
+    "badge": "Conta denunciada",
+    "restore": "Restaurar conta",
+    "ban": "Banir conta",
+    "dismissedToast": "A denúncia contra @{{username}} foi descartada.",
+    "banConfirm": "Suspender definitivamente @{{username}} da PLUME?",
+    "bannedToast": "A conta @{{username}} foi banida."
+  },
+  "certif": {
+    "title": "Certificações de autenticidade PLUME",
+    "suspended": "Suspenso",
+    "featureTitle": "Destacar esta conta",
+    "feature": "Destaque",
+    "featuredOn": "Destaque ✓",
+    "revoke": "Remover certificação",
+    "certify": "Certificar (autor)",
+    "authorsOnly": "Certificação só para autores",
+    "reactivate": "Reativar",
+    "ban": "Banir",
+    "banConfirm": "Suspender @{{username}} da PLUME? (reversível)"
+  }
+}

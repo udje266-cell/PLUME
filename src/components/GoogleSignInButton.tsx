@@ -15,6 +15,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { apiPost } from '../utils/api';
+import { useTranslation } from 'react-i18next';
+import { getCurrentLanguage } from '../i18n';
 
 const CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) || '';
 
@@ -46,6 +48,7 @@ const GoogleGlyph = () => (
 );
 
 export default function GoogleSignInButton({ onSuccess, onError, onLoadingChange, text = 'continue_with' }: Props) {
+  const { t } = useTranslation('misc');
   const divRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const isNative = Capacitor.isNativePlatform();
@@ -55,7 +58,7 @@ export default function GoogleSignInButton({ onSuccess, onError, onLoadingChange
     onLoadingChange?.(true);
     promise
       .then(({ user, token }) => onSuccess(user, token))
-      .catch((e: any) => onError?.(e?.message || 'Connexion Google impossible. Réessaie.'))
+      .catch((e: any) => onError?.(e?.message || t('google.failedRetry')))
       .finally(() => { setBusy(false); onLoadingChange?.(false); });
   };
 
@@ -74,7 +77,7 @@ export default function GoogleSignInButton({ onSuccess, onError, onLoadingChange
         });
         divRef.current.innerHTML = '';
         g.accounts.id.renderButton(divRef.current, {
-          theme: 'outline', size: 'large', width: 320, text, shape: 'pill', logo_alignment: 'left',
+          theme: 'outline', size: 'large', width: 320, text, shape: 'pill', logo_alignment: 'left', locale: getCurrentLanguage(),
         });
       } catch { /* GIS indisponible : le bouton reste vide */ }
     };
@@ -94,13 +97,13 @@ export default function GoogleSignInButton({ onSuccess, onError, onLoadingChange
       // modifying the main activity »). On veut juste l'ID token (mode offline).
       const res: any = await SocialLogin.login({ provider: 'google', options: {} });
       const idToken: string | undefined = res?.result?.idToken || res?.idToken;
-      if (!idToken) throw new Error('Aucun jeton renvoyé par Google.');
+      if (!idToken) throw new Error(t('google.noToken'));
       return await exchangeGoogleToken(idToken);
     } catch (e: any) {
       const msg = String(e?.message || '');
-      if (/cancel/i.test(msg) || /12501/.test(msg)) throw new Error('Connexion annulée.');
-      if (/network|internet/i.test(msg)) throw new Error('Pas de connexion Internet.');
-      throw new Error(msg || 'Connexion Google impossible.');
+      if (/cancel/i.test(msg) || /12501/.test(msg)) throw new Error(t('google.cancelled'));
+      if (/network|internet/i.test(msg)) throw new Error(t('google.offline'));
+      throw new Error(msg || t('google.failed'));
     }
   };
 
@@ -121,7 +124,7 @@ export default function GoogleSignInButton({ onSuccess, onError, onLoadingChange
         ) : (
           <GoogleGlyph />
         )}
-        <span>{busy ? 'Connexion…' : 'Continuer avec Google'}</span>
+        <span>{busy ? t('google.connecting') : t('google.continue')}</span>
       </button>
     );
   }

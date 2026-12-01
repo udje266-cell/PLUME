@@ -1,0 +1,71 @@
+{
+  "genre": {
+    "scienceFiction": "Science-Fiction",
+    "thrillerPolicier": "Thriller & Krimi",
+    "thriller": "Thriller",
+    "thrillerPsychologique": "Psychothriller",
+    "huisClos": "Kammerspiel",
+    "romance": "Liebesroman",
+    "fantasy": "Fantasy",
+    "fantastique": "Fantastik",
+    "realiste": "Realistisch",
+    "contemporain": "Gegenwart",
+    "drame": "Drama",
+    "poesie": "Lyrik",
+    "historique": "Historisch",
+    "action": "Action",
+    "aventure": "Abenteuer",
+    "mystere": "Mystery",
+    "policier": "Krimi",
+    "surnaturel": "Übernatürlich",
+    "horreur": "Horror",
+    "epouvante": "Grusel",
+    "dystopie": "Dystopie",
+    "comedie": "Komödie",
+    "jeunesse": "Kinderbuch",
+    "youngAdult": "Young Adult",
+    "nouvelle": "Kurzgeschichte",
+    "bibliotheque": "Bibliothek"
+  },
+  "category": {
+    "roman": "Roman",
+    "nouvelle": "Kurzgeschichte",
+    "fanfiction": "Fanfiction",
+    "poesie": "Lyrik",
+    "essai": "Essay"
+  },
+  "ambiance": {
+    "sombre": "Düster",
+    "lumineux": "Hell",
+    "melancolique": "Melancholisch",
+    "captivant": "Fesselnd",
+    "onirique": "Traumhaft",
+    "mysterieux": "Geheimnisvoll"
+  },
+  "format": {
+    "romanFleuve": "Romanzyklus",
+    "courtMetrageLitteraire": "Literarischer Kurzfilm",
+    "recueil": "Sammlung",
+    "microFictions": "Mikrofiktion"
+  },
+  "status": {
+    "brouillon": "Entwurf",
+    "publie": "Veröffentlicht",
+    "enCours": "Laufend",
+    "termine": "Abgeschlossen"
+  },
+  "language": {
+    "fr": "Französisch",
+    "en": "Englisch",
+    "es": "Spanisch",
+    "pt": "Portugiesisch",
+    "ar": "Arabisch",
+    "de": "Deutsch",
+    "francais": "Französisch",
+    "anglais": "Englisch",
+    "espagnol": "Spanisch",
+    "portugais": "Portugiesisch",
+    "arabe": "Arabisch",
+    "allemand": "Deutsch"
+  }
+}

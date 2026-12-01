@@ -2,6 +2,8 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 // Patche window.fetch (base URL du backend + token d'auth) AVANT tout appel API.
 import './utils/api';
+// i18n (langue, <html lang/dir>) initialisé avant le premier rendu.
+import i18n from './i18n';
 import { initNative } from './utils/native';
 import { initPWA } from './utils/pwa';
 import { primeAudio } from './utils/notify';
@@ -28,14 +30,21 @@ function showFatal(message: string) {
     'flex-direction:column;align-items:center;justify-content:center;padding:24px;' +
     'text-align:center;font-family:system-ui,sans-serif">' +
     '<div style="font-size:40px;margin-bottom:12px">🪶</div>' +
-    '<h1 style="font-size:18px;font-weight:800;margin:0 0 8px">Démarrage impossible</h1>' +
+    '<h1 style="font-size:18px;font-weight:800;margin:0 0 8px"></h1>' +
     '<p style="font-size:13px;opacity:.7;max-width:420px;margin:0 0 16px">' +
-    'Recharge l\'application ; si cela persiste, envoie-nous ce message.</p>' +
+    '</p>' +
     '<button onclick="window.location.reload()" style="background:#7C3AED;color:#fff;' +
-    'border:none;border-radius:12px;padding:12px 28px;font-size:14px;font-weight:800">Recharger</button>' +
+    'border:none;border-radius:12px;padding:12px 28px;font-size:14px;font-weight:800"></button>' +
     '<pre style="font-size:11px;text-align:left;background:rgba(255,255,255,.06);' +
     'border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px;max-width:520px;' +
     'margin-top:18px;max-height:200px;overflow:auto;white-space:pre-wrap;color:#ffb4b4"></pre></div>';
+  // Textes injectes via textContent (traduits, jamais interpretes comme HTML).
+  const h1 = root.querySelector('h1');
+  if (h1) h1.textContent = i18n.t('app:fatal.title');
+  const p = root.querySelector('p');
+  if (p) p.textContent = i18n.t('app:fatal.body');
+  const btn = root.querySelector('button');
+  if (btn) btn.textContent = i18n.t('common:reload');
   const pre = root.querySelector('pre');
   if (pre) pre.textContent = message;
 }
@@ -45,7 +54,7 @@ window.addEventListener('error', (e) => {
 });
 window.addEventListener('unhandledrejection', (e) => {
   reportClientError((e as any)?.reason, 'unhandledrejection');
-  showFatal(String((e as any)?.reason?.stack || (e as any)?.reason || 'Promesse rejetée'));
+  showFatal(String((e as any)?.reason?.stack || (e as any)?.reason || i18n.t('app:fatal.rejected')));
 });
 
 try {

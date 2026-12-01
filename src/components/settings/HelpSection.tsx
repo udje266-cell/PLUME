@@ -68,6 +68,7 @@ import {
   UserStats,
   Achievement
 } from '../../utils/achievements';
+import { useTranslation } from 'react-i18next';
 import type { LegacySettingsCtx } from './types';
 
 export default function HelpSection({ ctx }: { ctx: LegacySettingsCtx }) {
@@ -78,19 +79,20 @@ export default function HelpSection({ ctx }: { ctx: LegacySettingsCtx }) {
     setHelpProblemText,
     setShowStatusToast,
   } = ctx;
+  const { t } = useTranslation('settings');
   return (
                   <div className="space-y-4 animate-scale-up">
                     <p className="text-[11px] text-[#8A7A6A] font-serif leading-relaxed">
-                      Mentions légales, assistance et fiches d'aide de l'application Plume.
+                      {t('help.intro')}
                     </p>
 
                     <div className="bg-[#FAF8FD] dark:bg-[#1E1814]/20 border border-[#8656E6]/5 p-4 rounded-2xl space-y-4">
                       
                       {/* Signaler un problème */}
                       <div className="space-y-2 pb-1 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27] flex flex-col items-start gap-1">
-                        <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block font-sans">Signaler un problème technique</label>
+                        <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block font-sans">{t('help.reportTitle')}</label>
                         <textarea 
-                          placeholder="Décrivez le problème rencontré sur l'interface..."
+                          placeholder={t('help.reportPlaceholder')}
                           value={helpProblemText}
                           onChange={(e) => setHelpProblemText(e.target.value)}
                           rows={2}
@@ -108,35 +110,35 @@ export default function HelpSection({ ctx }: { ctx: LegacySettingsCtx }) {
                                 .then(async (r) => {
                                   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `HTTP ${r.status}`);
                                   setHelpProblemText('');
-                                  setShowStatusToast('Merci ! Ton rapport a été envoyé à l’équipe PLUME.');
+                                  setShowStatusToast(t('help.reportSent'));
                                   setTimeout(() => setShowStatusToast(null), 3500);
                                 })
-                                .catch((err) => alert(`Le rapport n'a pas pu être envoyé : ${err.message || 'connexion'}. Réessaie.`));
+                                .catch((err) => alert(t('help.reportFailed', { reason: err.message || t('help.connection') })));
                             } else {
-                              alert("Veuillez saisir une explication avant d'envoyer.");
+                              alert(t('help.reportEmpty'));
                             }
                           }}
                           className="py-1 px-3 bg-[#7C3AED] hover:bg-[#5626A8] text-white rounded-lg text-[11px] font-black uppercase transition cursor-pointer"
                         >
-                          Envoyer au support
+                          {t('help.sendToSupport')}
                         </button>
                       </div>
 
                       {/* Rubrique d'Aide */}
                       <div className="space-y-1">
                         <div className="flex items-center justify-between">
-                          <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block">Foire Aux Questions (Aide)</label>
+                          <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block">{t('help.faqTitle')}</label>
                           <button
                             onClick={() => setExpandedLegalSection(expandedLegalSection === 'help' ? null : 'help')}
                             className="text-[#7C3AED] dark:text-[#9B78EA] text-[11px] font-black uppercase cursor-pointer"
                           >
-                            {expandedLegalSection === 'help' ? 'Cacher' : 'Consulter'}
+                            {expandedLegalSection === 'help' ? t('help.hide') : t('help.show')}
                           </button>
                         </div>
                         {expandedLegalSection === 'help' && (
                           <div className="space-y-2 pt-1 font-serif text-[11px] text-[#4A3B2F] bg-white dark:bg-[#14100D] p-2.5 rounded-lg border border-[#7C3AED]/10">
-                            <p><strong>Q : Comment puis-je ajouter un livre ?</strong><br/>R : Accédez à l'onglet "Écriture" (si votre compte est Auteur) et cliquez sur l'icône de plume.</p>
-                            <p><strong>Q : Les lecteurs voient-ils qui je suis ?</strong><br/>R : Oui, mais vous pouvez rendre votre profil privé ou masquer vos abonnés dans l'onglet "Confidentialité".</p>
+                            <p><strong>{t('help.faq1q')}</strong><br/>{t('help.faq1a')}</p>
+                            <p><strong>{t('help.faq2q')}</strong><br/>{t('help.faq2a')}</p>
                           </div>
                         )}
                       </div>

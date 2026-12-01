@@ -1,0 +1,323 @@
+{
+  "sharing": {
+    "ariaSection": "Live reading sharing",
+    "title": "Live reading",
+    "saving": "Saving…",
+    "on": "Sharing on",
+    "off": "Sharing off",
+    "toggleAria": "Share my reading live",
+    "manageAria": "Manage reading sharing",
+    "manage": "Manage",
+    "privateHint": "Your profile is private. Change its privacy settings to allow sharing.",
+    "hint": "Share your progress in real time with your community.",
+    "error": "Sharing could not be saved. Try again once you are back online."
+  },
+  "avatarOf": "Avatar of {{name}}",
+  "toast": {
+    "usernameLocked": "Username can be changed from {{date}}.",
+    "emailLocked": "Email can be changed from {{date}}.",
+    "invalidEmail": "Invalid email address.",
+    "codeSendFailed": "Could not send the confirmation code.",
+    "codeSent": "Code sent to {{email}} — enter it to confirm.",
+    "codeNetwork": "Network error: confirmation code not sent.",
+    "enterCode": "Enter the code you received by email to confirm the new address.",
+    "saved": "Changes saved!",
+    "passwordSecured": "Password secured!",
+    "pushNoServer": "Alerts are on for this device, but remote delivery (app closed) is not set up on the server.",
+    "bannerUpdated": "Banner updated!",
+    "avatarUpdated": "Avatar updated!",
+    "unblocked": "@{{name}} unblocked.",
+    "blocked": "@{{name}} blocked."
+  },
+  "confirm": {
+    "block": "Block @{{name}}? You will no longer see their content and your conversations will be cut off."
+  },
+  "password": {
+    "fillBoth": "Enter your current password and the new one.",
+    "mismatch": "Passwords do not match!",
+    "rules": "The password must have at least 8 characters, including a letter and a number.",
+    "updateFailed": "Password update failed.",
+    "network": "A network error occurred. Please try again.",
+    "rulesShort": "At least 8 characters, including a letter and a number.",
+    "mismatchBoth": "The two passwords do not match.",
+    "createFailed": "Could not create it.",
+    "created": "Password created! You can now sign in with email."
+  },
+  "report": {
+    "reasonDetails": "{{reason}} - Details: {{details}}",
+    "failed": "Report failed",
+    "accountDone": "@{{name}}’s account has been reported for: “{{reason}}”. The moderation team will review it.",
+    "accountNetwork": "Oops! A network error occurred while sending the report.",
+    "storyDone": "Thanks: “{{title}}” has been reported for “{{reason}}”. The moderation team will review it.",
+    "storyFailed": "The report could not be sent: {{error}}.",
+    "networkError": "network error",
+    "title": "Report",
+    "introAccount": "You are reporting {{name}}’s account. Our team will look into it within 24 hours.",
+    "introStory": "You are reporting the book “{{title}}” by {{name}}.",
+    "reasonLabel": "Main reason for the report",
+    "reasons": {
+      "spamAccount": "Spam (abusive advertising)",
+      "harassment": "Harassment or malice",
+      "impersonation": "Impersonation",
+      "inappropriate": "Inappropriate content",
+      "illegal": "Illegal content",
+      "otherAccount": "Other behavior issue",
+      "offensive": "Offensive / hateful content",
+      "plagiarism": "Plagiarism (copyright)",
+      "spamStory": "Spam or hidden advertising",
+      "forbidden": "Forbidden or shocking content",
+      "otherStory": "Other editorial violation"
+    },
+    "detailsLabel": "Additional details (optional)",
+    "detailsPlaceholder": "Describe precisely the clues or links that break the terms of use…",
+    "submit": "Send report"
+  },
+  "image": {
+    "selectImage": "Please select an image.",
+    "tooLarge": "The image must not exceed 5 MB.",
+    "bannerFailed": "Could not upload the banner. Please try again.",
+    "avatarFailed": "Could not upload the image. Please try again.",
+    "cropAvatar": "Crop avatar",
+    "cropAvatarHint": "Move the image and adjust the zoom before confirming.",
+    "cropBanner": "Crop banner",
+    "cropBannerHint": "Move the image and adjust the zoom to get a horizontal banner.",
+    "zoom": "Zoom",
+    "sending": "Uploading…",
+    "confirm": "Confirm",
+    "cropFailed": "Could not crop the image."
+  },
+  "banner": {
+    "alt": "Profile banner",
+    "settings": "Profile settings",
+    "change": "Change banner",
+    "changeDecor": "Change backdrop",
+    "import": "Upload a banner",
+    "image": "Image",
+    "preset": "Preset banner {{n}}"
+  },
+  "avatar": {
+    "change": "Change avatar"
+  },
+  "header": {
+    "editProfile": "Edit my profile"
+  },
+  "follow": {
+    "friends": "Friends",
+    "unfollow": "Unfollow",
+    "followBack": "Follow back",
+    "follow": "Follow",
+    "following": "Following"
+  },
+  "actions": {
+    "message": "Message",
+    "reportProfile": "Report this profile",
+    "unblockProfile": "Unblock this profile",
+    "blockProfile": "Block this profile",
+    "unblock": "Unblock",
+    "noBlocked": "No users are currently blocked."
+  },
+  "stats": {
+    "following": "Following",
+    "followers": "Followers",
+    "friends": "Friends",
+    "likes": "Likes",
+    "likesReceived": "Likes received",
+    "followerCount": "Followers: {{count}}"
+  },
+  "bio": {
+    "edit": "Edit",
+    "empty": "A world to discover, a story to share.",
+    "placeholder": "Talk about what you love to read and write…",
+    "favoriteGenres": "My favorite genres",
+    "noGenre": "No genres yet.",
+    "addGenre": "Add",
+    "removeGenre": "Remove {{genre}}",
+    "save": "Save"
+  },
+  "journey": {
+    "mine": "My journey",
+    "theirs": "Their journey",
+    "reader": "Reader",
+    "author": "Author",
+    "level": "Level {{level}}",
+    "progress": "{{label}} progress",
+    "toNext": "{{xp}} XP to go until level {{level}}."
+  },
+  "showcase": {
+    "aria": "Featured trophies",
+    "pick": "Pick one to feature",
+    "empty": "To discover",
+    "seeMine": "See my trophies and legends",
+    "seeTheirs": "See their trophies and legends",
+    "myTrophies": "My trophies",
+    "theirTrophies": "Their trophies",
+    "tapToPick": "Tap a slot to choose",
+    "chooseTitle": "Choose a trophy",
+    "remove": "Remove",
+    "noneUnlocked": "No trophies unlocked yet. Keep going on your adventure!",
+    "allMine": "All my trophies"
+  },
+  "activity": {
+    "title": "Literary activity",
+    "booksRead": "Books read",
+    "booksWritten": "Books written"
+  },
+  "popularity": {
+    "tooltip": "Plume popularity — based on reads (40%), likes received (25%) and followers (35%).",
+    "badge": "Popularity lv. {{level}} · {{name}}",
+    "toNext": "{{percent}}% toward {{name}}"
+  },
+  "tabs": {
+    "aria": "Writings and readings",
+    "myWritings": "My writings ({{count}})",
+    "theirWritings": "Their writings ({{count}})",
+    "myReadings": "My readings",
+    "theirReadings": "Their readings"
+  },
+  "writings": {
+    "emptyOwnTitle": "Your first story starts here",
+    "emptyTitle": "A first story is on its way",
+    "emptyOwnText": "Bring your ideas to life, one chapter at a time.",
+    "emptyText": "Published stories will appear here.",
+    "writeFirst": "Write my first chapter",
+    "published": "Published books",
+    "total": "Total: {{count}}",
+    "publishedOwnHint": "Your published books. Tap a book to manage its chapters.",
+    "publishedHint": "Books published by {{name}}.",
+    "noPublished": "No books published yet.",
+    "drafts": "Drafts",
+    "draftsHint": "Your works in progress, visible only to you.",
+    "noDrafts": "No drafts yet.",
+    "draftBadge": "Draft"
+  },
+  "story": {
+    "options": "Story options",
+    "report": "Report story",
+    "edit": "Edit story",
+    "continue": "Continue writing",
+    "unpublish": "Unpublish story",
+    "publish": "Publish story",
+    "delete": "Delete story",
+    "read": "Read story"
+  },
+  "library": {
+    "all": "All",
+    "inProgress": "Reading",
+    "completed": "Finished",
+    "favorites": "Favorites",
+    "readLater": "To read",
+    "emptyTitle": "Empty shelf",
+    "emptyText": "Add books to your favorites or reading list to find them here.",
+    "tapHint": "Tap a book to change its reading status.",
+    "favorite": "Favorite",
+    "by": "By {{name}}",
+    "markInProgress": "Reading",
+    "markCompleted": "Finished",
+    "markReadLater": "Read later",
+    "remove": "Remove",
+    "notShared": "This reader does not share their readings."
+  },
+  "discover": {
+    "title": "Discover",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "book": {
+    "chapterOne": "Chapter I",
+    "motto": "The Quill and the Ink",
+    "opening": "Opening the book…"
+  },
+  "manage": {
+    "title": "Manuscript desk",
+    "toDraft": "Draft",
+    "publish": "Publish",
+    "publishAnother": "Publish another chapter",
+    "noChapters": "No chapters published for this work yet.",
+    "writeFirst": "Write the first chapter",
+    "publishedOn": "Published {{date}} • ",
+    "words": "{{count}} words",
+    "edit": "Edit"
+  },
+  "chapter": {
+    "defaultTitle": "Chapter {{n}}: ",
+    "revise": "Revise the text",
+    "publishNew": "Publish a chapter",
+    "titleLabel": "Chapter title",
+    "titlePlaceholder": "E.g. Chapter 5: The Celestial Sails",
+    "contentLabel": "Story content",
+    "tip": "Tip: separate your paragraphs with a blank line.",
+    "contentPlaceholder": "Write your chapter here…",
+    "deleteConfirm": "Delete this chapter permanently?",
+    "delete": "Delete",
+    "saveAndPublish": "Save and publish"
+  },
+  "trophies": {
+    "closeAria": "Close trophies",
+    "intro": "Unlock trophies by reading and writing.",
+    "tabReader": "Reader ({{count}})",
+    "tabAuthor": "Author ({{count}})",
+    "search": "Search…",
+    "globalProgress": "Overall progress",
+    "earnedRemaining": "Earned: {{earned}} • Remaining: {{remaining}}",
+    "readingTitle": "Reading trophies",
+    "readingText": "Authenticity certification is for authors only; your reading trophies are still tracked here.",
+    "certified": "✓ Certified author",
+    "certifiedText": "This author has unlocked at least 80% of the author achievements.",
+    "notCertified": "Not certified",
+    "required": "Required: {{required}} achievements (80/100). {{left}} left to unlock.",
+    "byRarity": "Breakdown by rarity",
+    "commonShare": "Common (60%)",
+    "recent": "Latest trophies unlocked",
+    "searchResults": "Search ({{query}}): {{count}} results",
+    "revealRiddle": "Tap to reveal the riddle",
+    "riddleToFind": "Riddle to solve",
+    "seeDetail": "Tap to see the details",
+    "earnedOn": "Earned on {{date}}",
+    "noMatch": "No trophies match your search.",
+    "adminTitle": "Certification status (admins only)",
+    "adminAnalyzed": "Account analyzed: <b>{{name}}</b> ({{role}})",
+    "adminCompliance": "Automatic certification compliance:",
+    "adminCertified": "✓ AUTOMATICALLY CERTIFIED",
+    "adminNotCertified": "NOT CERTIFIED (80% author achievement threshold not reached)",
+    "adminNotApplicable": "NOT APPLICABLE (certification is for authors only)",
+    "adminNote": "✓ Author accounts are certified automatically once they pass 80% of the writing trophies."
+  },
+  "enigma": {
+    "mysteryBadge": "??? — Mystery badge",
+    "unlocked": "Trophy unlocked",
+    "title": "Riddle",
+    "hidden": " • Hidden",
+    "hint": "Hint",
+    "secret": "This badge stays secret: its true nature will only be revealed once unlocked."
+  },
+  "meta": {
+    "title": "Edit the work’s details",
+    "storyTitle": "Story title",
+    "synopsis": "Synopsis / description",
+    "genre": "Genre",
+    "ageRating": "Age rating",
+    "ageAll": "All ages",
+    "age16": "Mature teens (16+)",
+    "age18": "Adults only (18+)",
+    "tags": "Keywords / tags (comma-separated)",
+    "tagsPlaceholder": "E.g.: Cyberpunk, Romance, Mystery",
+    "save": "Save"
+  },
+  "delete": {
+    "title": "Delete “{{title}}”?",
+    "text": "This cannot be undone. The work, its published chapters, drafts, comments and reading stats will be permanently erased from the platform."
+  },
+  "role": {
+    "confirmTitle": "Confirm the change?",
+    "confirmText": "This change can be made <b>only once</b> per account. Once confirmed, your account type will be permanently set to <u>{{role}}</u>."
+  },
+  "list": {
+    "aria": "List",
+    "private": "This information is private.",
+    "privateText": "This user has restricted public access to this part of their profile.",
+    "noLikes": "No likes received yet.",
+    "likesOn": "Likes received on {{name}}’s works.",
+    "likesNote": "This total adds up likes on all published works.",
+    "noUser": "No users found"
+  }
+}

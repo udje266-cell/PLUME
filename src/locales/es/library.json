@@ -1,0 +1,87 @@
+{
+  "status": {
+    "currently": "Leyendo",
+    "later": "Por leer",
+    "completed": "Terminados"
+  },
+  "header": {
+    "title": "Mi biblioteca",
+    "subtitle": "Tus historias, siempre a mano."
+  },
+  "search": {
+    "aria": "Buscar en mi biblioteca",
+    "placeholder": "Buscar en mi biblioteca…"
+  },
+  "tabs": {
+    "aria": "Estado de lectura"
+  },
+  "syncing": "Sincronizando tu biblioteca…",
+  "progressOf": "Progreso de {{title}}",
+  "errors": {
+    "syncUnavailable": "La sincronización no está disponible. Tus datos guardados siguen accesibles.",
+    "offlineLibrary": "Conexión interrumpida. Tu biblioteca guardada sigue disponible.",
+    "syncFailed": "No se pudo sincronizar tu biblioteca.",
+    "offlineRetry": "Conexión interrumpida. Vuelve a intentarlo cuando te reconectes.",
+    "saveFailed": "No se pudo guardar. Vuelve a intentarlo cuando te reconectes."
+  },
+  "resume": {
+    "title": "Retomar una historia",
+    "seeAll": "Ver todo",
+    "percentRead": "{{percent}} leído",
+    "chapterOf": "Capítulo {{current}} de {{total}}",
+    "resume": "Continuar"
+  },
+  "favorites": {
+    "add": "Añadir a favoritos",
+    "remove": "Quitar de favoritos"
+  },
+  "collections": {
+    "title": "Mis colecciones",
+    "create": "Crear",
+    "createFirst": "Crear mi primera colección",
+    "favorites": "Favoritos",
+    "bookCount": "Libros: {{count}}",
+    "edit": "Editar {{name}}"
+  },
+  "books": {
+    "all": "Todos mis libros",
+    "sort": "Ordenar mis libros",
+    "sortRecent": "Añadidos recientes",
+    "sortTitle": "Título",
+    "sortAuthor": "Autor",
+    "gridView": "Vista en cuadrícula",
+    "listView": "Vista en lista",
+    "allShelves": "Todas mis estanterías",
+    "open": "Abrir {{title}}",
+    "newChapters": "Capítulos nuevos: {{count}}",
+    "options": "Opciones de {{title}}",
+    "closeOptions": "Cerrar opciones del libro",
+    "newCollectionWith": "Nueva colección con este libro"
+  },
+  "empty": {
+    "noMatch": "Ningún libro coincide con esta búsqueda.",
+    "collection": "Esta colección espera sus primeras historias.",
+    "shelf": "Aún no hay libros en «{{shelf}}».",
+    "clearSearch": "Borrar búsqueda",
+    "addBooks": "Añadir libros",
+    "discover": "Descubrir historias"
+  },
+  "dialog": {
+    "myCollection": "Mi colección",
+    "newCollection": "Nueva colección",
+    "close": "Cerrar colección",
+    "name": "Nombre de la colección",
+    "namePlaceholder": "Lecturas nocturnas…",
+    "saving": "Guardando…",
+    "saveName": "Guardar nombre",
+    "create": "Crear colección",
+    "manageBooks": "Añadir o quitar libros",
+    "searchBook": "Buscar un libro para mi colección",
+    "searchPlaceholder": "Título o autor…",
+    "checkedHint": "Los libros marcados se guardan en tu colección.",
+    "deleteConfirm": "¿Eliminar esta colección? Tus libros y tu progreso se conservan.",
+    "deleteAction": "Eliminar colección",
+    "delete": "Eliminar esta colección",
+    "done": "Listo"
+  }
+}

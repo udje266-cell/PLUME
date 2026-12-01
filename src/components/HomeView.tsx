@@ -16,13 +16,17 @@ import { WhatsAppIcon, FacebookIcon, XTwitterIcon, TelegramIcon } from './BrandI
 import { localGreeting } from '../utils/greeting';
 import { getStoryProgress } from '../utils/readingProgress';
 import { generateCoverDataUri } from '../utils/coverImage';
+import { useTranslation } from 'react-i18next';
+import { formatNumber } from '../i18n/format';
+import { labelGenre } from '../i18n/taxonomy';
+
+const GREETING_KEYS: Record<string, string> = { 'Bonjour': 'morning', 'Bon après-midi': 'afternoon', 'Bonsoir': 'evening' };
+const ALL_GENRES = 'Tout'; // valeur interne du filtre (non affichée telle quelle)
 
 /** Formate un compteur de façon compacte : 1234 → « 1,2 k », 1500000 → « 1,5 M ». */
 function formatStat(n: number): string {
   const v = Number(n) || 0;
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1).replace('.', ',').replace(',0', '')} M`;
-  if (v >= 1_000) return `${(v / 1_000).toFixed(1).replace('.', ',').replace(',0', '')} k`;
-  return String(v);
+  return formatNumber(v, { notation: 'compact', maximumFractionDigits: 1 });
 }
 
 interface HomeViewProps {
@@ -55,6 +59,7 @@ export default function HomeView({
   onOpenLibrary,
   onOpenPersonalLibrary,
 }: HomeViewProps) {
+  const { t } = useTranslation('home');
 
   const [shareStory, setShareStory] = useState<Story | null>(null);
   const [copied, setCopied] = useState(false);
@@ -175,7 +180,7 @@ export default function HomeView({
   }, [publishedStories]);
 
   // Texte d'accroche partagé avec le récit.
-  const shareTextFor = (story: Story) => `« ${story.title} » de ${story.authorName} sur PLUME`;
+  const shareTextFor = (story: Story) => t('share.text', { title: story.title, author: story.authorName });
 
   // Copie le VRAI lien profond du récit (atteignable, ouvre le récit dans l'app).
   const handleCopyLink = (story: Story) => {
@@ -205,7 +210,7 @@ export default function HomeView({
   ];
 
   const [greeting, setGreeting] = useState(() => localGreeting());
-  const [genreFilter, setGenreFilter] = useState('Tout');
+  const [genreFilter, setGenreFilter] = useState(ALL_GENRES);
   const [resumeMenu, setResumeMenu] = useState(false);
   useEffect(() => {
     const refresh = () => setGreeting(localGreeting());
@@ -215,33 +220,33 @@ export default function HomeView({
     return () => { clearInterval(timer); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); };
   }, []);
   const featuredStory = publishedStories.find(s => s.featured) || trendingStories[0];
-  const genres = ['Tout', ...Array.from(new Set(publishedStories.flatMap(s => s.genres?.length ? s.genres : [s.genre]).filter(Boolean))).slice(0, 6)];
+  const genres = [ALL_GENRES, ...Array.from(new Set(publishedStories.flatMap(s => s.genres?.length ? s.genres : [s.genre]).filter(Boolean))).slice(0, 6)];
   const recommended = displayForYou.map(item => item.story).filter(s => s.status === 'Publié' && !s.isFlagged);
   const candidates = recommended.length ? recommended : trendingStories;
   const rankedCatalog = [...candidates, ...trendingStories.filter(story => !candidates.some(candidate => candidate.id === story.id))];
-  const forYou = genreFilter === 'Tout' ? candidates : rankedCatalog.filter(s => [s.genre, ...(s.genres || [])].includes(genreFilter));
+  const forYou = genreFilter === ALL_GENRES ? candidates : rankedCatalog.filter(s => [s.genre, ...(s.genres || [])].includes(genreFilter));
   const visibleBooks = forYou.slice(0, 9);
   const cover = (story: Story, width = 360) => optimizedImage(story.cover, width) || generateCoverDataUri(story.title);
 
-  const genresOf = (story: Story) => (story.genres?.length ? story.genres : [story.genre]).filter(Boolean).slice(0, 3).join(' – ');
-  const sectionHead = (title: string, onAll?: () => void, allLabel = 'Tout voir') => (
+  const genresOf = (story: Story) => (story.genres?.length ? story.genres : [story.genre]).filter(Boolean).slice(0, 3).map(labelGenre).join(' – ');
+  const sectionHead = (title: string, onAll?: () => void, allLabel?: string) => (
     <div className="mb-3 flex items-center justify-between">
       <h2 className="font-serif text-[20px] font-semibold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1] sm:text-2xl">{title}</h2>
-      {onAll && <button onClick={onAll} aria-label={allLabel === 'Tout voir' ? `Tout voir : ${title}` : allLabel} className="-mr-2 flex min-h-[44px] items-center px-2 text-[12px] text-[#9A8F86] hover:text-[#7C3AED]">Tout voir</button>}
+      {onAll && <button onClick={onAll} aria-label={allLabel ?? t('section.seeAllOf', { title })} className="-me-2 flex min-h-[44px] items-center px-2 text-[12px] text-[#9A8F86] hover:text-[#7C3AED]">{t('section.seeAll')}</button>}
     </div>
   );
   const bookGrid = (books: Story[]) => (
     <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:gap-x-5 lg:grid-cols-5">
       {books.map(story => <article key={story.id} className="min-w-0 rounded-[16px] bg-[#F3EFF9] p-1.5 pb-2 dark:bg-[#1E1814]">
-        <button onClick={() => onSelectStory(story)} className="group block w-full text-left" aria-label={`Découvrir ${story.title}`}>
+        <button onClick={() => onSelectStory(story)} className="group block w-full text-start" aria-label={t('book.discover', { title: story.title })}>
           <span className="relative block overflow-hidden rounded-[12px]">
             <img src={cover(story)} alt={story.title} onError={onCoverError(story.title)} loading="lazy" className="aspect-[0.75] w-full bg-[#EBE4FB] object-cover transition group-hover:scale-[1.03] dark:bg-[#14100D]" />
-            <span className="absolute bottom-1.5 left-1.5 flex items-center gap-0.5 rounded-full bg-black/45 px-1.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm"><Heart className="h-3 w-3 fill-[#F5B941] text-[#F5B941]" />{formatStat(story.likes || 0)}</span>
+            <span className="absolute bottom-1.5 start-1.5 flex items-center gap-0.5 rounded-full bg-black/45 px-1.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm"><Heart className="h-3 w-3 fill-[#F5B941] text-[#F5B941]" />{formatStat(story.likes || 0)}</span>
           </span>
           <h3 className="mt-1.5 line-clamp-2 min-h-[2.5em] px-0.5 text-[12px] font-medium leading-tight text-[#241A14] dark:text-[#F1E8DA] sm:text-sm">{story.title}</h3>
         </button>
         <div className="mt-1 flex items-center justify-between gap-1 px-0.5 text-[11px] text-[#9A8F86]">
-          <button onClick={() => onViewProfile?.(story.authorId)} className="min-w-0 truncate text-left hover:text-[#7C3AED]">{story.authorName}</button>
+          <button onClick={() => onViewProfile?.(story.authorId)} className="min-w-0 truncate text-start hover:text-[#7C3AED]">{story.authorName}</button>
           <span className="flex shrink-0 items-center gap-0.5"><BookOpen className="h-3 w-3 text-[#7C3AED] dark:text-[#B9A2F1]" />{story.chapters.length}</span>
         </div>
       </article>)}
@@ -249,13 +254,13 @@ export default function HomeView({
   );
 
   return (
-    <div className="home-redesign mx-auto w-full max-w-6xl px-[18px] pt-2 pb-8 text-left text-[#241A14] dark:text-[#F1E8DA] sm:px-7 lg:px-10 lg:pt-7">
+    <div className="home-redesign mx-auto w-full max-w-6xl px-[18px] pt-2 pb-8 text-[#241A14] dark:text-[#F1E8DA] sm:px-7 lg:px-10 lg:pt-7 text-start">
       <header className="mb-5">
-        <p className="plume-hand -rotate-2 origin-left text-[24px] leading-none text-[#7C3AED] dark:text-[#B9A2F1]">{greeting.message.toLowerCase()} {currentUser.username.replace(/^@/, '').split(' ')[0]},</p>
-        <h1 className="mt-0.5 font-serif text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1] sm:text-[30px]">Que veux-tu lire aujourd'hui ?</h1>
+        <p className="plume-hand -rotate-2 origin-left rtl:origin-right text-[24px] leading-none text-[#7C3AED] dark:text-[#B9A2F1]">{t(`greeting.${GREETING_KEYS[greeting.message] ?? 'evening'}`, { name: currentUser.username.replace(/^@/, '').split(' ')[0] })}</p>
+        <h1 className="mt-0.5 font-serif text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1] sm:text-[30px]">{t('header.title')}</h1>
         <form role="search" onSubmit={e => { e.preventDefault(); if (searchText.trim()) onOpenLibrary?.(searchText.trim()); }} className="relative mt-3">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7C3AED] dark:text-[#B9A2F1]" />
-          <input type="search" aria-label="Rechercher un livre ou un auteur" value={searchText} onChange={e => setSearchText(e.target.value)} placeholder="Que cherches-tu ?" className="h-12 w-full rounded-full border-0 bg-[#F3EFF9] pl-12 pr-4 text-[14px] text-[#241A14] placeholder:text-[#9A8F86] outline-none focus:ring-2 focus:ring-[#7C3AED]/40 dark:bg-[#1E1814] dark:text-[#F1E8DA] dark:placeholder:text-[#9A8F86]" />
+          <Search className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7C3AED] dark:text-[#B9A2F1]" />
+          <input type="search" aria-label={t('search.aria')} value={searchText} onChange={e => setSearchText(e.target.value)} placeholder={t('search.placeholder')} className="h-12 w-full rounded-full border-0 bg-[#F3EFF9] ps-12 pe-4 text-[14px] text-[#241A14] placeholder:text-[#9A8F86] outline-none focus:ring-2 focus:ring-[#7C3AED]/40 dark:bg-[#1E1814] dark:text-[#F1E8DA] dark:placeholder:text-[#9A8F86]" />
         </form>
       </header>
       {/* RÉSULTATS DE RECHERCHE (livres + comptes) — remplacent le fil tant
@@ -281,19 +286,19 @@ export default function HomeView({
             {bookResults.length > 0 && (
               <section className="space-y-2">
                 <h3 className="font-extrabold text-[11px] uppercase tracking-widest text-[#6A2FCF] dark:text-[#B9A2F1] flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5" /> Livres ({bookResults.length})
+                  <BookOpen className="w-3.5 h-3.5" /> {t('search.books', { count: bookResults.length })}
                 </h3>
                 <div className="space-y-1.5">
                   {bookResults.map((s) => (
                     <button
                       key={s.id}
                       onClick={() => onSelectStory(s)}
-                      className="w-full flex items-center gap-3 min-h-[56px] p-2.5 rounded-2xl bg-white dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#B9A2F1] dark:hover:border-[#8656E6] transition text-left"
+                      className="w-full flex items-center gap-3 min-h-[56px] p-2.5 rounded-2xl bg-white dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#B9A2F1] dark:hover:border-[#8656E6] transition text-start"
                     >
                       <img src={optimizedImage(s.cover, 120)} alt={s.title} className="w-10 h-14 rounded-lg object-cover shrink-0 bg-[#EBE4FB] dark:bg-[#1E1814]" referrerPolicy="no-referrer" />
                       <div className="min-w-0 flex-1">
                         <p className="text-[15px] font-serif font-black text-[#241A14] dark:text-[#F1E8DA] truncate">{s.title}</p>
-                        <p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] truncate">Par {s.authorName} · {s.genre}</p>
+                        <p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] truncate">{t('search.byAuthorGenre', { author: s.authorName, genre: labelGenre(s.genre) })}</p>
                       </div>
                     </button>
                   ))}
@@ -305,14 +310,14 @@ export default function HomeView({
             {userResults.length > 0 && (
               <section className="space-y-2">
                 <h3 className="font-extrabold text-[11px] uppercase tracking-widest text-[#6A2FCF] dark:text-[#B9A2F1] flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5" /> Comptes ({userResults.length})
+                  <Users className="w-3.5 h-3.5" /> {t('search.accounts', { count: userResults.length })}
                 </h3>
                 <div className="space-y-1.5">
                   {userResults.map((u) => (
                     <button
                       key={u.id}
                       onClick={() => onViewProfile?.(u.id)}
-                      className="w-full flex items-center gap-3 min-h-[56px] p-2.5 rounded-2xl bg-white dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#B9A2F1] dark:hover:border-[#8656E6] transition text-left"
+                      className="w-full flex items-center gap-3 min-h-[56px] p-2.5 rounded-2xl bg-white dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#B9A2F1] dark:hover:border-[#8656E6] transition text-start"
                     >
                       {u.avatar ? (
                         <img
@@ -331,7 +336,7 @@ export default function HomeView({
                           {u.username}
                           {u.isVerified && <VerifiedBadge size="sm" />}
                         </p>
-                        <p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] truncate">{u.bio || 'Membre de la communauté'}</p>
+                        <p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] truncate">{u.bio || t('search.communityMember')}</p>
                       </div>
                     </button>
                   ))}
@@ -340,7 +345,7 @@ export default function HomeView({
             )}
 
             {bookResults.length === 0 && userResults.length === 0 && (
-              <p className="text-center text-sm text-[#6B5A48] dark:text-[#B8A992] py-12">Aucun résultat pour « {searchText.trim()} ».</p>
+              <p className="text-center text-sm text-[#6B5A48] dark:text-[#B8A992] py-12">{t('search.noResults', { query: searchText.trim() })}</p>
             )}
           </div>
         );
@@ -348,20 +353,20 @@ export default function HomeView({
 
 
       {!searchText.trim() && <div className="space-y-7 sm:space-y-9">
-        {resumeInfo && <section id="resume-reading-card" aria-label="Continuer la lecture">
-          {sectionHead('Continuer la lecture', onOpenPersonalLibrary, 'Voir ma bibliothèque')}
+        {resumeInfo && <section id="resume-reading-card" aria-label={t('resume.title')}>
+          {sectionHead(t('resume.title'), onOpenPersonalLibrary, t('resume.seeLibrary'))}
           <div className="-mx-[18px] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[18px] pb-2 scrollbar-none sm:-mx-7 sm:px-7 lg:mx-0 lg:px-0">
             {(continueList.length ? continueList : [resumeInfo]).map(item => <article key={item.story.id} className="relative flex w-[86%] max-w-[420px] shrink-0 snap-start gap-3.5 rounded-[20px] bg-[#F3EFF9] p-3 dark:bg-[#1E1814]">
-              <button onClick={() => onSelectStory(item.story)} aria-label={`Reprendre ${item.story.title}`} className="relative h-[150px] w-[100px] shrink-0 overflow-hidden rounded-[12px] shadow-[0_4px_14px_rgba(36,26,20,.14)]">
+              <button onClick={() => onSelectStory(item.story)} aria-label={t('resume.resumeBook', { title: item.story.title })} className="relative h-[150px] w-[100px] shrink-0 overflow-hidden rounded-[12px] shadow-[0_4px_14px_rgba(36,26,20,.14)]">
                 <img src={cover(item.story, 220)} alt={item.story.title} onError={onCoverError(item.story.title)} className="h-full w-full object-cover" />
                 <span className="absolute inset-x-1.5 bottom-1.5 flex h-5 items-center overflow-hidden rounded-full bg-black/45 backdrop-blur-sm">
-                  <span role="progressbar" aria-label="Progression de lecture" aria-valuenow={Math.round(item.percent)} aria-valuemin={0} aria-valuemax={100} className="absolute inset-y-0 left-0 rounded-full bg-[#9B78EA]" style={{ width: `${item.percent}%` }} />
-                  <span className="relative w-full text-center text-[11px] font-bold text-white">{Math.round(item.percent)} %</span>
+                  <span role="progressbar" aria-label={t('resume.progress')} aria-valuenow={Math.round(item.percent)} aria-valuemin={0} aria-valuemax={100} className="absolute inset-y-0 start-0 rounded-full bg-[#9B78EA]" style={{ width: `${item.percent}%` }} />
+                  <span className="relative w-full text-center text-[11px] font-bold text-white">{formatNumber(Math.round(item.percent) / 100, { style: 'percent' })}</span>
                 </span>
               </button>
               <div className="flex min-w-0 flex-1 flex-col py-0.5">
-                <button onClick={() => onSelectStory(item.story)} className="pr-7 text-left"><h3 className="line-clamp-2 font-serif text-[16px] font-semibold leading-snug text-[#241A14] dark:text-[#F1E8DA]">{item.story.title}</h3></button>
-                <p className="mt-0.5 truncate text-[11px] text-[#9A8F86]">{item.story.authorName} · Chapitre {item.chapterIndex + 1}</p>
+                <button onClick={() => onSelectStory(item.story)} className="pe-7 text-start"><h3 className="line-clamp-2 font-serif text-[16px] font-semibold leading-snug text-[#241A14] dark:text-[#F1E8DA]">{item.story.title}</h3></button>
+                <p className="mt-0.5 truncate text-[11px] text-[#9A8F86]">{t('resume.authorChapter', { author: item.story.authorName, chapter: item.chapterIndex + 1 })}</p>
                 <p className="truncate text-[11px] text-[#9A8F86]">{genresOf(item.story)}</p>
                 {item.story.description && <p className="mt-1.5 line-clamp-3 font-serif text-[12px] italic leading-snug text-[#6B5A48] dark:text-[#B8A992]">{item.story.description}</p>}
                 <div className="mt-auto flex items-center justify-between pt-1.5 text-[12px] text-[#6B5A48] dark:text-[#B8A992]">
@@ -369,25 +374,25 @@ export default function HomeView({
                   <span className="flex items-center gap-2 text-[#7C3AED] dark:text-[#B9A2F1]"><Eye className="h-3.5 w-3.5" /><BookOpen className="h-3.5 w-3.5" /></span>
                 </div>
               </div>
-              <button aria-label="Options de la lecture" aria-expanded={resumeMenu && resumeInfo.story.id === item.story.id} onClick={() => setResumeMenu(!resumeMenu)} className={`absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center text-[#9A8F86] ${item.story.id === resumeInfo.story.id ? '' : 'hidden'}`}><MoreHorizontal className="h-5 w-5" /></button>
+              <button aria-label={t('resume.options')} aria-expanded={resumeMenu && resumeInfo.story.id === item.story.id} onClick={() => setResumeMenu(!resumeMenu)} className={`absolute end-0.5 top-0.5 flex h-11 w-11 items-center justify-center text-[#9A8F86] ${item.story.id === resumeInfo.story.id ? '' : 'hidden'}`}><MoreHorizontal className="h-5 w-5" /></button>
             </article>)}
           </div>
-          {resumeMenu && <><button aria-label="Fermer les options" className="fixed inset-0 z-10 cursor-default" onClick={() => setResumeMenu(false)} /><div className="relative z-20 -mt-1 ml-auto w-fit rounded-[16px] bg-white p-1.5 text-[13px] shadow-[0_8px_24px_rgba(36,26,20,.12)] dark:bg-[#1E1814]">
-            <button className="block w-full rounded-lg p-2 text-left min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { onToggleFavorite(resumeInfo.story.id); setResumeMenu(false); }}>{favorites.includes(resumeInfo.story.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button>
-            <button className="block w-full rounded-lg p-2 text-left min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { void handleShareStory(resumeInfo.story); setResumeMenu(false); }}>Partager ce récit</button>
+          {resumeMenu && <><button aria-label={t('resume.closeOptions')} className="fixed inset-0 z-10 cursor-default" onClick={() => setResumeMenu(false)} /><div className="relative z-20 -mt-1 ms-auto w-fit rounded-[16px] bg-white p-1.5 text-[13px] shadow-[0_8px_24px_rgba(36,26,20,.12)] dark:bg-[#1E1814]">
+            <button className="block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { onToggleFavorite(resumeInfo.story.id); setResumeMenu(false); }}>{favorites.includes(resumeInfo.story.id) ? t('resume.removeFavorite') : t('resume.addFavorite')}</button>
+            <button className="block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { void handleShareStory(resumeInfo.story); setResumeMenu(false); }}>{t('resume.share')}</button>
           </div></>}
         </section>}
 
-        <section aria-label="Sélection pour toi">
-          {sectionHead('Sélection pour toi', () => onOpenLibrary?.())}
-          <div aria-label="Filtrer par genre" className="-mx-[18px] mb-3 flex gap-2 overflow-x-auto px-[18px] pb-1 scrollbar-none sm:mx-0 sm:px-0">
-            {genres.map(genre => <button key={genre} aria-pressed={genreFilter === genre} onClick={() => setGenreFilter(genre)} className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold transition ${genreFilter === genre ? 'bg-[#7C3AED] text-white dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'bg-[#F3EFF9] text-[#6B5A48] hover:bg-[#EBE4FB] dark:bg-[#1E1814] dark:text-[#B8A992]'}`}>{genre}</button>)}
+        <section aria-label={t('forYou.title')}>
+          {sectionHead(t('forYou.title'), () => onOpenLibrary?.())}
+          <div aria-label={t('forYou.filterByGenre')} className="-mx-[18px] mb-3 flex gap-2 overflow-x-auto px-[18px] pb-1 scrollbar-none sm:mx-0 sm:px-0">
+            {genres.map(genre => <button key={genre} aria-pressed={genreFilter === genre} onClick={() => setGenreFilter(genre)} className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold transition ${genreFilter === genre ? 'bg-[#7C3AED] text-white dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'bg-[#F3EFF9] text-[#6B5A48] hover:bg-[#EBE4FB] dark:bg-[#1E1814] dark:text-[#B8A992]'}`}>{genre === ALL_GENRES ? t('forYou.all') : labelGenre(genre)}</button>)}
           </div>
-          {visibleBooks.length ? bookGrid(visibleBooks) : <div className="rounded-[20px] bg-[#F3EFF9] p-6 text-center text-[14px] text-[#6B5A48] dark:bg-[#1E1814] dark:text-[#B8A992]">{publishedStories.length ? 'Aucun récit dans ce genre pour le moment.' : 'Les premières histoires arrivent bientôt. Ton prochain coup de cœur t’attend ici.'}</div>}
+          {visibleBooks.length ? bookGrid(visibleBooks) : <div className="rounded-[20px] bg-[#F3EFF9] p-6 text-center text-[14px] text-[#6B5A48] dark:bg-[#1E1814] dark:text-[#B8A992]">{publishedStories.length ? t('forYou.emptyGenre') : t('forYou.emptyAll')}</div>}
         </section>
 
-        {featuredStory && trendingStories.length > 0 && <section aria-label="Tendances">
-          {sectionHead('Tendances', () => onOpenLibrary?.())}
+        {featuredStory && trendingStories.length > 0 && <section aria-label={t('trending.title')}>
+          {sectionHead(t('trending.title'), () => onOpenLibrary?.())}
           {bookGrid(trendingStories.slice(0, 6))}
         </section>}
       {/* SECTION: LIVRES TÉLÉCHARGÉS (disponibles hors ligne) */}
@@ -395,7 +400,7 @@ export default function HomeView({
         <section className="space-y-3">
           <h2 className="flex items-center gap-2 font-serif text-[20px] font-semibold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1] sm:text-2xl">
             <Download className="h-5 w-5 text-[#7C3AED] dark:text-[#B9A2F1]" />
-            <span>Disponibles hors ligne <span className="text-[14px] font-normal text-[#9A8F86]">({offlineBooks.length})</span></span>
+            <span>{t('offline.title')} <span className="text-[14px] font-normal text-[#9A8F86]">({offlineBooks.length})</span></span>
           </h2>
           <div className="flex space-x-3 overflow-x-auto pb-2 scrollbar-none lg:grid lg:grid-cols-5 lg:gap-4 lg:space-x-0 lg:overflow-visible">
             {offlineBooks.map((book) => (
@@ -407,12 +412,12 @@ export default function HomeView({
                   {book.cover && (
                     <img src={optimizedImage(book.cover, 220)} alt={book.title} onError={onCoverError(book.title)} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                   )}
-                  <span className="absolute top-1.5 left-1.5 text-[11px] bg-[#EBE4FB] text-[#5626A8] rounded-full font-extrabold px-1.5 py-0.5 rounded">Hors ligne</span>
+                  <span className="absolute top-1.5 start-1.5 text-[11px] bg-[#EBE4FB] text-[#5626A8] rounded-full font-extrabold px-1.5 py-0.5 rounded">{t('offline.badge')}</span>
                   <button
                     onClick={(e) => { e.stopPropagation(); removeDownload(book.id); }}
-                    className="absolute top-0 right-0 h-11 w-11 flex items-center justify-center"
-                    aria-label="Retirer le téléchargement"
-                    title="Retirer le téléchargement"
+                    className="absolute top-0 end-0 h-11 w-11 flex items-center justify-center"
+                    aria-label={t('offline.remove')}
+                    title={t('offline.remove')}
                   >
                     <span className="p-1.5 rounded-full bg-[#F5F2FD] border border-[#ECE7F3] text-[#241A14] hover:bg-[#EBE4FB] transition"><Trash2 className="w-3 h-3" /></span>
                   </button>
@@ -433,20 +438,20 @@ export default function HomeView({
             onClick={() => setShareStory(null)} 
           />
 
-          <div role="dialog" aria-modal="true" aria-label="Partager le récit" className="relative w-full max-w-xl bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] rounded-t-[28px] border-t-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_-4px_24px_rgba(124,58,237,0.12)] animate-slide-up flex flex-col px-5 pt-3 space-y-5" style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
+          <div role="dialog" aria-modal="true" aria-label={t('share.title')} className="relative w-full max-w-xl bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] rounded-t-[28px] border-t-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_-4px_24px_rgba(124,58,237,0.12)] animate-slide-up flex flex-col px-5 pt-3 space-y-5" style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
             
             {/* Top little handle grip indicator */}
             <div className="w-10 h-1 bg-[#D7C9F7] dark:bg-[#3A2F27] rounded-full mx-auto" />
 
             <div className="flex justify-between items-center gap-3 border-b-[1.5px] border-dashed border-[#D7C9F7] dark:border-[#3A2F27] pb-3">
-              <div className="text-left min-w-0">
-                <span className="text-[11px] tracking-wider uppercase font-bold text-[#6A2FCF] dark:text-[#B9A2F1] block">Partager le récit</span>
+              <div className="text-start min-w-0">
+                <span className="text-[11px] tracking-wider uppercase font-bold text-[#6A2FCF] dark:text-[#B9A2F1] block">{t('share.title')}</span>
                 <p className="font-serif font-black text-[18px] leading-tight line-clamp-1">{shareStory.title}</p>
               </div>
               <button 
                 id="close-home-share-modal"
                 onClick={() => setShareStory(null)}
-                aria-label="Fermer"
+                aria-label={t('common:close')}
                 className="h-11 w-11 shrink-0 flex items-center justify-center rounded-full border-[1.5px] border-[#ECE7F3] bg-[#F5F2FD] text-[#241A14] hover:bg-[#EBE4FB] dark:border-[#3A2F27] dark:bg-[#14100D] dark:text-[#F1E8DA]"
               >
                 <CloseIcon className="w-5 h-5" />
@@ -475,7 +480,7 @@ export default function HomeView({
 
             {/* Copie manuelle du lien réel */}
             <div className="pt-3 border-t-[1.5px] border-dashed border-[#D7C9F7] dark:border-[#3A2F27] flex items-center gap-2">
-              <div className="flex-1 min-w-0 bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] p-2.5 rounded-xl text-[12px] text-[#5C4F44] dark:text-[#B8A992] font-mono truncate select-all">
+              <div className="flex-1 min-w-0 bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] p-2.5 rounded-xl text-[12px] text-[#5C4F44] dark:text-[#B8A992] font-mono truncate select-all" dir="ltr">
                 {storyShareUrl(shareStory.id)}
               </div>
               <button
@@ -484,7 +489,7 @@ export default function HomeView({
                 className="min-h-[44px] px-4 bg-[#7C3AED] hover:bg-[#6A2FCF] text-white rounded-full text-[13px] font-bold flex items-center gap-1.5 shrink-0 transition duration-200"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? 'Copié' : 'Copier'}</span>
+                <span>{copied ? t('share.copied') : t('share.copy')}</span>
               </button>
             </div>
 

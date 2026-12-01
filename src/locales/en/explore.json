@@ -1,0 +1,53 @@
+{
+  "header": {
+    "title": "Explore",
+    "subtitle": "All PLUME stories, right at your fingertips."
+  },
+  "savedFilters": {
+    "title": "My saved filters",
+    "delete": "Delete this filter",
+    "save": "Save this filter",
+    "namePlaceholder": "Name (e.g. Dark thrillers)",
+    "ok": "OK",
+    "savedToast": "Filter saved. You’ll find it at the top of the page."
+  },
+  "search": {
+    "placeholder": "Title, author, keyword, tag…",
+    "clear": "Clear search"
+  },
+  "filters": {
+    "genre": "Literary genre",
+    "allGenres": "All genres",
+    "sortBy": "Sort by"
+  },
+  "sort": {
+    "trending": "Trending",
+    "reads": "Most popular",
+    "rating": "Top rated",
+    "newest": "Newest",
+    "favorites": "Most favorited",
+    "chapters": "Most chapters"
+  },
+  "results": {
+    "count": "Results: {{count}}",
+    "clearAll": "Clear all",
+    "profiles": "Profiles ({{count}})"
+  },
+  "profile": {
+    "sendMessage": "Send a message",
+    "viewAuthor": "View this author",
+    "viewAuthorProfile": "View the author’s profile",
+    "byAuthor": "By {{author}}"
+  },
+  "empty": {
+    "title": "No results found",
+    "hint": "Change your search, pick another genre or turn off filters to discover new stories.",
+    "reset": "Reset filters"
+  },
+  "authorModal": {
+    "badge": "PLUME author",
+    "fallbackBio": "Author on PLUME — writes mostly: {{genre}}.",
+    "profile": "Profile",
+    "message": "Message"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "chapterN": "Capítulo {{n}}",
+  "chapterTemplate": "Capítulo {{n}}: ",
+  "chapterFallback": "Capítulo",
+  "placeholder": "Empieza tu capítulo…",
+  "draftRestoreConfirm": "Se encontró un borrador sin guardar de este capítulo. ¿Restaurarlo?",
+  "formattingLossConfirm": "Esto reorganiza el texto: se perderá el formato (negrita / cursiva / subrayado). ¿Continuar?",
+  "rewriteConfirm": "¿Reemplazar tu texto por la versión reescrita? (Se reorganizará en párrafos.)",
+  "deleteConfirm": "¿Eliminar este capítulo?",
+  "status": {
+    "published": "Publicado",
+    "draft": "Borrador"
+  },
+  "header": {
+    "backAria": "Volver (cambios guardados automáticamente)",
+    "backTitle": "Volver — tus cambios se guardan automáticamente",
+    "titlePlaceholder": "Título del capítulo",
+    "saving": "Guardando…",
+    "autoSaved": "Guardado automáticamente",
+    "savingShort": "Guardando…",
+    "upToDate": "Al día",
+    "publishedTitle": "Capítulo publicado — toca para volver a borrador",
+    "draftTitle": "Borrador — toca para publicar",
+    "toDraft": "Volver a borrador",
+    "publish": "Publicar capítulo",
+    "summary": "Índice"
+  },
+  "toolbar": {
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "underline": "Subrayado",
+    "separator": "Separador",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "assistant": "Asistente de escritura IA",
+    "immersion": "Modo inmersión"
+  },
+  "ai": {
+    "titles": {
+      "menu": "Asistente de escritura",
+      "paragraphs": "Dividir en párrafos",
+      "typo": "Tipografía francesa",
+      "analyze": "Análisis del texto",
+      "summary": "Resumen exprés",
+      "rewrite": "Reescribir (IA)",
+      "title": "Título del capítulo"
+    },
+    "menu": {
+      "paragraphs": "Dividir en párrafos",
+      "paragraphsDesc": "Divide un bloque largo en párrafos legibles (IA si está disponible).",
+      "typo": "Tipografía francesa",
+      "typoDesc": "Corrige espacios, puntuación, mayúsculas y apóstrofos según las reglas tipográficas francesas (IA si está disponible).",
+      "title": "Sugerir un título",
+      "titleDesc": "Títulos de capítulo inspirados en el contenido.",
+      "analyze": "Analizar el texto",
+      "analyzeDesc": "Estadísticas, frases largas, repeticiones, consejos de escritura.",
+      "summary": "Resumen exprés",
+      "summaryDesc": "Un resumen claro de tu capítulo (redactado por la IA si está disponible).",
+      "rewrite": "Reescribir el pasaje",
+      "rewriteDesc": "Mejora el estilo y la fluidez sin cambiar la historia."
+    },
+    "badge": "IA",
+    "apply": "Aplicar",
+    "insertTop": "Insertar al inicio",
+    "replace": "Reemplazar",
+    "backToMenu": "Volver al menú"
+  },
+  "notes": {
+    "paragraphs": {
+      "tooShort": "Escribe o pega primero un texto algo más largo (al menos ~25 palabras) para que el asistente pueda dividirlo.",
+      "busy": "El asistente está dividiendo tu texto…",
+      "single": "El texto ya forma un bloque coherente: no se encontró otra división.",
+      "proposedAi": "Párrafos propuestos por la IA: {{count}} (a partir de {{words}} palabras).",
+      "proposedLocal": "Párrafos propuestos: {{count}} (a partir de {{words}} palabras).",
+      "proposed": "Párrafos propuestos: {{count}}."
+    },
+    "typo": {
+      "empty": "Escribe primero algo de texto para limpiar.",
+      "busy": "El asistente está limpiando la tipografía…",
+      "ai": "Tipografía corregida por la IA. Revísala antes de aplicar.",
+      "none": "Nada que corregir: tu tipografía es impecable.",
+      "changes": "Correcciones (puntuación, espacios, mayúsculas): {{count}}.",
+      "local": "Tipografía limpiada localmente."
+    },
+    "title": {
+      "tooShort": "Escribe un poco más para sugerencias más precisas.",
+      "busy": "El asistente está pensando títulos…",
+      "ai": "Títulos propuestos por la IA. Toca uno para usarlo.",
+      "local": "Sugerencias generadas localmente. Toca una para usarla.",
+      "fallback": "Sugerencias locales."
+    },
+    "analyze": {
+      "tooShort": "Escribe al menos unas treinta palabras para un análisis útil.",
+      "busy": "El asistente está analizando tu texto…",
+      "ai": "Consejos redactados por la IA."
+    },
+    "summary": {
+      "tooShort": "Escribe un poco más de texto para obtener un resumen.",
+      "busy": "El asistente está redactando un resumen…",
+      "ai": "Resumen redactado por la IA.",
+      "local": "Resumen creado con las frases clave de tu texto.",
+      "fallback": "Resumen local."
+    },
+    "rewrite": {
+      "tooShort": "Escribe al menos unas veinte palabras para reescribir.",
+      "busy": "El asistente está reescribiendo tu texto…",
+      "ai": "Versión reescrita por la IA. Revísala antes de aplicar.",
+      "local": "Mejora local: tipografía (reglas francesas) y estructura cuidadas. Revisa antes de aplicar.",
+      "localFallback": "Mejora local realizada. Revisa antes de aplicar."
+    }
+  },
+  "tips": {
+    "longAvg": "Frases largas de media ({{count}} palabras): corta algunas para dar ritmo.",
+    "longSentences": "Frases de más de 30 palabras: {{count}} — revísalas.",
+    "repeated": "Palabras repetidas: {{words}}. Varía el vocabulario.",
+    "adverbs": "Muchos adverbios ({{count}}): prefiere verbos precisos.",
+    "weakVerbs": "Verbos débiles frecuentes (ser/tener/hacer/decir): busca verbos de acción.",
+    "startRepeats": "Varias frases empiezan por «{{word}}»: varía tus comienzos.",
+    "richness": "Riqueza léxica baja ({{pct}}): diversifica tu vocabulario.",
+    "balanced": "Texto equilibrado: nada importante que señalar. ¡Sigue así!"
+  },
+  "stats": {
+    "words": "Palabras",
+    "sentences": "Frases",
+    "reading": "Lectura",
+    "minutes": "{{count}} min",
+    "paragraphs": "Párrafos",
+    "avgSentence": "Frase media",
+    "wordsValue": "{{count}} palabras",
+    "richness": "Riqueza",
+    "dialogue": "Diálogo",
+    "adverbs": "Adverbios",
+    "weakVerbs": "Verbos débiles",
+    "tips": "Consejos",
+    "repeatedWords": "Palabras repetidas",
+    "longestSentences": "Frases más largas"
+  },
+  "toc": {
+    "title": "Capítulos — {{count}} palabras aquí",
+    "untitled": "Sin título",
+    "newChapter": "+ Nuevo capítulo"
+  }
+}

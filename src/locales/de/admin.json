@@ -1,0 +1,58 @@
+{
+  "title": "Moderationsbereich",
+  "subtitle": "Sorge für die Sicherheit von PLUME, vergib Echtheitszertifikate und bearbeite Meldungen der Community.",
+  "stats": {
+    "members": "Aktive Mitglieder",
+    "manageAccounts": "Konten verwalten →",
+    "publications": "Veröffentlichungen",
+    "publishedCount": "Veröffentlichte Geschichten: {{count}}",
+    "reports": "Offene Meldungen",
+    "handleReports": "Meldungen bearbeiten →",
+    "reads": "Lesungen gesamt",
+    "readsHint": "Kapitelaufrufe gesamt"
+  },
+  "tabs": {
+    "reports": "Meldungen ({{count}})",
+    "certifications": "Autoren-Zertifizierung"
+  },
+  "noReason": "Kein Grund angegeben.",
+  "reasonLabel": "Meldegrund:",
+  "roleLine": "{{email}} • Rolle: {{role}}",
+  "stories": {
+    "title": "Gemeldete Geschichten ({{count}})",
+    "emptyTitle": "Keine gemeldeten Geschichten",
+    "emptyDesc": "Super! Alle Geschichten halten sich an die PLUME-Richtlinien.",
+    "badge": "Gemeldete Geschichte",
+    "synopsis": "Inhalt: {{text}}",
+    "author": "Autor: <b>{{name}}</b>",
+    "genre": "Genre: <b>{{genre}}</b>",
+    "restore": "Geschichte freigeben",
+    "delete": "Geschichte löschen",
+    "dismissedToast": "Die Meldung zu „{{title}}“ wurde verworfen.",
+    "deleteConfirm": "„{{title}}“ endgültig löschen und die Veröffentlichung zurückziehen?"
+  },
+  "users": {
+    "title": "Gemeldete Konten ({{count}})",
+    "emptyTitle": "Keine gemeldeten Konten",
+    "emptyDesc": "Alle PLUME-Mitglieder verhalten sich vorbildlich.",
+    "badge": "Gemeldetes Konto",
+    "restore": "Konto freigeben",
+    "ban": "Konto sperren",
+    "dismissedToast": "Die Meldung zu @{{username}} wurde verworfen.",
+    "banConfirm": "@{{username}} dauerhaft von PLUME sperren?",
+    "bannedToast": "Das Konto @{{username}} wurde gesperrt."
+  },
+  "certif": {
+    "title": "PLUME-Echtheitszertifikate",
+    "suspended": "Gesperrt",
+    "featureTitle": "Dieses Konto hervorheben",
+    "feature": "Im Fokus",
+    "featuredOn": "Im Fokus ✓",
+    "revoke": "Zertifikat entziehen",
+    "certify": "Zertifizieren (Autor)",
+    "authorsOnly": "Zertifizierung nur für Autoren",
+    "reactivate": "Reaktivieren",
+    "ban": "Sperren",
+    "banConfirm": "@{{username}} von PLUME sperren? (umkehrbar)"
+  }
+}

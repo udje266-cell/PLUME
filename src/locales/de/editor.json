@@ -1,0 +1,143 @@
+{
+  "chapterN": "Kapitel {{n}}",
+  "chapterTemplate": "Kapitel {{n}}: ",
+  "chapterFallback": "Kapitel",
+  "placeholder": "Beginne dein Kapitel…",
+  "draftRestoreConfirm": "Für dieses Kapitel wurde ein ungespeicherter Entwurf gefunden. Wiederherstellen?",
+  "formattingLossConfirm": "Das ordnet den Text neu: Formatierungen (fett / kursiv / unterstrichen) gehen verloren. Fortfahren?",
+  "rewriteConfirm": "Deinen Text durch die neue Fassung ersetzen? (Er wird in Absätze umformatiert.)",
+  "deleteConfirm": "Dieses Kapitel löschen?",
+  "status": {
+    "published": "Veröffentlicht",
+    "draft": "Entwurf"
+  },
+  "header": {
+    "backAria": "Zurück (Änderungen werden automatisch gespeichert)",
+    "backTitle": "Zurück — deine Änderungen werden automatisch gespeichert",
+    "titlePlaceholder": "Kapiteltitel",
+    "saving": "Wird gespeichert…",
+    "autoSaved": "Automatisch gespeichert",
+    "savingShort": "Speichern…",
+    "upToDate": "Aktuell",
+    "publishedTitle": "Kapitel veröffentlicht — tippen, um es wieder zum Entwurf zu machen",
+    "draftTitle": "Entwurf — tippen zum Veröffentlichen",
+    "toDraft": "Zurück zum Entwurf",
+    "publish": "Kapitel veröffentlichen",
+    "summary": "Inhalt"
+  },
+  "toolbar": {
+    "bold": "Fett",
+    "italic": "Kursiv",
+    "underline": "Unterstrichen",
+    "separator": "Trenner",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "assistant": "KI-Schreibassistent",
+    "immersion": "Fokusmodus"
+  },
+  "ai": {
+    "titles": {
+      "menu": "Schreibassistent",
+      "paragraphs": "In Absätze teilen",
+      "typo": "Französische Typografie",
+      "analyze": "Textanalyse",
+      "summary": "Kurzfassung",
+      "rewrite": "Umschreiben (KI)",
+      "title": "Kapiteltitel"
+    },
+    "menu": {
+      "paragraphs": "In Absätze teilen",
+      "paragraphsDesc": "Teilt einen langen Block in lesbare Absätze (KI, wenn verfügbar).",
+      "typo": "Französische Typografie",
+      "typoDesc": "Korrigiert Abstände, Satzzeichen, Großschreibung und Apostrophe nach französischen Typografieregeln (KI, wenn verfügbar).",
+      "title": "Titel vorschlagen",
+      "titleDesc": "Kapiteltitel, inspiriert vom Inhalt.",
+      "analyze": "Text analysieren",
+      "analyzeDesc": "Statistiken, lange Sätze, Wiederholungen, Schreibtipps.",
+      "summary": "Kurzfassung",
+      "summaryDesc": "Eine klare Zusammenfassung deines Kapitels (von der KI, wenn verfügbar).",
+      "rewrite": "Passage umschreiben",
+      "rewriteDesc": "Verbessert Stil und Lesefluss, ohne die Geschichte zu ändern."
+    },
+    "badge": "KI",
+    "apply": "Übernehmen",
+    "insertTop": "Am Anfang einfügen",
+    "replace": "Ersetzen",
+    "backToMenu": "Zurück zum Menü"
+  },
+  "notes": {
+    "paragraphs": {
+      "tooShort": "Schreib oder füge zuerst einen etwas längeren Text ein (mindestens ~25 Wörter), damit der Assistent ihn teilen kann.",
+      "busy": "Der Assistent teilt deinen Text…",
+      "single": "Der Text bildet bereits einen stimmigen Block: keine weitere Teilung gefunden.",
+      "proposedAi": "Von der KI vorgeschlagene Absätze: {{count}} (aus {{words}} Wörtern).",
+      "proposedLocal": "Vorgeschlagene Absätze: {{count}} (aus {{words}} Wörtern).",
+      "proposed": "Vorgeschlagene Absätze: {{count}}."
+    },
+    "typo": {
+      "empty": "Schreib zuerst etwas Text zum Bereinigen.",
+      "busy": "Der Assistent bereinigt die Typografie…",
+      "ai": "Typografie von der KI korrigiert. Prüfe vor dem Übernehmen.",
+      "none": "Nichts zu korrigieren: deine Typografie ist tadellos.",
+      "changes": "Korrekturen (Satzzeichen, Abstände, Großschreibung): {{count}}.",
+      "local": "Typografie lokal bereinigt."
+    },
+    "title": {
+      "tooShort": "Schreib etwas mehr für treffendere Vorschläge.",
+      "busy": "Der Assistent überlegt sich Titel…",
+      "ai": "Von der KI vorgeschlagene Titel. Tippe auf einen, um ihn zu übernehmen.",
+      "local": "Lokal erzeugte Vorschläge. Tippe auf einen, um ihn zu übernehmen.",
+      "fallback": "Lokale Vorschläge."
+    },
+    "analyze": {
+      "tooShort": "Schreib mindestens etwa dreißig Wörter für eine sinnvolle Analyse.",
+      "busy": "Der Assistent analysiert deinen Text…",
+      "ai": "Tipps von der KI."
+    },
+    "summary": {
+      "tooShort": "Schreib etwas mehr Text für eine Zusammenfassung.",
+      "busy": "Der Assistent schreibt eine Zusammenfassung…",
+      "ai": "Zusammenfassung von der KI.",
+      "local": "Zusammenfassung aus den Schlüsselsätzen deines Textes.",
+      "fallback": "Lokale Zusammenfassung."
+    },
+    "rewrite": {
+      "tooShort": "Schreib mindestens etwa zwanzig Wörter zum Umschreiben.",
+      "busy": "Der Assistent schreibt deinen Text um…",
+      "ai": "Von der KI umgeschriebene Fassung. Prüfe vor dem Übernehmen.",
+      "local": "Lokale Überarbeitung: Typografie (französische Regeln) und Struktur geglättet. Prüfe vor dem Übernehmen.",
+      "localFallback": "Lokale Überarbeitung erledigt. Prüfe vor dem Übernehmen."
+    }
+  },
+  "tips": {
+    "longAvg": "Sätze sind im Schnitt lang ({{count}} Wörter): teile einige für mehr Rhythmus.",
+    "longSentences": "Sätze mit über 30 Wörtern: {{count}} — prüfen.",
+    "repeated": "Wiederholte Wörter: {{words}}. Variiere deinen Wortschatz.",
+    "adverbs": "Viele Adverbien ({{count}}): bevorzuge präzise Verben.",
+    "weakVerbs": "Häufige schwache Verben (sein/haben/machen/sagen): suche nach Handlungsverben.",
+    "startRepeats": "Mehrere Sätze beginnen mit „{{word}}“ — variiere deine Satzanfänge.",
+    "richness": "Geringe Wortvielfalt ({{pct}}): erweitere deinen Wortschatz.",
+    "balanced": "Ausgewogener Text — nichts Wesentliches. Weiter so!"
+  },
+  "stats": {
+    "words": "Wörter",
+    "sentences": "Sätze",
+    "reading": "Lesezeit",
+    "minutes": "{{count}} Min.",
+    "paragraphs": "Absätze",
+    "avgSentence": "Ø Satz",
+    "wordsValue": "{{count}} Wörter",
+    "richness": "Vielfalt",
+    "dialogue": "Dialog",
+    "adverbs": "Adverbien",
+    "weakVerbs": "Schwache Verben",
+    "tips": "Tipps",
+    "repeatedWords": "Wiederholte Wörter",
+    "longestSentences": "Längste Sätze"
+  },
+  "toc": {
+    "title": "Kapitel — {{count}} Wörter hier",
+    "untitled": "Ohne Titel",
+    "newChapter": "+ Neues Kapitel"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "title": "Moderation panel",
+  "subtitle": "Keep PLUME safe, grant authenticity certifications and handle community reports.",
+  "stats": {
+    "members": "Active members",
+    "manageAccounts": "Manage accounts →",
+    "publications": "Publications",
+    "publishedCount": "Published stories: {{count}}",
+    "reports": "Active reports",
+    "handleReports": "Handle reports →",
+    "reads": "Total reads",
+    "readsHint": "Total chapter views"
+  },
+  "tabs": {
+    "reports": "Reports ({{count}})",
+    "certifications": "Author certification"
+  },
+  "noReason": "No reason given.",
+  "reasonLabel": "Report reason:",
+  "roleLine": "{{email}} • Role: {{role}}",
+  "stories": {
+    "title": "Reported stories ({{count}})",
+    "emptyTitle": "No reported stories",
+    "emptyDesc": "Great! Every story follows the PLUME guidelines.",
+    "badge": "Reported story",
+    "synopsis": "Synopsis: {{text}}",
+    "author": "Author: <b>{{name}}</b>",
+    "genre": "Genre: <b>{{genre}}</b>",
+    "restore": "Restore story",
+    "delete": "Delete story",
+    "dismissedToast": "The report on “{{title}}” was dismissed.",
+    "deleteConfirm": "Permanently delete “{{title}}” and unpublish it?"
+  },
+  "users": {
+    "title": "Reported accounts ({{count}})",
+    "emptyTitle": "No reported accounts",
+    "emptyDesc": "Every PLUME member is behaving perfectly.",
+    "badge": "Reported account",
+    "restore": "Restore account",
+    "ban": "Ban account",
+    "dismissedToast": "The report on @{{username}} was dismissed.",
+    "banConfirm": "Permanently ban @{{username}} from PLUME?",
+    "bannedToast": "@{{username}} has been banned."
+  },
+  "certif": {
+    "title": "PLUME authenticity certifications",
+    "suspended": "Suspended",
+    "featureTitle": "Feature this account",
+    "feature": "Featured",
+    "featuredOn": "Featured ✓",
+    "revoke": "Revoke certification",
+    "certify": "Certify (author)",
+    "authorsOnly": "Certification is for authors only",
+    "reactivate": "Reactivate",
+    "ban": "Ban",
+    "banConfirm": "Suspend @{{username}} from PLUME? (reversible)"
+  }
+}

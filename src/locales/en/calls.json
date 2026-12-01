@@ -1,0 +1,23 @@
+{
+  "user": "User",
+  "incoming": "Incoming call…",
+  "calling": "Calling…",
+  "reject": "Decline",
+  "accept": "Accept",
+  "mute": "Mute microphone",
+  "unmute": "Unmute microphone",
+  "noiseEnable": "Turn on noise reduction",
+  "noiseDisable": "Turn off noise reduction",
+  "noiseOnTitle": "Noise reduction: on",
+  "noiseOffTitle": "Noise reduction: off",
+  "hangup": "Hang up",
+  "group": {
+    "fallbackName": "Group",
+    "title": "Group call",
+    "invite": "Group call — {{name}} is calling…",
+    "aMember": "a member",
+    "join": "Join",
+    "participants": "Participants: {{count}} · in progress…",
+    "you": "You"
+  }
+}

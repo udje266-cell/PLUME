@@ -1,0 +1,71 @@
+{
+  "genre": {
+    "scienceFiction": "Ficção científica",
+    "thrillerPolicier": "Suspense e policial",
+    "thriller": "Suspense",
+    "thrillerPsychologique": "Suspense psicológico",
+    "huisClos": "Ambiente fechado",
+    "romance": "Romance",
+    "fantasy": "Fantasia",
+    "fantastique": "Fantástico",
+    "realiste": "Realista",
+    "contemporain": "Contemporâneo",
+    "drame": "Drama",
+    "poesie": "Poesia",
+    "historique": "Histórico",
+    "action": "Ação",
+    "aventure": "Aventura",
+    "mystere": "Mistério",
+    "policier": "Policial",
+    "surnaturel": "Sobrenatural",
+    "horreur": "Terror",
+    "epouvante": "Horror gótico",
+    "dystopie": "Distopia",
+    "comedie": "Comédia",
+    "jeunesse": "Infantojuvenil",
+    "youngAdult": "Jovem adulto",
+    "nouvelle": "Conto",
+    "bibliotheque": "Biblioteca"
+  },
+  "category": {
+    "roman": "Romance",
+    "nouvelle": "Conto",
+    "fanfiction": "Fanfic",
+    "poesie": "Poesia",
+    "essai": "Ensaio"
+  },
+  "ambiance": {
+    "sombre": "Sombrio",
+    "lumineux": "Luminoso",
+    "melancolique": "Melancólico",
+    "captivant": "Envolvente",
+    "onirique": "Onírico",
+    "mysterieux": "Misterioso"
+  },
+  "format": {
+    "romanFleuve": "Saga",
+    "courtMetrageLitteraire": "Curta literário",
+    "recueil": "Coletânea",
+    "microFictions": "Microcontos"
+  },
+  "status": {
+    "brouillon": "Rascunho",
+    "publie": "Publicado",
+    "enCours": "Em andamento",
+    "termine": "Concluído"
+  },
+  "language": {
+    "fr": "Francês",
+    "en": "Inglês",
+    "es": "Espanhol",
+    "pt": "Português",
+    "ar": "Árabe",
+    "de": "Alemão",
+    "francais": "Francês",
+    "anglais": "Inglês",
+    "espagnol": "Espanhol",
+    "portugais": "Português",
+    "arabe": "Árabe",
+    "allemand": "Alemão"
+  }
+}

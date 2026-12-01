@@ -1,0 +1,59 @@
+{
+  "greeting": {
+    "morning": "صباح الخير يا {{name}}،",
+    "afternoon": "مساء الخير يا {{name}}،",
+    "evening": "مساء الخير يا {{name}}،"
+  },
+  "header": {
+    "title": "ماذا تريد أن تقرأ اليوم؟"
+  },
+  "search": {
+    "aria": "ابحث عن كتاب أو مؤلف",
+    "placeholder": "عمّ تبحث؟",
+    "books": "كتب ({{count}})",
+    "accounts": "حسابات ({{count}})",
+    "byAuthorGenre": "بقلم {{author}} · {{genre}}",
+    "communityMember": "عضو في المجتمع",
+    "noResults": "لا نتائج لـ «{{query}}»."
+  },
+  "section": {
+    "seeAll": "عرض الكل",
+    "seeAllOf": "عرض الكل: {{title}}"
+  },
+  "book": {
+    "discover": "اكتشف {{title}}"
+  },
+  "resume": {
+    "title": "متابعة القراءة",
+    "seeLibrary": "عرض مكتبتي",
+    "resumeBook": "استئناف {{title}}",
+    "progress": "تقدّم القراءة",
+    "authorChapter": "{{author}} · الفصل {{chapter}}",
+    "options": "خيارات القراءة",
+    "closeOptions": "إغلاق الخيارات",
+    "addFavorite": "إضافة إلى المفضلة",
+    "removeFavorite": "إزالة من المفضلة",
+    "share": "شارك هذه القصة"
+  },
+  "forYou": {
+    "title": "مختارات لك",
+    "filterByGenre": "تصفية حسب النوع",
+    "all": "الكل",
+    "emptyGenre": "لا توجد قصص من هذا النوع حاليًا.",
+    "emptyAll": "القصص الأولى قادمة قريبًا. قصتك المفضلة التالية بانتظارك هنا."
+  },
+  "trending": {
+    "title": "الرائج"
+  },
+  "offline": {
+    "title": "متاحة دون اتصال",
+    "badge": "دون اتصال",
+    "remove": "إزالة التنزيل"
+  },
+  "share": {
+    "title": "مشاركة القصة",
+    "text": "«{{title}}» بقلم {{author}} على PLUME",
+    "copy": "نسخ",
+    "copied": "تم النسخ"
+  }
+}

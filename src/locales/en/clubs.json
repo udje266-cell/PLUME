@@ -1,0 +1,116 @@
+{
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "moderator": "Moderator",
+    "member": "Member"
+  },
+  "toast": {
+    "actionFailed": "Action not possible.",
+    "networkError": "Network error.",
+    "nameEmpty": "The name can't be empty.",
+    "infoUpdated": "Info updated.",
+    "chooseImage": "Please choose an image.",
+    "imageTooLarge": "Image too large (5 MB max).",
+    "photoUpdated": "Photo updated.",
+    "imageUploadFailed": "Image upload failed.",
+    "linkCopied": "Link copied.",
+    "newLink": "New link generated.",
+    "roleUpdated": "Role updated.",
+    "memberRemoved": "Member removed.",
+    "memberBanned": "Member banned.",
+    "banLifted": "Ban lifted.",
+    "requestApproved": "Request approved.",
+    "requestRejected": "Request declined.",
+    "membersAdded": "Members added."
+  },
+  "invite": {
+    "shareText": "Join my reading club “{{name}}” on PLUME 🪶",
+    "shareTitle": "PLUME invitation",
+    "shareDialog": "Share the invitation",
+    "title": "Invite link",
+    "disabled": "Link disabled",
+    "copy": "Copy",
+    "share": "Share invite link",
+    "reset": "Reset",
+    "enable": "Enable",
+    "disable": "Disable"
+  },
+  "member": {
+    "you": "{{name}} (you)",
+    "joined": "Joined {{date}}",
+    "count": "Members: {{count}}"
+  },
+  "visibility": {
+    "public": "Public",
+    "private": "Private",
+    "invite": "Invite only"
+  },
+  "title": "Club settings",
+  "back": "Back",
+  "changePhoto": "Change photo",
+  "namePlaceholder": "Club name",
+  "descriptionPlaceholder": "Club description",
+  "cancel": "Cancel",
+  "save": "Save",
+  "editInfo": "Edit info",
+  "settings": {
+    "title": "Settings",
+    "visibility": "Visibility",
+    "visibilityPublic": "Public — visible and open",
+    "visibilityPrivate": "Private — added by an admin",
+    "visibilityInvite": "Invite only",
+    "whoCanEdit": "Who can edit the info",
+    "adminsOnly": "Admins only",
+    "everyone": "Everyone",
+    "announce": "Announcement mode",
+    "announceDesc": "Only admins can post.",
+    "reactions": "Allow reactions",
+    "media": "Allow media sharing",
+    "approval": "Manual approval",
+    "approvalDesc": "Review each request to join."
+  },
+  "sections": {
+    "pending": "Pending requests",
+    "admins": "Administration",
+    "members": "Members",
+    "banned": "Banned members",
+    "removed": "Recently removed / left"
+  },
+  "reject": "Decline",
+  "approve": "Approve",
+  "add": "Add",
+  "noPlainMembers": "No regular members.",
+  "unban": "Unban",
+  "reAdd": "Re-add",
+  "danger": {
+    "delete": "Delete club",
+    "deleteMessage": "The club, its messages and its members will be permanently deleted. This can't be undone.",
+    "leave": "Leave club",
+    "leaveMessage": "You'll no longer receive messages from this club."
+  },
+  "sheet": {
+    "message": "Send a message",
+    "makeAdmin": "Make admin",
+    "removeAdmin": "Remove admin",
+    "removeAdminMessage": "Remove {{name}}'s admin rights?",
+    "makeMod": "Make moderator",
+    "removeMod": "Remove moderator",
+    "transfer": "Transfer ownership",
+    "transferMessage": "{{name}} will become the owner and you'll become an admin. Continue?",
+    "remove": "Remove from club",
+    "removeTitle": "Remove this member",
+    "removeMessage": "Remove {{name}} from the club?",
+    "ban": "Ban",
+    "banTitle": "Ban this member",
+    "banMessage": "{{name}} will no longer be able to join the club via a link. Continue?",
+    "none": "No actions available."
+  },
+  "confirm": "Confirm",
+  "addMembers": {
+    "title": "Add members",
+    "search": "Search…",
+    "empty": "No users.",
+    "submit": "Add ({{count}})"
+  }
+}

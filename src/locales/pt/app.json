@@ -1,0 +1,93 @@
+{
+  "errors": {
+    "messageNotSent": "Não foi possível enviar sua mensagem.",
+    "editFailed": "Não foi possível editar.",
+    "addFailed": "Não foi possível adicionar.",
+    "removeFailed": "Não foi possível remover.",
+    "callUnavailable": "A chamada de áudio não está disponível (sem conexão em tempo real).",
+    "groupCallUnavailable": "A chamada em grupo não está disponível.",
+    "startConversation": "Não foi possível iniciar a conversa: {{reason}}",
+    "profileUpdate": "Não foi possível atualizar o perfil no servidor.",
+    "profileSaveNetwork": "Erro de conexão. Não foi possível salvar o perfil.",
+    "followNeedsLogin": "Sessão expirada ou não conectada. Entre de novo para seguir.",
+    "unfollowFailed": "Não foi possível deixar de seguir este usuário.",
+    "followFailed": "Não foi possível seguir este usuário.",
+    "followNetwork": "Erro de conexão. Não foi possível salvar o “seguir”.",
+    "blockFailed": "Não foi possível salvar o bloqueio. Tente de novo.",
+    "commentFailed": "Não foi possível publicar seu comentário (conexão?). Tente de novo.",
+    "replyFailed": "Não foi possível publicar sua resposta (conexão?). Tente de novo.",
+    "commentDeleteFailed": "Não foi possível excluir o comentário (conexão?). Tente de novo.",
+    "tomeFailed": "Não foi possível criar o volume.",
+    "tomeNetwork": "Erro de rede ao criar o volume.",
+    "messageSend": "Erro ao enviar a mensagem",
+    "messageSendNetwork": "Não foi possível enviar a mensagem. Problema de conexão ou de servidor.",
+    "editFailedNetwork": "Não foi possível editar (rede).",
+    "deleteFailed": "Não foi possível excluir.",
+    "deleteFailedNetwork": "Não foi possível excluir (rede).",
+    "conversationDelete": "Não foi possível excluir a conversa.",
+    "conversationDeleteNetwork": "Erro de conexão: não foi possível excluir a conversa.",
+    "requestFailed": "Não foi possível processar o pedido.",
+    "requestFailedNetwork": "Erro de conexão: não foi possível processar o pedido.",
+    "conversationCreate": "Erro ao criar a conversa",
+    "storyDeleteFailed": "A exclusão falhou. Tente de novo.",
+    "ageRestricted": "Acesso negado. Esta obra é classificada como {{rating}} e você tem {{age}} anos.",
+    "allAges": "livre para todos",
+    "agePlus": "{{age}}+ anos",
+    "server": "erro do servidor"
+  },
+  "groups": {
+    "invalidInvite": "Link de convite inválido.",
+    "joinRequested": "Seu pedido para entrar foi enviado. Um administrador precisa aprová-lo.",
+    "joinFailed": "Não foi possível entrar no grupo (erro de rede)."
+  },
+  "admin": {
+    "featureFailed": "Não foi possível destacar.",
+    "userFeatured": "Conta em destaque ✨",
+    "userUnfeatured": "Conta removida do destaque.",
+    "storyFeatured": "História em destaque ✨",
+    "storyUnfeatured": "História removida do destaque.",
+    "banFailed": "A suspensão falhou.",
+    "banned": "Conta suspensa. O login está bloqueado e as obras foram despublicadas.",
+    "banNetwork": "Erro de conexão: não foi possível aplicar a suspensão.",
+    "unbanFailed": "A reativação falhou.",
+    "unbanned": "Conta reativada. O usuário pode entrar novamente.",
+    "unbanNetwork": "Erro de conexão: não foi possível aplicar a reativação."
+  },
+  "banner": {
+    "offline": "Offline — leitura dos livros baixados disponível",
+    "pending": "ações pendentes: {{count}}",
+    "syncing": "Sincronizando… ações pendentes: {{count}}"
+  },
+  "waking": {
+    "title": "O PLUME está se espreguiçando…",
+    "body": "O servidor está acordando, só mais alguns segundos.",
+    "thanks": "Obrigado pela paciência 🪶"
+  },
+  "session": {
+    "expired": "Sessão expirada — suas ações não estão mais sendo salvas"
+  },
+  "recovery": {
+    "unreachable": "Servidor inacessível",
+    "body": "Não foi possível carregar seu perfil. O servidor pode estar iniciando (pode levar ~1 min) ou sua conexão está instável.",
+    "loading": "Carregando seu perfil…"
+  },
+  "trophy": {
+    "unlocked": "Troféu desbloqueado • {{rarity}}",
+    "rarity": {
+      "common": "Comum",
+      "rare": "Rara",
+      "epic": "Épica",
+      "mythic": "Mítica"
+    }
+  },
+  "reconnect": "Entrar novamente",
+  "crash": {
+    "title": "Algo deu errado",
+    "body": "O app teve um problema de exibição. Recarregue a página; se continuar, envie-nos a mensagem abaixo."
+  },
+  "fatal": {
+    "title": "Não foi possível iniciar",
+    "body": "Recarregue o app; se continuar, envie-nos esta mensagem.",
+    "rejected": "Promessa rejeitada"
+  }
+}

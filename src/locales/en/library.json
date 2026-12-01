@@ -1,0 +1,87 @@
+{
+  "status": {
+    "currently": "Reading",
+    "later": "To read",
+    "completed": "Finished"
+  },
+  "header": {
+    "title": "My library",
+    "subtitle": "Your stories, always within reach."
+  },
+  "search": {
+    "aria": "Search my library",
+    "placeholder": "Search my library…"
+  },
+  "tabs": {
+    "aria": "Reading status"
+  },
+  "syncing": "Syncing your library…",
+  "progressOf": "Progress of {{title}}",
+  "errors": {
+    "syncUnavailable": "Sync is unavailable. Your saved data is still accessible.",
+    "offlineLibrary": "Connection lost. Your saved library is still available.",
+    "syncFailed": "Couldn’t sync your library.",
+    "offlineRetry": "Connection lost. Try again once you’re back online.",
+    "saveFailed": "Couldn’t save. Try again once you’re back online."
+  },
+  "resume": {
+    "title": "Pick up a story",
+    "seeAll": "See all",
+    "percentRead": "{{percent}} read",
+    "chapterOf": "Chapter {{current}} of {{total}}",
+    "resume": "Resume"
+  },
+  "favorites": {
+    "add": "Add to favorites",
+    "remove": "Remove from favorites"
+  },
+  "collections": {
+    "title": "My collections",
+    "create": "Create",
+    "createFirst": "Create my first collection",
+    "favorites": "Favorites",
+    "bookCount": "Books: {{count}}",
+    "edit": "Edit {{name}}"
+  },
+  "books": {
+    "all": "All my books",
+    "sort": "Sort my books",
+    "sortRecent": "Recently added",
+    "sortTitle": "Title",
+    "sortAuthor": "Author",
+    "gridView": "Grid view",
+    "listView": "List view",
+    "allShelves": "All my shelves",
+    "open": "Open {{title}}",
+    "newChapters": "New chapters: {{count}}",
+    "options": "Options for {{title}}",
+    "closeOptions": "Close book options",
+    "newCollectionWith": "New collection with this book"
+  },
+  "empty": {
+    "noMatch": "No books match this search.",
+    "collection": "This collection is waiting for its first stories.",
+    "shelf": "No books in “{{shelf}}” yet.",
+    "clearSearch": "Clear search",
+    "addBooks": "Add books",
+    "discover": "Discover stories"
+  },
+  "dialog": {
+    "myCollection": "My collection",
+    "newCollection": "New collection",
+    "close": "Close collection",
+    "name": "Collection name",
+    "namePlaceholder": "Bedtime reads…",
+    "saving": "Saving…",
+    "saveName": "Save name",
+    "create": "Create collection",
+    "manageBooks": "Add or remove books",
+    "searchBook": "Search a book for my collection",
+    "searchPlaceholder": "Title or author…",
+    "checkedHint": "Checked books are saved to your collection.",
+    "deleteConfirm": "Delete this collection? Your books and progress are kept.",
+    "deleteAction": "Delete collection",
+    "delete": "Delete this collection",
+    "done": "Done"
+  }
+}

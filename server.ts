@@ -14,6 +14,8 @@ import { Server } from 'socket.io';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { prisma } from './src/server/prisma';
+import { normalizeStoryLanguage, isTranslationLanguage, type TranslationLanguage } from './src/utils/storyLanguage';
+import { chapterContentHash, splitIntoChunks, preserveEdgeWhitespace, translationSystemPrompt, cleanModelOutput } from './src/server/translation';
 import { registerLibraryRoutes } from './src/server/library';
 import { registerChatRoutes, hydrateDirectMessages, validateChatShare } from './src/server/chat';
 import { messagePreview } from './src/utils/inbox';
@@ -257,6 +259,9 @@ function serializeStory(story: any) {
     status: storyStatusFromPrisma(story.status),
     ageRating: ageRatingFromPrisma(story.ageRating),
     structure: story.structure === 'tomes' ? 'tomes' : 'chapters',
+    // Langue normalisee (code ISO) + accord de l'auteur pour la traduction auto.
+    language: normalizeStoryLanguage(story.language),
+    allowTranslation: story.allowTranslation !== false,
     publishDate: story.publishedAt ? new Date(story.publishedAt).toISOString().split('T')[0] : undefined,
     chapters: Array.isArray(story.chapters) ? story.chapters.map(serializeChapter) : [],
     // Tomes (optionnels) triés par ordre. Absents => [] => lecture plate.
@@ -589,9 +594,9 @@ const AI_CONFIGURED = AI_PROVIDER !== 'none';
 const AI_MODEL = AI_PROVIDER === 'deepseek' ? DEEPSEEK_MODEL : GEMINI_MODEL;
 
 // Appel IA unifie. Renvoie le texte genere (chaine). Leve en cas d'erreur.
-async function callAI(systemPrompt: string, userText: string, maxTokens = 1024): Promise<string> {
+async function callAI(systemPrompt: string, userText: string, maxTokens = 1024, timeoutMs = 22000): Promise<string> {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 22000);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     // ── DeepSeek ──
     // 1) Responses API (format OpenAI « responses » : instructions + input,
@@ -3730,7 +3735,8 @@ export async function createServerInstance() {
           category: story.category || null,
           ambiance: story.ambiance || null,
           format: story.format || null,
-          language: story.language || 'fr',
+          language: normalizeStoryLanguage(story.language),
+          allowTranslation: story.allowTranslation !== false,
           tags: JSON.stringify(story.tags || []),
           status: storyStatusToPrisma(story.status),
           // Les compteurs (views/reads/rating) et le statut de modération
@@ -3776,7 +3782,8 @@ export async function createServerInstance() {
         category: story.category,
         ambiance: story.ambiance,
         format: story.format,
-        language: story.language,
+        language: story.language === undefined ? undefined : normalizeStoryLanguage(story.language),
+        allowTranslation: typeof story.allowTranslation === 'boolean' ? story.allowTranslation : undefined,
         tags: Array.isArray(story.tags) ? JSON.stringify(story.tags) : undefined,
         status: story.status ? storyStatusToPrisma(story.status) : undefined,
         ageRating: story.ageRating ? ageRatingToPrisma(story.ageRating) : undefined,
@@ -6922,6 +6929,74 @@ export async function createServerInstance() {
   // Assistant d'ecriture IA (Gemini). Renvoie 503 {unavailable:true} si aucune
   // cle n'est configuree -> le client bascule sur le moteur local hors-ligne.
   const lastAiTimes = new Map<string, number>();
+  // ─────────────────────────────────────────────────────────────────────────
+  // TRADUCTION AUTOMATIQUE d'un chapitre (cache par langue, invalide par hash).
+  // ─────────────────────────────────────────────────────────────────────────
+  const translateLimiter = createRateLimiter({
+    windowMs: 60 * 1000,
+    max: 12,
+    message: 'Trop de traductions demandées. Patiente un moment.',
+  });
+  type TranslationResult = { title: string; content: string; lang: string; cached: boolean };
+  const translationLocks = new Map<string, Promise<TranslationResult>>();
+
+  async function translateChapter(chapter: { id: string; title: string; content: string }, source: string, lang: TranslationLanguage, hash: string): Promise<TranslationResult> {
+    const sys = translationSystemPrompt(lang, source);
+    const title = chapter.title.trim()
+      ? cleanModelOutput(await callAI(sys, chapter.title, 256, 30000)) || chapter.title
+      : chapter.title;
+    const parts: string[] = [];
+    for (const chunk of splitIntoChunks(chapter.content)) {
+      if (!chunk.trim()) { parts.push(chunk); continue; }
+      const out = cleanModelOutput(await callAI(sys, chunk, 4096, 90000));
+      if (!out) throw new Error('Reponse vide');
+      parts.push(preserveEdgeWhitespace(chunk, out));
+    }
+    const content = parts.join('');
+    await prisma.chapterTranslation.upsert({
+      where: { chapterId_lang: { chapterId: chapter.id, lang } },
+      update: { contentHash: hash, title, content, model: AI_MODEL, createdAt: new Date() },
+      create: { chapterId: chapter.id, lang, contentHash: hash, title, content, model: AI_MODEL },
+    });
+    return { title, content, lang, cached: false };
+  }
+
+  app.post('/api/chapters/:id/translate', requireAuth, translateLimiter, async (req: any, res) => {
+    try {
+      const lang = String(req.body?.lang || '');
+      if (!isTranslationLanguage(lang)) return res.status(400).json({ error: 'Langue de traduction non prise en charge.' });
+      const chapter = await prisma.chapter.findUnique({
+        where: { id: String(req.params.id) },
+        include: { story: { select: { authorId: true, language: true, allowTranslation: true } } },
+      });
+      if (!chapter) return res.status(404).json({ error: 'Chapitre introuvable.' });
+      const isAuthor = chapter.story.authorId === req.user.id;
+      if (!chapter.isPublished && !isAuthor) return res.status(404).json({ error: 'Chapitre introuvable.' });
+      if (!chapter.story.allowTranslation) return res.status(403).json({ error: "L'auteur n'autorise pas la traduction de cette œuvre." });
+      const source = normalizeStoryLanguage(chapter.story.language);
+      if (source === lang) return res.status(400).json({ error: 'Cette œuvre est déjà dans cette langue.' });
+
+      const hash = chapterContentHash(chapter.title, chapter.content);
+      const cached = await prisma.chapterTranslation.findUnique({ where: { chapterId_lang: { chapterId: chapter.id, lang } } });
+      if (cached && cached.contentHash === hash) {
+        return res.json({ title: cached.title, content: cached.content, lang, cached: true });
+      }
+      if (!AI_CONFIGURED) return res.status(503).json({ error: 'La traduction automatique est indisponible pour le moment.', unavailable: true });
+
+      // Verrou memoire : deux demandes simultanees partagent la meme traduction.
+      const lockKey = `${chapter.id}:${lang}:${hash}`;
+      let job = translationLocks.get(lockKey);
+      if (!job) {
+        job = translateChapter(chapter, source, lang, hash).finally(() => translationLocks.delete(lockKey));
+        translationLocks.set(lockKey, job);
+      }
+      res.json(await job);
+    } catch (e: any) {
+      console.error('[translate]', e?.message || e);
+      res.status(502).json({ error: 'La traduction a échoué. Réessaie plus tard.' });
+    }
+  });
+
   app.post('/api/ai/assist', requireAuth, async (req: any, res) => {
     if (!AI_CONFIGURED) return res.status(503).json({ error: 'Assistant IA indisponible.', unavailable: true });
     const mode = String(req.body?.mode || '');

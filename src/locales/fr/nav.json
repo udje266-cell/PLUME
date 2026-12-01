@@ -1,0 +1,70 @@
+{
+  "tabs": {
+    "home": "Accueil",
+    "library": "Biblio",
+    "libraryFull": "Bibliothèque",
+    "messages": "Messages",
+    "profile": "Profil",
+    "admin": "Admin",
+    "write": "Écrire",
+    "activeTab": "(onglet actif)"
+  },
+  "header": {
+    "openMenu": "Ouvrir le menu",
+    "homeLogo": "Accueil PLUME",
+    "lightMode": "Passer en mode clair",
+    "darkMode": "Passer en mode sombre",
+    "myProfile": "Mon profil"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "unread": "Notifications, non lues : {{count}}",
+    "subtitle": "suivis, commentaires et likes",
+    "markAllRead": "Tout lu",
+    "empty": "Aucune notification ici.",
+    "unreadItem": "Non lue.",
+    "cat": {
+      "all": "Tout",
+      "social": "Social",
+      "comment": "Com.",
+      "reaction": "Réact.",
+      "message": "Msg"
+    }
+  },
+  "writeReaderToast": "Pour publier tes propres récits, passe en compte « Auteur » : Profil → Paramètres → Compte → Type de compte.",
+  "menu": {
+    "label": "Menu principal",
+    "close": "Fermer le menu",
+    "guest": "Lecteur",
+    "stats": "<b>{{followers}}</b> abonnés · <b>{{following}}</b> abonnements",
+    "viewProfile": "Voir mon profil",
+    "mainNav": "Navigation principale",
+    "home": "Accueil",
+    "explore": "Explorer",
+    "library": "Ma bibliothèque",
+    "workshop": "Mon atelier",
+    "messages": "Messages & clubs",
+    "achievements": "Succès",
+    "notifications": "Notifications",
+    "admin": "Administration",
+    "discover": "Découvrir",
+    "settings": "Paramètres",
+    "privacy": "Confidentialité",
+    "help": "Aide & support",
+    "helpToast": "Besoin d’aide ? Écris à l’équipe depuis la Messagerie (compte vérifié de l’administrateur) ou consulte Paramètres › À propos.",
+    "darkTheme": "Thème sombre",
+    "logoutConfirmLabel": "Confirmer la déconnexion",
+    "logoutQuestion": "Te déconnecter de PLUME ?",
+    "logoutAction": "Se déconnecter",
+    "logout": "Déconnexion"
+  },
+  "discover": {
+    "topReads": "Top lectures",
+    "topFavorites": "Top favoris",
+    "trending": "Tendances",
+    "genres": "Genres",
+    "categories": "Catégories",
+    "ambiances": "Ambiances",
+    "formats": "Formats"
+  }
+}

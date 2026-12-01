@@ -1,0 +1,70 @@
+{
+  "tabs": {
+    "home": "الرئيسية",
+    "library": "المكتبة",
+    "libraryFull": "المكتبة",
+    "messages": "الرسائل",
+    "profile": "الملف",
+    "admin": "الإدارة",
+    "write": "اكتب",
+    "activeTab": "(التبويب الحالي)"
+  },
+  "header": {
+    "openMenu": "فتح القائمة",
+    "homeLogo": "الصفحة الرئيسية لـ PLUME",
+    "lightMode": "التبديل إلى الوضع الفاتح",
+    "darkMode": "التبديل إلى الوضع الداكن",
+    "myProfile": "ملفي الشخصي"
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "unread": "الإشعارات، غير المقروءة: {{count}}",
+    "subtitle": "متابعات وتعليقات وإعجابات",
+    "markAllRead": "تعليم الكل كمقروء",
+    "empty": "لا توجد إشعارات هنا.",
+    "unreadItem": "غير مقروء.",
+    "cat": {
+      "all": "الكل",
+      "social": "اجتماعي",
+      "comment": "تعليقات",
+      "reaction": "تفاعلات",
+      "message": "رسائل"
+    }
+  },
+  "writeReaderToast": "لنشر قصصك الخاصة، حوّل حسابك إلى «كاتب»: الملف الشخصي ← الإعدادات ← الحساب ← نوع الحساب.",
+  "menu": {
+    "label": "القائمة الرئيسية",
+    "close": "إغلاق القائمة",
+    "guest": "قارئ",
+    "stats": "<b>{{followers}}</b> متابِع · <b>{{following}}</b> متابَع",
+    "viewProfile": "عرض ملفي الشخصي",
+    "mainNav": "التنقل الرئيسي",
+    "home": "الرئيسية",
+    "explore": "استكشاف",
+    "library": "مكتبتي",
+    "workshop": "ورشتي",
+    "messages": "الرسائل والنوادي",
+    "achievements": "الإنجازات",
+    "notifications": "الإشعارات",
+    "admin": "الإدارة",
+    "discover": "اكتشف",
+    "settings": "الإعدادات",
+    "privacy": "الخصوصية",
+    "help": "المساعدة والدعم",
+    "helpToast": "تحتاج إلى مساعدة؟ راسل الفريق من الرسائل (الحساب الموثّق للمسؤول) أو راجع الإعدادات › حول.",
+    "darkTheme": "المظهر الداكن",
+    "logoutConfirmLabel": "تأكيد تسجيل الخروج",
+    "logoutQuestion": "هل تريد تسجيل الخروج من PLUME؟",
+    "logoutAction": "تسجيل الخروج",
+    "logout": "تسجيل الخروج"
+  },
+  "discover": {
+    "topReads": "الأكثر قراءة",
+    "topFavorites": "الأكثر تفضيلًا",
+    "trending": "الرائج",
+    "genres": "الأنواع",
+    "categories": "الفئات",
+    "ambiances": "الأجواء",
+    "formats": "الصيغ"
+  }
+}

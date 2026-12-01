@@ -1,0 +1,93 @@
+{
+  "errors": {
+    "messageNotSent": "Deine Nachricht konnte nicht gesendet werden.",
+    "editFailed": "Änderung nicht möglich.",
+    "addFailed": "Hinzufügen nicht möglich.",
+    "removeFailed": "Entfernen nicht möglich.",
+    "callUnavailable": "Audioanrufe sind nicht verfügbar (keine Echtzeitverbindung).",
+    "groupCallUnavailable": "Gruppenanrufe sind nicht verfügbar.",
+    "startConversation": "Unterhaltung konnte nicht gestartet werden: {{reason}}",
+    "profileUpdate": "Profil konnte auf dem Server nicht aktualisiert werden.",
+    "profileSaveNetwork": "Verbindungsfehler. Profil konnte nicht gespeichert werden.",
+    "followNeedsLogin": "Sitzung abgelaufen oder nicht angemeldet. Melde dich erneut an, um zu folgen.",
+    "unfollowFailed": "Entfolgen nicht möglich.",
+    "followFailed": "Folgen nicht möglich.",
+    "followNetwork": "Verbindungsfehler. Das Folgen konnte nicht gespeichert werden.",
+    "blockFailed": "Blockieren konnte nicht gespeichert werden. Versuch es noch einmal.",
+    "commentFailed": "Dein Kommentar konnte nicht veröffentlicht werden (Verbindung?). Versuch es noch einmal.",
+    "replyFailed": "Deine Antwort konnte nicht veröffentlicht werden (Verbindung?). Versuch es noch einmal.",
+    "commentDeleteFailed": "Kommentar konnte nicht gelöscht werden (Verbindung?). Versuch es noch einmal.",
+    "tomeFailed": "Band konnte nicht erstellt werden.",
+    "tomeNetwork": "Netzwerkfehler beim Erstellen des Bands.",
+    "messageSend": "Fehler beim Senden der Nachricht",
+    "messageSendNetwork": "Nachricht konnte nicht gesendet werden. Verbindungs- oder Serverproblem.",
+    "editFailedNetwork": "Änderung nicht möglich (Netzwerk).",
+    "deleteFailed": "Löschen nicht möglich.",
+    "deleteFailedNetwork": "Löschen nicht möglich (Netzwerk).",
+    "conversationDelete": "Die Unterhaltung konnte nicht gelöscht werden.",
+    "conversationDeleteNetwork": "Verbindungsfehler: Die Unterhaltung konnte nicht gelöscht werden.",
+    "requestFailed": "Die Anfrage konnte nicht bearbeitet werden.",
+    "requestFailedNetwork": "Verbindungsfehler: Die Anfrage konnte nicht bearbeitet werden.",
+    "conversationCreate": "Fehler beim Erstellen der Unterhaltung",
+    "storyDeleteFailed": "Löschen fehlgeschlagen. Versuch es noch einmal.",
+    "ageRestricted": "Zugriff verweigert. Dieses Werk ist {{rating}} eingestuft und du bist {{age}}.",
+    "allAges": "für alle Altersgruppen",
+    "agePlus": "ab {{age}}",
+    "server": "Serverfehler"
+  },
+  "groups": {
+    "invalidInvite": "Ungültiger Einladungslink.",
+    "joinRequested": "Deine Beitrittsanfrage wurde gesendet. Ein Admin muss sie bestätigen.",
+    "joinFailed": "Beitritt zur Gruppe nicht möglich (Netzwerkfehler)."
+  },
+  "admin": {
+    "featureFailed": "Hervorheben nicht möglich.",
+    "userFeatured": "Konto hervorgehoben ✨",
+    "userUnfeatured": "Konto nicht mehr hervorgehoben.",
+    "storyFeatured": "Geschichte hervorgehoben ✨",
+    "storyUnfeatured": "Geschichte nicht mehr hervorgehoben.",
+    "banFailed": "Sperren fehlgeschlagen.",
+    "banned": "Konto gesperrt. Die Anmeldung ist blockiert und die Werke wurden zurückgezogen.",
+    "banNetwork": "Verbindungsfehler: Die Sperre konnte nicht angewendet werden.",
+    "unbanFailed": "Reaktivierung fehlgeschlagen.",
+    "unbanned": "Konto reaktiviert. Die Person kann sich wieder anmelden.",
+    "unbanNetwork": "Verbindungsfehler: Die Reaktivierung konnte nicht angewendet werden."
+  },
+  "banner": {
+    "offline": "Offline – heruntergeladene Bücher sind lesbar",
+    "pending": "ausstehende Aktionen: {{count}}",
+    "syncing": "Synchronisierung … ausstehende Aktionen: {{count}}"
+  },
+  "waking": {
+    "title": "PLUME reckt sich …",
+    "body": "Der Server wacht auf, nur noch ein paar Sekunden.",
+    "thanks": "Danke für deine Geduld 🪶"
+  },
+  "session": {
+    "expired": "Sitzung abgelaufen – deine Aktionen werden nicht mehr gespeichert"
+  },
+  "recovery": {
+    "unreachable": "Server nicht erreichbar",
+    "body": "Dein Profil konnte nicht geladen werden. Vielleicht startet der Server gerade (das kann ~1 Min. dauern) oder deine Verbindung ist instabil.",
+    "loading": "Dein Profil wird geladen …"
+  },
+  "trophy": {
+    "unlocked": "Trophäe freigeschaltet • {{rarity}}",
+    "rarity": {
+      "common": "Gewöhnlich",
+      "rare": "Selten",
+      "epic": "Episch",
+      "mythic": "Mythisch"
+    }
+  },
+  "reconnect": "Erneut anmelden",
+  "crash": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Die App hatte ein Anzeigeproblem. Lade die Seite neu; wenn es weiter passiert, schick uns die Meldung unten."
+  },
+  "fatal": {
+    "title": "Start nicht möglich",
+    "body": "Lade die App neu; wenn es weiter passiert, schick uns diese Meldung.",
+    "rejected": "Abgelehntes Promise"
+  }
+}

@@ -8,6 +8,8 @@
 
 import React, { useState } from 'react';
 import { Phone, PhoneOff, Mic, MicOff, Users } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { formatNumber } from '../i18n/format';
 import type { User, ReadingGroup } from '../types';
 
 interface GroupCallOverlayProps {
@@ -26,6 +28,7 @@ interface GroupCallOverlayProps {
 export default function GroupCallOverlay({
   activeGroupId, participantIds, invite, groups, allUsers, currentUser, onAccept, onDecline, onLeave, onToggleMute,
 }: GroupCallOverlayProps) {
+  const { t } = useTranslation('calls');
   const [muted, setMuted] = useState(false);
 
   // Invitation entrante (et pas déjà dans cet appel)
@@ -38,14 +41,14 @@ export default function GroupCallOverlay({
           <div className="w-24 h-24 rounded-2xl bg-purple-700 flex items-center justify-center text-white animate-pulse overflow-hidden">
             {group?.avatar ? <img src={group.avatar} alt={group.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : <Users className="w-10 h-10" />}
           </div>
-          <h2 className="text-xl font-bold text-white">{group?.name || 'Groupe'}</h2>
-          <p className="text-sm text-purple-300">Appel de groupe — {caller?.username || 'un membre'} appelle…</p>
+          <h2 className="text-xl font-bold text-white">{group?.name || t('group.fallbackName')}</h2>
+          <p className="text-sm text-purple-300">{t('group.invite', { name: caller?.username || t('group.aMember') })}</p>
         </div>
         <div className="flex items-center gap-8">
-          <button onClick={onDecline} className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95" aria-label="Refuser">
+          <button onClick={onDecline} className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95" aria-label={t('reject')}>
             <PhoneOff className="w-7 h-7 text-white" />
           </button>
-          <button onClick={onAccept} className="w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 animate-bounce" aria-label="Rejoindre">
+          <button onClick={onAccept} className="w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 animate-bounce" aria-label={t('group.join')}>
             <Phone className="w-7 h-7 text-white" />
           </button>
         </div>
@@ -66,8 +69,8 @@ export default function GroupCallOverlay({
         <div className="w-16 h-16 rounded-2xl bg-purple-700 flex items-center justify-center text-white overflow-hidden">
           {group?.avatar ? <img src={group.avatar} alt={group.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : <Users className="w-7 h-7" />}
         </div>
-        <h2 className="text-lg font-bold text-white">{group?.name || 'Appel de groupe'}</h2>
-        <p className="text-xs text-purple-300">{participantIds.length + 1} participant{participantIds.length ? 's' : ''} · en cours…</p>
+        <h2 className="text-lg font-bold text-white">{group?.name || t('group.title')}</h2>
+        <p className="text-xs text-purple-300">{t('group.participants', { count: formatNumber(participantIds.length + 1) })}</p>
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-4 max-w-md px-6">
@@ -76,7 +79,7 @@ export default function GroupCallOverlay({
             {u.avatar
               ? <img src={u.avatar} alt={u.username} className="w-16 h-16 rounded-full object-cover ring-2 ring-purple-600/40" referrerPolicy="no-referrer" />
               : <div className="w-16 h-16 rounded-full bg-purple-700 flex items-center justify-center text-2xl text-white font-bold">{u.username.charAt(0).toUpperCase()}</div>}
-            <span className="text-[11px] text-zinc-300 truncate max-w-[70px]">{u.id === currentUser.id ? 'Vous' : u.username}</span>
+            <span className="text-[11px] text-zinc-300 truncate max-w-[70px]">{u.id === currentUser.id ? t('group.you') : u.username}</span>
           </div>
         ))}
       </div>
@@ -85,11 +88,11 @@ export default function GroupCallOverlay({
         <button
           onClick={() => setMuted(onToggleMute())}
           className={`w-14 h-14 rounded-full flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 ${muted ? 'bg-white text-zinc-900' : 'bg-zinc-700 text-white hover:bg-zinc-600'}`}
-          aria-label={muted ? 'Réactiver le micro' : 'Couper le micro'}
+          aria-label={muted ? t('unmute') : t('mute')}
         >
           {muted ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
         </button>
-        <button onClick={onLeave} className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95" aria-label="Raccrocher">
+        <button onClick={onLeave} className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95" aria-label={t('hangup')}>
           <PhoneOff className="w-7 h-7 text-white" />
         </button>
       </div>

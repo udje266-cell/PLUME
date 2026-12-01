@@ -1,0 +1,323 @@
+{
+  "sharing": {
+    "ariaSection": "Live-Lesen teilen",
+    "title": "Live-Lesen",
+    "saving": "Wird gespeichert…",
+    "on": "Teilen aktiviert",
+    "off": "Teilen deaktiviert",
+    "toggleAria": "Mein Lesen live teilen",
+    "manageAria": "Lese-Teilen verwalten",
+    "manage": "Verwalten",
+    "privateHint": "Dein Profil ist privat. Passe die Privatsphäre an, um das Teilen zu erlauben.",
+    "hint": "Teile deinen Fortschritt in Echtzeit mit deiner Community.",
+    "error": "Das Teilen konnte nicht gespeichert werden. Versuche es erneut, sobald du wieder online bist."
+  },
+  "avatarOf": "Avatar von {{name}}",
+  "toast": {
+    "usernameLocked": "Benutzername änderbar ab dem {{date}}.",
+    "emailLocked": "E-Mail änderbar ab dem {{date}}.",
+    "invalidEmail": "Ungültige E-Mail-Adresse.",
+    "codeSendFailed": "Der Bestätigungscode konnte nicht gesendet werden.",
+    "codeSent": "Code an {{email}} gesendet – gib ihn zur Bestätigung ein.",
+    "codeNetwork": "Netzwerkfehler: Bestätigungscode nicht gesendet.",
+    "enterCode": "Gib den per E-Mail erhaltenen Code ein, um die neue Adresse zu bestätigen.",
+    "saved": "Änderungen gespeichert!",
+    "passwordSecured": "Passwort gesichert!",
+    "pushNoServer": "Benachrichtigungen sind auf diesem Gerät aktiv, aber der Fernversand (App geschlossen) ist auf dem Server nicht eingerichtet.",
+    "bannerUpdated": "Banner aktualisiert!",
+    "avatarUpdated": "Avatar aktualisiert!",
+    "unblocked": "@{{name}} entsperrt.",
+    "blocked": "@{{name}} blockiert."
+  },
+  "confirm": {
+    "block": "@{{name}} blockieren? Du siehst seine Inhalte nicht mehr und eure Unterhaltungen werden beendet."
+  },
+  "password": {
+    "fillBoth": "Gib dein aktuelles und dein neues Passwort ein.",
+    "mismatch": "Die Passwörter stimmen nicht überein!",
+    "rules": "Das Passwort muss mindestens 8 Zeichen lang sein, darunter ein Buchstabe und eine Ziffer.",
+    "updateFailed": "Passwort konnte nicht aktualisiert werden.",
+    "network": "Ein Netzwerkfehler ist aufgetreten. Versuche es erneut.",
+    "rulesShort": "Mindestens 8 Zeichen, darunter ein Buchstabe und eine Ziffer.",
+    "mismatchBoth": "Die beiden Passwörter stimmen nicht überein.",
+    "createFailed": "Erstellen nicht möglich.",
+    "created": "Passwort erstellt! Du kannst dich jetzt per E-Mail anmelden."
+  },
+  "report": {
+    "reasonDetails": "{{reason}} - Details: {{details}}",
+    "failed": "Meldung fehlgeschlagen",
+    "accountDone": "Das Konto von @{{name}} wurde gemeldet wegen: „{{reason}}“. Das Moderationsteam prüft den Fall.",
+    "accountNetwork": "Hoppla! Beim Senden der Meldung ist ein Netzwerkfehler aufgetreten.",
+    "storyDone": "Danke: „{{title}}“ wurde wegen „{{reason}}“ gemeldet. Das Moderationsteam prüft sie.",
+    "storyFailed": "Die Meldung konnte nicht gesendet werden: {{error}}.",
+    "networkError": "Netzwerkfehler",
+    "title": "Meldung",
+    "introAccount": "Du meldest das Konto von {{name}}. Unser Team prüft es innerhalb von 24 Std.",
+    "introStory": "Du meldest das Buch „{{title}}“ von {{name}}.",
+    "reasonLabel": "Hauptgrund der Meldung",
+    "reasons": {
+      "spamAccount": "Spam (missbräuchliche Werbung)",
+      "harassment": "Belästigung oder Böswilligkeit",
+      "impersonation": "Identitätsdiebstahl",
+      "inappropriate": "Unangemessene Inhalte",
+      "illegal": "Illegale Inhalte",
+      "otherAccount": "Anderes Fehlverhalten",
+      "offensive": "Beleidigende / hasserfüllte Inhalte",
+      "plagiarism": "Plagiat (Urheberrecht)",
+      "spamStory": "Spam oder Schleichwerbung",
+      "forbidden": "Verbotene oder schockierende Inhalte",
+      "otherStory": "Anderer redaktioneller Verstoß"
+    },
+    "detailsLabel": "Weitere Angaben (optional)",
+    "detailsPlaceholder": "Beschreibe genau die Hinweise oder Links, die gegen die Nutzungsregeln verstoßen…",
+    "submit": "Meldung senden"
+  },
+  "image": {
+    "selectImage": "Wähle ein Bild aus.",
+    "tooLarge": "Das Bild darf höchstens 5 MB groß sein.",
+    "bannerFailed": "Banner konnte nicht hochgeladen werden. Versuche es erneut.",
+    "avatarFailed": "Bild konnte nicht hochgeladen werden. Versuche es erneut.",
+    "cropAvatar": "Avatar zuschneiden",
+    "cropAvatarHint": "Verschiebe das Bild und passe den Zoom an, bevor du bestätigst.",
+    "cropBanner": "Banner zuschneiden",
+    "cropBannerHint": "Verschiebe das Bild und passe den Zoom an, um ein Querformat-Banner zu erhalten.",
+    "zoom": "Zoom",
+    "sending": "Wird gesendet…",
+    "confirm": "Bestätigen",
+    "cropFailed": "Das Bild konnte nicht zugeschnitten werden."
+  },
+  "banner": {
+    "alt": "Profilbanner",
+    "settings": "Profileinstellungen",
+    "change": "Banner ändern",
+    "changeDecor": "Hintergrund ändern",
+    "import": "Banner hochladen",
+    "image": "Bild",
+    "preset": "Vorlagenbanner {{n}}"
+  },
+  "avatar": {
+    "change": "Avatar ändern"
+  },
+  "header": {
+    "editProfile": "Profil bearbeiten"
+  },
+  "follow": {
+    "friends": "Freunde",
+    "unfollow": "Entfolgen",
+    "followBack": "Zurückfolgen",
+    "follow": "Folgen",
+    "following": "Folgst du"
+  },
+  "actions": {
+    "message": "Nachricht",
+    "reportProfile": "Dieses Profil melden",
+    "unblockProfile": "Dieses Profil entsperren",
+    "blockProfile": "Dieses Profil blockieren",
+    "unblock": "Entsperren",
+    "noBlocked": "Derzeit ist niemand blockiert."
+  },
+  "stats": {
+    "following": "Folgt",
+    "followers": "Follower",
+    "friends": "Freunde",
+    "likes": "Likes",
+    "likesReceived": "Erhaltene Likes",
+    "followerCount": "Follower: {{count}}"
+  },
+  "bio": {
+    "edit": "Bearbeiten",
+    "empty": "Eine Welt zum Entdecken, eine Geschichte zum Teilen.",
+    "placeholder": "Erzähl, was du gern liest und schreibst…",
+    "favoriteGenres": "Meine Lieblingsgenres",
+    "noGenre": "Noch keine Genres.",
+    "addGenre": "Hinzufügen",
+    "removeGenre": "{{genre}} entfernen",
+    "save": "Speichern"
+  },
+  "journey": {
+    "mine": "Mein Weg",
+    "theirs": "Sein Weg",
+    "reader": "Leser",
+    "author": "Autor",
+    "level": "Stufe {{level}}",
+    "progress": "Fortschritt {{label}}",
+    "toNext": "Noch {{xp}} XP bis Stufe {{level}}."
+  },
+  "showcase": {
+    "aria": "Hervorgehobene Trophäen",
+    "pick": "Zum Hervorheben",
+    "empty": "Noch zu entdecken",
+    "seeMine": "Meine Trophäen und Legenden ansehen",
+    "seeTheirs": "Seine Trophäen und Legenden ansehen",
+    "myTrophies": "Meine Trophäen",
+    "theirTrophies": "Seine Trophäen",
+    "tapToPick": "Tippe auf einen Platz zum Auswählen",
+    "chooseTitle": "Trophäe auswählen",
+    "remove": "Entfernen",
+    "noneUnlocked": "Noch keine Trophäen freigeschaltet. Setz dein Abenteuer fort!",
+    "allMine": "Alle meine Trophäen"
+  },
+  "activity": {
+    "title": "Literarische Aktivität",
+    "booksRead": "Gelesene Bücher",
+    "booksWritten": "Geschriebene Bücher"
+  },
+  "popularity": {
+    "tooltip": "Plume-Beliebtheit – basierend auf Lesevorgängen (40 %), erhaltenen Likes (25 %) und Followern (35 %).",
+    "badge": "Beliebtheit Stufe {{level}} · {{name}}",
+    "toNext": "{{percent}} % bis {{name}}"
+  },
+  "tabs": {
+    "aria": "Werke und Lektüren",
+    "myWritings": "Meine Werke ({{count}})",
+    "theirWritings": "Seine Werke ({{count}})",
+    "myReadings": "Meine Lektüren",
+    "theirReadings": "Seine Lektüren"
+  },
+  "writings": {
+    "emptyOwnTitle": "Deine erste Geschichte beginnt hier",
+    "emptyTitle": "Eine erste Geschichte folgt bald",
+    "emptyOwnText": "Erwecke deine Ideen zum Leben, Kapitel für Kapitel.",
+    "emptyText": "Veröffentlichte Geschichten erscheinen hier.",
+    "writeFirst": "Mein erstes Kapitel schreiben",
+    "published": "Veröffentlichte Bücher",
+    "total": "Gesamt: {{count}}",
+    "publishedOwnHint": "Deine veröffentlichten Bücher. Tippe auf ein Buch, um seine Kapitel zu verwalten.",
+    "publishedHint": "Von {{name}} veröffentlichte Bücher.",
+    "noPublished": "Noch keine Bücher veröffentlicht.",
+    "drafts": "Entwürfe",
+    "draftsHint": "Deine Texte in Arbeit, nur für dich sichtbar.",
+    "noDrafts": "Noch keine Entwürfe.",
+    "draftBadge": "Entwurf"
+  },
+  "story": {
+    "options": "Optionen der Geschichte",
+    "report": "Geschichte melden",
+    "edit": "Geschichte bearbeiten",
+    "continue": "Weiterschreiben",
+    "unpublish": "Veröffentlichung zurückziehen",
+    "publish": "Geschichte veröffentlichen",
+    "delete": "Geschichte löschen",
+    "read": "Geschichte lesen"
+  },
+  "library": {
+    "all": "Alle",
+    "inProgress": "Am Lesen",
+    "completed": "Beendet",
+    "favorites": "Favoriten",
+    "readLater": "Zu lesen",
+    "emptyTitle": "Leeres Regal",
+    "emptyText": "Füge Bücher zu deinen Favoriten oder deiner Leseliste hinzu, um sie hier zu finden.",
+    "tapHint": "Tippe auf ein Buch, um seinen Lesestatus zu ändern.",
+    "favorite": "Favorit",
+    "by": "Von {{name}}",
+    "markInProgress": "Am Lesen",
+    "markCompleted": "Beendet",
+    "markReadLater": "Später lesen",
+    "remove": "Entfernen",
+    "notShared": "Diese Person teilt ihre Lektüren nicht."
+  },
+  "discover": {
+    "title": "Entdecken",
+    "previous": "Zurück",
+    "next": "Weiter"
+  },
+  "book": {
+    "chapterOne": "Kapitel I",
+    "motto": "Feder und Tinte",
+    "opening": "Das Buch öffnet sich…"
+  },
+  "manage": {
+    "title": "Manuskriptverwaltung",
+    "toDraft": "Entwurf",
+    "publish": "Veröffentlichen",
+    "publishAnother": "Weiteres Kapitel veröffentlichen",
+    "noChapters": "Für dieses Werk wurde noch kein Kapitel veröffentlicht.",
+    "writeFirst": "Erstes Kapitel verfassen",
+    "publishedOn": "Erschienen am {{date}} • ",
+    "words": "{{count}} Wörter",
+    "edit": "Bearbeiten"
+  },
+  "chapter": {
+    "defaultTitle": "Kapitel {{n}}: ",
+    "revise": "Text überarbeiten",
+    "publishNew": "Kapitel veröffentlichen",
+    "titleLabel": "Kapiteltitel",
+    "titlePlaceholder": "z. B. Kapitel 5: Die Himmelssegel",
+    "contentLabel": "Inhalt der Geschichte",
+    "tip": "Tipp: Trenne deine Absätze durch eine Leerzeile.",
+    "contentPlaceholder": "Schreib dein Kapitel hier…",
+    "deleteConfirm": "Dieses Kapitel endgültig löschen?",
+    "delete": "Löschen",
+    "saveAndPublish": "Speichern und veröffentlichen"
+  },
+  "trophies": {
+    "closeAria": "Trophäen schließen",
+    "intro": "Schalte Trophäen frei, indem du liest und schreibst.",
+    "tabReader": "Leser ({{count}})",
+    "tabAuthor": "Autor ({{count}})",
+    "search": "Suchen…",
+    "globalProgress": "Gesamtfortschritt",
+    "earnedRemaining": "Erhalten: {{earned}} • Verbleibend: {{remaining}}",
+    "readingTitle": "Lesetrophäen",
+    "readingText": "Die Echtheitszertifizierung gibt es nur für Autoren; deine Lesetrophäen werden hier weiter erfasst.",
+    "certified": "✓ Zertifizierter Autor",
+    "certifiedText": "Dieser Autor hat mindestens 80 % der Autorenerfolge freigeschaltet.",
+    "notCertified": "Nicht zertifiziert",
+    "required": "Erforderlich: {{required}} Erfolge (80/100). Noch {{left}} freizuschalten.",
+    "byRarity": "Verteilung nach Seltenheit",
+    "commonShare": "Gewöhnlich (60 %)",
+    "recent": "Zuletzt freigeschaltete Trophäen",
+    "searchResults": "Suche ({{query}}): {{count}} Ergebnisse",
+    "revealRiddle": "Tippe, um das Rätsel zu enthüllen",
+    "riddleToFind": "Rätsel zu lösen",
+    "seeDetail": "Tippe für die Details",
+    "earnedOn": "Erhalten am {{date}}",
+    "noMatch": "Keine Trophäe passt zu deiner Suche.",
+    "adminTitle": "Zertifizierungsstatus (nur Administration)",
+    "adminAnalyzed": "Analysiertes Konto: <b>{{name}}</b> ({{role}})",
+    "adminCompliance": "Automatische Zertifizierung:",
+    "adminCertified": "✓ AUTOMATISCH ZERTIFIZIERT",
+    "adminNotCertified": "NICHT ZERTIFIZIERT (80-%-Schwelle der Autorenerfolge nicht erreicht)",
+    "adminNotApplicable": "NICHT ANWENDBAR (Zertifizierung nur für Autoren)",
+    "adminNote": "✓ Autorenkonten werden automatisch zertifiziert, sobald sie 80 % der Schreibtrophäen erreichen."
+  },
+  "enigma": {
+    "mysteryBadge": "??? — Geheimes Abzeichen",
+    "unlocked": "Trophäe freigeschaltet",
+    "title": "Rätsel",
+    "hidden": " • Versteckt",
+    "hint": "Hinweis",
+    "secret": "Dieses Abzeichen bleibt geheim: Was es ist, erfährst du erst nach dem Freischalten."
+  },
+  "meta": {
+    "title": "Werkangaben bearbeiten",
+    "storyTitle": "Titel der Geschichte",
+    "synopsis": "Inhaltsangabe / Beschreibung",
+    "genre": "Genre",
+    "ageRating": "Altersfreigabe",
+    "ageAll": "Alle Altersgruppen",
+    "age16": "Ab 16 (16+)",
+    "age18": "Nur Erwachsene (18+)",
+    "tags": "Schlagwörter / Tags (durch Komma getrennt)",
+    "tagsPlaceholder": "z. B.: Cyberpunk, Romanze, Ermittlung",
+    "save": "Speichern"
+  },
+  "delete": {
+    "title": "„{{title}}“ löschen?",
+    "text": "Diese Aktion kann nicht rückgängig gemacht werden. Das Werk, seine Kapitel, Entwürfe, Kommentare und Lesestatistiken werden endgültig von der Plattform gelöscht."
+  },
+  "role": {
+    "confirmTitle": "Änderung bestätigen?",
+    "confirmText": "Diese Änderung ist pro Konto <b>nur ein einziges Mal</b> möglich. Nach der Bestätigung ist dein Kontotyp dauerhaft auf <u>{{role}}</u> festgelegt."
+  },
+  "list": {
+    "aria": "Liste",
+    "private": "Diese Information ist privat.",
+    "privateText": "Diese Person hat den öffentlichen Zugriff auf diesen Profilbereich eingeschränkt.",
+    "noLikes": "Noch keine Likes erhalten.",
+    "likesOn": "Likes für die Werke von {{name}}.",
+    "likesNote": "Diese Summe umfasst die Likes aller veröffentlichten Werke.",
+    "noUser": "Keine Nutzer gefunden"
+  }
+}

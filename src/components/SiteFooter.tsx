@@ -7,6 +7,7 @@
  */
 
 import { Feather, LogOut } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 type Tab = 'home' | 'explore' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements';
 
@@ -17,7 +18,8 @@ interface SiteFooterProps {
 }
 
 export default function SiteFooter({ onChangeTab, canWrite, onLogout }: SiteFooterProps) {
-  const year = 2026;
+  const { t } = useTranslation('misc');
+  const year = new Date().getFullYear();
   return (
     <footer className="hidden lg:block border-t border-gray-150 dark:border-purple-900/15 bg-gray-50 dark:bg-[#0B0B10] mt-8">
       <div className="max-w-none mx-auto px-6 lg:px-10 xl:px-16 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
@@ -30,37 +32,37 @@ export default function SiteFooter({ onChangeTab, canWrite, onLogout }: SiteFoot
             <span className="font-serif font-bold text-lg text-gray-900 dark:text-white">PLUME</span>
           </div>
           <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed max-w-[220px]">
-            Lisez, écrivez et partagez des histoires. Une communauté de lecteurs et d'auteurs.
+            {t('footer.tagline')}
           </p>
         </div>
 
         {/* Decouvrir */}
         <div>
-          <h4 className="text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-3">Découvrir</h4>
+          <h4 className="text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-3">{t('footer.discover')}</h4>
           <ul className="space-y-2 text-xs text-gray-600 dark:text-gray-300">
-            <li><button onClick={() => onChangeTab('home')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">Accueil</button></li>
-            <li><button onClick={() => onChangeTab('explore')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">Parcourir la bibliothèque</button></li>
-            <li><button onClick={() => onChangeTab('achievements')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">Succès</button></li>
+            <li><button onClick={() => onChangeTab('home')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">{t('footer.home')}</button></li>
+            <li><button onClick={() => onChangeTab('explore')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">{t('footer.browse')}</button></li>
+            <li><button onClick={() => onChangeTab('achievements')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">{t('footer.achievements')}</button></li>
           </ul>
         </div>
 
         {/* Creer */}
         <div>
-          <h4 className="text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-3">Créer</h4>
+          <h4 className="text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-3">{t('footer.create')}</h4>
           <ul className="space-y-2 text-xs text-gray-600 dark:text-gray-300">
-            <li><button onClick={() => onChangeTab(canWrite ? 'write' : 'profile')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">{canWrite ? 'Écrire une œuvre' : 'Devenir auteur'}</button></li>
-            <li><button onClick={() => onChangeTab('messages')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">Messagerie</button></li>
-            <li><button onClick={() => onChangeTab('profile')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">Mon profil</button></li>
+            <li><button onClick={() => onChangeTab(canWrite ? 'write' : 'profile')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">{canWrite ? t('footer.writeWork') : t('footer.becomeAuthor')}</button></li>
+            <li><button onClick={() => onChangeTab('messages')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">{t('footer.messages')}</button></li>
+            <li><button onClick={() => onChangeTab('profile')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">{t('footer.myProfile')}</button></li>
           </ul>
         </div>
 
         {/* Communaute */}
         <div>
-          <h4 className="text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-3">Communauté</h4>
+          <h4 className="text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-3">{t('footer.community')}</h4>
           <ul className="space-y-2 text-xs text-gray-600 dark:text-gray-300">
-            <li><span className="text-gray-400">Règles de la communauté</span></li>
-            <li><span className="text-gray-400">Confidentialité</span></li>
-            <li><span className="text-gray-400">Conditions d'utilisation</span></li>
+            <li><span className="text-gray-400">{t('footer.rules')}</span></li>
+            <li><span className="text-gray-400">{t('footer.privacy')}</span></li>
+            <li><span className="text-gray-400">{t('footer.terms')}</span></li>
             {onLogout && (
               <li className="pt-1.5">
                 <button
@@ -68,7 +70,7 @@ export default function SiteFooter({ onChangeTab, canWrite, onLogout }: SiteFoot
                   onClick={onLogout}
                   className="inline-flex items-center gap-1.5 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-bold transition"
                 >
-                  <LogOut className="w-3.5 h-3.5" /> Déconnexion
+                  <LogOut className="w-3.5 h-3.5" /> {t('footer.logout')}
                 </button>
               </li>
             )}
@@ -77,8 +79,8 @@ export default function SiteFooter({ onChangeTab, canWrite, onLogout }: SiteFoot
       </div>
       <div className="border-t border-gray-150 dark:border-zinc-900">
         <div className="max-w-none mx-auto px-6 lg:px-10 xl:px-16 py-4 flex items-center justify-between">
-          <span className="text-[11px] text-gray-400">© {year} PLUME — Tous droits réservés.</span>
-          <span className="text-[11px] text-gray-400 flex items-center gap-1">Fait avec <span className="text-purple-500">🪶</span></span>
+          <span className="text-[11px] text-gray-400">{t('footer.copyright', { year })}</span>
+          <span className="text-[11px] text-gray-400 flex items-center gap-1">{t('footer.madeWith')} <span className="text-purple-500">🪶</span></span>
         </div>
       </div>
     </footer>

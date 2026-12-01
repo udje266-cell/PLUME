@@ -1,0 +1,53 @@
+{
+  "header": {
+    "title": "استكشاف",
+    "subtitle": "كل قصص PLUME في متناول يدك."
+  },
+  "savedFilters": {
+    "title": "عوامل التصفية المحفوظة",
+    "delete": "حذف هذا الفلتر",
+    "save": "حفظ هذا الفلتر",
+    "namePlaceholder": "الاسم (مثلًا: إثارة قاتمة)",
+    "ok": "حسنًا",
+    "savedToast": "تم حفظ الفلتر. ستجده أعلى الصفحة."
+  },
+  "search": {
+    "placeholder": "عنوان، مؤلف، كلمة مفتاحية، وسم…",
+    "clear": "مسح البحث"
+  },
+  "filters": {
+    "genre": "النوع الأدبي",
+    "allGenres": "كل الأنواع",
+    "sortBy": "ترتيب حسب"
+  },
+  "sort": {
+    "trending": "الرائج",
+    "reads": "الأكثر شعبية",
+    "rating": "الأعلى تقييمًا",
+    "newest": "الأحدث",
+    "favorites": "الأكثر تفضيلًا",
+    "chapters": "الأكثر فصولًا"
+  },
+  "results": {
+    "count": "النتائج: {{count}}",
+    "clearAll": "مسح الكل",
+    "profiles": "الملفات الشخصية ({{count}})"
+  },
+  "profile": {
+    "sendMessage": "إرسال رسالة",
+    "viewAuthor": "عرض هذا المؤلف",
+    "viewAuthorProfile": "عرض ملف المؤلف",
+    "byAuthor": "بقلم {{author}}"
+  },
+  "empty": {
+    "title": "لم يتم العثور على نتائج",
+    "hint": "عدّل بحثك أو غيّر النوع أو ألغِ عوامل التصفية لاكتشاف أعمال جديدة.",
+    "reset": "إعادة ضبط عوامل التصفية"
+  },
+  "authorModal": {
+    "badge": "مؤلف على PLUME",
+    "fallbackBio": "مؤلف على PLUME — يكتب خصوصًا: {{genre}}.",
+    "profile": "الملف",
+    "message": "رسالة"
+  }
+}

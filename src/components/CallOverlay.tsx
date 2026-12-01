@@ -9,6 +9,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Phone, PhoneOff, Mic, MicOff, Waves } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { CallStatus, CallPeer } from '../utils/webrtcCall';
 
 interface CallOverlayProps {
@@ -25,6 +26,7 @@ interface CallOverlayProps {
 export default function CallOverlay({
   status, peer, remoteStream, onAccept, onReject, onHangup, onToggleMute, onToggleNoise,
 }: CallOverlayProps) {
+  const { t } = useTranslation('calls');
   const audioRef = useRef<HTMLAudioElement>(null);
   const [muted, setMuted] = useState(false);
   const [noiseOn, setNoiseOn] = useState(true);
@@ -41,8 +43,8 @@ export default function CallOverlay({
   // Chronomètre une fois l'appel connecté.
   useEffect(() => {
     if (status !== 'connected') { setSeconds(0); return; }
-    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(timer);
   }, [status]);
 
   useEffect(() => { if (status === 'idle') { setMuted(false); setNoiseOn(true); } }, [status]);
@@ -50,10 +52,10 @@ export default function CallOverlay({
   if (status === 'idle' || status === 'ended') return null;
 
   const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-  const name = peer?.name || 'Utilisateur';
+  const name = peer?.name || t('user');
   const label =
-    status === 'incoming' ? 'Appel entrant…' :
-    status === 'calling' ? 'Appel en cours…' :
+    status === 'incoming' ? t('incoming') :
+    status === 'calling' ? t('calling') :
     status === 'connected' ? fmt(seconds) : '';
 
   return (
@@ -85,7 +87,7 @@ export default function CallOverlay({
               id="call-reject-btn"
               onClick={onReject}
               className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 transition"
-              aria-label="Refuser"
+              aria-label={t('reject')}
             >
               <PhoneOff className="w-7 h-7 text-white" />
             </button>
@@ -93,7 +95,7 @@ export default function CallOverlay({
               id="call-accept-btn"
               onClick={onAccept}
               className="w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 transition animate-bounce"
-              aria-label="Accepter"
+              aria-label={t('accept')}
             >
               <Phone className="w-7 h-7 text-white" />
             </button>
@@ -105,7 +107,7 @@ export default function CallOverlay({
                 id="call-mute-btn"
                 onClick={() => setMuted(onToggleMute())}
                 className={`w-14 h-14 rounded-full flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 transition ${muted ? 'bg-white text-zinc-900' : 'bg-zinc-700 text-white hover:bg-zinc-600'}`}
-                aria-label={muted ? 'Réactiver le micro' : 'Couper le micro'}
+                aria-label={muted ? t('unmute') : t('mute')}
               >
                 {muted ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
               </button>
@@ -115,8 +117,8 @@ export default function CallOverlay({
                 id="call-noise-btn"
                 onClick={() => { const next = !noiseOn; setNoiseOn(next); onToggleNoise?.(next); }}
                 className={`relative w-14 h-14 rounded-full flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 transition ${noiseOn ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-zinc-700 text-white hover:bg-zinc-600'}`}
-                aria-label={noiseOn ? 'Désactiver le réducteur de bruit' : 'Activer le réducteur de bruit'}
-                title={noiseOn ? 'Réducteur de bruit : activé' : 'Réducteur de bruit : désactivé'}
+                aria-label={noiseOn ? t('noiseDisable') : t('noiseEnable')}
+                title={noiseOn ? t('noiseOnTitle') : t('noiseOffTitle')}
               >
                 <Waves className="w-6 h-6" />
                 {!noiseOn && <span className="absolute inset-0 m-auto w-7 h-0.5 bg-white rotate-45 rounded" />}
@@ -126,7 +128,7 @@ export default function CallOverlay({
               id="call-hangup-btn"
               onClick={onHangup}
               className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 transition"
-              aria-label="Raccrocher"
+              aria-label={t('hangup')}
             >
               <PhoneOff className="w-7 h-7 text-white" />
             </button>

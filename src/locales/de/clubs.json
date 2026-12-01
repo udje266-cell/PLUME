@@ -1,0 +1,116 @@
+{
+  "roles": {
+    "owner": "Inhaber",
+    "admin": "Admin",
+    "moderator": "Moderator",
+    "member": "Mitglied"
+  },
+  "toast": {
+    "actionFailed": "Aktion nicht möglich.",
+    "networkError": "Netzwerkfehler.",
+    "nameEmpty": "Der Name darf nicht leer sein.",
+    "infoUpdated": "Infos aktualisiert.",
+    "chooseImage": "Wähle ein Bild aus.",
+    "imageTooLarge": "Bild zu groß (max. 5 MB).",
+    "photoUpdated": "Foto aktualisiert.",
+    "imageUploadFailed": "Bild konnte nicht hochgeladen werden.",
+    "linkCopied": "Link kopiert.",
+    "newLink": "Neuer Link erstellt.",
+    "roleUpdated": "Rolle aktualisiert.",
+    "memberRemoved": "Mitglied entfernt.",
+    "memberBanned": "Mitglied gesperrt.",
+    "banLifted": "Sperre aufgehoben.",
+    "requestApproved": "Anfrage angenommen.",
+    "requestRejected": "Anfrage abgelehnt.",
+    "membersAdded": "Mitglieder hinzugefügt."
+  },
+  "invite": {
+    "shareText": "Tritt meinem Lesekreis „{{name}}“ auf PLUME bei 🪶",
+    "shareTitle": "PLUME-Einladung",
+    "shareDialog": "Einladung teilen",
+    "title": "Einladungslink",
+    "disabled": "Link deaktiviert",
+    "copy": "Kopieren",
+    "share": "Einladungslink teilen",
+    "reset": "Zurücksetzen",
+    "enable": "Aktivieren",
+    "disable": "Deaktivieren"
+  },
+  "member": {
+    "you": "{{name}} (du)",
+    "joined": "Beigetreten am {{date}}",
+    "count": "Mitglieder: {{count}}"
+  },
+  "visibility": {
+    "public": "Öffentlich",
+    "private": "Privat",
+    "invite": "Nur mit Einladung"
+  },
+  "title": "Club-Einstellungen",
+  "back": "Zurück",
+  "changePhoto": "Foto ändern",
+  "namePlaceholder": "Name des Clubs",
+  "descriptionPlaceholder": "Beschreibung des Clubs",
+  "cancel": "Abbrechen",
+  "save": "Speichern",
+  "editInfo": "Infos bearbeiten",
+  "settings": {
+    "title": "Einstellungen",
+    "visibility": "Sichtbarkeit",
+    "visibilityPublic": "Öffentlich — sichtbar und offen",
+    "visibilityPrivate": "Privat — Aufnahme durch Admin",
+    "visibilityInvite": "Nur mit Einladung",
+    "whoCanEdit": "Wer darf die Infos bearbeiten",
+    "adminsOnly": "Nur Admins",
+    "everyone": "Alle",
+    "announce": "Ankündigungsmodus",
+    "announceDesc": "Nur Admins können schreiben.",
+    "reactions": "Reaktionen erlauben",
+    "media": "Teilen von Medien erlauben",
+    "approval": "Manuelle Freigabe",
+    "approvalDesc": "Jede Beitrittsanfrage prüfen."
+  },
+  "sections": {
+    "pending": "Offene Anfragen",
+    "admins": "Verwaltung",
+    "members": "Mitglieder",
+    "banned": "Gesperrte Mitglieder",
+    "removed": "Kürzlich entfernt / ausgetreten"
+  },
+  "reject": "Ablehnen",
+  "approve": "Annehmen",
+  "add": "Hinzufügen",
+  "noPlainMembers": "Keine einfachen Mitglieder.",
+  "unban": "Entsperren",
+  "reAdd": "Wieder hinzufügen",
+  "danger": {
+    "delete": "Club löschen",
+    "deleteMessage": "Der Club, seine Nachrichten und Mitglieder werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "leave": "Club verlassen",
+    "leaveMessage": "Du erhältst keine Nachrichten mehr aus diesem Club."
+  },
+  "sheet": {
+    "message": "Nachricht senden",
+    "makeAdmin": "Zum Admin machen",
+    "removeAdmin": "Admin-Rechte entziehen",
+    "removeAdminMessage": "{{name}} die Admin-Rechte entziehen?",
+    "makeMod": "Zum Moderator machen",
+    "removeMod": "Moderator entfernen",
+    "transfer": "Inhaberschaft übertragen",
+    "transferMessage": "{{name}} wird Inhaber und du wirst Admin. Fortfahren?",
+    "remove": "Aus dem Club entfernen",
+    "removeTitle": "Mitglied entfernen",
+    "removeMessage": "{{name}} aus dem Club entfernen?",
+    "ban": "Sperren",
+    "banTitle": "Mitglied sperren",
+    "banMessage": "{{name}} kann dem Club dann nicht mehr per Link beitreten. Fortfahren?",
+    "none": "Keine Aktionen verfügbar."
+  },
+  "confirm": "Bestätigen",
+  "addMembers": {
+    "title": "Mitglieder hinzufügen",
+    "search": "Suchen…",
+    "empty": "Keine Nutzer.",
+    "submit": "Hinzufügen ({{count}})"
+  }
+}

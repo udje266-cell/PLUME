@@ -1,0 +1,116 @@
+{
+  "roles": {
+    "owner": "Proprietário",
+    "admin": "Administrador",
+    "moderator": "Moderador",
+    "member": "Membro"
+  },
+  "toast": {
+    "actionFailed": "Não foi possível realizar a ação.",
+    "networkError": "Erro de rede.",
+    "nameEmpty": "O nome não pode ficar vazio.",
+    "infoUpdated": "Informações atualizadas.",
+    "chooseImage": "Escolha uma imagem.",
+    "imageTooLarge": "Imagem muito pesada (máx. 5 MB).",
+    "photoUpdated": "Foto atualizada.",
+    "imageUploadFailed": "Falha ao enviar a imagem.",
+    "linkCopied": "Link copiado.",
+    "newLink": "Novo link gerado.",
+    "roleUpdated": "Função atualizada.",
+    "memberRemoved": "Membro removido.",
+    "memberBanned": "Membro banido.",
+    "banLifted": "Banimento removido.",
+    "requestApproved": "Pedido aprovado.",
+    "requestRejected": "Pedido recusado.",
+    "membersAdded": "Membros adicionados."
+  },
+  "invite": {
+    "shareText": "Entre no meu clube de leitura “{{name}}” no PLUME 🪶",
+    "shareTitle": "Convite do PLUME",
+    "shareDialog": "Compartilhar o convite",
+    "title": "Link de convite",
+    "disabled": "Link desativado",
+    "copy": "Copiar",
+    "share": "Compartilhar link de convite",
+    "reset": "Redefinir",
+    "enable": "Ativar",
+    "disable": "Desativar"
+  },
+  "member": {
+    "you": "{{name}} (você)",
+    "joined": "Entrou em {{date}}",
+    "count": "Membros: {{count}}"
+  },
+  "visibility": {
+    "public": "Público",
+    "private": "Privado",
+    "invite": "Por convite"
+  },
+  "title": "Configurações do clube",
+  "back": "Voltar",
+  "changePhoto": "Alterar foto",
+  "namePlaceholder": "Nome do clube",
+  "descriptionPlaceholder": "Descrição do clube",
+  "cancel": "Cancelar",
+  "save": "Salvar",
+  "editInfo": "Editar informações",
+  "settings": {
+    "title": "Configurações",
+    "visibility": "Visibilidade",
+    "visibilityPublic": "Público — visível e aberto",
+    "visibilityPrivate": "Privado — adicionado por um admin",
+    "visibilityInvite": "Somente por convite",
+    "whoCanEdit": "Quem pode editar as informações",
+    "adminsOnly": "Somente administradores",
+    "everyone": "Todos",
+    "announce": "Modo aviso",
+    "announceDesc": "Só os admins podem escrever.",
+    "reactions": "Permitir reações",
+    "media": "Permitir compartilhar mídia",
+    "approval": "Aprovação manual",
+    "approvalDesc": "Analisar cada pedido de entrada."
+  },
+  "sections": {
+    "pending": "Pedidos pendentes",
+    "admins": "Administração",
+    "members": "Membros",
+    "banned": "Membros banidos",
+    "removed": "Removidos / saíram recentemente"
+  },
+  "reject": "Recusar",
+  "approve": "Aprovar",
+  "add": "Adicionar",
+  "noPlainMembers": "Nenhum membro comum.",
+  "unban": "Desbanir",
+  "reAdd": "Adicionar de novo",
+  "danger": {
+    "delete": "Excluir o clube",
+    "deleteMessage": "O clube, as mensagens e os membros serão excluídos definitivamente. Essa ação não pode ser desfeita.",
+    "leave": "Sair do clube",
+    "leaveMessage": "Você não vai mais receber as mensagens deste clube."
+  },
+  "sheet": {
+    "message": "Enviar mensagem",
+    "makeAdmin": "Tornar administrador",
+    "removeAdmin": "Remover administrador",
+    "removeAdminMessage": "Remover os direitos de administrador de {{name}}?",
+    "makeMod": "Tornar moderador",
+    "removeMod": "Remover moderador",
+    "transfer": "Transferir a propriedade",
+    "transferMessage": "{{name}} vai se tornar proprietário e você vai virar administrador. Continuar?",
+    "remove": "Remover do clube",
+    "removeTitle": "Remover este membro",
+    "removeMessage": "Remover {{name}} do clube?",
+    "ban": "Banir",
+    "banTitle": "Banir este membro",
+    "banMessage": "{{name}} não poderá mais entrar no clube por link. Continuar?",
+    "none": "Nenhuma ação disponível."
+  },
+  "confirm": "Confirmar",
+  "addMembers": {
+    "title": "Adicionar membros",
+    "search": "Pesquisar…",
+    "empty": "Nenhum usuário.",
+    "submit": "Adicionar ({{count}})"
+  }
+}

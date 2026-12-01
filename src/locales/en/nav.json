@@ -1,0 +1,70 @@
+{
+  "tabs": {
+    "home": "Home",
+    "library": "Library",
+    "libraryFull": "Library",
+    "messages": "Messages",
+    "profile": "Profile",
+    "admin": "Admin",
+    "write": "Write",
+    "activeTab": "(current tab)"
+  },
+  "header": {
+    "openMenu": "Open menu",
+    "homeLogo": "PLUME home",
+    "lightMode": "Switch to light mode",
+    "darkMode": "Switch to dark mode",
+    "myProfile": "My profile"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "unread": "Notifications, {{count}} unread",
+    "subtitle": "follows, comments and likes",
+    "markAllRead": "Mark all read",
+    "empty": "No notifications here.",
+    "unreadItem": "Unread.",
+    "cat": {
+      "all": "All",
+      "social": "Social",
+      "comment": "Comments",
+      "reaction": "Reactions",
+      "message": "Msgs"
+    }
+  },
+  "writeReaderToast": "To publish your own stories, switch to an “Author” account: Profile → Settings → Account → Account type.",
+  "menu": {
+    "label": "Main menu",
+    "close": "Close menu",
+    "guest": "Reader",
+    "stats": "<b>{{followers}}</b> followers · <b>{{following}}</b> following",
+    "viewProfile": "View my profile",
+    "mainNav": "Main navigation",
+    "home": "Home",
+    "explore": "Explore",
+    "library": "My library",
+    "workshop": "My workshop",
+    "messages": "Messages & clubs",
+    "achievements": "Achievements",
+    "notifications": "Notifications",
+    "admin": "Administration",
+    "discover": "Discover",
+    "settings": "Settings",
+    "privacy": "Privacy",
+    "help": "Help & support",
+    "helpToast": "Need help? Write to the team from Messages (the admin’s verified account) or check Settings › About.",
+    "darkTheme": "Dark theme",
+    "logoutConfirmLabel": "Confirm sign-out",
+    "logoutQuestion": "Sign out of PLUME?",
+    "logoutAction": "Sign out",
+    "logout": "Sign out"
+  },
+  "discover": {
+    "topReads": "Most read",
+    "topFavorites": "Top favorites",
+    "trending": "Trending",
+    "genres": "Genres",
+    "categories": "Categories",
+    "ambiances": "Moods",
+    "formats": "Formats"
+  }
+}

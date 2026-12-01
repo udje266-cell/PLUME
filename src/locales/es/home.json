@@ -1,0 +1,59 @@
+{
+  "greeting": {
+    "morning": "buenos días, {{name}},",
+    "afternoon": "buenas tardes, {{name}},",
+    "evening": "buenas noches, {{name}},"
+  },
+  "header": {
+    "title": "¿Qué quieres leer hoy?"
+  },
+  "search": {
+    "aria": "Busca un libro o un autor",
+    "placeholder": "¿Qué buscas?",
+    "books": "Libros ({{count}})",
+    "accounts": "Cuentas ({{count}})",
+    "byAuthorGenre": "De {{author}} · {{genre}}",
+    "communityMember": "Miembro de la comunidad",
+    "noResults": "Sin resultados para «{{query}}»."
+  },
+  "section": {
+    "seeAll": "Ver todo",
+    "seeAllOf": "Ver todo: {{title}}"
+  },
+  "book": {
+    "discover": "Descubrir {{title}}"
+  },
+  "resume": {
+    "title": "Seguir leyendo",
+    "seeLibrary": "Ver mi biblioteca",
+    "resumeBook": "Retomar {{title}}",
+    "progress": "Progreso de lectura",
+    "authorChapter": "{{author}} · Capítulo {{chapter}}",
+    "options": "Opciones de lectura",
+    "closeOptions": "Cerrar opciones",
+    "addFavorite": "Añadir a favoritos",
+    "removeFavorite": "Quitar de favoritos",
+    "share": "Compartir esta historia"
+  },
+  "forYou": {
+    "title": "Selección para ti",
+    "filterByGenre": "Filtrar por género",
+    "all": "Todo",
+    "emptyGenre": "Aún no hay historias de este género.",
+    "emptyAll": "Las primeras historias llegan pronto. Tu próximo flechazo te espera aquí."
+  },
+  "trending": {
+    "title": "Tendencias"
+  },
+  "offline": {
+    "title": "Disponibles sin conexión",
+    "badge": "Sin conexión",
+    "remove": "Quitar descarga"
+  },
+  "share": {
+    "title": "Compartir la historia",
+    "text": "«{{title}}» de {{author}} en PLUME",
+    "copy": "Copiar",
+    "copied": "Copiado"
+  }
+}

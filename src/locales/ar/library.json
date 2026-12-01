@@ -1,0 +1,87 @@
+{
+  "status": {
+    "currently": "قيد القراءة",
+    "later": "للقراءة",
+    "completed": "منتهية"
+  },
+  "header": {
+    "title": "مكتبتي",
+    "subtitle": "قصصك في متناول يدك دائمًا."
+  },
+  "search": {
+    "aria": "البحث في مكتبتي",
+    "placeholder": "ابحث في مكتبتي…"
+  },
+  "tabs": {
+    "aria": "حالة القراءة"
+  },
+  "syncing": "جارٍ مزامنة مكتبتك…",
+  "progressOf": "تقدّم {{title}}",
+  "errors": {
+    "syncUnavailable": "المزامنة غير متاحة. تبقى بياناتك المحفوظة متاحة.",
+    "offlineLibrary": "انقطع الاتصال. تبقى مكتبتك المحفوظة متاحة.",
+    "syncFailed": "تعذّرت مزامنة مكتبتك.",
+    "offlineRetry": "انقطع الاتصال. أعد المحاولة بعد إعادة الاتصال.",
+    "saveFailed": "تعذّر الحفظ. أعد المحاولة بعد إعادة الاتصال."
+  },
+  "resume": {
+    "title": "استئناف قصة",
+    "seeAll": "عرض الكل",
+    "percentRead": "تمت قراءة {{percent}}",
+    "chapterOf": "الفصل {{current}} من {{total}}",
+    "resume": "استئناف"
+  },
+  "favorites": {
+    "add": "إضافة إلى المفضلة",
+    "remove": "إزالة من المفضلة"
+  },
+  "collections": {
+    "title": "مجموعاتي",
+    "create": "إنشاء",
+    "createFirst": "أنشئ مجموعتي الأولى",
+    "favorites": "المفضلة",
+    "bookCount": "الكتب: {{count}}",
+    "edit": "تعديل {{name}}"
+  },
+  "books": {
+    "all": "كل كتبي",
+    "sort": "ترتيب كتبي",
+    "sortRecent": "المضافة حديثًا",
+    "sortTitle": "العنوان",
+    "sortAuthor": "المؤلف",
+    "gridView": "عرض شبكي",
+    "listView": "عرض قائمة",
+    "allShelves": "كل رفوفي",
+    "open": "فتح {{title}}",
+    "newChapters": "فصول جديدة: {{count}}",
+    "options": "خيارات {{title}}",
+    "closeOptions": "إغلاق خيارات الكتاب",
+    "newCollectionWith": "مجموعة جديدة بهذا الكتاب"
+  },
+  "empty": {
+    "noMatch": "لا كتب تطابق هذا البحث.",
+    "collection": "هذه المجموعة بانتظار قصصها الأولى.",
+    "shelf": "لا كتب في «{{shelf}}» حاليًا.",
+    "clearSearch": "مسح البحث",
+    "addBooks": "إضافة كتب",
+    "discover": "اكتشف القصص"
+  },
+  "dialog": {
+    "myCollection": "مجموعتي",
+    "newCollection": "مجموعة جديدة",
+    "close": "إغلاق المجموعة",
+    "name": "اسم المجموعة",
+    "namePlaceholder": "قراءات المساء…",
+    "saving": "جارٍ الحفظ…",
+    "saveName": "حفظ الاسم",
+    "create": "إنشاء المجموعة",
+    "manageBooks": "إضافة كتب أو إزالتها",
+    "searchBook": "ابحث عن كتاب لمجموعتي",
+    "searchPlaceholder": "العنوان أو المؤلف…",
+    "checkedHint": "تُحفظ الكتب المحددة في مجموعتك.",
+    "deleteConfirm": "حذف هذه المجموعة؟ تبقى كتبك وتقدّمك محفوظة.",
+    "deleteAction": "حذف المجموعة",
+    "delete": "حذف هذه المجموعة",
+    "done": "تم"
+  }
+}

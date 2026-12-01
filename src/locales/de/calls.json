@@ -1,0 +1,23 @@
+{
+  "user": "Nutzer",
+  "incoming": "Eingehender Anruf…",
+  "calling": "Anruf läuft…",
+  "reject": "Ablehnen",
+  "accept": "Annehmen",
+  "mute": "Mikrofon stummschalten",
+  "unmute": "Mikrofon einschalten",
+  "noiseEnable": "Rauschunterdrückung einschalten",
+  "noiseDisable": "Rauschunterdrückung ausschalten",
+  "noiseOnTitle": "Rauschunterdrückung: an",
+  "noiseOffTitle": "Rauschunterdrückung: aus",
+  "hangup": "Auflegen",
+  "group": {
+    "fallbackName": "Gruppe",
+    "title": "Gruppenanruf",
+    "invite": "Gruppenanruf — {{name}} ruft an…",
+    "aMember": "ein Mitglied",
+    "join": "Beitreten",
+    "participants": "Teilnehmende: {{count}} · läuft…",
+    "you": "Du"
+  }
+}

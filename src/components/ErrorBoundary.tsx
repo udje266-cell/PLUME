@@ -10,6 +10,7 @@
 
 import React from 'react';
 import { reportClientError } from '../utils/reportError';
+import i18n from '../i18n';
 
 interface State {
   error: Error | null;
@@ -46,6 +47,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
 
     return (
       <div
+        dir={i18n.dir()}
         style={{
           position: 'fixed',
           inset: 0,
@@ -62,10 +64,9 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
         }}
       >
         <div style={{ fontSize: 40, marginBottom: 12 }}>🪶</div>
-        <h1 style={{ fontSize: 18, fontWeight: 800, margin: '0 0 8px' }}>Une erreur est survenue</h1>
+        <h1 style={{ fontSize: 18, fontWeight: 800, margin: '0 0 8px' }}>{i18n.t('app:crash.title')}</h1>
         <p style={{ fontSize: 13, opacity: 0.7, maxWidth: 420, margin: '0 0 16px' }}>
-          L'application a rencontré un problème d'affichage. Recharge la page ; si
-          cela persiste, envoie-nous le message ci-dessous.
+          {i18n.t('app:crash.body')}
         </p>
         <button
           onClick={this.handleReload}
@@ -81,7 +82,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
             marginBottom: 18,
           }}
         >
-          Recharger
+          {i18n.t('common:reload')}
         </button>
         <pre
           style={{

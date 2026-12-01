@@ -1,0 +1,59 @@
+{
+  "greeting": {
+    "morning": "bonjour {{name}},",
+    "afternoon": "bon après-midi {{name}},",
+    "evening": "bonsoir {{name}},"
+  },
+  "header": {
+    "title": "Que veux-tu lire aujourd'hui ?"
+  },
+  "search": {
+    "aria": "Rechercher un livre ou un auteur",
+    "placeholder": "Que cherches-tu ?",
+    "books": "Livres ({{count}})",
+    "accounts": "Comptes ({{count}})",
+    "byAuthorGenre": "Par {{author}} · {{genre}}",
+    "communityMember": "Membre de la communauté",
+    "noResults": "Aucun résultat pour « {{query}} »."
+  },
+  "section": {
+    "seeAll": "Tout voir",
+    "seeAllOf": "Tout voir : {{title}}"
+  },
+  "book": {
+    "discover": "Découvrir {{title}}"
+  },
+  "resume": {
+    "title": "Continuer la lecture",
+    "seeLibrary": "Voir ma bibliothèque",
+    "resumeBook": "Reprendre {{title}}",
+    "progress": "Progression de lecture",
+    "authorChapter": "{{author}} · Chapitre {{chapter}}",
+    "options": "Options de la lecture",
+    "closeOptions": "Fermer les options",
+    "addFavorite": "Ajouter aux favoris",
+    "removeFavorite": "Retirer des favoris",
+    "share": "Partager ce récit"
+  },
+  "forYou": {
+    "title": "Sélection pour toi",
+    "filterByGenre": "Filtrer par genre",
+    "all": "Tout",
+    "emptyGenre": "Aucun récit dans ce genre pour le moment.",
+    "emptyAll": "Les premières histoires arrivent bientôt. Ton prochain coup de cœur t’attend ici."
+  },
+  "trending": {
+    "title": "Tendances"
+  },
+  "offline": {
+    "title": "Disponibles hors ligne",
+    "badge": "Hors ligne",
+    "remove": "Retirer le téléchargement"
+  },
+  "share": {
+    "title": "Partager le récit",
+    "text": "« {{title}} » de {{author}} sur PLUME",
+    "copy": "Copier",
+    "copied": "Copié"
+  }
+}

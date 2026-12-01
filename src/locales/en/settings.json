@@ -1,0 +1,377 @@
+{
+  "title": "Settings",
+  "backToSettings": "Back to settings",
+  "closeSettings": "Close settings",
+  "searchLabel": "Search settings",
+  "searchPlaceholder": "Search for a setting",
+  "noResults": "No setting matches “{{query}}”.",
+  "groups": {
+    "account": "Account",
+    "preferences": "Preferences",
+    "support": "Support"
+  },
+  "sections": {
+    "account": {
+      "title": "Account",
+      "desc": "Username, email, password, account type",
+      "keywords": "name username bio biography email address password account type reader author birthday age statistics stats sign out logout session"
+    },
+    "public-profile": {
+      "title": "Public profile",
+      "desc": "What the community sees of you",
+      "keywords": "public profile avatar photo banner bio showcase preview"
+    },
+    "privacy": {
+      "title": "Privacy & security",
+      "desc": "Visibility, messages, blocking, sign-ins",
+      "keywords": "private profile followers following friends mentions share my reading trophies gender popularity showcase private messages who can message me follow comment blocked accounts block security password sessions authentication"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "desc": "Push, sounds and categories",
+      "keywords": "notifications push sounds alerts chapters comments replies followers achievements messages"
+    },
+    "reading": {
+      "title": "Reading",
+      "desc": "Reader theme, size, font",
+      "keywords": "reading reader theme size font typography line spacing fullscreen history"
+    },
+    "write": {
+      "title": "Writing",
+      "desc": "Drafts and confirmations",
+      "keywords": "writing drafts save delete confirmation author"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "desc": "Light, dark or system",
+      "keywords": "appearance theme light dark system night mode"
+    },
+    "language": {
+      "title": "Language & region",
+      "desc": "English",
+      "keywords": "language region french english spanish portuguese arabic german country"
+    },
+    "data": {
+      "title": "Data",
+      "desc": "Download my data, delete my account",
+      "keywords": "data download export portability delete account deletion gdpr"
+    },
+    "help": {
+      "title": "Help",
+      "desc": "FAQ and report a problem",
+      "keywords": "help faq support problem bug report contact"
+    },
+    "terms": {
+      "title": "Terms of use",
+      "desc": "The PLUME rules",
+      "keywords": "terms of use tos rules copyright"
+    },
+    "privacy-policy": {
+      "title": "Privacy policy",
+      "desc": "How we protect your data",
+      "keywords": "privacy policy gdpr data cookies rights minors"
+    },
+    "about": {
+      "title": "About",
+      "desc": "App version",
+      "keywords": "about version app plume"
+    }
+  },
+  "about": {
+    "tagline": "Writing & Reading",
+    "version": "Version {{version}}"
+  },
+  "appearance": {
+    "groupLabel": "App theme",
+    "light": {
+      "label": "Light",
+      "desc": "Cream background, great by day"
+    },
+    "dark": {
+      "label": "Dark",
+      "desc": "Easy on the eyes at night"
+    },
+    "system": {
+      "label": "System",
+      "desc": "Follows your device setting"
+    },
+    "readerNote": "The reader theme is set separately, in Settings › Reading."
+  },
+  "language": {
+    "groupLabel": "App language",
+    "note": "The change is instant. Dates and numbers follow the chosen language. Stories stay in their author’s language."
+  },
+  "terms": {
+    "summary": "Welcome to Plume. By using our story-sharing service, you agree not to publish plagiarism, to respect creators’ copyright and to act with respect and courtesy in comment threads. Any work that breaks our editorial rules will be moderated without notice.",
+    "fullVersion": "Full version: <a>terms of use</a>."
+  },
+  "privacyPolicy": {
+    "meta": "Version {{version}} · effective {{date}}",
+    "toc": "Contents",
+    "frenchOnly": "This policy is currently only available in French."
+  },
+  "publicProfile": {
+    "editName": "Edit my username and bio",
+    "chooseVisible": "Choose what’s visible (followers, reading, showcase…)",
+    "noBio": "No bio yet.",
+    "private": "Private profile",
+    "public": "Public profile",
+    "photoNote": "You can change your photo and banner right on your profile by tapping the image.",
+    "viewProfile": "View my profile"
+  },
+  "data": {
+    "httpError": "Error {{status}}",
+    "networkError": "network error",
+    "serverError": "server error",
+    "exportReady": "Your export is ready: the JSON file has been downloaded.",
+    "exportFailed": "Export failed: {{reason}}.",
+    "deleteConfirm": "WARNING: do you really want to delete your Plume account forever? This can’t be undone.",
+    "deleted": "Your account and data have been deleted. Goodbye!",
+    "deleteFailed": "Deletion failed: {{reason}}. Try again later.",
+    "exportTitle": "Download my data",
+    "exportDesc": "Get a copy of your profile, stories, comments, sent messages, reading and settings in JSON format. Passwords and security tokens are never included.",
+    "preparing": "Preparing…",
+    "deleteTitle": "Delete my account",
+    "deleteDesc": "All your Plume data will be erased forever: profile, stories, comments, messages and progress.",
+    "deleteAction": "Delete permanently"
+  },
+  "help": {
+    "intro": "Legal notices, support and help articles for the Plume app.",
+    "reportTitle": "Report a technical problem",
+    "reportPlaceholder": "Describe the problem you ran into…",
+    "reportSent": "Thanks! Your report has been sent to the PLUME team.",
+    "reportFailed": "Your report couldn’t be sent: {{reason}}. Try again.",
+    "connection": "connection",
+    "reportEmpty": "Write an explanation before sending.",
+    "sendToSupport": "Send to support",
+    "faqTitle": "Frequently asked questions (help)",
+    "hide": "Hide",
+    "show": "View",
+    "faq1q": "Q: How do I add a book?",
+    "faq1a": "A: Go to the “Write” tab (if your account is an Author account) and tap the feather icon.",
+    "faq2q": "Q: Can readers see who I am?",
+    "faq2a": "A: Yes, but you can make your profile private or hide your followers under “Privacy”."
+  },
+  "writing": {
+    "intro": "Settings for your writing workshop.",
+    "draftsTitle": "Drafts",
+    "draftsDesc": "Your archived or unpublished works.",
+    "draftsSaved": "Saved drafts: {{count}}",
+    "confirmDeleteTitle": "Confirm before deleting",
+    "confirmDeleteDesc": "Ask for confirmation before deleting your chapters or stories.",
+    "overview": "Overview",
+    "published": "Published",
+    "drafts": "Drafts"
+  },
+  "reading": {
+    "intro": "Text size, font and reading theme.",
+    "themeTitle": "Reader theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "sepia": "Sepia"
+    },
+    "themeSet": "Reader theme: {{theme}}",
+    "fontSize": "Font size",
+    "sizes": {
+      "small": "Small (12px)",
+      "standard": "Standard (15px)",
+      "large": "Large (18px)",
+      "xlarge": "Extra large (22px)"
+    },
+    "fontFamily": "Font",
+    "fonts": {
+      "sans": "Sans-serif (Inter, modern)",
+      "serif": "Serif (Playfair, literary)",
+      "mono": "Monospace (JetBrains, technical)"
+    },
+    "fullscreen": "Hide the tab bar (fullscreen)",
+    "history": "Reading history",
+    "clearConfirm": "Clear your entire reading history? This is permanent.",
+    "cleared": "Reading history cleared!",
+    "clearFailed": "Couldn’t clear it. Try again.",
+    "clearAll": "Clear all history",
+    "historyPrivate": "Your reading history is private: only you can see it."
+  },
+  "notifications": {
+    "intro": "Choose which notifications you get.",
+    "push": "Push notifications",
+    "pushDesc": "Get alerts even when the app is closed (web / installed PWA).",
+    "enabled": "On",
+    "blocked": "Blocked: allow them in your browser",
+    "enable": "Turn on",
+    "sounds": "Notification sounds",
+    "soundsDesc": "Turn sounds on or off and set the volume.",
+    "volume": "Volume",
+    "soundTypes": {
+      "message": "Private message",
+      "reply": "Reply / comment",
+      "groupInvite": "Group invitation",
+      "achievement": "Achievement unlocked"
+    },
+    "test": "Test",
+    "cats": {
+      "newChapters": "New chapters from authors you follow",
+      "newChaptersDesc": "Get an alert when a new chapter comes out.",
+      "comments": "Comments received",
+      "commentsDesc": "Get notified for every comment on your story.",
+      "replies": "Replies to comments",
+      "repliesDesc": "When someone replies to your message.",
+      "followers": "New followers",
+      "followersDesc": "Get a boost when a new reader follows you.",
+      "achievements": "Achievements unlocked",
+      "achievementsDesc": "Celebrate new badges or achievements you unlock.",
+      "dms": "Private messages",
+      "dmsDesc": "Alert when you get a new private message."
+    }
+  },
+  "security": {
+    "intro": "Protect your account from unauthorized sign-ins.",
+    "sessions": "Active sessions",
+    "thisDevice": "This device (current session)",
+    "active": "Active",
+    "singleDevice": "Multi-device tracking isn’t enabled: only your current session is shown.",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "saving": "Saving…",
+    "editPassword": "Change password…",
+    "authStatus": "Verification status",
+    "verified": "Verified account",
+    "notVerified": "Not verified",
+    "blocked": "Blocked accounts"
+  },
+  "privacy": {
+    "intro": "Choose what others see of your activity.",
+    "privateProfile": {
+      "label": "Private profile",
+      "desc": "Only followers you approve will see your comments and favorites.",
+      "on": "Profile is now private!",
+      "off": "Profile is public again!"
+    },
+    "showFollowers": {
+      "label": "Show my followers",
+      "desc": "Let others see my list of followers.",
+      "on": "Followers are now public!",
+      "off": "Followers hidden!"
+    },
+    "showFollowing": {
+      "label": "Show who I follow",
+      "desc": "Let others browse the authors I follow.",
+      "on": "Following list is now public!",
+      "off": "Following list hidden!"
+    },
+    "showFriends": {
+      "label": "Show my friends",
+      "desc": "Let others see my list of friends.",
+      "on": "Friends are now public!",
+      "off": "Friends hidden!"
+    },
+    "showMentions": {
+      "label": "Show my mentions",
+      "desc": "Let others see the mentions I’ve received.",
+      "on": "Mentions are now public!",
+      "off": "Mentions hidden!"
+    },
+    "showBooksRead": {
+      "label": "Share my reading",
+      "desc": "Share what you’re reading live and how many books you’ve finished. Sharing stays off on a private profile.",
+      "on": "Reading sharing is on!",
+      "off": "Reading sharing is off!"
+    },
+    "showBooksWritten": {
+      "label": "Show how many books I’ve written",
+      "desc": "Show on your profile how many books you’ve written.",
+      "on": "Books written count is shown!",
+      "off": "Books written count is hidden!"
+    },
+    "showPalmares": {
+      "label": "Show my trophies",
+      "desc": "Show your level and trophies on your public profile. (Visible by default)",
+      "on": "Trophies are now public!",
+      "off": "Trophies hidden!"
+    },
+    "showGender": {
+      "label": "Show my gender",
+      "desc": "Show your gender on your profile.",
+      "on": "Gender is now public!",
+      "off": "Gender hidden!"
+    },
+    "showPlumePopularity": {
+      "label": "Show my Plume popularity",
+      "desc": "Show your popularity level on your profile (reads, mentions, followers). (Visible by default)",
+      "on": "Plume popularity is now public!",
+      "off": "Plume popularity hidden!"
+    },
+    "showcase": {
+      "label": "Show my achievements showcase",
+      "desc": "Show the 3 trophies you feature on your profile. (Visible by default)",
+      "on": "Achievements showcase is on!",
+      "off": "Achievements showcase hidden!"
+    },
+    "allowMessages": {
+      "label": "Allow private messages",
+      "desc": "Let visitors start a private conversation with you.",
+      "on": "Private messages are on!",
+      "off": "Private messages restricted!"
+    },
+    "whoCanFollow": "Who can follow me",
+    "followSaved": "Follow preferences saved!",
+    "everyone": "Everyone",
+    "nobodyFollow": "Nobody (block new followers)",
+    "whoCanComment": "Who can comment on my stories",
+    "commentSaved": "Comment preferences saved!",
+    "everyoneLoggedIn": "Everyone (signed-in readers)",
+    "followersOnly": "My followers only",
+    "nobodyComment": "Nobody (turn off comments)"
+  },
+  "account": {
+    "intro": "Your name, email and account type.",
+    "editProfile": "Edit profile",
+    "username": "Username",
+    "unrestricted": "No restrictions on changes.",
+    "usernameLocked": "Can be changed from {{date}} (once every 30 days).",
+    "usernameRule": "Can only be changed once every 30 days.",
+    "bio": "Bio",
+    "email": "Email address",
+    "emailCode": "Confirmation code received by email",
+    "emailCodeSent": "A 6-digit code was sent to the new address to prove it’s yours.",
+    "adminUnrestricted": "Administrator: no restrictions on changes.",
+    "emailLocked": "Can be changed from {{date}} (once every 90 days).",
+    "emailRule": "Can only be changed once every 90 days. A confirmation code will be sent to the new address.",
+    "saving": "Saving…",
+    "saveChanges": "Save changes",
+    "accountType": "Account type",
+    "roleAlreadyChanged": "You’ve already used your one-time change.",
+    "roleLocked": "Each Plume account is locked to its final type (currently: {{role}}).",
+    "roleImposed": "This account type is fixed for this account.",
+    "chooseRole": "Choose your account type.",
+    "onlyOnce": "You can only do this once!",
+    "readerDesc": "Discover stories and write comments.",
+    "authorDesc": "Write and publish your own stories.",
+    "confirmRole": "Confirm this one-time change",
+    "privateStats": "My private stats",
+    "privateStatsNote": "Only you can see these numbers.",
+    "stats": {
+      "views": "Views",
+      "visits": "Visits",
+      "reads": "Reads",
+      "finished": "Finished",
+      "mentions": "Mentions",
+      "votes": "Votes",
+      "loyalty": "Loyalty",
+      "completion": "Completion"
+    },
+    "createPassword": "Create a password",
+    "createPasswordDesc": "Your account was created with Google. Add a password so you can also sign in with email.",
+    "confirmPassword": "Confirm password",
+    "creating": "Creating…",
+    "createPasswordAction": "Create password",
+    "session": "Session",
+    "sessionDesc": "Sign out of this device.",
+    "logoutConfirm": "Sign out of PLUME on this device?",
+    "dangerZone": "Danger zone",
+    "dangerDesc": "All your Plume data will be erased forever."
+  }
+}

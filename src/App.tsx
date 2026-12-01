@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { 
@@ -156,6 +157,7 @@ function mergeMessageLists(a: Message[], b: Message[]): Message[] {
 }
 
 export default function App() {
+  const { t } = useTranslation('app');
 
   // Custom State for Floating Premium Achievements Toasts
   const [unlockedToasts, setUnlockedToasts] = useState<any[]>([]);
@@ -437,7 +439,7 @@ export default function App() {
       if (!res.ok) {
         setGroupMessages((prev) => prev.filter((m) => m.id !== tempId));
         const d = await res.json().catch(() => ({}));
-        alert(d.error || "Votre message n'a pas pu être envoyé.");
+        alert(d.error || t('errors.messageNotSent'));
         return false;
       }
       const msg: GroupMessage = await res.json();
@@ -463,13 +465,13 @@ export default function App() {
       method: 'PUT', headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ content }),
     })
-      .then(async (res) => { if (res.ok) applyGroupMessageUpdate(await res.json()); else { const d = await res.json().catch(() => ({})); alert(d.error || 'Modification impossible.'); } })
-      .catch(() => alert('Modification impossible (réseau).'));
+      .then(async (res) => { if (res.ok) applyGroupMessageUpdate(await res.json()); else { const d = await res.json().catch(() => ({})); alert(d.error || t('errors.editFailed')); } })
+      .catch(() => alert(t('errors.editFailedNetwork')));
   };
   const handleDeleteGroupMessageForEveryone = (messageId: string) => {
     fetch(`/api/groups/messages/${messageId}`, { method: 'DELETE', headers: authHeaders() })
-      .then(async (res) => { if (res.ok) applyGroupMessageUpdate(await res.json()); else { const d = await res.json().catch(() => ({})); alert(d.error || 'Suppression impossible.'); } })
-      .catch(() => alert('Suppression impossible (réseau).'));
+      .then(async (res) => { if (res.ok) applyGroupMessageUpdate(await res.json()); else { const d = await res.json().catch(() => ({})); alert(d.error || t('errors.deleteFailed')); } })
+      .catch(() => alert(t('errors.deleteFailedNetwork')));
   };
 
   // Marque un groupe comme LU (accuses de reception groupe).
@@ -490,31 +492,31 @@ export default function App() {
       const res = await fetch(`/api/groups/${groupId}`, {
         method: 'PUT', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(data),
       });
-      if (!res.ok) { let m = 'Modification impossible.'; try { const d = await res.json(); if (d.error) m = d.error; } catch {} alert(m); return; }
+      if (!res.ok) { let m = t('errors.editFailed'); try { const d = await res.json(); if (d.error) m = d.error; } catch {} alert(m); return; }
       const updated = await res.json();
       setGroups((prev) => prev.map((g) => (g.id === groupId ? { ...g, ...updated } : g)));
-    } catch { alert('Erreur de connexion.'); }
+    } catch { alert(t('common:networkError')); }
   };
   const handleAddGroupMembers = async (groupId: string, memberIds: string[]) => {
     try {
       const res = await fetch(`/api/groups/${groupId}/members`, {
         method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ memberIds }),
       });
-      if (!res.ok) { let m = 'Ajout impossible.'; try { const d = await res.json(); if (d.error) m = d.error; } catch {} alert(m); return; }
+      if (!res.ok) { let m = t('errors.addFailed'); try { const d = await res.json(); if (d.error) m = d.error; } catch {} alert(m); return; }
       const updated = await res.json();
       setGroups((prev) => prev.map((g) => (g.id === groupId ? { ...g, ...updated } : g)));
-    } catch { alert('Erreur de connexion.'); }
+    } catch { alert(t('common:networkError')); }
   };
   const handleRemoveGroupMember = async (groupId: string, userId: string) => {
     try {
       const res = await fetch(`/api/groups/${groupId}/members/${userId}`, { method: 'DELETE', headers: authHeaders() });
-      if (!res.ok && res.status !== 204) { let m = 'Retrait impossible.'; try { const d = await res.json(); if (d.error) m = d.error; } catch {} alert(m); return; }
+      if (!res.ok && res.status !== 204) { let m = t('errors.removeFailed'); try { const d = await res.json(); if (d.error) m = d.error; } catch {} alert(m); return; }
       if (userId === currentUser?.id) {
         setGroups((prev) => prev.filter((g) => g.id !== groupId));
       } else {
         setGroups((prev) => prev.map((g) => (g.id === groupId ? { ...g, members: (g.members || []).filter((id) => id !== userId) } : g)));
       }
-    } catch { alert('Erreur de connexion.'); }
+    } catch { alert(t('common:networkError')); }
   };
 
   const handleMarkNotificationsRead = (type?: AppNotification['type'] | AppNotification['type'][] | 'all') => {
@@ -1240,7 +1242,7 @@ export default function App() {
 
   // Démarre un appel audio sortant vers un utilisateur.
   const handleStartCall = React.useCallback((peer: { id: string; username?: string; avatar?: string }) => {
-    if (!callManagerRef.current || !currentUser) { alert("L'appel audio n'est pas disponible (connexion temps réel absente)."); return; }
+    if (!callManagerRef.current || !currentUser) { alert(t('errors.callUnavailable')); return; }
     if (callStatus !== 'idle') return;
     setCallPeer({ id: peer.id, name: peer.username, avatar: peer.avatar });
     callManagerRef.current.startCall(
@@ -1251,7 +1253,7 @@ export default function App() {
 
   // Appels de groupe : démarrer / rejoindre / quitter.
   const handleStartGroupCall = (groupId: string, memberIds: string[]) => {
-    if (!groupCallManagerRef.current) { alert("L'appel de groupe n'est pas disponible."); return; }
+    if (!groupCallManagerRef.current) { alert(t('errors.groupCallUnavailable')); return; }
     groupCallManagerRef.current.join(groupId, memberIds);
   };
   const acceptGroupCall = () => {
@@ -1443,7 +1445,7 @@ export default function App() {
         }
       } catch (err: any) {
         console.error('[CONVERSATION] Erreur démarrage discussion :', err);
-        alert(`Impossible de démarrer la conversation : ${err.message || 'erreur serveur'}`);
+        alert(t('errors.startConversation', { reason: err.message || t('errors.server') }));
       }
     }
   };
@@ -1963,15 +1965,15 @@ export default function App() {
           body: JSON.stringify({ code }),
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) { alert(data.error || "Lien d'invitation invalide."); return; }
+        if (!res.ok) { alert(data.error || t('groups.invalidInvite')); return; }
         if (data.status === 'pending') {
-          alert("Votre demande d'adhésion a été envoyée. Un administrateur doit l'approuver.");
+          alert(t('groups.joinRequested'));
         } else if (data.group) {
           setGroups((prev) => (prev.some((g) => g.id === data.group.id) ? prev.map((g) => g.id === data.group.id ? { ...g, ...data.group } : g) : [data.group, ...prev]));
           setActiveTab('messages');
         }
       } catch {
-        alert("Impossible de rejoindre le groupe (erreur réseau).");
+        alert(t('groups.joinFailed'));
       }
     })();
   }, [isAuthenticated, currentUser, deepLinkNonce]);
@@ -2199,7 +2201,7 @@ export default function App() {
         setAllUsers(prev => prev.map(u => u.id === syncedUser.id ? syncedUser : u));
         return true;
       }
-      let errorMsg = "Impossible de mettre à jour le profil sur le serveur.";
+      let errorMsg = t('errors.profileUpdate');
       try {
         const errData = await res.json();
         if (errData.error) errorMsg += ` (${errData.error})`;
@@ -2213,7 +2215,7 @@ export default function App() {
       return false;
     } catch (e) {
       console.error('[PLUME] Erreur de mise à jour du profil backend :', e);
-      alert("Erreur de connexion. Le profil n'a pas pu être enregistré.");
+      alert(t('errors.profileSaveNetwork'));
       // Revert state ET l'édition locale persistée (sinon la modif ratée
       // réapparaît au prochain chargement via mergeLocalUserEdit).
       saveLocalUserEdit(originalCurrentUser);
@@ -2309,7 +2311,7 @@ export default function App() {
     if (!currentUser?.id || !authorId || authorId === currentUser.id) return;
 
     if (isAuthenticated && localStorage.getItem('plume_is_logged_in') !== 'true') {
-      alert("Erreur : session expirée ou non connecté. Veuillez vous reconnecter pour vous abonner.");
+      alert(t('errors.followNeedsLogin'));
       setIsAuthenticated(false);
       setCurrentUser(null);
       return;
@@ -2413,8 +2415,8 @@ export default function App() {
         }
       } else {
         let errorMsg = isCurrentlyFollowing 
-          ? "Impossible de se désabonner de l'utilisateur."
-          : "Impossible de s'abonner à l'utilisateur.";
+          ? t('errors.unfollowFailed')
+          : t('errors.followFailed');
         try {
           const errData = await res.json();
           if (errData.error) errorMsg += ` (${errData.error})`;
@@ -2428,7 +2430,7 @@ export default function App() {
     })
     .catch((e) => {
       console.error('[PLUME] Erreur de suivi backend :', e);
-      alert("Erreur de connexion. Le suivi n'a pas pu être enregistré.");
+      alert(t('errors.followNetwork'));
       // Revert
       setCurrentUser(originalCurrentUser);
       setAllUsers(originalAllUsers);
@@ -2459,7 +2461,7 @@ export default function App() {
       return true;
     } catch (e) {
       console.error('[PLUME] Erreur (dé)blocage :', e);
-      alert("L'action de blocage n'a pas pu être enregistrée. Réessayez.");
+      alert(t('errors.blockFailed'));
       setCurrentUser(prevUser);
       setAllUsers(prevAll);
       return false;
@@ -2785,7 +2787,7 @@ export default function App() {
       .catch(e => {
         console.error('[PLUME] Erreur de création du commentaire sur le serveur :', e);
         setComments(prev => prev.filter(c => c.id !== newComment.id));
-        alert("Ton commentaire n'a pas pu être publié (connexion ?). Réessaie.");
+        alert(t('errors.commentFailed'));
       });
   };
 
@@ -2884,7 +2886,7 @@ export default function App() {
         setComments(prev => prev.map(c => (c.id === commentId
           ? { ...c, replies: c.replies.filter(r => r.id !== newReply.id) }
           : c)));
-        alert("Ta réponse n'a pas pu être publiée (connexion ?). Réessaie.");
+        alert(t('errors.replyFailed'));
       });
   };
 
@@ -2902,7 +2904,7 @@ export default function App() {
       .catch(e => {
         console.error('[PLUME] Erreur de suppression commentaire backend :', e);
         if (removed) setComments(prev => [removed, ...prev]);
-        alert('La suppression du commentaire a échoué (connexion ?). Réessaie.');
+        alert(t('errors.commentDeleteFailed'));
       });
   };
 
@@ -3161,11 +3163,11 @@ export default function App() {
         headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ title: clean }),
       });
-      if (!res.ok) { alert('Impossible de créer le tome.'); return; }
+      if (!res.ok) { alert(t('errors.tomeFailed')); return; }
       const tome = await res.json();
       setStories(prev => prev.map(s => (s.id === storyId ? { ...s, tomes: [...(s.tomes || []), tome] } : s)));
     } catch {
-      alert('Erreur réseau lors de la création du tome.');
+      alert(t('errors.tomeNetwork'));
     }
   };
 
@@ -3294,7 +3296,7 @@ export default function App() {
         }));
         return true;
       } else {
-        let errMsg = 'Erreur lors de l’envoi du message';
+        let errMsg = t('errors.messageSend');
         let errCode = '';
         try {
           const data = await res.json();
@@ -3324,7 +3326,7 @@ export default function App() {
     })
     .catch(e => {
       console.error('[PLUME] Erreur envoi message backend :', e);
-      alert('Impossible d’envoyer le message. Problème de connexion réseau ou serveur.');
+      alert(t('errors.messageSendNetwork'));
       // Revert optimistic update
       setConversations(prev => prev.map(c => {
         if (c.id === conversationId) {
@@ -3355,9 +3357,9 @@ export default function App() {
     })
       .then(async (res) => {
         if (res.ok) applyMessageUpdate(await res.json());
-        else { const d = await res.json().catch(() => ({})); alert(d.error || 'Modification impossible.'); }
+        else { const d = await res.json().catch(() => ({})); alert(d.error || t('errors.editFailed')); }
       })
-      .catch(() => alert('Modification impossible (réseau).'));
+      .catch(() => alert(t('errors.editFailedNetwork')));
   };
 
   // Supprimer un message pour tout le monde (mes messages uniquement).
@@ -3365,9 +3367,9 @@ export default function App() {
     fetch(`/api/messages/${messageId}`, { method: 'DELETE', headers: authHeaders() })
       .then(async (res) => {
         if (res.ok) applyMessageUpdate(await res.json());
-        else { const d = await res.json().catch(() => ({})); alert(d.error || 'Suppression impossible.'); }
+        else { const d = await res.json().catch(() => ({})); alert(d.error || t('errors.deleteFailed')); }
       })
-      .catch(() => alert('Suppression impossible (réseau).'));
+      .catch(() => alert(t('errors.deleteFailedNetwork')));
   };
 
   const handleDeleteConversation = async (conversationId: string) => {
@@ -3385,13 +3387,13 @@ export default function App() {
         removeLocally();
         return true;
       } else {
-        let msg = 'La conversation n’a pas pu être supprimée.';
+        let msg = t('errors.conversationDelete');
         try { const d = await res.json(); if (d.error) msg = d.error; } catch {}
         alert(msg);
         return false;
       }
     } catch {
-      alert("Erreur de connexion : la conversation n’a pas pu être supprimée.");
+      alert(t('errors.conversationDeleteNetwork'));
       return false;
     }
   };
@@ -3407,12 +3409,12 @@ export default function App() {
       if (res.ok) {
         setConversations(previous => previous.map(conversation => conversation.id === conversationId ? { ...conversation, requestStatus: newStatus as any } : conversation));
       } else {
-        let msg = 'La demande n’a pas pu être traitée.';
+        let msg = t('errors.requestFailed');
         try { const d = await res.json(); if (d.error) msg = d.error; } catch {}
         alert(msg);
       }
     } catch {
-      alert('Erreur de connexion : la demande n’a pas pu être traitée.');
+      alert(t('errors.requestFailedNetwork'));
     }
   };
 
@@ -3454,7 +3456,7 @@ export default function App() {
         return mappedConv;
       } else {
         const errorData = await res.json();
-        throw new Error(errorData.error || 'Erreur de création de conversation');
+        throw new Error(errorData.error || t('errors.conversationCreate'));
       }
     } catch (e) {
       console.error(e);
@@ -3517,11 +3519,11 @@ export default function App() {
         method: 'PUT', headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ id: userId, featured: next }),
       });
-      if (!res.ok) { alert('Mise en avant impossible.'); return; }
+      if (!res.ok) { alert(t('admin.featureFailed')); return; }
       const updated = await res.json();
       setAllUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, featured: updated.featured } : u)));
-      alert(next ? 'Compte mis en avant ✨' : 'Compte retiré de la une.');
-    } catch { alert('Erreur de connexion.'); }
+      alert(next ? t('admin.userFeatured') : t('admin.userUnfeatured'));
+    } catch { alert(t('common:networkError')); }
   };
 
   // Mise en avant (admin) d'un RÉCIT.
@@ -3534,11 +3536,11 @@ export default function App() {
         method: 'PUT', headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ ...target, featured: next }),
       });
-      if (!res.ok) { alert('Mise en avant impossible.'); return; }
+      if (!res.ok) { alert(t('admin.featureFailed')); return; }
       const updated = await res.json();
       setStories((prev) => prev.map((s) => (s.id === storyId ? { ...s, featured: updated.featured } : s)));
-      alert(next ? 'Récit mis en avant ✨' : 'Récit retiré de la une.');
-    } catch { alert('Erreur de connexion.'); }
+      alert(next ? t('admin.storyFeatured') : t('admin.storyUnfeatured'));
+    } catch { alert(t('common:networkError')); }
   };
 
   const handleBanUser = async (userId: string) => {
@@ -3552,7 +3554,7 @@ export default function App() {
         body: JSON.stringify({ banned: true }),
       });
       if (!res.ok) {
-        let msg = 'La suspension a échoué.';
+        let msg = t('admin.banFailed');
         try { const d = await res.json(); if (d.error) msg = d.error; } catch {}
         alert(msg);
         return;
@@ -3561,9 +3563,9 @@ export default function App() {
       // admin pour permettre la réactivation), récits dépubliés.
       setAllUsers(prev => prev.map(u => u.id === userId ? { ...u, isBanned: true } : u));
       setStories(prev => prev.filter(s => s.authorId !== userId));
-      alert("Compte suspendu. La connexion est bloquée et ses œuvres ont été dépubliées.");
+      alert(t('admin.banned'));
     } catch {
-      alert("Erreur de connexion : la suspension n'a pas pu être appliquée.");
+      alert(t('admin.banNetwork'));
     }
   };
 
@@ -3577,15 +3579,15 @@ export default function App() {
         body: JSON.stringify({ banned: false }),
       });
       if (!res.ok) {
-        let msg = 'La réactivation a échoué.';
+        let msg = t('admin.unbanFailed');
         try { const d = await res.json(); if (d.error) msg = d.error; } catch {}
         alert(msg);
         return;
       }
       setAllUsers(prev => prev.map(u => u.id === userId ? { ...u, isBanned: false } : u));
-      alert("Compte réactivé. L'utilisateur peut de nouveau se connecter.");
+      alert(t('admin.unbanned'));
     } catch {
-      alert("Erreur de connexion : la réactivation n'a pas pu être appliquée.");
+      alert(t('admin.unbanNetwork'));
     }
   };
 
@@ -3603,12 +3605,12 @@ export default function App() {
         const d = await res.json().catch(() => ({}));
         setStories(prevStories);
         setComments(prevComments);
-        alert(d.error || "La suppression a échoué. Réessayez.");
+        alert(d.error || t('errors.storyDeleteFailed'));
       })
       .catch(() => {
         setStories(prevStories);
         setComments(prevComments);
-        alert("Suppression impossible (problème réseau).");
+        alert(t('errors.deleteFailedNetwork'));
       });
   };
 
@@ -3834,7 +3836,7 @@ export default function App() {
   const handleSelectStoryForReading = (story: Story, opts?: { force?: boolean }) => {
     const age = calculateAge(currentUser?.birthDate);
     if (!isUserAgeAllowed(age, story.ageRating) && story.authorId !== currentUser?.id) {
-      alert(`Accès interdit. Cette œuvre est classée ${story.ageRating === 'all' || !story.ageRating ? 'Tout public' : story.ageRating + ' ans et plus'} et vous avez ${age} ans.`);
+      alert(t('errors.ageRestricted', { rating: story.ageRating === 'all' || !story.ageRating ? t('errors.allAges') : t('errors.agePlus', { age: story.ageRating }), age }));
       return;
     }
     const freshStory = stories.find((s) => s.id === story.id) || story;
@@ -3880,14 +3882,14 @@ export default function App() {
       {/* Bandeau HORS-LIGNE : visible en haut dès que le réseau tombe. */}
       {isOffline && (
         <div className="fixed top-0 inset-x-0 z-[2147482000] bg-amber-500 text-black text-[11px] font-black uppercase tracking-wider text-center py-1.5 shadow" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-          Hors ligne — lecture des livres téléchargés disponible
-          {pendingActions > 0 && ` · ${pendingActions} action${pendingActions > 1 ? 's' : ''} en attente`}
+          {t('banner.offline')}
+          {pendingActions > 0 && ` · ${t('banner.pending', { count: pendingActions })}`}
         </div>
       )}
       {/* De retour en ligne mais file non vide : synchronisation en cours. */}
       {!isOffline && pendingActions > 0 && (
         <div className="fixed top-0 inset-x-0 z-[2147482000] bg-[#7C3AED] text-white text-[11px] font-black uppercase tracking-wider text-center py-1.5 shadow" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-          Synchronisation… {pendingActions} action{pendingActions > 1 ? 's' : ''} en attente
+          {t('banner.syncing', { count: pendingActions })}
         </div>
       )}
       {/* Réveil du serveur (démarrage à froid du plan gratuit) : écran de marque
@@ -3901,10 +3903,10 @@ export default function App() {
             onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
           />
           <div className="space-y-2">
-            <h2 className="text-xl font-black text-white tracking-wide">PLUME s'étire…</h2>
+            <h2 className="text-xl font-black text-white tracking-wide">{t('waking.title')}</h2>
             <p className="text-sm text-[#D7C9F7] leading-relaxed max-w-xs mx-auto">
-              Le serveur se réveille, encore quelques secondes.
-              <br />Merci de ta patience 🪶
+              {t('waking.body')}
+              <br />{t('waking.thanks')}
             </p>
           </div>
           <div className="flex items-center gap-1.5">
@@ -3919,12 +3921,12 @@ export default function App() {
           les actions échouaient en silence avec une interface « verte ». */}
       {sessionExpired && isAuthenticated && (
         <div className="fixed top-0 inset-x-0 z-[2147482001] bg-red-600 text-white text-[11px] font-black uppercase tracking-wider text-center py-1.5 shadow flex items-center justify-center gap-3 px-3" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-          <span>Session expirée — tes actions ne sont plus enregistrées</span>
+          <span>{t('session.expired')}</span>
           <button
             onClick={() => { setSessionExpired(false); handleLogout(); }}
             className="underline decoration-2 underline-offset-2 shrink-0"
           >
-            Se reconnecter
+            {t('reconnect')}
           </button>
         </div>
       )}
@@ -3970,16 +3972,16 @@ export default function App() {
             <div className="text-4xl animate-pulse">🪶</div>
             {profileRecoveryFailed ? (
               <>
-                <p className="text-sm font-bold text-gray-700 dark:text-gray-200">Serveur injoignable</p>
+                <p className="text-sm font-bold text-gray-700 dark:text-gray-200">{t('recovery.unreachable')}</p>
                 <p className="text-xs text-gray-400 max-w-xs">
-                  Impossible de charger votre profil. Le serveur démarre peut-être (cela peut prendre ~1 min) ou votre connexion est instable.
+                  {t('recovery.body')}
                 </p>
                 <div className="flex flex-col gap-2 w-full max-w-xs">
                   <button
                     onClick={() => { setProfileRecoveryFailed(false); setRecoveryNonce((n) => n + 1); }}
                     className="text-xs font-black uppercase tracking-wider text-white bg-[#7C3AED] px-4 py-3 rounded-xl hover:bg-[#6A2FCF]"
                   >
-                    Réessayer
+                    {t('common:retry')}
                   </button>
                   <button
                     onClick={() => {
@@ -3990,13 +3992,13 @@ export default function App() {
                     }}
                     className="text-xs font-black uppercase tracking-wider text-[#6A2FCF] bg-[#EBE4FB] px-4 py-3 rounded-xl hover:bg-[#D7C9F7]"
                   >
-                    Se reconnecter
+                    {t('reconnect')}
                   </button>
                 </div>
               </>
             ) : (
               <>
-                <p className="text-sm font-bold text-gray-500 dark:text-gray-300">Chargement de votre profil…</p>
+                <p className="text-sm font-bold text-gray-500 dark:text-gray-300">{t('recovery.loading')}</p>
                 <button
                   onClick={() => {
                     localStorage.removeItem('plume_is_logged_in');
@@ -4006,7 +4008,7 @@ export default function App() {
                   }}
                   className="text-xs font-black uppercase tracking-wider text-[#6A2FCF] bg-[#EBE4FB] px-4 py-2.5 rounded-xl hover:bg-[#D7C9F7]"
                 >
-                  Se reconnecter
+                  {t('reconnect')}
                 </button>
               </>
             )}
@@ -4394,14 +4396,14 @@ export default function App() {
         </div>
 
         <div className="fixed left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-3 w-[calc(100vw-32px)] max-w-sm pointer-events-none font-sans" style={{ bottom: 'calc(96px + env(safe-area-inset-bottom))' }} aria-live="polite">
-          {appToasts.map((t) => (
-            <div key={t.id} role="status" className="px-4 py-3 rounded-2xl border-[1.5px] bg-[#241A14] dark:bg-[#F5F2FD] border-transparent text-[#FAF8FD] dark:text-[#241A14] shadow-[0_4px_16px_rgba(36,26,20,0.18)] flex items-center gap-3 pointer-events-auto animate-slide-up w-full">
-              <p className="flex-1 min-w-0 text-[13px] leading-snug break-words">{t.message}</p>
-              <button onClick={() => setAppToasts((prev) => prev.filter((x) => x.id !== t.id))} className="-m-2 h-11 w-11 flex items-center justify-center text-sm font-black shrink-0 opacity-80" aria-label="Fermer">✕</button>
+          {appToasts.map((toastItem) => (
+            <div key={toastItem.id} role="status" className="px-4 py-3 rounded-2xl border-[1.5px] bg-[#241A14] dark:bg-[#F5F2FD] border-transparent text-[#FAF8FD] dark:text-[#241A14] shadow-[0_4px_16px_rgba(36,26,20,0.18)] flex items-center gap-3 pointer-events-auto animate-slide-up w-full">
+              <p className="flex-1 min-w-0 text-[13px] leading-snug break-words">{toastItem.message}</p>
+              <button onClick={() => setAppToasts((prev) => prev.filter((x) => x.id !== toastItem.id))} className="-m-2 h-11 w-11 flex items-center justify-center text-sm font-black shrink-0 opacity-80" aria-label={t('common:close')}>✕</button>
             </div>
           ))}
           {unlockedToasts.map(toast => {
-            const alertRarity = toast.rarity === 'rare' ? 'Rare' : toast.rarity === 'epic' ? 'Épique' : toast.rarity === 'mythic' ? 'Mythique' : 'Commun';
+            const alertRarity = t(`trophy.rarity.${toast.rarity === 'rare' || toast.rarity === 'epic' || toast.rarity === 'mythic' ? toast.rarity : 'common'}`);
             const accent = toast.rarity === 'mythic' || toast.rarity === 'epic' ? 'border-[#8656E6] dark:border-[#9B78EA]' : 'border-[#ECE7F3] dark:border-[#3A2F27]';
             return (
               <div
@@ -4411,7 +4413,7 @@ export default function App() {
                 <div className="p-2 bg-[#EBE4FB] dark:bg-[#5626A8]/40 rounded-xl shrink-0" aria-hidden="true">🏆</div>
                 <div className="flex-1 min-w-0">
                   <span className="text-[11px] uppercase tracking-wider font-extrabold text-[#6A2FCF] dark:text-[#B9A2F1] block">
-                    Trophée débloqué • {alertRarity}
+                    {t('trophy.unlocked', { rarity: alertRarity })}
                   </span>
                   <h4 className="text-[14px] font-serif font-black leading-tight mt-0.5 break-words">{toast.title}</h4>
                   <p className="text-[12px] text-[#5C4F44] dark:text-[#B8A992] leading-normal mt-1 break-words">{toast.realDesc}</p>
@@ -4419,7 +4421,7 @@ export default function App() {
                 <button
                   onClick={() => setUnlockedToasts(prev => prev.filter(t => t.id !== toast.id))}
                   className="-m-2 h-11 w-11 flex items-center justify-center text-[#6B5A48] dark:text-[#B8A992] text-sm font-black shrink-0"
-                  aria-label="Fermer"
+                  aria-label={t('common:close')}
                 >
                   ✕
                 </button>

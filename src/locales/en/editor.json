@@ -1,0 +1,143 @@
+{
+  "chapterN": "Chapter {{n}}",
+  "chapterTemplate": "Chapter {{n}}: ",
+  "chapterFallback": "Chapter",
+  "placeholder": "Start your chapter…",
+  "draftRestoreConfirm": "An unsaved draft was found for this chapter. Restore it?",
+  "formattingLossConfirm": "This rearranges the text: formatting (bold / italic / underline) will be lost. Continue?",
+  "rewriteConfirm": "Replace your text with the rewritten version? (It will be reformatted into paragraphs.)",
+  "deleteConfirm": "Delete this chapter?",
+  "status": {
+    "published": "Published",
+    "draft": "Draft"
+  },
+  "header": {
+    "backAria": "Back (changes saved automatically)",
+    "backTitle": "Back — your changes are saved automatically",
+    "titlePlaceholder": "Chapter title",
+    "saving": "Saving…",
+    "autoSaved": "Saved automatically",
+    "savingShort": "Saving…",
+    "upToDate": "Up to date",
+    "publishedTitle": "Chapter published — tap to switch back to draft",
+    "draftTitle": "Draft — tap to publish",
+    "toDraft": "Switch back to draft",
+    "publish": "Publish chapter",
+    "summary": "Contents"
+  },
+  "toolbar": {
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "separator": "Separator",
+    "undo": "Undo",
+    "redo": "Redo",
+    "assistant": "AI writing assistant",
+    "immersion": "Focus mode"
+  },
+  "ai": {
+    "titles": {
+      "menu": "Writing assistant",
+      "paragraphs": "Split into paragraphs",
+      "typo": "French typography",
+      "analyze": "Text analysis",
+      "summary": "Quick summary",
+      "rewrite": "Rewrite (AI)",
+      "title": "Chapter title"
+    },
+    "menu": {
+      "paragraphs": "Split into paragraphs",
+      "paragraphsDesc": "Breaks a long block into readable paragraphs (AI when available).",
+      "typo": "French typography",
+      "typoDesc": "Fixes spacing, punctuation, capitals and apostrophes using French typography rules (AI when available).",
+      "title": "Suggest a title",
+      "titleDesc": "Chapter titles inspired by your content.",
+      "analyze": "Analyze the text",
+      "analyzeDesc": "Stats, long sentences, repetitions, writing tips.",
+      "summary": "Quick summary",
+      "summaryDesc": "A clear summary of your chapter (written by AI when available).",
+      "rewrite": "Rewrite the passage",
+      "rewriteDesc": "Improves style and flow without changing the story."
+    },
+    "badge": "AI",
+    "apply": "Apply",
+    "insertTop": "Insert at top",
+    "replace": "Replace",
+    "backToMenu": "Back to menu"
+  },
+  "notes": {
+    "paragraphs": {
+      "tooShort": "Write or paste a slightly longer text first (at least ~25 words) so the assistant can split it.",
+      "busy": "The assistant is splitting your text…",
+      "single": "The text already forms one coherent block: no further split found.",
+      "proposedAi": "Paragraphs suggested by AI: {{count}} (from {{words}} words).",
+      "proposedLocal": "Suggested paragraphs: {{count}} (from {{words}} words).",
+      "proposed": "Suggested paragraphs: {{count}}."
+    },
+    "typo": {
+      "empty": "Write some text to clean up first.",
+      "busy": "The assistant is cleaning up the typography…",
+      "ai": "Typography fixed by AI. Review before applying.",
+      "none": "Nothing to fix: your typography is spotless.",
+      "changes": "Fixes (punctuation, spacing, capitals): {{count}}.",
+      "local": "Typography cleaned up locally."
+    },
+    "title": {
+      "tooShort": "Write a bit more for sharper suggestions.",
+      "busy": "The assistant is thinking up titles…",
+      "ai": "Titles suggested by AI. Tap one to use it.",
+      "local": "Suggestions generated locally. Tap one to use it.",
+      "fallback": "Local suggestions."
+    },
+    "analyze": {
+      "tooShort": "Write at least about thirty words for a useful analysis.",
+      "busy": "The assistant is analyzing your text…",
+      "ai": "Tips written by AI."
+    },
+    "summary": {
+      "tooShort": "Write a bit more text to get a summary.",
+      "busy": "The assistant is writing a summary…",
+      "ai": "Summary written by AI.",
+      "local": "Summary built from your text’s key sentences.",
+      "fallback": "Local summary."
+    },
+    "rewrite": {
+      "tooShort": "Write at least about twenty words to rewrite.",
+      "busy": "The assistant is rewriting your text…",
+      "ai": "Version rewritten by AI. Review before applying.",
+      "local": "Local polish: typography (French rules) and structure tidied up. Review before applying.",
+      "localFallback": "Local polish done. Review before applying."
+    }
+  },
+  "tips": {
+    "longAvg": "Sentences are long on average ({{count}} words): split a few for rhythm.",
+    "longSentences": "Sentences over 30 words: {{count}} — worth checking.",
+    "repeated": "Repeated words: {{words}}. Vary your vocabulary.",
+    "adverbs": "Lots of adverbs ({{count}}): prefer precise verbs.",
+    "weakVerbs": "Frequent weak verbs (be/have/do/say): look for action verbs.",
+    "startRepeats": "Several sentences start with “{{word}}” — vary your openings.",
+    "richness": "Low lexical richness ({{pct}}): diversify your vocabulary.",
+    "balanced": "Well-balanced text — nothing major to flag. Keep it up!"
+  },
+  "stats": {
+    "words": "Words",
+    "sentences": "Sentences",
+    "reading": "Reading",
+    "minutes": "{{count}} min",
+    "paragraphs": "Paragraphs",
+    "avgSentence": "Avg. sentence",
+    "wordsValue": "{{count}} words",
+    "richness": "Richness",
+    "dialogue": "Dialogue",
+    "adverbs": "Adverbs",
+    "weakVerbs": "Weak verbs",
+    "tips": "Tips",
+    "repeatedWords": "Repeated words",
+    "longestSentences": "Longest sentences"
+  },
+  "toc": {
+    "title": "Chapters — {{count}} words here",
+    "untitled": "Untitled",
+    "newChapter": "+ New chapter"
+  }
+}

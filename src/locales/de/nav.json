@@ -1,0 +1,70 @@
+{
+  "tabs": {
+    "home": "Start",
+    "library": "Bibliothek",
+    "libraryFull": "Bibliothek",
+    "messages": "Nachrichten",
+    "profile": "Profil",
+    "admin": "Admin",
+    "write": "Schreiben",
+    "activeTab": "(aktiver Tab)"
+  },
+  "header": {
+    "openMenu": "Menü öffnen",
+    "homeLogo": "PLUME-Startseite",
+    "lightMode": "Zum hellen Modus wechseln",
+    "darkMode": "Zum dunklen Modus wechseln",
+    "myProfile": "Mein Profil"
+  },
+  "notifications": {
+    "title": "Benachrichtigungen",
+    "unread": "Benachrichtigungen, {{count}} ungelesen",
+    "subtitle": "Follows, Kommentare und Likes",
+    "markAllRead": "Alle gelesen",
+    "empty": "Hier gibt es keine Benachrichtigungen.",
+    "unreadItem": "Ungelesen.",
+    "cat": {
+      "all": "Alle",
+      "social": "Sozial",
+      "comment": "Komm.",
+      "reaction": "Reakt.",
+      "message": "Nachr."
+    }
+  },
+  "writeReaderToast": "Um eigene Geschichten zu veröffentlichen, wechsle zu einem „Autor“-Konto: Profil → Einstellungen → Konto → Kontotyp.",
+  "menu": {
+    "label": "Hauptmenü",
+    "close": "Menü schließen",
+    "guest": "Leser",
+    "stats": "<b>{{followers}}</b> Follower · <b>{{following}}</b> folge ich",
+    "viewProfile": "Mein Profil ansehen",
+    "mainNav": "Hauptnavigation",
+    "home": "Start",
+    "explore": "Entdecken",
+    "library": "Meine Bibliothek",
+    "workshop": "Meine Werkstatt",
+    "messages": "Nachrichten & Clubs",
+    "achievements": "Erfolge",
+    "notifications": "Benachrichtigungen",
+    "admin": "Verwaltung",
+    "discover": "Entdecken",
+    "settings": "Einstellungen",
+    "privacy": "Datenschutz",
+    "help": "Hilfe & Support",
+    "helpToast": "Brauchst du Hilfe? Schreib dem Team über Nachrichten (verifiziertes Admin-Konto) oder schau unter Einstellungen › Über.",
+    "darkTheme": "Dunkles Design",
+    "logoutConfirmLabel": "Abmelden bestätigen",
+    "logoutQuestion": "Von PLUME abmelden?",
+    "logoutAction": "Abmelden",
+    "logout": "Abmelden"
+  },
+  "discover": {
+    "topReads": "Meistgelesen",
+    "topFavorites": "Top-Favoriten",
+    "trending": "Im Trend",
+    "genres": "Genres",
+    "categories": "Kategorien",
+    "ambiances": "Stimmungen",
+    "formats": "Formate"
+  }
+}

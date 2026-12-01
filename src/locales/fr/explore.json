@@ -1,0 +1,53 @@
+{
+  "header": {
+    "title": "Explorer",
+    "subtitle": "Toutes les histoires de PLUME, à portée de main."
+  },
+  "savedFilters": {
+    "title": "Mes filtres sauvegardés",
+    "delete": "Supprimer ce filtre",
+    "save": "Sauvegarder ce filtre",
+    "namePlaceholder": "Nom (ex. Thrillers sombres)",
+    "ok": "Ok",
+    "savedToast": "Filtre sauvegardé. Retrouve-le en tête de page."
+  },
+  "search": {
+    "placeholder": "Titre, auteur, mot-clé, tag…",
+    "clear": "Effacer la recherche"
+  },
+  "filters": {
+    "genre": "Genre littéraire",
+    "allGenres": "Tous les genres",
+    "sortBy": "Trier par"
+  },
+  "sort": {
+    "trending": "Tendances",
+    "reads": "Plus populaires",
+    "rating": "Mieux notées",
+    "newest": "Plus récentes",
+    "favorites": "Plus de favoris",
+    "chapters": "Plus de chapitres"
+  },
+  "results": {
+    "count": "Résultats : {{count}}",
+    "clearAll": "Tout effacer",
+    "profiles": "Profils ({{count}})"
+  },
+  "profile": {
+    "sendMessage": "Envoyer un message",
+    "viewAuthor": "Consulter cet auteur",
+    "viewAuthorProfile": "Consulter le profil de l'auteur",
+    "byAuthor": "Par {{author}}"
+  },
+  "empty": {
+    "title": "Aucun résultat trouvé",
+    "hint": "Modifie ta recherche, change de genre ou désactive les filtres pour découvrir de nouvelles œuvres.",
+    "reset": "Réinitialiser les filtres"
+  },
+  "authorModal": {
+    "badge": "Auteur Plume",
+    "fallbackBio": "Auteur sur PLUME — écrit notamment : {{genre}}.",
+    "profile": "Profil",
+    "message": "Message"
+  }
+}

@@ -134,6 +134,7 @@ export interface Story {
   ambiance: string;
   format: string;
   language: string;
+  allowTranslation?: boolean;
   chapters: Chapter[];
   // Mode d'organisation choisi à la création : 'chapters' (défaut) ou 'tomes'.
   structure?: 'chapters' | 'tomes';

@@ -1,0 +1,59 @@
+{
+  "greeting": {
+    "morning": "good morning {{name}},",
+    "afternoon": "good afternoon {{name}},",
+    "evening": "good evening {{name}},"
+  },
+  "header": {
+    "title": "What would you like to read today?"
+  },
+  "search": {
+    "aria": "Search for a book or an author",
+    "placeholder": "What are you looking for?",
+    "books": "Books ({{count}})",
+    "accounts": "Accounts ({{count}})",
+    "byAuthorGenre": "By {{author}} · {{genre}}",
+    "communityMember": "Community member",
+    "noResults": "No results for “{{query}}”."
+  },
+  "section": {
+    "seeAll": "See all",
+    "seeAllOf": "See all: {{title}}"
+  },
+  "book": {
+    "discover": "Discover {{title}}"
+  },
+  "resume": {
+    "title": "Continue reading",
+    "seeLibrary": "See my library",
+    "resumeBook": "Resume {{title}}",
+    "progress": "Reading progress",
+    "authorChapter": "{{author}} · Chapter {{chapter}}",
+    "options": "Reading options",
+    "closeOptions": "Close options",
+    "addFavorite": "Add to favorites",
+    "removeFavorite": "Remove from favorites",
+    "share": "Share this story"
+  },
+  "forYou": {
+    "title": "Picked for you",
+    "filterByGenre": "Filter by genre",
+    "all": "All",
+    "emptyGenre": "No stories in this genre yet.",
+    "emptyAll": "The first stories are coming soon. Your next favorite is waiting here."
+  },
+  "trending": {
+    "title": "Trending"
+  },
+  "offline": {
+    "title": "Available offline",
+    "badge": "Offline",
+    "remove": "Remove download"
+  },
+  "share": {
+    "title": "Share the story",
+    "text": "“{{title}}” by {{author}} on PLUME",
+    "copy": "Copy",
+    "copied": "Copied"
+  }
+}

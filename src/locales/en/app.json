@@ -1,0 +1,93 @@
+{
+  "errors": {
+    "messageNotSent": "Your message couldn’t be sent.",
+    "editFailed": "Couldn’t save the change.",
+    "addFailed": "Couldn’t add.",
+    "removeFailed": "Couldn’t remove.",
+    "callUnavailable": "Audio calls aren’t available (no real-time connection).",
+    "groupCallUnavailable": "Group calls aren’t available.",
+    "startConversation": "Couldn’t start the conversation: {{reason}}",
+    "profileUpdate": "Couldn’t update your profile on the server.",
+    "profileSaveNetwork": "Connection error. Your profile couldn’t be saved.",
+    "followNeedsLogin": "Session expired or not signed in. Sign in again to follow.",
+    "unfollowFailed": "Couldn’t unfollow this user.",
+    "followFailed": "Couldn’t follow this user.",
+    "followNetwork": "Connection error. The follow couldn’t be saved.",
+    "blockFailed": "The block couldn’t be saved. Try again.",
+    "commentFailed": "Your comment couldn’t be posted (connection?). Try again.",
+    "replyFailed": "Your reply couldn’t be posted (connection?). Try again.",
+    "commentDeleteFailed": "Couldn’t delete the comment (connection?). Try again.",
+    "tomeFailed": "Couldn’t create the volume.",
+    "tomeNetwork": "Network error while creating the volume.",
+    "messageSend": "Error sending the message",
+    "messageSendNetwork": "Couldn’t send the message. Connection or server problem.",
+    "editFailedNetwork": "Couldn’t save the change (network).",
+    "deleteFailed": "Couldn’t delete.",
+    "deleteFailedNetwork": "Couldn’t delete (network).",
+    "conversationDelete": "The conversation couldn’t be deleted.",
+    "conversationDeleteNetwork": "Connection error: the conversation couldn’t be deleted.",
+    "requestFailed": "The request couldn’t be processed.",
+    "requestFailedNetwork": "Connection error: the request couldn’t be processed.",
+    "conversationCreate": "Error creating the conversation",
+    "storyDeleteFailed": "Deletion failed. Try again.",
+    "ageRestricted": "Access denied. This work is rated {{rating}} and you are {{age}}.",
+    "allAges": "for all ages",
+    "agePlus": "{{age}}+",
+    "server": "server error"
+  },
+  "groups": {
+    "invalidInvite": "Invalid invitation link.",
+    "joinRequested": "Your request to join has been sent. An admin needs to approve it.",
+    "joinFailed": "Couldn’t join the group (network error)."
+  },
+  "admin": {
+    "featureFailed": "Couldn’t feature this.",
+    "userFeatured": "Account featured ✨",
+    "userUnfeatured": "Account removed from the spotlight.",
+    "storyFeatured": "Story featured ✨",
+    "storyUnfeatured": "Story removed from the spotlight.",
+    "banFailed": "Suspension failed.",
+    "banned": "Account suspended. Sign-in is blocked and their works have been unpublished.",
+    "banNetwork": "Connection error: the suspension couldn’t be applied.",
+    "unbanFailed": "Reactivation failed.",
+    "unbanned": "Account reactivated. The user can sign in again.",
+    "unbanNetwork": "Connection error: the reactivation couldn’t be applied."
+  },
+  "banner": {
+    "offline": "Offline — downloaded books are available to read",
+    "pending": "pending actions: {{count}}",
+    "syncing": "Syncing… pending actions: {{count}}"
+  },
+  "waking": {
+    "title": "PLUME is stretching…",
+    "body": "The server is waking up, just a few more seconds.",
+    "thanks": "Thanks for your patience 🪶"
+  },
+  "session": {
+    "expired": "Session expired — your actions are no longer saved"
+  },
+  "recovery": {
+    "unreachable": "Server unreachable",
+    "body": "Couldn’t load your profile. The server may be starting up (this can take ~1 min) or your connection is unstable.",
+    "loading": "Loading your profile…"
+  },
+  "trophy": {
+    "unlocked": "Trophy unlocked • {{rarity}}",
+    "rarity": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "mythic": "Mythic"
+    }
+  },
+  "reconnect": "Sign in again",
+  "crash": {
+    "title": "Something went wrong",
+    "body": "The app ran into a display problem. Reload the page; if it keeps happening, send us the message below."
+  },
+  "fatal": {
+    "title": "Couldn’t start",
+    "body": "Reload the app; if it keeps happening, send us this message.",
+    "rejected": "Unhandled promise rejection"
+  }
+}

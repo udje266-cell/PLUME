@@ -1,3 +1,6 @@
+import i18n from '../i18n';
+import { formatDate } from '../i18n/format';
+
 /**
  * Utility functions and data structures for PLUME accomplishments.
  * Designed strictly using the Violet, White, and Black design philosophy.
@@ -34,6 +37,8 @@ export interface Achievement {
   realDesc: string; // The text shown after unlocking
   mysteryDesc: string; // Hint shown when locked
   unlockedDate?: string; // Stored in localStorage
+  /** Description francaise source, conservee apres traduction (detection des enigmes). */
+  sourceDesc?: string;
 }
 
 // Statistiques de départ d'un NOUVEAU compte : tout à ZÉRO → aucun
@@ -131,11 +136,11 @@ export function saveUnlockDate(userId: string, achievementId: string): string {
   const key = `plume_ach_dates_v1_${userId}`;
   const dates = getUnlockDates(userId);
   if (!dates[achievementId]) {
-    const now = new Date().toLocaleDateString('fr-FR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    });
+    // Valeur STOCKEE au format fixe JJ/MM/AAAA (independant de la langue) ;
+    // l'affichage passe par formatUnlockDate().
+    const d = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const now = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
     dates[achievementId] = now;
     localStorage.setItem(key, JSON.stringify(dates));
     return now;
@@ -766,95 +771,58 @@ export function getAchievementEnigma(ach: Achievement): AchievementEnigma {
   // Détection sur la description réelle uniquement (le titre est trop bruité :
   // « Bibliothèque », « Archiviste »… induisent en erreur). L'ordre des règles
   // est important : on teste les domaines les plus spécifiques d'abord.
-  const text = (ach.realDesc || '').toLowerCase();
+  // Detection sur la description FRANCAISE source (donnee), jamais traduite.
+  const text = (ach.sourceDesc ?? ach.realDesc ?? '').toLowerCase();
   const has = (...words: string[]) => words.some((w) => text.includes(w));
   const isAuthor = ach.category === 'author';
 
   // 1) Favoris (avant « vues » : le libellé contient « lectures favorites »).
   if (has('favori', 'archivist', 'conserv')) {
-    return {
-      riddle: '« Ce que l’on chérit vraiment, on le garde toujours près de soi. »',
-      hint: 'Ajoute des œuvres à tes favoris.',
-    };
+    return { riddle: enigmaText('favorites.riddle'), hint: enigmaText('favorites.hint') };
   }
   // 2) Assiduité (avant « vues » : « ...lecture durant X jours »).
   if (has('jour', 'journée', 'semaine', 'assidu', 'présent', 'habitude', 'régul', 'rituel', 'consécut')) {
-    return {
-      riddle: '« La constance, jour après jour, forge les légendes. »',
-      hint: 'Reviens régulièrement sur l’archipel, jour après jour.',
-    };
+    return { riddle: enigmaText('assiduity.riddle'), hint: enigmaText('assiduity.hint') };
   }
   // 3) Genres / exploration (lecteur : « genres » est aussi un mot de saveur des
   //    récits d'auteur, on réserve donc cette piste à la lecture).
   if (!isAuthor && has('genre', 'horizon', 'thème')) {
-    return {
-      riddle: '« L’explorateur de mille horizons découvre les trésors cachés. »',
-      hint: 'Lis des œuvres de genres littéraires variés.',
-    };
+    return { riddle: enigmaText('genres.riddle'), hint: enigmaText('genres.hint') };
   }
   // 4) Mots écrits.
   if (has('mot')) {
-    return {
-      riddle: '« Mille mots après mille mots, la légende prend forme. »',
-      hint: 'Écris et accumule davantage de mots dans tes œuvres.',
-    };
+    return { riddle: enigmaText('words.riddle'), hint: enigmaText('words.hint') };
   }
   // 5) Commentaires.
   if (has('commentaire', 'avis', 'critique', 'encourag', 'débat')) {
-    return {
-      riddle: '« La voix qui éclaire les récits d’autrui ouvre cette porte. »',
-      hint: 'Publie des commentaires constructifs sous les chapitres.',
-    };
+    return { riddle: enigmaText('comments.riddle'), hint: enigmaText('comments.hint') };
   }
   // 6) J'aime / appréciation.
   if (has('aime', 'cœur', 'coeur', 'appréci', 'étoile')) {
-    return {
-      riddle: '« L’admiration partagée illumine ce qui était caché. »',
-      hint: isAuthor ? 'Obtiens des j’aime sur tes chapitres.' : 'Offre des cœurs aux œuvres que tu apprécies.',
-    };
+    return { riddle: enigmaText('likes.riddle'), hint: isAuthor ? enigmaText('likes.hintAuthor') : enigmaText('likes.hint') };
   }
   // 7) Abonnés / suivis.
   if (has('abonné', 'suiv', 'communauté', 'admirateur')) {
-    return {
-      riddle: '« Une communauté se rassemble autour des grandes plumes. »',
-      hint: isAuthor ? 'Gagne des abonnés à ta page d’auteur.' : 'Abonne-toi à davantage d’auteurs de l’archipel.',
-    };
+    return { riddle: enigmaText('follows.riddle'), hint: isAuthor ? enigmaText('follows.hintAuthor') : enigmaText('follows.hint') };
   }
   // 8) Publication de chapitres (auteur) — avant « création » car « Publier un
   //    chapitre de récit » contient « récit ».
   if (isAuthor && has('publi', 'chapitre')) {
-    return {
-      riddle: '« Ce que l’on couche sur le papier doit un jour rejoindre les lecteurs. »',
-      hint: 'Publie davantage de chapitres de tes récits.',
-    };
+    return { riddle: enigmaText('publish.riddle'), hint: enigmaText('publish.hint') };
   }
   // 9) Création d'histoires (auteur).
   if (isAuthor && has('créer', 'histoire', 'récit', 'roman', 'univers', 'monde', 'série', 'brouillon', 'couverture', 'résumé', 'projet')) {
-    return {
-      riddle: '« Celui qui donne naissance à des mondes ne s’arrête jamais à un seul. »',
-      hint: 'Crée et étoffe de nouvelles histoires (couverture, résumé, chapitres).',
-    };
+    return { riddle: enigmaText('create.riddle'), hint: enigmaText('create.hint') };
   }
   // 10) Vues / lectures reçues (surtout côté auteur).
   if (has('vue', 'visite', 'repéré', 'catalogue', 'observé', 'lecteur', 'lecture')) {
-    return {
-      riddle: '« Quand les regards affluent vers ta plume, le sceau s’éveille. »',
-      hint: isAuthor ? 'Fais découvrir tes récits pour accumuler des vues.' : 'Explore et fais vivre les récits de l’archipel.',
-    };
+    return { riddle: enigmaText('views.riddle'), hint: isAuthor ? enigmaText('views.hintAuthor') : enigmaText('views.hint') };
   }
   // 11) Lecture de chapitres (lecteur).
   if (has('chapitre', 'page', 'lire', 'dévoré', 'tome', 'liseur', 'terminé', 'achevé', 'volume')) {
-    return {
-      riddle: '« Celui qui tourne sans relâche les pages verra ce sceau s’illuminer. »',
-      hint: 'Continue de lire — et de terminer — des chapitres et des récits.',
-    };
+    return { riddle: enigmaText('read.riddle'), hint: enigmaText('read.hint') };
   }
-  return {
-    riddle: '« Un secret de l’archipel attend l’explorateur patient. »',
-    hint: isAuthor
-      ? 'Continue de créer et de partager tes œuvres sur PLUME.'
-      : 'Continue d’explorer, de lire et d’interagir sur PLUME.',
-  };
+  return { riddle: enigmaText('default.riddle'), hint: isAuthor ? enigmaText('default.hintAuthor') : enigmaText('default.hint') };
 }
 
 /** Stats AUTEUR mesurées sur les œuvres réelles (source de vérité). */
@@ -878,4 +846,104 @@ export function realAuthorStats(
  *  compteurs locaux (gonflés, jamais décroissants) sont plafonnés au réel. */
 export function statsWithRealAuthorData(stats: UserStats, real: ReturnType<typeof realAuthorStats>): UserStats {
   return { ...stats, ...real };
+}
+
+// ---------------------------------------------------------------------------
+// AFFICHAGE TRADUIT. Les generateurs ci-dessus produisent les textes francais
+// (donnees source : detection des enigmes, snapshots de vitrine stockes cote
+// serveur). L'interface affiche la traduction, resolue par l'id du succes.
+// ---------------------------------------------------------------------------
+
+const t = (key: string, options?: Record<string, unknown>): string =>
+  String(i18n.t(`achievements:${key}`, options as never));
+
+function enigmaText(key: string): string {
+  return t(`enigma.${key}`);
+}
+
+interface AchievementI18n {
+  titleKey: string;
+  descKey: string;
+  mysteryTitleKey: string;
+  mysteryDescKey: string;
+  params: Record<string, string | number>;
+}
+
+const roman = (n: number): string => 'I'.repeat(n);
+
+const READER_LEVEL_GROUPS: Array<{ key: string; levels: number[] }> = [
+  { key: 'devourer', levels: [10, 30, 50, 100, 200] },
+  { key: 'readingTime', levels: [2, 5, 10, 15, 30] },
+  { key: 'finished', levels: [1, 2, 3, 5, 8] },
+  { key: 'genres', levels: [1, 2, 3, 4, 5] },
+  { key: 'followed', levels: [1, 2, 4, 6, 10] },
+];
+
+function readerI18n(i: number): AchievementI18n | null {
+  if (i < 1 || i > 125) return null;
+  const base = { mysteryTitleKey: 'reader.mysteryTitle', mysteryDescKey: 'reader.mysteryDesc' };
+  if (i > 100) {
+    const group = READER_LEVEL_GROUPS[Math.floor((i - 101) / 5)];
+    const sub = ((i - 101) % 5) + 1;
+    const k = `reader.${group.key}`;
+    return { ...base, titleKey: `${k}.title`, descKey: `${k}.desc`, mysteryDescKey: `${k}.hint`, params: { n: i, level: roman(sub), target: group.levels[sub - 1] } };
+  }
+  const ranges: Array<[number, string, (i: number) => { level: number; target: number }, boolean]> = [
+    [25, 'passionate', (n) => ({ level: n, target: n }), false],
+    [45, 'critic', (n) => ({ level: n - 25, target: n - 25 }), false],
+    [65, 'stars', (n) => ({ level: n - 45, target: (n - 45) * 2 }), false],
+    [75, 'archivist', (n) => ({ level: n - 65, target: n - 65 }), false],
+    [90, 'explorer', (n) => ({ level: n - 75, target: (n - 75) * 10 + 25 }), true],
+    [100, 'herald', (n) => ({ level: n - 90, target: (n - 90) * 3 + 12 }), true],
+  ];
+  const [, key, calc, ownHint] = ranges.find(([max]) => i <= max)!;
+  const k = `reader.${key}`;
+  return { ...base, titleKey: `${k}.title`, descKey: `${k}.desc`, mysteryDescKey: ownHint ? `${k}.hint` : base.mysteryDescKey, params: { n: i, ...calc(i) } };
+}
+
+function authorI18n(i: number): AchievementI18n | null {
+  if (i < 1 || i > 100) return null;
+  return {
+    titleKey: `author.titles.a${i}`,
+    descKey: `author.descs.a${i}`,
+    mysteryTitleKey: 'author.mysteryTitle',
+    mysteryDescKey: i <= 60 ? 'author.mysteryDescCommon' : 'author.mysteryDescHidden',
+    params: { n: i },
+  };
+}
+
+function achievementI18n(id: string): AchievementI18n | null {
+  const match = /^(reader|author)_(\d+)$/.exec(id);
+  if (!match) return null;
+  const n = Number(match[2]);
+  return match[1] === 'reader' ? readerI18n(n) : authorI18n(n);
+}
+
+/** Copie du succes avec titre / descriptions dans la langue active. */
+export function localizeAchievement(a: Achievement): Achievement {
+  const spec = achievementI18n(a.id);
+  if (!spec) return a;
+  return {
+    ...a,
+    sourceDesc: a.sourceDesc ?? a.realDesc,
+    title: a.title ? t(spec.titleKey, { ...spec.params, defaultValue: a.title }) : a.title,
+    realDesc: a.realDesc ? t(spec.descKey, { ...spec.params, defaultValue: a.realDesc }) : a.realDesc,
+    mysteryTitle: t(spec.mysteryTitleKey, { ...spec.params, defaultValue: a.mysteryTitle }),
+    mysteryDesc: t(spec.mysteryDescKey, { ...spec.params, defaultValue: a.mysteryDesc }),
+  };
+}
+
+/** Titre traduit d'apres l'id (vitrine d'un autre membre : snapshot {id,title}). */
+export function achievementTitleById(id: string, fallback: string): string {
+  const spec = achievementI18n(id);
+  return spec ? t(spec.titleKey, { ...spec.params, defaultValue: fallback }) : fallback;
+}
+
+/** Date de deblocage lisible dans la langue active (stockee en JJ/MM/AAAA ou ISO). */
+export function formatUnlockDate(value?: string | null): string {
+  if (!value) return '';
+  const fr = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  const date = fr ? new Date(Number(fr[3]), Number(fr[2]) - 1, Number(fr[1])) : new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return formatDate(date, { day: 'numeric', month: 'long', year: 'numeric' });
 }

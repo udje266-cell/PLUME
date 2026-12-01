@@ -1,0 +1,21 @@
+{
+  "translateTo": "Traduzir para {{lang}}",
+  "otherLanguage": "Escolher outro idioma",
+  "translateToMenu": "Traduzir para…",
+  "loading": "A traduzir para {{lang}}…",
+  "banner": "Tradução automática ({{lang}})",
+  "showOriginal": "Ver o original",
+  "featuresDisabled": "Comentários, destaques e notas não estão disponíveis neste texto traduzido (parágrafos diferentes).",
+  "error": {
+    "unavailable": "A tradução automática está indisponível de momento.",
+    "refused": "O autor não permite a tradução desta obra.",
+    "failed": "A tradução falhou. Tenta mais tarde."
+  },
+  "author": {
+    "switchLabel": "Permitir a tradução automática da minha obra",
+    "switchHelp": "Leitores de outros idiomas poderão ler uma tradução gerada por IA. O teu texto original nunca é alterado."
+  },
+  "detail": {
+    "available": "Tradução disponível"
+  }
+}

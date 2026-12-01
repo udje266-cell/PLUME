@@ -10,14 +10,16 @@ import { setAuthToken } from '../utils/auth';
 import { apiPost } from '../utils/api';
 import Logo from './Logo';
 import GoogleSignInButton from './GoogleSignInButton';
+import LanguagePicker from './LanguagePicker';
+import { Trans, useTranslation } from 'react-i18next';
 
 // La connexion Google n'apparaît que si un Client ID est configuré au build.
 type GenderChoice = 'Homme' | 'Femme' | 'Autre' | 'NonPrecise';
-const GENDER_CHOICES: { value: GenderChoice; label: string }[] = [
-  { value: 'Femme', label: 'Femme' },
-  { value: 'Homme', label: 'Homme' },
-  { value: 'Autre', label: 'Autre' },
-  { value: 'NonPrecise', label: 'Préfère ne pas dire' },
+const GENDER_CHOICES: { value: GenderChoice; labelKey: string }[] = [
+  { value: 'Femme', labelKey: 'gender.female' },
+  { value: 'Homme', labelKey: 'gender.male' },
+  { value: 'Autre', labelKey: 'gender.other' },
+  { value: 'NonPrecise', labelKey: 'gender.unspecified' },
 ];
 
 const GOOGLE_ENABLED = !!(import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined);
@@ -42,6 +44,7 @@ function defaultAvatarFor(name: string): string {
 }
 
 export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthViewProps) {
+  const { t } = useTranslation('auth');
   const [mode, setMode] = useState<'login' | 'register' | 'forgot' | 'otp' | 'new-password'>('login');
   
   // Form fields
@@ -66,13 +69,14 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
   const [isLoading, setIsLoading] = useState(false);
 
   // Genre Options
-  const GENRE_OPTIONS = [
-    'Science-Fiction',
-    'Thriller & Policier',
-    'Romance',
-    'Fantasy',
-    'Drame',
-    'Poésie'
+  // Valeurs stockees (francais) -> libelles traduits.
+  const GENRE_OPTIONS: { value: string; labelKey: string }[] = [
+    { value: 'Science-Fiction', labelKey: 'genres.scifi' },
+    { value: 'Thriller & Policier', labelKey: 'genres.thriller' },
+    { value: 'Romance', labelKey: 'genres.romance' },
+    { value: 'Fantasy', labelKey: 'genres.fantasy' },
+    { value: 'Drame', labelKey: 'genres.drama' },
+    { value: 'Poésie', labelKey: 'genres.poetry' },
   ];
 
   const handleToggleGenre = (genre: string) => {
@@ -90,7 +94,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
     setSuccessMsg('');
 
     if (!email || !password) {
-      setErrorMsg('Veuillez remplir tous les champs requis.');
+      setErrorMsg(t('errors.requiredFields'));
       return;
     }
 
@@ -103,10 +107,10 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
       // Token gardé en mémoire (pas dans localStorage) ; le serveur a aussi posé
       // un cookie httpOnly pour la persistance après rechargement.
       setAuthToken(data.token);
-      setSuccessMsg('Connexion réussie !');
+      setSuccessMsg(t('success.login'));
       onLoginSuccess(data.user);
     } catch (error: any) {
-      setErrorMsg(error?.message || 'Connexion impossible.');
+      setErrorMsg(error?.message || t('errors.loginFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -119,7 +123,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
     setSuccessMsg('');
 
     if (!username || !email || !password || !birthDate) {
-      setErrorMsg('Veuillez remplir toutes les informations, y compris la date de naissance.');
+      setErrorMsg(t('errors.allFields'));
       return;
     }
 
@@ -127,24 +131,24 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
     const selectedDate = new Date(birthDate);
     const today = new Date();
     if (isNaN(selectedDate.getTime()) || selectedDate >= today) {
-      setErrorMsg('La date de naissance doit se situer dans le passé.');
+      setErrorMsg(t('errors.birthInPast'));
       return;
     }
 
     // Âge minimum : 13 ans (garde-fou cohérent avec les classifications de contenu).
     const ageYears = (today.getTime() - selectedDate.getTime()) / (365.25 * 24 * 60 * 60 * 1000);
     if (ageYears < 13) {
-      setErrorMsg('Vous devez avoir au moins 13 ans pour créer un compte.');
+      setErrorMsg(t('errors.tooYoung'));
       return;
     }
 
     if (!gender) {
-      setErrorMsg('Choisissez une option pour « Genre ».');
+      setErrorMsg(t('errors.chooseGender'));
       return;
     }
 
     if (password.length < 8 || !/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
-      setErrorMsg('Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre.');
+      setErrorMsg(t('errors.weakPassword'));
       return;
     }
 
@@ -181,13 +185,13 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
       if (typeof data.devCode === 'string' && /^\d{6}$/.test(data.devCode)) {
         setOtpCode(data.devCode.split(''));
         setSuccessMsg(data.emailError
-          ? "L'e-mail n'a pas pu être envoyé : code pré-rempli, touchez « Vérifier le code »."
-          : 'Code de validation pré-rempli. Touchez « Vérifier le Code ».');
+          ? t('success.devCodeEmailFailed')
+          : t('success.devCode'));
       } else {
-        setSuccessMsg(data.message || 'Code de validation envoyé par e-mail.');
+        setSuccessMsg(data.message || t('success.codeSent'));
       }
     } catch (error: any) {
-      setErrorMsg(error?.message || "Impossible d'envoyer le code OTP.");
+      setErrorMsg(error?.message || t('errors.sendCodeFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -200,7 +204,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
     setSuccessMsg('');
 
     if (!email) {
-      setErrorMsg('Veuillez saisir votre adresse e-mail.');
+      setErrorMsg(t('errors.enterEmail'));
       return;
     }
 
@@ -210,9 +214,9 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
       const data = await apiPost('/api/auth/otp/request', { email: email.trim().toLowerCase(), reason: 'reset' }, 45000);
       setOtpReason('reset');
       setMode('otp');
-      setSuccessMsg(data.message || 'Code de validation envoyé par e-mail.');
+      setSuccessMsg(data.message || t('success.codeSent'));
     } catch (error: any) {
-      setErrorMsg(error?.message || "Impossible d'envoyer le code OTP.");
+      setErrorMsg(error?.message || t('errors.sendCodeFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -225,7 +229,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
     setSuccessMsg('');
 
     if (!password || password.length < 8 || !/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
-      setErrorMsg('Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre.');
+      setErrorMsg(t('errors.weakPassword'));
       return;
     }
 
@@ -238,9 +242,9 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
       setVerifiedOtpCode('');
       setOtpCode(['', '', '', '', '', '']);
       setMode('login');
-      setSuccessMsg('Votre mot de passe a été réinitialisé. Vous pouvez vous connecter.');
+      setSuccessMsg(t('success.passwordReset'));
     } catch (error: any) {
-      setErrorMsg(error?.message || 'Réinitialisation impossible.');
+      setErrorMsg(error?.message || t('errors.resetFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -252,7 +256,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
     setErrorMsg('');
 
     if (codeEntered.length < 6) {
-      setErrorMsg('Veuillez entrer le code de sécurité à 6 chiffres entier.');
+      setErrorMsg(t('errors.fullCode'));
       return;
     }
 
@@ -265,7 +269,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         // Token gardé en mémoire (pas dans localStorage) ; cookie httpOnly posé
         // par le serveur pour la persistance après rechargement.
         setAuthToken(data.token);
-        setSuccessMsg('Votre compte Plume a été créé et activé avec succès !');
+        setSuccessMsg(t('success.accountCreated'));
         onRegisterSuccess(data.user);
       } else {
         // Réinitialisation : on VÉRIFIE le code côté serveur AVANT de passer à
@@ -276,10 +280,10 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         setPassword('');
         setOtpCode(['', '', '', '', '', '']);
         setMode('new-password');
-        setSuccessMsg('Code validé. Choisissez maintenant un nouveau mot de passe.');
+        setSuccessMsg(t('success.codeValid'));
       }
     } catch (error: any) {
-      setErrorMsg(error?.message || (otpReason === 'register' ? 'Inscription impossible.' : 'Code invalide ou expiré.'));
+      setErrorMsg(error?.message || (otpReason === 'register' ? t('errors.registerFailed') : t('errors.invalidCode')));
     } finally {
       setIsLoading(false);
     }
@@ -291,10 +295,10 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
     setIsLoading(true);
     try {
       const data = await apiPost('/api/auth/otp/request', { email: email.trim().toLowerCase(), reason: otpReason }, 45000);
-      setSuccessMsg(data.message || 'Nouveau code OTP envoyé par e-mail.');
+      setSuccessMsg(data.message || t('success.codeResent'));
       setTimeout(() => setSuccessMsg(''), 5000);
     } catch (error: any) {
-      setErrorMsg(error?.message || "Impossible de renvoyer le code OTP.");
+      setErrorMsg(error?.message || t('errors.resendFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -359,25 +363,25 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
       {/* Panneau de MARQUE (desktop) : une page de carnet cobalt, livres poses
           de travers, etiquettes collees, note manuscrite. */}
-      <div className="hidden lg:flex flex-col justify-between gap-8 px-14 py-12 bg-[#7C3AED] text-[#FAF8FD] relative overflow-hidden border-r-[1.5px] border-[#ECE7F3]">
+      <div className="hidden lg:flex flex-col justify-between gap-8 px-14 py-12 bg-[#7C3AED] text-[#FAF8FD] relative overflow-hidden border-e-[1.5px] border-[#ECE7F3]">
         <div className="absolute inset-0 opacity-[0.10] pointer-events-none" style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent 0 31px, #FAF8FD 31px 32px)' }} />
-        <div className="relative z-10 -ml-2"><Logo onDark size="xl" /></div>
+        <div className="relative z-10 -ms-2"><Logo onDark size="xl" /></div>
         <div className="relative z-10 max-w-md">
-          <p className="plume-hand -rotate-2 origin-left text-[28px] leading-none text-[#EBE4FB]">bienvenue à l'atelier,</p>
-          <p className="mt-2 font-serif font-bold text-[56px] leading-[0.95] tracking-[-0.035em]">Lis. Écris.<br /><span className="italic font-medium text-[#EBE4FB]">Raconte-toi.</span></p>
+          <p className="plume-hand -rotate-2 origin-left rtl:origin-right text-[28px] leading-none text-[#EBE4FB]">{t('brand.welcome')}</p>
+          <p className="mt-2 font-serif font-bold text-[56px] leading-[0.95] tracking-[-0.035em]">{t('brand.headline')}<br /><span className="italic font-medium text-[#EBE4FB]">{t('brand.headlineEm')}</span></p>
           <p className="mt-5 text-[#EBE4FB] text-[15px] leading-relaxed">
-            Des milliers de récits à dévorer, un atelier pour écrire les vôtres, et une communauté de lecteurs et d'auteurs. Votre imaginaire prend vie.
+            {t('brand.pitch')}
           </p>
           <div className="relative mt-8 h-44" aria-hidden="true">
             <div className="absolute left-2 top-4 h-36 w-24 -rotate-6 rounded-xl border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-3"><div className="h-1.5 w-12 rounded bg-[#241A14]/70" /><div className="mt-1.5 h-1.5 w-8 rounded bg-[#241A14]/50" /></div>
             <div className="absolute left-24 top-0 h-40 w-28 rotate-2 rounded-xl border-[1.5px] border-[#ECE7F3] bg-[#FAF8FD] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-3"><BookOpen className="h-6 w-6 text-[#7C3AED]" /><div className="mt-14 h-1.5 w-16 rounded bg-[#241A14]/70" /><div className="mt-1.5 h-1.5 w-10 rounded bg-[#241A14]/40" /></div>
             <div className="absolute left-52 top-6 h-32 w-24 rotate-[8deg] rounded-xl border-[1.5px] border-[#ECE7F3] bg-[#EBE4FB] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-3"><PenTool className="h-5 w-5 text-[#241A14]" /></div>
-            <span className="absolute left-[200px] -top-3 rotate-[-6deg] rounded-xl border-[1.5px] border-[#ECE7F3] bg-[#EBE4FB] px-2.5 py-1 text-[13px] font-extrabold text-[#241A14]">100 % gratuit</span>
-            <span className="absolute left-0 bottom-0 rotate-[4deg] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#FAF8FD] px-3 py-1 text-[12px] font-extrabold text-[#241A14] inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />lecteurs &amp; auteurs</span>
+            <span className="absolute left-[200px] -top-3 rotate-[-6deg] rounded-xl border-[1.5px] border-[#ECE7F3] bg-[#EBE4FB] px-2.5 py-1 text-[13px] font-extrabold text-[#241A14]">{t('brand.free')}</span>
+            <span className="absolute left-0 bottom-0 rotate-[4deg] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#FAF8FD] px-3 py-1 text-[12px] font-extrabold text-[#241A14] inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{t('brand.community')}</span>
           </div>
         </div>
         <div className={`relative z-10 flex items-center gap-3 ${mode === 'register' ? 'invisible' : ''}`}>
-          <span className="plume-hand text-[22px] text-[#EBE4FB] -rotate-1">nouveau ici ?</span>
+          <span className="plume-hand text-[22px] text-[#EBE4FB] -rotate-1">{t('brand.newHere')}</span>
           <button
             type="button"
             onClick={() => {
@@ -387,19 +391,20 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
             }}
             className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition"
           >
-            <Feather className="w-4 h-4" /> Inscrivez-vous maintenant
+            <Feather className="w-4 h-4" /> {t('brand.signUpNow')}
           </button>
         </div>
       </div>
 
-      <div className="flex flex-col items-center justify-center min-h-[90vh] lg:min-h-0 py-8 px-4 sm:px-6 lg:px-12">
+      <div className="relative flex flex-col items-center justify-center min-h-[90vh] lg:min-h-0 py-8 px-4 sm:px-6 lg:px-12">
+        <LanguagePicker className="absolute top-[calc(0.5rem+env(safe-area-inset-top))] end-2" />
 
       <div className="text-center mb-7 lg:hidden">
         <div className="flex justify-center items-center mb-2">
           <Logo size="2xl" showText={true} />
         </div>
         <p className="plume-hand -rotate-1 text-[22px] leading-tight text-[#9B78EA]">
-          Lisez, écrivez, partagez — votre imaginaire prend vie.
+          {t('brand.mobileTagline')}
         </p>
       </div>
 
@@ -415,23 +420,23 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         {isLoading && (
           <div className="absolute inset-0 bg-[#FAF8FD]/90 dark:bg-[#14100D]/90 z-50 flex flex-col items-center justify-center space-y-3">
             <div className="w-8 h-8 rounded-full border-t-2 border-r-2 border-[#7C3AED] animate-spin" />
-            <p className="plume-hand text-[22px] text-[#7C3AED] dark:text-[#B9A2F1]">Traitement en cours…</p>
+            <p className="plume-hand text-[22px] text-[#7C3AED] dark:text-[#B9A2F1]">{t('loading')}</p>
           </div>
         )}
 
         {/* 1. LOGIN MODE */}
         {mode === 'login' && (
           <div className="space-y-5 animate-fade-in">
-            <div className="text-left">
-              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">Heureux de vous revoir !</h2>
-              <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">Saisissez vos accès pour reprendre vos lectures.</p>
+            <div className="text-start">
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('login.title')}</h2>
+              <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">{t('login.subtitle')}</p>
             </div>
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Adresse e-mail</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('login.email')}</label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
+                  <span className="absolute inset-y-0 start-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
                     <Mail className="w-4 h-4" />
                   </span>
                   <input
@@ -441,15 +446,15 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="nom@exemple.com"
-                    className="w-full pl-10 pr-4 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    placeholder={t('emailPlaceholder')}
+                    className="w-full ps-10 pe-4 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center">
-                  <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Mot de passe</label>
+                  <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('password')}</label>
                   <button
                     type="button"
                     onClick={() => {
@@ -458,11 +463,11 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     }}
                     className="min-h-[32px] text-[13px] font-bold text-[#7C3AED] dark:text-[#B9A2F1] underline underline-offset-4"
                   >
-                    Oublié ?
+                    {t('login.forgot')}
                   </button>
                 </div>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
+                  <span className="absolute inset-y-0 start-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
                     <Lock className="w-4 h-4" />
                   </span>
                   <input
@@ -473,14 +478,14 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-10 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    className="w-full ps-10 pe-10 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                    aria-label={showPassword ? t('hidePassword') : t('showPassword')}
                     aria-pressed={showPassword}
-                    className="absolute inset-y-0 right-1 w-11 flex items-center justify-center text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992]"
+                    className="absolute inset-y-0 end-1 w-11 flex items-center justify-center text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -503,8 +508,8 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                 type="submit"
                 className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-white text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
-                <span>S'authentifier</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>{t('login.submit')}</span>
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </button>
             </form>
 
@@ -512,7 +517,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               <>
                 <div className="flex items-center gap-3 py-0.5">
                   <span className="h-[1.5px] flex-1 bg-[#CDBFAE] dark:bg-[#3A2F27]" />
-                  <span className="plume-hand text-[20px] text-[#6B5A48] dark:text-[#B8A992]">ou</span>
+                  <span className="plume-hand text-[20px] text-[#6B5A48] dark:text-[#B8A992]">{t('or')}</span>
                   <span className="h-[1.5px] flex-1 bg-[#CDBFAE] dark:bg-[#3A2F27]" />
                 </div>
                 <GoogleSignInButton
@@ -526,7 +531,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
             <div className="pt-2 text-center">
               <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992]">
-                Nouveau membre sur Plume ?{' '}
+                {t('login.newMember')}{' '}
                 <button
                   onClick={() => {
                     setErrorMsg('');
@@ -535,7 +540,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                   }}
                   className="font-extrabold text-[#7C3AED] dark:text-[#B9A2F1] underline underline-offset-4"
                 >
-                  S'inscrire gratuitement
+                  {t('login.signUpFree')}
                 </button>
               </p>
             </div>
@@ -545,16 +550,16 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         {/* 2. REGISTRATION MODE */}
         {mode === 'register' && (
           <div className="space-y-4 animate-fade-in">
-            <div className="text-left">
-              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">Créer mon profil</h2>
-              <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">Rejoignez l'archipel des conteurs francophones.</p>
+            <div className="text-start">
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('register.title')}</h2>
+              <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">{t('register.subtitle')}</p>
             </div>
 
             <form onSubmit={handlePreRegister} className="space-y-3.5">
               <div className="space-y-1">
-                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Nom de plume</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('register.penName')}</label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
+                  <span className="absolute inset-y-0 start-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
                     <UserIcon className="w-4 h-4" />
                   </span>
                   <input
@@ -565,15 +570,15 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Alex_Plume_21"
-                    className="w-full pl-10 pr-4 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    className="w-full ps-10 pe-4 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">E-mail de contact</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('register.email')}</label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
+                  <span className="absolute inset-y-0 start-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
                     <Mail className="w-4 h-4" />
                   </span>
                   <input
@@ -584,13 +589,13 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="contact@plume.ovh"
-                    className="w-full pl-10 pr-4 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    className="w-full ps-10 pe-4 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Mot de passe</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('password')}</label>
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -601,27 +606,26 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
                     aria-describedby="register-password-hint"
-                    className="w-full px-3 pr-12 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    className="w-full ps-3 pe-12 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                    aria-label={showPassword ? t('hidePassword') : t('showPassword')}
                     aria-pressed={showPassword}
-                    className="absolute inset-y-0 right-1 w-11 flex items-center justify-center text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992]"
+                    className="absolute inset-y-0 end-1 w-11 flex items-center justify-center text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
-                  <p id="register-password-hint" className="text-[12px] leading-snug text-[#6B5A48] dark:text-[#B8A992] pl-1">8 caractères minimum, dont une lettre et un chiffre.</p>
+                  <p id="register-password-hint" className="text-[12px] leading-snug text-[#6B5A48] dark:text-[#B8A992] ps-1">{t('register.passwordHint')}</p>
               </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Date de naissance</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('register.birthDate')}</label>
                 <input
                   type="date"
-                  lang="fr-FR"
-                  aria-label="Date de naissance (jj/mm/aaaa)"
+                  aria-label={t('register.birthDate')}
                   required
                   value={birthDate}
                   max={new Date().toISOString().split('T')[0]}
@@ -631,9 +635,9 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               </div>
 
               <div className="space-y-1">
-                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] block mb-1">Genre</label>
-                <div role="radiogroup" aria-label="Genre" className="grid grid-cols-2 gap-1.5 text-center">
-                  {GENDER_CHOICES.map(({ value: g, label }) => (
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] block mb-1">{t('register.gender')}</label>
+                <div role="radiogroup" aria-label={t('register.gender')} className="grid grid-cols-2 gap-1.5 text-center">
+                  {GENDER_CHOICES.map(({ value: g, labelKey }) => (
                     <button
                       type="button"
                       key={g}
@@ -646,14 +650,14 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                           : 'bg-[#F5F2FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-transparent dark:border-[#3A2F27]'
                       }`}
                     >
-                      {label}
+                      {t(labelKey)}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] block mb-1">Type d'affinité</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] block mb-1">{t('register.accountType')}</label>
                 <div className="grid grid-cols-2 gap-1.5 text-center">
                   {(['Lecteur', 'Auteur'] as const).map((r) => (
                     <button
@@ -666,7 +670,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                           : 'bg-[#F5F2FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-transparent dark:border-[#3A2F27]'
                       }`}
                     >
-                      {r}
+                      {t(r === 'Auteur' ? 'common:roles.author' : 'common:roles.reader')}
                     </button>
                   ))}
                 </div>
@@ -674,9 +678,9 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
               {/* Tag/Genres choices */}
               <div className="space-y-1">
-                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Genres d'intérêt <span className="plume-hand text-[18px] font-normal text-[#9B78EA]">facultatif</span></label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('register.genres')} <span className="plume-hand text-[18px] font-normal text-[#9B78EA]">{t('register.optional')}</span></label>
                 <div className="flex flex-wrap gap-1.5">
-                  {GENRE_OPTIONS.map((g) => {
+                  {GENRE_OPTIONS.map(({ value: g, labelKey }) => {
                     const isSel = favoriteGenres.includes(g);
                     return (
                       <button
@@ -689,7 +693,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                             : 'bg-[#FAF8FD] dark:bg-[#1E1814] text-[#6B5A48] dark:text-[#B8A992] hover:text-[#241A14] border-[#ECE7F3] dark:border-[#3A2F27]'
                         }`}
                       >
-                        {g}
+                        {t(labelKey)}
                       </button>
                     );
                   })}
@@ -706,7 +710,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                 type="submit"
                 className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-white text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
-                <span>Créer mon compte</span>
+                <span>{t('register.submit')}</span>
                 <Sparkles className="w-3.5 h-3.5" />
               </button>
             </form>
@@ -722,8 +726,8 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                 }}
                 className="min-h-[44px] text-[14px] font-semibold text-[#6B5A48] dark:text-[#B8A992] hover:text-[#241A14] dark:hover:text-white underline underline-offset-4 flex items-center justify-center gap-1.5 mx-auto"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Déjà membre ? Se connecter</span>
+                <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                <span>{t('register.alreadyMember')}</span>
               </button>
             </div>
           </div>
@@ -732,18 +736,18 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         {/* 3. FORGOT PASSWORD MODE */}
         {mode === 'forgot' && (
           <div className="space-y-4 animate-fade-in">
-            <div className="text-left">
-              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">Mot de passe oublié</h2>
+            <div className="text-start">
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('forgot.title')}</h2>
               <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">
-                Nous allons vous envoyer un code OTP de secours pour vérifier votre identité.
+                {t('forgot.subtitle')}
               </p>
             </div>
 
             <form onSubmit={handleRequestPasswordReset} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Saisissez votre e-mail</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('forgot.email')}</label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
+                  <span className="absolute inset-y-0 start-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
                     <Mail className="w-4 h-4" />
                   </span>
                   <input
@@ -753,8 +757,8 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="nom@exemple.com"
-                    className="w-full pl-10 pr-4 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    placeholder={t('emailPlaceholder')}
+                    className="w-full ps-10 pe-4 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                 </div>
               </div>
@@ -769,7 +773,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                 type="submit"
                 className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-white text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
-                <span>Envoyer le code OTP</span>
+                <span>{t('forgot.submit')}</span>
                 <KeyRound className="w-3.5 h-3.5" />
               </button>
             </form>
@@ -782,8 +786,8 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                 }}
                 className="min-h-[44px] text-[14px] font-semibold text-[#6B5A48] dark:text-[#B8A992] hover:text-[#241A14] dark:hover:text-white underline underline-offset-4 flex items-center justify-center gap-1.5 mx-auto"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Retour au formulaire</span>
+                <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                <span>{t('forgot.back')}</span>
               </button>
             </div>
           </div>
@@ -792,18 +796,18 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         {/* 3b. NEW PASSWORD MODE */}
         {mode === 'new-password' && (
           <div className="space-y-4 animate-fade-in">
-            <div className="text-left">
-              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">Nouveau mot de passe</h2>
+            <div className="text-start">
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('newPassword.title')}</h2>
               <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">
-                Votre code OTP est validé. Créez maintenant un nouveau mot de passe.
+                {t('newPassword.subtitle')}
               </p>
             </div>
 
             <form onSubmit={handleResetPassword} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Nouveau mot de passe</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('newPassword.label')}</label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
+                  <span className="absolute inset-y-0 start-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
                     <Lock className="w-4 h-4" />
                   </span>
                   <input
@@ -813,15 +817,15 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Minimum 8 caractères (lettre + chiffre)"
-                    className="w-full pl-10 pr-10 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    placeholder={t('newPassword.placeholder')}
+                    className="w-full ps-10 pe-10 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                    aria-label={showPassword ? t('hidePassword') : t('showPassword')}
                     aria-pressed={showPassword}
-                    className="absolute inset-y-0 right-1 w-11 flex items-center justify-center text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992]"
+                    className="absolute inset-y-0 end-1 w-11 flex items-center justify-center text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -845,7 +849,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                 disabled={isLoading}
                 className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-white text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
-                <span>{isLoading ? 'Réinitialisation...' : 'Réinitialiser le mot de passe'}</span>
+                <span>{isLoading ? t('newPassword.submitting') : t('newPassword.submit')}</span>
                 <Check className="w-4 h-4" />
               </button>
             </form>
@@ -860,8 +864,8 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                 }}
                 className="min-h-[44px] text-[14px] font-semibold text-[#6B5A48] dark:text-[#B8A992] hover:text-[#241A14] dark:hover:text-white underline underline-offset-4 flex items-center justify-center gap-1.5 mx-auto"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Retour à la connexion</span>
+                <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                <span>{t('newPassword.back')}</span>
               </button>
             </div>
           </div>
@@ -870,26 +874,26 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         {/* 4. OTP DOUBLE-FACTOR CONFIRMATION MODE */}
         {mode === 'otp' && (
           <div className="space-y-5 animate-fade-in">
-            <div className="text-left">
+            <div className="text-start">
               <div className="inline-flex p-3 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#EBE4FB] text-[#241A14] mb-3 -rotate-6">
                 <KeyRound className="w-6 h-6" />
               </div>
-              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">Code de validation</h2>
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('otp.title')}</h2>
               <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">
-                Saisissez le code de validation reçu à <span className="font-bold text-[#241A14] dark:text-[#F1E8DA]">{email}</span>.
+                <Trans t={t} i18nKey="otp.subtitle" values={{ email }} components={{ b: <span className="font-bold text-[#241A14] dark:text-[#F1E8DA]" dir="ltr" /> }} />
               </p>
             </div>
 
             {/* In-app visual simulation feedback helper */}
-            <div className="p-3 bg-[#EBE4FB] dark:bg-[#5626A8]/40 border-[1.5px] border-[#7C3AED] dark:border-[#B9A2F1]/50 rounded-[14px] text-left rotate-[-0.5deg]">
+            <div className="p-3 bg-[#EBE4FB] dark:bg-[#5626A8]/40 border-[1.5px] border-[#7C3AED] dark:border-[#B9A2F1]/50 rounded-[14px] text-start rotate-[-0.5deg]">
               <p className="text-[13px] leading-relaxed text-[#5626A8] dark:text-[#EBE4FB]">
-                <span className="font-extrabold">E-mail envoyé.</span><br />
-                {successMsg || 'Saisissez le code de validation à 6 chiffres reçu par e-mail.'}
+                <span className="font-extrabold">{t('otp.sent')}</span><br />
+                {successMsg || t('otp.hint')}
               </p>
             </div>
 
             <div className="space-y-4">
-              <div className="flex justify-center items-center gap-2">
+              <div className="flex justify-center items-center gap-2" dir="ltr">
                 {otpCode.map((digit, idx) => (
                   <input
                     key={idx}
@@ -920,7 +924,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                 disabled={isLoading}
                 className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-white text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
-                <span>Vérifier le code</span>
+                <span>{t('otp.verify')}</span>
                 <Check className="w-4 h-4" />
               </button>
 
@@ -928,7 +932,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                 onClick={handleResendOtp}
                 className="w-full min-h-[44px] text-center text-[14px] font-bold text-[#7C3AED] dark:text-[#B9A2F1] underline underline-offset-4"
               >
-                Renvoyer le code OTP
+                {t('otp.resend')}
               </button>
 
               <button
@@ -942,8 +946,8 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                 }}
                 className="w-full min-h-[44px] flex items-center justify-center gap-1.5 text-[14px] font-semibold text-[#6B5A48] dark:text-[#B8A992] hover:text-[#241A14] dark:hover:text-white transition"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>{otpReason === 'reset' ? "Modifier l'adresse e-mail" : "Retour à l'inscription"}</span>
+                <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                <span>{otpReason === 'reset' ? t('otp.changeEmail') : t('otp.backToRegister')}</span>
               </button>
             </div>
           </div>
@@ -952,10 +956,14 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
       {/* Liens légaux (requis stores) */}
       <p className="mt-6 max-w-sm text-[12px] leading-relaxed text-[#6B5A48] dark:text-[#B8A992] text-center">
-        En continuant, vous acceptez nos{' '}
-        <a href="/terms.html" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#7C3AED] dark:hover:text-[#B9A2F1]">Conditions d'utilisation</a>
-        {' '}et notre{' '}
-        <a href="/privacy.html" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#7C3AED] dark:hover:text-[#B9A2F1]">Politique de confidentialité</a>.
+        <Trans
+          t={t}
+          i18nKey="legal"
+          components={{
+            terms: <a href="/terms.html" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#7C3AED] dark:hover:text-[#B9A2F1]" />,
+            privacy: <a href="/privacy.html" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#7C3AED] dark:hover:text-[#B9A2F1]" />,
+          }}
+        />
       </p>
       </div>
       </div>

@@ -1,0 +1,93 @@
+{
+  "errors": {
+    "messageNotSent": "Ton message n'a pas pu être envoyé.",
+    "editFailed": "Modification impossible.",
+    "addFailed": "Ajout impossible.",
+    "removeFailed": "Retrait impossible.",
+    "callUnavailable": "L'appel audio n'est pas disponible (pas de connexion en temps réel).",
+    "groupCallUnavailable": "L'appel de groupe n'est pas disponible.",
+    "startConversation": "Impossible de démarrer la conversation : {{reason}}",
+    "profileUpdate": "Impossible de mettre à jour le profil sur le serveur.",
+    "profileSaveNetwork": "Erreur de connexion. Le profil n'a pas pu être enregistré.",
+    "followNeedsLogin": "Session expirée ou non connectée. Reconnecte-toi pour t’abonner.",
+    "unfollowFailed": "Impossible de se désabonner de cet utilisateur.",
+    "followFailed": "Impossible de s'abonner à cet utilisateur.",
+    "followNetwork": "Erreur de connexion. L'abonnement n'a pas pu être enregistré.",
+    "blockFailed": "Le blocage n'a pas pu être enregistré. Réessaie.",
+    "commentFailed": "Ton commentaire n'a pas pu être publié (connexion ?). Réessaie.",
+    "replyFailed": "Ta réponse n'a pas pu être publiée (connexion ?). Réessaie.",
+    "commentDeleteFailed": "La suppression du commentaire a échoué (connexion ?). Réessaie.",
+    "tomeFailed": "Impossible de créer le tome.",
+    "tomeNetwork": "Erreur réseau lors de la création du tome.",
+    "messageSend": "Erreur lors de l’envoi du message",
+    "messageSendNetwork": "Impossible d’envoyer le message. Problème de connexion ou de serveur.",
+    "editFailedNetwork": "Modification impossible (réseau).",
+    "deleteFailed": "Suppression impossible.",
+    "deleteFailedNetwork": "Suppression impossible (réseau).",
+    "conversationDelete": "La conversation n’a pas pu être supprimée.",
+    "conversationDeleteNetwork": "Erreur de connexion : la conversation n’a pas pu être supprimée.",
+    "requestFailed": "La demande n’a pas pu être traitée.",
+    "requestFailedNetwork": "Erreur de connexion : la demande n’a pas pu être traitée.",
+    "conversationCreate": "Erreur de création de conversation",
+    "storyDeleteFailed": "La suppression a échoué. Réessaie.",
+    "ageRestricted": "Accès refusé. Cette œuvre est classée {{rating}} et tu as {{age}} ans.",
+    "allAges": "tout public",
+    "agePlus": "{{age}} ans et plus",
+    "server": "erreur serveur"
+  },
+  "groups": {
+    "invalidInvite": "Lien d'invitation invalide.",
+    "joinRequested": "Ta demande pour rejoindre le groupe a été envoyée. Un administrateur doit l'approuver.",
+    "joinFailed": "Impossible de rejoindre le groupe (erreur réseau)."
+  },
+  "admin": {
+    "featureFailed": "Mise en avant impossible.",
+    "userFeatured": "Compte mis en avant ✨",
+    "userUnfeatured": "Compte retiré de la une.",
+    "storyFeatured": "Récit mis en avant ✨",
+    "storyUnfeatured": "Récit retiré de la une.",
+    "banFailed": "La suspension a échoué.",
+    "banned": "Compte suspendu. La connexion est bloquée et ses œuvres ont été dépubliées.",
+    "banNetwork": "Erreur de connexion : la suspension n'a pas pu être appliquée.",
+    "unbanFailed": "La réactivation a échoué.",
+    "unbanned": "Compte réactivé. L'utilisateur peut de nouveau se connecter.",
+    "unbanNetwork": "Erreur de connexion : la réactivation n'a pas pu être appliquée."
+  },
+  "banner": {
+    "offline": "Hors ligne — lecture des livres téléchargés disponible",
+    "pending": "actions en attente : {{count}}",
+    "syncing": "Synchronisation… actions en attente : {{count}}"
+  },
+  "waking": {
+    "title": "PLUME s'étire…",
+    "body": "Le serveur se réveille, encore quelques secondes.",
+    "thanks": "Merci de ta patience 🪶"
+  },
+  "session": {
+    "expired": "Session expirée — tes actions ne sont plus enregistrées"
+  },
+  "recovery": {
+    "unreachable": "Serveur injoignable",
+    "body": "Impossible de charger ton profil. Le serveur démarre peut-être (cela peut prendre ~1 min) ou ta connexion est instable.",
+    "loading": "Chargement de ton profil…"
+  },
+  "trophy": {
+    "unlocked": "Trophée débloqué • {{rarity}}",
+    "rarity": {
+      "common": "Commun",
+      "rare": "Rare",
+      "epic": "Épique",
+      "mythic": "Mythique"
+    }
+  },
+  "reconnect": "Se reconnecter",
+  "crash": {
+    "title": "Une erreur est survenue",
+    "body": "L'application a rencontré un problème d'affichage. Recharge la page ; si cela persiste, envoie-nous le message ci-dessous."
+  },
+  "fatal": {
+    "title": "Démarrage impossible",
+    "body": "Recharge l'application ; si cela persiste, envoie-nous ce message.",
+    "rejected": "Promesse rejetée"
+  }
+}

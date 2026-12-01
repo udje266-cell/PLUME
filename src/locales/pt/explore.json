@@ -1,0 +1,53 @@
+{
+  "header": {
+    "title": "Explorar",
+    "subtitle": "Todas as histórias da PLUME, ao seu alcance."
+  },
+  "savedFilters": {
+    "title": "Meus filtros salvos",
+    "delete": "Excluir este filtro",
+    "save": "Salvar este filtro",
+    "namePlaceholder": "Nome (ex.: Suspenses sombrios)",
+    "ok": "OK",
+    "savedToast": "Filtro salvo. Você o encontra no topo da página."
+  },
+  "search": {
+    "placeholder": "Título, autor, palavra-chave, tag…",
+    "clear": "Limpar busca"
+  },
+  "filters": {
+    "genre": "Gênero literário",
+    "allGenres": "Todos os gêneros",
+    "sortBy": "Ordenar por"
+  },
+  "sort": {
+    "trending": "Em alta",
+    "reads": "Mais populares",
+    "rating": "Mais bem avaliadas",
+    "newest": "Mais recentes",
+    "favorites": "Mais favoritadas",
+    "chapters": "Mais capítulos"
+  },
+  "results": {
+    "count": "Resultados: {{count}}",
+    "clearAll": "Limpar tudo",
+    "profiles": "Perfis ({{count}})"
+  },
+  "profile": {
+    "sendMessage": "Enviar mensagem",
+    "viewAuthor": "Ver este autor",
+    "viewAuthorProfile": "Ver o perfil do autor",
+    "byAuthor": "De {{author}}"
+  },
+  "empty": {
+    "title": "Nenhum resultado encontrado",
+    "hint": "Altere a busca, mude de gênero ou desative os filtros para descobrir novas obras.",
+    "reset": "Redefinir filtros"
+  },
+  "authorModal": {
+    "badge": "Autor da PLUME",
+    "fallbackBio": "Autor na PLUME — escreve principalmente: {{genre}}.",
+    "profile": "Perfil",
+    "message": "Mensagem"
+  }
+}
