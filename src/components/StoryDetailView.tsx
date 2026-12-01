@@ -87,9 +87,11 @@ export default function StoryDetailView({
 
   return (
     <div className="min-h-screen bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] pb-32">
-      {/* Bannière : couverture floutée (pas de bannière dédiée dans le modèle d'œuvre) */}
+      {/* Bannière : image dédiée si fournie, sinon couverture floutée */}
       <div className="relative h-[220px] overflow-hidden rounded-b-[28px] bg-[#EBE4FB] dark:bg-[#1E1814]">
-        <img src={coverSrc} alt="" aria-hidden referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-125 object-cover blur-xl opacity-80" />
+        {story.bannerImage
+          ? <img src={story.bannerImage} alt="" aria-hidden referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" />
+          : <img src={coverSrc} alt="" aria-hidden referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-125 object-cover blur-xl opacity-80" />}
         <div className="absolute inset-0 bg-gradient-to-b from-[#14100D]/25 via-transparent to-[#FAF8FD]/30 dark:to-[#14100D]/50" />
         <div className="relative max-w-2xl mx-auto px-4 flex items-center gap-2" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
           <button onClick={onBack} aria-label="Retour" className={roundBtn}><ArrowLeft className="w-5 h-5" /></button>
@@ -220,11 +222,12 @@ export default function StoryDetailView({
 
       {/* Bouton fixe : continuer / commencer */}
       {chapters.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 pointer-events-none" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-          <div className="max-w-2xl mx-auto pointer-events-auto">
+        <div className="fixed inset-x-0 bottom-0 z-50 pointer-events-none">
+          <div className="max-w-2xl mx-auto pointer-events-auto rounded-t-[24px] bg-[#9B78EA] dark:bg-[#6A2FCF]">
             <button
               onClick={() => onStartReading(hasStarted ? null : firstIndex)}
               className="w-full min-h-[60px] flex items-center justify-center gap-2 rounded-t-[24px] bg-[#9B78EA] dark:bg-[#6A2FCF] text-white text-[16px] font-bold shadow-[0_-4px_20px_rgba(124,58,237,0.15)] transition active:bg-[#7C3AED]"
+              style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
             >
               <Play className="w-4 h-4" fill="currentColor" />
               {hasStarted ? `Continuer la lecture (${startedIndex + 1}/${chapters.length})` : 'Commencer la lecture'}

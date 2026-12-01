@@ -122,6 +122,8 @@ export interface Story {
   authorAvatar: string;
   authorVerified: boolean;
   cover: string;
+  // Banniere large optionnelle (fond de la fiche) ; sinon couverture floutee.
+  bannerImage?: string | null;
   genre: string;
   genres?: string[];
   // Rétention réelle (0..1) issue de la télémétrie de lecture (moteur de

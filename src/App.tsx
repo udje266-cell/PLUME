@@ -3997,7 +3997,7 @@ export default function App() {
             {/* Top Header + barre d'onglets MOBILE — masques quand une discussion
                 est ouverte en plein ecran OU pendant la LECTURE d'un livre (mode
                 immersif facon WhatsApp : la liseuse a sa propre barre « Quitter »). */}
-            {!chatFullscreen && !selectedStoryForReading && (
+            {!chatFullscreen && !selectedStoryForReading && !selectedStoryForDetail && (
             <MainNavigation
               activeTab={activeTab}
               onChangeTab={(tab) => {

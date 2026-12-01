@@ -173,6 +173,10 @@ export default function WriteView({
   // Anti double-clic + attente de la confirmation serveur (mode tomes).
   const [creatingBusy, setCreatingBusy] = useState(false);
   const [coverImage, setCoverImage] = useState('');
+  // Banniere large optionnelle (fond de la fiche), distincte de la couverture.
+  const [bannerImage, setBannerImage] = useState('');
+  // Cible du rognage en cours : couverture (2:3) ou banniere (16:9).
+  const [cropTarget, setCropTarget] = useState<'cover' | 'banner'>('cover');
   const [coverImageSrc, setCoverImageSrc] = useState<string | null>(null);
   const [coverFileName, setCoverFileName] = useState('cover.jpg');
   const [coverCrop, setCoverCrop] = useState({ x: 0, y: 0 });
@@ -280,6 +284,7 @@ export default function WriteView({
     setAgeRating('all');
     setStoryStructure('chapters');
     setCoverImage('');
+    setBannerImage('');
     setIsCreatingStory(false);
     setSelectedStoryToEdit(null);
   };
@@ -301,11 +306,12 @@ export default function WriteView({
     setAgeRating(story.ageRating || 'all');
     setStoryStructure(story.structure === 'tomes' ? 'tomes' : 'chapters');
     setCoverImage(story.cover || '');
+    setBannerImage(story.bannerImage || '');
     setIsCreatingStory(true);
   };
 
 
-  const handleCoverUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCoverUpload = (e: React.ChangeEvent<HTMLInputElement>, target: 'cover' | 'banner' = 'cover') => {
     const file = e.target.files?.[0];
     e.target.value = '';
 
@@ -324,6 +330,7 @@ export default function WriteView({
 
     const imagePreviewUrl = URL.createObjectURL(file);
 
+    setCropTarget(target);
     setCoverImageSrc(imagePreviewUrl);
     setCoverPickError(null);
     setCoverFileName(file.name || 'cover.jpg');
@@ -359,7 +366,8 @@ export default function WriteView({
       );
 
       const imageUrl = await uploadImageToCloudinary(croppedFile);
-      setCoverImage(imageUrl);
+      if (cropTarget === 'banner') setBannerImage(imageUrl);
+      else setCoverImage(imageUrl);
       handleCancelCoverCrop();
     } catch (error: any) {
       console.error('[PLUME] Erreur upload couverture Cloudinary:', error);
@@ -405,7 +413,8 @@ export default function WriteView({
         language,
         tags: tagsArray,
         ageRating,
-        cover: coverImage || selectedStoryToEdit.cover
+        cover: coverImage || selectedStoryToEdit.cover,
+        bannerImage: bannerImage || null
       });
     } else {
       // Couverture par défaut GÉNÉRÉE localement (titre + dégradé) plutôt qu'une
@@ -421,6 +430,7 @@ export default function WriteView({
         authorAvatar: currentUser.avatar,
         authorVerified: currentUser.isVerified,
         cover: finalCover,
+        bannerImage: bannerImage || null,
         genre: primaryGenre,
         genres: genresArray,
         category,
@@ -468,6 +478,7 @@ export default function WriteView({
       setAgeRating('all');
       setStoryStructure('chapters');
       setCoverImage('');
+      setBannerImage('');
       setIsCreatingStory(false);
       setSelectedStoryToEdit(null);
 
@@ -530,10 +541,12 @@ export default function WriteView({
           <div className="w-full max-w-md bg-[#FAF8FD] dark:bg-[#1E1814] rounded-[22px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] overflow-hidden animate-scale-up">
             <div className="px-5 py-4 border-b border-zinc-150 dark:border-[#3A2F27]">
               <h3 className="font-serif font-black text-sm text-zinc-900 dark:text-white">
-                Rogner la couverture
+                {cropTarget === 'banner' ? 'Rogner la bannière' : 'Rogner la couverture'}
               </h3>
               <p className="text-[10px] text-zinc-400 mt-1">
-                Ajustez l'image au format couverture verticale avant de valider.
+                {cropTarget === 'banner'
+                  ? "Ajustez l'image au format large (16:9) avant de valider."
+                  : "Ajustez l'image au format couverture verticale avant de valider."}
               </p>
             </div>
 
@@ -542,7 +555,7 @@ export default function WriteView({
                 image={coverImageSrc}
                 crop={coverCrop}
                 zoom={coverZoom}
-                aspect={2 / 3}
+                aspect={cropTarget === 'banner' ? 16 / 9 : 2 / 3}
                 cropShape="rect"
                 showGrid={true}
                 onCropChange={setCoverCrop}
@@ -702,7 +715,7 @@ export default function WriteView({
                       type="file"
                       accept="image/*"
                       disabled={isUploadingCover}
-                      onChange={handleCoverUpload}
+                      onChange={(e) => handleCoverUpload(e, 'cover')}
                       className="hidden"
                     />
 
@@ -727,6 +740,49 @@ export default function WriteView({
                     <p role="alert" className="text-[11px] text-[#C2412A] dark:text-[#FF8A6E] font-bold">{coverPickError}</p>
                   )}
                 </div>
+              </div>
+            </div>
+
+            <div className="bg-[#EFE6D6] dark:bg-[#14100D] rounded-[18px] p-4">
+              <label className="block text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992] mb-3">
+                Bannière (optionnelle)
+              </label>
+              <div className="w-full aspect-[16/9] rounded-[12px] overflow-hidden bg-[#EAE0CE] dark:bg-[#2A221C] border border-[#ECE7F3]/40 mb-3">
+                {bannerImage ? (
+                  <img src={bannerImage} alt="Aperçu de la bannière" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center text-gray-400 text-center px-2">
+                    <ImageIcon className="w-6 h-6 mb-1" />
+                    <span className="text-[9px] font-bold uppercase leading-tight">Aucune bannière — la couverture floutée sera utilisée</span>
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <label
+                  htmlFor="story-banner-upload"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] text-xs font-extrabold cursor-pointer transition shadow-md"
+                >
+                  <ImageIcon className="w-3.5 h-3.5" />
+                  {bannerImage ? 'Changer la bannière' : 'Importer une bannière'}
+                </label>
+                <input
+                  id="story-banner-upload"
+                  type="file"
+                  accept="image/*"
+                  disabled={isUploadingCover}
+                  onChange={(e) => handleCoverUpload(e, 'banner')}
+                  className="hidden"
+                />
+                {bannerImage && (
+                  <button
+                    type="button"
+                    onClick={() => setBannerImage('')}
+                    disabled={isUploadingCover}
+                    className="px-3 py-2 rounded-xl bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA] hover:bg-[#E5DCF5] dark:hover:bg-[#2A221C] text-xs font-extrabold transition"
+                  >
+                    Retirer
+                  </button>
+                )}
               </div>
             </div>
 

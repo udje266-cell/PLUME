@@ -132,6 +132,8 @@ model Story {
   title          String
   description    String
   cover          String?
+  // Image de banniere large (fond de la fiche), distincte de la couverture.
+  bannerImage    String?
   // Genre PRINCIPAL (compat historique + tri) = 1er des genres selectionnes.
   genre          String
   // Genres principaux MULTIPLES (JSON array). Permet a une œuvre d'appartenir a

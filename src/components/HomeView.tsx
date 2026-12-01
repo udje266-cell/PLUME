@@ -251,7 +251,7 @@ export default function HomeView({
   return (
     <div className="home-redesign mx-auto w-full max-w-6xl px-[18px] pt-2 pb-8 text-left text-[#241A14] dark:text-[#F1E8DA] sm:px-7 lg:px-10 lg:pt-7">
       <header className="mb-5">
-        <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992]">{greeting.message} {currentUser.username.replace(/^@/, '').split(' ')[0]}</p>
+        <p className="plume-hand -rotate-2 origin-left text-[24px] leading-none text-[#7C3AED] dark:text-[#B9A2F1]">{greeting.message.toLowerCase()} {currentUser.username.replace(/^@/, '').split(' ')[0]},</p>
         <h1 className="mt-0.5 font-serif text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1] sm:text-[30px]">Que veux-tu lire aujourd'hui ?</h1>
         <form role="search" onSubmit={e => { e.preventDefault(); if (searchText.trim()) onOpenLibrary?.(searchText.trim()); }} className="relative mt-3">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7C3AED] dark:text-[#B9A2F1]" />

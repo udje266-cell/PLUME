@@ -3724,6 +3724,7 @@ export async function createServerInstance() {
           title: story.title || 'Sans titre',
           description: story.description || '',
           cover: story.cover || null,
+          bannerImage: typeof story.bannerImage === 'string' && story.bannerImage ? story.bannerImage : null,
           genre: genresList[0] || 'Non classé',
           genres: JSON.stringify(genresList),
           category: story.category || null,
@@ -3768,6 +3769,8 @@ export async function createServerInstance() {
         title: story.title,
         description: story.description,
         cover: story.cover,
+        // Banniere : chaine => remplace, null/'' => retire, absente => inchangee.
+        bannerImage: story.bannerImage === undefined ? undefined : (typeof story.bannerImage === 'string' && story.bannerImage ? story.bannerImage : null),
         genre: genresUpdate && genresUpdate.length ? genresUpdate[0] : story.genre,
         genres: genresUpdate ? JSON.stringify(genresUpdate) : undefined,
         category: story.category,
