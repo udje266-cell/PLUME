@@ -81,7 +81,7 @@ export default function MainNavigation({
   const notifIcon = (t: AppNotification['type']) =>
     t === 'follow' || t === 'friend' ? Users : t === 'comment' ? MessageCircle : t === 'message' ? Send : t === 'favorite' ? Star : Heart;
   const notifColor = (t: AppNotification['type']) =>
-    t === 'like' ? 'text-[#8E9475]' : t === 'favorite' ? 'text-[#C99A00]' : t === 'message' ? 'text-[#6B5A48] dark:text-[#B8A992]' : 'text-[#3F5287] dark:text-[#9EA9C4]';
+    t === 'like' ? 'text-[#9B78EA]' : t === 'favorite' ? 'text-[#C99A00]' : t === 'message' ? 'text-[#6B5A48] dark:text-[#B8A992]' : 'text-[#7C3AED] dark:text-[#B9A2F1]';
 
   const formatNotificationDate = (dateValue: string) => {
     const date = new Date(dateValue);
@@ -119,10 +119,10 @@ export default function MainNavigation({
           isSelected ? 'text-[#241A14] dark:text-[#F1E8DA]' : 'text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992] dark:hover:text-[#F1E8DA]'
         }`}
       >
-        <div className={`relative flex items-center justify-center w-12 h-8 rounded-full transition-colors ${isSelected ? 'bg-[#ECE6CF] text-[#241A14]' : ''}`}>
+        <div className={`relative flex items-center justify-center w-12 h-8 rounded-full transition-colors ${isSelected ? 'bg-[#EBE4FB] text-[#241A14]' : ''}`}>
           {tab.icon}
           {tab.id === 'messages' && unreadMessagesCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-3.5 px-0.75 rounded-full bg-[#8E9475] text-[#241A14] text-[8px] font-black flex items-center justify-center border border-[#F8F5EC] dark:border-[#14100D]">
+            <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-3.5 px-0.75 rounded-full bg-[#9B78EA] text-[#241A14] text-[8px] font-black flex items-center justify-center border border-[#FAF8FD] dark:border-[#14100D]">
               {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}
             </span>
           )}
@@ -193,15 +193,15 @@ export default function MainNavigation({
                     onClick={() => setIsNotificationsOpen(false)}
                     aria-hidden="true"
                   />
-                <div className="fixed inset-x-3 top-[calc(3.5rem+env(safe-area-inset-top))] sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-[22rem] bg-[#F8F5EC] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] rounded-[22px] shadow-[0_2px_12px_rgba(60,50,30,0.07)] dark:shadow-none z-50 overflow-hidden animate-fade-in">
+                <div className="fixed inset-x-3 top-[calc(3.5rem+env(safe-area-inset-top))] sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-[22rem] bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[22px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none z-50 overflow-hidden animate-fade-in">
                   <div className="px-4 pt-4 pb-2 flex items-end justify-between">
                     <div>
                       <h3 className="font-serif text-[22px] font-bold leading-none tracking-[-0.03em]">Notifications</h3>
-                      <p className="plume-hand -rotate-1 mt-1 text-[18px] leading-none text-[#8E9475]">suivis, commentaires et likes</p>
+                      <p className="plume-hand -rotate-1 mt-1 text-[18px] leading-none text-[#9B78EA]">suivis, commentaires et likes</p>
                     </div>
                     <button
                       onClick={() => onMarkNotificationsRead?.('all')}
-                      className="min-h-[44px] px-1 text-[13px] font-bold text-[#3F5287] dark:text-[#9EA9C4] underline underline-offset-4"
+                      className="min-h-[44px] px-1 text-[13px] font-bold text-[#7C3AED] dark:text-[#B9A2F1] underline underline-offset-4"
                     >
                       Tout lu
                     </button>
@@ -219,8 +219,8 @@ export default function MainNavigation({
                           }}
                           className={`shrink-0 min-h-[36px] px-3 rounded-full border-[1.5px] text-[13px] font-bold transition ${
                             activeNotificationTab === cat.id
-                              ? 'bg-[#3F5287] text-[#F8F5EC] border-[#E6DFCF]'
-                              : 'bg-[#EFE6D6] text-[#241A14] border-transparent hover:border-[#E6DFCF] dark:bg-[#1E1814] dark:text-[#F1E8DA]'
+                              ? 'bg-[#7C3AED] text-[#FAF8FD] border-[#ECE7F3]'
+                              : 'bg-[#EFE6D6] text-[#241A14] border-transparent hover:border-[#ECE7F3] dark:bg-[#1E1814] dark:text-[#F1E8DA]'
                           }`}
                         >
                           {cat.label}
@@ -233,7 +233,7 @@ export default function MainNavigation({
                   <div className="max-h-80 overflow-y-auto scrollbar-none">
                     {getVisibleNotifications().length === 0 ? (
                       <div className="py-10 px-4 text-center text-[#6B5A48] dark:text-[#B8A992]">
-                        <Bell className="w-8 h-8 mx-auto mb-2 -rotate-12 text-[#3F5287] dark:text-[#9EA9C4]" />
+                        <Bell className="w-8 h-8 mx-auto mb-2 -rotate-12 text-[#7C3AED] dark:text-[#B9A2F1]" />
                         <p className="font-serif text-[16px] font-bold">Aucune notification ici.</p>
                       </div>
                     ) : (
@@ -244,13 +244,13 @@ export default function MainNavigation({
                             key={notification.id}
                             onClick={() => { onOpenNotification?.(notification); setIsNotificationsOpen(false); }}
                             className={`relative w-full px-4 py-3 border-b border-[#E3D8C6] dark:border-[#3A2F27] flex gap-3 text-left cursor-pointer hover:bg-[#EFE6D6] dark:hover:bg-[#1E1814] transition ${
-                              notification.read ? 'bg-transparent' : 'bg-[#FBF7EF] dark:bg-[#1E1814] shadow-[inset_4px_0_0_#ECE6CF]'
+                              notification.read ? 'bg-transparent' : 'bg-[#FBF7EF] dark:bg-[#1E1814] shadow-[inset_4px_0_0_#EBE4FB]'
                             }`}
                           >
                             <img
                               src={notification.actorAvatar}
                               alt={notification.actorName}
-                              className="w-10 h-10 rounded-full object-cover border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] shrink-0"
+                              className="w-10 h-10 rounded-full object-cover border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shrink-0"
                               referrerPolicy="no-referrer"
                             />
                             <div className="min-w-0 flex-1">
@@ -290,7 +290,7 @@ export default function MainNavigation({
       </header>
 
       {/* STICKY BOTTOM TAB NAVIGATION BAR (Écrire centré et surélevé) */}
-      <nav id="plume-bottom-nav" className="fixed md:absolute lg:hidden bottom-0 inset-x-0 bg-[#F8F5EC] dark:bg-[#14100D] border-t border-transparent pb-3 pt-2.5 px-3 z-40 transition-colors" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+      <nav id="plume-bottom-nav" className="fixed md:absolute lg:hidden bottom-0 inset-x-0 bg-[#FAF8FD] dark:bg-[#14100D] border-t border-transparent pb-3 pt-2.5 px-3 z-40 transition-colors" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
         <div className="flex items-end justify-around">
           {leftTabs.map((tab) => renderTab(tab))}
 
@@ -308,7 +308,7 @@ export default function MainNavigation({
             className="relative -mt-6 flex flex-col items-center focus:outline-none cursor-pointer"
             aria-label="Écrire"
           >
-            <span className={`w-14 h-14 rounded-[18px] flex items-center justify-center bg-[#8E9475] border border-[#E6DFCF] shadow-[0_2px_12px_rgba(60,50,30,0.07)] transition-transform active:scale-95 ${
+            <span className={`w-14 h-14 rounded-[18px] flex items-center justify-center bg-[#9B78EA] border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] transition-transform active:scale-95 ${
               activeTab === 'write' ? '-rotate-6' : 'rotate-3'
             }`}>
               <img src="/feather-white.png" alt="" className="w-9 h-9 object-contain" draggable={false} />

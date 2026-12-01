@@ -17,8 +17,8 @@ export interface ReaderTheme {
 }
 
 export const READER_THEMES: Record<Exclude<ReaderThemeKey, 'system'>, ReaderTheme> = {
-  light:    { key: 'light',    label: 'Clair',    bg: '#FFFFFF', fg: '#1F2328', muted: '#6B7280', line: '#E5E7EB', surface: '#F6F6F8', accent: '#3F5287', dark: false },
-  oled:     { key: 'oled',     label: 'OLED',     bg: '#000000', fg: '#D4D4D8', muted: '#8B8B94', line: '#1F1F23', surface: '#0E0E10', accent: '#7584A6', dark: true },
+  light:    { key: 'light',    label: 'Clair',    bg: '#FFFFFF', fg: '#1F2328', muted: '#6B7280', line: '#E5E7EB', surface: '#F6F6F8', accent: '#7C3AED', dark: false },
+  oled:     { key: 'oled',     label: 'OLED',     bg: '#000000', fg: '#D4D4D8', muted: '#8B8B94', line: '#1F1F23', surface: '#0E0E10', accent: '#9B78EA', dark: true },
   sepia:    { key: 'sepia',    label: 'Sépia',    bg: '#F8EFE0', fg: '#4A3A28', muted: '#7D6A52', line: '#E7D8BE', surface: '#F1E4CD', accent: '#9A5B13', dark: false },
   green:    { key: 'green',    label: 'Vert',     bg: '#E8F0E6', fg: '#1F3A27', muted: '#4F6B57', line: '#CFDDCB', surface: '#DCE8D8', accent: '#2F7A45', dark: false },
   rose:     { key: 'rose',     label: 'Rose',     bg: '#FCEFF1', fg: '#4A2030', muted: '#85566A', line: '#F2D5DC', surface: '#F7E1E6', accent: '#C2185B', dark: false },

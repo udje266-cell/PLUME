@@ -166,7 +166,7 @@ export default function ReaderSettingsSheet(p: Props) {
             <input type="range" min={100} max={600} step={10} value={prefs.autoScrollWpm} onChange={(e) => p.setPrefs({ autoScrollWpm: Number(e.target.value) })} className="w-full mb-3" style={{ accentColor: T.accent }} />
             <p className="text-[12px] mb-2" style={{ color: T.muted }}>À la fin du chapitre</p>
             <Seg T={T} options={[['next', 'Chapitre suivant'], ['stop', 'S’arrêter']]} value={prefs.autoScrollEnd} onChange={(v) => p.setPrefs({ autoScrollEnd: v })} />
-            <button type="button" onClick={() => { p.onToggleAutoScroll(); p.onClose(); }} className="mt-4 w-full min-h-[48px] rounded-full text-[14px] font-extrabold flex items-center justify-center gap-2 text-[#241A14] active:translate-x-[2px] active:translate-y-[2px] transition" style={{ background: '#8E9475', border: `1.5px solid ${T.fg}`, boxShadow: `3px 3px 0 ${T.fg}` }}>
+            <button type="button" onClick={() => { p.onToggleAutoScroll(); p.onClose(); }} className="mt-4 w-full min-h-[48px] rounded-full text-[14px] font-extrabold flex items-center justify-center gap-2 text-[#241A14] active:translate-x-[2px] active:translate-y-[2px] transition" style={{ background: '#9B78EA', border: `1.5px solid ${T.fg}`, boxShadow: `3px 3px 0 ${T.fg}` }}>
               {p.autoScrolling ? <><Pause className="w-4 h-4" /> Arrêter le défilement</> : <><Play className="w-4 h-4" /> Lancer le défilement</>}
             </button>
           </Section>

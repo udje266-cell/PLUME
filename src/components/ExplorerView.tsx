@@ -238,14 +238,14 @@ export default function ExplorerView({
       }).slice(0, 12)
     : [];
 
-  const fieldCls = 'w-full h-11 rounded-[14px] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] px-3 text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA] outline-none focus:ring-2 focus:ring-[#3F5287]/50';
+  const fieldCls = 'w-full h-11 rounded-[14px] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] px-3 text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA] outline-none focus:ring-2 focus:ring-[#7C3AED]/50';
 
   return (
     <div className="max-w-xl lg:max-w-none mx-auto px-4 sm:px-7 lg:px-10 xl:px-16 pt-2 space-y-6 animate-fade-in text-left select-none pb-32 text-[#241A14] dark:text-[#F1E8DA]">
       
       {/* 1. Header Banner */}
       <header>
-        <p className="plume-hand -rotate-2 origin-left text-[24px] leading-none text-[#8E9475]">fouille, flâne, trouve</p>
+        <p className="plume-hand -rotate-2 origin-left text-[24px] leading-none text-[#9B78EA]">fouille, flâne, trouve</p>
         <h1 className="mt-1 font-serif text-[clamp(30px,8.4vw,44px)] font-bold leading-[0.98] tracking-[-0.035em]">Explorer</h1>
         <p className="mt-1.5 text-[14px] text-[#6B5A48] dark:text-[#B8A992] sm:text-base">Toutes les histoires de PLUME, à portée de main.</p>
       </header>
@@ -263,9 +263,9 @@ export default function ExplorerView({
               <span 
                 key={f.id} 
                 onClick={() => handleApplySavedFilter(f)}
-                className="inline-flex min-h-[36px] items-center gap-1.5 pl-3 pr-1 rounded-full bg-[#EAE0CE] dark:bg-[#1E1814] border border-[#CDBFAE] dark:border-[#3A2F27] text-[13px] font-bold cursor-pointer transition hover:bg-[#E1E5EE] dark:hover:bg-[#2A221C]"
+                className="inline-flex min-h-[36px] items-center gap-1.5 pl-3 pr-1 rounded-full bg-[#EAE0CE] dark:bg-[#1E1814] border border-[#CDBFAE] dark:border-[#3A2F27] text-[13px] font-bold cursor-pointer transition hover:bg-[#EBE4FB] dark:hover:bg-[#2A221C]"
               >
-                <Bookmark className="w-3.5 h-3.5 text-[#3F5287] dark:text-[#9EA9C4]" />
+                <Bookmark className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#B9A2F1]" />
                 <span>{f.name}</span>
                 <button
                   id={`del-saved-filter-${f.id}`}
@@ -282,7 +282,7 @@ export default function ExplorerView({
       )}
 
       {/* 3. Search block */}
-      <div className="space-y-3 rounded-[22px] border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] bg-[#EFE6D6] dark:bg-[#1E1814] p-3.5 shadow-[0_2px_12px_rgba(60,50,30,0.07)] dark:shadow-none">
+      <div className="space-y-3 rounded-[22px] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EFE6D6] dark:bg-[#1E1814] p-3.5 shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none">
         
         {/* Search input bar */}
         <div className="relative">
@@ -293,7 +293,7 @@ export default function ExplorerView({
             placeholder="Titre, auteur, mot-clé, tag…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-12 w-full rounded-[16px] border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] pl-11 pr-11 text-[14px] outline-none placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#3F5287]/50 text-[#241A14] dark:text-[#F1E8DA]"
+            className="h-12 w-full rounded-[16px] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] pl-11 pr-11 text-[14px] outline-none placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#7C3AED]/50 text-[#241A14] dark:text-[#F1E8DA]"
           />
           {searchQuery && (
             <button
@@ -345,7 +345,7 @@ export default function ExplorerView({
               <button
                 id="explorer-clear-filters"
                 onClick={resetFilters}
-                className="min-h-[32px] px-1 text-[13px] font-bold text-[#3F5287] dark:text-[#9EA9C4] underline underline-offset-4"
+                className="min-h-[32px] px-1 text-[13px] font-bold text-[#7C3AED] dark:text-[#B9A2F1] underline underline-offset-4"
               >
                 ✕ Tout effacer
               </button>
@@ -356,7 +356,7 @@ export default function ExplorerView({
             <button
               id="show-save-filter-btn"
               onClick={() => setShowSaveDialog(true)}
-              className="shrink-0 min-h-[40px] px-3.5 rounded-full border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] text-[13px] font-bold flex items-center gap-1.5 transition hover:bg-[#ECE6CF] hover:text-[#241A14]"
+              className="shrink-0 min-h-[40px] px-3.5 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] text-[13px] font-bold flex items-center gap-1.5 transition hover:bg-[#EBE4FB] hover:text-[#241A14]"
             >
               <BookmarkCheck className="w-4 h-4" />
               <span>Sauvegarder ce filtre</span>
@@ -369,13 +369,13 @@ export default function ExplorerView({
                 placeholder="Nom (Ex. Thrillers Sombre)"
                 value={filterNameInput}
                 onChange={(e) => setFilterNameInput(e.target.value)}
-                className="min-w-0 flex-1 h-10 rounded-[14px] border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] px-3 text-[14px] outline-none focus:ring-2 focus:ring-[#3F5287]/50"
+                className="min-w-0 flex-1 h-10 rounded-[14px] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] px-3 text-[14px] outline-none focus:ring-2 focus:ring-[#7C3AED]/50"
                 required
               />
               <button
                 type="submit"
                 id="save-filter-submit"
-                className="h-10 px-4 rounded-full border-[1.5px] border-[#E6DFCF] bg-[#8E9475] text-[#241A14] text-[13px] font-extrabold"
+                className="h-10 px-4 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-[#241A14] text-[13px] font-extrabold"
               >
                 Ok
               </button>
@@ -401,7 +401,7 @@ export default function ExplorerView({
       {matchedUsers.length > 0 && (
         <div className="space-y-2.5">
           <div className="flex items-center gap-2">
-            <UserCheck className="w-4 h-4 text-[#3F5287] dark:text-[#9EA9C4]" />
+            <UserCheck className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
             <h3 className="font-serif text-[22px] font-bold tracking-[-0.02em]">
               Profils ({matchedUsers.length})
             </h3>
@@ -412,12 +412,12 @@ export default function ExplorerView({
                 key={u.id}
                 id={`search-profile-${u.id}`}
                 onClick={() => onViewProfile?.(u.id)}
-                className="flex items-center gap-3 rounded-[18px] border border-[#CDBFAE] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] p-3 transition hover:border-[#E6DFCF] cursor-pointer"
+                className="flex items-center gap-3 rounded-[18px] border border-[#CDBFAE] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] p-3 transition hover:border-[#ECE7F3] cursor-pointer"
               >
                 <img
                   src={optimizedImage(u.avatar, 64, { square: true })}
                   alt={u.username}
-                  className="w-11 h-11 rounded-full object-cover border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#14100D] flex-shrink-0"
+                  className="w-11 h-11 rounded-full object-cover border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#14100D] flex-shrink-0"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1">
@@ -432,7 +432,7 @@ export default function ExplorerView({
                     e.stopPropagation();
                     onOpenDiscussion(u.id);
                   }}
-                  className="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-[#3F5287] dark:text-[#9EA9C4] hover:bg-[#E1E5EE] dark:hover:bg-[#2A221C] transition"
+                  className="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-[#7C3AED] dark:text-[#B9A2F1] hover:bg-[#EBE4FB] dark:hover:bg-[#2A221C] transition"
                   title="Envoyer un message"
                 >
                   <MessageCircle className="w-5 h-5" />
@@ -455,7 +455,7 @@ export default function ExplorerView({
             <button
               id="explorer-clear-filters-empty"
               onClick={resetFilters}
-              className="mt-4 min-h-[44px] px-5 rounded-full border-[1.5px] border-[#E6DFCF] bg-[#8E9475] text-[#241A14] text-[14px] font-extrabold shadow-[0_2px_12px_rgba(60,50,30,0.07)] transition"
+              className="mt-4 min-h-[44px] px-5 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-[#241A14] text-[14px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] transition"
             >
               Réinitialiser les filtres
             </button>
@@ -485,7 +485,7 @@ export default function ExplorerView({
                     Troncature propre par CSS si vraiment long, jamais coupée en
                     plein mot par un split(' '). */}
                 <div className="absolute top-2 -left-1.5 max-w-[75%]">
-                  <span className="block truncate -rotate-[4deg] rounded-md bg-[#ECE6CF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">
+                  <span className="block truncate -rotate-[4deg] rounded-md bg-[#EBE4FB] px-1.5 py-0.5 text-[10px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">
                     {story.genre}
                   </span>
                 </div>
@@ -505,11 +505,11 @@ export default function ExplorerView({
                     <span>{story.reads}</span>
                   </span>
                   <span className="flex items-center gap-0.5">
-                    <Heart className="w-3 h-3 text-[#8E9475] fill-[#8E9475]" />
+                    <Heart className="w-3 h-3 text-[#9B78EA] fill-[#9B78EA]" />
                     <span>{story.likes}</span>
                   </span>
                   <span className="flex items-center gap-0.5">
-                    <BookOpen className="w-3 h-3 text-[#3F5287] dark:text-[#9EA9C4]" />
+                    <BookOpen className="w-3 h-3 text-[#7C3AED] dark:text-[#B9A2F1]" />
                     <span>{story.chapters.length}</span>
                   </span>
                 </div>
@@ -519,7 +519,7 @@ export default function ExplorerView({
               <div className="pt-2.5 text-left space-y-1">
                 <h4 
                   onClick={() => onSelectStory(story)}
-                  className="font-serif text-[16px] font-bold leading-[1.1] tracking-[-0.02em] line-clamp-2 hover:text-[#3F5287] dark:hover:text-[#9EA9C4] cursor-pointer"
+                  className="font-serif text-[16px] font-bold leading-[1.1] tracking-[-0.02em] line-clamp-2 hover:text-[#7C3AED] dark:hover:text-[#B9A2F1] cursor-pointer"
                 >
                   {story.title}
                 </h4>
@@ -530,7 +530,7 @@ export default function ExplorerView({
                     src={optimizedImage(story.authorAvatar, 48, { square: true })} 
                     alt={story.authorName} 
                     onClick={() => setViewedAuthor(story)}
-                    className="w-5 h-5 rounded-full object-cover border border-[#E6DFCF] dark:border-[#3A2F27] cursor-pointer hover:scale-110 transition-transform" 
+                    className="w-5 h-5 rounded-full object-cover border border-[#ECE7F3] dark:border-[#3A2F27] cursor-pointer hover:scale-110 transition-transform" 
                     referrerPolicy="no-referrer"
                     title="Consulter cet auteur"
                   />
@@ -542,7 +542,7 @@ export default function ExplorerView({
                         onOpenDiscussion(story.authorId);
                       }
                     }}
-                    className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] line-clamp-1 hover:text-[#3F5287] dark:hover:text-[#9EA9C4] cursor-pointer transition-colors"
+                    className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] line-clamp-1 hover:text-[#7C3AED] dark:hover:text-[#B9A2F1] cursor-pointer transition-colors"
                     title="Consulter le profil de l'auteur"
                   >
                     Par {story.authorName}
@@ -566,7 +566,7 @@ export default function ExplorerView({
             onClick={() => setViewedAuthor(null)} 
           />
 
-          <div className="relative w-full max-w-xs bg-[#F8F5EC] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] rounded-[22px] border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(60,50,30,0.07)] dark:shadow-none animate-scale-up p-5 text-center space-y-4">
+          <div className="relative w-full max-w-xs bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] rounded-[22px] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none animate-scale-up p-5 text-center space-y-4">
             <button 
               id="close-author-modal"
               onClick={() => setViewedAuthor(null)}
@@ -578,7 +578,7 @@ export default function ExplorerView({
             <img 
               src={optimizedImage(viewedAuthor.authorAvatar, 96, { square: true })} 
               alt={viewedAuthor.authorName} 
-              className="w-20 h-20 rounded-full object-cover border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] mx-auto"
+              className="w-20 h-20 rounded-full object-cover border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] mx-auto"
               referrerPolicy="no-referrer"
             />
 
@@ -587,7 +587,7 @@ export default function ExplorerView({
                 <span>{viewedAuthor.authorName}</span>
                 {viewedAuthor.authorVerified && <VerifiedBadge size="sm" />}
               </h3>
-              <span className="mt-1.5 inline-block -rotate-3 rounded-md bg-[#ECE6CF] px-2 py-0.5 text-[11px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">Auteur Plume</span>
+              <span className="mt-1.5 inline-block -rotate-3 rounded-md bg-[#EBE4FB] px-2 py-0.5 text-[11px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">Auteur Plume</span>
             </div>
 
             {(() => {
@@ -601,7 +601,7 @@ export default function ExplorerView({
               );
             })()}
 
-            <div className="pt-3 border-t border-[#E6DFCF]/15 dark:border-[#3A2F27] flex justify-center gap-2">
+            <div className="pt-3 border-t border-[#ECE7F3]/15 dark:border-[#3A2F27] flex justify-center gap-2">
               {onViewProfile && (
                 <button
                   id="view-profile-btn"
@@ -609,7 +609,7 @@ export default function ExplorerView({
                     onViewProfile(viewedAuthor.authorId);
                     setViewedAuthor(null);
                   }}
-                  className="min-h-[44px] px-5 rounded-full border-[1.5px] border-[#E6DFCF] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] text-[14px] font-bold transition"
+                  className="min-h-[44px] px-5 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] text-[14px] font-bold transition"
                 >
                   Profil
                 </button>
@@ -620,7 +620,7 @@ export default function ExplorerView({
                   onOpenDiscussion(viewedAuthor.authorId);
                   setViewedAuthor(null);
                 }}
-                className="min-h-[44px] px-5 rounded-full border-[1.5px] border-[#E6DFCF] bg-[#8E9475] text-[#241A14] text-[14px] font-extrabold shadow-[0_2px_12px_rgba(60,50,30,0.07)] transition"
+                className="min-h-[44px] px-5 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-[#241A14] text-[14px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] transition"
               >
                 Message
               </button>

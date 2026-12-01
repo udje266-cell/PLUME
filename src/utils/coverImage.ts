@@ -18,7 +18,7 @@ export function generateCoverDataUri(title: string): string {
 
   // Palette choisie de façon déterministe d'après le titre (stable par récit).
   const palettes = [
-    ['#3F5287', '#4c1d95'],
+    ['#7C3AED', '#4c1d95'],
     ['#2563eb', '#1e3a8a'],
     ['#db2777', '#831843'],
     ['#059669', '#064e3b'],
