@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
  * Animation d'ouverture : la plume du logo PLUME écrit le mot « PLUME »
  * (sa vraie typographie, révélée sous la pointe), puis revient se poser à
  * gauche du mot : l'écran se termine sur le logo officiel, puis s'efface.
- * Une fois par lancement ; toucher pour passer ; version fixe si l'appareil
+ * Seulement à la toute première ouverture de l'app ; toucher pour passer ; version fixe si l'appareil
  * demande moins d'animations.
  *
  * Géométrie : celle du logo officiel (498 × 193 px) mise à 300 px de large.
@@ -20,7 +20,7 @@ function isDark(): boolean {
 
 export default function SplashIntro() {
   const [show, setShow] = useState(() => {
-    try { return !sessionStorage.getItem(SEEN_KEY); } catch { return true; }
+    try { return !localStorage.getItem(SEEN_KEY); } catch { return true; }
   });
   const [ready, setReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -29,7 +29,7 @@ export default function SplashIntro() {
 
   useEffect(() => {
     if (!show) return;
-    try { sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* navigation privée */ }
+    try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* navigation privée */ }
     // On attend les deux images du logo (au plus 600 ms) pour démarrer net.
     const load = (src: string) => new Promise<void>((resolve) => {
       const img = new Image();
