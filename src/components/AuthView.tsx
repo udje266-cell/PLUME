@@ -369,10 +369,10 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
             Des milliers de récits à dévorer, un atelier pour écrire les vôtres, et une communauté de lecteurs et d'auteurs. Votre imaginaire prend vie.
           </p>
           <div className="relative mt-8 h-44" aria-hidden="true">
-            <div className="absolute left-2 top-4 h-36 w-24 -rotate-6 rounded-md border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-3"><div className="h-1.5 w-12 rounded bg-[#241A14]/70" /><div className="mt-1.5 h-1.5 w-8 rounded bg-[#241A14]/50" /></div>
-            <div className="absolute left-24 top-0 h-40 w-28 rotate-2 rounded-md border-[1.5px] border-[#ECE7F3] bg-[#FAF8FD] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-3"><BookOpen className="h-6 w-6 text-[#7C3AED]" /><div className="mt-14 h-1.5 w-16 rounded bg-[#241A14]/70" /><div className="mt-1.5 h-1.5 w-10 rounded bg-[#241A14]/40" /></div>
-            <div className="absolute left-52 top-6 h-32 w-24 rotate-[8deg] rounded-md border-[1.5px] border-[#ECE7F3] bg-[#EBE4FB] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-3"><PenTool className="h-5 w-5 text-[#241A14]" /></div>
-            <span className="absolute left-[200px] -top-3 rotate-[-6deg] rounded-md border-[1.5px] border-[#ECE7F3] bg-[#EBE4FB] px-2.5 py-1 text-[13px] font-extrabold text-[#241A14]">100 % gratuit</span>
+            <div className="absolute left-2 top-4 h-36 w-24 -rotate-6 rounded-xl border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-3"><div className="h-1.5 w-12 rounded bg-[#241A14]/70" /><div className="mt-1.5 h-1.5 w-8 rounded bg-[#241A14]/50" /></div>
+            <div className="absolute left-24 top-0 h-40 w-28 rotate-2 rounded-xl border-[1.5px] border-[#ECE7F3] bg-[#FAF8FD] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-3"><BookOpen className="h-6 w-6 text-[#7C3AED]" /><div className="mt-14 h-1.5 w-16 rounded bg-[#241A14]/70" /><div className="mt-1.5 h-1.5 w-10 rounded bg-[#241A14]/40" /></div>
+            <div className="absolute left-52 top-6 h-32 w-24 rotate-[8deg] rounded-xl border-[1.5px] border-[#ECE7F3] bg-[#EBE4FB] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-3"><PenTool className="h-5 w-5 text-[#241A14]" /></div>
+            <span className="absolute left-[200px] -top-3 rotate-[-6deg] rounded-xl border-[1.5px] border-[#ECE7F3] bg-[#EBE4FB] px-2.5 py-1 text-[13px] font-extrabold text-[#241A14]">100 % gratuit</span>
             <span className="absolute left-0 bottom-0 rotate-[4deg] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#FAF8FD] px-3 py-1 text-[12px] font-extrabold text-[#241A14] inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />lecteurs &amp; auteurs</span>
           </div>
         </div>
@@ -385,7 +385,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               setSuccessMsg('');
               setMode('register');
             }}
-            className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] px-5 py-2.5 text-sm font-extrabold text-[#241A14] shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition"
+            className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition"
           >
             <Feather className="w-4 h-4" /> Inscrivez-vous maintenant
           </button>
@@ -423,7 +423,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         {mode === 'login' && (
           <div className="space-y-5 animate-fade-in">
             <div className="text-left">
-              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">Heureux de vous revoir !</h2>
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">Heureux de vous revoir !</h2>
               <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">Saisissez vos accès pour reprendre vos lectures.</p>
             </div>
 
@@ -501,7 +501,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
               <button
                 type="submit"
-                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-[#241A14] text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-white text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <span>S'authentifier</span>
                 <ArrowRight className="w-4 h-4" />
@@ -546,7 +546,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         {mode === 'register' && (
           <div className="space-y-4 animate-fade-in">
             <div className="text-left">
-              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">Créer mon profil</h2>
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">Créer mon profil</h2>
               <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">Rejoignez l'archipel des conteurs francophones.</p>
             </div>
 
@@ -686,7 +686,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                         className={`min-h-[36px] text-[13px] px-3.5 rounded-full font-semibold transition-all border-[1.5px] ${
                           isSel
                             ? 'bg-[#EBE4FB] text-[#241A14] border-[#ECE7F3]'
-                            : 'bg-[#FAF8FD] dark:bg-[#1E1814] text-[#6B5A48] dark:text-[#B8A992] hover:text-[#241A14] border-[#CDBFAE] dark:border-[#3A2F27]'
+                            : 'bg-[#FAF8FD] dark:bg-[#1E1814] text-[#6B5A48] dark:text-[#B8A992] hover:text-[#241A14] border-[#ECE7F3] dark:border-[#3A2F27]'
                         }`}
                       >
                         {g}
@@ -704,7 +704,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
               <button
                 type="submit"
-                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-[#241A14] text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-white text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <span>Créer mon compte</span>
                 <Sparkles className="w-3.5 h-3.5" />
@@ -733,7 +733,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         {mode === 'forgot' && (
           <div className="space-y-4 animate-fade-in">
             <div className="text-left">
-              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">Mot de passe oublié</h2>
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">Mot de passe oublié</h2>
               <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">
                 Nous allons vous envoyer un code OTP de secours pour vérifier votre identité.
               </p>
@@ -767,7 +767,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
               <button
                 type="submit"
-                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-[#241A14] text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-white text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <span>Envoyer le code OTP</span>
                 <KeyRound className="w-3.5 h-3.5" />
@@ -793,7 +793,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         {mode === 'new-password' && (
           <div className="space-y-4 animate-fade-in">
             <div className="text-left">
-              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">Nouveau mot de passe</h2>
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">Nouveau mot de passe</h2>
               <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">
                 Votre code OTP est validé. Créez maintenant un nouveau mot de passe.
               </p>
@@ -843,7 +843,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-[#241A14] text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-white text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <span>{isLoading ? 'Réinitialisation...' : 'Réinitialiser le mot de passe'}</span>
                 <Check className="w-4 h-4" />
@@ -874,7 +874,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               <div className="inline-flex p-3 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#EBE4FB] text-[#241A14] mb-3 -rotate-6">
                 <KeyRound className="w-6 h-6" />
               </div>
-              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">Code de validation</h2>
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#7C3AED] dark:text-[#B9A2F1]">Code de validation</h2>
               <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">
                 Saisissez le code de validation reçu à <span className="font-bold text-[#241A14] dark:text-[#F1E8DA]">{email}</span>.
               </p>
@@ -918,7 +918,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               <button
                 onClick={() => handleVerifyOtp()}
                 disabled={isLoading}
-                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-[#241A14] text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-white text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <span>Vérifier le code</span>
                 <Check className="w-4 h-4" />

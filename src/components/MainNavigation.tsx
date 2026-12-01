@@ -99,9 +99,9 @@ export default function MainNavigation({
   // L'« Explorer » est devenu la « Bibliothèque », ouverte depuis la barre de
   // recherche de l'accueil (plus dans la barre du bas). Le bouton central
   // « Écrire » est mis en avant (rond surélevé).
-  const leftTabs = [
+  const leftTabs: { id: any; label: string; aria?: string; icon: React.ReactNode }[] = [
     { id: 'home' as const, label: 'Accueil', icon: <Home className="w-5 h-5" fill={activeTab === 'home' ? 'currentColor' : 'none'} /> },
-    { id: 'library' as const, label: 'Bibliothèque', icon: <BookOpen className="w-5 h-5" fill={activeTab === 'library' ? 'currentColor' : 'none'} /> },
+    { id: 'library' as const, label: 'Biblio', aria: 'Bibliothèque', icon: <BookOpen className="w-5 h-5" fill={activeTab === 'library' ? 'currentColor' : 'none'} /> },
   ];
   const rightTabs = [
     { id: 'messages' as const, label: 'Messages', icon: <MessageSquare className="w-5 h-5" /> },
@@ -109,18 +109,19 @@ export default function MainNavigation({
     ...(isAdmin ? [{ id: 'admin' as const, label: 'Admin', icon: <ShieldCheck className="w-5 h-5" /> }] : []),
   ];
 
-  const renderTab = (tab: { id: any; label: string; icon: React.ReactNode }) => {
+  const renderTab = (tab: { id: any; label: string; aria?: string; icon: React.ReactNode }) => {
     const isSelected = activeTab === tab.id;
     return (
       <button
         key={tab.id}
         id={`nav-tab-${tab.id}`}
         onClick={() => onChangeTab(tab.id)}
-        className={`relative flex flex-col items-center justify-center min-w-[52px] min-h-[44px] p-1.5 focus:outline-none transition-all cursor-pointer ${
-          isSelected ? 'text-[#241A14] dark:text-[#F1E8DA]' : 'text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992] dark:hover:text-[#F1E8DA]'
+        aria-label={tab.aria}
+        className={`relative flex flex-1 flex-col items-center justify-center min-w-0 max-w-[76px] min-h-[44px] p-1.5 focus:outline-none transition-all cursor-pointer ${
+          isSelected ? 'text-[#7C3AED] dark:text-[#B9A2F1]' : 'text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992] dark:hover:text-[#F1E8DA]'
         }`}
       >
-        <div className={`relative flex items-center justify-center w-12 h-8 rounded-full transition-colors ${isSelected ? 'bg-[#EBE4FB] text-[#241A14] dark:bg-[#5626A8]/45 dark:text-[#F1E8DA]' : ''}`}>
+        <div className={`relative flex items-center justify-center w-12 h-8 rounded-full transition-colors ${isSelected ? 'bg-[#EBE4FB] text-[#6A2FCF] dark:bg-[#5626A8]/45 dark:text-[#D7C9F7]' : ''}`}>
           {tab.icon}
           {tab.id === 'messages' && unreadMessagesCount > 0 && (
             <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7C3AED] text-white text-[11px] font-black flex items-center justify-center border border-[#FAF8FD] dark:border-[#14100D]">
@@ -128,7 +129,7 @@ export default function MainNavigation({
             </span>
           )}
         </div>
-        <span className={`text-[11px] mt-1 font-sans tracking-wide ${isSelected ? 'font-extrabold' : 'font-medium'}`}>{tab.label}</span>
+        <span className={`mt-1 whitespace-nowrap font-sans text-[10.5px] leading-none tracking-[-0.01em] ${isSelected ? 'font-extrabold' : 'font-medium'}`}>{tab.label}</span>
         {isSelected && (
           <span className="sr-only">(onglet actif)</span>
         )}
@@ -142,7 +143,7 @@ export default function MainNavigation({
       {/* TOP ACTIONS APP HEADER — fond OPAQUE qui remonte jusqu'en haut de
           l'ecran (integre la barre systeme) : un seul bloc continu avec le corps,
           sans bande separee ni transparence qui se superpose. */}
-      <header className="w-full bg-white dark:bg-[#14100D] transition-colors pb-1 px-[18px]" style={{ paddingTop: 'calc(0.375rem + env(safe-area-inset-top))' }}>
+      <header className="relative w-full bg-[#FAF8FD] dark:bg-[#14100D] transition-colors pb-1 px-[18px]" style={{ paddingTop: 'calc(0.375rem + env(safe-area-inset-top))' }}>
         <div className="flex items-center justify-between">
           
           <div className="flex items-center gap-1">
@@ -288,7 +289,7 @@ export default function MainNavigation({
             </div>
 
             <button aria-label="Mon profil" onClick={() => onChangeTab('profile')} className="relative ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
-              <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#EBE4FB] dark:bg-[#5626A8]/40 ring-2 ring-[#B9A2F1] dark:ring-[#8656E6] ring-offset-2 ring-offset-white dark:ring-offset-[#14100D]">
+              <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#EBE4FB] dark:bg-[#5626A8]/40 ring-2 ring-[#D7C9F7] dark:ring-[#5626A8] ring-offset-1 ring-offset-[#FAF8FD] dark:ring-offset-[#14100D]">
               {currentUser.avatar ? <img src={currentUser.avatar} alt={currentUser.username} className="h-full w-full rounded-full object-cover" referrerPolicy="no-referrer" /> : <span className="text-sm font-bold text-[#5626A8] dark:text-[#D7C9F7]">{currentUser.username.charAt(0).toUpperCase()}</span>}
               </span>
               {currentUser.isVerified && <span className="absolute -bottom-1 -right-1 rounded-full bg-white dark:bg-[#14100D]"><VerifiedBadge size="xs" /></span>}
@@ -299,8 +300,8 @@ export default function MainNavigation({
       </header>
 
       {/* STICKY BOTTOM TAB NAVIGATION BAR (Écrire centré et surélevé) */}
-      <nav id="plume-bottom-nav" className="fixed md:absolute lg:hidden bottom-0 inset-x-0 bg-[#FAF8FD] dark:bg-[#14100D] border-t border-[#ECE7F3] dark:border-[#3A2F27] pb-3 pt-2.5 px-3 z-40 transition-colors" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
-        <div className="flex items-end justify-around">
+      <nav id="plume-bottom-nav" className="fixed md:absolute lg:hidden bottom-0 inset-x-0 bg-[#FAF8FD] dark:bg-[#14100D] border-t border-[#ECE7F3] dark:border-[#3A2F27] pb-3 pt-2 px-1.5 z-40 shadow-[0_-4px_20px_rgba(124,58,237,0.06)] transition-colors" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+        <div className="mx-auto flex max-w-md items-end justify-around">
           {leftTabs.map((tab) => renderTab(tab))}
 
           {/* Bouton central « Écrire » mis en avant. Pour un Lecteur, il invite à
@@ -314,15 +315,15 @@ export default function MainNavigation({
               showToast("Pour publier vos propres récits, passez en compte « Auteur » : Profil → Réglages → Compte → Type de compte.");
               onChangeTab('profile');
             }}
-            className="relative -mt-6 flex flex-col items-center focus:outline-none cursor-pointer"
+            className="relative -mt-7 flex flex-1 max-w-[76px] flex-col items-center focus:outline-none cursor-pointer"
             aria-label="Écrire"
           >
-            <span className={`w-14 h-14 rounded-[18px] flex items-center justify-center bg-[#9B78EA] border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] transition-transform active:scale-95 ${
-              activeTab === 'write' ? '-rotate-6' : 'rotate-3'
+            <span className={`w-14 h-14 rounded-full flex items-center justify-center bg-[#9B78EA] shadow-[0_6px_18px_rgba(124,58,237,0.28)] ring-4 ring-[#FAF8FD] dark:ring-[#14100D] transition-transform active:scale-95 ${
+              activeTab === 'write' ? 'bg-[#7C3AED]' : ''
             }`}>
-              <img src="/feather-white.png" alt="" className="w-9 h-9 object-contain" draggable={false} />
+              <img src="/feather-white.png" alt="" className="w-8 h-8 object-contain" draggable={false} />
             </span>
-            <span className={`text-[11px] mt-1 tracking-wide ${activeTab === 'write' ? 'text-[#241A14] dark:text-[#F1E8DA] font-extrabold' : 'text-[#6B5A48] dark:text-[#B8A992] font-medium'}`}>Écrire</span>
+            <span className={`mt-1 whitespace-nowrap text-[10.5px] leading-none tracking-[-0.01em] ${activeTab === 'write' ? 'text-[#7C3AED] dark:text-[#B9A2F1] font-extrabold' : 'text-[#6B5A48] dark:text-[#B8A992] font-medium'}`}>Écrire</span>
           </button>
 
           {rightTabs.map((tab) => renderTab(tab))}

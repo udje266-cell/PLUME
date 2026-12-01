@@ -105,6 +105,7 @@ export default function HomeView({
 
   // Resume from the actual saved position, not the number of chapters opened.
   // Progression UNIQUE (meme formule que la bibliotheque) : serveur en cache + local.
+  let continueList: { story: Story; chapterIndex: number; percent: number }[] = [];
   const resumeInfo = (() => {
     const withProgress = publishedStories
       .filter(story => story.chapters.some(c => c.isPublished))
@@ -112,6 +113,7 @@ export default function HomeView({
     const inProgress = withProgress
       .filter(item => item.progress.source !== 'none' && item.progress.percent < 100)
       .sort((a, b) => new Date(b.progress.updatedAt).getTime() - new Date(a.progress.updatedAt).getTime());
+    continueList = inProgress.slice(0, 8).map(item => ({ story: item.story, chapterIndex: item.progress.chapterIndex, percent: item.progress.percent }));
     const recent = inProgress[0] ?? withProgress.find(item => item.story.id === lastReadProgress?.storyId && item.progress.percent < 100);
     if (!recent) return null;
     return { story: recent.story, chapterIndex: recent.progress.chapterIndex, percent: recent.progress.percent };
@@ -221,16 +223,39 @@ export default function HomeView({
   const visibleBooks = forYou.slice(0, 9);
   const cover = (story: Story, width = 360) => optimizedImage(story.cover, width) || generateCoverDataUri(story.title);
 
+  const genresOf = (story: Story) => (story.genres?.length ? story.genres : [story.genre]).filter(Boolean).slice(0, 3).join(' – ');
+  const sectionHead = (title: string, onAll?: () => void, allLabel = 'Tout voir') => (
+    <div className="mb-3 flex items-center justify-between">
+      <h2 className="font-serif text-[20px] font-semibold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1] sm:text-2xl">{title}</h2>
+      {onAll && <button onClick={onAll} aria-label={allLabel === 'Tout voir' ? `Tout voir : ${title}` : allLabel} className="-mr-2 flex min-h-[44px] items-center px-2 text-[12px] text-[#9A8F86] hover:text-[#7C3AED]">Tout voir</button>}
+    </div>
+  );
+  const bookGrid = (books: Story[]) => (
+    <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:gap-x-5 lg:grid-cols-5">
+      {books.map(story => <article key={story.id} className="min-w-0 rounded-[16px] bg-[#F3EFF9] p-1.5 pb-2 dark:bg-[#1E1814]">
+        <button onClick={() => onSelectStory(story)} className="group block w-full text-left" aria-label={`Découvrir ${story.title}`}>
+          <span className="relative block overflow-hidden rounded-[12px]">
+            <img src={cover(story)} alt={story.title} onError={onCoverError(story.title)} loading="lazy" className="aspect-[0.75] w-full bg-[#EBE4FB] object-cover transition group-hover:scale-[1.03] dark:bg-[#14100D]" />
+            <span className="absolute bottom-1.5 left-1.5 flex items-center gap-0.5 rounded-full bg-black/45 px-1.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm"><Heart className="h-3 w-3 fill-[#F5B941] text-[#F5B941]" />{formatStat(story.likes || 0)}</span>
+          </span>
+          <h3 className="mt-1.5 line-clamp-2 min-h-[2.5em] px-0.5 text-[12px] font-medium leading-tight text-[#241A14] dark:text-[#F1E8DA] sm:text-sm">{story.title}</h3>
+        </button>
+        <div className="mt-1 flex items-center justify-between gap-1 px-0.5 text-[11px] text-[#9A8F86]">
+          <button onClick={() => onViewProfile?.(story.authorId)} className="min-w-0 truncate text-left hover:text-[#7C3AED]">{story.authorName}</button>
+          <span className="flex shrink-0 items-center gap-0.5"><BookOpen className="h-3 w-3 text-[#7C3AED] dark:text-[#B9A2F1]" />{story.chapters.length}</span>
+        </div>
+      </article>)}
+    </div>
+  );
+
   return (
     <div className="home-redesign mx-auto w-full max-w-6xl px-[18px] pt-2 pb-8 text-left text-[#241A14] dark:text-[#F1E8DA] sm:px-7 lg:px-10 lg:pt-7">
-      <header className="mb-4">
-        <p className="plume-hand -rotate-2 origin-left text-[24px] leading-none text-[#9B78EA]">{greeting.message.toLowerCase()} {currentUser.username.replace(/^@/, '').split(' ')[0]},</p>
-        <h1 className="mt-1 font-serif text-[clamp(30px,8.4vw,44px)] font-bold leading-[0.98] tracking-[-0.035em]">
-          Lis. Écris. <span className="italic font-medium text-[#7C3AED] dark:text-[#B9A2F1]">Raconte-toi.</span>
-        </h1>
+      <header className="mb-5">
+        <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992]">{greeting.message} {currentUser.username.replace(/^@/, '').split(' ')[0]}</p>
+        <h1 className="mt-0.5 font-serif text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1] sm:text-[30px]">Que veux-tu lire aujourd'hui ?</h1>
         <form role="search" onSubmit={e => { e.preventDefault(); if (searchText.trim()) onOpenLibrary?.(searchText.trim()); }} className="relative mt-3">
-          <Search className="pointer-events-none absolute left-3.5 top-3 h-5 w-5 text-[#6B5A48] dark:text-[#B8A992]" />
-          <input type="search" aria-label="Rechercher un livre ou un auteur" value={searchText} onChange={e => setSearchText(e.target.value)} placeholder="Un livre, un auteur, un univers…" className="h-12 w-full rounded-[16px] border-[1.5px] border-[#ECE7F3] bg-[#F5F2FD] dark:bg-[#1E1814] dark:border-[#3A2F27] pl-11 pr-4 text-[14px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] outline-none shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none focus:ring-2 focus:ring-[#7C3AED]/50" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7C3AED] dark:text-[#B9A2F1]" />
+          <input type="search" aria-label="Rechercher un livre ou un auteur" value={searchText} onChange={e => setSearchText(e.target.value)} placeholder="Que cherches-tu ?" className="h-12 w-full rounded-full border-0 bg-[#F3EFF9] pl-12 pr-4 text-[14px] text-[#241A14] placeholder:text-[#9A8F86] outline-none focus:ring-2 focus:ring-[#7C3AED]/40 dark:bg-[#1E1814] dark:text-[#F1E8DA] dark:placeholder:text-[#9A8F86]" />
         </form>
       </header>
       {/* RÉSULTATS DE RECHERCHE (livres + comptes) — remplacent le fil tant
@@ -322,90 +347,67 @@ export default function HomeView({
       })()}
 
 
-      {!searchText.trim() && <div className="space-y-4 sm:space-y-7">
-        {resumeInfo && <section id="resume-reading-card" aria-label="Reprendre ma lecture">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="font-serif text-[20px] font-bold sm:text-2xl">Reprendre ma lecture</h2>
-            <button aria-label="Voir ma bibliothèque" onClick={onOpenPersonalLibrary} className="h-11 w-11 -mr-2 flex items-center justify-center"><ChevronRight className="h-5 w-5 text-[#6B5A48] dark:text-[#B8A992]" /></button>
-          </div>
-          <div className="relative flex items-center gap-3 rounded-[22px] bg-[#7C3AED] text-[#FAF8FD] border-[1.5px] border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-3.5 sm:gap-5 sm:p-4">
-            <button onClick={() => onSelectStory(resumeInfo.story)} aria-label={`Reprendre ${resumeInfo.story.title}`} className="shrink-0">
-              <img src={cover(resumeInfo.story, 180)} alt={resumeInfo.story.title} onError={onCoverError(resumeInfo.story.title)} className="h-[96px] w-[66px] -rotate-3 rounded-md object-cover shadow-[0_2px_12px_rgba(124,58,237,0.08)] sm:h-28 sm:w-20" />
-            </button>
-            <div className="min-w-0 flex-1 self-center">
-              <h3 className="line-clamp-2 pr-5 font-serif text-base font-bold leading-tight sm:text-xl">{resumeInfo.story.title}</h3>
-              <p className="mt-1 truncate text-xs text-[#EBE4FB]">{resumeInfo.story.authorName}</p>
-              <p className="mt-2 text-[11px] sm:text-xs">Chapitre {resumeInfo.chapterIndex + 1} <span className="px-1">·</span> {Math.round(resumeInfo.percent)} %</p>
-              <div role="progressbar" aria-label="Progression de lecture" aria-valuenow={Math.round(resumeInfo.percent)} aria-valuemin={0} aria-valuemax={100} className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#5626A8]">
-                <div className="h-full rounded-full bg-[#EBE4FB]" style={{ width: `${resumeInfo.percent}%` }} />
-              </div>
-              <button onClick={() => onSelectStory(resumeInfo.story)} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#9B78EA] border-[1.5px] border-[#ECE7F3] px-4 py-2 text-[13px] font-extrabold text-[#241A14] hover:brightness-105"><BookOpen className="h-4 w-4" />Reprendre</button>
-            </div>
-
-            <button aria-label="Options de la lecture" aria-expanded={resumeMenu} onClick={() => setResumeMenu(!resumeMenu)} className="absolute right-3 top-2 p-1 text-[#EBE4FB]"><MoreHorizontal className="h-5 w-5" /></button>
-            {resumeMenu && <><button aria-label="Fermer les options" className="fixed inset-0 z-10 cursor-default" onClick={() => setResumeMenu(false)} /><div className="absolute right-3 top-10 z-20 rounded-xl border-[1.5px] border-[#ECE7F3] bg-white p-1.5 text-[13px] shadow-xl dark:border-[#3A2F27] dark:bg-[#1E1814]">
-              <button className="block w-full rounded-lg p-2 text-left min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814]" onClick={() => { onToggleFavorite(resumeInfo.story.id); setResumeMenu(false); }}>{favorites.includes(resumeInfo.story.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button>
-              <button className="block w-full rounded-lg p-2 text-left min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814]" onClick={() => { void handleShareStory(resumeInfo.story); setResumeMenu(false); }}>Partager ce récit</button>
-            </div></>}
-          </div>
-        </section>}
-
-        {featuredStory && <section aria-label="À la une">
-          <div className="mb-2 flex items-end gap-2">
-            <h2 className="font-serif text-[20px] font-bold tracking-[-0.02em] sm:text-2xl">À la une</h2>
-            <span className="plume-hand -rotate-2 pb-0.5 text-[19px] leading-none text-[#9B78EA]">choisi pour toi</span>
-          </div>
-          <div className="relative isolate flex min-h-[186px] overflow-hidden rounded-[22px] border-[1.5px] border-[#ECE7F3] bg-[#EBE4FB] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:shadow-none sm:min-h-[260px] lg:min-h-[300px]">
-            <div className="absolute -right-10 -top-10 -z-10 h-44 w-44 rounded-full bg-[#9B78EA] opacity-90 dark:opacity-30 sm:h-64 sm:w-64" aria-hidden="true" />
-            <div className="relative z-10 flex w-[60%] flex-col items-start justify-center px-4 py-5 sm:px-7 sm:py-8 lg:px-10">
-              <span className="mb-2 rotate-[-4deg] rounded-md border-[1.5px] border-[#ECE7F3] bg-[#F5F2FD] px-2 py-0.5 text-[11px] font-extrabold text-[#241A14] sm:text-xs">Votre prochaine obsession</span>
-              <h3 className="line-clamp-3 font-serif text-[clamp(24px,6vw,46px)] font-bold leading-[1.02] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">{featuredStory.title}</h3>
-              <p className="mt-2 line-clamp-1 text-[12px] font-medium text-[#6B5A48] dark:text-[#B8A992] sm:text-sm">{[featuredStory.genre, ...(featuredStory.tags || []).slice(0, 1)].filter(Boolean).join(' · ')}</p>
-              <button onClick={() => onSelectStory(featuredStory)} className="mt-4 flex min-h-[44px] items-center gap-1.5 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#7C3AED] px-5 text-[13px] font-extrabold text-[#FAF8FD] transition hover:bg-[#6A2FCF] sm:mt-6 sm:text-sm">Découvrir <ChevronRight className="h-4 w-4" /></button>
-            </div>
-            <div className="pointer-events-none absolute bottom-[10%] right-[6%] top-[10%] w-[30%]">
-              <img src={cover(featuredStory, 500)} alt={`Couverture de ${featuredStory.title}`} onError={onCoverError(featuredStory.title)} className="h-full w-full rotate-[4deg] rounded-[8px] border-[1.5px] border-[#ECE7F3] object-cover shadow-[4px_5px_0_rgba(36,26,20,.35)]" />
-            </div>
-          </div>
-        </section>}
-
-        <section aria-label="Pour vous">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="font-serif text-[20px] font-bold tracking-[-0.02em] sm:text-2xl">Pour vous</h2>
-            <button onClick={() => onOpenLibrary?.()} className="flex min-h-[44px] items-center gap-1 text-[13px] font-bold text-[#7C3AED] underline underline-offset-4 dark:text-[#B9A2F1]">Tout voir<ChevronRight className="h-4 w-4" /></button>
-          </div>
-          <div aria-label="Filtrer par genre" className="mb-4 flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-            {genres.map(genre => <button key={genre} aria-pressed={genreFilter === genre} onClick={() => setGenreFilter(genre)} className={`min-h-[36px] shrink-0 rounded-full border-[1.5px] px-4 text-[13px] font-bold transition ${genreFilter === genre ? 'border-[#ECE7F3] bg-[#7C3AED] text-[#FAF8FD]' : 'border-transparent bg-[#EAE0CE] text-[#241A14] hover:border-[#ECE7F3] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#F1E8DA]'}`}>{genre}</button>)}
-          </div>
-          {visibleBooks.length ? <div className="grid grid-cols-3 gap-x-3 gap-y-6 sm:gap-x-5 lg:grid-cols-5">
-            {visibleBooks.map((story, i) => <article key={story.id} className="min-w-0">
-              <button onClick={() => onSelectStory(story)} className="group block w-full text-left" aria-label={`Découvrir ${story.title}`}>
-                <img src={cover(story)} alt={story.title} onError={onCoverError(story.title)} loading="lazy" className={`aspect-[0.78] w-full rounded-[7px] border-[1.5px] border-[#ECE7F3] bg-[#EBE4FB] object-cover shadow-[3px_4px_0_rgba(36,26,20,.25)] transition group-hover:-translate-y-1 group-hover:rotate-0 dark:border-[#3A2F27] dark:bg-[#1E1814] ${i % 3 === 0 ? '-rotate-2' : i % 3 === 1 ? 'rotate-1' : '-rotate-1'}`} />
-                <h3 className="mt-2 line-clamp-2 font-serif text-[13px] font-bold leading-snug tracking-[-0.01em] sm:text-base">{story.title}</h3>
+      {!searchText.trim() && <div className="space-y-7 sm:space-y-9">
+        {resumeInfo && <section id="resume-reading-card" aria-label="Continuer la lecture">
+          {sectionHead('Continuer la lecture', onOpenPersonalLibrary, 'Voir ma bibliothèque')}
+          <div className="-mx-[18px] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[18px] pb-2 scrollbar-none sm:-mx-7 sm:px-7 lg:mx-0 lg:px-0">
+            {(continueList.length ? continueList : [resumeInfo]).map(item => <article key={item.story.id} className="relative flex w-[86%] max-w-[420px] shrink-0 snap-start gap-3.5 rounded-[20px] bg-[#F3EFF9] p-3 dark:bg-[#1E1814]">
+              <button onClick={() => onSelectStory(item.story)} aria-label={`Reprendre ${item.story.title}`} className="relative h-[150px] w-[100px] shrink-0 overflow-hidden rounded-[12px] shadow-[0_4px_14px_rgba(36,26,20,.14)]">
+                <img src={cover(item.story, 220)} alt={item.story.title} onError={onCoverError(item.story.title)} className="h-full w-full object-cover" />
+                <span className="absolute inset-x-1.5 bottom-1.5 flex h-5 items-center overflow-hidden rounded-full bg-black/45 backdrop-blur-sm">
+                  <span role="progressbar" aria-label="Progression de lecture" aria-valuenow={Math.round(item.percent)} aria-valuemin={0} aria-valuemax={100} className="absolute inset-y-0 left-0 rounded-full bg-[#9B78EA]" style={{ width: `${item.percent}%` }} />
+                  <span className="relative w-full text-center text-[11px] font-bold text-white">{Math.round(item.percent)} %</span>
+                </span>
               </button>
-              <button onClick={() => onViewProfile?.(story.authorId)} className="mt-0.5 block max-w-full truncate text-left text-[11px] text-[#6B5A48] hover:text-[#7C3AED] dark:text-[#B8A992] sm:text-xs">{story.authorName}</button>
-              <div className="mt-1 flex items-center gap-2 text-[11px] text-[#6B5A48] dark:text-[#B8A992] sm:gap-3 sm:text-xs"><span className="flex items-center gap-1"><Eye className="h-3 w-3" />{formatStat(story.reads || story.views || 0)}</span><span className="flex items-center gap-1"><Heart className="h-3 w-3 text-[#9B78EA]" />{formatStat(story.likes || 0)}</span></div>
+              <div className="flex min-w-0 flex-1 flex-col py-0.5">
+                <button onClick={() => onSelectStory(item.story)} className="pr-7 text-left"><h3 className="line-clamp-2 font-serif text-[16px] font-semibold leading-snug text-[#241A14] dark:text-[#F1E8DA]">{item.story.title}</h3></button>
+                <p className="mt-0.5 truncate text-[11px] text-[#9A8F86]">{item.story.authorName} · Chapitre {item.chapterIndex + 1}</p>
+                <p className="truncate text-[11px] text-[#9A8F86]">{genresOf(item.story)}</p>
+                {item.story.description && <p className="mt-1.5 line-clamp-3 font-serif text-[12px] italic leading-snug text-[#6B5A48] dark:text-[#B8A992]">{item.story.description}</p>}
+                <div className="mt-auto flex items-center justify-between pt-1.5 text-[12px] text-[#6B5A48] dark:text-[#B8A992]">
+                  <span className="flex items-center gap-1 font-bold text-[#241A14] dark:text-[#F1E8DA]"><Heart className="h-3.5 w-3.5 fill-[#F5B941] text-[#F5B941]" />{formatStat(item.story.likes || 0)}</span>
+                  <span className="flex items-center gap-2 text-[#7C3AED] dark:text-[#B9A2F1]"><Eye className="h-3.5 w-3.5" /><BookOpen className="h-3.5 w-3.5" /></span>
+                </div>
+              </div>
+              <button aria-label="Options de la lecture" aria-expanded={resumeMenu && resumeInfo.story.id === item.story.id} onClick={() => setResumeMenu(!resumeMenu)} className={`absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center text-[#9A8F86] ${item.story.id === resumeInfo.story.id ? '' : 'hidden'}`}><MoreHorizontal className="h-5 w-5" /></button>
             </article>)}
-          </div> : <div className="rounded-[20px] border-[1.5px] border-dashed border-[#CDBFAE] bg-[#F5F2FD] p-6 text-center text-[14px] text-[#6B5A48] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#B8A992]">{publishedStories.length ? 'Aucun récit dans ce genre pour le moment.' : 'Les premières histoires arrivent bientôt. Votre prochain coup de cœur vous attend ici.'}</div>}
+          </div>
+          {resumeMenu && <><button aria-label="Fermer les options" className="fixed inset-0 z-10 cursor-default" onClick={() => setResumeMenu(false)} /><div className="relative z-20 -mt-1 ml-auto w-fit rounded-[16px] bg-white p-1.5 text-[13px] shadow-[0_8px_24px_rgba(36,26,20,.12)] dark:bg-[#1E1814]">
+            <button className="block w-full rounded-lg p-2 text-left min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { onToggleFavorite(resumeInfo.story.id); setResumeMenu(false); }}>{favorites.includes(resumeInfo.story.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button>
+            <button className="block w-full rounded-lg p-2 text-left min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { void handleShareStory(resumeInfo.story); setResumeMenu(false); }}>Partager ce récit</button>
+          </div></>}
+        </section>}
+
+        <section aria-label="Sélection pour toi">
+          {sectionHead('Sélection pour toi', () => onOpenLibrary?.())}
+          <div aria-label="Filtrer par genre" className="-mx-[18px] mb-3 flex gap-2 overflow-x-auto px-[18px] pb-1 scrollbar-none sm:mx-0 sm:px-0">
+            {genres.map(genre => <button key={genre} aria-pressed={genreFilter === genre} onClick={() => setGenreFilter(genre)} className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold transition ${genreFilter === genre ? 'bg-[#7C3AED] text-white dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'bg-[#F3EFF9] text-[#6B5A48] hover:bg-[#EBE4FB] dark:bg-[#1E1814] dark:text-[#B8A992]'}`}>{genre}</button>)}
+          </div>
+          {visibleBooks.length ? bookGrid(visibleBooks) : <div className="rounded-[20px] bg-[#F3EFF9] p-6 text-center text-[14px] text-[#6B5A48] dark:bg-[#1E1814] dark:text-[#B8A992]">{publishedStories.length ? 'Aucun récit dans ce genre pour le moment.' : 'Les premières histoires arrivent bientôt. Ton prochain coup de cœur t’attend ici.'}</div>}
         </section>
+
+        {featuredStory && trendingStories.length > 0 && <section aria-label="Tendances">
+          {sectionHead('Tendances', () => onOpenLibrary?.())}
+          {bookGrid(trendingStories.slice(0, 6))}
+        </section>}
       {/* SECTION: LIVRES TÉLÉCHARGÉS (disponibles hors ligne) */}
       {offlineBooks.length > 0 && (
         <section className="space-y-3">
-          <h2 className="flex items-center gap-2 font-serif text-[20px] font-bold tracking-[-0.02em] sm:text-2xl">
+          <h2 className="flex items-center gap-2 font-serif text-[20px] font-semibold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1] sm:text-2xl">
             <Download className="h-5 w-5 text-[#7C3AED] dark:text-[#B9A2F1]" />
-            <span>Disponibles hors ligne <span className="plume-hand text-[20px] font-normal text-[#9B78EA]">({offlineBooks.length})</span></span>
+            <span>Disponibles hors ligne <span className="text-[14px] font-normal text-[#9A8F86]">({offlineBooks.length})</span></span>
           </h2>
           <div className="flex space-x-3 overflow-x-auto pb-2 scrollbar-none lg:grid lg:grid-cols-5 lg:gap-4 lg:space-x-0 lg:overflow-visible">
             {offlineBooks.map((book) => (
               <div key={book.id} className="w-32 flex-shrink-0 lg:w-auto relative">
                 <div
                   onClick={() => onSelectStory(book)}
-                  className="aspect-[2/3] w-full rounded-[7px] overflow-hidden cursor-pointer bg-[#EBE4FB] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shadow-[3px_4px_0_rgba(36,26,20,.25)] relative group"
+                  className="aspect-[2/3] w-full rounded-[12px] overflow-hidden cursor-pointer bg-[#EBE4FB] dark:bg-[#1E1814] shadow-[0_4px_14px_rgba(36,26,20,.12)] relative group"
                 >
                   {book.cover && (
                     <img src={optimizedImage(book.cover, 220)} alt={book.title} onError={onCoverError(book.title)} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                   )}
-                  <span className="absolute top-1.5 left-1.5 rotate-[-5deg] text-[11px] bg-[#EBE4FB] text-[#241A14] border border-[#ECE7F3] font-extrabold px-1.5 py-0.5 rounded">Hors ligne</span>
+                  <span className="absolute top-1.5 left-1.5 text-[11px] bg-[#EBE4FB] text-[#5626A8] rounded-full font-extrabold px-1.5 py-0.5 rounded">Hors ligne</span>
                   <button
                     onClick={(e) => { e.stopPropagation(); removeDownload(book.id); }}
                     className="absolute top-0 right-0 h-11 w-11 flex items-center justify-center"

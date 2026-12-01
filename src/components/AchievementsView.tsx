@@ -48,7 +48,7 @@ function AchievementCard({ a, onClick }: { a: Achievement; onClick: () => void }
       }`}
     >
       <div className="flex items-center justify-between">
-        <span className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full ${
+        <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full ${
           locked ? 'bg-[#ECE7F3] text-[#6B5A48]' : 'bg-[#EBE4FB] text-[#5626A8] dark:bg-[#5626A8]/30 dark:text-[#D7C9F7]'
         }`}>
           {RARITY_LABEL[a.rarity]}
@@ -57,14 +57,14 @@ function AchievementCard({ a, onClick }: { a: Achievement; onClick: () => void }
           ? <Lock className="w-3.5 h-3.5 text-[#9B78EA]" />
           : <Trophy className="w-3.5 h-3.5 text-[#7C3AED]" />}
       </div>
-      <h4 className="text-xs font-black text-[#241A14] dark:text-[#FAF8FD] leading-tight">
+      <h4 className="text-xs font-bold text-[#241A14] dark:text-[#FAF8FD] leading-tight">
         {a.title || a.mysteryTitle}
       </h4>
-      <p className="text-[10px] text-[#6B5A48] dark:text-[#B8A992] leading-snug line-clamp-3">
+      <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] leading-snug line-clamp-3">
         {a.realDesc || a.mysteryDesc}
       </p>
       {!locked && a.unlockedDate && (
-        <span className="text-[8px] font-mono text-[#6B5A48] dark:text-[#B8A992] mt-auto pt-1">Débloqué le {formatUnlockDate(a.unlockedDate)}</span>
+        <span className="text-[11px] font-mono text-[#6B5A48] dark:text-[#B8A992] mt-auto pt-1">Débloqué le {formatUnlockDate(a.unlockedDate)}</span>
       )}
     </button>
   );
@@ -108,11 +108,11 @@ export default function AchievementsView({ currentUser, stories }: AchievementsV
   return (
     <div className="px-4 lg:px-10 xl:px-16 py-4 space-y-5 animate-fade-in pb-28">
       <header className="flex items-center gap-2">
-        <div className="w-10 h-10 rounded-2xl bg-[#7C3AED] flex items-center justify-center shadow-md">
+        <div className="w-10 h-10 rounded-2xl bg-[#7C3AED] flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)]">
           <Trophy className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="text-xl font-black tracking-tight text-[#241A14] dark:text-[#FAF8FD]">Succès</h1>
+          <h1 className="text-xl font-bold tracking-tight text-[#241A14] dark:text-[#FAF8FD]">Succès</h1>
           <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] -mt-0.5">Tes accomplissements de lecture et d'écriture</p>
         </div>
       </header>
@@ -125,7 +125,7 @@ export default function AchievementsView({ currentUser, stories }: AchievementsV
       <div className="grid grid-cols-2 gap-2 bg-[#F5F2FD] dark:bg-[#1E1814] p-1 rounded-2xl">
         <button
           onClick={() => setTab('reader')}
-          className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider whitespace-nowrap transition ${
+          className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
             tab === 'reader' ? 'bg-white dark:bg-[#14100D] text-[#6A2FCF] dark:text-[#D7C9F7] shadow-sm' : 'text-[#6B5A48] dark:text-[#B8A992]'
           }`}
         >
@@ -133,7 +133,7 @@ export default function AchievementsView({ currentUser, stories }: AchievementsV
         </button>
         <button
           onClick={() => setTab('author')}
-          className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider whitespace-nowrap transition ${
+          className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
             tab === 'author' ? 'bg-white dark:bg-[#14100D] text-[#6A2FCF] dark:text-[#D7C9F7] shadow-sm' : 'text-[#6B5A48] dark:text-[#B8A992]'
           }`}
         >
@@ -164,10 +164,10 @@ export default function AchievementsView({ currentUser, stories }: AchievementsV
         <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-sm flex items-center justify-center p-5" onClick={() => setSelected(null)}>
           <div role="dialog" aria-modal="true" aria-label={selected.title || selected.mysteryTitle} className={`w-full max-w-sm rounded-3xl border p-6 ${RARITY_STYLE[selected.rarity]} bg-white dark:bg-[#1E1814]`} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#EBE4FB] text-[#5626A8] dark:bg-[#5626A8]/30 dark:text-[#D7C9F7]">{RARITY_LABEL[selected.rarity]}</span>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EBE4FB] text-[#5626A8] dark:bg-[#5626A8]/30 dark:text-[#D7C9F7]">{RARITY_LABEL[selected.rarity]}</span>
               {selected.isUnlocked ? <Trophy className="w-6 h-6 text-[#7C3AED]" /> : <Lock className="w-6 h-6 text-[#9B78EA]" />}
             </div>
-            <h3 className="text-lg font-serif font-black text-[#241A14] dark:text-[#FAF8FD] mb-2">
+            <h3 className="text-lg font-serif font-bold text-[#7C3AED] dark:text-[#B9A2F1] mb-2">
               {selected.title || selected.mysteryTitle}
             </h3>
             <p className="text-sm text-[#6B5A48] dark:text-[#B8A992] leading-relaxed">
@@ -179,9 +179,9 @@ export default function AchievementsView({ currentUser, stories }: AchievementsV
               </p>
             )}
             {selected.isUnlocked && selected.unlockedDate && (
-              <p className="text-[10px] font-mono text-[#6B5A48] dark:text-[#B8A992] mt-3">Débloqué le {formatUnlockDate(selected.unlockedDate)}</p>
+              <p className="text-[11px] font-mono text-[#6B5A48] dark:text-[#B8A992] mt-3">Débloqué le {formatUnlockDate(selected.unlockedDate)}</p>
             )}
-            <button onClick={() => setSelected(null)} className="mt-5 w-full py-2.5 rounded-xl bg-[#7C3AED] text-white text-xs font-black uppercase tracking-wider whitespace-nowrap">Fermer</button>
+            <button onClick={() => setSelected(null)} className="mt-5 w-full py-2.5 rounded-xl bg-[#7C3AED] text-white text-xs font-bold whitespace-nowrap">Fermer</button>
           </div>
         </div>
       )}

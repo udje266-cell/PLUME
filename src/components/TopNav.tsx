@@ -98,7 +98,7 @@ export default function TopNav({
                 key={l.id}
                 id={`topnav-${l.id}`}
                 onClick={() => go(l.id)}
-                className={`relative flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-bold transition-colors cursor-pointer ${
+                className={`relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                   active
                     ? 'text-purple-700 dark:text-purple-300'
                     : 'text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-500/5'
@@ -107,7 +107,7 @@ export default function TopNav({
                 <span className="relative">
                   {l.icon}
                   {!!l.badge && l.badge > 0 && (
-                    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-3.5 px-0.5 rounded-full bg-purple-600 text-white text-[8px] font-black flex items-center justify-center border border-white dark:border-black">
+                    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-3.5 px-0.5 rounded-full bg-purple-600 text-white text-[11px] font-bold flex items-center justify-center border border-white dark:border-black">
                       {l.badge > 9 ? '9+' : l.badge}
                     </span>
                   )}
@@ -147,17 +147,17 @@ export default function TopNav({
             >
               <Bell className="w-5 h-5" />
               {unreadNotifs > 0 && (
-                <span className="absolute top-1 right-1 min-w-[15px] h-3.5 px-0.5 rounded-full bg-purple-600 text-white text-[8px] font-black flex items-center justify-center border border-white dark:border-black">
+                <span className="absolute top-1 right-1 min-w-[15px] h-3.5 px-0.5 rounded-full bg-purple-600 text-white text-[11px] font-bold flex items-center justify-center border border-white dark:border-black">
                   {unreadNotifs > 9 ? '9+' : unreadNotifs}
                 </span>
               )}
             </button>
 
             {notifOpen && (
-              <div className="absolute right-0 mt-2 w-80 max-h-[70vh] overflow-y-auto bg-white dark:bg-[#1E1814] border border-gray-150 dark:border-purple-900/20 rounded-2xl shadow-2xl z-50">
+              <div className="absolute right-0 mt-2 w-80 max-h-[70vh] overflow-y-auto bg-white dark:bg-[#1E1814] border border-gray-150 dark:border-purple-900/20 rounded-2xl shadow-[0_4px_16px_rgba(124,58,237,0.12)] z-50">
                 <div className="px-4 py-3 border-b border-gray-100 dark:border-[#3A2F27] flex items-center justify-between sticky top-0 bg-white dark:bg-[#1E1814]">
-                  <span className="text-xs font-black uppercase tracking-wider text-gray-700 dark:text-gray-200">Notifications</span>
-                  <button onClick={() => onMarkNotificationsRead?.('all')} className="text-[10px] font-bold text-purple-600 hover:text-purple-500">Tout lu</button>
+                  <span className="text-xs font-bold text-gray-700 dark:text-gray-200">Notifications</span>
+                  <button onClick={() => onMarkNotificationsRead?.('all')} className="text-[11px] font-bold text-purple-600 hover:text-purple-500">Tout lu</button>
                 </div>
                 {notifications.length === 0 ? (
                   <div className="py-10 text-center text-xs text-gray-400">Aucune notification.</div>
@@ -175,7 +175,7 @@ export default function TopNav({
                         <span className="min-w-0 flex-1">
                           <span className="block text-[11px] font-bold text-gray-900 dark:text-white truncate">{n.title}</span>
                           <span className="block text-[11px] text-gray-500 dark:text-gray-400 line-clamp-2">{n.message}</span>
-                          <span className="block text-[9px] text-gray-400 mt-0.5">{fmtDate(n.createdAt)}</span>
+                          <span className="block text-[11px] text-gray-400 mt-0.5">{fmtDate(n.createdAt)}</span>
                         </span>
                       </button>
                     ))}

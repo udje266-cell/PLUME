@@ -527,7 +527,7 @@ export default function WriteView({
     <div className="lg:max-w-none mx-auto px-[18px] sm:px-7 lg:px-10 xl:px-16 pt-2 pb-8 text-[#241A14] dark:text-[#F1E8DA]">
       {coverImageSrc && (
         <div className="fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 font-sans">
-          <div className="w-full max-w-md bg-[#FAF8FD] dark:bg-[#1E1814] rounded-[22px] border-[1.5px] border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] overflow-hidden animate-scale-up">
+          <div className="w-full max-w-md bg-[#FAF8FD] dark:bg-[#1E1814] rounded-[22px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] overflow-hidden animate-scale-up">
             <div className="px-5 py-4 border-b border-zinc-150 dark:border-[#3A2F27]">
               <h3 className="font-serif font-black text-sm text-zinc-900 dark:text-white">
                 Rogner la couverture
@@ -577,7 +577,7 @@ export default function WriteView({
                   type="button"
                   onClick={handleCancelCoverCrop}
                   disabled={isUploadingCover}
-                  className="py-2.5 rounded-xl bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#2A221C] text-xs font-extrabold transition disabled:opacity-50"
+                  className="py-2.5 rounded-xl bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA] hover:bg-[#E5DCF5] dark:hover:bg-[#2A221C] text-xs font-extrabold transition disabled:opacity-50"
                 >
                   Annuler
                 </button>
@@ -586,7 +586,7 @@ export default function WriteView({
                   type="button"
                   onClick={handleConfirmCoverCrop}
                   disabled={isUploadingCover}
-                  className="py-2.5 rounded-xl bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-xs font-extrabold transition disabled:opacity-50"
+                  className="py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] text-xs font-extrabold transition disabled:opacity-50"
                 >
                   {isUploadingCover ? 'Envoi…' : coverUploadError ? 'Réessayer' : 'Valider'}
                 </button>
@@ -617,7 +617,7 @@ export default function WriteView({
         })()
       ) : isCreatingStory ? (
         /* Create or Edit Book / Story Panel overlay screen */
-        <div className="bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[22px] p-5 md:p-8 max-w-2xl mx-auto shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none text-left animate-fade-in">
+        <div className="bg-[#FAF8FD] dark:bg-[#1E1814] rounded-[22px] p-5 md:p-8 max-w-2xl mx-auto shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none text-left animate-fade-in">
           <div className="border-b border-gray-100 dark:border-gray-800 pb-4 mb-6">
             <h2 className="font-serif text-[26px] font-bold leading-tight tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA] flex items-center space-x-2">
               <BookOpen className="w-5 h-5 text-[#7C3AED] dark:text-[#B9A2F1]" />
@@ -638,7 +638,7 @@ export default function WriteView({
                 placeholder="Ex. L'Odyssée de Séléné"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-4 py-2.5 text-sm "
+                className="w-full bg-[#F1ECF8] dark:bg-[#1E1814] border-0 rounded-[22px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-4 py-2.5 text-sm "
               />
             </div>
 
@@ -651,17 +651,17 @@ export default function WriteView({
                 placeholder="Introduisez les enjeux majeurs, vos protagonistes et le décor général pour appâter le lecteur..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] p-3 text-sm  block resize-none"
+                className="w-full bg-[#F1ECF8] dark:bg-[#1E1814] border-0 rounded-[22px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] p-3 text-sm  block resize-none"
               />
             </div>
 
-            <div className="bg-[#EFE6D6] dark:bg-[#14100D] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] rounded-[18px] p-4">
+            <div className="bg-[#EFE6D6] dark:bg-[#14100D] rounded-[18px] p-4">
               <label className="block text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992] mb-3">
                 Couverture de l'histoire
               </label>
 
               <div className="flex items-start gap-4">
-                <div className="w-24 aspect-[2/3] rounded-[7px] overflow-hidden bg-[#EAE0CE] dark:bg-[#2A221C] border border-[#ECE7F3]/40 shrink-0 -rotate-2 shadow-[3px_4px_0_rgba(36,26,20,.25)]">
+                <div className="w-24 aspect-[2/3] rounded-[7px] overflow-hidden bg-[#EAE0CE] dark:bg-[#2A221C] border border-[#ECE7F3]/40 shrink-0">
                   {coverImage ? (
                     <img
                       src={coverImage}
@@ -691,7 +691,7 @@ export default function WriteView({
                   <div className="flex flex-wrap gap-2">
                     <label
                       htmlFor="story-cover-upload"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-xs font-extrabold cursor-pointer transition shadow-md"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] text-xs font-extrabold cursor-pointer transition shadow-md"
                     >
                       <ImageIcon className="w-3.5 h-3.5" />
                       {coverImage ? 'Changer la couverture' : 'Importer une couverture'}
@@ -711,7 +711,7 @@ export default function WriteView({
                         type="button"
                         onClick={handleRemoveCover}
                         disabled={isUploadingCover}
-                        className="px-3 py-2 rounded-xl bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#2A221C] text-xs font-extrabold transition"
+                        className="px-3 py-2 rounded-xl bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA] hover:bg-[#E5DCF5] dark:hover:bg-[#2A221C] text-xs font-extrabold transition"
                       >
                         Retirer
                       </button>
@@ -746,10 +746,10 @@ export default function WriteView({
                         type="button"
                         onClick={() => toggleGenre(g)}
                         aria-pressed={active}
-                        className={`px-3 min-h-[36px] rounded-full text-[12px] font-bold border-[1.5px] transition ${
+                        className={`px-3 min-h-[36px] rounded-full text-[12px] font-bold border transition ${
                           active
                             ? 'bg-[#7C3AED] border-[#ECE7F3] text-[#FAF8FD]'
-                            : 'bg-[#EAE0CE] dark:bg-[#2A221C] border-transparent text-[#241A14] dark:text-[#F1E8DA] hover:border-[#ECE7F3]'
+                            : 'bg-[#EAE0CE] dark:bg-[#2A221C] border-transparent text-[#241A14] dark:text-[#F1E8DA]'
                         }`}
                       >
                         {g}
@@ -765,7 +765,7 @@ export default function WriteView({
                   id="create-story-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-3 py-2 text-xs focus:outline-none"
+                  className="w-full bg-[#F1ECF8] dark:bg-[#1E1814] border-0 rounded-[22px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-3 py-2 text-xs focus:outline-none"
                 >
                   {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
@@ -777,7 +777,7 @@ export default function WriteView({
                   id="create-story-ambiance"
                   value={ambiance}
                   onChange={(e) => setAmbiance(e.target.value)}
-                  className="w-full bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-3 py-2 text-xs focus:outline-none"
+                  className="w-full bg-[#F1ECF8] dark:bg-[#1E1814] border-0 rounded-[22px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-3 py-2 text-xs focus:outline-none"
                 >
                   {AMBIANCES.map(a => <option key={a} value={a}>{a}</option>)}
                 </select>
@@ -789,7 +789,7 @@ export default function WriteView({
                   id="create-story-format"
                   value={format}
                   onChange={(e) => setFormat(e.target.value)}
-                  className="w-full bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-3 py-2 text-xs focus:outline-none"
+                  className="w-full bg-[#F1ECF8] dark:bg-[#1E1814] border-0 rounded-[22px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-3 py-2 text-xs focus:outline-none"
                 >
                   {FORMATS.map(f => <option key={f} value={f}>{f}</option>)}
                 </select>
@@ -803,7 +803,7 @@ export default function WriteView({
                   id="create-story-language"
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
-                  className="w-full bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-3 py-2 text-xs focus:outline-none animate-fade-in"
+                  className="w-full bg-[#F1ECF8] dark:bg-[#1E1814] border-0 rounded-[22px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-3 py-2 text-xs focus:outline-none animate-fade-in"
                 >
                   {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
                 </select>
@@ -815,7 +815,7 @@ export default function WriteView({
                   id="create-story-age-rating"
                   value={ageRating}
                   onChange={(e) => setAgeRating(e.target.value as any)}
-                  className="w-full bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-3 py-2 text-xs focus:outline-none"
+                  className="w-full bg-[#F1ECF8] dark:bg-[#1E1814] border-0 rounded-[22px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-3 py-2 text-xs focus:outline-none"
                 >
                   <option value="all">Tout public</option>
                   <option value="12">12 ans +</option>
@@ -833,7 +833,7 @@ export default function WriteView({
                   type="button"
                   id="story-structure-chapters"
                   onClick={() => setStoryStructure('chapters')}
-                  className={`text-left p-3 rounded-[16px] border-[1.5px] transition ${storyStructure === 'chapters' ? 'border-[#ECE7F3] bg-[#EBE4FB] dark:border-[#EBE4FB] dark:bg-[#EBE4FB]/15' : 'border-[#CDBFAE] bg-[#FBF7EF] dark:bg-[#14100D] dark:border-[#3A2F27] hover:border-[#ECE7F3]'}`}
+                  className={`text-left p-3 rounded-[16px] border transition ${storyStructure === 'chapters' ? 'border-[#ECE7F3] bg-[#EBE4FB] dark:border-[#EBE4FB] dark:bg-[#EBE4FB]/15' : 'border-[#CDBFAE] bg-[#FBF7EF] dark:bg-[#14100D] dark:border-[#3A2F27]'}`}
                 >
                   <span className="block font-serif text-[15px] font-bold text-[#241A14] dark:text-[#F1E8DA]">📖 Par chapitres</span>
                   <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992] mt-0.5 leading-snug">Une suite de chapitres. Simple et direct.</span>
@@ -842,7 +842,7 @@ export default function WriteView({
                   type="button"
                   id="story-structure-tomes"
                   onClick={() => setStoryStructure('tomes')}
-                  className={`text-left p-3 rounded-[16px] border-[1.5px] transition ${storyStructure === 'tomes' ? 'border-[#ECE7F3] bg-[#EBE4FB] dark:border-[#EBE4FB] dark:bg-[#EBE4FB]/15' : 'border-[#CDBFAE] bg-[#FBF7EF] dark:bg-[#14100D] dark:border-[#3A2F27] hover:border-[#ECE7F3]'}`}
+                  className={`text-left p-3 rounded-[16px] border transition ${storyStructure === 'tomes' ? 'border-[#ECE7F3] bg-[#EBE4FB] dark:border-[#EBE4FB] dark:bg-[#EBE4FB]/15' : 'border-[#CDBFAE] bg-[#FBF7EF] dark:bg-[#14100D] dark:border-[#3A2F27]'}`}
                 >
                   <span className="block font-serif text-[15px] font-bold text-[#241A14] dark:text-[#F1E8DA]">📚 Par tomes</span>
                   <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992] mt-0.5 leading-snug">Des volumes (Tome 1, 2…), chacun avec ses chapitres.</span>
@@ -858,7 +858,7 @@ export default function WriteView({
                 placeholder="Futuriste, Voyage, Psychologie"
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
-                className="w-full bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-3 py-2 text-xs focus:outline-none"
+                className="w-full bg-[#F1ECF8] dark:bg-[#1E1814] border-0 rounded-[22px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#B9A2F1] px-3 py-2 text-xs focus:outline-none"
               />
             </div>
 
@@ -875,7 +875,7 @@ export default function WriteView({
                 id="submit-story-btn"
                 type="submit"
                 disabled={creatingBusy}
-                className="bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-60 disabled:cursor-not-allowed rounded-full px-5 min-h-[44px] text-sm leading-tight font-extrabold transition min-w-0"
+                className="bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] disabled:opacity-60 disabled:cursor-not-allowed rounded-full px-5 min-h-[44px] text-sm leading-tight font-extrabold transition min-w-0"
               >
                 {creatingBusy ? 'Création…' : (selectedStoryToEdit ? "Sauvegarder les modifications" : "Valider et Créer l’œuvre")}
               </button>
@@ -887,7 +887,7 @@ export default function WriteView({
         <div className="space-y-6">
           {managingStoryChapters ? (
             /* INLINE CHAPTER MANAGER IN THE WORKSHOP */
-            <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[22px] p-5 sm:p-6 shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none text-left max-w-4xl mx-auto animate-fade-in space-y-6">
+            <div className="bg-[#FBF7EF] dark:bg-[#1E1814] rounded-[22px] p-5 sm:p-6 shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none text-left max-w-4xl mx-auto animate-fade-in space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-[#3A2F27] pb-4">
                 <div>
                   <span className="plume-hand text-[20px] leading-none text-[#9B78EA] -rotate-1 inline-block">
@@ -911,7 +911,7 @@ export default function WriteView({
                     id="btn-import-document"
                     onClick={() => importInputRef.current?.click()}
                     disabled={importState !== 'idle'}
-                    className="min-h-[44px] px-4 rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#2A221C] text-[13px] font-bold flex items-center gap-1.5 transition disabled:opacity-50"
+                    className="min-h-[44px] px-4 rounded-full bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA] hover:bg-[#E5DCF5] dark:hover:bg-[#2A221C] text-[13px] font-bold flex items-center gap-1.5 transition disabled:opacity-50"
                     title="Importer un fichier Word (.docx) ou texte (.txt)"
                   >
                     <FileText className="w-4 h-4" />
@@ -925,7 +925,7 @@ export default function WriteView({
                     <button
                       id="btn-add-chapter-directly"
                       onClick={() => handleOpenChapterEditor(currentStoryToManage || managingStoryChapters, null)}
-                      className="min-h-[44px] px-4 rounded-full bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-[13px] font-extrabold flex items-center gap-1.5 transition duration-150"
+                      className="min-h-[44px] px-4 rounded-full bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] text-[13px] font-extrabold flex items-center gap-1.5 transition duration-150"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Nouveau Chapitre</span>
@@ -959,9 +959,9 @@ export default function WriteView({
                 return createPortal(
                   <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 animate-fade-in">
                     <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => !importingNow && setImportPreview(null)} />
-                    <div className="relative w-full max-w-md bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[22px] p-5 shadow-[0_2px_12px_rgba(124,58,237,0.08)] space-y-4">
+                    <div className="relative w-full max-w-md bg-[#FAF8FD] dark:bg-[#1E1814] rounded-[22px] p-5 shadow-[0_2px_12px_rgba(124,58,237,0.08)] space-y-4">
                       <div>
-                        <h3 className="font-serif text-lg font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] flex items-center gap-2">
+                        <h3 className="font-serif text-[20px] font-bold tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1] flex items-center gap-2">
                           <FileText className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" /> Importer « {importPreview.fileName} »
                         </h3>
                         <p className="text-[11px] text-gray-400 mt-1">
@@ -976,7 +976,7 @@ export default function WriteView({
                           <select
                             value={importTomeId}
                             onChange={(e) => setImportTomeId(e.target.value)}
-                            className="w-full h-9 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] text-xs rounded-lg px-2 dark:text-gray-200"
+                            className="w-full h-9 bg-[#F1ECF8] dark:bg-[#1E1814] border-0 text-xs rounded-full px-2 dark:text-gray-200"
                           >
                             <option value="">Hors tome</option>
                             {storyTomes.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
@@ -1005,7 +1005,7 @@ export default function WriteView({
                           <button
                             disabled={importingNow}
                             onClick={() => runImport(importPreview.split, story.id)}
-                            className="w-full py-2.5 rounded-xl bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-[13px] font-extrabold transition disabled:opacity-60"
+                            className="w-full py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] text-[13px] font-extrabold transition disabled:opacity-60"
                           >
                             {importingNow ? 'Import…' : `Découper en ${importPreview.split.length} chapitres`}
                           </button>
@@ -1013,7 +1013,7 @@ export default function WriteView({
                         <button
                           disabled={importingNow}
                           onClick={() => runImport([singleChapterFromHtml(importPreview.html, importPreview.fileName)], story.id)}
-                          className={`w-full py-2.5 rounded-xl text-[13px] font-extrabold transition disabled:opacity-60 ${canSplit ? 'border border-gray-200 dark:border-[#3A2F27] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-zinc-900' : 'bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none'}`}
+                          className={`w-full py-2.5 rounded-xl text-[13px] font-extrabold transition disabled:opacity-60 ${canSplit ? 'border border-gray-200 dark:border-[#3A2F27] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-zinc-900' : 'bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D]'}`}
                         >
                           {importingNow ? 'Import…' : 'Importer en 1 seul chapitre'}
                         </button>
@@ -1041,10 +1041,10 @@ export default function WriteView({
                 if (story.structure !== 'tomes') return null;
                 const tomes = [...(story.tomes || [])].sort((a, b) => a.order - b.order);
                 return (
-                  <div className="rounded-[18px] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] bg-[#EFE6D6] dark:bg-[#14100D] p-4 space-y-3">
+                  <div className="rounded-[18px] bg-[#EFE6D6] dark:bg-[#14100D] p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <h3 className="font-serif text-lg font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] flex items-center gap-1.5">
+                        <h3 className="font-serif text-[20px] font-bold tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1] flex items-center gap-1.5">
                           <BookMarked className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#B9A2F1]" /> Tomes {tomes.length > 0 ? `(${tomes.length})` : ''}
                         </h3>
                         <p className="text-[10px] text-gray-400 mt-0.5">Optionnel : regroupe tes chapitres en volumes (Tome 1, Tome 2…).</p>
@@ -1052,7 +1052,7 @@ export default function WriteView({
                       {!showTomeInput && (
                         <button
                           onClick={() => { setShowTomeInput(true); setTomeTitleInput(`Tome ${tomes.length + 1}`); }}
-                          className="min-h-[44px] px-3 rounded-full bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-[12px] font-extrabold flex items-center gap-1.5 shrink-0"
+                          className="min-h-[44px] px-3 rounded-full bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] text-[12px] font-extrabold flex items-center gap-1.5 shrink-0"
                         >
                           <Plus className="w-3.5 h-3.5" /> Ajouter un tome
                         </button>
@@ -1069,9 +1069,9 @@ export default function WriteView({
                           onChange={(e) => setTomeTitleInput(e.target.value)}
                           maxLength={200}
                           placeholder="Titre du tome (ex. Tome 1 : L'éveil)"
-                          className="flex-1 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-[#9B78EA] dark:text-white"
+                          className="flex-1 bg-[#F1ECF8] dark:bg-[#1E1814] border-0 text-xs rounded-full px-3 py-2 focus:outline-none focus:border-[#9B78EA] dark:text-white"
                         />
-                        <button type="submit" className="min-h-[44px] px-3 rounded-full bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-[12px] font-extrabold">Créer</button>
+                        <button type="submit" className="min-h-[44px] px-3 rounded-full bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] text-[12px] font-extrabold">Créer</button>
                         <button type="button" onClick={() => { setShowTomeInput(false); setTomeTitleInput(''); }} className="text-gray-400 hover:text-[#7C3AED] text-lg px-1 leading-none">×</button>
                       </form>
                     )}
@@ -1080,7 +1080,7 @@ export default function WriteView({
                         {tomes.map((t) => {
                           const count = story.chapters.filter((c) => c.tomeId === t.id).length;
                           return (
-                            <div key={t.id} className="flex items-center gap-1.5 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-full px-3 py-1.5">
+                            <div key={t.id} className="flex items-center gap-1.5 bg-[#FBF7EF] dark:bg-[#1E1814] rounded-full px-3 py-1.5">
                               <span className="text-[11px] font-bold text-gray-800 dark:text-gray-100">{t.title}</span>
                               <span className="text-[9px] font-mono text-gray-400">{count} ch.</span>
                               <button onClick={() => { const nt = window.prompt('Renommer le tome :', t.title); if (nt && nt.trim()) onRenameTome(story.id, t.id, nt.trim()); }} className="text-gray-400 hover:text-[#7C3AED]" title="Renommer"><Edit className="w-3 h-3" /></button>
@@ -1095,14 +1095,14 @@ export default function WriteView({
               })()}
 
               {((currentStoryToManage || managingStoryChapters).chapters?.length || 0) === 0 && ((currentStoryToManage || managingStoryChapters).tomes?.length || 0) === 0 && (currentStoryToManage || managingStoryChapters).structure !== 'tomes' ? (
-                <div className="text-center py-16 border-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] rounded-[18px]">
+                <div className="text-center py-16 rounded-[20px] bg-[#F6F2FB] dark:bg-[#1E1814]">
                   <BookOpen className="w-10 h-10 text-gray-300 dark:text-zinc-700 mx-auto mb-3" />
                   <h4 className="font-sans font-bold text-sm text-gray-900 dark:text-gray-200">Aucun chapitre encore rédigé</h4>
                   <p className="text-xs text-gray-400 mt-1 max-w-xs mx-auto">Commencez l'écriture du premier chapitre de votre œuvre.</p>
                   <button
                     id="btn-write-first-chapter"
                     onClick={() => handleOpenChapterEditor(currentStoryToManage || managingStoryChapters, null)}
-                    className="mt-4 bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none px-5 min-h-[44px] rounded-full text-sm font-extrabold transition inline-flex items-center gap-1.5"
+                    className="mt-4 bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] px-5 min-h-[44px] rounded-full text-sm font-extrabold transition inline-flex items-center gap-1.5"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Écrire le premier chapitre</span>
@@ -1119,14 +1119,12 @@ export default function WriteView({
                 const chapterRow = (chapter: Chapter, idx: number) => (
                   <div
                     key={chapter.id}
-                    className="p-3.5 bg-[#FAF8FD] dark:bg-[#14100D] rounded-[16px] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#ECE7F3] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
+                    className="py-3 px-1 border-b border-[#E7E0F0] dark:border-[#3A2F27] last:border-b-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="font-serif text-base font-bold w-9 h-9 rounded-full bg-[#EBE4FB] text-[#241A14] border-[1.5px] border-[#ECE7F3] flex items-center justify-center shrink-0">
-                        {idx + 1}
-                      </span>
+                      <span aria-hidden="true" className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${chapter.isPublished ? "bg-[#7C3AED] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D]" : "bg-[#E5DCF5] text-[#B9A2F1] dark:bg-[#2A221C]"}`}><Check className="w-3.5 h-3.5" /></span>
                       <div className="min-w-0">
-                        <h4 className="font-serif font-bold text-[15px] tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] truncate">{chapter.title}</h4>
+                        <h4 className="font-serif font-bold text-[15px] tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] truncate">Chapitre {idx + 1} : {chapter.title}</h4>
                         <p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] mt-0.5">
                           {chapter.isPublished
                             ? (story.status === 'Publié'
@@ -1143,7 +1141,7 @@ export default function WriteView({
                           value={chapter.tomeId || ''}
                           onChange={(e) => onUpdateChapter(story.id, chapter.id, { tomeId: e.target.value || null })}
                           title="Ranger ce chapitre dans un tome"
-                          className="h-8 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] text-[10px] rounded-lg px-1.5 dark:text-gray-200 max-w-[120px]"
+                          className="h-8 bg-[#F1ECF8] dark:bg-[#1E1814] border-0 text-[10px] rounded-full px-1.5 dark:text-gray-200 max-w-[120px]"
                         >
                           <option value="">Hors tome</option>
                           {tomes.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
@@ -1162,7 +1160,7 @@ export default function WriteView({
                               onUpdateChapter(story.id, chapter.id, { isPublished: true });
                             }
                           }}
-                          className="min-h-[44px] px-3 rounded-full bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] border-[1.5px] border-[#ECE7F3] text-[12px] font-bold transition flex items-center gap-1.5"
+                          className="min-h-[44px] px-3 rounded-full bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] text-[12px] font-bold transition flex items-center gap-1.5"
                         >
                           <Send className="w-3.5 h-3.5" />
                           <span>Mettre en ligne</span>
@@ -1171,7 +1169,7 @@ export default function WriteView({
                         <button
                           onClick={() => { if (window.confirm('Repasser ce chapitre en brouillon ? Il ne sera plus visible des lecteurs.')) onUpdateChapter(story.id, chapter.id, { isPublished: false }); }}
                           title="Repasser en brouillon"
-                          className="min-h-[44px] px-3 rounded-full bg-[#EBE4FB] text-[#241A14] border-[1.5px] border-[#ECE7F3] rotate-[-2deg] text-[12px] font-extrabold transition"
+                          className="min-h-[44px] px-3 rounded-full bg-[#EBE4FB] text-[#241A14] text-[12px] font-extrabold transition"
                         >
                           {story.status === 'Publié' ? 'En ligne' : 'Prêt'}
                         </button>
@@ -1179,11 +1177,12 @@ export default function WriteView({
                       <button
                         id={`btn-edit-chapter-${chapter.id}`}
                         onClick={() => handleOpenChapterEditor(story, chapter)}
-                        className="min-h-[44px] px-3 rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#2A221C] text-[12px] font-bold transition flex items-center gap-1.5"
+                        className="min-h-[44px] px-3 rounded-full bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA] hover:bg-[#E5DCF5] dark:hover:bg-[#2A221C] text-[12px] font-bold transition flex items-center gap-1.5"
                       >
                         <Edit className="w-3.5 h-3.5" />
                         <span>Modifier</span>
                       </button>
+                      <ChevronRight aria-hidden="true" className="hidden sm:block w-4 h-4 text-[#B8A9CF]" />
                     </div>
                   </div>
                 );
@@ -1192,10 +1191,10 @@ export default function WriteView({
                 if (!hasTomes) {
                   return (
                     <div className="space-y-3">
-                      <h3 className="font-serif text-xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA]">
+                      <h3 className="font-serif text-[20px] font-bold tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1]">
                         Chapitres rédigés ({story.chapters.length})
                       </h3>
-                      <div className="grid grid-cols-1 gap-2.5">
+                      <div className="rounded-[20px] bg-[#F6F2FB] dark:bg-[#1E1814] px-4 py-1">
                         {story.chapters.map((chapter, idx) => chapterRow(chapter, idx))}
                       </div>
                     </div>
@@ -1205,7 +1204,7 @@ export default function WriteView({
                 // Mode tomes mais AUCUN tome encore : on invite à créer le premier.
                 if (tomes.length === 0) {
                   return (
-                    <div className="text-center py-10 border border-dashed border-[#D7C9F7] rounded-xl">
+                    <div className="text-center py-10 rounded-[20px] bg-[#F6F2FB] dark:bg-[#1E1814]">
                       <BookMarked className="w-9 h-9 text-[#9B78EA] dark:text-[#B9A2F1] mx-auto mb-2" />
                       <h4 className="font-sans font-bold text-sm text-gray-900 dark:text-gray-200">Crée ton premier tome</h4>
                       <p className="text-xs text-gray-400 mt-1 max-w-xs mx-auto">Cette œuvre est organisée en tomes. Ajoute un tome ci-dessus (« Ajouter un tome »), puis écris ses chapitres dedans.</p>
@@ -1230,15 +1229,15 @@ export default function WriteView({
                       // Un tome vide, lui, s'affiche avec une invite à écrire.
                       if (items.length === 0 && !isTome) return null;
                       return (
-                        <div key={g.id || 'none'} className="space-y-2 rounded-[18px] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] p-3 bg-[#EFE6D6] dark:bg-[#14100D]">
+                        <div key={g.id || 'none'} className="space-y-2 rounded-[20px] p-3 bg-[#F6F2FB] dark:bg-[#1E1814]">
                           <div className="flex items-center justify-between gap-2">
-                            <h3 className="font-serif text-lg font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] truncate">
+                            <h3 className="font-serif text-[20px] font-bold tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1] truncate">
                               {g.title} ({items.length})
                             </h3>
                             {isTome && (
                               <button
                                 onClick={() => handleOpenChapterEditor(story, null, g.id)}
-                                className="min-h-[44px] px-3 rounded-full bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-[12px] font-extrabold flex items-center gap-1 shrink-0 transition"
+                                className="min-h-[44px] px-3 rounded-full bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] text-[12px] font-extrabold flex items-center gap-1 shrink-0 transition"
                                 title={`Écrire un chapitre dans « ${g.title} »`}
                               >
                                 <Plus className="w-3 h-3" /> Écrire un chapitre
@@ -1250,7 +1249,7 @@ export default function WriteView({
                               Ce tome est vide. Clique sur « Écrire un chapitre » pour commencer à le remplir.
                             </p>
                           ) : (
-                            <div className="grid grid-cols-1 gap-2.5">
+                            <div className="rounded-[16px] bg-[#FAF8FD] dark:bg-[#14100D] px-3 py-1">
                               {items.map(({ c, i }) => chapterRow(c, i))}
                             </div>
                           )}
@@ -1279,7 +1278,7 @@ export default function WriteView({
                     }}
                     aria-label="Nouvelle histoire"
                     title="Nouvelle histoire"
-                    className="h-12 w-12 shrink-0 rounded-full bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center transition -rotate-3"
+                    className="h-12 w-12 shrink-0 rounded-full bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] flex items-center justify-center transition"
                   >
                     <Plus className="w-6 h-6" />
                   </button>
@@ -1297,7 +1296,7 @@ export default function WriteView({
                       role="tab"
                       aria-selected={activeSubTab === t.id}
                       onClick={() => setActiveSubTab(t.id)}
-                      className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-[13px] font-bold transition ${activeSubTab === t.id ? 'bg-[#7C3AED] text-[#FAF8FD] border-[1.5px] border-[#ECE7F3] dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'bg-[#EAE0CE] text-[#241A14] hover:bg-[#E2D6C0] dark:bg-[#1E1814] dark:text-[#F1E8DA]'}`}
+                      className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-[13px] font-bold transition ${activeSubTab === t.id ? 'bg-[#7C3AED] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'bg-[#EAE0CE] text-[#241A14] hover:bg-[#E2D6C0] dark:bg-[#1E1814] dark:text-[#F1E8DA]'}`}
                     >
                       {t.label}
                       {t.count !== null && <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${activeSubTab === t.id ? 'bg-[#EBE4FB] text-[#241A14]' : 'bg-[#FBF7EF] dark:bg-[#3A2F27]'}`}>{t.count}</span>}
@@ -1313,7 +1312,7 @@ export default function WriteView({
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
                     
                     {/* Global Reads */}
-                    <div className="rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] p-4 flex flex-col justify-between min-h-[110px] odd:rotate-[-0.4deg] even:rotate-[0.4deg]">
+                    <div className="rounded-[20px] bg-[#F6F2FB] dark:bg-[#1E1814] p-4 flex flex-col justify-between min-h-[110px]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">Lectures</span>
                         <Eye className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
@@ -1325,7 +1324,7 @@ export default function WriteView({
                     </div>
  
                     {/* Lecteurs uniques */}
-                    <div className="rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] p-4 flex flex-col justify-between min-h-[110px] odd:rotate-[-0.4deg] even:rotate-[0.4deg]">
+                    <div className="rounded-[20px] bg-[#F6F2FB] dark:bg-[#1E1814] p-4 flex flex-col justify-between min-h-[110px]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">Vues</span>
                         <Compass className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
@@ -1337,7 +1336,7 @@ export default function WriteView({
                     </div>
 
                     {/* Taux de complétion */}
-                    <div className="rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] p-4 flex flex-col justify-between min-h-[110px] odd:rotate-[-0.4deg] even:rotate-[0.4deg]">
+                    <div className="rounded-[20px] bg-[#F6F2FB] dark:bg-[#1E1814] p-4 flex flex-col justify-between min-h-[110px]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">Lectures / vues</span>
                       </div>
@@ -1348,7 +1347,7 @@ export default function WriteView({
                     </div>
 
                     {/* Favoris */}
-                    <div className="rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] p-4 flex flex-col justify-between min-h-[110px] odd:rotate-[-0.4deg] even:rotate-[0.4deg]">
+                    <div className="rounded-[20px] bg-[#F6F2FB] dark:bg-[#1E1814] p-4 flex flex-col justify-between min-h-[110px]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">Favoris</span>
                         <BookMarked className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
@@ -1362,7 +1361,7 @@ export default function WriteView({
                     </div>
 
                     {/* Commentaires */}
-                    <div className="rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] p-4 flex flex-col justify-between min-h-[110px] odd:rotate-[-0.4deg] even:rotate-[0.4deg]">
+                    <div className="rounded-[20px] bg-[#F6F2FB] dark:bg-[#1E1814] p-4 flex flex-col justify-between min-h-[110px]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">Commentaires</span>
                         <FileText className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
@@ -1374,7 +1373,7 @@ export default function WriteView({
                     </div>
 
                     {/* Croissance Abonnés */}
-                    <div className="rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] p-4 flex flex-col justify-between min-h-[110px] odd:rotate-[-0.4deg] even:rotate-[0.4deg]">
+                    <div className="rounded-[20px] bg-[#F6F2FB] dark:bg-[#1E1814] p-4 flex flex-col justify-between min-h-[110px]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">Abonnés</span>
                         <Users className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
@@ -1393,9 +1392,9 @@ export default function WriteView({
                       compteurs bruts ne donnent jamais — OÙ les lecteurs
                       décrochent (lectures COMPLÈTES par chapitre). */}
                   {authorStats && authorStats.some((s) => s.chapters.length > 0) && (
-                    <div className="rounded-[22px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] p-4 sm:p-6 space-y-6">
+                    <div className="rounded-[22px] bg-[#F6F2FB] dark:bg-[#1E1814] p-4 sm:p-6 space-y-6">
                       <div>
-                        <h3 className="font-serif text-xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA]">Parcours de lecture par chapitre</h3>
+                        <h3 className="font-serif text-[20px] font-bold tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1]">Parcours de lecture par chapitre</h3>
                         <p className="text-[10px] text-gray-400 mt-1">
                           Lecteurs ayant lu chaque chapitre <span className="font-bold">en entier</span> — là où la barre chute, c'est là qu'on décroche.
                         </p>
@@ -1450,7 +1449,7 @@ export default function WriteView({
                                     )}
                                     {isDrop && (
                                       <div className="basis-full pl-12">
-                                        <span className="inline-block text-[10px] font-extrabold text-[#241A14] bg-[#D7C9F7] rounded px-1.5 py-0.5 rotate-[-2deg]">décrochage</span>
+                                        <span className="inline-block text-[10px] font-extrabold text-[#241A14] bg-[#D7C9F7] rounded px-1.5 py-0.5">décrochage</span>
                                       </div>
                                     )}
                                   </div>
@@ -1468,8 +1467,8 @@ export default function WriteView({
 
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     {/* Visual bar completion */}
-                    <div className="lg:col-span-7 rounded-[22px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] p-4 sm:p-6">
-                      <h3 className="font-serif text-xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] mb-4">Résonance par manuscrit</h3>
+                    <div className="lg:col-span-7 rounded-[22px] bg-[#F6F2FB] dark:bg-[#1E1814] p-4 sm:p-6">
+                      <h3 className="font-serif text-[20px] font-bold tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1] mb-4">Résonance par manuscrit</h3>
                       
                       {userStories.length === 0 ? (
                         <div className="text-center py-12 text-xs text-gray-400">Aucun manuscrit publié à analyser.</div>
@@ -1497,15 +1496,15 @@ export default function WriteView({
                     </div>
 
                     {/* Micro comments dashboard */}
-                    <div className="lg:col-span-5 rounded-[22px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] p-4 sm:p-6">
-                      <h3 className="font-serif text-xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] mb-4">Retours constructifs ({authorWorkComments.length})</h3>
+                    <div className="lg:col-span-5 rounded-[22px] bg-[#F6F2FB] dark:bg-[#1E1814] p-4 sm:p-6">
+                      <h3 className="font-serif text-[20px] font-bold tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1] mb-4">Retours constructifs ({authorWorkComments.length})</h3>
                       
                       <div className="space-y-3 max-h-72 overflow-y-auto pr-2">
                         {authorWorkComments.length === 0 ? (
                           <div className="text-center py-12 text-xs text-gray-400">Aucun commentaire direct.</div>
                         ) : (
                           authorWorkComments.map(c => (
-                            <div key={c.id} className="p-3 bg-[#FAF8FD] dark:bg-[#14100D] border border-[#CDBFAE] dark:border-[#3A2F27] rounded-[14px] text-xs">
+                            <div key={c.id} className="p-3 bg-[#FAF8FD] dark:bg-[#14100D] rounded-[14px] text-xs">
                               <div className="flex items-center justify-between mb-1">
                                 <span className="font-bold text-gray-800 dark:text-gray-200">{c.username}</span>
                                 <span className="text-[9px] text-zinc-400">{new Date(c.date).toLocaleDateString('fr-FR')}</span>
@@ -1526,7 +1525,7 @@ export default function WriteView({
                 /* MANUSCRIPTS VIEW WITH 60% VISUAL COVER RENDER */
                 <div className="space-y-6">
                   {userStories.length === 0 ? (
-                    <div className="text-center py-12 rounded-[22px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-dashed border-[#ECE7F3] dark:border-[#3A2F27] flex flex-col items-center justify-center px-6">
+                    <div className="text-center py-12 rounded-[22px] bg-[#F6F2FB] dark:bg-[#1E1814] flex flex-col items-center justify-center px-6">
                       <div className="w-12 h-12 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/20 flex items-center justify-center text-[#7C3AED] dark:text-[#B9A2F1] mb-3 animate-pulse">
                         <BookOpen className="w-6 h-6 hover:scale-105 transition" />
                       </div>
@@ -1539,7 +1538,7 @@ export default function WriteView({
                           setSelectedStoryToEdit(null);
                           setIsCreatingStory(true);
                         }}
-                        className="bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none rounded-full px-5 min-h-[44px] text-sm font-extrabold transition duration-200"
+                        className="bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] rounded-full px-5 min-h-[44px] text-sm font-extrabold transition duration-200"
                       >
                         Créer mon premier manuscrit
                       </button>
@@ -1551,16 +1550,16 @@ export default function WriteView({
                         return (
                           <div 
                             key={story.id} 
-                            className={`rounded-[20px] p-3 sm:p-4 flex gap-3 sm:gap-5 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] hover:border-[#ECE7F3] transition-all duration-200 ${
+                            className={`rounded-[20px] p-3 sm:p-4 flex gap-3 sm:gap-4 bg-[#F6F2FB] dark:bg-[#1E1814] shadow-[0_1px_8px_rgba(124,58,237,0.05)] transition-all duration-200 ${
                               isSelected ? 'ring-2 ring-[#7C3AED]' : ''
                             }`}
                           >
                             {/* LARGE EMBEDDED COVER COMPOSITION (approx. 60% relative size in layout card) */}
-                            <div className="w-[104px] sm:w-32 aspect-[0.66] self-start mt-2 ml-1 rounded-[7px] bg-[#EAE0CE] dark:bg-[#2A221C] flex-shrink-0 relative border border-[#ECE7F3]/40 shadow-[3px_4px_0_rgba(36,26,20,.25)] -rotate-2">
+                            <div className="w-[104px] sm:w-32 aspect-[0.66] self-start rounded-[12px] overflow-hidden bg-[#EAE0CE] dark:bg-[#2A221C] flex-shrink-0 relative">
                               <img
                                 src={story.cover}
                                 alt={story.title}
-                                className="w-full h-full object-cover rounded-[6px]"
+                                className="w-full h-full object-cover"
                                 referrerPolicy="no-referrer"
                                 onError={(e) => {
                                   const img = e.currentTarget;
@@ -1568,8 +1567,8 @@ export default function WriteView({
                                   img.src = generateCoverDataUri(story.title);
                                 }}
                               />
-                              <div className="absolute -top-2 -left-2 rotate-[-7deg]">
-                                <span className={`text-[10px] px-2 py-0.5 rounded-[4px] font-extrabold uppercase border border-[#ECE7F3] shadow-[1px_2px_0_rgba(36,26,20,.35)] ${
+                              <div className="absolute top-1.5 left-1.5">
+                                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border border-[#ECE7F3] ${
                                   story.status === 'Publié' 
                                     ? 'bg-[#EBE4FB] text-[#241A14]' 
                                     : 'bg-[#9B78EA] text-[#241A14]'
@@ -1588,7 +1587,7 @@ export default function WriteView({
                             <div className="flex-1 flex flex-col justify-between min-w-0">
                               <div className="space-y-1">
                                 <div className="flex items-start justify-between gap-1">
-                                  <span className="plume-hand text-[18px] leading-none text-[#7C3AED] dark:text-[#B9A2F1] block truncate pt-1">
+                                  <span className="text-[12px] leading-none text-[#8A7FA0] dark:text-[#B8A992] block truncate pt-2">
                                     {story.genre}
                                   </span>
                                   
@@ -1620,7 +1619,7 @@ export default function WriteView({
                                           }} 
                                         />
                                         <div 
-                                          className={`absolute right-0 ${storyMenuOpensUp ? 'bottom-10' : 'top-10'} w-48 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[16px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] py-1 z-40 animate-fade-in text-left font-sans`}
+                                          className={`absolute right-0 ${storyMenuOpensUp ? 'bottom-10' : 'top-10'} w-48 bg-[#FAF8FD] dark:bg-[#1E1814] rounded-[16px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] py-1 z-40 animate-fade-in text-left font-sans`}
                                           onClick={(e) => e.stopPropagation()}
                                         >
                                           <button
@@ -1678,7 +1677,7 @@ export default function WriteView({
                                   </div>
                                 </div>
                                 
-                                <h3 className="font-serif text-[19px] font-bold leading-tight tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] line-clamp-2">
+                                <h3 className="font-serif text-[19px] font-bold leading-tight tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1] line-clamp-2">
                                   {story.title}
                                 </h3>
                                 
@@ -1693,7 +1692,7 @@ export default function WriteView({
                                   <button
                                     id={`edit-story-meta-${story.id}`}
                                     onClick={() => handleOpenEditStory(story)}
-                                    className="min-h-[44px] min-w-0 px-1 whitespace-nowrap rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#2A221C] text-[13px] font-bold transition duration-150 flex items-center justify-center gap-1.5"
+                                    className="min-h-[44px] min-w-0 px-1 whitespace-nowrap rounded-full bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA] hover:bg-[#E5DCF5] dark:hover:bg-[#2A221C] text-[13px] font-bold transition duration-150 flex items-center justify-center gap-1.5"
                                     title="Modifier les options du livre"
                                   >
                                     <Edit className="w-3.5 h-3.5 text-zinc-400 shrink-0 max-[380px]:hidden" />
@@ -1703,7 +1702,7 @@ export default function WriteView({
                                   <button
                                     id={`manage-chapters-studio-${story.id}`}
                                     onClick={() => setManagingStoryChapters(story)}
-                                    className="min-h-[44px] min-w-0 px-1 whitespace-nowrap bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-[13px] font-extrabold rounded-full transition duration-150 flex items-center justify-center gap-1.5"
+                                    className="min-h-[44px] min-w-0 px-1 whitespace-nowrap bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] text-[13px] font-extrabold rounded-full transition duration-150 flex items-center justify-center gap-1.5"
                                     title="Gérer les chapitres du livre"
                                   >
                                     <FileText className="w-3.5 h-3.5 shrink-0 max-[380px]:hidden" />
@@ -1742,9 +1741,9 @@ export default function WriteView({
       {/* Dynamic premium confirmation delete modal */}
       {storyToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in font-sans">
-          <div className="bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[22px] max-w-sm w-full p-6 shadow-[0_2px_12px_rgba(124,58,237,0.08)] relative">
+          <div className="bg-[#FAF8FD] dark:bg-[#1E1814] rounded-[22px] max-w-sm w-full p-6 shadow-[0_2px_12px_rgba(124,58,237,0.08)] relative">
             <div className="text-center space-y-4">
-              <div className="w-12 h-12 bg-[#9B78EA] text-[#241A14] rounded-full flex items-center justify-center mx-auto mb-2 border-[1.5px] border-[#ECE7F3] -rotate-6">
+              <div className="w-12 h-12 bg-[#9B78EA] text-[#241A14] rounded-full flex items-center justify-center mx-auto mb-2">
                 <Trash2 className="w-5 h-5" />
               </div>
               <h3 className="font-serif font-bold text-xl tracking-[-0.02em] text-[#241A14] dark:text-gray-50 leading-tight">
@@ -1757,7 +1756,7 @@ export default function WriteView({
                 <button
                   id="confirm-delete-cancel"
                   onClick={() => setStoryToDelete(null)}
-                  className="w-full py-2 bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#2A221C] rounded-full min-h-[44px] text-xs font-extrabold transition cursor-pointer"
+                  className="w-full py-2 bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA] hover:bg-[#E5DCF5] dark:hover:bg-[#2A221C] rounded-full min-h-[44px] text-xs font-extrabold transition cursor-pointer"
                 >
                   Annuler
                 </button>
@@ -1767,7 +1766,7 @@ export default function WriteView({
                     onDeleteStory(storyToDelete.id);
                     setStoryToDelete(null);
                   }}
-                  className="w-full py-2 bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none rounded-full min-h-[44px] text-xs font-extrabold transition cursor-pointer"
+                  className="w-full py-2 bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] rounded-full min-h-[44px] text-xs font-extrabold transition cursor-pointer"
                 >
                   Confirmer
                 </button>

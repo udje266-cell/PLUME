@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, BookOpen, Heart, Eye, Clock, Check, Play, Bookmark } from 'lucide-react';
+import { ArrowLeft, BookOpen, Heart, Eye, Clock, Check, Play, Bookmark, Star, Share2, ChevronRight, User as UserIcon } from 'lucide-react';
 import { Story, User } from '../types';
 import { chapterMinutes, formatMinutes, storyMinutes } from '../utils/readingTime';
 import { getBookProgress } from '../utils/readingProgress';
@@ -71,109 +71,123 @@ export default function StoryDetailView({
 
   const chapterNumber = (chapterId: string) => chapters.findIndex((c) => c.id === chapterId);
 
+  const coverSrc = story.cover || generateCoverDataUri(story.title);
+  const year = story.publishDate ? new Date(story.publishDate).getFullYear() : NaN;
+  const readCount = chapters.filter((c) => readChapters.includes(c.id)).length;
+  const firstIndex = story.chapters.findIndex((c) => c.id === chapters[0]?.id);
+  const handleShare = async () => {
+    const data = { title: story.title, text: `${story.title} — ${story.authorName} sur PLUME` };
+    try {
+      if (navigator.share) await navigator.share(data);
+      else await navigator.clipboard?.writeText(data.text);
+    } catch { /* partage annulé */ }
+  };
+  const pill = 'flex min-h-[44px] items-center gap-1.5 rounded-full bg-white dark:bg-[#1E1814] px-4 text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] shadow-[0_1px_6px_rgba(124,58,237,0.08)] transition hover:bg-[#F5F2FD] dark:hover:bg-[#2A221C]';
+  const roundBtn = 'flex h-11 w-11 items-center justify-center rounded-full bg-[#14100D]/45 text-white backdrop-blur-md transition hover:bg-[#14100D]/60';
+
   return (
-    <div className="min-h-screen bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] pb-28">
-      {/* En-tête */}
-      <div className="sticky top-0 z-30 bg-[#FAF8FD]/95 dark:bg-[#14100D]/95 border-b-[1.5px] border-[#ECE7F3]/15 dark:border-[#3A2F27]" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
-        <div className="max-w-2xl mx-auto px-4 py-2 flex items-center gap-3">
-          <button onClick={onBack} className="flex min-h-[44px] items-center gap-1.5 text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA] underline-offset-4 hover:underline">
-            <ArrowLeft className="w-5 h-5" /> Retour
-          </button>
+    <div className="min-h-screen bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] pb-32">
+      {/* Bannière : couverture floutée (pas de bannière dédiée dans le modèle d'œuvre) */}
+      <div className="relative h-[220px] overflow-hidden rounded-b-[28px] bg-[#EBE4FB] dark:bg-[#1E1814]">
+        <img src={coverSrc} alt="" aria-hidden referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-125 object-cover blur-xl opacity-80" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#14100D]/25 via-transparent to-[#FAF8FD]/30 dark:to-[#14100D]/50" />
+        <div className="relative max-w-2xl mx-auto px-4 flex items-center gap-2" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
+          <button onClick={onBack} aria-label="Retour" className={roundBtn}><ArrowLeft className="w-5 h-5" /></button>
+          {story.rating > 0 && (
+            <span className="ml-auto flex items-center gap-1 rounded-full bg-[#14100D]/45 px-3 py-1.5 text-[12px] font-bold text-white backdrop-blur-md">
+              <Star className="w-3.5 h-3.5 text-[#F5B941]" fill="currentColor" />{story.rating.toFixed(1)}
+            </span>
+          )}
           {onToggleFavorite && (
             <button
               onClick={() => onToggleFavorite(story.id)}
-              className={`ml-auto flex min-h-[40px] items-center gap-1.5 px-3.5 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] text-[13px] font-bold transition ${isFavorited ? 'bg-[#EBE4FB] text-[#241A14]' : 'bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA]'}`}
+              aria-label={isFavorited ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+              aria-pressed={!!isFavorited}
+              className={`${roundBtn} ${story.rating > 0 ? '' : 'ml-auto'}`}
             >
-              <Bookmark className="w-4 h-4" fill={isFavorited ? 'currentColor' : 'none'} /> {isFavorited ? 'En favori' : 'Favori'}
+              <Bookmark className="w-5 h-5" fill={isFavorited ? 'currentColor' : 'none'} />
             </button>
           )}
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
-        {/* Couverture + titre */}
-        <div className="flex gap-5">
-          <div className="relative shrink-0 pt-1">
-            <img
-              src={story.cover || generateCoverDataUri(story.title)}
-              alt={story.title}
-              referrerPolicy="no-referrer"
-              className="w-[112px] h-[166px] -rotate-2 rounded-[8px] object-cover border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shadow-[3px_4px_0_rgba(36,26,20,.25)]"
-            />
-            {genres[0] && (
-              <span className="absolute -bottom-2 -right-3 max-w-[120px] truncate rotate-[6deg] rounded-md bg-[#EBE4FB] px-2 py-0.5 text-[11px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">{genres[0]}</span>
-            )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="font-serif text-[27px] font-bold leading-[1.02] tracking-[-0.03em] text-balance">{story.title}</h1>
-            <button
-              onClick={() => onViewProfile?.(story.authorId)}
-              className="mt-1 min-h-[32px] text-[14px] text-[#6B5A48] dark:text-[#B8A992] underline-offset-4 hover:underline hover:text-[#7C3AED] dark:hover:text-[#B9A2F1] transition"
-            >
-              Par {story.authorName}
-            </button>
-            {genres.length > 1 && (
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {genres.slice(1).map((g) => (
-                  <span key={g} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#EAE0CE] dark:bg-[#1E1814] border border-[#CDBFAE] dark:border-[#3A2F27]">{g}</span>
-                ))}
-              </div>
-            )}
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-bold text-[#6B5A48] dark:text-[#B8A992]">
-              <span className="flex items-center gap-1"><BookOpen className="w-3.5 h-3.5" />{chapters.length} chapitre{chapters.length > 1 ? 's' : ''}</span>
-              <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{formatMinutes(storyMinutes(story))}</span>
-              <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{story.reads || 0}</span>
-              <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" />{story.likes || 0}</span>
-            </div>
+      <div className="max-w-2xl mx-auto px-4 space-y-7">
+        {/* Couverture qui chevauche + titre */}
+        <div className="flex gap-4 -mt-[92px] relative">
+          <img
+            src={coverSrc}
+            alt={story.title}
+            referrerPolicy="no-referrer"
+            className="w-[118px] h-[176px] shrink-0 rounded-[14px] object-cover shadow-[0_8px_24px_rgba(36,26,20,0.18)] ring-4 ring-[#FAF8FD] dark:ring-[#14100D]"
+          />
+          <div className="min-w-0 flex-1 pt-[100px]">
+            <h1 className="font-serif text-[24px] font-semibold leading-[1.1] tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1] line-clamp-2 text-balance">{story.title}</h1>
           </div>
         </div>
 
-        {/* Bouton principal : commencer ou reprendre */}
-        {chapters.length > 0 && (
-          <div>
-            <button
-              onClick={() => onStartReading(hasStarted ? null : story.chapters.findIndex((c) => c.id === chapters[0]?.id))}
-              className="w-full min-h-[52px] flex items-center justify-center gap-2 px-5 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-[#241A14] text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-[4px_4px_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition"
-            >
-              <Play className="w-4 h-4" fill="currentColor" />
-              {hasStarted ? `Reprendre au chapitre ${startedIndex + 1}` : 'Commencer la lecture'}
+        <div className="-mt-3 space-y-1">
+          <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992]">
+            <button onClick={() => onViewProfile?.(story.authorId)} className="min-h-[32px] font-bold underline-offset-4 hover:underline hover:text-[#7C3AED] dark:hover:text-[#B9A2F1]">
+              {story.authorName}
             </button>
-            <p className="plume-hand mt-2 -rotate-1 text-center text-[20px] leading-none text-[#6B5A48] dark:text-[#B8A992]">
-              {hasStarted ? 'on garde ta page au chaud' : 'installe-toi, la première page t’attend'}
-            </p>
+            {!Number.isNaN(year) && <> – {year}</>}
+            {' – '}{story.status === 'Publié' ? 'Publié' : 'Brouillon'}
+          </p>
+          {genres.length > 0 && <p className="text-[13px] text-[#9A8F86]">{genres.join(' – ')}</p>}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[12px] font-semibold text-[#9A8F86]">
+            <span className="flex items-center gap-1"><BookOpen className="w-3.5 h-3.5" />{chapters.length} chapitre{chapters.length > 1 ? 's' : ''}</span>
+            <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{formatMinutes(storyMinutes(story))}</span>
+            <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{story.reads || 0}</span>
+            <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" />{story.likes || 0}</span>
           </div>
-        )}
+        </div>
 
         {/* Synopsis */}
         {story.description?.trim() && (
-          <section className="rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#CDBFAE] dark:border-[#3A2F27] p-4">
-            <h2 className="font-serif text-[22px] font-bold tracking-[-0.02em] mb-2">Synopsis</h2>
-            <p className={`text-[15px] leading-relaxed text-[#3A2E25] dark:text-[#E3D8C7] whitespace-pre-line ${synopsisOpen ? '' : 'line-clamp-6'}`}>
+          <div>
+            <p className={`font-serif italic text-[15px] leading-relaxed text-[#6B5A48] dark:text-[#CFC3B2] whitespace-pre-line ${synopsisOpen ? '' : 'line-clamp-5'}`}>
               {story.description}
             </p>
-            {story.description.length > 320 && (
-              <button onClick={() => setSynopsisOpen((v) => !v)} className="mt-1.5 min-h-[36px] text-[13px] font-bold text-[#7C3AED] dark:text-[#B9A2F1] underline underline-offset-4">
+            {story.description.length > 260 && (
+              <button onClick={() => setSynopsisOpen((v) => !v)} className="min-h-[44px] text-[13px] font-bold text-[#7C3AED] dark:text-[#B9A2F1]">
                 {synopsisOpen ? 'Réduire' : 'Lire la suite'}
               </button>
             )}
-          </section>
+          </div>
         )}
 
-        {/* Sommaire : chapitres (groupés par tome si besoin) */}
-        <section>
-          <h2 className="font-serif text-[22px] font-bold tracking-[-0.02em] mb-3">
-            {useTomes ? 'Tomes & chapitres' : 'Chapitres'}
-          </h2>
+        {/* Puces d'action */}
+        <div className="flex flex-wrap gap-2">
+          {chapters.length > 0 && (
+            <button className={pill} onClick={() => onStartReading(hasStarted ? null : firstIndex)}><BookOpen className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />Lire</button>
+          )}
+          {onToggleFavorite && (
+            <button className={pill} onClick={() => onToggleFavorite(story.id)}>
+              <Bookmark className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" fill={isFavorited ? 'currentColor' : 'none'} />{isFavorited ? 'En favori' : 'Favori'}
+            </button>
+          )}
+          <button className={pill} onClick={handleShare}><Share2 className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />Partager</button>
+          {onViewProfile && (
+            <button className={pill} onClick={() => onViewProfile(story.authorId)}><UserIcon className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />Auteur</button>
+          )}
+        </div>
+
+        {/* Liste des chapitres (groupés par tome si besoin) */}
+        <section className="rounded-[20px] bg-[#F3EFF9] dark:bg-[#1E1814] p-4">
+          <div className="flex items-baseline justify-between mb-2">
+            <h2 className="font-serif text-[20px] font-semibold text-[#7C3AED] dark:text-[#B9A2F1]">
+              {useTomes ? 'Tomes & chapitres' : 'Liste des chapitres'}
+            </h2>
+            {chapters.length > 0 && <span className="text-[12px] text-[#9A8F86]">{readCount}/{chapters.length} lus</span>}
+          </div>
           {chapters.length === 0 ? (
             <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] py-6 text-center">Aucun chapitre publié pour l'instant.</p>
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-4">
               {groups.map((g) => (
                 <div key={g.key}>
-                  {g.title && (
-                    <h3 className="font-serif italic text-[17px] font-semibold text-[#7C3AED] dark:text-[#B9A2F1] mb-2">{g.title}</h3>
-                  )}
-                  <div className="rounded-[20px] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] divide-y divide-[#241A14]/10 dark:divide-[#3A2F27] overflow-hidden">
+                  {g.title && <h3 className="font-serif italic text-[16px] font-semibold text-[#6A2FCF] dark:text-[#B9A2F1] mt-2 mb-1">{g.title}</h3>}
+                  <div className="divide-y divide-[#ECE7F3] dark:divide-[#3A2F27]">
                     {g.items.map((ch) => {
                       const idx = chapterNumber(ch.id);
                       const isRead = readChapters.includes(ch.id);
@@ -182,16 +196,17 @@ export default function StoryDetailView({
                         <button
                           key={ch.id}
                           onClick={() => onStartReading(isCurrent ? null : story.chapters.findIndex((c) => c.id === ch.id))}
-                          className={`w-full min-h-[56px] text-left px-4 py-3 flex items-center gap-3 transition hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C] ${isCurrent ? 'bg-[#FFF3C4] dark:bg-[#2A2312]' : ''}`}
+                          aria-label={`Chapitre ${idx + 1} : ${ch.title}${isRead ? ' (lu)' : ''}`}
+                          className="w-full min-h-[56px] text-left py-3 flex items-center gap-3 rounded-[10px] transition hover:bg-[#EBE4FB]/60 dark:hover:bg-[#2A221C]"
                         >
-                          <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-extrabold shrink-0 ${isRead ? 'bg-[#7C3AED] text-[#FBF7EF] dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'border border-[#CDBFAE] dark:border-[#3A2F27] text-[#6B5A48] dark:text-[#B8A992]'}`}>
-                            {isRead ? <Check className="w-3.5 h-3.5" /> : idx + 1}
+                          <span className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isRead ? 'bg-[#7C3AED] text-white dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'bg-[#D7C9F7]/60 text-[#B9A2F1] dark:bg-[#3A2F27] dark:text-[#6B5A48]'}`}>
+                            <Check className="w-3.5 h-3.5" strokeWidth={3} />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block font-serif text-[16px] font-semibold tracking-[-0.01em] truncate">{ch.title}</span>
-                            <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{formatMinutes(chapterMinutes(ch))} de lecture</span>
+                            <span className={`block text-[14px] font-semibold truncate ${isCurrent ? 'text-[#7C3AED] dark:text-[#B9A2F1]' : ''}`}>Chapitre {idx + 1} : {ch.title}</span>
+                            <span className="block text-[12px] text-[#9A8F86]">{isCurrent ? 'En cours · ' : ''}{formatMinutes(chapterMinutes(ch))} de lecture</span>
                           </span>
-                          {isCurrent && <span className="shrink-0 rotate-[4deg] rounded-md bg-[#EBE4FB] px-1.5 py-0.5 text-[11px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">En cours</span>}
+                          <ChevronRight className="w-5 h-5 shrink-0 text-[#B9A2F1]" />
                         </button>
                       );
                     })}
@@ -202,6 +217,21 @@ export default function StoryDetailView({
           )}
         </section>
       </div>
+
+      {/* Bouton fixe : continuer / commencer */}
+      {chapters.length > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-30 pointer-events-none" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+          <div className="max-w-2xl mx-auto pointer-events-auto">
+            <button
+              onClick={() => onStartReading(hasStarted ? null : firstIndex)}
+              className="w-full min-h-[60px] flex items-center justify-center gap-2 rounded-t-[24px] bg-[#9B78EA] dark:bg-[#6A2FCF] text-white text-[16px] font-bold shadow-[0_-4px_20px_rgba(124,58,237,0.15)] transition active:bg-[#7C3AED]"
+            >
+              <Play className="w-4 h-4" fill="currentColor" />
+              {hasStarted ? `Continuer la lecture (${startedIndex + 1}/${chapters.length})` : 'Commencer la lecture'}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

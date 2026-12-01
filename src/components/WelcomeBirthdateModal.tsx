@@ -51,7 +51,7 @@ export default function WelcomeBirthdateModal({ username, isReader, onSubmit }: 
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-fade-in">
-      <div className="w-full max-w-sm bg-white dark:bg-[#1E1814] rounded-[1.75rem] border border-purple-500/20 shadow-2xl overflow-hidden">
+      <div className="w-full max-w-sm bg-white dark:bg-[#1E1814] rounded-[1.75rem] border border-purple-500/20 shadow-[0_4px_16px_rgba(124,58,237,0.12)] overflow-hidden">
         {/* En-tête de MARQUE, façon écran de connexion PLUME (dégradé violet,
             plume dans un médaillon, accroche). */}
         <div className="relative bg-gradient-to-br from-purple-700 via-purple-600 to-fuchsia-600 px-6 pt-7 pb-6 text-white text-center overflow-hidden">
@@ -60,9 +60,9 @@ export default function WelcomeBirthdateModal({ username, isReader, onSubmit }: 
           <span className="relative inline-flex w-14 h-14 rounded-2xl bg-white/15 backdrop-blur items-center justify-center mb-2.5 ring-1 ring-white/20">
             <Feather className="w-7 h-7" />
           </span>
-          <h2 className="relative font-serif font-black text-xl leading-tight">Bienvenue sur PLUME</h2>
+          <h2 className="relative font-serif font-bold text-xl leading-tight">Bienvenue sur PLUME</h2>
           <p className="relative text-[11px] text-white/85 mt-1">Ravi de te compter parmi nous, <span className="font-bold">{username}</span> 🪶</p>
-          <p className="relative text-[10px] text-white/70 mt-1 italic">Lisez, écrivez, partagez — votre imaginaire prend vie.</p>
+          <p className="relative text-[11px] text-white/70 mt-1 italic">Lisez, écrivez, partagez — votre imaginaire prend vie.</p>
         </div>
 
         <div className="p-6 space-y-4">
@@ -70,7 +70,7 @@ export default function WelcomeBirthdateModal({ username, isReader, onSubmit }: 
             <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-purple-500/10 border border-purple-500/15">
               <BookOpen className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
               <p className="text-[11px] text-gray-700 dark:text-gray-200 leading-snug">
-                Ton compte a été créé en <span className="font-black text-purple-700 dark:text-purple-300">mode Lecteur</span>.
+                Ton compte a été créé en <span className="font-bold text-purple-700 dark:text-purple-300">mode Lecteur</span>.
                 Tu pourras devenir <span className="font-bold">Auteur</span> quand tu veux depuis
                 <span className="font-bold"> Profil → Réglages → Type de compte</span>.
               </p>
@@ -78,7 +78,7 @@ export default function WelcomeBirthdateModal({ username, isReader, onSubmit }: 
           )}
 
           <div className="space-y-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+            <label className="text-[11px] font-bold text-gray-400 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5" /> Ta date de naissance
             </label>
             <input
@@ -88,7 +88,7 @@ export default function WelcomeBirthdateModal({ username, isReader, onSubmit }: 
               onChange={(e) => setBirthDate(e.target.value)}
               className="w-full px-3 py-2.5 bg-gray-50 dark:bg-[#1E1814] border border-gray-200 dark:border-[#3A2F27] rounded-xl text-sm focus:ring-1 focus:ring-purple-500 focus:outline-none dark:text-white"
             />
-            <p className="text-[10px] text-gray-400 leading-snug">
+            <p className="text-[11px] text-gray-400 leading-snug">
               Nécessaire pour t'afficher les œuvres adaptées à ton âge. Sans elle, certaines œuvres restent masquées.
             </p>
           </div>
@@ -102,12 +102,12 @@ export default function WelcomeBirthdateModal({ username, isReader, onSubmit }: 
           <button
             onClick={handle}
             disabled={busy}
-            className="w-full py-3 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white rounded-xl text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2"
+            className="w-full py-3 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2"
           >
             {busy ? 'Enregistrement…' : 'Commencer à lire'}
           </button>
 
-          <p className="text-[9px] text-gray-400 text-center leading-snug pt-0.5">
+          <p className="text-[11px] text-gray-400 text-center leading-snug pt-0.5">
             Astuce : tu pourras aussi créer un mot de passe depuis <span className="font-bold">Profil → Réglages</span> pour te connecter par e-mail.
           </p>
         </div>

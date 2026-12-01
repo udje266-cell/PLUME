@@ -42,10 +42,10 @@ export default function GroupCallOverlay({
           <p className="text-sm text-purple-300">Appel de groupe — {caller?.username || 'un membre'} appelle…</p>
         </div>
         <div className="flex items-center gap-8">
-          <button onClick={onDecline} className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-lg active:scale-95" aria-label="Refuser">
+          <button onClick={onDecline} className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95" aria-label="Refuser">
             <PhoneOff className="w-7 h-7 text-white" />
           </button>
-          <button onClick={onAccept} className="w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-700 flex items-center justify-center shadow-lg active:scale-95 animate-bounce" aria-label="Rejoindre">
+          <button onClick={onAccept} className="w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 animate-bounce" aria-label="Rejoindre">
             <Phone className="w-7 h-7 text-white" />
           </button>
         </div>
@@ -76,7 +76,7 @@ export default function GroupCallOverlay({
             {u.avatar
               ? <img src={u.avatar} alt={u.username} className="w-16 h-16 rounded-full object-cover ring-2 ring-purple-600/40" referrerPolicy="no-referrer" />
               : <div className="w-16 h-16 rounded-full bg-purple-700 flex items-center justify-center text-2xl text-white font-bold">{u.username.charAt(0).toUpperCase()}</div>}
-            <span className="text-[10px] text-zinc-300 truncate max-w-[70px]">{u.id === currentUser.id ? 'Vous' : u.username}</span>
+            <span className="text-[11px] text-zinc-300 truncate max-w-[70px]">{u.id === currentUser.id ? 'Vous' : u.username}</span>
           </div>
         ))}
       </div>
@@ -84,12 +84,12 @@ export default function GroupCallOverlay({
       <div className="flex items-center gap-6">
         <button
           onClick={() => setMuted(onToggleMute())}
-          className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg active:scale-95 ${muted ? 'bg-white text-zinc-900' : 'bg-zinc-700 text-white hover:bg-zinc-600'}`}
+          className={`w-14 h-14 rounded-full flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 ${muted ? 'bg-white text-zinc-900' : 'bg-zinc-700 text-white hover:bg-zinc-600'}`}
           aria-label={muted ? 'Réactiver le micro' : 'Couper le micro'}
         >
           {muted ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
         </button>
-        <button onClick={onLeave} className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-lg active:scale-95" aria-label="Raccrocher">
+        <button onClick={onLeave} className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95" aria-label="Raccrocher">
           <PhoneOff className="w-7 h-7 text-white" />
         </button>
       </div>

@@ -197,7 +197,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
         <span className="text-[11px] text-[#8A7A68]">Entré le {fmtDate(m.joinedAt)}</span>
       </div>
       {m.role !== 'member' && (
-        <span className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+        <span className={`flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
           m.role === 'owner' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
           : m.role === 'admin' ? 'bg-[#EBE4FB] text-[#7C3AED] dark:text-[#B9A2F1]'
           : 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
@@ -240,7 +240,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
       {/* En-tete */}
       <div className="shrink-0 h-14 flex items-center gap-2 px-3 border-b border-[#ECE7F3] dark:border-[#3A2F27]">
         <button onClick={onClose} className="p-1.5 -ml-1 text-[#6B5A48] dark:text-[#B8A992]" aria-label="Retour"><ChevronLeft className="w-6 h-6" /></button>
-        <h1 className="text-base font-serif font-bold text-[#241A14] dark:text-[#F1E8DA] flex-1 truncate">Paramètres du club</h1>
+        <h1 className="text-base font-serif font-bold text-[#7C3AED] dark:text-[#B9A2F1] flex-1 truncate">Paramètres du club</h1>
         {busy && <Loader2 className="w-4 h-4 animate-spin text-[#7C3AED]" />}
       </div>
 
@@ -250,7 +250,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
           <div className="relative">
             <img src={group.avatar ? optimizedImage(group.avatar, 200) : ''} alt={group.name} className="w-24 h-24 rounded-full object-cover bg-[#D7C9F7] shrink-0" referrerPolicy="no-referrer" />
             {canEditInfo && (
-              <button onClick={() => avatarInputRef.current?.click()} className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#7C3AED] text-white flex items-center justify-center shadow-lg border-2 border-[#FAF8FD] dark:border-black" aria-label="Changer la photo">
+              <button onClick={() => avatarInputRef.current?.click()} className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#7C3AED] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] border-2 border-[#FAF8FD] dark:border-black" aria-label="Changer la photo">
                 <Camera className="w-4 h-4" />
               </button>
             )}
@@ -269,12 +269,12 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
           ) : (
             <>
               <div className="flex items-center gap-2 mt-3">
-                <h2 className="text-xl font-serif font-bold text-[#241A14] dark:text-[#F1E8DA]">{group.name}</h2>
+                <h2 className="text-xl font-serif font-bold text-[#7C3AED] dark:text-[#B9A2F1]">{group.name}</h2>
                 {canEditInfo && <button onClick={() => setEditingInfo(true)} className="text-[#8A7A68] hover:text-[#7C3AED]"><Pencil className="w-4 h-4" /></button>}
               </div>
               <p className="text-xs text-[#6B5A48] dark:text-[#8A7A68] mt-1">{active.length} membre{active.length > 1 ? 's' : ''}</p>
               {group.description && <p className="text-sm text-[#6B5A48] dark:text-[#B8A992] mt-2 max-w-sm whitespace-pre-wrap">{group.description}</p>}
-              <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-[#6B5A48] bg-[#EBE4FB] dark:bg-[#1E1814] px-2.5 py-1 rounded-full">{vis.icon}{vis.label}</span>
+              <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#6B5A48] bg-[#EBE4FB] dark:bg-[#1E1814] px-2.5 py-1 rounded-full">{vis.icon}{vis.label}</span>
             </>
           )}
         </div>
@@ -343,8 +343,8 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
               <div key={m.userId} className="flex items-center gap-3 px-4 py-2.5">
                 <img src={m.avatar ? optimizedImage(m.avatar, 80) : ''} alt={m.username} className="w-10 h-10 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0" referrerPolicy="no-referrer" />
                 <span className="flex-1 min-w-0 text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] truncate">{m.username}</span>
-                <button onClick={() => reject(m.userId)} className="px-3 py-1.5 rounded-lg bg-[#EBE4FB] dark:bg-[#14100D] text-[#6B5A48] text-[11px] font-bold">Refuser</button>
-                <button onClick={() => approve(m.userId)} className="px-3 py-1.5 rounded-lg bg-[#7C3AED] text-white text-[11px] font-bold">Approuver</button>
+                <button onClick={() => reject(m.userId)} className="px-3 py-1.5 rounded-xl bg-[#EBE4FB] dark:bg-[#14100D] text-[#6B5A48] text-[11px] font-bold">Refuser</button>
+                <button onClick={() => approve(m.userId)} className="px-3 py-1.5 rounded-xl bg-[#7C3AED] text-white text-[11px] font-bold">Approuver</button>
               </div>
             ))}
           </>
@@ -372,7 +372,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
               <div key={m.userId} className="flex items-center gap-3 px-4 py-2.5">
                 <img src={m.avatar ? optimizedImage(m.avatar, 80) : ''} alt={m.username} className="w-10 h-10 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0 grayscale" referrerPolicy="no-referrer" />
                 <span className="flex-1 min-w-0 text-sm font-bold text-[#6B5A48] truncate">{m.username}</span>
-                <button onClick={() => unbanMember(m.userId)} className="px-3 py-1.5 rounded-lg bg-[#EBE4FB] dark:bg-[#14100D] text-[#7C3AED] text-[11px] font-bold">Débannir</button>
+                <button onClick={() => unbanMember(m.userId)} className="px-3 py-1.5 rounded-xl bg-[#EBE4FB] dark:bg-[#14100D] text-[#7C3AED] text-[11px] font-bold">Débannir</button>
               </div>
             ))}
           </>
@@ -384,7 +384,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
               <div key={m.userId} className="flex items-center gap-3 px-4 py-2.5 opacity-70">
                 <img src={m.avatar ? optimizedImage(m.avatar, 80) : ''} alt={m.username} className="w-10 h-10 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0" referrerPolicy="no-referrer" />
                 <span className="flex-1 min-w-0 text-sm font-bold text-[#6B5A48] truncate">{m.username}</span>
-                {isAdminPlus && <button onClick={() => addMembers([m.userId])} className="px-3 py-1.5 rounded-lg bg-[#EBE4FB] dark:bg-[#14100D] text-[#7C3AED] text-[11px] font-bold">Ré-ajouter</button>}
+                {isAdminPlus && <button onClick={() => addMembers([m.userId])} className="px-3 py-1.5 rounded-xl bg-[#EBE4FB] dark:bg-[#14100D] text-[#7C3AED] text-[11px] font-bold">Ré-ajouter</button>}
               </div>
             ))}
           </>
@@ -445,8 +445,8 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
       {/* Confirmation */}
       {confirm && (
         <div className="fixed inset-0 z-[20] bg-black/60 flex items-center justify-center p-5" onClick={() => setConfirm(null)}>
-          <div className="w-full max-w-sm bg-[#FAF8FD] dark:bg-[#1E1814] rounded-2xl p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-base font-serif font-bold text-[#241A14] dark:text-[#F1E8DA]">{confirm.title}</h3>
+          <div className="w-full max-w-sm bg-[#FAF8FD] dark:bg-[#1E1814] rounded-2xl p-5 shadow-[0_4px_16px_rgba(124,58,237,0.12)]" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-base font-serif font-bold text-[#7C3AED] dark:text-[#B9A2F1]">{confirm.title}</h3>
             <p className="text-sm text-[#6B5A48] dark:text-[#8A7A68] mt-2 leading-relaxed">{confirm.message}</p>
             <div className="flex gap-2 mt-4">
               <button onClick={() => setConfirm(null)} className="flex-1 py-2.5 rounded-xl bg-[#EBE4FB] dark:bg-[#14100D] text-[#6B5A48] dark:text-[#B8A992] text-xs font-bold">Annuler</button>
@@ -457,7 +457,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
       )}
 
       {toast && (
-        <div className="fixed left-1/2 -translate-x-1/2 bottom-8 z-[30] bg-[#241A14] dark:bg-[#F1E8DA] text-[#FAF8FD] dark:text-[#14100D] text-xs font-bold px-4 py-2.5 rounded-full shadow-xl" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>{toast}</div>
+        <div className="fixed left-1/2 -translate-x-1/2 bottom-8 z-[30] bg-[#241A14] dark:bg-[#F1E8DA] text-[#FAF8FD] dark:text-[#14100D] text-xs font-bold px-4 py-2.5 rounded-full shadow-[0_4px_16px_rgba(124,58,237,0.12)]" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>{toast}</div>
       )}
     </div>,
     document.body,
@@ -482,7 +482,7 @@ function AddMembersSheet({ users, onCancel, onConfirm }: { users: User[]; onCanc
     <div className="fixed inset-0 z-[15] bg-black/50 flex items-end" onClick={onCancel}>
       <div className="w-full bg-[#FAF8FD] dark:bg-[#1E1814] rounded-t-3xl flex flex-col max-h-[80vh]" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}>
         <div className="p-4 pb-2 shrink-0">
-          <h3 className="text-base font-serif font-bold text-[#241A14] dark:text-[#F1E8DA] mb-2">Ajouter des membres</h3>
+          <h3 className="text-base font-serif font-bold text-[#7C3AED] dark:text-[#B9A2F1] mb-2">Ajouter des membres</h3>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher..." className="w-full bg-[#F5F2FD] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl px-3 py-2 text-sm" />
         </div>
         <div className="flex-1 overflow-y-auto px-2">

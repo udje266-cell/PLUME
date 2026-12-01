@@ -27,7 +27,7 @@ export default function SiteFooter({ onChangeTab, canWrite, onLogout }: SiteFoot
             <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-fuchsia-500 text-white flex items-center justify-center">
               <Feather className="w-4 h-4" />
             </span>
-            <span className="font-serif font-black text-lg text-gray-900 dark:text-white">PLUME</span>
+            <span className="font-serif font-bold text-lg text-gray-900 dark:text-white">PLUME</span>
           </div>
           <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed max-w-[220px]">
             Lisez, écrivez et partagez des histoires. Une communauté de lecteurs et d'auteurs.
@@ -36,7 +36,7 @@ export default function SiteFooter({ onChangeTab, canWrite, onLogout }: SiteFoot
 
         {/* Decouvrir */}
         <div>
-          <h4 className="text-[11px] font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Découvrir</h4>
+          <h4 className="text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-3">Découvrir</h4>
           <ul className="space-y-2 text-xs text-gray-600 dark:text-gray-300">
             <li><button onClick={() => onChangeTab('home')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">Accueil</button></li>
             <li><button onClick={() => onChangeTab('explore')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">Parcourir la bibliothèque</button></li>
@@ -46,7 +46,7 @@ export default function SiteFooter({ onChangeTab, canWrite, onLogout }: SiteFoot
 
         {/* Creer */}
         <div>
-          <h4 className="text-[11px] font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Créer</h4>
+          <h4 className="text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-3">Créer</h4>
           <ul className="space-y-2 text-xs text-gray-600 dark:text-gray-300">
             <li><button onClick={() => onChangeTab(canWrite ? 'write' : 'profile')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">{canWrite ? 'Écrire une œuvre' : 'Devenir auteur'}</button></li>
             <li><button onClick={() => onChangeTab('messages')} className="hover:text-purple-600 dark:hover:text-purple-400 transition">Messagerie</button></li>
@@ -56,7 +56,7 @@ export default function SiteFooter({ onChangeTab, canWrite, onLogout }: SiteFoot
 
         {/* Communaute */}
         <div>
-          <h4 className="text-[11px] font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Communauté</h4>
+          <h4 className="text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-3">Communauté</h4>
           <ul className="space-y-2 text-xs text-gray-600 dark:text-gray-300">
             <li><span className="text-gray-400">Règles de la communauté</span></li>
             <li><span className="text-gray-400">Confidentialité</span></li>

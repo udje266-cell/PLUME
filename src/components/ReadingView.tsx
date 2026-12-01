@@ -1565,12 +1565,12 @@ export default function ReadingView({
 
   if (!story.chapters || story.chapters.length === 0) {
     return (
-      <div className="max-w-md mx-auto my-16 px-6 py-10 text-center rounded-[24px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none text-[#241A14] dark:text-[#F1E8DA]">
+      <div className="max-w-md mx-auto my-16 px-6 py-10 text-center rounded-[24px] bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none text-[#241A14] dark:text-[#F1E8DA]">
         <p className="plume-hand -rotate-2 text-[22px] text-[#6A2FCF] dark:text-[#9B78EA]">encore un peu de patience,</p>
         <h2 className="text-2xl font-bold mt-1 mb-6 font-serif">Cette histoire n'a pas encore de chapitre publié.</h2>
         <button 
           onClick={onBack}
-          className="min-h-[44px] px-5 bg-[#9B78EA] text-[#241A14] border-[1.5px] border-[#ECE7F3] rounded-full text-sm font-extrabold hover:brightness-105 transition inline-flex items-center space-x-2"
+          className="min-h-[44px] px-5 bg-[#9B78EA] text-[#241A14] border border-[#ECE7F3] rounded-full text-sm font-extrabold hover:brightness-105 transition inline-flex items-center space-x-2"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Retour</span>
@@ -2082,6 +2082,18 @@ export default function ReadingView({
   return (
     <div ref={readerRootRef} className={`min-h-screen pb-24 transition-colors duration-500 ${T.dark ? 'dark' : ''}`} style={{ background: T.bg, color: T.fg }}>
       {!isImmersive && <div className="max-w-3xl mx-auto px-3"><LiveReadingProgress storyId={story.id} excludeUserId={currentUser.id} /></div>}
+      {/* Lettrine du premier paragraphe (style liseuse douce). */}
+      <style>{`.plume-dropcap::first-letter{float:left;font-family:Fraunces,Georgia,serif;font-size:3.4em;line-height:0.85;font-weight:600;padding:0.06em 0.1em 0 0;color:${T.accent};}`}</style>
+      {/* Bouton flottant rond discret : réglages d’affichage (« Aa »). */}
+      {!isImmersive && !isSettingsOpen && !isChaptersOpen && !isCommentsOpen && !isLyricardOpen && !noteEditor && (
+        <button
+          type="button"
+          onClick={() => setIsSettingsOpen(true)}
+          aria-label="Réglages d’affichage"
+          className="fixed z-40 w-12 h-12 rounded-full flex items-center justify-center font-serif text-[15px] font-semibold transition active:scale-95"
+          style={{ right: audiobookEnabled ? '4.5rem' : '0.75rem', bottom: 'max(6rem, calc(env(safe-area-inset-bottom) + 5rem))', background: T.surface, color: T.accent, boxShadow: '0 4px 16px rgba(36,26,20,0.10)' }}
+        >Aa</button>
+      )}
       {/* Filtre lumière bleue (teinte chaude par-dessus tout le lecteur). */}
       {prefs.warmth > 0 && <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-[60]" style={{ background: '#ff9a3c', opacity: prefs.warmth * 0.6, mixBlendMode: 'multiply' }} />}
       
@@ -2089,16 +2101,16 @@ export default function ReadingView({
           défilement auto, livre audio, réglages — et la progression du chapitre. */}
       {!isImmersive && (
         <div className="sticky top-0 z-30 px-3 pb-2" style={{ paddingTop: 'max(0.6rem, env(safe-area-inset-top))', background: `linear-gradient(${T.bg} 70%, ${T.bg}00)` }}>
-          <div className="max-w-3xl mx-auto flex items-center gap-0.5 rounded-[20px] px-1.5 py-1" style={{ background: T.surface, border: `1.5px solid ${T.fg}`, boxShadow: `3px 3px 0 ${T.fg}` }}>
+          <div className="max-w-3xl mx-auto flex items-center gap-0.5 px-0.5 py-1">
             <button id="reader-back-btn" onClick={onBack} aria-label="Retour à l’œuvre" className="p-2 rounded-xl" style={{ color: T.fg }}>
               <ArrowLeft className="w-5 h-5" />
             </button>
-            <div className="flex-1 min-w-0 leading-tight">
-              <p className="font-serif text-[15px] font-bold tracking-[-0.02em] truncate">{story.title}</p>
-              <p className="text-[12px] font-medium truncate" style={{ color: T.muted }}>
-                {tomeLabel ? `T${tomeLabel.tomeNumber} · ` : ''}Chapitre {activeChapterIndex + 1}
-                {chapterLeftMin > 0 ? ` · ${chapterLeftMin} min` : ''}
+            <div className="flex-1 min-w-0 leading-tight text-center px-1">
+              <p className="font-serif text-[15px] line-clamp-2 text-balance" style={{ color: T.fg }}>
+                <span style={{ color: T.muted }}>{tomeLabel ? `T${tomeLabel.tomeNumber} · ` : ''}Chapitre {activeChapterIndex + 1}{activeChapter?.title ? ' : ' : ''}</span>
+                <span className="font-semibold">{activeChapter?.title || story.title}</span>
               </p>
+              {chapterLeftMin > 0 && <p className="text-[11px] mt-0.5" style={{ color: T.muted }}>{chapterLeftMin} min restantes</p>}
             </div>
             {currentUser.role === 'Administrateur' && onToggleFeatured && (
               <button onClick={() => onToggleFeatured(story.id)} title={story.featured ? 'Retirer de la une' : 'Mettre ce récit en avant'} className="p-2 rounded-xl" style={{ color: story.featured ? '#f59e0b' : T.muted }}>
@@ -2119,8 +2131,8 @@ export default function ReadingView({
             </button>
           </div>
           {/* Progression dans le chapitre */}
-          <div className="max-w-3xl mx-auto mt-2 h-[5px] rounded-full overflow-hidden" style={{ background: T.line, border: `1px solid ${T.fg}33` }}>
-            <div className="h-full rounded-full transition-[width] duration-150" style={{ width: `${Math.round(chapterProgress * 100)}%`, background: '#EBE4FB', boxShadow: `inset -1.5px 0 0 ${T.fg}` }} />
+          <div className="max-w-3xl mx-auto mt-2 h-[3px] rounded-full overflow-hidden" style={{ background: T.line }}>
+            <div className="h-full rounded-full transition-[width] duration-150" style={{ width: `${Math.round(chapterProgress * 100)}%`, background: T.accent, opacity: 0.55 }} />
           </div>
         </div>
       )}
@@ -2155,7 +2167,7 @@ export default function ReadingView({
           <button
             id="exit-immersive-floating-btn"
             onClick={() => setIsImmersive(false)}
-            className="flex items-center space-x-1.5 px-4 min-h-[44px] rounded-full bg-[#FBF7EF] text-[#241A14] text-[13px] font-extrabold border-[1.5px] border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+            className="flex items-center space-x-1.5 px-4 min-h-[44px] rounded-full bg-[#FBF7EF] text-[#241A14] text-[13px] font-extrabold border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
           >
             <Minimize2 className="w-3.5 h-3.5" />
             <span>Fermer Immersion</span>
@@ -2176,18 +2188,18 @@ export default function ReadingView({
               onClick={() => setAudioMini(false)}
               aria-label="Ouvrir le livre audio"
               title="Livre audio"
-              className={`relative flex items-center justify-center w-12 h-12 rounded-full bg-[#EBE4FB] text-[#241A14] border-[1.5px] border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] transition ${isSpeaking ? 'ring-2 ring-offset-2 ring-[#7C3AED]' : ''}`}
+              className={`relative flex items-center justify-center w-12 h-12 rounded-full bg-[#EBE4FB] text-[#241A14] border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] transition ${isSpeaking ? 'ring-2 ring-offset-2 ring-[#7C3AED]' : ''}`}
             >
               <Headphones className="w-5 h-5" />
-              {isSpeaking && <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#9B78EA] border-[1.5px] border-[#ECE7F3] animate-pulse" />}
+              {isSpeaking && <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#9B78EA] border border-[#ECE7F3] animate-pulse" />}
             </button>
           ) : (
             // DÉPLOYÉ : lecteur complet, avec un « × » pour le replier.
-            <div className="flex items-center gap-2 pl-2 pr-2 py-1.5 rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)]">
+            <div className="flex items-center gap-2 pl-2 pr-2 py-1.5 rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)]">
               <button
                 onClick={toggleAudiobook}
                 aria-label={isSpeaking ? 'Mettre en pause' : 'Écouter le livre'}
-                className="flex items-center justify-center w-11 h-11 rounded-full bg-[#9B78EA] text-[#241A14] border-[1.5px] border-[#ECE7F3] active:translate-y-px transition shrink-0"
+                className="flex items-center justify-center w-11 h-11 rounded-full bg-[#9B78EA] text-[#241A14] border border-[#ECE7F3] active:translate-y-px transition shrink-0"
               >
                 {isSpeaking ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
               </button>
@@ -2241,7 +2253,7 @@ export default function ReadingView({
       {/* ÉDITEUR DE NOTE PERSONNELLE (annotation privée d'un paragraphe). */}
       {noteEditor && createPortal(
         <div className="fixed inset-0 z-[2147483000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setNoteEditor(null)}>
-          <div className="w-full max-w-sm bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] rounded-[22px] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-5" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-sm bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] rounded-[22px] border border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-2 mb-3">
               <StickyNote className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
               <h3 className="font-serif text-[20px] font-bold tracking-[-0.02em]">Ma note</h3>
@@ -2255,13 +2267,13 @@ export default function ReadingView({
               maxLength={2000}
               autoFocus
               placeholder="Écris ta note sur ce passage… (visible par toi seul)"
-              className="w-full bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] p-3 text-sm outline-none resize-none focus:ring-2 focus:ring-[#7C3AED]"
+              className="w-full bg-[#FBF7EF] dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] p-3 text-sm outline-none resize-none focus:ring-2 focus:ring-[#7C3AED]"
             />
             <div className="flex items-center gap-2 mt-3">
               {annotations[annKey(activeChapter.id, noteEditor.idx)]?.note && (
                 <button onClick={() => { saveAnnotation(noteEditor.idx, { note: null }); setNoteEditor(null); }} className="text-[11px] font-bold text-red-500 hover:text-red-600">Supprimer</button>
               )}
-              <button onClick={() => { saveAnnotation(noteEditor.idx, { note: noteEditor.value.trim() || null }); setNoteEditor(null); }} className="ml-auto px-5 min-h-[44px] rounded-full bg-[#9B78EA] text-[#241A14] border-[1.5px] border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[13px] font-extrabold transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">Enregistrer</button>
+              <button onClick={() => { saveAnnotation(noteEditor.idx, { note: noteEditor.value.trim() || null }); setNoteEditor(null); }} className="ml-auto px-5 min-h-[44px] rounded-full bg-[#9B78EA] text-[#241A14] border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[13px] font-extrabold transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">Enregistrer</button>
             </div>
           </div>
         </div>,
@@ -2289,7 +2301,7 @@ export default function ReadingView({
               lignes de majuscules mono) + le titre serif mis en avant, et on
               sort lectures/likes du seuil de lecture (ils vivent sur la fiche).
               Il ne reste que ce qui prepare la lecture : reperage + duree. */}
-          <div className="text-center mb-10 pb-8" style={{ borderBottom: `1.5px dashed ${T.line}` }}>
+          <div className="text-center mb-10 pb-8" style={{ borderBottom: `1px solid ${T.line}` }}>
             <span className="plume-hand text-[20px] block mb-2 leading-none -rotate-1" style={{ color: T.accent }}>
               {tomeLabel
                 ? `Tome ${tomeLabel.tomeNumber} · Chapitre ${tomeLabel.chapterInTome}`
@@ -2311,13 +2323,13 @@ export default function ReadingView({
 
           {/* Carte « Lecture audio » en tête de chapitre (comme sur les liseuses). */}
           {audiobookEnabled && !isImmersive && hasChapters && (
-            <div className="mb-8 rounded-[20px] p-4 flex items-center gap-3" style={{ background: T.surface, border: `1.5px solid ${T.fg}`, boxShadow: `4px 4px 0 ${T.fg}` }}>
+            <div className="mb-8 rounded-[20px] p-4 flex items-center gap-3" style={{ background: T.surface }}>
               <button
                 type="button"
                 onClick={toggleAudiobook}
                 aria-label={isSpeaking ? 'Mettre en pause' : 'Écouter ce chapitre'}
                 className="w-12 h-12 rounded-full flex items-center justify-center text-[#241A14] shrink-0 transition active:translate-y-px"
-                style={{ background: '#9B78EA', border: `1.5px solid ${T.fg}` }}
+                style={{ background: '#9B78EA' }}
               >
                 {isSpeaking ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
               </button>
@@ -2331,7 +2343,7 @@ export default function ReadingView({
                 onChange={(e) => setSpeechRate(Number(e.target.value))}
                 aria-label="Vitesse de lecture"
                 className="rounded-full text-[13px] font-bold px-3 min-h-[44px] outline-none"
-                style={{ background: T.bg, color: T.fg, border: `1.5px solid ${T.fg}` }}
+                style={{ background: T.bg, color: T.fg, border: `1px solid ${T.line}` }}
               >
                 {[0.75, 1, 1.25, 1.5, 2].map((r) => <option key={r} value={r}>{String(r).replace('.', ',')}×</option>)}
               </select>
@@ -2403,7 +2415,7 @@ export default function ReadingView({
                   )}
                   {/* Floating discrete react toolbar next to hovered/focused paragraph */}
                   {!isImmersive && (
-                    <div className={`relative mt-2 ml-auto w-fit z-10 items-center space-x-2.5 bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-full py-1.5 px-3.5 text-[11px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] animate-fade-in ${toolsIdx === pIdx ? 'flex' : 'hidden'}`}>
+                    <div className={`relative mt-2 ml-auto w-fit z-10 items-center space-x-2.5 bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-full py-1.5 px-3.5 text-[11px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] animate-fade-in ${toolsIdx === pIdx ? 'flex' : 'hidden'}`}>
                       {/* Like paragraph line (hidden in Cinema mode) */}
                       {!isCinemaMode && (
                         <>
@@ -2472,7 +2484,7 @@ export default function ReadingView({
                   )}
 
                   <p
-                    className="whitespace-pre-wrap break-words"
+                    className={`whitespace-pre-wrap break-words${pIdx === 0 ? ' plume-dropcap' : ''}`}
                     dangerouslySetInnerHTML={{ __html: para.html }}
                   />
                   
@@ -2507,7 +2519,7 @@ export default function ReadingView({
           {!isImmersive && (
             <div className="mt-8 pt-5 border-t-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] flex flex-col items-center gap-3">
               <span className="plume-hand text-[20px] text-[#6B5A48] dark:text-[#B8A992] -rotate-1">S'exprimer sur la plume</span>
-              <div id="discrete-reactions-bar" className="flex items-center space-x-1 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] p-1.5 rounded-full select-none">
+              <div id="discrete-reactions-bar" className="flex items-center space-x-1 bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] p-1.5 rounded-full select-none">
                 {[
                   { emoji: '💡', label: 'Inspirant' },
                   { emoji: '🎨', label: 'Poétique' },
@@ -2535,7 +2547,7 @@ export default function ReadingView({
           {/* FIN DE CHAPITRE : le moment d'émotion maximale mérite mieux qu'un
               simple bouton — transition soignée vers la suite, ou célébration
               quand le livre est terminé. */}
-          <div className="mt-12 rounded-[22px] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-6 text-center space-y-3 select-none">
+          <div className="mt-12 rounded-[22px] border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-6 text-center space-y-3 select-none">
             {activeChapterIndex < story.chapters.length - 1 ? (
               <>
                 <p className="plume-hand text-[22px] text-[#6A2FCF] dark:text-[#9B78EA] -rotate-2 leading-none">
@@ -2544,7 +2556,7 @@ export default function ReadingView({
                 <button
                   id="end-of-chapter-next"
                   onClick={() => setActiveChapterIndex(activeChapterIndex + 1)}
-                  className="w-full sm:w-auto sm:min-w-[260px] mx-auto px-6 min-h-[48px] rounded-full bg-[#9B78EA] text-[#241A14] border-[1.5px] border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[14px] font-extrabold active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto sm:min-w-[260px] mx-auto px-6 min-h-[48px] rounded-full bg-[#9B78EA] text-[#241A14] border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[14px] font-extrabold active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition flex items-center justify-center gap-2"
                 >
                   <span className="truncate max-w-[220px]">
                     Chapitre suivant{story.chapters[activeChapterIndex + 1]?.title ? ` : ${story.chapters[activeChapterIndex + 1].title}` : ''}
@@ -2575,14 +2587,14 @@ export default function ReadingView({
                     <button
                       id="end-of-book-like"
                       onClick={() => onToggleStoryLike(story.id)}
-                      className={`px-5 min-h-[44px] whitespace-nowrap shrink-0 rounded-full border-[1.5px] border-[#ECE7F3] text-[13px] font-extrabold transition ${isLiked ? 'bg-[#EBE4FB] text-[#241A14]' : 'bg-[#9B78EA] text-[#241A14] shadow-[0_2px_12px_rgba(124,58,237,0.08)]'}`}
+                      className={`px-5 min-h-[44px] whitespace-nowrap shrink-0 rounded-full border border-[#ECE7F3] text-[13px] font-extrabold transition ${isLiked ? 'bg-[#EBE4FB] text-[#241A14]' : 'bg-[#9B78EA] text-[#241A14] shadow-[0_2px_12px_rgba(124,58,237,0.08)]'}`}
                     >
                       {isLiked ? '❤️ Aimé' : "❤️ J'ai aimé"}
                     </button>
                     <button
                       id="end-of-book-follow"
                       onClick={() => onFollowAuthor(story.authorId)}
-                      className="px-5 min-h-[44px] rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-transparent text-[#241A14] dark:text-[#F1E8DA] text-[13px] font-extrabold hover:bg-[#EFE6D6] dark:hover:bg-[#3A2F27] transition"
+                      className="px-5 min-h-[44px] rounded-full border border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-transparent text-[#241A14] dark:text-[#F1E8DA] text-[13px] font-extrabold hover:bg-[#EFE6D6] dark:hover:bg-[#3A2F27] transition"
                     >
                       Suivre {story.authorName || "l'auteur"}
                     </button>
@@ -2605,7 +2617,7 @@ export default function ReadingView({
               id="prev-chapter-btn"
               disabled={activeChapterIndex === 0}
               onClick={() => setActiveChapterIndex(activeChapterIndex - 1)}
-              className={`flex items-center space-x-1 px-4 min-h-[44px] rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-transparent text-[13px] font-extrabold select-none cursor-pointer ${
+              className={`flex items-center space-x-1 px-4 min-h-[44px] rounded-full border border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-transparent text-[13px] font-extrabold select-none cursor-pointer ${
                 activeChapterIndex === 0 
                   ? 'opacity-40 cursor-not-allowed' 
                   : 'hover:bg-[#EFE6D6] dark:hover:bg-[#3A2F27]'
@@ -2617,7 +2629,7 @@ export default function ReadingView({
 
             {/* Repère de position dans l'œuvre : chapitre courant (le pourcentage
                 de lecture a été retiré). */}
-            <span className="text-[13px] font-sans font-extrabold px-4 py-1.5 bg-[#EBE4FB] text-[#241A14] border-[1.5px] border-[#ECE7F3] rounded-full -rotate-2">
+            <span className="text-[13px] font-sans font-extrabold px-4 py-1.5 bg-[#EBE4FB] text-[#241A14] border border-[#ECE7F3] rounded-full -rotate-2">
               Chapitre {activeChapterIndex + 1} / {story.chapters.length}
             </span>
 
@@ -2625,7 +2637,7 @@ export default function ReadingView({
               id="next-chapter-btn"
               disabled={activeChapterIndex === story.chapters.length - 1}
               onClick={() => setActiveChapterIndex(activeChapterIndex + 1)}
-              className={`flex items-center space-x-1 px-4 min-h-[44px] rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-transparent text-[13px] font-extrabold select-none cursor-pointer ${
+              className={`flex items-center space-x-1 px-4 min-h-[44px] rounded-full border border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-transparent text-[13px] font-extrabold select-none cursor-pointer ${
                 activeChapterIndex === story.chapters.length - 1 
                   ? 'opacity-40 cursor-not-allowed' 
                   : 'hover:bg-[#EFE6D6] dark:hover:bg-[#3A2F27]'
@@ -2638,7 +2650,7 @@ export default function ReadingView({
 
           {/* Author follow Card & Engagement buttons (HIDDEN IN IMMERSIVE) */}
           {!isImmersive && (
-            <div className="mt-10 p-5 rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="mt-10 p-5 rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] flex flex-col sm:flex-row items-center justify-between gap-4">
               
               <div className="flex items-center space-x-3 text-left">
                 <img
@@ -2670,7 +2682,7 @@ export default function ReadingView({
                 <button
                   id="reader-follow-author-btn"
                   onClick={() => onFollowAuthor(story.authorId)}
-                  className={`px-4 min-h-[44px] whitespace-nowrap shrink-0 rounded-full border-[1.5px] border-[#ECE7F3] text-[13px] font-extrabold transition-all flex items-center space-x-1 ${
+                  className={`px-4 min-h-[44px] whitespace-nowrap shrink-0 rounded-full border border-[#ECE7F3] text-[13px] font-extrabold transition-all flex items-center space-x-1 ${
                     isFollowing
                       ? 'bg-[#EFE6D6] dark:bg-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA]'
                       : 'bg-[#9B78EA] text-[#241A14] shadow-[0_2px_12px_rgba(124,58,237,0.08)]'
@@ -2791,7 +2803,7 @@ export default function ReadingView({
               <button
                 id="drawer-chapters-btn"
                 onClick={() => setIsChaptersOpen(true)}
-                className="flex items-center justify-center space-x-2 min-h-[48px] px-4 bg-[#FBF7EF] dark:bg-[#1E1814] hover:bg-[#EFE6D6] dark:hover:bg-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-full text-[13px] font-extrabold transition-all cursor-pointer"
+                className="flex items-center justify-center space-x-2 min-h-[48px] px-4 bg-[#FBF7EF] dark:bg-[#1E1814] hover:bg-[#EFE6D6] dark:hover:bg-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-full text-[13px] font-extrabold transition-all cursor-pointer"
               >
                 <BookOpen className="w-4 h-4" />
                 <span>Index ({story.chapters.length})</span>
@@ -2800,7 +2812,7 @@ export default function ReadingView({
               <button
                 id="drawer-comments-btn"
                 onClick={() => setIsCommentsOpen(true)}
-                className="flex items-center justify-center space-x-2 min-h-[48px] px-4 bg-[#9B78EA] text-[#241A14] border-[1.5px] border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] rounded-full text-[13px] font-extrabold transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer"
+                className="flex items-center justify-center space-x-2 min-h-[48px] px-4 bg-[#9B78EA] text-[#241A14] border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] rounded-full text-[13px] font-extrabold transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>Commentaires ({chapterComments.length})</span>
@@ -2841,7 +2853,7 @@ export default function ReadingView({
               <button
                 id="close-comments-drawer"
                 onClick={() => { setIsCommentsOpen(false); setCommentParagraph(null); }}
-                className="shrink-0 whitespace-nowrap px-4 min-h-[44px] rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-transparent text-[13px] font-extrabold"
+                className="shrink-0 whitespace-nowrap px-4 min-h-[44px] rounded-full border border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-transparent text-[13px] font-extrabold"
               >
                 Fermer
               </button>
@@ -2850,7 +2862,7 @@ export default function ReadingView({
             <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 pb-20 scrollbar-none">
               {drawerComments.length === 0 ? (
                 <div className="text-center py-16 px-4">
-                  <div className="w-14 h-14 rounded-full bg-[#EBE4FB] border-[1.5px] border-[#ECE7F3] flex items-center justify-center mx-auto mb-3 -rotate-6">
+                  <div className="w-14 h-14 rounded-full bg-[#EBE4FB] border border-[#ECE7F3] flex items-center justify-center mx-auto mb-3 -rotate-6">
                     <MessageCircle className="w-6 h-6 text-[#241A14]" />
                   </div>
                   <h4 className="font-serif font-bold text-[18px] tracking-[-0.02em]">Aucun retour pour l'instant</h4>
@@ -2874,7 +2886,7 @@ export default function ReadingView({
                             }
                             setIsCommentsOpen(false);
                           }}
-                          className="w-8 h-8 rounded-full object-cover border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] cursor-pointer hover:scale-105 transition-transform"
+                          className="w-8 h-8 rounded-full object-cover border border-[#ECE7F3] dark:border-[#3A2F27] cursor-pointer hover:scale-105 transition-transform"
                           referrerPolicy="no-referrer"
                           title="Consulter le profil"
                         />
@@ -2973,12 +2985,12 @@ export default function ReadingView({
                   onChange={(e) => setNewCommentText(e.target.value)}
                   placeholder="Écrivez votre commentaire..."
                   rows={2}
-                  className="flex-1 bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] p-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] resize-none"
+                  className="flex-1 bg-[#FBF7EF] dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] p-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] resize-none"
                 />
                 <button
                   type="submit"
                   disabled={!newCommentText.trim()}
-                  className={`bg-[#9B78EA] text-[#241A14] border-[1.5px] border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[13px] font-extrabold px-4 min-h-[44px] rounded-full transition flex items-center space-x-1 ${
+                  className={`bg-[#9B78EA] text-[#241A14] border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[13px] font-extrabold px-4 min-h-[44px] rounded-full transition flex items-center space-x-1 ${
                     !newCommentText.trim() ? 'opacity-40 cursor-not-allowed' : ''
                   }`}
                 >
@@ -3013,7 +3025,7 @@ export default function ReadingView({
               
               <button
                 onClick={() => setIsChaptersOpen(false)}
-                className="px-4 min-h-[44px] rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-transparent text-[13px] font-extrabold cursor-pointer"
+                className="px-4 min-h-[44px] rounded-full border border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-transparent text-[13px] font-extrabold cursor-pointer"
               >
                 Fermer
               </button>
@@ -3078,7 +3090,7 @@ export default function ReadingView({
         <div className="fixed inset-0 z-55 flex items-center justify-center animate-fade-in p-4 text-left">
           <div className="absolute inset-0 bg-[#241A14]/70" onClick={() => setIsLyricardOpen(false)} />
           
-          <div className="relative w-full max-w-4xl bg-[#FAF8FD] dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] rounded-[24px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none p-6 md:p-8 shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+          <div className="relative w-full max-w-4xl bg-[#FAF8FD] dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] rounded-[24px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none p-6 md:p-8 shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
             
             {/* Header title */}
             <div className="flex justify-between items-start gap-3 mb-6">
@@ -3091,7 +3103,7 @@ export default function ReadingView({
               </div>
               <button
                 onClick={() => setIsLyricardOpen(false)}
-                className="min-h-[44px] px-4 shrink-0 whitespace-nowrap bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-full text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] cursor-pointer"
+                className="min-h-[44px] px-4 shrink-0 whitespace-nowrap bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-full text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] cursor-pointer"
               >
                 Fermer
               </button>
@@ -3101,13 +3113,13 @@ export default function ReadingView({
             <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 md:grid-cols-2 content-start gap-8 pb-4 scrollbar-none px-1">
               
               {/* Left Column: Live render card using responsive canvas */}
-              <div className="flex flex-col items-center justify-center shrink-0 bg-[#F5F2FD] dark:bg-[#1E1814] p-4 rounded-[20px] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] space-y-3">
+              <div className="flex flex-col items-center justify-center shrink-0 bg-[#F5F2FD] dark:bg-[#1E1814] p-4 rounded-[20px] border border-[#ECE7F3] dark:border-[#3A2F27] space-y-3">
                 <div className="w-full flex items-center justify-between text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">
                   <span>Aperçu avant téléchargement</span>
                   <button
                     type="button"
                     onClick={() => drawPlumeCard(previewCanvasRef.current)}
-                    className="px-2.5 py-1 rounded-full min-h-[36px] border-[1.5px] border-[#ECE7F3] bg-[#FBF7EF] text-[#241A14] dark:bg-[#1E1814] dark:text-[#F1E8DA] transition"
+                    className="px-2.5 py-1 rounded-full min-h-[36px] border border-[#ECE7F3] bg-[#FBF7EF] text-[#241A14] dark:bg-[#1E1814] dark:text-[#F1E8DA] transition"
                   >
                     Actualiser
                   </button>
@@ -3134,7 +3146,7 @@ export default function ReadingView({
                       onChange={(e) => setLyricText(e.target.value)}
                       maxLength={350}
                       rows={3}
-                      className="w-full text-[14px] p-3 rounded-xl border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FAF8FD] dark:bg-[#1E1814]/60 text-[#241A14] dark:text-[#F1E8DA] font-serif leading-relaxed focus:ring-2 focus:ring-[#7C3AED] outline-none resize-none"
+                      className="w-full text-[14px] p-3 rounded-xl border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FAF8FD] dark:bg-[#1E1814]/60 text-[#241A14] dark:text-[#F1E8DA] font-serif leading-relaxed focus:ring-2 focus:ring-[#7C3AED] outline-none resize-none"
                     />
                   </div>
 
@@ -3265,7 +3277,7 @@ export default function ReadingView({
                       navigator.clipboard.writeText(`« ${lyricText} »\n— ${story.title.toUpperCase()} (De ${story.authorName})`);
                       showToast('Citation copiée au presse-papiers !');
                     }}
-                    className="w-11 h-11 shrink-0 flex items-center justify-center bg-[#EBE4FB] hover:bg-[#D7C9F7] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] rounded-full transition cursor-pointer"
+                    className="w-11 h-11 shrink-0 flex items-center justify-center bg-[#EBE4FB] hover:bg-[#D7C9F7] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] rounded-full transition cursor-pointer"
                     title="Copier le texte formaté"
                     aria-label="Copier le texte formaté"
                   >

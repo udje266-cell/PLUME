@@ -57,7 +57,7 @@ export default function LiveReadingProgress({ userId, storyId, groupId, embedded
   // bandeau explicatif qui mangeait le haut de la discussion.
   // Dans le lecteur : rien à montrer tant que personne d'autre ne lit ce livre.
   if (storyId && !userId && !groupId && !rows.length) return null;
-  if (groupId && !failed && !rows.length) return <p role="status" className="shrink-0 px-4 py-1.5 text-[10px] text-[#6A2FCF] dark:text-[#B9A2F1] bg-[#F5F2FD] dark:bg-[#1E1814] border-b border-[#ECE7F3] dark:border-[#3A2F27]">📖 Lecture en direct · personne ne lit en ce moment</p>;
+  if (groupId && !failed && !rows.length) return <p role="status" className="shrink-0 px-4 py-1.5 text-[11px] text-[#6A2FCF] dark:text-[#B9A2F1] bg-[#F5F2FD] dark:bg-[#1E1814] border-b border-[#ECE7F3] dark:border-[#3A2F27]">📖 Lecture en direct · personne ne lit en ce moment</p>;
   return <section aria-label={embedded ? "Progression partagée" : "Lecture en direct"} className={`shrink-0 p-3 ${groupId ? 'border-b border-[#ECE7F3] dark:border-[#3A2F27]' : 'rounded-xl border border-[#ECE7F3] dark:border-[#3A2F27]'} bg-[#F5F2FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] text-xs space-y-2 max-h-44 overflow-y-auto`}>
     {!embedded && <p className="font-bold">Lecture en direct</p>}
     {failed ? <p>Connexion interrompue. Nouvelle tentative automatique.</p> : !rows.length ?

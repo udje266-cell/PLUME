@@ -38,10 +38,10 @@ export default function InstallPrompt() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-[2147481000] px-3 pointer-events-none" style={{ paddingBottom: 'calc(0.6rem + env(safe-area-inset-bottom))' }}>
-      <div className="pointer-events-auto mx-auto max-w-md bg-white dark:bg-[#15131c] border border-gray-200 dark:border-purple-900/30 rounded-2xl shadow-2xl p-3 flex items-center gap-3 animate-slide-up">
+      <div className="pointer-events-auto mx-auto max-w-md bg-white dark:bg-[#15131c] border border-gray-200 dark:border-purple-900/30 rounded-2xl shadow-[0_4px_16px_rgba(124,58,237,0.12)] p-3 flex items-center gap-3 animate-slide-up">
         <img src="/app-icon.png" alt="PLUME" className="w-11 h-11 rounded-xl shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-black text-gray-900 dark:text-white leading-tight">Installer PLUME</p>
+          <p className="text-[13px] font-bold text-gray-900 dark:text-white leading-tight">Installer PLUME</p>
           {iosHint ? (
             <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-snug mt-0.5 flex items-center flex-wrap gap-x-1">
               Touche <Share className="inline w-3.5 h-3.5 -mt-0.5 text-[#7C3AED]" /> puis <span className="font-bold">« Sur l'écran d'accueil »</span> <Plus className="inline w-3.5 h-3.5 -mt-0.5 text-[#7C3AED]" />
@@ -53,7 +53,7 @@ export default function InstallPrompt() {
         {!iosHint && (
           <button
             onClick={async () => { const ok = await promptInstall(); if (ok) dismiss(); }}
-            className="shrink-0 flex items-center gap-1.5 bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-black uppercase tracking-wide px-3 py-2 rounded-xl"
+            className="shrink-0 flex items-center gap-1.5 bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold px-3 py-2 rounded-xl"
           >
             <Download className="w-3.5 h-3.5" /> Installer
           </button>

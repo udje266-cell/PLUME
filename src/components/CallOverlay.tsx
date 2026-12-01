@@ -72,7 +72,7 @@ export default function CallOverlay({
           )}
         </div>
         <h2 className="text-2xl font-bold text-white">{name}</h2>
-        <p className="text-sm text-purple-300 font-medium tracking-wide flex items-center gap-2">
+        <p className="text-sm text-purple-300 font-medium flex items-center gap-2">
           <Phone className="w-4 h-4" /> {label}
         </p>
       </div>
@@ -84,7 +84,7 @@ export default function CallOverlay({
             <button
               id="call-reject-btn"
               onClick={onReject}
-              className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-lg active:scale-95 transition"
+              className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 transition"
               aria-label="Refuser"
             >
               <PhoneOff className="w-7 h-7 text-white" />
@@ -92,7 +92,7 @@ export default function CallOverlay({
             <button
               id="call-accept-btn"
               onClick={onAccept}
-              className="w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-700 flex items-center justify-center shadow-lg active:scale-95 transition animate-bounce"
+              className="w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 transition animate-bounce"
               aria-label="Accepter"
             >
               <Phone className="w-7 h-7 text-white" />
@@ -104,7 +104,7 @@ export default function CallOverlay({
               <button
                 id="call-mute-btn"
                 onClick={() => setMuted(onToggleMute())}
-                className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition ${muted ? 'bg-white text-zinc-900' : 'bg-zinc-700 text-white hover:bg-zinc-600'}`}
+                className={`w-14 h-14 rounded-full flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 transition ${muted ? 'bg-white text-zinc-900' : 'bg-zinc-700 text-white hover:bg-zinc-600'}`}
                 aria-label={muted ? 'Réactiver le micro' : 'Couper le micro'}
               >
                 {muted ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
@@ -114,7 +114,7 @@ export default function CallOverlay({
               <button
                 id="call-noise-btn"
                 onClick={() => { const next = !noiseOn; setNoiseOn(next); onToggleNoise?.(next); }}
-                className={`relative w-14 h-14 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition ${noiseOn ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-zinc-700 text-white hover:bg-zinc-600'}`}
+                className={`relative w-14 h-14 rounded-full flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 transition ${noiseOn ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-zinc-700 text-white hover:bg-zinc-600'}`}
                 aria-label={noiseOn ? 'Désactiver le réducteur de bruit' : 'Activer le réducteur de bruit'}
                 title={noiseOn ? 'Réducteur de bruit : activé' : 'Réducteur de bruit : désactivé'}
               >
@@ -125,7 +125,7 @@ export default function CallOverlay({
             <button
               id="call-hangup-btn"
               onClick={onHangup}
-              className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-lg active:scale-95 transition"
+              className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] active:scale-95 transition"
               aria-label="Raccrocher"
             >
               <PhoneOff className="w-7 h-7 text-white" />
