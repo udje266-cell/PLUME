@@ -84,14 +84,28 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
     { tab: 'achievements', label: 'Succès', Icon: Trophy },
   ];
 
-  const onTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
+  const touchStartY = useRef<number | null>(null);
+  const swipeAxis = useRef<'x' | 'y' | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+    swipeAxis.current = null;
+  };
   const onTouchMove = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
-    setDragX(Math.min(0, e.touches[0].clientX - touchStartX.current));
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const dx = e.touches[0].clientX - touchStartX.current;
+    const dy = e.touches[0].clientY - touchStartY.current;
+    // On ne decide l'axe qu'une fois : un geste vertical reste un defilement.
+    if (!swipeAxis.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+      swipeAxis.current = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    }
+    if (swipeAxis.current === 'x') setDragX(Math.min(0, dx));
   };
   const onTouchEnd = () => {
     if (dragX < -SWIPE_CLOSE_PX) onClose();
     touchStartX.current = null;
+    touchStartY.current = null;
+    swipeAxis.current = null;
     setDragX(0);
   };
 
@@ -100,7 +114,7 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
       <div
         aria-hidden
         onClick={onClose}
-        className={`absolute inset-0 z-40 bg-[#241A14]/40 dark:bg-black/55 transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        className={`fixed inset-0 z-40 bg-[#241A14]/40 dark:bg-black/55 transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
       />
       <aside
         ref={panelRef}
@@ -112,9 +126,9 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
         style={dragX ? { transform: `translateX(${dragX}px)`, transition: 'none' } : undefined}
-        className={`absolute inset-y-0 left-0 z-50 w-[84%] max-w-[340px] flex flex-col bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] rounded-r-[24px] shadow-[8px_0_32px_rgba(36,26,20,0.10)] dark:shadow-[8px_0_32px_rgba(0,0,0,0.4)] transition-transform duration-300 ease-out pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ${isOpen ? 'translate-x-0' : '-translate-x-full invisible'}`}
+        className={`fixed inset-y-0 left-0 z-50 h-[100dvh] w-[84%] max-w-[340px] flex flex-col bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] rounded-r-[24px] shadow-[8px_0_32px_rgba(36,26,20,0.10)] dark:shadow-[8px_0_32px_rgba(0,0,0,0.4)] transition-transform duration-300 ease-out pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ${isOpen ? 'translate-x-0' : '-translate-x-full invisible'}`}
       >
-        <div className="flex-1 overflow-y-auto overscroll-contain">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]">
           {/* En-tete : profil compact */}
           <div className="px-4 pt-4 pb-2">
             <div className="flex items-start gap-3 p-3 rounded-[20px] bg-[#F3EFF9] dark:bg-[#1E1814]">
