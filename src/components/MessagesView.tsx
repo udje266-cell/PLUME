@@ -865,15 +865,9 @@ export default function MessagesView({
       const navH = document.getElementById('plume-bottom-nav')?.offsetHeight;
       if (typeof top === 'number' && top >= 0 && top < 400) root.style.setProperty('--plume-msg-top', `${Math.round(top)}px`);
       if (navH) root.style.setProperty('--plume-nav-h', `${Math.round(navH)}px`);
-      // Marges du conteneur parent sous la carte : on les retranche pour que le
-      // document ne depasse jamais l'ecran (sinon defilement parasite de la page).
-      requestAnimationFrame(() => {
-        const card = messagingCardRef.current;
-        if (!card || window.innerWidth >= 768) { root.style.setProperty('--plume-msg-extra', '0px'); return; }
-        const current = parseFloat(root.style.getPropertyValue('--plume-msg-extra')) || 0;
-        const overflow = document.documentElement.scrollHeight - window.innerHeight;
-        if (overflow > 0 && overflow < 200) root.style.setProperty('--plume-msg-extra', `${Math.round(current + overflow)}px`);
-      });
+      // Hauteur calculee uniquement depuis le haut de la carte et la barre du bas :
+      // l'ancien correctif cumulatif rapetissait la carte a chaque mesure.
+      root.style.setProperty('--plume-msg-extra', '0px');
     };
     setVars();
     const t1 = window.setTimeout(setVars, 200);
