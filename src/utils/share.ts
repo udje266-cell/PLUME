@@ -5,36 +5,40 @@
 
 /**
  * Partage de récits : URL réelle, Web Share API native et liens d'intention
- * vers les réseaux. Remplace l'ancien partage factice (alertes + domaine
- * inexistant `plume.app`).
+ * vers les réseaux.
  */
 
-// URL PUBLIQUE CANONIQUE de PLUME : le backend deploye sert AUSSI la SPA et gere
-// les liens profonds (`?recit=`, `?joingroup=`). C'est le repli ultime garanti
-// pour que les liens partages aient TOUJOURS un domaine reel et fonctionnel
-// (notamment dans l'app native, ou window.location.origin = localhost/capacitor
-// et ou VITE_API_URL peut ne pas etre injecte au build). A mettre a jour ici en
-// cas de domaine personnalise.
-const PLUME_PUBLIC_URL = 'https://plume-app-fudd.onrender.com';
+/** Retire les barres obliques finales d'une URL. */
+const trimSlash = (url: string): string => url.replace(/\/+$/, '');
+const isHttpUrl = (url: string): boolean => /^https?:\/\//i.test(url);
+
+/** Vrai dans l'app native Capacitor (origine `https://localhost` / `capacitor://`). */
+function isNativeApp(): boolean {
+  try {
+    const cap = (window as Window & { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+    return !!cap?.isNativePlatform?.();
+  } catch {
+    return false;
+  }
+}
 
 /**
- * URL de base réelle et atteignable de l'application. Renvoie TOUJOURS un domaine
- * absolu (jamais une chaine vide ni un lien sans hote) :
- *  1. en web, l'origine courante si elle est partageable (le backend sert la SPA) ;
- *  2. sinon `VITE_API_URL` si fourni au build ;
- *  3. sinon l'URL publique canonique ci-dessus.
+ * URL de base de l'application pour les liens partagés :
+ *  1. `VITE_PUBLIC_URL` si configurée au build (domaine public explicite) ;
+ *  2. en web, l'origine courante (`window.location.origin`) ;
+ *  3. dans l'app native, `VITE_API_URL` (le backend sert aussi la SPA) ;
+ *  4. à défaut, l'origine courante.
+ * Aucun domaine n'est codé en dur.
  */
 export function appBaseUrl(): string {
-  try {
-    const origin = window.location.origin || '';
-    const isShareable = /^https?:\/\//i.test(origin) && !/localhost|127\.0\.0\.1|0\.0\.0\.0/i.test(origin);
-    if (isShareable) return origin.replace(/\/+$/, '');
-  } catch {
-    /* window indisponible */
-  }
+  const publicUrl = ((import.meta.env.VITE_PUBLIC_URL as string | undefined) || '').trim();
+  if (isHttpUrl(publicUrl)) return trimSlash(publicUrl);
+  let origin = '';
+  try { origin = window.location.origin || ''; } catch { /* window indisponible */ }
+  if (isHttpUrl(origin) && !isNativeApp()) return trimSlash(origin);
   const apiUrl = ((import.meta.env.VITE_API_URL as string | undefined) || '').trim();
-  if (/^https?:\/\//i.test(apiUrl)) return apiUrl.replace(/\/+$/, '');
-  return PLUME_PUBLIC_URL;
+  if (isHttpUrl(apiUrl)) return trimSlash(apiUrl);
+  return trimSlash(origin);
 }
 
 /** Lien profond réel vers un récit. Format par CHEMIN (`/r/<id>`) pour permettre

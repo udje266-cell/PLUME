@@ -12,6 +12,14 @@ import Logo from './Logo';
 import GoogleSignInButton from './GoogleSignInButton';
 
 // La connexion Google n'apparaît que si un Client ID est configuré au build.
+type GenderChoice = 'Homme' | 'Femme' | 'Autre' | 'NonPrecise';
+const GENDER_CHOICES: { value: GenderChoice; label: string }[] = [
+  { value: 'Femme', label: 'Femme' },
+  { value: 'Homme', label: 'Homme' },
+  { value: 'Autre', label: 'Autre' },
+  { value: 'NonPrecise', label: 'Préfère ne pas dire' },
+];
+
 const GOOGLE_ENABLED = !!(import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined);
 
 interface AuthViewProps {
@@ -41,7 +49,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
   const [birthDate, setBirthDate] = useState('');
-  const [gender, setGender] = useState<'Homme' | 'Femme'>('Homme');
+  const [gender, setGender] = useState<GenderChoice | ''>('');
   const [role, setRole] = useState<'Lecteur' | 'Auteur'>('Lecteur');
   const [favoriteGenres, setFavoriteGenres] = useState<string[]>([]);
   
@@ -98,7 +106,6 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
       setSuccessMsg('Connexion réussie !');
       onLoginSuccess(data.user);
     } catch (error: any) {
-      console.error(error);
       setErrorMsg(error?.message || 'Connexion impossible.');
     } finally {
       setIsLoading(false);
@@ -131,6 +138,11 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
       return;
     }
 
+    if (!gender) {
+      setErrorMsg('Choisissez une option pour « Genre ».');
+      return;
+    }
+
     if (password.length < 8 || !/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
       setErrorMsg('Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre.');
       return;
@@ -157,7 +169,8 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         signUpDate: new Date().toISOString().split('T')[0],
         favoriteGenres,
         birthDate,
-        gender
+        // Le modele ne connait que Homme/Femme : les autres choix restent non renseignes.
+        gender: gender === 'Homme' || gender === 'Femme' ? gender : undefined
       });
 
       setMode('otp');
@@ -168,13 +181,12 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
       if (typeof data.devCode === 'string' && /^\d{6}$/.test(data.devCode)) {
         setOtpCode(data.devCode.split(''));
         setSuccessMsg(data.emailError
-          ? "L'e-mail n'a pas pu être envoyé : code pré-rempli, touchez « Vérifier le Code »."
+          ? "L'e-mail n'a pas pu être envoyé : code pré-rempli, touchez « Vérifier le code »."
           : 'Code de validation pré-rempli. Touchez « Vérifier le Code ».');
       } else {
-        setSuccessMsg(data.message || 'Code OTP envoyé par e-mail.');
+        setSuccessMsg(data.message || 'Code de validation envoyé par e-mail.');
       }
     } catch (error: any) {
-      console.error(error);
       setErrorMsg(error?.message || "Impossible d'envoyer le code OTP.");
     } finally {
       setIsLoading(false);
@@ -198,9 +210,8 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
       const data = await apiPost('/api/auth/otp/request', { email: email.trim().toLowerCase(), reason: 'reset' }, 45000);
       setOtpReason('reset');
       setMode('otp');
-      setSuccessMsg(data.message || 'Code OTP envoyé par e-mail.');
+      setSuccessMsg(data.message || 'Code de validation envoyé par e-mail.');
     } catch (error: any) {
-      console.error(error);
       setErrorMsg(error?.message || "Impossible d'envoyer le code OTP.");
     } finally {
       setIsLoading(false);
@@ -229,7 +240,6 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
       setMode('login');
       setSuccessMsg('Votre mot de passe a été réinitialisé. Vous pouvez vous connecter.');
     } catch (error: any) {
-      console.error(error);
       setErrorMsg(error?.message || 'Réinitialisation impossible.');
     } finally {
       setIsLoading(false);
@@ -269,7 +279,6 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         setSuccessMsg('Code validé. Choisissez maintenant un nouveau mot de passe.');
       }
     } catch (error: any) {
-      console.error(error);
       setErrorMsg(error?.message || (otpReason === 'register' ? 'Inscription impossible.' : 'Code invalide ou expiré.'));
     } finally {
       setIsLoading(false);
@@ -285,7 +294,6 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
       setSuccessMsg(data.message || 'Nouveau code OTP envoyé par e-mail.');
       setTimeout(() => setSuccessMsg(''), 5000);
     } catch (error: any) {
-      console.error(error);
       setErrorMsg(error?.message || "Impossible de renvoyer le code OTP.");
     } finally {
       setIsLoading(false);
@@ -398,7 +406,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
       {/* Main card panel. Sur desktop : plus large, plus aere, champs et titres
           agrandis (variantes lg: ciblant les input/h2/label descendants) pour un
           vrai rendu web ; sur mobile, la carte compacte reste identique. */}
-      <div className="w-full max-w-sm lg:max-w-[420px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[22px] p-6 shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none lg:p-0 lg:shadow-none lg:border-0 lg:bg-transparent lg:dark:bg-transparent relative overflow-hidden transition-all duration-300 lg:[&_h2]:text-[34px]">
+      <div className="w-full max-w-sm lg:max-w-[420px] bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[22px] p-6 shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none lg:p-0 lg:shadow-none lg:border-0 lg:bg-transparent lg:dark:bg-transparent relative overflow-hidden transition-all duration-300 lg:[&_h2]:text-[34px]">
         
         {/* Decorative Top Accent line (masque sur desktop : la carte englobante
             porte deja son propre cadre). */}
@@ -421,7 +429,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Adresse E-mail</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Adresse e-mail</label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
                     <Mail className="w-4 h-4" />
@@ -434,14 +442,14 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="nom@exemple.com"
-                    className="w-full pl-10 pr-4 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    className="w-full pl-10 pr-4 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center">
-                  <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Mot de Passe</label>
+                  <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Mot de passe</label>
                   <button
                     type="button"
                     onClick={() => {
@@ -465,11 +473,13 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-10 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    className="w-full pl-10 pr-10 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                    aria-pressed={showPassword}
                     className="absolute inset-y-0 right-1 w-11 flex items-center justify-center text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -555,7 +565,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Alex_Plume_21"
-                    className="w-full pl-10 pr-4 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    className="w-full pl-10 pr-4 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                 </div>
               </div>
@@ -574,7 +584,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="contact@plume.ovh"
-                    className="w-full pl-10 pr-4 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    className="w-full pl-10 pr-4 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                 </div>
               </div>
@@ -589,46 +599,54 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Min. 8 caractères (lettre + chiffre)"
-                    className="w-full px-3 pr-10 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    placeholder="••••••••"
+                    aria-describedby="register-password-hint"
+                    className="w-full px-3 pr-12 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                    aria-pressed={showPassword}
                     className="absolute inset-y-0 right-1 w-11 flex items-center justify-center text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
-                </div>
+                  <p id="register-password-hint" className="text-[12px] leading-snug text-[#6B5A48] dark:text-[#B8A992] pl-1">8 caractères minimum, dont une lettre et un chiffre.</p>
+              </div>
               </div>
 
               <div className="space-y-1">
                 <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Date de naissance</label>
                 <input
                   type="date"
+                  lang="fr-FR"
+                  aria-label="Date de naissance (jj/mm/aaaa)"
                   required
                   value={birthDate}
                   max={new Date().toISOString().split('T')[0]}
                   onChange={(e) => setBirthDate(e.target.value)}
-                  className="w-full px-3 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden text-[#241A14] dark:text-[#F1E8DA]"
+                  className="w-full px-3 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden text-[#241A14] dark:text-[#F1E8DA]"
                 />
               </div>
 
               <div className="space-y-1">
                 <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] block mb-1">Genre</label>
-                <div className="grid grid-cols-2 gap-1.5 text-center">
-                  {(['Homme', 'Femme'] as const).map((g) => (
+                <div role="radiogroup" aria-label="Genre" className="grid grid-cols-2 gap-1.5 text-center">
+                  {GENDER_CHOICES.map(({ value: g, label }) => (
                     <button
                       type="button"
                       key={g}
+                      role="radio"
+                      aria-checked={gender === g}
                       onClick={() => setGender(g)}
                       className={`min-h-[44px] rounded-full text-[14px] font-bold transition-all border-[1.5px] ${
                         gender === g
                           ? 'bg-[#7C3AED] text-[#FAF8FD] border-[#ECE7F3]'
-                          : 'bg-[#EFE6D6] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-transparent dark:border-[#3A2F27]'
+                          : 'bg-[#F5F2FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-transparent dark:border-[#3A2F27]'
                       }`}
                     >
-                      {g}
+                      {label}
                     </button>
                   ))}
                 </div>
@@ -645,7 +663,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                       className={`min-h-[44px] rounded-full text-[14px] font-bold transition-all border-[1.5px] ${
                         role === r
                           ? 'bg-[#7C3AED] text-[#FAF8FD] border-[#ECE7F3]'
-                          : 'bg-[#EFE6D6] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-transparent dark:border-[#3A2F27]'
+                          : 'bg-[#F5F2FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-transparent dark:border-[#3A2F27]'
                       }`}
                     >
                       {r}
@@ -668,7 +686,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                         className={`min-h-[36px] text-[13px] px-3.5 rounded-full font-semibold transition-all border-[1.5px] ${
                           isSel
                             ? 'bg-[#EBE4FB] text-[#241A14] border-[#ECE7F3]'
-                            : 'bg-[#FBF7EF] dark:bg-[#1E1814] text-[#6B5A48] dark:text-[#B8A992] hover:text-[#241A14] border-[#CDBFAE] dark:border-[#3A2F27]'
+                            : 'bg-[#FAF8FD] dark:bg-[#1E1814] text-[#6B5A48] dark:text-[#B8A992] hover:text-[#241A14] border-[#CDBFAE] dark:border-[#3A2F27]'
                         }`}
                       >
                         {g}
@@ -736,7 +754,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="nom@exemple.com"
-                    className="w-full pl-10 pr-4 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    className="w-full pl-10 pr-4 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                 </div>
               </div>
@@ -796,11 +814,13 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 8 caractères (lettre + chiffre)"
-                    className="w-full pl-10 pr-10 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    className="w-full pl-10 pr-10 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                    aria-pressed={showPassword}
                     className="absolute inset-y-0 right-1 w-11 flex items-center justify-center text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -854,7 +874,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               <div className="inline-flex p-3 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#EBE4FB] text-[#241A14] mb-3 -rotate-6">
                 <KeyRound className="w-6 h-6" />
               </div>
-              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">Code OTP Secret</h2>
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">Code de validation</h2>
               <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">
                 Saisissez le code de validation reçu à <span className="font-bold text-[#241A14] dark:text-[#F1E8DA]">{email}</span>.
               </p>
@@ -864,7 +884,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
             <div className="p-3 bg-[#EBE4FB] dark:bg-[#5626A8]/40 border-[1.5px] border-[#7C3AED] dark:border-[#B9A2F1]/50 rounded-[14px] text-left rotate-[-0.5deg]">
               <p className="text-[13px] leading-relaxed text-[#5626A8] dark:text-[#EBE4FB]">
                 <span className="font-extrabold">E-mail envoyé.</span><br />
-                Saisissez le code de validation à 6 chiffres reçu par e-mail.
+                {successMsg || 'Saisissez le code de validation à 6 chiffres reçu par e-mail.'}
               </p>
             </div>
 
@@ -883,7 +903,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     onKeyDown={(e) => handleOtpKeyDown(e, idx)}
                     onPaste={(e) => handleOtpPaste(e, idx)}
                     onChange={(e) => handleOtpChange(e.target.value, idx)}
-                    className="w-11 h-14 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[12px] text-center font-serif text-[22px] font-bold focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
+                    className="w-11 h-14 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[12px] text-center font-serif text-[22px] font-bold focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden"
                   />
                 ))}
               </div>
@@ -894,18 +914,13 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                 </div>
               )}
 
-              {successMsg && (
-                <div className="text-[13px] p-3 bg-[#FFF3C4] dark:bg-[#2E2610] border-[1.5px] border-[#ECE7F3] dark:border-[#EBE4FB] text-[#241A14] dark:text-[#FFE89A] rounded-[14px] font-semibold text-center">
-                  {successMsg}
-                </div>
-              )}
 
               <button
                 onClick={() => handleVerifyOtp()}
                 disabled={isLoading}
                 className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-[#241A14] text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
-                <span>Vérifier le Code</span>
+                <span>Vérifier le code</span>
                 <Check className="w-4 h-4" />
               </button>
 

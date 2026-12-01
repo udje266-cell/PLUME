@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import Cropper from 'react-easy-crop';
 import type { Area } from 'react-easy-crop';
 import { 
@@ -49,6 +50,26 @@ const createImage = (url: string): Promise<HTMLImageElement> =>
     image.addEventListener('error', (error) => reject(error));
     image.src = url;
   });
+
+/** Chapitre importe d'un seul bloc : titre = premiere ligne non vide (retiree du texte), sinon nom du fichier. */
+const MAX_IMPORTED_TITLE = 120;
+/** Hauteur du menu ⋮ + barre de navigation basse (px). */
+const STORY_MENU_SPACE_NEEDED = 300;
+const singleChapterFromHtml = (html: string, fallbackTitle: string): { title: string; content: string } => {
+  try {
+    const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
+    const root = doc.body.firstElementChild;
+    const first = root ? Array.from(root.children).find((el) => (el.textContent || '').trim()) : undefined;
+    const line = (first?.textContent || '').trim();
+    if (first && line && line.length <= MAX_IMPORTED_TITLE) {
+      first.remove();
+      return { title: line, content: root!.innerHTML };
+    }
+  } catch {
+    /* parsing impossible : on garde le nom du fichier */
+  }
+  return { title: fallbackTitle, content: html };
+};
 
 const getCroppedImageFile = async (
   imageSrc: string,
@@ -128,6 +149,8 @@ export default function WriteView({
   const [selectedStoryToEdit, setSelectedStoryToEdit] = useState<Story | null>(null);
   const [managingStoryChapters, setManagingStoryChapters] = useState<Story | null>(null);
   const [expandedMenuStoryId, setExpandedMenuStoryId] = useState<string | null>(null);
+  // Menu ⋮ proche du bas de l'ecran (barre de navigation) : il s'ouvre vers le haut.
+  const [storyMenuOpensUp, setStoryMenuOpensUp] = useState(false);
   const [storyToDelete, setStoryToDelete] = useState<Story | null>(null);
   
   // Create / Edit Story Form fields
@@ -156,6 +179,8 @@ export default function WriteView({
   const [coverZoom, setCoverZoom] = useState(1);
   const [croppedCoverPixels, setCroppedCoverPixels] = useState<Area | null>(null);
   const [isUploadingCover, setIsUploadingCover] = useState(false);
+  const [coverUploadError, setCoverUploadError] = useState<string | null>(null);
+  const [coverPickError, setCoverPickError] = useState<string | null>(null);
 
   // Chapter editing screen (l'éditeur immersif gère titre/contenu en interne).
   // tomeId : tome cible quand on crée un NOUVEAU chapitre directement dans un
@@ -287,18 +312,20 @@ export default function WriteView({
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      alert('Veuillez sélectionner une image.');
+      setCoverUploadError(null);
+      setCoverPickError('Choisis un fichier image (JPG, PNG…).');
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("L'image ne doit pas dépasser 5 Mo.");
+      setCoverPickError("L'image ne doit pas dépasser 5 Mo.");
       return;
     }
 
     const imagePreviewUrl = URL.createObjectURL(file);
 
     setCoverImageSrc(imagePreviewUrl);
+    setCoverPickError(null);
     setCoverFileName(file.name || 'cover.jpg');
     setCoverCrop({ x: 0, y: 0 });
     setCoverZoom(1);
@@ -306,6 +333,7 @@ export default function WriteView({
   };
 
   const handleCancelCoverCrop = () => {
+    setCoverUploadError(null);
     if (coverImageSrc) {
       URL.revokeObjectURL(coverImageSrc);
     }
@@ -322,6 +350,7 @@ export default function WriteView({
 
     try {
       setIsUploadingCover(true);
+      setCoverUploadError(null);
 
       const croppedFile = await getCroppedImageFile(
         coverImageSrc,
@@ -334,7 +363,10 @@ export default function WriteView({
       handleCancelCoverCrop();
     } catch (error: any) {
       console.error('[PLUME] Erreur upload couverture Cloudinary:', error);
-      alert(error?.message || "Impossible d'envoyer la couverture. Réessayez.");
+      const msg = typeof error?.message === 'string' && !/[A-Z_]{6,}|cloudinary|HTTP/i.test(error.message)
+        ? error.message
+        : "Impossible d'envoyer la couverture pour le moment.";
+      setCoverUploadError(msg);
     } finally {
       setIsUploadingCover(false);
     }
@@ -535,6 +567,11 @@ export default function WriteView({
                 />
               </div>
 
+              {coverUploadError && (
+                <p role="alert" className="text-[12px] font-bold text-[#C2412A] dark:text-[#FF8A6E] bg-[#FBEAE5] dark:bg-[#2A1A14] rounded-xl px-3 py-2">
+                  {coverUploadError}
+                </p>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
@@ -551,7 +588,7 @@ export default function WriteView({
                   disabled={isUploadingCover}
                   className="py-2.5 rounded-xl bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-xs font-extrabold transition disabled:opacity-50"
                 >
-                  {isUploadingCover ? 'Envoi...' : 'Valider'}
+                  {isUploadingCover ? 'Envoi…' : coverUploadError ? 'Réessayer' : 'Valider'}
                 </button>
               </div>
             </div>
@@ -583,7 +620,7 @@ export default function WriteView({
         <div className="bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[22px] p-5 md:p-8 max-w-2xl mx-auto shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none text-left animate-fade-in">
           <div className="border-b border-gray-100 dark:border-gray-800 pb-4 mb-6">
             <h2 className="font-serif text-[26px] font-bold leading-tight tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA] flex items-center space-x-2">
-              <BookOpen className="w-5 h-5 text-purple-600" />
+              <BookOpen className="w-5 h-5 text-[#7C3AED] dark:text-[#B9A2F1]" />
               <span>{selectedStoryToEdit ? "Modifier le projet littéraire" : "Créer un nouveau projet littéraire"}</span>
             </h2>
             <p className="plume-hand text-[19px] leading-tight text-[#6B5A48] dark:text-[#B8A992] mt-1 -rotate-1">
@@ -682,9 +719,12 @@ export default function WriteView({
                   </div>
 
                   {isUploadingCover && (
-                    <p className="text-[10px] text-purple-600 font-bold">
-                      Envoi de la couverture en cours...
+                    <p className="text-[10px] text-[#7C3AED] dark:text-[#B9A2F1] font-bold">
+                      Envoi de la couverture en cours…
                     </p>
+                  )}
+                  {coverPickError && (
+                    <p role="alert" className="text-[11px] text-[#C2412A] dark:text-[#FF8A6E] font-bold">{coverPickError}</p>
                   )}
                 </div>
               </div>
@@ -743,7 +783,7 @@ export default function WriteView({
                 </select>
               </div>
 
-              <div>
+              <div className="col-span-full">
                 <label className="block text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992] mb-1.5">Format</label>
                 <select
                   id="create-story-format"
@@ -827,7 +867,7 @@ export default function WriteView({
                 id="cancel-story-creation"
                 type="button"
                 onClick={resetStoryForm}
-                className="px-4 min-h-[44px] rounded-full text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] underline underline-offset-4"
+                className="px-3 min-h-[44px] shrink-0 whitespace-nowrap rounded-full text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] underline underline-offset-4"
               >
                 Annuler
               </button>
@@ -835,7 +875,7 @@ export default function WriteView({
                 id="submit-story-btn"
                 type="submit"
                 disabled={creatingBusy}
-                className="bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-60 disabled:cursor-not-allowed rounded-full px-5 min-h-[44px] text-sm font-extrabold transition"
+                className="bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-60 disabled:cursor-not-allowed rounded-full px-5 min-h-[44px] text-sm leading-tight font-extrabold transition min-w-0"
               >
                 {creatingBusy ? 'Création…' : (selectedStoryToEdit ? "Sauvegarder les modifications" : "Valider et Créer l’œuvre")}
               </button>
@@ -916,13 +956,13 @@ export default function WriteView({
                 const canSplit = importPreview.split.length >= 2;
                 const importingNow = importState === 'saving';
                 const storyTomes = [...(story.tomes || [])].sort((a, b) => a.order - b.order);
-                return (
-                  <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 animate-fade-in">
+                return createPortal(
+                  <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 animate-fade-in">
                     <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => !importingNow && setImportPreview(null)} />
                     <div className="relative w-full max-w-md bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[22px] p-5 shadow-[0_2px_12px_rgba(124,58,237,0.08)] space-y-4">
                       <div>
                         <h3 className="font-serif text-lg font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] flex items-center gap-2">
-                          <FileText className="w-4 h-4 text-purple-600" /> Importer « {importPreview.fileName} »
+                          <FileText className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" /> Importer « {importPreview.fileName} »
                         </h3>
                         <p className="text-[11px] text-gray-400 mt-1">
                           Les chapitres sont créés en <b>brouillon</b> : tu les relis et les publies quand tu veux.
@@ -932,7 +972,7 @@ export default function WriteView({
                       {/* Tome cible : présent seulement si l'œuvre a des tomes. */}
                       {storyTomes.length > 0 && (
                         <div className="space-y-1">
-                          <label className="text-xs font-extrabold text-purple-500">Ranger dans</label>
+                          <label className="text-xs font-extrabold text-[#7C3AED] dark:text-[#B9A2F1]">Ranger dans</label>
                           <select
                             value={importTomeId}
                             onChange={(e) => setImportTomeId(e.target.value)}
@@ -945,8 +985,8 @@ export default function WriteView({
                       )}
 
                       {canSplit && (
-                        <div className="rounded-xl border border-purple-500/25 bg-purple-500/5 p-3">
-                          <p className="text-[11px] font-bold text-purple-700 dark:text-purple-300">
+                        <div className="rounded-xl border border-[#D7C9F7] dark:border-[#3A2F27] bg-[#F5F2FD] dark:bg-[#7C3AED]/10 p-3">
+                          <p className="text-[11px] font-bold text-[#7C3AED] dark:text-[#B9A2F1]">
                             📚 {importPreview.split.length} sections détectées dans le document.
                           </p>
                           <ul className="mt-1.5 space-y-0.5 max-h-28 overflow-y-auto">
@@ -972,7 +1012,7 @@ export default function WriteView({
                         )}
                         <button
                           disabled={importingNow}
-                          onClick={() => runImport([{ title: importPreview.fileName, content: importPreview.html }], story.id)}
+                          onClick={() => runImport([singleChapterFromHtml(importPreview.html, importPreview.fileName)], story.id)}
                           className={`w-full py-2.5 rounded-xl text-[13px] font-extrabold transition disabled:opacity-60 ${canSplit ? 'border border-gray-200 dark:border-[#3A2F27] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-zinc-900' : 'bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none'}`}
                         >
                           {importingNow ? 'Import…' : 'Importer en 1 seul chapitre'}
@@ -980,13 +1020,14 @@ export default function WriteView({
                         <button
                           disabled={importingNow}
                           onClick={() => setImportPreview(null)}
-                          className="w-full py-1.5 text-[11px] font-bold text-gray-400 hover:text-purple-600 transition"
+                          className="w-full min-h-[40px] py-1.5 text-[12px] font-bold text-[#6B5A48] dark:text-[#B8A992] hover:text-[#7C3AED] transition"
                         >
                           Annuler
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </div>,
+                  document.body,
                 );
               })()}
 
@@ -1004,7 +1045,7 @@ export default function WriteView({
                     <div className="flex items-center justify-between gap-2">
                       <div>
                         <h3 className="font-serif text-lg font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] flex items-center gap-1.5">
-                          <BookMarked className="w-3.5 h-3.5 text-purple-600" /> Tomes {tomes.length > 0 ? `(${tomes.length})` : ''}
+                          <BookMarked className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#B9A2F1]" /> Tomes {tomes.length > 0 ? `(${tomes.length})` : ''}
                         </h3>
                         <p className="text-[10px] text-gray-400 mt-0.5">Optionnel : regroupe tes chapitres en volumes (Tome 1, Tome 2…).</p>
                       </div>
@@ -1028,10 +1069,10 @@ export default function WriteView({
                           onChange={(e) => setTomeTitleInput(e.target.value)}
                           maxLength={200}
                           placeholder="Titre du tome (ex. Tome 1 : L'éveil)"
-                          className="flex-1 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-purple-500 dark:text-white"
+                          className="flex-1 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-[#9B78EA] dark:text-white"
                         />
                         <button type="submit" className="min-h-[44px] px-3 rounded-full bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-[12px] font-extrabold">Créer</button>
-                        <button type="button" onClick={() => { setShowTomeInput(false); setTomeTitleInput(''); }} className="text-gray-400 hover:text-purple-600 text-lg px-1 leading-none">×</button>
+                        <button type="button" onClick={() => { setShowTomeInput(false); setTomeTitleInput(''); }} className="text-gray-400 hover:text-[#7C3AED] text-lg px-1 leading-none">×</button>
                       </form>
                     )}
                     {tomes.length > 0 && (
@@ -1042,7 +1083,7 @@ export default function WriteView({
                             <div key={t.id} className="flex items-center gap-1.5 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-full px-3 py-1.5">
                               <span className="text-[11px] font-bold text-gray-800 dark:text-gray-100">{t.title}</span>
                               <span className="text-[9px] font-mono text-gray-400">{count} ch.</span>
-                              <button onClick={() => { const nt = window.prompt('Renommer le tome :', t.title); if (nt && nt.trim()) onRenameTome(story.id, t.id, nt.trim()); }} className="text-gray-400 hover:text-purple-600" title="Renommer"><Edit className="w-3 h-3" /></button>
+                              <button onClick={() => { const nt = window.prompt('Renommer le tome :', t.title); if (nt && nt.trim()) onRenameTome(story.id, t.id, nt.trim()); }} className="text-gray-400 hover:text-[#7C3AED]" title="Renommer"><Edit className="w-3 h-3" /></button>
                               <button onClick={() => { if (window.confirm(`Supprimer « ${t.title} » ? Ses chapitres seront conservés (remis hors tome).`)) onDeleteTome(story.id, t.id); }} className="text-gray-400 hover:text-red-500" title="Supprimer"><Trash2 className="w-3 h-3" /></button>
                             </div>
                           );
@@ -1164,8 +1205,8 @@ export default function WriteView({
                 // Mode tomes mais AUCUN tome encore : on invite à créer le premier.
                 if (tomes.length === 0) {
                   return (
-                    <div className="text-center py-10 border border-dashed border-purple-400/40 rounded-xl">
-                      <BookMarked className="w-9 h-9 text-purple-400 mx-auto mb-2" />
+                    <div className="text-center py-10 border border-dashed border-[#D7C9F7] rounded-xl">
+                      <BookMarked className="w-9 h-9 text-[#9B78EA] dark:text-[#B9A2F1] mx-auto mb-2" />
                       <h4 className="font-sans font-bold text-sm text-gray-900 dark:text-gray-200">Crée ton premier tome</h4>
                       <p className="text-xs text-gray-400 mt-1 max-w-xs mx-auto">Cette œuvre est organisée en tomes. Ajoute un tome ci-dessus (« Ajouter un tome »), puis écris ses chapitres dedans.</p>
                     </div>
@@ -1275,7 +1316,7 @@ export default function WriteView({
                     <div className="rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] p-4 flex flex-col justify-between min-h-[110px] odd:rotate-[-0.4deg] even:rotate-[0.4deg]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">Lectures</span>
-                        <Eye className="w-4 h-4 text-[#7C3AED]" />
+                        <Eye className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
                       </div>
                       <div>
                         <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">{totalReads}</p>
@@ -1287,7 +1328,7 @@ export default function WriteView({
                     <div className="rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] p-4 flex flex-col justify-between min-h-[110px] odd:rotate-[-0.4deg] even:rotate-[0.4deg]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">Vues</span>
-                        <Compass className="w-4 h-4 text-[#7C3AED]" />
+                        <Compass className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
                       </div>
                       <div>
                         <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">{totalViews}</p>
@@ -1310,7 +1351,7 @@ export default function WriteView({
                     <div className="rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] p-4 flex flex-col justify-between min-h-[110px] odd:rotate-[-0.4deg] even:rotate-[0.4deg]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">Favoris</span>
-                        <BookMarked className="w-4 h-4 text-purple-600" />
+                        <BookMarked className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
                       </div>
                       <div>
                         <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">
@@ -1324,7 +1365,7 @@ export default function WriteView({
                     <div className="rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] p-4 flex flex-col justify-between min-h-[110px] odd:rotate-[-0.4deg] even:rotate-[0.4deg]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">Commentaires</span>
-                        <FileText className="w-4 h-4 text-purple-600" />
+                        <FileText className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
                       </div>
                       <div>
                         <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">{authorWorkComments.length}</p>
@@ -1336,7 +1377,7 @@ export default function WriteView({
                     <div className="rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] p-4 flex flex-col justify-between min-h-[110px] odd:rotate-[-0.4deg] even:rotate-[0.4deg]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">Abonnés</span>
-                        <Users className="w-4 h-4 text-purple-600" />
+                        <Users className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
                       </div>
                       <div>
                         <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">
@@ -1394,12 +1435,12 @@ export default function WriteView({
                                 const chCompletion = starters > 0 ? Math.round((finishers / starters) * 100) : null;
                                 const isDrop = i === dropIndex;
                                 return (
-                                  <div key={c.id} className="flex items-center gap-2" title={c.title}>
+                                  <div key={c.id} className="flex flex-wrap items-center gap-x-2 gap-y-1" title={c.title}>
                                     <span className="w-10 text-[9px] text-gray-400 text-right shrink-0">Ch. {i + 1}</span>
-                                    <div className="flex-1 h-2.5 bg-[#EFE6D6] dark:bg-[#2A221C] border border-[#ECE7F3]/20 rounded-full overflow-hidden relative">
+                                    <div className="flex-1 min-w-[48px] h-2.5 bg-[#EFE6D6] dark:bg-[#2A221C] border border-[#ECE7F3]/20 rounded-full overflow-hidden relative">
                                       <div className={`h-full rounded-full transition-all ${isDrop ? 'bg-[#9B78EA]' : 'bg-[#7C3AED] dark:bg-[#B9A2F1]'}`} style={{ width: `${(base(c) / maxReads) * 100}%` }} />
                                     </div>
-                                    <span className="w-24 text-[9px] text-gray-500 dark:text-gray-400 shrink-0 text-right">
+                                    <span className="min-w-[4.5rem] text-[9px] text-[#6B5A48] dark:text-[#B8A992] shrink-0 text-right whitespace-nowrap tabular-nums">
                                       {hasTelemetry
                                         ? <>{starters}→{finishers}{chCompletion !== null ? ` · ${chCompletion}%` : ''}</>
                                         : <>{c.fullReads} lecture{c.fullReads > 1 ? 's' : ''}</>}
@@ -1408,7 +1449,9 @@ export default function WriteView({
                                       <span className="w-12 text-[9px] text-gray-400 shrink-0 text-right">{fmtSec(c.avgReadSec || 0)}</span>
                                     )}
                                     {isDrop && (
-                                      <span className="text-[10px] font-extrabold text-[#241A14] bg-[#9B78EA] rounded px-1.5 py-0.5 shrink-0 rotate-[-4deg]">décrochage</span>
+                                      <div className="basis-full pl-12">
+                                        <span className="inline-block text-[10px] font-extrabold text-[#241A14] bg-[#D7C9F7] rounded px-1.5 py-0.5 rotate-[-2deg]">décrochage</span>
+                                      </div>
                                     )}
                                   </div>
                                 );
@@ -1438,7 +1481,7 @@ export default function WriteView({
                               <div key={st.id} className="space-y-1.5">
                                 <div className="flex justify-between text-xs font-semibold">
                                   <span className="font-serif text-sm text-zinc-900 dark:text-zinc-100">{st.title}</span>
-                                  <span className="text-purple-700 dark:text-purple-400 font-semibold">{st.reads} lectures</span>
+                                  <span className="text-[#7C3AED] dark:text-[#B9A2F1] font-semibold">{st.reads} lectures</span>
                                 </div>
                                 <div className="w-full bg-[#EFE6D6] dark:bg-[#2A221C] border border-[#ECE7F3]/20 h-3 rounded-full overflow-hidden">
                                   <div 
@@ -1468,7 +1511,7 @@ export default function WriteView({
                                 <span className="text-[9px] text-zinc-400">{new Date(c.date).toLocaleDateString('fr-FR')}</span>
                               </div>
                               <p className="text-gray-600 dark:text-gray-400 italic">"{c.content}"</p>
-                              <div className="mt-2 text-[10px] text-purple-600 dark:text-purple-400 flex items-center space-x-1 font-bold">
+                              <div className="mt-2 text-[10px] text-[#7C3AED] dark:text-[#B9A2F1] flex items-center space-x-1 font-bold">
                                 <CornerDownRight className="w-3.5 h-3.5 shrink-0" />
                                 <span className="truncate">{commentLocationLabel(c)}</span>
                               </div>
@@ -1484,7 +1527,7 @@ export default function WriteView({
                 <div className="space-y-6">
                   {userStories.length === 0 ? (
                     <div className="text-center py-12 rounded-[22px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-dashed border-[#ECE7F3] dark:border-[#3A2F27] flex flex-col items-center justify-center px-6">
-                      <div className="w-12 h-12 rounded-full bg-purple-500/10 flex items-center justify-center text-purple-600 mb-3 animate-pulse">
+                      <div className="w-12 h-12 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/20 flex items-center justify-center text-[#7C3AED] dark:text-[#B9A2F1] mb-3 animate-pulse">
                         <BookOpen className="w-6 h-6 hover:scale-105 transition" />
                       </div>
                       <h3 className="font-serif text-lg font-semibold text-zinc-950 dark:text-white mb-1">Votre plume attend de s'exercer</h3>
@@ -1556,9 +1599,11 @@ export default function WriteView({
                                       onClick={(e) => {
                                         e.preventDefault();
                                         e.stopPropagation();
+                                        const rect = e.currentTarget.getBoundingClientRect();
+                                        setStoryMenuOpensUp(window.innerHeight - rect.bottom < STORY_MENU_SPACE_NEEDED);
                                         setExpandedMenuStoryId(expandedMenuStoryId === story.id ? null : story.id);
                                       }}
-                                      className="min-h-[44px] min-w-[44px] flex items-center justify-center -mr-2 -mt-2 text-[#6B5A48] hover:text-[#7C3AED] dark:hover:text-purple-400 transition rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800/65 cursor-pointer"
+                                      className="min-h-[44px] min-w-[44px] flex items-center justify-center -mr-2 -mt-2 text-[#6B5A48] hover:text-[#7C3AED] dark:hover:text-[#B9A2F1] transition rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800/65 cursor-pointer"
                                       title="Options de l'œuvre"
                                     >
                                       <MoreVertical className="w-4 h-4" />
@@ -1575,7 +1620,7 @@ export default function WriteView({
                                           }} 
                                         />
                                         <div 
-                                          className="absolute right-0 top-10 w-48 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[16px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] py-1 z-40 animate-fade-in text-left font-sans"
+                                          className={`absolute right-0 ${storyMenuOpensUp ? 'bottom-10' : 'top-10'} w-48 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[16px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] py-1 z-40 animate-fade-in text-left font-sans`}
                                           onClick={(e) => e.stopPropagation()}
                                         >
                                           <button
@@ -1722,7 +1767,7 @@ export default function WriteView({
                     onDeleteStory(storyToDelete.id);
                     setStoryToDelete(null);
                   }}
-                  className="w-full py-2 bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none rounded-full min-h-[44px] text-xs font-extrabold transition shadow-lg shadow-purple-500/10 cursor-pointer"
+                  className="w-full py-2 bg-[#9B78EA] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none rounded-full min-h-[44px] text-xs font-extrabold transition cursor-pointer"
                 >
                   Confirmer
                 </button>

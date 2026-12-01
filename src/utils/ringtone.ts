@@ -7,6 +7,8 @@
  * d'autoplay), la vibration et l'écran d'appel restent les signaux de secours.
  */
 
+import { safeVibrate } from './native';
+
 let ctx: AudioContext | null = null;
 let toneTimer: any = null;
 let vibrateTimer: any = null;
@@ -45,21 +47,18 @@ export function startRingtone(): void {
   } catch {
     /* audio indisponible : on garde la vibration */
   }
-  try {
-    if (typeof navigator !== 'undefined' && navigator.vibrate) {
-      const pattern = [400, 200, 400, 1800];
-      navigator.vibrate(pattern);
-      vibrateTimer = setInterval(() => navigator.vibrate(pattern), 2800);
-    }
-  } catch {
-    /* vibration indisponible */
-  }
+  const pattern = [400, 200, 400, 1800];
+  safeVibrate(pattern);
+  vibrateTimer = setInterval(() => safeVibrate(pattern), 2800);
 }
 
 export function stopRingtone(): void {
   if (toneTimer) { clearInterval(toneTimer); toneTimer = null; }
-  if (vibrateTimer) { clearInterval(vibrateTimer); vibrateTimer = null; }
-  try { navigator.vibrate?.(0); } catch { /* ignore */ }
+  if (vibrateTimer) {
+    clearInterval(vibrateTimer);
+    vibrateTimer = null;
+    safeVibrate(0);
+  }
   if (ctx) {
     try { ctx.close(); } catch { /* ignore */ }
     ctx = null;

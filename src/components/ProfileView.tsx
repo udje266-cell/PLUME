@@ -66,6 +66,8 @@ import {
   generateReaderAchievements,
   generateAuthorAchievements,
   countAndEvaluateCertification,
+  realAuthorStats,
+  statsWithRealAuthorData,
   getAchievementEnigma,
   UserStats,
   Achievement
@@ -106,7 +108,7 @@ interface ProfileViewProps {
 function ProfileAvatar({ user, className }: { user: Pick<User, 'username' | 'avatar'>; className: string }) {
   const [failed, setFailed] = useState(false);
   React.useEffect(() => setFailed(false), [user.avatar]);
-  return <div role="img" aria-label={`Avatar de ${user.username}`} className={`relative overflow-hidden shrink-0 flex items-center justify-center bg-gradient-to-br from-purple-500 to-purple-900 text-white ${className}`}>
+  return <div role="img" aria-label={`Avatar de ${user.username}`} className={`relative overflow-hidden shrink-0 flex items-center justify-center bg-[#8656E6] text-white ${className}`}>
     <span aria-hidden="true" className="font-serif text-2xl font-bold">{user.username.slice(0, 1).toUpperCase()}</span>
     {user.avatar && !failed && <img src={user.avatar} alt="" className="absolute inset-0 w-full h-full object-cover" referrerPolicy="no-referrer" onError={() => setFailed(true)} />}
   </div>;
@@ -285,6 +287,11 @@ function htmlToPlainText(content: string): string {
   const d = document.createElement('div');
   d.innerHTML = s;
   return (d.textContent || '').replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/** Pseudo affichable sans espaces ni accents (« Inès Kouassi » → « ines_kouassi »). */
+export function toHandle(name: string): string {
+  return (name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/[^a-z0-9._]+/g, '_').replace(/^_+|_+$/g, '') || 'membre';
 }
 
 export default function ProfileView({
@@ -492,7 +499,7 @@ const user = freshViewedUser || freshCurrentUser;
 
   const handleChangePassword = async () => {
     if (!currentPassword || !newPassword) {
-      alert('Veuillez renseigner votre mot de passe actuel et le nouveau.');
+      alert('Indique ton mot de passe actuel et le nouveau.');
       return;
     }
     if (newPassword !== confirmNewPassword) {
@@ -676,13 +683,13 @@ const user = freshViewedUser || freshCurrentUser;
   // Liste complète des accomplissements de l'utilisateur courant (pour résoudre
   // les titres des trophées mis en vitrine et alimenter le sélecteur).
   const myAchievementsList = useMemo(() => {
-    const uStats = getUserStats(currentUser.id, currentUser.role, currentUser.username);
+    const uStats = statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id));
     const ownerAllUnlocked = currentUser.role === 'Administrateur';
     return [
       ...generateReaderAchievements(uStats, currentUser.id, ownerAllUnlocked),
       ...generateAuthorAchievements(uStats, currentUser.id, ownerAllUnlocked),
     ];
-  }, [currentUser.id, currentUser.role, currentUser.username]);
+  }, [currentUser.id, currentUser.role, currentUser.username, stories]);
   const resolveAchTitle = (id: string | null) => (id ? (myAchievementsList.find((a) => a.id === id)?.title || id) : '');
 
   // Étagère à 3 trophées mis en avant sur le profil (choisis par l'utilisateur).
@@ -728,6 +735,18 @@ const user = freshViewedUser || freshCurrentUser;
 
   // Settings Panel States
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  // Échap ferme la modale du dessus (détail trophée > listes > trophées > paramètres).
+  React.useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (selectedAchievement) setSelectedAchievement(null);
+      else if (activeUserListModal) setActiveUserListModal(null);
+      else if (showAllAchievements) setShowAllAchievements(false);
+      else if (isSettingsOpen) setIsSettingsOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [selectedAchievement, activeUserListModal, showAllAchievements, isSettingsOpen]);
   // Création d'un mot de passe (comptes créés via Google, sans mot de passe).
   const [newPwd, setNewPwd] = useState('');
   const [newPwdConfirm, setNewPwdConfirm] = useState('');
@@ -1005,15 +1024,15 @@ const user = freshViewedUser || freshCurrentUser;
   // Petit rendu réutilisable de la liste des comptes bloqués (avec « Débloquer »).
   const renderBlockedList = () => (
     blockedUserList.length === 0 ? (
-      <p className="text-[9.5px] text-zinc-400 italic">Aucun utilisateur n'est actuellement bloqué.</p>
+      <p className="text-[9.5px] text-[#8A7A6A] italic">Aucun utilisateur n'est actuellement bloqué.</p>
     ) : (
       <div className="space-y-1.5">
         {blockedUserList.map((u) => (
-          <div key={u.id} className="flex items-center justify-between p-2 bg-white dark:bg-[#14100D] rounded-lg border border-gray-150 dark:border-[#3A2F27]">
-            <span className="text-[10px] font-bold text-gray-800 dark:text-zinc-200 truncate">@{u.username}</span>
+          <div key={u.id} className="flex items-center justify-between p-2 bg-white dark:bg-[#14100D] rounded-lg border border-[#ECE7F3] dark:border-[#3A2F27]">
+            <span className="text-[10px] font-bold text-[#1E1814] dark:text-[#ECE7F3] truncate">@{toHandle(u.username)}</span>
             <button
               onClick={() => onBlockUser?.(u.id, false)}
-              className="text-[9px] font-black uppercase tracking-wide text-purple-600 hover:text-purple-700 px-2 py-1 rounded-lg hover:bg-purple-500/10 shrink-0"
+              className="text-[9px] font-black uppercase tracking-wide text-[#7C3AED] hover:text-[#6A2FCF] px-2 py-1 rounded-lg hover:bg-[#8656E6]/10 shrink-0"
             >
               Débloquer
             </button>
@@ -1026,11 +1045,11 @@ const user = freshViewedUser || freshCurrentUser;
   const renderSingleBook = (story: Story, globalIndex: number, isDraft: boolean) => {
     // Determine context menu position to prevent overflow/clipping on mobile edges
     const colIndex = globalIndex % 3;
-    let menuPositionClass = "absolute right-0 top-7 w-44 bg-white dark:bg-[#1B1B26] border border-gray-150 dark:border-[#3A2F27] rounded-xl shadow-lg py-1 z-50 animate-fade-in text-left font-sans origin-top-right";
+    let menuPositionClass = "absolute right-0 top-7 w-44 bg-white dark:bg-[#1B1B26] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl shadow-lg py-1 z-50 animate-fade-in text-left font-sans origin-top-right";
     if (colIndex === 0) {
-      menuPositionClass = "absolute left-0 top-7 w-44 bg-white dark:bg-[#1B1B26] border border-gray-150 dark:border-[#3A2F27] rounded-xl shadow-lg py-1 z-50 animate-fade-in text-left font-sans origin-top-left";
+      menuPositionClass = "absolute left-0 top-7 w-44 bg-white dark:bg-[#1B1B26] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl shadow-lg py-1 z-50 animate-fade-in text-left font-sans origin-top-left";
     } else if (colIndex === 1) {
-      menuPositionClass = "absolute left-1/2 -translate-x-1/2 top-7 w-44 bg-white dark:bg-[#1B1B26] border border-gray-150 dark:border-[#3A2F27] rounded-xl shadow-lg py-1 z-50 animate-fade-in text-left font-sans origin-top";
+      menuPositionClass = "absolute left-1/2 -translate-x-1/2 top-7 w-44 bg-white dark:bg-[#1B1B26] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl shadow-lg py-1 z-50 animate-fade-in text-left font-sans origin-top";
     }
 
     return (
@@ -1056,7 +1075,7 @@ const user = freshViewedUser || freshCurrentUser;
             <div className="absolute inset-0 bg-gradient-to-t from-[#241A14]/40 via-transparent to-transparent pointer-events-none" />
           </div>
           
-          {/* Embedded options trigger */}
+          {/* Options : gestion pour le propriétaire, signalement pour un visiteur */}
           <div className="absolute top-1.5 right-1.5 z-20">
             <button
               id={`profile-opt-btn-${story.id}`}
@@ -1066,7 +1085,8 @@ const user = freshViewedUser || freshCurrentUser;
                 setExpandedMenuStoryId(expandedMenuStoryId === story.id ? null : story.id);
               }}
               className="w-6 h-6 rounded-lg bg-black/60 hover:bg-black/85 text-white flex items-center justify-center transition border border-white/10 backdrop-blur-xs cursor-pointer shadow-sm active:scale-95"
-              title="Options de l'histoire"
+              title={isOwnProfile ? "Options de l'histoire" : "Signaler l'histoire"}
+              aria-label={isOwnProfile ? "Options de l'histoire" : "Signaler l'histoire"}
             >
               <MoreVertical className="w-3.5 h-3.5" />
             </button>
@@ -1093,9 +1113,9 @@ const user = freshViewedUser || freshCurrentUser;
                           setExpandedMenuStoryId(null);
                           handleOpenEditStoryMeta(story);
                         }}
-                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-gray-700 dark:text-zinc-200 hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
+                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-[#3A2F27] dark:text-[#ECE7F3] hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
                       >
-                        <Edit className="w-3.5 h-3.5 text-zinc-400" />
+                        <Edit className="w-3.5 h-3.5 text-[#8A7A6A]" />
                         <span>Modifier l'histoire</span>
                       </button>
                       
@@ -1105,9 +1125,9 @@ const user = freshViewedUser || freshCurrentUser;
                           setExpandedMenuStoryId(null);
                           triggerBookOpenAnimation(story);
                         }}
-                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-gray-700 dark:text-zinc-200 hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
+                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-[#3A2F27] dark:text-[#ECE7F3] hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
                       >
-                        <FileText className="w-3.5 h-3.5 text-zinc-400" />
+                        <FileText className="w-3.5 h-3.5 text-[#8A7A6A]" />
                         <span>Continuer l'écriture</span>
                       </button>
                       
@@ -1118,13 +1138,13 @@ const user = freshViewedUser || freshCurrentUser;
                           const nextStatus = story.status === 'Publié' ? 'Brouillon' : 'Publié';
                           onUpdateStory(story.id, { status: nextStatus });
                         }}
-                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-gray-700 dark:text-zinc-200 hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
+                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-[#3A2F27] dark:text-[#ECE7F3] hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
                       >
-                        <Power className="w-3.5 h-3.5 text-zinc-400" />
+                        <Power className="w-3.5 h-3.5 text-[#8A7A6A]" />
                         <span>{story.status === 'Publié' ? "Dépublier l'histoire" : "Publier l'histoire"}</span>
                       </button>
                       
-                      <div className="border-t border-gray-100 dark:border-[#3A2F27] my-1" />
+                      <div className="border-t border-[#F5F2FD] dark:border-[#3A2F27] my-1" />
                       
                       <button
                         onClick={(e) => {
@@ -1152,9 +1172,9 @@ const user = freshViewedUser || freshCurrentUser;
                           setExpandedMenuStoryId(null);
                           triggerBookOpenAnimation(story);
                         }}
-                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-gray-700 dark:text-zinc-200 hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
+                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-[#3A2F27] dark:text-[#ECE7F3] hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
                       >
-                        <BookOpen className="w-3.5 h-3.5 text-purple-500" />
+                        <BookOpen className="w-3.5 h-3.5 text-[#8656E6]" />
                         <span>Lire l'histoire</span>
                       </button>
 
@@ -1186,18 +1206,18 @@ const user = freshViewedUser || freshCurrentUser;
           </p>
           
           {isDraft ? (
-            <div className="flex items-center justify-center space-x-1 text-[8px] font-mono text-zinc-400 dark:text-zinc-500 mt-1">
-              <span className="bg-zinc-155 dark:bg-zinc-850 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">Brouillon</span>
+            <div className="flex items-center justify-center space-x-1 text-[8px] font-mono text-[#8A7A6A] dark:text-[#6B5A48] mt-1">
+              <span className="bg-[#ECE7F3] dark:bg-[#14100D] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">Brouillon</span>
             </div>
           ) : (
-            <div className="flex items-center justify-center space-x-1.5 text-[8px] font-mono text-zinc-450 dark:text-zinc-500 mt-1">
+            <div className="flex items-center justify-center space-x-1.5 text-[8px] font-mono text-[#6B5A48] dark:text-[#6B5A48] mt-1">
               <span className="flex items-center">
                 <Eye className="w-2.5 h-2.5 mr-0.5" />
                 {story.views}
               </span>
               <span>•</span>
               <span className="flex items-center">
-                <Heart className="w-2.5 h-2.5 text-pink-500 fill-pink-500 mr-0.5" />
+                <Heart className="w-2.5 h-2.5 text-[#8656E6] fill-[#8656E6] mr-0.5" />
                 {story.likes}
               </span>
             </div>
@@ -1396,11 +1416,11 @@ const user = freshViewedUser || freshCurrentUser;
       {avatarImageSrc && (
         <div className="fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 font-sans">
           <div className="w-full max-w-md bg-[#FAF8FD] dark:bg-[#14100D] rounded-[22px] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none overflow-hidden animate-scale-up">
-            <div className="px-5 py-4 border-b border-zinc-150 dark:border-[#3A2F27]">
+            <div className="px-5 py-4 border-b border-[#ECE7F3] dark:border-[#3A2F27]">
               <h3 className="font-serif font-bold text-xl tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA]">
                 Rogner l'avatar
               </h3>
-              <p className="text-[10px] text-zinc-400 mt-1">
+              <p className="text-[10px] text-[#8A7A6A] mt-1">
                 Déplacez l'image et ajustez le zoom avant de valider.
               </p>
             </div>
@@ -1421,7 +1441,7 @@ const user = freshViewedUser || freshCurrentUser;
 
             <div className="p-5 space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
+                <label className="text-[10px] font-black uppercase tracking-wider text-[#8A7A6A]">
                   Zoom
                 </label>
                 <input
@@ -1431,7 +1451,7 @@ const user = freshViewedUser || freshCurrentUser;
                   step={0.1}
                   value={avatarZoom}
                   onChange={(e) => setAvatarZoom(Number(e.target.value))}
-                  className="w-full accent-purple-600"
+                  className="w-full accent-[#7C3AED]"
                 />
               </div>
 
@@ -1462,11 +1482,11 @@ const user = freshViewedUser || freshCurrentUser;
       {bannerImageSrc && createPortal(
         <div className="fixed inset-0 z-[2147483000] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 font-sans overflow-y-auto">
           <div className="w-full max-w-xl bg-[#FAF8FD] dark:bg-[#14100D] rounded-[22px] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none overflow-hidden animate-scale-up">
-            <div className="px-5 py-4 border-b border-zinc-150 dark:border-[#3A2F27]">
+            <div className="px-5 py-4 border-b border-[#ECE7F3] dark:border-[#3A2F27]">
               <h3 className="font-serif font-bold text-xl tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA]">
                 Rogner la bannière
               </h3>
-              <p className="text-[10px] text-zinc-400 mt-1">
+              <p className="text-[10px] text-[#8A7A6A] mt-1">
                 Déplacez l'image et ajustez le zoom pour obtenir une bannière horizontale.
               </p>
             </div>
@@ -1487,7 +1507,7 @@ const user = freshViewedUser || freshCurrentUser;
 
             <div className="p-5 space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
+                <label className="text-[10px] font-black uppercase tracking-wider text-[#8A7A6A]">
                   Zoom
                 </label>
                 <input
@@ -1497,7 +1517,7 @@ const user = freshViewedUser || freshCurrentUser;
                   step={0.1}
                   value={bannerZoom}
                   onChange={(e) => setBannerZoom(Number(e.target.value))}
-                  className="w-full accent-purple-600"
+                  className="w-full accent-[#7C3AED]"
                 />
               </div>
 
@@ -1568,7 +1588,7 @@ const user = freshViewedUser || freshCurrentUser;
           <div className="absolute top-16 left-2 right-2 overflow-x-auto bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[20px] p-3 z-50 flex space-x-2 shadow-[0_2px_12px_rgba(124,58,237,0.08)] animate-fade-in">
             <label
               htmlFor="banner-upload"
-              className="w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-dashed border-purple-500/50 hover:border-purple-600 transition hover:scale-105 shadow-sm flex flex-col items-center justify-center cursor-pointer bg-purple-500/5 text-purple-600 dark:text-purple-300"
+              className="w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-dashed border-[#8656E6]/50 hover:border-[#7C3AED] transition hover:scale-105 shadow-sm flex flex-col items-center justify-center cursor-pointer bg-[#8656E6]/5 text-[#7C3AED] dark:text-[#B9A2F1]"
               title="Importer une bannière"
             >
               {isUploadingBanner ? (
@@ -1595,7 +1615,7 @@ const user = freshViewedUser || freshCurrentUser;
                 key={preset}
                 id={`preset-banner-btn-${idx}`}
                 onClick={() => handleSelectBanner(preset)}
-                className="w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-gray-200 hover:border-purple-600 transition hover:scale-105 shadow-sm"
+                className="w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-[#ECE7F3] hover:border-[#7C3AED] transition hover:scale-105 shadow-sm"
               >
                 <img
                   src={preset}
@@ -1655,7 +1675,7 @@ const user = freshViewedUser || freshCurrentUser;
             {user.username}
             {user.isVerified && <VerifiedBadge size="md" />}
           </h1>
-          <p className="plume-hand text-xl text-[#6B5A48] dark:text-[#B8A992] -rotate-1 break-all">@{user.username}</p>
+          <p className="plume-hand text-xl text-[#6B5A48] dark:text-[#B8A992] -rotate-1 break-all">@{toHandle(user.username)}</p>
           {isOwnProfile && (
             <button id="profile-edit-button" onClick={() => { setSelectedRoleType(currentUser.role); setActiveSettingsTab('account'); setSelectedSettingsSection('account'); setIsSettingsOpen(true); }} className="mt-3 inline-flex items-center gap-2 min-h-[44px] rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-[#1E1814] px-5 text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none hover:bg-[#EBE4FB] dark:hover:text-[#241A14] transition">
               <Edit className="h-3.5 w-3.5" /> Modifier mon profil
@@ -1667,12 +1687,12 @@ const user = freshViewedUser || freshCurrentUser;
               <>
                 ID <span className="font-bold text-[#7C3AED] dark:text-[#B9A2F1]">#{String(user.id).slice(-8).toLowerCase()}</span>
                 {user.gender && (
-                  <span className="mx-2 text-zinc-300 dark:text-zinc-700">•</span>
+                  <span className="mx-2 text-[#D7C9F7] dark:text-[#3A2F27]">•</span>
                 )}
               </>
             )}
             {user.gender && (isOwnProfile || (user.showGender ?? true)) && (
-              <span className="font-sans font-bold text-zinc-650 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-850 px-2 py-0.5 rounded-md inline-block uppercase text-[8px]">{user.gender}</span>
+              <span className="font-sans font-bold text-[#3A2F27] dark:text-[#D7C9F7] bg-[#F5F2FD] dark:bg-[#14100D] px-2 py-0.5 rounded-md inline-block uppercase text-[8px]">{user.gender}</span>
             )}
           </p>
 
@@ -1693,12 +1713,12 @@ const user = freshViewedUser || freshCurrentUser;
                 <button
                   id={`profile-follow-action-${user.id}`}
                   onClick={() => onFollowAuthor?.(user.id)}
-                  className={`flex-1 min-h-[44px] py-2.5 px-4 rounded-full border-[1.5px] border-[#ECE7F3] text-sm font-extrabold transition-all duration-200 cursor-pointer flex items-center justify-center space-x-1.5 shadow ${
+                  className={`flex-1 min-h-[44px] py-2.5 px-3 rounded-full border-[1.5px] border-[#ECE7F3] text-sm font-extrabold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center justify-center space-x-1.5 shadow ${
                     iFollow
                       ? (theyFollowMe
-                          ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                          : 'bg-zinc-800 dark:bg-zinc-200 text-white dark:text-zinc-950 hover:bg-zinc-900')
-                      : 'bg-purple-600 hover:bg-purple-700 text-white hover:scale-[1.02] active:scale-95'
+                          ? 'bg-[#7C3AED] text-white hover:bg-[#6A2FCF]'
+                          : 'bg-[#1E1814] dark:bg-[#ECE7F3] text-white dark:text-[#14100D] hover:bg-[#14100D]')
+                      : 'bg-[#7C3AED] hover:bg-[#6A2FCF] text-white hover:scale-[1.02] active:scale-95'
                   }`}
                 >
                   <Users className="w-3.5 h-3.5" />
@@ -1711,7 +1731,7 @@ const user = freshViewedUser || freshCurrentUser;
             <button
               id={`profile-message-action-${user.id}`}
               onClick={() => onOpenDiscussion?.(user.id)}
-              className="flex-1 min-h-[44px] py-2.5 px-4 bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:bg-[#EBE4FB] dark:hover:text-[#241A14] rounded-full text-sm font-extrabold transition duration-200 cursor-pointer flex items-center justify-center space-x-1.5 shadow-sm"
+              className="flex-1 min-h-[44px] py-2.5 px-3 bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:bg-[#EBE4FB] dark:hover:text-[#241A14] rounded-full text-sm font-extrabold whitespace-nowrap transition duration-200 cursor-pointer flex items-center justify-center space-x-1.5 shadow-sm"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>Message</span>
@@ -1741,7 +1761,7 @@ const user = freshViewedUser || freshCurrentUser;
                       onBlockUser?.(user.id, false);
                       setShowStatusToast(`@${user.username} débloqué.`);
                     } else {
-                      if (!window.confirm(`Bloquer @${user.username} ? Vous ne verrez plus son contenu et vos échanges seront coupés.`)) return;
+                      if (!window.confirm(`Bloquer @${user.username} ? Tu ne verras plus son contenu et vos échanges seront coupés.`)) return;
                       onBlockUser?.(user.id, true);
                       setShowStatusToast(`@${user.username} bloqué.`);
                     }
@@ -1749,8 +1769,8 @@ const user = freshViewedUser || freshCurrentUser;
                   }}
                   className={`py-2.5 px-3 rounded-xl text-xs font-black transition duration-200 cursor-pointer flex items-center justify-center border ${
                     isBlocked
-                      ? 'bg-zinc-800 dark:bg-zinc-200 text-white dark:text-zinc-950 border-zinc-700 dark:border-zinc-300'
-                      : 'bg-zinc-500/10 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-500/20 border-zinc-500/20 hover:border-zinc-500/40'
+                      ? 'bg-[#1E1814] dark:bg-[#ECE7F3] text-white dark:text-[#14100D] border-[#3A2F27] dark:border-[#D7C9F7]'
+                      : 'bg-[#6B5A48]/10 text-[#4A3B2F] dark:text-[#D7C9F7] hover:bg-[#6B5A48]/20 border-[#6B5A48]/20 hover:border-[#6B5A48]/40'
                   }`}
                   title={isBlocked ? 'Débloquer ce profil' : 'Bloquer ce profil'}
                 >
@@ -1770,7 +1790,7 @@ const user = freshViewedUser || freshCurrentUser;
             className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#EBE4FB]/40 dark:hover:bg-[#EBE4FB]/10 transition cursor-pointer group min-w-0"
           >
             <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
-              {canSeeFollowing ? (user.following?.length ?? 0) : <Lock className="w-3 h-3 text-zinc-400 dark:text-zinc-500 inline-block mb-0.5" />}
+              {canSeeFollowing ? (user.following?.length ?? 0) : <Lock className="w-3 h-3 text-[#8A7A6A] dark:text-[#6B5A48] inline-block mb-0.5" />}
             </span>
             <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">Suivis</span>
           </button>
@@ -1784,7 +1804,7 @@ const user = freshViewedUser || freshCurrentUser;
             className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#EBE4FB]/40 dark:hover:bg-[#EBE4FB]/10 transition cursor-pointer group min-w-0"
           >
             <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
-              {canSeeFollowers ? (user.followers?.length || 0) : <Lock className="w-3 h-3 text-zinc-400 dark:text-zinc-500 inline-block mb-0.5" />}
+              {canSeeFollowers ? (user.followers?.length || 0) : <Lock className="w-3 h-3 text-[#8A7A6A] dark:text-[#6B5A48] inline-block mb-0.5" />}
             </span>
             <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">Abonnés</span>
           </button>
@@ -1798,7 +1818,7 @@ const user = freshViewedUser || freshCurrentUser;
             className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#EBE4FB]/40 dark:hover:bg-[#EBE4FB]/10 transition cursor-pointer group min-w-0"
           >
             <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
-              {canSeeFriends ? friendsCount : <Lock className="w-3 h-3 text-zinc-400 dark:text-zinc-500 inline-block mb-0.5" />}
+              {canSeeFriends ? friendsCount : <Lock className="w-3 h-3 text-[#8A7A6A] dark:text-[#6B5A48] inline-block mb-0.5" />}
             </span>
             <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">Amis</span>
           </button>
@@ -1812,7 +1832,7 @@ const user = freshViewedUser || freshCurrentUser;
             className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#EBE4FB]/40 dark:hover:bg-[#EBE4FB]/10 transition cursor-pointer group min-w-0"
           >
             <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
-              {canSeeMentions ? totalLikes : <Lock className="w-3 h-3 text-zinc-400 dark:text-zinc-500 inline-block mb-0.5" />}
+              {canSeeMentions ? totalLikes : <Lock className="w-3 h-3 text-[#8A7A6A] dark:text-[#6B5A48] inline-block mb-0.5" />}
             </span>
             <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">J'aime</span>
           </button>
@@ -1848,18 +1868,18 @@ const user = freshViewedUser || freshCurrentUser;
                 value={bioText}
                 onChange={(e) => setBioText(e.target.value)}
                 rows={3}
-                placeholder="Racontez votre passion d'écriture et de lecture..."
+                placeholder="Parle de ce que tu aimes lire et écrire..."
                 className="w-full bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] text-sm rounded-[14px] p-3 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] text-[#241A14] dark:text-[#F1E8DA]"
               />
               
               <div className="space-y-2 pt-1">
                 <label className="block font-serif text-base font-bold text-[#241A14] dark:text-[#F1E8DA]">Mes Genres de prédilection</label>
-                <div className="flex flex-wrap gap-1 bg-white dark:bg-[#1E1814] p-2 rounded-xl border border-zinc-200 dark:border-[#3A2F27]">
+                <div className="flex flex-wrap gap-1 bg-white dark:bg-[#1E1814] p-2 rounded-xl border border-[#ECE7F3] dark:border-[#3A2F27]">
                   {currentUser.favoriteGenres.length === 0 && (
-                    <span className="text-[10px] text-zinc-400 italic">Aucun genre à l'affiche.</span>
+                    <span className="text-[10px] text-[#8A7A6A] italic">Aucun genre à l'affiche.</span>
                   )}
                   {currentUser.favoriteGenres.map(g => (
-                    <span key={g} className="px-2 py-0.5 rounded bg-purple-500/10 text-purple-750 dark:text-purple-300 text-[9px] font-bold border border-purple-500/10 flex items-center space-x-1">
+                    <span key={g} className="px-2 py-0.5 rounded bg-[#8656E6]/10 text-[#5626A8] dark:text-[#B9A2F1] text-[9px] font-bold border border-[#8656E6]/10 flex items-center space-x-1">
                       <span>{g}</span>
                       <button
                         id={`remove-fav-genre-${g.replace(/\s+/g, '-')}`}
@@ -1877,35 +1897,35 @@ const user = freshViewedUser || freshCurrentUser;
                     id="genre-picker-profile"
                     value={selectedGenre}
                     onChange={(e) => setSelectedGenre(e.target.value)}
-                    className="bg-white dark:bg-[#1E1814] border border-zinc-200 dark:border-[#3A2F27] text-[10px] rounded px-2.5 py-1 focus:outline-none text-zinc-800 dark:text-zinc-100"
+                    className="bg-white dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] text-[10px] rounded px-2.5 py-1 focus:outline-none text-[#1E1814] dark:text-[#F5F2FD]"
                   >
                     {GENRES.map(g => <option key={g} value={g}>{g}</option>)}
                   </select>
                   <button
                     id="add-genre-btn"
                     onClick={handleAddGenre}
-                    className="bg-purple-600 hover:bg-purple-750 text-white rounded px-3 py-1 text-[10px] font-bold transform transition active:scale-95 cursor-pointer"
+                    className="bg-[#7C3AED] hover:bg-[#5626A8] text-white rounded px-3 py-1 text-[10px] font-bold transform transition active:scale-95 cursor-pointer"
                   >
                     Ajouter
                   </button>
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-2 pt-2 border-t border-zinc-200/50 dark:border-[#3A2F27]">
+              <div className="flex justify-end space-x-2 pt-2 border-t border-[#ECE7F3]/50 dark:border-[#3A2F27]">
                 <button
                   id="cancel-bio-btn"
                   onClick={() => {
                     setBioText(user.bio);
                     setIsEditingBio(false);
                   }}
-                  className="px-3 py-1 bg-zinc-100 dark:bg-zinc-850 text-zinc-650 text-[10px] rounded-lg font-bold cursor-pointer"
+                  className="px-3 py-1 bg-[#F5F2FD] dark:bg-[#14100D] text-[#3A2F27] text-[10px] rounded-lg font-bold cursor-pointer"
                 >
                   Annuler
                 </button>
                 <button
                   id="save-bio-btn"
                   onClick={handleSaveBio}
-                  className="px-4 py-1 bg-purple-600 hover:bg-purple-700 text-white text-[10px] rounded-lg font-bold transition cursor-pointer"
+                  className="px-4 py-1 bg-[#7C3AED] hover:bg-[#6A2FCF] text-white text-[10px] rounded-lg font-bold transition cursor-pointer"
                 >
                   Sauvegarder
                 </button>
@@ -1916,7 +1936,7 @@ const user = freshViewedUser || freshCurrentUser;
           {!isEditingBio && (user.favoriteGenres || []).length > 0 && (
             <div className="flex flex-wrap gap-1.5 font-sans">
               {(user.favoriteGenres || []).map(g => (
-                <span key={g} className="inline-flex items-center gap-1.5 text-[11px] bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/15 px-2.5 py-1 rounded-full">
+                <span key={g} className="inline-flex items-center gap-1.5 text-[11px] bg-[#8656E6]/10 text-[#6A2FCF] dark:text-[#B9A2F1] border border-[#8656E6]/15 px-2.5 py-1 rounded-full">
                   <Tag className="w-3 h-3" />{g}
                 </span>
               ))}
@@ -1929,8 +1949,8 @@ const user = freshViewedUser || freshCurrentUser;
         setActiveSettingsTab('privacy'); setSelectedSettingsSection('privacy'); setIsSettingsOpen(true);
       }} />
 
-      {canSeePalmares && <section aria-label="Mon parcours" className="rounded-[22px] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none p-4 sm:p-5 space-y-4">
-        <h2 className="flex items-center gap-2 font-serif text-2xl font-bold tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]"><BarChart3 className="w-5 h-5 text-[#9B78EA]" />Mon parcours</h2>
+      {canSeePalmares && <section aria-label={isOwnProfile ? "Mon parcours" : "Son parcours"} className="rounded-[22px] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none p-4 sm:p-5 space-y-4">
+        <h2 className="flex items-center gap-2 font-serif text-2xl font-bold tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]"><BarChart3 className="w-5 h-5 text-[#9B78EA]" />{isOwnProfile ? 'Mon parcours' : 'Son parcours'}</h2>
 
       {/* NIVEAUX (XP) — deux jauges séparées Lecteur / Auteur, selon le rôle */}
       {canSeePalmares && (() => {
@@ -1981,7 +2001,7 @@ const user = freshViewedUser || freshCurrentUser;
           <ChevronRight className="w-4 h-4 ml-auto transition-transform group-open/parcours:rotate-90" />
         </summary>
         <div className="pt-3 space-y-3">
-          {isOwnProfile && <button type="button" onClick={() => setShowAllAchievements(true)} className="flex items-center gap-2 rounded-full min-h-[44px] px-4 text-sm font-bold bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EBE4FB] dark:hover:text-[#241A14]"><Award className="w-4 h-4" />Tous mes trophées et leurs légendes<ChevronRight className="w-4 h-4" /></button>}
+          {isOwnProfile && <button type="button" onClick={() => setShowAllAchievements(true)} className="flex items-center gap-2 rounded-full min-h-[44px] px-4 text-sm font-bold bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EBE4FB] dark:hover:text-[#241A14] whitespace-nowrap"><Award className="w-4 h-4 shrink-0" />Tous mes trophées<ChevronRight className="w-4 h-4 shrink-0" /></button>}
       {/* LÉGENDES : trophées légendaires/secrets débloqués. En mode `owner` (mon
           profil) l'évaluation serveur se déclenche et célèbre les nouveautés ;
           en mode `public` on n'affiche que les légendes déjà obtenues. */}
@@ -1997,7 +2017,7 @@ const user = freshViewedUser || freshCurrentUser;
 
       {/* ÉTAGÈRE À TROPHÉES : 3 succès mis en avant, choisis par l'utilisateur. */}
       {isOwnProfile && showcaseEnabled && (() => {
-        const uStats = getUserStats(currentUser.id, currentUser.role, currentUser.username);
+        const uStats = statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id));
         const ownerAllUnlocked = currentUser.role === 'Administrateur';
         const allAch = [
           ...generateReaderAchievements(uStats, currentUser.id, ownerAllUnlocked),
@@ -2007,13 +2027,13 @@ const user = freshViewedUser || freshCurrentUser;
         const byId = (id: string | null) => (id ? allAch.find((a) => a.id === id) || null : null);
 
         return (
-          <div className="p-4 rounded-2xl space-y-3 font-sans text-left bg-zinc-50/70 dark:bg-white/[0.03]">
+          <div className="p-4 rounded-2xl space-y-3 font-sans text-left bg-[#FAF8FD]/70 dark:bg-white/[0.03]">
             <div className="flex justify-between items-center">
               <div className="flex items-center space-x-2">
-                <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
-                <span className="font-bold text-[10px] uppercase tracking-wider text-zinc-700 dark:text-zinc-300">Mes trophées</span>
+                <Trophy className="w-4 h-4 text-[#8656E6] shrink-0" />
+                <span className="font-bold text-[10px] uppercase tracking-wider text-[#3A2F27] dark:text-[#D7C9F7]">Mes trophées</span>
               </div>
-              {isOwnProfile && <span className="text-[9px] text-zinc-400">Touche un emplacement pour choisir</span>}
+              {isOwnProfile && <span className="text-[9px] text-[#8A7A6A]">Touche un emplacement pour choisir</span>}
             </div>
 
             {/* Étagère à 3 emplacements */}
@@ -2028,17 +2048,17 @@ const user = freshViewedUser || freshCurrentUser;
                     onClick={() => isOwnProfile && setPickerSlot(slot)}
                     className={`relative aspect-square rounded-2xl border flex flex-col items-center justify-center p-2 text-center transition ${
                       ach
-                        ? 'border-amber-400/50 bg-gradient-to-br from-amber-400/15 to-orange-500/5'
-                        : 'border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#1E1814]/40'
+                        ? 'border-[#9B78EA]/50 bg-[#9B78EA]/15'
+                        : 'border-dashed border-[#D7C9F7] dark:border-[#3A2F27] bg-[#FAF8FD] dark:bg-[#1E1814]/40'
                     } ${isOwnProfile ? 'active:scale-95' : ''}`}
                   >
                     {ach ? (
                       <>
-                        <Trophy className="w-6 h-6 text-amber-500 mb-1" />
-                        <span className="text-[9px] font-black text-gray-800 dark:text-gray-100 leading-tight line-clamp-2">{ach.title}</span>
+                        <Trophy className="w-6 h-6 text-[#8656E6] mb-1" />
+                        <span className="text-[9px] font-black text-[#1E1814] dark:text-[#F5F2FD] leading-tight line-clamp-2">{ach.title}</span>
                       </>
                     ) : (
-                      <span className="text-2xl text-zinc-300 dark:text-zinc-700 font-black">+</span>
+                      <span className="text-2xl text-[#D7C9F7] dark:text-[#3A2F27] font-black">+</span>
                     )}
                   </button>
                 );
@@ -2059,19 +2079,19 @@ const user = freshViewedUser || freshCurrentUser;
                     )}
                   </div>
                   {unlocked.length === 0 ? (
-                    <p className="text-sm text-gray-400 py-8 px-4 text-center">Aucun trophée débloqué pour le moment. Continue ton aventure !</p>
+                    <p className="text-sm text-[#8A7A6A] py-8 px-4 text-center">Aucun trophée débloqué pour le moment. Continue ton aventure !</p>
                   ) : (
                     <div className="grid grid-cols-1 gap-1.5 overflow-y-auto px-4 pt-1" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
                       {unlocked.map((a) => (
                         <button
                           key={a.id}
                           onClick={() => setShowcaseSlot(pickerSlot, a.id)}
-                          className="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-purple-500/10 active:bg-purple-500/15 text-left shrink-0"
+                          className="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-[#8656E6]/10 active:bg-[#8656E6]/15 text-left shrink-0"
                         >
-                          <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
+                          <Trophy className="w-4 h-4 text-[#8656E6] shrink-0" />
                           <span className="min-w-0 flex-1">
-                            <span className="block text-xs font-black text-gray-900 dark:text-white truncate">{a.title}</span>
-                            <span className="block text-[10px] text-gray-400 truncate">{a.realDesc}</span>
+                            <span className="block text-xs font-black text-[#14100D] dark:text-white truncate">{a.title}</span>
+                            <span className="block text-[10px] text-[#8A7A6A] truncate">{a.realDesc}</span>
                           </span>
                         </button>
                       ))}
@@ -2087,10 +2107,10 @@ const user = freshViewedUser || freshCurrentUser;
 
       {/* Vitrine de trophées d'un AUTRE utilisateur (lecture seule, snapshots serveur). */}
       {!isOwnProfile && Array.isArray(user.showcase) && user.showcase.length > 0 && (
-        <div className="p-4 rounded-2xl space-y-3 font-sans text-left bg-zinc-50/70 dark:bg-white/[0.03]">
+        <div className="p-4 rounded-2xl space-y-3 font-sans text-left bg-[#FAF8FD]/70 dark:bg-white/[0.03]">
           <div className="flex items-center space-x-2">
-            <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
-            <span className="font-bold text-[10px] uppercase tracking-wider text-zinc-700 dark:text-zinc-300">Ses trophées</span>
+            <Trophy className="w-4 h-4 text-[#8656E6] shrink-0" />
+            <span className="font-bold text-[10px] uppercase tracking-wider text-[#3A2F27] dark:text-[#D7C9F7]">Ses trophées</span>
           </div>
           <div className="grid grid-cols-3 gap-2">
             {[0, 1, 2].map((slot) => {
@@ -2100,17 +2120,17 @@ const user = freshViewedUser || freshCurrentUser;
                   key={slot}
                   className={`relative aspect-square rounded-2xl border flex flex-col items-center justify-center p-2 text-center ${
                     ach
-                      ? 'border-amber-400/50 bg-gradient-to-br from-amber-400/15 to-orange-500/5'
-                      : 'border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#1E1814]/40'
+                      ? 'border-[#9B78EA]/50 bg-[#9B78EA]/15'
+                      : 'border-dashed border-[#D7C9F7] dark:border-[#3A2F27] bg-[#FAF8FD] dark:bg-[#1E1814]/40'
                   }`}
                 >
                   {ach ? (
                     <>
-                      <Trophy className="w-6 h-6 text-amber-500 mb-1" />
-                      <span className="text-[9px] font-black text-gray-800 dark:text-gray-100 leading-tight line-clamp-2">{ach.title}</span>
+                      <Trophy className="w-6 h-6 text-[#8656E6] mb-1" />
+                      <span className="text-[9px] font-black text-[#1E1814] dark:text-[#F5F2FD] leading-tight line-clamp-2">{ach.title}</span>
                     </>
                   ) : (
-                    <span className="text-2xl text-zinc-300 dark:text-zinc-700 font-black">·</span>
+                    <span className="text-2xl text-[#D7C9F7] dark:text-[#3A2F27] font-black">·</span>
                   )}
                 </div>
               );
@@ -2139,9 +2159,9 @@ const user = freshViewedUser || freshCurrentUser;
           if (!displaysRead && !displaysWritten) return null;
 
           return (
-            <div className="w-full bg-[#FAF8FD] dark:bg-[#14100D] border border-purple-500/10 dark:border-purple-900/15 p-3.5 rounded-2xl text-left space-y-2.5 shadow-xs select-none animate-fade-in">
-              <div className="flex items-center space-x-2 text-[10px] font-mono font-black uppercase text-zinc-450 dark:text-zinc-500 tracking-wider">
-                <BookOpen className="w-3.5 h-3.5 text-purple-600 animate-pulse" />
+            <div className="w-full bg-[#FAF8FD] dark:bg-[#14100D] border border-[#8656E6]/10 dark:border-[#5626A8]/15 p-3.5 rounded-2xl text-left space-y-2.5 shadow-xs select-none animate-fade-in">
+              <div className="flex items-center space-x-2 text-[10px] font-mono font-black uppercase text-[#6B5A48] dark:text-[#6B5A48] tracking-wider">
+                <BookOpen className="w-3.5 h-3.5 text-[#7C3AED] animate-pulse" />
                 <span>Activité Littéraire</span>
               </div>
 
@@ -2150,14 +2170,14 @@ const user = freshViewedUser || freshCurrentUser;
                 // Une seule stat : ligne compacte (label + valeur). Deux stats :
                 // tuiles côte à côte. Évite une grande carte vide pour un chiffre.
                 const tile = (label: string, value: number) => both ? (
-                  <div key={label} className="bg-zinc-50 dark:bg-[#1E1814]/35 border border-purple-500/5 dark:border-[#3A2F27]/60 p-3 rounded-2xl text-center flex flex-col justify-center">
-                    <span className="text-[9px] text-zinc-400 dark:text-zinc-500 uppercase font-black tracking-widest leading-none">{label}</span>
-                    <span className="font-serif text-lg font-black text-purple-600 dark:text-purple-400 mt-1">{value}</span>
+                  <div key={label} className="bg-[#FAF8FD] dark:bg-[#1E1814]/35 border border-[#8656E6]/5 dark:border-[#3A2F27]/60 p-3 rounded-2xl text-center flex flex-col justify-center">
+                    <span className="text-[9px] text-[#8A7A6A] dark:text-[#6B5A48] uppercase font-black tracking-widest leading-none">{label}</span>
+                    <span className="font-serif text-lg font-black text-[#7C3AED] dark:text-[#9B78EA] mt-1">{value}</span>
                   </div>
                 ) : (
-                  <div key={label} className="bg-zinc-50 dark:bg-[#1E1814]/35 border border-purple-500/5 dark:border-[#3A2F27]/60 py-2.5 px-3.5 rounded-xl flex items-center justify-between">
-                    <span className="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase font-black tracking-widest">{label}</span>
-                    <span className="font-serif text-xl font-black text-purple-600 dark:text-purple-400 leading-none">{value}</span>
+                  <div key={label} className="bg-[#FAF8FD] dark:bg-[#1E1814]/35 border border-[#8656E6]/5 dark:border-[#3A2F27]/60 py-2.5 px-3.5 rounded-xl flex items-center justify-between">
+                    <span className="text-[10px] text-[#8A7A6A] dark:text-[#6B5A48] uppercase font-black tracking-widest">{label}</span>
+                    <span className="font-serif text-xl font-black text-[#7C3AED] dark:text-[#9B78EA] leading-none">{value}</span>
                   </div>
                 );
                 return (
@@ -2177,15 +2197,15 @@ const user = freshViewedUser || freshCurrentUser;
             <div className="mt-2.5 flex flex-col items-center gap-1.5">
               <span
                 title={`Popularité Plume — basée sur les lectures (40%), les mentions j'aime reçues (25%) et les abonnés (35%).`}
-                className="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-gradient-to-r from-purple-500/15 to-fuchsia-500/10 text-purple-700 dark:text-purple-300 border border-purple-550/20 flex items-center gap-1.5"
+                className="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-[#8656E6]/15 text-[#6A2FCF] dark:text-[#B9A2F1] border border-[#7C3AED]/20 flex items-center gap-1.5"
               >
                 <span className="text-sm leading-none">{plumePopularity.icon}</span>
                 Popularité niv.{plumePopularity.level} · {plumePopularity.name}
               </span>
               {plumePopularity.next && (
                 <div className="w-40 max-w-full" title={`${plumePopularity.percentToNext}% vers ${plumePopularity.next.name}`}>
-                  <div className="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
-                    <div className="h-full rounded-full bg-gradient-to-r from-purple-500 to-fuchsia-500 transition-all" style={{ width: `${plumePopularity.percentToNext}%` }} />
+                  <div className="h-1.5 w-full rounded-full bg-[#ECE7F3] dark:bg-[#1E1814] overflow-hidden">
+                    <div className="h-full rounded-full bg-[#8656E6] transition-all" style={{ width: `${plumePopularity.percentToNext}%` }} />
                   </div>
                 </div>
               )}
@@ -2213,8 +2233,8 @@ const user = freshViewedUser || freshCurrentUser;
             {writtenStories.length === 0 ? (
               <div className="relative overflow-hidden text-center py-6 px-4 rounded-[22px] border-[1.5px] border-dashed border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814]">
                                 <img src="/app-icon.png" alt="" className="relative w-20 h-20 rounded-full object-contain mx-auto -rotate-3" />
-                <h2 className="relative font-serif font-bold text-xl tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] mt-2">{isOwnProfile ? 'Votre première histoire commence ici' : 'Une première histoire à venir'}</h2>
-                <p className="relative text-xs text-zinc-500 dark:text-zinc-400 mt-1">{isOwnProfile ? 'Donnez vie à vos idées, un chapitre à la fois.' : 'Les histoires publiées apparaîtront ici.'}</p>
+                <h2 className="relative font-serif font-bold text-xl tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] mt-2">{isOwnProfile ? 'Ta première histoire commence ici' : 'Une première histoire à venir'}</h2>
+                <p className="relative text-xs text-[#6B5A48] dark:text-[#8A7A6A] mt-1">{isOwnProfile ? 'Donne vie à tes idées, un chapitre à la fois.' : 'Les histoires publiées apparaîtront ici.'}</p>
                 {isOwnProfile && <button onClick={() => {
                   if (currentUser.role !== 'Lecteur') onStartWriting?.();
                   else { setSelectedRoleType('Auteur'); setActiveSettingsTab('account'); setSelectedSettingsSection('account'); setIsSettingsOpen(true); }
@@ -2227,14 +2247,14 @@ const user = freshViewedUser || freshCurrentUser;
                 
                 {/* SHELF 1: Published Writings */}
                 <div className="space-y-3">
-                  <div className="flex items-center space-x-1.5 border-b border-purple-500/15 pb-2">
+                  <div className="flex items-center space-x-1.5 border-b border-[#8656E6]/15 pb-2">
                     <span className="h-2 w-2 rounded-full bg-[#7C3AED] block animate-pulse" />
                     <h4 className="font-serif font-bold text-lg tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA]">
-                      Récits Publiés & Parus ({writtenStories.filter(s => s.status === 'Publié').length})
+                      Livres publiés ({writtenStories.filter(s => s.status === 'Publié').length})
                     </h4>
                   </div>
                   <p className="text-xs text-[#6B5A48] dark:text-[#B8A992] font-sans leading-relaxed">
-                    Œuvres parues à la vue du public. Cliquez sur l'une d'elles pour administrer les chapitres parus.
+                    {isOwnProfile ? "Tes livres publiés. Touche un livre pour gérer ses chapitres." : `Les livres publiés par ${user.username}.`}
                   </p>
 
                   {writtenStories.filter(s => s.status === 'Publié').length === 0 ? (
@@ -2253,21 +2273,21 @@ const user = freshViewedUser || freshCurrentUser;
                   )}
                 </div>
 
-                {/* SHELF 2: Drafts & In-development Writings */}
-                <div className="space-y-3">
-                  <div className="flex items-center space-x-1.5 border-b border-purple-500/15 pb-2">
-                    <span className="h-2 w-2 rounded-full bg-purple-600 block animate-pulse" />
-                    <h4 className="font-serif font-black text-sm text-zinc-800 dark:text-zinc-200">
-                      Atelier des Brouillons en Gestation ({writtenStories.filter(s => s.status === 'Brouillon').length})
+                {/* SHELF 2: Drafts — réservé au propriétaire */}
+                {isOwnProfile && <div className="space-y-3">
+                  <div className="flex items-center space-x-1.5 border-b border-[#8656E6]/15 pb-2">
+                    <span className="h-2 w-2 rounded-full bg-[#7C3AED] block animate-pulse" />
+                    <h4 className="font-serif font-black text-sm text-[#1E1814] dark:text-[#ECE7F3]">
+                      Brouillons ({writtenStories.filter(s => s.status === 'Brouillon').length})
                     </h4>
                   </div>
                   <p className="text-xs text-[#6B5A48] dark:text-[#B8A992] font-sans leading-relaxed">
-                    Textes secrets et manuscrits en cours d’écriture ou de peaufinage avant publication finale.
+                    Tes textes en cours d’écriture, visibles par toi seul.
                   </p>
 
                   {writtenStories.filter(s => s.status === 'Brouillon').length === 0 ? (
-                    <div className="py-8 bg-zinc-100/50 dark:bg-[#14100D]/20 text-center rounded-2xl border border-dashed border-zinc-200 dark:border-[#3A2F27]">
-                      <span className="text-sm text-[#6B5A48] dark:text-[#B8A992] italic">Aucune œuvre secrète en préparation actuellement.</span>
+                    <div className="py-8 bg-[#F5F2FD]/50 dark:bg-[#14100D]/20 text-center rounded-2xl border border-dashed border-[#ECE7F3] dark:border-[#3A2F27]">
+                      <span className="text-sm text-[#6B5A48] dark:text-[#B8A992] italic">Aucun brouillon pour le moment.</span>
                     </div>
                   ) : (
                     <div className="relative pt-6 pb-2 px-6 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[22px]">
@@ -2279,7 +2299,7 @@ const user = freshViewedUser || freshCurrentUser;
                       )}
                     </div>
                   )}
-                </div>
+                </div>}
 
               </div>
             )}
@@ -2291,7 +2311,7 @@ const user = freshViewedUser || freshCurrentUser;
           <div id="profile-readings" role="tabpanel" aria-labelledby="profile-tab-favorites" className="space-y-6 animate-fade-in text-left">
             
             {/* Elegant headers filters */}
-            <div className="flex gap-1 p-1 overflow-x-auto scrollbar-none bg-zinc-100 dark:bg-[#1E1814] rounded-2xl border border-zinc-200/50 dark:border-zinc-805 select-none">
+            <div className="flex gap-1 p-1 overflow-x-auto scrollbar-none bg-[#F5F2FD] dark:bg-[#1E1814] rounded-2xl border border-[#ECE7F3]/50 dark:border-[#14100D] select-none">
               {(['all', 'in_progress', 'completed', 'favorites', 'read_later'] as const).map((filter) => (
                 <button
                   key={filter}
@@ -2299,8 +2319,8 @@ const user = freshViewedUser || freshCurrentUser;
                   onClick={() => setLibFilter(filter)}
                   className={`flex-1 shrink-0 whitespace-nowrap text-center px-2.5 py-2 rounded-xl text-[9.5px] font-black uppercase tracking-wide transition-all cursor-pointer ${
                     libFilter === filter
-                      ? 'bg-purple-600 text-white shadow font-bold'
-                      : 'text-zinc-500 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-450'
+                      ? 'bg-[#7C3AED] text-white shadow font-bold'
+                      : 'text-[#6B5A48] dark:text-[#8A7A6A] hover:text-[#7C3AED] dark:hover:text-[#8656E6]'
                   }`}
                 >
                   {filter === 'all' ? 'Tout' :
@@ -2312,21 +2332,21 @@ const user = freshViewedUser || freshCurrentUser;
             </div>
 
             {libraryStories.length === 0 ? (
-              <div className="text-center py-16 px-4 bg-zinc-50/50 dark:bg-[#1E1814]/20 border border-zinc-200/50 dark:border-[#3A2F27] rounded-3xl">
-                <BookOpen className="w-10 h-10 mx-auto text-zinc-400 stroke-1" />
-                <h4 className="font-serif font-bold text-xs text-zinc-700 dark:text-zinc-300 mt-2">Étagère inoccupée</h4>
-                <p className="text-[11px] text-zinc-400 mt-1 max-w-xs mx-auto">
-                  Marquez vos ouvrages favoris et ajustez votre état de lecture pour peupler cette section de l'archipel !
+              <div className="text-center py-16 px-4 bg-[#FAF8FD]/50 dark:bg-[#1E1814]/20 border border-[#ECE7F3]/50 dark:border-[#3A2F27] rounded-3xl">
+                <BookOpen className="w-10 h-10 mx-auto text-[#8A7A6A] stroke-1" />
+                <h4 className="font-serif font-bold text-xs text-[#3A2F27] dark:text-[#D7C9F7] mt-2">Étagère inoccupée</h4>
+                <p className="text-[11px] text-[#8A7A6A] mt-1 max-w-xs mx-auto">
+                  Ajoute des livres en favoris ou à ta liste de lecture pour les retrouver ici.
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
-                <p className="text-[10px] text-zinc-400 italic">
-                  Chroniquez vos temps de lecture. Cliquez sur un livre pour l'étiqueter ou l'organiser dans vos étagères personnelles.
+                <p className="text-[10px] text-[#8A7A6A] italic">
+                  Touche un livre pour changer son statut de lecture.
                 </p>
 
                 {/* PHYSICAL BOOKS DISPLAY GRID */}
-                <div className="relative pt-6 pb-2 px-6 bg-zinc-50/50 dark:bg-[#14100D]/10 border border-purple-500/15 dark:border-zinc-900 rounded-3xl shadow-sm">
+                <div className="relative pt-6 pb-2 px-6 bg-[#FAF8FD]/50 dark:bg-[#14100D]/10 border border-[#8656E6]/15 dark:border-[#14100D] rounded-3xl shadow-sm">
                   <div className="grid grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-12 relative z-10">
                     {libraryStories.map((story) => {
                       const isInProgress = currentlyReading.includes(story.id);
@@ -2341,7 +2361,7 @@ const user = freshViewedUser || freshCurrentUser;
                           className="relative flex flex-col items-center group cursor-pointer"
                         >
                           {/* Standing Book Cover */}
-                          <div className="relative aspect-[2/3] w-full bg-zinc-100 dark:bg-[#1E1814] rounded-r-lg overflow-hidden shrink-0 shadow-[4px_10px_16px_rgba(0,0,0,0.22)] transition duration-250 group-hover:-translate-y-2 group-hover:shadow-[8px_16px_24px_rgba(0,0,0,0.38)] border-l-[3.5px] border-black/25">
+                          <div className="relative aspect-[2/3] w-full bg-[#F5F2FD] dark:bg-[#1E1814] rounded-r-lg overflow-hidden shrink-0 shadow-[4px_10px_16px_rgba(0,0,0,0.22)] transition duration-250 group-hover:-translate-y-2 group-hover:shadow-[8px_16px_24px_rgba(0,0,0,0.38)] border-l-[3.5px] border-black/25">
                             <img 
                               src={story.cover} 
                               alt={story.title} 
@@ -2354,24 +2374,24 @@ const user = freshViewedUser || freshCurrentUser;
                             {/* Minimal shelf flag markers */}
                             <div className="absolute top-1 right-1 flex flex-col gap-0.5 items-end">
                               {isFav && (
-                                <span className="bg-purple-600/90 text-white rounded p-1 text-[7px] leading-none shrink-0 shadow flex items-center justify-center" title="Favori">
+                                <span className="bg-[#7C3AED]/90 text-white rounded p-1 text-[7px] leading-none shrink-0 shadow flex items-center justify-center" title="Favori">
                                   <Star className="w-1.5 h-1.5 fill-white text-white" />
                                 </span>
                               )}
-                              {isInProgress && <span className="bg-purple-700/90 text-white rounded px-1 py-0.5 text-[6px] font-bold uppercase leading-none tracking-wider shrink-0 shadow">LECTURE</span>}
-                              {isCompleted && <span className="bg-emerald-600/90 text-white rounded px-1 py-0.5 text-[6px] font-bold uppercase leading-none tracking-wider shrink-0 shadow">VU</span>}
+                              {isInProgress && <span className="bg-[#6A2FCF]/90 text-white rounded px-1 py-0.5 text-[6px] font-bold uppercase leading-none tracking-wider shrink-0 shadow">LECTURE</span>}
+                              {isCompleted && <span className="bg-[#7C3AED]/90 text-white rounded px-1 py-0.5 text-[6px] font-bold uppercase leading-none tracking-wider shrink-0 shadow">VU</span>}
                             </div>
                           </div>
 
                           {/* Metadata & Mini shelf action controls */}
                           <div className="mt-2 text-center w-full min-w-0">
-                            <p className="text-[10px] font-serif font-black text-zinc-800 dark:text-zinc-100 truncate leading-tight">
+                            <p className="text-[10px] font-serif font-black text-[#1E1814] dark:text-[#F5F2FD] truncate leading-tight">
                               {story.title}
                             </p>
-                            <p className="text-[8px] text-zinc-400 truncate leading-tight mt-0.5">Par {story.authorName}</p>
+                            <p className="text-[8px] text-[#8A7A6A] truncate leading-tight mt-0.5">Par {story.authorName}</p>
                             
                             {/* Fast status switcher triggers */}
-                            <div className="flex items-center justify-center gap-1 mt-2 p-1 bg-zinc-100 dark:bg-[#14100D]/40 rounded-lg border border-purple-500/5 dark:border-[#3A2F27]">
+                            <div className="flex items-center justify-center gap-1 mt-2 p-1 bg-[#F5F2FD] dark:bg-[#14100D]/40 rounded-lg border border-[#8656E6]/5 dark:border-[#3A2F27]">
                               <button
                                 id={`lib-toggle-progress-${story.id}`}
                                 onClick={(e) => {
@@ -2380,7 +2400,7 @@ const user = freshViewedUser || freshCurrentUser;
                                   if (isCompleted) onToggleCompletedStories(story.id);
                                 }}
                                 className={`p-1 rounded text-[7px] font-black transition cursor-pointer ${
-                                  isInProgress ? 'bg-purple-600 text-white animate-pulse' : 'text-zinc-400 hover:text-purple-550'
+                                  isInProgress ? 'bg-[#7C3AED] text-white animate-pulse' : 'text-[#8A7A6A] hover:text-[#7C3AED]'
                                 }`}
                                 title="En cours"
                               >
@@ -2394,7 +2414,7 @@ const user = freshViewedUser || freshCurrentUser;
                                   if (isInProgress) onToggleCurrentlyReading(story.id);
                                 }}
                                 className={`p-1 rounded text-[7px] font-black transition cursor-pointer ${
-                                  isCompleted ? 'bg-emerald-600 text-white' : 'text-zinc-400 hover:text-emerald-550'
+                                  isCompleted ? 'bg-[#7C3AED] text-white' : 'text-[#8A7A6A] hover:text-[#7C3AED]'
                                 }`}
                                 title="Terminée"
                               >
@@ -2407,7 +2427,7 @@ const user = freshViewedUser || freshCurrentUser;
                                   onToggleReadLater(story.id);
                                 }}
                                 className={`p-1 rounded text-[7px] font-black transition cursor-pointer ${
-                                  isReadLater ? 'bg-purple-900 text-white' : 'text-zinc-400 hover:text-purple-400'
+                                  isReadLater ? 'bg-[#5626A8] text-white' : 'text-[#8A7A6A] hover:text-[#9B78EA]'
                                 }`}
                                 title="À lire plus tard"
                               >
@@ -2422,7 +2442,7 @@ const user = freshViewedUser || freshCurrentUser;
                                   if (isCompleted) onToggleCompletedStories(story.id);
                                   if (isReadLater) onToggleReadLater(story.id);
                                 }}
-                                className="p-1 rounded text-zinc-400 hover:text-red-500 transition-colors cursor-pointer"
+                                className="p-1 rounded text-[#8A7A6A] hover:text-red-500 transition-colors cursor-pointer"
                                 title="Retirer"
                               >
                                 <Trash2 className="w-2.5 h-2.5" />
@@ -2442,13 +2462,13 @@ const user = freshViewedUser || freshCurrentUser;
           </div>
         )}
 
-        {activeSubTab === 'favorites' && !isOwnProfile && <div id="profile-readings" role="tabpanel" aria-labelledby="profile-tab-favorites" className="rounded-2xl border border-zinc-200 dark:border-[#3A2F27] p-4 text-sm text-zinc-500 dark:text-zinc-400">
+        {activeSubTab === 'favorites' && !isOwnProfile && <div id="profile-readings" role="tabpanel" aria-labelledby="profile-tab-favorites" className="rounded-2xl border border-[#ECE7F3] dark:border-[#3A2F27] p-4 text-sm text-[#6B5A48] dark:text-[#8A7A6A]">
           {user.showBooksRead && !user.privateProfile ? <LiveReadingProgress userId={user.id} /> : <p>Ce lecteur ne partage pas ses lectures.</p>}
         </div>}
 
         {/* 8. CAROUSEL DES PROFILS SUGGÉRÉS DE DÉCOUVERTE */}
         {(() => {
-          const suggestedUsers = allUsers.filter(u => u.id !== currentUser.id && u.id !== user.id);
+          const suggestedUsers = allUsers.filter(u => u.id !== currentUser.id && u.id !== user.id && !(currentUser.following || []).includes(u.id));
           if (suggestedUsers.length === 0) return null;
 
           return (
@@ -2498,17 +2518,17 @@ const user = freshViewedUser || freshCurrentUser;
                       <ProfileAvatar user={su} className="w-10 h-10 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] row-span-2" />
 
                       <div className="min-w-0 w-full font-sans">
-                        <p className="text-[11px] font-sans font-black text-zinc-800 dark:text-zinc-100 truncate leading-tight group-hover:text-purple-500 transition">
+                        <p className="text-[11px] font-sans font-black text-[#1E1814] dark:text-[#F5F2FD] truncate leading-tight group-hover:text-[#8656E6] transition">
                           {su.username}
                         </p>
                         {su.showFollowers !== false && (
-                          <p className="text-[9px] text-zinc-400 truncate leading-tight mt-0.5">
+                          <p className="text-[9px] text-[#8A7A6A] truncate leading-tight mt-0.5">
                             {su.followers.length} abonné{su.followers.length > 1 ? 's' : ''}
                           </p>
                         )}
                       </div>
 
-                      <div className="text-[8px] font-mono font-bold tracking-wider text-purple-750 dark:text-purple-400 bg-purple-500/5 dark:bg-purple-950/10 border border-purple-500/10 px-2 py-0.5 rounded uppercase">
+                      <div className="text-[8px] font-mono font-bold tracking-wider text-[#5626A8] dark:text-[#9B78EA] bg-[#8656E6]/5 dark:bg-[#5626A8]/10 border border-[#8656E6]/10 px-2 py-0.5 rounded uppercase">
                         {displayRole(su.role) || 'Auteur'}
                       </div>
 
@@ -2520,11 +2540,11 @@ const user = freshViewedUser || freshCurrentUser;
                         }}
                         className={`col-span-2 w-full py-2 px-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition cursor-pointer flex items-center justify-center space-x-1 ${
                           followsSu
-                            ? 'bg-zinc-200 dark:bg-zinc-850 text-zinc-650 dark:text-zinc-300 hover:bg-zinc-250'
-                            : 'bg-purple-600 hover:bg-purple-750 text-white hover:scale-105'
+                            ? 'bg-[#ECE7F3] dark:bg-[#14100D] text-[#3A2F27] dark:text-[#D7C9F7] hover:bg-[#D7C9F7]'
+                            : 'bg-[#7C3AED] hover:bg-[#5626A8] text-white hover:scale-105'
                         }`}
                       >
-                        <span>{followsSu ? 'Abonné ✓' : 'Suivre'}</span>
+                        <span>{followsSu ? 'Abonné' : 'Suivre'}</span>
                       </button>
                     </div>
                   );
@@ -2545,23 +2565,23 @@ const user = freshViewedUser || freshCurrentUser;
               }}
             />
 
-            <div className="relative w-full max-w-sm bg-[#FAF8FD] dark:bg-[#14100D] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-gray-150 dark:border-purple-950/40 p-5 space-y-4 animate-scale-up text-left z-10 font-sans">
+            <div className="relative w-full max-w-sm bg-[#FAF8FD] dark:bg-[#14100D] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-[#ECE7F3] dark:border-[#5626A8]/40 p-5 space-y-4 animate-scale-up text-left z-10 font-sans">
               <div className="flex items-center space-x-2 text-rose-500">
                 <ShieldAlert className="w-5 h-5 animate-pulse" />
-                <h4 className="font-serif font-black text-sm text-gray-100 dark:text-white uppercase tracking-wider">
+                <h4 className="font-serif font-black text-sm text-[#F5F2FD] dark:text-white uppercase tracking-wider">
                   Rapport de signalement
                 </h4>
               </div>
 
-              <p className="text-[11px] text-zinc-500 leading-relaxed font-serif">
+              <p className="text-[11px] text-[#6B5A48] leading-relaxed font-serif">
                 {reportTarget === 'account' 
-                  ? `Vous initiez un signalement du compte de @${user.username}. Notre équipe de modération étudiera ce dossier sous 24h.`
-                  : `Vous signalez l'œuvre "${reportedStory?.title}" créée par @${user.username} pour infraction aux valeurs éditoriales.`}
+                  ? `Tu signales le compte de ${user.username}. Notre équipe regardera sous 24 h.`
+                  : `Tu signales le livre "${reportedStory?.title}" de ${user.username}.`}
               </p>
 
               {/* Select motif */}
               <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-black tracking-wider text-zinc-400 font-sans">
+                <label className="block text-[10px] uppercase font-black tracking-wider text-[#8A7A6A] font-sans">
                   Motif principal de signalement
                 </label>
                 
@@ -2569,7 +2589,7 @@ const user = freshViewedUser || freshCurrentUser;
                   id="report-reason-select"
                   value={selectedReportReason}
                   onChange={(e) => setSelectedReportReason(e.target.value)}
-                  className="w-full bg-zinc-50 dark:bg-[#15151D] border border-zinc-250 dark:border-[#3A2F27] rounded-xl p-2.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-purple-600 font-bold"
+                  className="w-full bg-[#FAF8FD] dark:bg-[#15151D] border border-[#D7C9F7] dark:border-[#3A2F27] rounded-xl p-2.5 text-xs text-[#14100D] dark:text-white focus:outline-none focus:ring-1 focus:ring-[#7C3AED] font-bold"
                 >
                   {reportTarget === 'account' ? (
                     <>
@@ -2594,7 +2614,7 @@ const user = freshViewedUser || freshCurrentUser;
 
               {/* Supplementary description text area */}
               <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-black tracking-wider text-zinc-400 font-sans">
+                <label className="block text-[10px] uppercase font-black tracking-wider text-[#8A7A6A] font-sans">
                   Précisions additionnelles (optionnel)
                 </label>
                 <textarea
@@ -2603,7 +2623,7 @@ const user = freshViewedUser || freshCurrentUser;
                   onChange={(e) => setCustomReportDetails(e.target.value)}
                   rows={3}
                   placeholder="Décrivez avec précision les indices ou liens contredisant la charte d'utilisation..."
-                  className="w-full bg-zinc-50 dark:bg-[#15151D] border border-zinc-250 dark:border-[#3A2F27] rounded-xl p-3 text-xs focus:outline-none focus:ring-1 focus:ring-purple-600 text-gray-900 dark:text-white"
+                  className="w-full bg-[#FAF8FD] dark:bg-[#15151D] border border-[#D7C9F7] dark:border-[#3A2F27] rounded-xl p-3 text-xs focus:outline-none focus:ring-1 focus:ring-[#7C3AED] text-[#14100D] dark:text-white"
                 />
               </div>
 
@@ -2624,7 +2644,7 @@ const user = freshViewedUser || freshCurrentUser;
                     setReportedStory(null);
                     setCustomReportDetails('');
                   }}
-                  className="py-2.5 px-4 bg-zinc-150 dark:bg-zinc-850 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-650 dark:text-zinc-300 rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer"
+                  className="py-2.5 px-4 bg-[#ECE7F3] dark:bg-[#14100D] hover:bg-[#ECE7F3] dark:hover:bg-[#1E1814] text-[#3A2F27] dark:text-[#D7C9F7] rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer"
                 >
                   Annuler
                 </button>
@@ -2654,20 +2674,20 @@ const user = freshViewedUser || freshCurrentUser;
             >
               {/* Inside Page Block (behind cover) */}
               <div 
-                className="absolute inset-0 bg-white dark:bg-zinc-100 rounded-r shadow-md border-y border-r border-zinc-200 dark:border-zinc-300 flex flex-col justify-between p-4 text-center transition-transform duration-1000 ease-out select-none"
+                className="absolute inset-0 bg-white dark:bg-[#F5F2FD] rounded-r shadow-md border-y border-r border-[#ECE7F3] dark:border-[#D7C9F7] flex flex-col justify-between p-4 text-center transition-transform duration-1000 ease-out select-none"
                 style={{ 
                   transform: 'rotateY(-12deg) translateZ(-1px)',
                   transformOrigin: 'left'
                 }}
               >
                 <div className="space-y-1 mt-6">
-                  <p className="font-serif text-[11px] font-black italic text-zinc-800 leading-tight">
+                  <p className="font-serif text-[11px] font-black italic text-[#1E1814] leading-tight">
                     {animatingStory.title}
                   </p>
-                  <div className="w-8 h-[1px] bg-purple-300 mx-auto my-1.5" />
-                  <span className="text-[7.5px] text-purple-600 font-mono tracking-widest uppercase font-black">Chapitre I</span>
+                  <div className="w-8 h-[1px] bg-[#B9A2F1] mx-auto my-1.5" />
+                  <span className="text-[7.5px] text-[#7C3AED] font-mono tracking-widest uppercase font-black">Chapitre I</span>
                 </div>
-                <div className="text-[7px] text-zinc-400 font-serif italic mb-2">
+                <div className="text-[7px] text-[#8A7A6A] font-serif italic mb-2">
                   La Plume et l'Ancre
                 </div>
               </div>
@@ -2694,13 +2714,13 @@ const user = freshViewedUser || freshCurrentUser;
 
               {/* Spine/Back cover block */}
               <div 
-                className="absolute inset-0 bg-zinc-800 dark:bg-[#14100D] rounded-r shadow-2xl origin-left"
+                className="absolute inset-0 bg-[#1E1814] dark:bg-[#14100D] rounded-r shadow-2xl origin-left"
                 style={{ 
                   transform: 'rotateY(-6deg) translateZ(-3px)',
                   zIndex: 5
                 }}
               >
-                <div className="absolute inset-y-0 left-0 w-2 h-full bg-zinc-900 border-r border-white/5 pointer-events-none" />
+                <div className="absolute inset-y-0 left-0 w-2 h-full bg-[#14100D] border-r border-white/5 pointer-events-none" />
               </div>
             </div>
 
@@ -2715,8 +2735,8 @@ const user = freshViewedUser || freshCurrentUser;
               <h4 className="font-serif font-black text-white text-base tracking-wide max-w-sm">
                 {animatingStory.title}
               </h4>
-              <p className="text-[9px] font-mono uppercase tracking-widest text-purple-400 font-bold flex items-center justify-center gap-2">
-                <span className="w-1.5 h-1.5 bg-purple-500 rounded-full animate-ping" />
+              <p className="text-[9px] font-mono uppercase tracking-widest text-[#9B78EA] font-bold flex items-center justify-center gap-2">
+                <span className="w-1.5 h-1.5 bg-[#8656E6] rounded-full animate-ping" />
                 Ouverture du grimoire...
               </p>
             </div>
@@ -2734,16 +2754,16 @@ const user = freshViewedUser || freshCurrentUser;
           />
 
           {/* Sheet chassis layout */}
-          <div className="relative w-full max-w-xl bg-white dark:bg-[#1E1814] rounded-t-[2rem] shadow-[0_-12px_45px_rgba(0,0,0,0.4)] border-t border-gray-150 dark:border-purple-900/20 flex flex-col h-[85vh] transition-transform animate-slide-up overflow-hidden">
+          <div className="relative w-full max-w-xl bg-white dark:bg-[#1E1814] rounded-t-[2rem] shadow-[0_-12px_45px_rgba(0,0,0,0.4)] border-t border-[#ECE7F3] dark:border-[#5626A8]/20 flex flex-col h-[85vh] transition-transform animate-slide-up overflow-hidden">
             
             {/* Top rounded grip marker */}
-            <div className="w-12 h-1.5 bg-gray-300 dark:bg-zinc-800 rounded-full mx-auto my-3 opacity-60" />
+            <div className="w-12 h-1.5 bg-[#D7C9F7] dark:bg-[#1E1814] rounded-full mx-auto my-3 opacity-60" />
 
             {/* Header portion */}
-            <div className="px-5 pb-3 border-b border-gray-100 dark:border-zinc-900 flex items-center justify-between">
+            <div className="px-5 pb-3 border-b border-[#F5F2FD] dark:border-[#14100D] flex items-center justify-between">
               <div className="text-left min-w-0 pr-3">
-                <span className="text-[10px] uppercase font-mono tracking-wider font-extrabold text-purple-600 dark:text-purple-400">Régie de manuscrit</span>
-                <h3 className="font-serif font-black text-sm text-gray-900 dark:text-white truncate mt-0.5">
+                <span className="text-[10px] uppercase font-mono tracking-wider font-extrabold text-[#7C3AED] dark:text-[#9B78EA]">Régie de manuscrit</span>
+                <h3 className="font-serif font-black text-sm text-[#14100D] dark:text-white truncate mt-0.5">
                   {selectedStoryToManage.title}
                 </h3>
               </div>
@@ -2751,7 +2771,7 @@ const user = freshViewedUser || freshCurrentUser;
               <button
                 id="close-manage-drawer"
                 onClick={() => setSelectedStoryToManage(null)}
-                className="p-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-[#1E1814] dark:hover:bg-zinc-850 rounded-full text-gray-500 hover:text-purple-600 transition cursor-pointer"
+                className="p-1.5 bg-[#F5F2FD] hover:bg-[#ECE7F3] dark:bg-[#1E1814] dark:hover:bg-[#14100D] rounded-full text-[#6B5A48] hover:text-[#7C3AED] transition cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5 -rotate-90" />
               </button>
@@ -2761,7 +2781,7 @@ const user = freshViewedUser || freshCurrentUser;
             <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5 scrollbar-none text-left">
               
               {/* Cover mini thumbnail & Synopsis overview */}
-              <div className="p-4 bg-gray-50 dark:bg-[#1E1814]/40 rounded-2xl border border-gray-150 dark:border-[#3A2F27]/60 flex gap-4">
+              <div className="p-4 bg-[#FAF8FD] dark:bg-[#1E1814]/40 rounded-2xl border border-[#ECE7F3] dark:border-[#3A2F27]/60 flex gap-4">
                 <img 
                   src={selectedStoryToManage.cover} 
                   alt={selectedStoryToManage.title} 
@@ -2771,10 +2791,10 @@ const user = freshViewedUser || freshCurrentUser;
                 
                 <div className="min-w-0 flex flex-col justify-between">
                   <div>
-                    <span className="text-[8px] px-2 py-0.5 font-black uppercase rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/5">
+                    <span className="text-[8px] px-2 py-0.5 font-black uppercase rounded-full bg-[#8656E6]/15 text-[#7C3AED] dark:text-[#B9A2F1] border border-[#8656E6]/5">
                       {selectedStoryToManage.genre}
                     </span>
-                    <p className="text-[11px] text-gray-500 dark:text-gray-400 line-clamp-3 leading-normal mt-2">
+                    <p className="text-[11px] text-[#6B5A48] dark:text-[#8A7A6A] line-clamp-3 leading-normal mt-2">
                       {selectedStoryToManage.description}
                     </p>
                   </div>
@@ -2785,8 +2805,8 @@ const user = freshViewedUser || freshCurrentUser;
                       onClick={() => handleToggleStoryPublish(selectedStoryToManage)}
                       className={`flex items-center space-x-1.5 px-3 py-1 border rounded-lg text-[9px] font-black uppercase tracking-wider transition cursor-pointer ${
                         selectedStoryToManage.status === 'Publié' 
-                          ? 'bg-purple-600/10 border-purple-500/20 text-purple-600 hover:bg-purple-650/15' 
-                          : 'bg-zinc-500/10 border-zinc-500/20 text-zinc-500 hover:bg-zinc-550/15'
+                          ? 'bg-[#7C3AED]/10 border-[#8656E6]/20 text-[#7C3AED] hover:bg-[#6A2FCF]/15' 
+                          : 'bg-[#6B5A48]/10 border-[#6B5A48]/20 text-[#6B5A48] hover:bg-[#4A3B2F]/15'
                       }`}
                     >
                       <Power className="w-3 h-3" />
@@ -2798,8 +2818,8 @@ const user = freshViewedUser || freshCurrentUser;
 
               {/* Title Chapter block */}
               <div className="space-y-3">
-                <div className="flex justify-between items-center pb-2 border-b border-gray-100 dark:border-zinc-900">
-                  <h4 className="font-extrabold text-[10px] uppercase tracking-widest text-[#7C3AED] dark:text-purple-400">
+                <div className="flex justify-between items-center pb-2 border-b border-[#F5F2FD] dark:border-[#14100D]">
+                  <h4 className="font-extrabold text-[10px] uppercase tracking-widest text-[#7C3AED] dark:text-[#9B78EA]">
                     Chapitres Parus ({selectedStoryToManage.chapters.length})
                   </h4>
 
@@ -2807,7 +2827,7 @@ const user = freshViewedUser || freshCurrentUser;
                   <button
                     id="profile-add-chapter-btn"
                     onClick={() => handleOpenChapterEditor(selectedStoryToManage, null)}
-                    className="flex items-center space-x-1 text-purple-600 hover:text-purple-700 dark:text-purple-400 font-black text-[10px] uppercase tracking-wider bg-purple-500/10 hover:bg-purple-500/15 px-3 py-1.5 rounded-xl transition cursor-pointer"
+                    className="flex items-center space-x-1 text-[#7C3AED] hover:text-[#6A2FCF] dark:text-[#9B78EA] font-black text-[10px] uppercase tracking-wider bg-[#8656E6]/10 hover:bg-[#8656E6]/15 px-3 py-1.5 rounded-xl transition cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Publier un autre chapitre</span>
@@ -2816,11 +2836,11 @@ const user = freshViewedUser || freshCurrentUser;
 
                 {selectedStoryToManage.chapters.length === 0 ? (
                   <div className="text-center py-8">
-                    <p className="text-xs text-gray-400">Aucun chapitre n'a encore été publié sur cet ouvrage.</p>
+                    <p className="text-xs text-[#8A7A6A]">Aucun chapitre n'a encore été publié sur cet ouvrage.</p>
                     <button
                       id="profile-first-chapter-btn"
                       onClick={() => handleOpenChapterEditor(selectedStoryToManage, null)}
-                      className="mt-3 bg-purple-600 text-white rounded-lg px-4 py-2 text-[10px] font-black uppercase tracking-wider transition hover:bg-purple-700"
+                      className="mt-3 bg-[#7C3AED] text-white rounded-lg px-4 py-2 text-[10px] font-black uppercase tracking-wider transition hover:bg-[#6A2FCF]"
                     >
                       Composer le premier chapitre
                     </button>
@@ -2830,22 +2850,22 @@ const user = freshViewedUser || freshCurrentUser;
                     {selectedStoryToManage.chapters.map((ch, idx) => (
                       <div 
                         key={ch.id} 
-                        className="flex items-center justify-between p-3.5 bg-gray-50 dark:bg-[#1E1814]/40 rounded-xl border border-gray-100 dark:border-[#3A2F27]/50"
+                        className="flex items-center justify-between p-3.5 bg-[#FAF8FD] dark:bg-[#1E1814]/40 rounded-xl border border-[#F5F2FD] dark:border-[#3A2F27]/50"
                       >
                         <div className="flex items-center space-x-3 text-left">
-                          <span className="text-[10px] font-mono font-black bg-[#7C3AED]/15 text-[#7C3AED] dark:text-purple-400 w-6 h-6 rounded-full flex items-center justify-center">
+                          <span className="text-[10px] font-mono font-black bg-[#7C3AED]/15 text-[#7C3AED] dark:text-[#9B78EA] w-6 h-6 rounded-full flex items-center justify-center">
                             {idx + 1}
                           </span>
                           <div>
-                            <p className="text-xs font-bold text-gray-800 dark:text-gray-100 line-clamp-1">{ch.title}</p>
-                            <p className="text-[9px] text-gray-400 mt-0.5">{(() => { const d = ch.publishDate ? new Date(ch.publishDate) : null; return d && !isNaN(d.getTime()) ? `Paru le ${d.toLocaleDateString('fr-FR')} • ` : ''; })()}{Math.round(ch.content.length / 5)} mots</p>
+                            <p className="text-xs font-bold text-[#1E1814] dark:text-[#F5F2FD] line-clamp-1">{ch.title}</p>
+                            <p className="text-[9px] text-[#8A7A6A] mt-0.5">{(() => { const d = ch.publishDate ? new Date(ch.publishDate) : null; return d && !isNaN(d.getTime()) ? `Paru le ${d.toLocaleDateString('fr-FR')} • ` : ''; })()}{Math.round(ch.content.length / 5)} mots</p>
                           </div>
                         </div>
 
                         <button
                           id={`profile-edit-ch-${ch.id}`}
                           onClick={() => handleOpenChapterEditor(selectedStoryToManage, ch)}
-                          className="px-3 py-1.5 bg-white hover:bg-gray-100 dark:bg-[#1E1814] dark:hover:bg-zinc-800 rounded-lg text-[9px] font-extrabold uppercase tracking-wider text-gray-600 dark:text-gray-300 border border-gray-150 dark:border-[#3A2F27] transition shadow-2xs"
+                          className="px-3 py-1.5 bg-white hover:bg-[#F5F2FD] dark:bg-[#1E1814] dark:hover:bg-[#1E1814] rounded-lg text-[9px] font-extrabold uppercase tracking-wider text-[#4A3B2F] dark:text-[#D7C9F7] border border-[#ECE7F3] dark:border-[#3A2F27] transition shadow-2xs"
                         >
                           Éditer
                         </button>
@@ -2867,10 +2887,10 @@ const user = freshViewedUser || freshCurrentUser;
           {/* Editor Header */}
           <div className="px-5 py-4 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]/80 flex items-center justify-between">
             <div>
-              <span className="text-[10px] font-black text-purple-600 dark:text-purple-400 uppercase tracking-widest block">
+              <span className="text-[10px] font-black text-[#7C3AED] dark:text-[#9B78EA] uppercase tracking-widest block">
                 {editingChapterInStory.story.title}
               </span>
-              <h2 className="text-base font-extrabold text-gray-900 dark:text-white font-sans">
+              <h2 className="text-base font-extrabold text-[#14100D] dark:text-white font-sans">
                 {editingChapterInStory.chapter ? 'Réviser le texte' : 'Publier un chapitre'}
               </h2>
             </div>
@@ -2878,7 +2898,7 @@ const user = freshViewedUser || freshCurrentUser;
             <button
               id="exit-ch-composer"
               onClick={() => setEditingChapterInStory(null)}
-              className="px-4 py-2 text-[10px] font-black uppercase tracking-wider text-gray-500 hover:text-purple-600 border border-gray-200 dark:border-[#3A2F27] rounded-xl transition"
+              className="px-4 py-2 text-[10px] font-black uppercase tracking-wider text-[#6B5A48] hover:text-[#7C3AED] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl transition"
             >
               Fermer
             </button>
@@ -2887,7 +2907,7 @@ const user = freshViewedUser || freshCurrentUser;
           {/* Composer Forms fields */}
           <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5 max-w-2xl mx-auto w-full pb-20">
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-widest text-[#7C3AED] dark:text-purple-400 mb-2">
+              <label className="block text-[10px] font-black uppercase tracking-widest text-[#7C3AED] dark:text-[#9B78EA] mb-2">
                 Titre du Chapitre
               </label>
               <input
@@ -2896,29 +2916,29 @@ const user = freshViewedUser || freshCurrentUser;
                 value={chapterTitle}
                 onChange={(e) => setChapterTitle(e.target.value)}
                 placeholder="Ex. Chapitre 5 : Les Voiles Célestes"
-                className="w-full bg-gray-50 dark:bg-[#1E1814] border border-gray-150 dark:border-zinc-805 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-purple-600 text-gray-900 dark:text-white font-bold"
+                className="w-full bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#14100D] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#7C3AED] text-[#14100D] dark:text-white font-bold"
               />
             </div>
 
             <div className="flex flex-col flex-1 h-[55vh]">
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-[10px] font-black uppercase tracking-widest text-[#7C3AED] dark:text-purple-400">
+                <label className="block text-[10px] font-black uppercase tracking-widest text-[#7C3AED] dark:text-[#9B78EA]">
                   Contenu du Récit
                 </label>
-                <span className="text-[9px] text-gray-400 font-mono">Pratique : séparez vos paragraphes pour l'archipel de lecteurs.</span>
+                <span className="text-[9px] text-[#8A7A6A] font-mono">Astuce : sépare tes paragraphes par une ligne vide.</span>
               </div>
               
               <textarea
                 id="chapter-content-profile-textarea"
                 value={chapterContent}
                 onChange={(e) => setChapterContent(e.target.value)}
-                placeholder="Coucher votre odyssée ici..."
-                className="w-full flex-1 font-serif bg-gray-55 dark:bg-[#1E1814] border border-gray-150 dark:border-zinc-805 rounded-xl p-4 text-[#1F2937] dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-purple-600 leading-relaxed resize-none text-[15px]"
+                placeholder="Écris ton chapitre ici..."
+                className="w-full flex-1 font-serif bg-[#F5F2FD] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#14100D] rounded-xl p-4 text-[#1F2937] dark:text-[#F5F2FD] focus:outline-none focus:ring-1 focus:ring-[#7C3AED] leading-relaxed resize-none text-[15px]"
               />
             </div>
 
             {/* Action deck */}
-            <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-[#3A2F27]/60">
+            <div className="flex items-center justify-between pt-4 border-t border-[#F5F2FD] dark:border-[#3A2F27]/60">
               
               {editingChapterInStory.chapter ? (
                 <button
@@ -2952,7 +2972,7 @@ const user = freshViewedUser || freshCurrentUser;
                   id="profile-cancel-ch-editor"
                   type="button"
                   onClick={() => setEditingChapterInStory(null)}
-                  className="px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-wider text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-[#1E1814] hover:bg-gray-100 dark:hover:bg-zinc-850 transition"
+                  className="px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-wider text-[#4A3B2F] dark:text-[#D7C9F7] bg-[#FAF8FD] dark:bg-[#1E1814] hover:bg-[#F5F2FD] dark:hover:bg-[#14100D] transition"
                 >
                   Annuler
                 </button>
@@ -2960,7 +2980,7 @@ const user = freshViewedUser || freshCurrentUser;
                   id="profile-save-chapter-btn"
                   onClick={handleSaveChapter}
                   disabled={!chapterTitle.trim() || !chapterContent.trim()}
-                  className={`flex items-center space-x-1.5 bg-purple-600 text-white rounded-xl px-5 py-3 text-[10px] font-black uppercase tracking-wider hover:bg-purple-700 transition ${
+                  className={`flex items-center space-x-1.5 bg-[#7C3AED] text-white rounded-xl px-5 py-3 text-[10px] font-black uppercase tracking-wider hover:bg-[#6A2FCF] transition ${
                     (!chapterTitle.trim() || !chapterContent.trim()) ? 'opacity-40 cursor-not-allowed' : ''
                   }`}
                 >
@@ -2983,7 +3003,7 @@ const user = freshViewedUser || freshCurrentUser;
         >
           <div
             role="dialog" aria-modal="true" aria-label="Mes trophées" onKeyDown={event => { if (event.key === 'Escape') setShowAllAchievements(false); }}
-            className="bg-[#FAF8FD] dark:bg-[#14100D] border border-zinc-200 dark:border-[#3A2F27] rounded-3xl max-w-2xl w-full p-6 shadow-2xl relative flex flex-col max-h-[90vh]"
+            className="bg-[#FAF8FD] dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-3xl max-w-2xl w-full p-6 shadow-2xl relative flex flex-col max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -2991,30 +3011,30 @@ const user = freshViewedUser || freshCurrentUser;
                 setShowAllAchievements(false);
                 setAchievementsSearch('');
               }}
-              className="absolute top-5 right-5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 text-lg transition font-black cursor-pointer focus:outline-none"
+              className="absolute top-5 right-5 text-[#8A7A6A] hover:text-[#4A3B2F] dark:hover:text-[#ECE7F3] text-lg transition font-black cursor-pointer focus:outline-none"
               title="Fermer" aria-label="Fermer les trophées"
             >
               ✕
             </button>
 
             {/* Header section with Trophy logo */}
-            <div className="flex items-start space-x-3 pb-4 border-b border-zinc-150 dark:border-[#3A2F27]">
-              <div className="p-3 bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-2xl shrink-0">
+            <div className="flex items-start space-x-3 pb-4 border-b border-[#ECE7F3] dark:border-[#3A2F27]">
+              <div className="p-3 bg-[#8656E6]/10 text-[#7C3AED] dark:text-[#9B78EA] rounded-2xl shrink-0">
                 <Trophy className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-serif font-black text-lg text-zinc-900 dark:text-zinc-50 leading-tight">
-                  Palmarès des Accomplissements de l'Archipel
+                <h3 className="font-serif font-black text-lg text-[#14100D] dark:text-[#FAF8FD] leading-tight">
+                  Mes trophées
                 </h3>
-                <p className="text-[11px] text-zinc-450 dark:text-zinc-400 leading-snug mt-1">
-                  Débloquez des insignes pour certifier votre activité de lecture ou d'écriture de l’archipel PLUME.
+                <p className="text-[11px] text-[#6B5A48] dark:text-[#8A7A6A] leading-snug mt-1">
+                  Débloque des trophées en lisant et en écrivant.
                 </p>
               </div>
             </div>
 
             {/* Subtabs navigation & Search */}
-            <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-zinc-150 dark:border-[#3A2F27]">
-              <div className="flex bg-zinc-100 dark:bg-[#1E1814] p-1 rounded-xl text-[10px] font-bold self-start sm:self-auto uppercase tracking-wide">
+            <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[#ECE7F3] dark:border-[#3A2F27]">
+              <div className="flex bg-[#F5F2FD] dark:bg-[#1E1814] p-1 rounded-xl text-[10px] font-bold self-start sm:self-auto uppercase tracking-wide">
                 {currentUser.role !== 'Auteur' && (
                   <button
                     onClick={() => {
@@ -3023,8 +3043,8 @@ const user = freshViewedUser || freshCurrentUser;
                     }}
                     className={`px-3 py-1.5 rounded-lg transition-all focus:outline-none cursor-pointer ${
                       achievementsTab === 'reader'
-                        ? 'bg-purple-605 text-white shadow-xs'
-                        : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
+                        ? 'bg-[#6A2FCF] text-white shadow-xs'
+                        : 'text-[#6B5A48] hover:text-[#1E1814] dark:hover:text-[#D7C9F7]'
                     }`}
                   >
                     Lecteur (125)
@@ -3038,8 +3058,8 @@ const user = freshViewedUser || freshCurrentUser;
                     }}
                     className={`px-3 py-1.5 rounded-lg transition-all focus:outline-none cursor-pointer ${
                       achievementsTab === 'author'
-                        ? 'bg-purple-605 text-white shadow-xs'
-                        : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
+                        ? 'bg-[#6A2FCF] text-white shadow-xs'
+                        : 'text-[#6B5A48] hover:text-[#1E1814] dark:hover:text-[#D7C9F7]'
                     }`}
                   >
                     Auteur (100)
@@ -3055,9 +3075,9 @@ const user = freshViewedUser || freshCurrentUser;
                     placeholder="Rechercher..."
                     value={achievementsSearch}
                     onChange={(e) => setAchievementsSearch(e.target.value)}
-                    className="w-full pl-7 pr-3 py-1.5 bg-zinc-100 dark:bg-zinc-905 border border-zinc-200/50 dark:border-[#3A2F27]/80 rounded-xl text-xs text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 focus:outline-none focus:border-purple-500"
+                    className="w-full pl-7 pr-3 py-1.5 bg-[#F5F2FD] dark:bg-[#14100D] border border-[#ECE7F3]/50 dark:border-[#3A2F27]/80 rounded-xl text-xs text-[#1E1814] dark:text-[#ECE7F3] placeholder-[#8A7A6A] focus:outline-none focus:border-[#8656E6]"
                   />
-                  <div className="absolute left-2.5 top-2.5 text-zinc-400">
+                  <div className="absolute left-2.5 top-2.5 text-[#8A7A6A]">
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
@@ -3074,8 +3094,8 @@ const user = freshViewedUser || freshCurrentUser;
                 const isReaderMode = achievementsTab === 'reader';
                 const ownerAllUnlocked = currentUser.role === 'Administrateur';
                 const list = isReaderMode
-                  ? generateReaderAchievements(getUserStats(currentUser.id, currentUser.role, currentUser.username), currentUser.id, ownerAllUnlocked)
-                  : generateAuthorAchievements(getUserStats(currentUser.id, currentUser.role, currentUser.username), currentUser.id, ownerAllUnlocked);
+                  ? generateReaderAchievements(statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id)), currentUser.id, ownerAllUnlocked)
+                  : generateAuthorAchievements(statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id)), currentUser.id, ownerAllUnlocked);
                 
                 const unlockedList = list.filter(a => a.isUnlocked);
                 const pct = list.length ? Math.round((unlockedList.length / list.length) * 100) : 0;
@@ -3119,49 +3139,49 @@ const user = freshViewedUser || freshCurrentUser;
                     {/* Dashboard Metrics Header */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {/* Percent and quick check */}
-                      <div className="p-4 bg-zinc-50 dark:bg-[#1E1814] rounded-3xl border border-zinc-200/50 dark:border-[#3A2F27] flex items-center justify-between">
+                      <div className="p-4 bg-[#FAF8FD] dark:bg-[#1E1814] rounded-3xl border border-[#ECE7F3]/50 dark:border-[#3A2F27] flex items-center justify-between">
                         <div className="space-y-1">
-                          <span className="text-[10px] uppercase tracking-wider font-extrabold text-zinc-400">Progression globale</span>
+                          <span className="text-[10px] uppercase tracking-wider font-extrabold text-[#8A7A6A]">Progression globale</span>
                           <div className="flex items-baseline space-x-1">
                             <span className="text-3xl font-serif font-black text-black dark:text-white leading-none">{pct}%</span>
-                            <span className="text-xs text-purple-500 font-mono font-bold">({unlockedList.length} / {list.length})</span>
+                            <span className="text-xs text-[#8656E6] font-mono font-bold">({unlockedList.length} / {list.length})</span>
                           </div>
-                          <p className="text-[10px] text-zinc-500">
+                          <p className="text-[10px] text-[#6B5A48]">
                             {unlockedList.length} obtenu{unlockedList.length > 1 ? 's' : ''} • {remainingCount} restant{remainingCount > 1 ? 's' : ''}
                           </p>
                         </div>
                         {/* Circle progress overlay */}
-                        <div className="relative w-14 h-14 shrink-0 flex items-center justify-center font-mono text-xs font-black text-purple-600 dark:text-purple-400 bg-purple-500/5 rounded-full border border-purple-500/10">
+                        <div className="relative w-14 h-14 shrink-0 flex items-center justify-center font-mono text-xs font-black text-[#7C3AED] dark:text-[#9B78EA] bg-[#8656E6]/5 rounded-full border border-[#8656E6]/10">
                           {pct}%
                         </div>
                       </div>
 
                       {/* Certification and Badge style */}
-                      <div className="p-4 bg-zinc-50 dark:bg-[#1E1814] rounded-3xl border border-zinc-200/50 dark:border-[#3A2F27] flex flex-col justify-center">
+                      <div className="p-4 bg-[#FAF8FD] dark:bg-[#1E1814] rounded-3xl border border-[#ECE7F3]/50 dark:border-[#3A2F27] flex flex-col justify-center">
                         {isReaderMode ? (
                           <div className="space-y-1">
-                            <span className="text-xs font-serif font-black text-purple-600 dark:text-purple-400 flex items-center">
-                              📚 Accomplissements de lecture
+                            <span className="text-xs font-serif font-black text-[#7C3AED] dark:text-[#9B78EA] flex items-center">
+                              Trophées de lecture
                             </span>
-                            <p className="text-[10px] text-zinc-500 leading-snug">
-                              La certification d'authenticité est réservée aux auteurs ; vos trophées de lecture restent suivis ici.
+                            <p className="text-[10px] text-[#6B5A48] leading-snug">
+                              La certification d'authenticité est réservée aux auteurs ; tes trophées de lecture restent suivis ici.
                             </p>
                           </div>
                         ) : isCertified ? (
                           <div className="space-y-1">
-                            <span className="text-xs font-serif font-black text-purple-600 dark:text-purple-400 flex items-center">
+                            <span className="text-xs font-serif font-black text-[#7C3AED] dark:text-[#9B78EA] flex items-center">
                               ✓ Auteur Certifié
                             </span>
-                            <p className="text-[10px] text-zinc-500 leading-snug">
+                            <p className="text-[10px] text-[#6B5A48] leading-snug">
                               Cet auteur a débloqué au moins 80% des accomplissements auteur.
                             </p>
                           </div>
                         ) : (
                           <div className="space-y-1">
-                            <span className="text-xs font-serif font-black text-zinc-400 flex items-center">
-                              🔒 Non certifié
+                            <span className="text-xs font-serif font-black text-[#8A7A6A] flex items-center">
+                              Non certifié
                             </span>
-                            <p className="text-[10px] text-zinc-500 leading-snug">
+                            <p className="text-[10px] text-[#6B5A48] leading-snug">
                               Requis : {requiredToCertify} accomplissements (80/100). Encore {Math.max(0, requiredToCertify - unlockedList.length)} à débloquer.
                             </p>
                           </div>
@@ -3170,61 +3190,61 @@ const user = freshViewedUser || freshCurrentUser;
                     </div>
 
                     {/* Rarity distribution panel */}
-                    <div className="p-4 bg-zinc-50 dark:bg-[#1E1814] rounded-3xl border border-zinc-200/50 dark:border-purple-900/15 space-y-3">
-                      <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest block border-b border-zinc-200 dark:border-[#3A2F27] pb-1">
+                    <div className="p-4 bg-[#FAF8FD] dark:bg-[#1E1814] rounded-3xl border border-[#ECE7F3]/50 dark:border-[#5626A8]/15 space-y-3">
+                      <span className="text-[10px] font-bold text-[#6B5A48] dark:text-[#8A7A6A] uppercase tracking-widest block border-b border-[#ECE7F3] dark:border-[#3A2F27] pb-1">
                         Répartition par rareté
                       </span>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <div className="p-2.5 bg-zinc-100 dark:bg-[#14100D] rounded-2xl border border-zinc-200/50 dark:border-purple-900/15 text-center">
-                          <span className="text-[8.5px] uppercase font-bold text-zinc-400 dark:text-zinc-500">Commun (60%)</span>
-                          <div className="text-xs font-mono font-black text-zinc-800 dark:text-zinc-100 mt-1">
+                        <div className="p-2.5 bg-[#F5F2FD] dark:bg-[#14100D] rounded-2xl border border-[#ECE7F3]/50 dark:border-[#5626A8]/15 text-center">
+                          <span className="text-[8.5px] uppercase font-bold text-[#8A7A6A] dark:text-[#6B5A48]">Commun (60%)</span>
+                          <div className="text-xs font-mono font-black text-[#1E1814] dark:text-[#F5F2FD] mt-1">
                             {communStats.unlocked} / {communStats.total}
                           </div>
-                          <span className="text-[8.5px] font-mono text-purple-500/90">({communStats.percent}%)</span>
+                          <span className="text-[8.5px] font-mono text-[#8656E6]/90">({communStats.percent}%)</span>
                         </div>
-                        <div className="p-2.5 bg-purple-500/5 rounded-2xl border border-purple-500/10 text-center">
-                          <span className="text-[8.5px] uppercase font-bold text-purple-400">Rare</span>
-                          <div className="text-xs font-mono font-black text-purple-600 dark:text-purple-350 mt-1">
+                        <div className="p-2.5 bg-[#8656E6]/5 rounded-2xl border border-[#8656E6]/10 text-center">
+                          <span className="text-[8.5px] uppercase font-bold text-[#9B78EA]">Rare</span>
+                          <div className="text-xs font-mono font-black text-[#7C3AED] dark:text-[#9B78EA] mt-1">
                             {rareStats.unlocked} / {rareStats.total}
                           </div>
-                          <span className="text-[8.5px] font-mono text-purple-500/90">({rareStats.percent}%)</span>
+                          <span className="text-[8.5px] font-mono text-[#8656E6]/90">({rareStats.percent}%)</span>
                         </div>
-                        <div className="p-2.5 bg-purple-650/10 rounded-2xl border border-purple-650/20 text-center">
-                          <span className="text-[8.5px] uppercase font-bold text-purple-300">Épique</span>
-                          <div className="text-xs font-mono font-black text-purple-500 dark:text-purple-200 mt-1">
+                        <div className="p-2.5 bg-[#6A2FCF]/10 rounded-2xl border border-[#6A2FCF]/20 text-center">
+                          <span className="text-[8.5px] uppercase font-bold text-[#B9A2F1]">Épique</span>
+                          <div className="text-xs font-mono font-black text-[#8656E6] dark:text-[#D7C9F7] mt-1">
                             {epicStats.unlocked} / {epicStats.total}
                           </div>
-                          <span className="text-[8.5px] font-mono text-purple-500/90">({epicStats.percent}%)</span>
+                          <span className="text-[8.5px] font-mono text-[#8656E6]/90">({epicStats.percent}%)</span>
                         </div>
-                        <div className="p-2.5 bg-black rounded-2xl border border-purple-500/30 text-center">
+                        <div className="p-2.5 bg-black rounded-2xl border border-[#8656E6]/30 text-center">
                           <span className="text-[8.5px] uppercase font-extrabold text-white">Mythique</span>
-                          <div className="text-xs font-mono font-black text-purple-450 dark:text-purple-400 mt-1 animate-pulse">
+                          <div className="text-xs font-mono font-black text-[#8656E6] dark:text-[#9B78EA] mt-1 animate-pulse">
                             {mythicStats.unlocked} / {mythicStats.total}
                           </div>
-                          <span className="text-[8.5px] font-mono text-purple-500">({mythicStats.percent}%)</span>
+                          <span className="text-[8.5px] font-mono text-[#8656E6]">({mythicStats.percent}%)</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Recently obtained achievements (Derniers Trophées obtenus) */}
                     {recentTrophies.length > 0 && (
-                      <div className="p-4 bg-zinc-50 dark:bg-[#1E1814] rounded-3xl border border-zinc-200/40 dark:border-purple-900/15 space-y-2">
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
+                      <div className="p-4 bg-[#FAF8FD] dark:bg-[#1E1814] rounded-3xl border border-[#ECE7F3]/40 dark:border-[#5626A8]/15 space-y-2">
+                        <span className="text-[10px] font-bold text-[#8A7A6A] uppercase tracking-wider block">
                           Derniers trophées débloqués
                         </span>
                         <div className="flex flex-col sm:flex-row gap-2">
                           {recentTrophies.map(t => {
                             let rarityBadge = "Commun";
-                            let cardStyle = "bg-zinc-100 dark:bg-[#14100D] text-zinc-450 dark:text-zinc-500 border-zinc-200 dark:border-purple-900/15";
+                            let cardStyle = "bg-[#F5F2FD] dark:bg-[#14100D] text-[#6B5A48] dark:text-[#6B5A48] border-[#ECE7F3] dark:border-[#5626A8]/15";
                             if (t.rarity === 'rare') {
                               rarityBadge = "Rare";
-                              cardStyle = "bg-purple-500/5 text-purple-600 dark:text-purple-400 border-purple-500/10";
+                              cardStyle = "bg-[#8656E6]/5 text-[#7C3AED] dark:text-[#9B78EA] border-[#8656E6]/10";
                             } else if (t.rarity === 'epic') {
                               rarityBadge = "Épique";
-                              cardStyle = "bg-purple-600 text-white border-purple-600";
+                              cardStyle = "bg-[#7C3AED] text-white border-[#7C3AED]";
                             } else if (t.rarity === 'mythic') {
                               rarityBadge = "Mythique";
-                              cardStyle = "bg-black text-purple-400 border-purple-500/45 shadow-sm";
+                              cardStyle = "bg-black text-[#9B78EA] border-[#8656E6]/45 shadow-sm";
                             }
                             
                             return (
@@ -3236,8 +3256,8 @@ const user = freshViewedUser || freshCurrentUser;
                                   </div>
                                   <p className="text-[8.5px] opacity-75 truncate">{t.realDesc}</p>
                                 </div>
-                                <span className="text-[8.5px] px-1.5 py-0.5 rounded-md font-mono bg-black/10 dark:bg-white/10 shrink-0 font-bold ml-1">
-                                  🏆
+                                <span className="px-1.5 py-0.5 rounded-md bg-black/10 dark:bg-white/10 shrink-0 ml-1" aria-hidden="true">
+                                  <Trophy className="w-3 h-3" />
                                 </span>
                               </div>
                             );
@@ -3248,7 +3268,7 @@ const user = freshViewedUser || freshCurrentUser;
 
                     {/* Results count indicator */}
                     {query && (
-                      <p className="text-[10px] text-zinc-400 pl-1">
+                      <p className="text-[10px] text-[#8A7A6A] pl-1">
                         Recherche ({achievementsSearch}) : {filteredList.length} accomplissements trouvés
                       </p>
                     )}
@@ -3268,17 +3288,17 @@ const user = freshViewedUser || freshCurrentUser;
                               key={ach.id}
                               onClick={() => setSelectedAchievement(ach)}
                               title="Cliquer pour révéler l'énigme"
-                              className="p-3 rounded-2xl bg-zinc-50/70 dark:bg-[#1E1814] border border-dashed border-zinc-200 dark:border-purple-900/15 opacity-70 hover:opacity-100 hover:border-purple-400/40 flex items-center space-x-3 text-left font-sans transition-all duration-300 cursor-pointer w-full"
+                              className="p-3 rounded-2xl bg-[#FAF8FD]/70 dark:bg-[#1E1814] border border-dashed border-[#ECE7F3] dark:border-[#5626A8]/15 opacity-70 hover:opacity-100 hover:border-[#9B78EA]/40 flex items-center space-x-3 text-left font-sans transition-all duration-300 cursor-pointer w-full"
                             >
-                              <div className="p-2.5 bg-zinc-150 dark:bg-[#14100D] text-zinc-450 dark:text-zinc-500 rounded-2xl shrink-0 border border-zinc-200/20">
-                                <Lock className="w-4 h-4 text-zinc-400" />
+                              <div className="p-2.5 bg-[#ECE7F3] dark:bg-[#14100D] text-[#6B5A48] dark:text-[#6B5A48] rounded-2xl shrink-0 border border-[#ECE7F3]/20">
+                                <Lock className="w-4 h-4 text-[#8A7A6A]" />
                               </div>
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center justify-between">
-                                  <span className="text-xs font-serif font-black text-zinc-400 tracking-wide">???</span>
-                                  <span className="text-[7.5px] bg-zinc-100 dark:bg-zinc-850 text-zinc-400 px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">Commun</span>
+                                  <span className="text-xs font-serif font-black text-[#8A7A6A] tracking-wide">???</span>
+                                  <span className="text-[7.5px] bg-[#F5F2FD] dark:bg-[#14100D] text-[#8A7A6A] px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">Commun</span>
                                 </div>
-                                <p className="text-[9.5px] text-purple-500 dark:text-purple-400 leading-normal mt-0.5 flex items-center gap-1">
+                                <p className="text-[9.5px] text-[#8656E6] dark:text-[#9B78EA] leading-normal mt-0.5 flex items-center gap-1">
                                   <KeyRound className="w-2.5 h-2.5 shrink-0" />
                                   Énigme à découvrir
                                 </p>
@@ -3290,13 +3310,13 @@ const user = freshViewedUser || freshCurrentUser;
                         // If difficult & Locked: shown as mysterious but name/presence is revealed!
                         if (!isSimple && !isUnlocked) {
                           let rarityBadge = "Rare";
-                          let colorStyle = "bg-purple-500/5 text-purple-600 dark:text-purple-400 border-purple-500/10";
+                          let colorStyle = "bg-[#8656E6]/5 text-[#7C3AED] dark:text-[#9B78EA] border-[#8656E6]/10";
                           if (ach.rarity === 'epic') {
                             rarityBadge = "Épique";
-                            colorStyle = "bg-purple-650/5 text-purple-500 border-purple-650/10";
+                            colorStyle = "bg-[#6A2FCF]/5 text-[#8656E6] border-[#6A2FCF]/10";
                           } else if (ach.rarity === 'mythic') {
                             rarityBadge = "Mythique";
-                            colorStyle = "bg-black/35 text-white border-purple-500/20 shadow-xs";
+                            colorStyle = "bg-black/35 text-white border-[#8656E6]/20 shadow-xs";
                           }
 
                           return (
@@ -3307,7 +3327,7 @@ const user = freshViewedUser || freshCurrentUser;
                               title="Cliquer pour révéler l'énigme"
                               className={`p-3 rounded-2xl border flex items-center space-x-3 text-left font-sans transition-all duration-300 hover:scale-[1.01] cursor-pointer w-full ${colorStyle}`}
                             >
-                              <div className="p-2.5 bg-purple-500/10 rounded-2xl shrink-0">
+                              <div className="p-2.5 bg-[#8656E6]/10 rounded-2xl shrink-0">
                                 <Lock className="w-4 h-4" />
                               </div>
                               <div className="min-w-0 flex-1">
@@ -3326,24 +3346,24 @@ const user = freshViewedUser || freshCurrentUser;
 
                         // Unlocked achievements: Full detailed gorgeous layout!
                         let rarityBadge = "Commun";
-                        let cardStyle = "bg-zinc-50 dark:bg-[#1E1814] border-zinc-250 dark:border-purple-900/15 text-zinc-850 dark:text-zinc-100";
+                        let cardStyle = "bg-[#FAF8FD] dark:bg-[#1E1814] border-[#D7C9F7] dark:border-[#5626A8]/15 text-[#14100D] dark:text-[#F5F2FD]";
                         let glowClass = "";
-                        let iconClass = "bg-zinc-150 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300";
+                        let iconClass = "bg-[#ECE7F3] text-[#3A2F27] dark:bg-[#1E1814] dark:text-[#D7C9F7]";
 
                         if (ach.rarity === 'rare') {
                           rarityBadge = "Rare";
-                          cardStyle = "bg-purple-500/5 border-purple-500/20 dark:bg-purple-950/10 text-zinc-900 dark:text-zinc-50";
-                          iconClass = "bg-purple-500/15 text-purple-600 dark:text-purple-300";
+                          cardStyle = "bg-[#8656E6]/5 border-[#8656E6]/20 dark:bg-[#5626A8]/10 text-[#14100D] dark:text-[#FAF8FD]";
+                          iconClass = "bg-[#8656E6]/15 text-[#7C3AED] dark:text-[#B9A2F1]";
                         } else if (ach.rarity === 'epic') {
                           rarityBadge = "Épique";
-                          cardStyle = "bg-gradient-to-br from-[#1c1236]/90 to-[#221040]/90 text-white border-[#3c1566]";
-                          glowClass = "shadow-lg shadow-purple-950/25";
-                          iconClass = "bg-purple-600 text-white";
+                          cardStyle = "bg-[#5626A8] text-white border-[#6A2FCF]";
+                          glowClass = "shadow-lg shadow-[#5626A8]/25";
+                          iconClass = "bg-[#7C3AED] text-white";
                         } else if (ach.rarity === 'mythic') {
                           rarityBadge = "Mythique";
-                          cardStyle = "bg-black text-white border-purple-500/40 relative overflow-hidden";
-                          glowClass = "shadow-2xl shadow-purple-950/50 border-l-4 border-l-purple-500";
-                          iconClass = "bg-purple-500 text-white animate-pulse";
+                          cardStyle = "bg-black text-white border-[#8656E6]/40 relative overflow-hidden";
+                          glowClass = "shadow-2xl shadow-[#5626A8]/50 border-l-4 border-l-purple-500";
+                          iconClass = "bg-[#8656E6] text-white animate-pulse";
                         }
 
                         return (
@@ -3360,13 +3380,13 @@ const user = freshViewedUser || freshCurrentUser;
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-1">
                                 <span className="text-xs font-serif font-black tracking-wide leading-none">{ach.title}</span>
-                                <span className={`text-[7px] font-mono font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider shrink-0 bg-black/10 text-zinc-700 dark:text-zinc-300 border border-black/10`}>
+                                <span className={`text-[7px] font-mono font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider shrink-0 bg-black/10 text-[#3A2F27] dark:text-[#D7C9F7] border border-black/10`}>
                                   {rarityBadge}
                                 </span>
                               </div>
                               <p className="text-[9.5px] leading-relaxed mt-1 opacity-90">{ach.realDesc}</p>
                               {ach.unlockedDate && (
-                                <p className="text-[8.5px] text-zinc-400 font-mono mt-0.5">
+                                <p className="text-[8.5px] text-[#8A7A6A] font-mono mt-0.5">
                                   Obtenu le {ach.unlockedDate}
                                 </p>
                               )}
@@ -3376,8 +3396,8 @@ const user = freshViewedUser || freshCurrentUser;
                       })}
 
                       {filteredList.length === 0 && (
-                        <div className="col-span-2 py-8 text-center text-zinc-400 text-xs">
-                          Aucun accomplissement ne correspond à votre recherche.
+                        <div className="col-span-2 py-8 text-center text-[#8A7A6A] text-xs">
+                          Aucun trophée ne correspond à ta recherche.
                         </div>
                       )}
                     </div>
@@ -3393,33 +3413,33 @@ const user = freshViewedUser || freshCurrentUser;
               if (!isAdminView) return null;
 
               return (
-                <div className="mt-4 p-4 bg-purple-950/20 border border-purple-500/25 rounded-2xl space-y-2 text-left">
-                  <div className="flex items-center space-x-1.5 text-purple-305 dark:text-purple-300 font-bold text-xs uppercase tracking-wider">
-                    <Award className="w-4 h-4 text-purple-400" />
+                <div className="mt-4 p-4 bg-[#5626A8]/20 border border-[#8656E6]/25 rounded-2xl space-y-2 text-left">
+                  <div className="flex items-center space-x-1.5 text-[#9B78EA] dark:text-[#B9A2F1] font-bold text-xs uppercase tracking-wider">
+                    <Award className="w-4 h-4 text-[#9B78EA]" />
                     <span>Statut de Certification (Réservé à l'Administration)</span>
                   </div>
-                  <div className="text-[10.5px] text-zinc-300 space-y-1 leading-normal">
+                  <div className="text-[10.5px] text-[#D7C9F7] space-y-1 leading-normal">
                     <p>
                       Auteur de lecture analysé : <strong className="text-white font-black">{currentUser.username}</strong> ({displayRole(currentUser.role)})
                     </p>
                     <p>
                       Conformité de certification automatique :{' '}
                       {currentUser.isVerified ? (
-                        <span className="text-purple-400 font-bold bg-[#9B78EA]/10 px-2 py-0.5 rounded-full text-[9px] uppercase border border-purple-500/20">
+                        <span className="text-[#9B78EA] font-bold bg-[#9B78EA]/10 px-2 py-0.5 rounded-full text-[9px] uppercase border border-[#8656E6]/20">
                           ✓ CERTIFIÉ AUTOMATIQUEMENT
                         </span>
                       ) : currentUser.role === 'Auteur' ? (
-                        <span className="text-gray-400 font-bold bg-black/40 px-2 py-0.5 rounded-full text-[9px] uppercase border border-purple-900/20">
+                        <span className="text-[#8A7A6A] font-bold bg-black/40 px-2 py-0.5 rounded-full text-[9px] uppercase border border-[#5626A8]/20">
                           NON CERTIFIÉ (seuil de 80% des accomplissements auteur non atteint)
                         </span>
                       ) : (
-                        <span className="text-gray-400 font-bold bg-black/40 px-2 py-0.5 rounded-full text-[9px] uppercase border border-purple-900/20">
+                        <span className="text-[#8A7A6A] font-bold bg-black/40 px-2 py-0.5 rounded-full text-[9px] uppercase border border-[#5626A8]/20">
                           NON APPLICABLE (certification réservée aux auteurs)
                         </span>
                       )}
                     </p>
                     {currentUser.role === 'Auteur' && (
-                      <p className="text-purple-400 text-[10px] bg-purple-950/20 p-2 rounded-lg border border-purple-900/25 mt-1">
+                      <p className="text-[#9B78EA] text-[10px] bg-[#5626A8]/20 p-2 rounded-lg border border-[#5626A8]/25 mt-1">
                         ✓ Les comptes Auteur bénéficient de la certification automatique dès le franchissement du seuil de 80% des trophées d'Écriture.
                       </p>
                     )}
@@ -3429,15 +3449,15 @@ const user = freshViewedUser || freshCurrentUser;
             })()}
 
             {/* Bottom Actions footer */}
-            <div className="mt-5 pt-3 border-t border-zinc-150 dark:border-[#3A2F27] flex items-center justify-end font-sans">
+            <div className="mt-5 pt-3 border-t border-[#ECE7F3] dark:border-[#3A2F27] flex items-center justify-end font-sans">
               <button
                 onClick={() => {
                   setShowAllAchievements(false);
                   setAchievementsSearch('');
                 }}
-                className="px-5 py-2 bg-purple-650 hover:bg-purple-750 text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-md cursor-pointer transition focus:outline-none"
+                className="min-h-[44px] px-5 rounded-xl text-xs font-black uppercase tracking-wider whitespace-nowrap transition cursor-pointer text-center bg-[#7C3AED] hover:bg-[#5626A8] text-white"
               >
-                Fermer l'espace
+                Fermer
               </button>
             </div>
           </div>
@@ -3462,59 +3482,59 @@ const user = freshViewedUser || freshCurrentUser;
             onClick={() => setSelectedAchievement(null)}
           >
             <div
-              className="bg-white dark:bg-[#15151F] border border-gray-150 dark:border-[#3A2F27] rounded-3xl max-w-sm w-full p-6 shadow-2xl relative text-left"
+              className="bg-white dark:bg-[#15151F] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-3xl max-w-sm w-full p-6 shadow-2xl relative text-left"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
                 onClick={() => setSelectedAchievement(null)}
-                className="absolute top-0 right-1 p-1.5 rounded-full text-zinc-400 hover:text-purple-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+                className="absolute top-0 right-1 p-1.5 rounded-full text-[#8A7A6A] hover:text-[#7C3AED] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814] transition"
                 title="Fermer"
               >
                 <X className="w-4 h-4" />
               </button>
 
               <div className="flex items-center gap-2.5 mb-3">
-                <div className={`p-2.5 rounded-2xl shrink-0 ${isUnlocked ? 'bg-purple-600 text-white' : 'bg-purple-500/10 text-purple-600 dark:text-purple-400'}`}>
+                <div className={`p-2.5 rounded-2xl shrink-0 ${isUnlocked ? 'bg-[#7C3AED] text-white' : 'bg-[#8656E6]/10 text-[#7C3AED] dark:text-[#9B78EA]'}`}>
                   {isUnlocked ? <Trophy className="w-5 h-5" /> : <KeyRound className="w-5 h-5" />}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] uppercase tracking-widest font-black text-purple-500">
+                  <p className="text-[10px] uppercase tracking-widest font-black text-[#8656E6]">
                     {isUnlocked ? 'Trophée débloqué' : 'Énigme'}
                   </p>
-                  <h3 className="text-sm font-serif font-black text-zinc-900 dark:text-white leading-tight line-clamp-2">
+                  <h3 className="text-sm font-serif font-black text-[#14100D] dark:text-white leading-tight line-clamp-2">
                     {displayTitle}
                   </h3>
                 </div>
               </div>
 
-              <span className="inline-block text-[8px] bg-purple-500/10 text-purple-600 dark:text-purple-300 px-2 py-0.5 rounded-full font-black uppercase tracking-wider mb-3">
+              <span className="inline-block text-[8px] bg-[#8656E6]/10 text-[#7C3AED] dark:text-[#B9A2F1] px-2 py-0.5 rounded-full font-black uppercase tracking-wider mb-3">
                 {rarityLabel}{isHidden ? ' • Caché' : ''}
               </span>
 
               {isUnlocked ? (
                 <div className="space-y-2">
-                  <p className="text-xs text-zinc-700 dark:text-zinc-200 leading-relaxed">{ach.realDesc}</p>
+                  <p className="text-xs text-[#3A2F27] dark:text-[#ECE7F3] leading-relaxed">{ach.realDesc}</p>
                   {ach.unlockedDate && (
-                    <p className="text-[10px] text-zinc-400 font-mono">Obtenu le {ach.unlockedDate}</p>
+                    <p className="text-[10px] text-[#8A7A6A] font-mono">Obtenu le {ach.unlockedDate}</p>
                   )}
                 </div>
               ) : (
                 <div className="space-y-3">
                   {/* L'énigme : citation poétique */}
-                  <blockquote className="text-[13px] font-serif italic text-zinc-800 dark:text-zinc-100 leading-relaxed border-l-2 border-purple-500/50 pl-3">
+                  <blockquote className="text-[13px] font-serif italic text-[#1E1814] dark:text-[#F5F2FD] leading-relaxed border-l-2 border-[#8656E6]/50 pl-3">
                     {enigma.riddle}
                   </blockquote>
                   {/* L'indice d'action qui aide à progresser */}
-                  <div className="flex items-start gap-2 bg-purple-500/5 border border-purple-500/15 rounded-xl p-3">
-                    <Sparkles className="w-3.5 h-3.5 text-purple-500 shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-2 bg-[#8656E6]/5 border border-[#8656E6]/15 rounded-xl p-3">
+                    <Sparkles className="w-3.5 h-3.5 text-[#8656E6] shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-[9px] uppercase tracking-wider font-black text-purple-500 mb-0.5">Indice</p>
-                      <p className="text-[11px] text-zinc-700 dark:text-zinc-200 leading-snug">{enigma.hint}</p>
+                      <p className="text-[9px] uppercase tracking-wider font-black text-[#8656E6] mb-0.5">Indice</p>
+                      <p className="text-[11px] text-[#3A2F27] dark:text-[#ECE7F3] leading-snug">{enigma.hint}</p>
                     </div>
                   </div>
                   {isHidden && (
-                    <p className="text-[9.5px] text-zinc-400 italic leading-snug">
+                    <p className="text-[9.5px] text-[#8A7A6A] italic leading-snug">
                       Ce badge reste secret : sa nature exacte ne se révélera qu'une fois débloqué.
                     </p>
                   )}
@@ -3528,51 +3548,51 @@ const user = freshViewedUser || freshCurrentUser;
       {/* 10. EDIT STORY METADATA OVERLAY MODAL */}
       {editingStoryMeta && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in font-sans">
-          <div className="bg-white dark:bg-[#15151F] border border-gray-150 dark:border-[#3A2F27] rounded-2xl max-w-md w-full p-6 shadow-2xl relative text-left">
+          <div className="bg-white dark:bg-[#15151F] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-2xl max-w-md w-full p-6 shadow-2xl relative text-left">
             <button
               onClick={() => setEditingStoryMeta(null)}
-              className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-655 dark:hover:text-zinc-200 text-base transition font-black cursor-pointer"
+              className="absolute top-4 right-4 text-[#8A7A6A] hover:text-[#3A2F27] dark:hover:text-[#ECE7F3] text-base transition font-black cursor-pointer"
             >
               ✕
             </button>
             <div className="space-y-4">
-              <div className="flex items-center space-x-2 pb-2 border-b border-zinc-100 dark:border-[#3A2F27]/50">
-                <Edit className="w-4 h-4 text-purple-600" />
-                <h3 className="font-serif font-black text-sm text-gray-950 dark:text-gray-50 leading-tight">
+              <div className="flex items-center space-x-2 pb-2 border-b border-[#F5F2FD] dark:border-[#3A2F27]/50">
+                <Edit className="w-4 h-4 text-[#7C3AED]" />
+                <h3 className="font-serif font-black text-sm text-[#14100D] dark:text-[#FAF8FD] leading-tight">
                   Modifier les métadonnées de l'œuvre
                 </h3>
               </div>
 
               <form onSubmit={handleSaveStoryMetaSubmit} className="space-y-3.5 max-h-[420px] overflow-y-auto pr-1">
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-450 mb-1">Titre de l'histoire</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">Titre de l'histoire</label>
                   <input
                     type="text"
                     required
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
-                    className="w-full bg-gray-50 dark:bg-[#1E1814] border border-gray-250 dark:border-[#3A2F27] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-purple-600 text-gray-950 dark:text-zinc-100"
+                    className="w-full bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#D7C9F7] dark:border-[#3A2F27] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#7C3AED] text-[#14100D] dark:text-[#F5F2FD]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-450 mb-1">Synopsis / Description</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">Synopsis / Description</label>
                   <textarea
                     required
                     rows={3}
                     value={editDesc}
                     onChange={(e) => setEditDesc(e.target.value)}
-                    className="w-full bg-gray-50 dark:bg-[#1E1814] border border-gray-255 dark:border-[#3A2F27] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-purple-600 resize-none text-gray-950 dark:text-zinc-100"
+                    className="w-full bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#D7C9F7] dark:border-[#3A2F27] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#7C3AED] resize-none text-[#14100D] dark:text-[#F5F2FD]"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-450 mb-1">Genre</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">Genre</label>
                     <select
                       value={editGenre}
                       onChange={(e) => setEditGenre(e.target.value)}
-                      className="w-full bg-gray-50 dark:bg-[#1E1814] border border-gray-255 dark:border-[#3A2F27] rounded-xl px-2 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-purple-600 text-gray-950 dark:text-zinc-100"
+                      className="w-full bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#D7C9F7] dark:border-[#3A2F27] rounded-xl px-2 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#7C3AED] text-[#14100D] dark:text-[#F5F2FD]"
                     >
                       {GENRES.map(g => (
                         <option key={g} value={g}>{g}</option>
@@ -3581,11 +3601,11 @@ const user = freshViewedUser || freshCurrentUser;
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-450 mb-1">Classification d'âge</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">Classification d'âge</label>
                     <select
                       value={editAgeRating}
                       onChange={(e) => setEditAgeRating(e.target.value as any)}
-                      className="w-full bg-gray-50 dark:bg-[#1E1814] border border-gray-255 dark:border-[#3A2F27] rounded-xl px-2 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-purple-600 text-gray-950 dark:text-zinc-100"
+                      className="w-full bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#D7C9F7] dark:border-[#3A2F27] rounded-xl px-2 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#7C3AED] text-[#14100D] dark:text-[#F5F2FD]"
                     >
                       <option value="all">Tout Public</option>
                       <option value="12">12 Ans & Plus</option>
@@ -3596,27 +3616,27 @@ const user = freshViewedUser || freshCurrentUser;
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-455 mb-1">Mots-clés / Tags (séparés par une virgule)</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5A48] mb-1">Mots-clés / Tags (séparés par une virgule)</label>
                   <input
                     type="text"
                     placeholder="Ex: Cyberpunk, Romancé, Enquête"
                     value={editTags}
                     onChange={(e) => setEditTags(e.target.value)}
-                    className="w-full bg-gray-50 dark:bg-[#1E1814] border border-gray-250 dark:border-[#3A2F27] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-purple-600 text-gray-950 dark:text-zinc-100"
+                    className="w-full bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#D7C9F7] dark:border-[#3A2F27] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#7C3AED] text-[#14100D] dark:text-[#F5F2FD]"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 pt-3 border-t border-zinc-100 dark:border-[#3A2F27]">
+                <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#F5F2FD] dark:border-[#3A2F27]">
                   <button
                     type="button"
                     onClick={() => setEditingStoryMeta(null)}
-                    className="w-full py-2 bg-gray-100 dark:bg-zinc-855 hover:bg-gray-200 dark:hover:bg-zinc-800 text-gray-700 dark:text-zinc-200 rounded-xl text-[10px] font-black uppercase tracking-wider transition cursor-pointer"
+                    className="w-full py-2 bg-[#F5F2FD] dark:bg-[#14100D] hover:bg-[#ECE7F3] dark:hover:bg-[#1E1814] text-[#3A2F27] dark:text-[#ECE7F3] rounded-xl text-[10px] font-black uppercase tracking-wider transition cursor-pointer"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
-                    className="w-full py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition cursor-pointer shadow-md shadow-purple-500/10"
+                    className="w-full py-2 bg-[#7C3AED] hover:bg-[#6A2FCF] text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition cursor-pointer shadow-md shadow-[#8656E6]/10"
                   >
                     Enregistrer
                   </button>
@@ -3630,22 +3650,22 @@ const user = freshViewedUser || freshCurrentUser;
       {/* 11. STORY METADATA DELETE CONFIRMATION OVERLAY MODAL */}
       {storyToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in font-sans">
-          <div className="bg-white dark:bg-[#15151F] border border-gray-150 dark:border-[#3A2F27] rounded-2xl max-w-sm w-full p-6 shadow-2xl relative text-center">
+          <div className="bg-white dark:bg-[#15151F] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-2xl max-w-sm w-full p-6 shadow-2xl relative text-center">
             <div className="space-y-4">
               <div className="w-12 h-12 bg-red-500/10 text-red-500 rounded-full flex items-center justify-center mx-auto mb-2 animate-pulse">
                 <Trash2 className="w-5 h-5" />
               </div>
-              <h3 className="font-serif font-black text-base text-gray-950 dark:text-gray-50 leading-tight">
+              <h3 className="font-serif font-black text-base text-[#14100D] dark:text-[#FAF8FD] leading-tight">
                 Supprimer "{storyToDelete.title}" ?
               </h3>
-              <p className="text-xs text-gray-400 dark:text-zinc-400 leading-relaxed font-sans">
+              <p className="text-xs text-[#8A7A6A] dark:text-[#8A7A6A] leading-relaxed font-sans">
                 Cette action est irréversible. L'œuvre, ses chapitres parus, ses brouillons associés, ses commentaires et ses statistiques de lecture seront définitivement effacés de la plateforme.
               </p>
               <div className="grid grid-cols-2 gap-3 pt-2 font-sans">
                 <button
                   id="profile-delete-cancel"
                   onClick={() => setStoryToDelete(null)}
-                  className="w-full py-2 bg-gray-100 dark:bg-zinc-850 hover:bg-gray-200 dark:hover:bg-zinc-800 text-gray-750 dark:text-zinc-200 rounded-xl text-[10px] font-black uppercase tracking-wider transition cursor-pointer"
+                  className="w-full py-2 bg-[#F5F2FD] dark:bg-[#14100D] hover:bg-[#ECE7F3] dark:hover:bg-[#1E1814] text-[#1E1814] dark:text-[#ECE7F3] rounded-xl text-[10px] font-black uppercase tracking-wider transition cursor-pointer"
                 >
                   Annuler
                 </button>
@@ -3668,7 +3688,7 @@ const user = freshViewedUser || freshCurrentUser;
       {/* 12. PLUME SETTINGS OVERLAY MODAL */}
       {isSettingsOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-sm animate-fade-in font-sans select-none">
-          <div className="bg-[#FAF8FD] dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[22px] max-w-xl w-full h-[85vh] sm:h-[620px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none relative flex flex-col overflow-hidden text-left">
+          <div role="dialog" aria-modal="true" aria-label="Paramètres" className="bg-[#FAF8FD] dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[22px] max-w-xl w-full h-[85vh] sm:h-[620px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none relative flex flex-col overflow-hidden text-left">
             
             {selectedSettingsSection === null ? (
               /* =========================================================================
@@ -3676,9 +3696,9 @@ const user = freshViewedUser || freshCurrentUser;
                  ========================================================================= */
               <>
                 {/* Header */}
-                <div className="px-5 py-4 border-b border-gray-150 dark:border-[#3A2F27] flex items-center justify-between shrink-0">
-                  <div className="flex items-center space-x-2 text-purple-605 font-bold">
-                    <Settings className="w-4 h-4 text-purple-600 stroke-[2.5]" />
+                <div className="px-5 py-4 border-b border-[#ECE7F3] dark:border-[#3A2F27] flex items-center justify-between shrink-0">
+                  <div className="flex items-center space-x-2 text-[#6A2FCF] font-bold">
+                    <Settings className="w-4 h-4 text-[#7C3AED] stroke-[2.5]" />
                     <span className="font-serif font-bold text-2xl tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">
                       Paramètres
                     </span>
@@ -3703,13 +3723,13 @@ const user = freshViewedUser || freshCurrentUser;
                 {/* Vertical list layout details */}
                 <div className="flex-1 overflow-y-auto p-5 select-none space-y-3">
                   <p className="plume-hand text-lg text-[#6B5A48] dark:text-[#B8A992] -rotate-1 leading-snug mb-4">
-                    Gérez vos préférences de navigation, confidentialité, d'éditeur auteur et de sécurité de session.
+                    Règle ton compte, ta confidentialité et tes préférences.
                   </p>
 
                   {[
                     { id: 'account', name: 'Compte', icon: UserIcon, desc: 'Identité principale et statistiques littéraires privées' },
-                    { id: 'privacy', name: 'Confidentialité', icon: Lock, desc: 'Profil privé, abonnés et visibilité de vos lectures/écritures' },
-                    ...(currentUser.role !== 'Auteur' ? [{ id: 'reading', name: 'Lecture', icon: BookOpen, desc: 'Ajustement de texte, polices de contes et thèmes' }] : []),
+                    { id: 'privacy', name: 'Confidentialité', icon: Lock, desc: 'Profil privé, abonnés et ce que les autres voient' },
+                    { id: 'reading', name: 'Lecture', icon: BookOpen, desc: 'Taille du texte, polices et thèmes' },
                     ...(currentUser.role !== 'Lecteur' ? [{ id: 'write', name: 'Écriture', icon: PenTool, desc: 'Configurations auteur, brouillons et dossiers' }] : []),
                     { id: 'notifications', name: 'Notifications', icon: Sparkles, desc: 'Paramètres d’alertes de chapitre et de suivis' },
                     { id: 'security', name: 'Sécurité', icon: CheckCircle, desc: 'Changement de mot de passe et connexions' },
@@ -3739,22 +3759,22 @@ const user = freshViewedUser || freshCurrentUser;
                             </span>
                           </div>
                         </div>
-                        <ChevronRight className="w-4 h-4 text-zinc-405 group-hover:text-purple-600 group-hover:translate-x-0.5 transition duration-200 shrink-0" />
+                        <ChevronRight className="w-4 h-4 text-[#6B5A48] group-hover:text-[#7C3AED] group-hover:translate-x-0.5 transition duration-200 shrink-0" />
                       </button>
                     );
                   })}
 
-                  <div className="flex flex-col items-center justify-center pt-6 mt-4 border-t border-gray-150 dark:border-[#3A2F27]/50 text-center text-zinc-400 dark:text-zinc-500 select-none">
+                  <div className="flex flex-col items-center justify-center pt-6 mt-4 border-t border-[#ECE7F3] dark:border-[#3A2F27]/50 text-center text-[#8A7A6A] dark:text-[#6B5A48] select-none">
                     <span className="text-[8px] font-mono tracking-widest uppercase font-black">PLUME MOBILE v1.4.0</span>
-                    <span className="text-[8px] font-serif italic mt-1 pb-2">Écritures & Lectures • Violet & Blanc & Noir</span>
+                    <span className="text-[8px] font-serif italic mt-1 pb-2">Écritures & Lectures</span>
                   </div>
                 </div>
 
                 {/* Footer close option */}
-                <div className="px-5 py-3 border-t border-gray-150 dark:border-[#3A2F27] flex items-center justify-end bg-gray-50 dark:bg-[#08080C] shrink-0 font-sans">
+                <div className="px-5 py-3 border-t border-[#ECE7F3] dark:border-[#3A2F27] flex items-center justify-end bg-[#FBF7EF] dark:bg-[#1E1814] shrink-0 font-sans">
                   <button
                     onClick={() => setIsSettingsOpen(false)}
-                    className="w-full sm:w-auto py-2 px-5 bg-gray-150 dark:bg-[#1E1814] hover:bg-gray-200 dark:hover:bg-zinc-800 text-gray-800 dark:text-zinc-200 border border-gray-200 dark:border-zinc-805 rounded-xl text-[10px] font-black uppercase tracking-wider transition cursor-pointer text-center"
+                    className="min-h-[44px] px-5 rounded-xl text-xs font-black uppercase tracking-wider whitespace-nowrap transition cursor-pointer text-center sm:w-auto bg-white dark:bg-[#14100D] hover:bg-[#EBE4FB] text-[#241A14] dark:text-[#ECE7F3] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27]"
                   >
                     Fermer
                   </button>
@@ -3766,17 +3786,17 @@ const user = freshViewedUser || freshCurrentUser;
                  ========================================================================= */
               <>
                 {/* Header inside detailed view */}
-                <div className="px-5 py-4 border-b border-gray-150 dark:border-[#3A2F27] flex items-center justify-between shrink-0">
+                <div className="px-5 py-4 border-b border-[#ECE7F3] dark:border-[#3A2F27] flex items-center justify-between shrink-0">
                   <button
                     onClick={() => setSelectedSettingsSection(null)}
-                    className="p-1 px-2.5 text-purple-605 dark:text-purple-400 hover:bg-purple-600/10 transition cursor-pointer flex items-center gap-1.5 border border-purple-500/15 rounded-xl text-[10px] font-black uppercase tracking-wide"
+                    className="p-1 px-2.5 text-[#6A2FCF] dark:text-[#9B78EA] hover:bg-[#7C3AED]/10 transition cursor-pointer flex items-center gap-1.5 border border-[#8656E6]/15 rounded-xl text-[10px] font-black uppercase tracking-wide"
                     title="Retour"
                   >
                     <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
                     <span>Retour</span>
                   </button>
 
-                  <h3 className="font-serif font-black text-xs uppercase tracking-wider text-purple-655 dark:text-purple-400">
+                  <h3 className="font-serif font-black text-xs uppercase tracking-wider text-[#6A2FCF] dark:text-[#9B78EA]">
                     {activeSettingsTab === 'account' && "Mon Compte"}
                     {activeSettingsTab === 'privacy' && "Confidentialité"}
                     {activeSettingsTab === 'reading' && "Préférences de Lecture"}
@@ -3811,58 +3831,58 @@ const user = freshViewedUser || freshCurrentUser;
                       ========================================================================= */}
                   {activeSettingsTab === 'account' && (
                     <div className="space-y-5 animate-scale-up">
-                      <p className="text-[10px] text-zinc-400 font-serif leading-relaxed">
-                      Configurez l'identité principale et déterminez le mode d'interaction de votre compte sur Plume.
+                      <p className="text-[10px] text-[#8A7A6A] font-serif leading-relaxed">
+                      Ton nom, ton e-mail et ton type de compte.
                     </p>
 
                     {/* Section: Modifier le profil */}
-                    <div className="space-y-4 bg-zinc-50 dark:bg-[#1E1814]/20 border border-purple-500/5 p-4 rounded-2xl shadow-sm">
-                      <h4 className="text-[10px] font-black uppercase text-zinc-700 dark:text-zinc-300 tracking-wider">
+                    <div className="space-y-4 bg-[#FAF8FD] dark:bg-[#1E1814]/20 border border-[#8656E6]/5 p-4 rounded-2xl shadow-sm">
+                      <h4 className="text-[10px] font-black uppercase text-[#3A2F27] dark:text-[#D7C9F7] tracking-wider">
                         Modifier le profil
                       </h4>
                       <div className="space-y-3">
                         <div className="space-y-1">
-                          <label className="text-[9px] uppercase font-black tracking-wider text-zinc-400">Nom d'utilisateur</label>
+                          <label className="text-[9px] uppercase font-black tracking-wider text-[#8A7A6A]">Nom d'utilisateur</label>
                           <input
                             type="text"
                             value={localUsername}
                             onChange={(e) => setLocalUsername(e.target.value)}
-                            className="w-full bg-white dark:bg-[#14100D] border border-gray-200 dark:border-[#3A2F27] text-gray-900 dark:text-white px-3 py-2 rounded-xl text-xs focus:border-purple-600 focus:outline-none font-medium"
+                            className="w-full bg-white dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] text-[#14100D] dark:text-white px-3 py-2 rounded-xl text-xs focus:border-[#7C3AED] focus:outline-none font-medium"
                           />
-                          <p className="text-[8.5px] text-zinc-400 leading-snug">
+                          <p className="text-[8.5px] text-[#8A7A6A] leading-snug">
                             {isAdmin
                               ? 'Modification sans restriction.'
                               : usernameLockedUntil
-                                ? `🔒 Modifiable à partir du ${fmtDate(usernameLockedUntil)} (1 fois / 30 jours).`
+                                ? `Modifiable à partir du ${fmtDate(usernameLockedUntil)} (1 fois / 30 jours).`
                                 : 'Modifiable une seule fois tous les 30 jours.'}
                           </p>
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[9px] uppercase font-black tracking-wider text-zinc-400">Biographie (Présentation)</label>
+                          <label className="text-[9px] uppercase font-black tracking-wider text-[#8A7A6A]">Biographie (Présentation)</label>
                           <textarea
                             value={localBio}
                             onChange={(e) => setLocalBio(e.target.value)}
                             rows={3}
-                            className="w-full bg-white dark:bg-[#14100D] border border-gray-200 dark:border-[#3A2F27] text-gray-900 dark:text-white px-3 py-2 rounded-xl text-xs focus:border-purple-600 focus:outline-none font-medium leading-relaxed"
+                            className="w-full bg-white dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] text-[#14100D] dark:text-white px-3 py-2 rounded-xl text-xs focus:border-[#7C3AED] focus:outline-none font-medium leading-relaxed"
                           />
                         </div>
                       </div>
                     </div>
 
                     {/* Section: Mail Update */}
-                    <div className="space-y-3 bg-zinc-50 dark:bg-[#1E1814]/20 border border-purple-500/5 p-4 rounded-2xl">
-                      <h4 className="text-[10px] font-black uppercase text-zinc-700 dark:text-zinc-300 tracking-wider">
+                    <div className="space-y-3 bg-[#FAF8FD] dark:bg-[#1E1814]/20 border border-[#8656E6]/5 p-4 rounded-2xl">
+                      <h4 className="text-[10px] font-black uppercase text-[#3A2F27] dark:text-[#D7C9F7] tracking-wider">
                         Adresse E-mail
                       </h4>
                       <input
                         type="email"
                         value={localEmail}
                         onChange={(e) => { setLocalEmail(e.target.value); setEmailOtpSent(false); setEmailOtpCode(''); }}
-                        className="w-full bg-white dark:bg-[#14100D] border border-gray-200 dark:border-[#3A2F27] text-gray-900 dark:text-white px-3 py-2 rounded-xl text-xs focus:border-purple-600 focus:outline-none font-medium"
+                        className="w-full bg-white dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] text-[#14100D] dark:text-white px-3 py-2 rounded-xl text-xs focus:border-[#7C3AED] focus:outline-none font-medium"
                       />
                       {emailChanged && emailOtpSent && !isAdmin && (
                         <div className="space-y-1">
-                          <label className="text-[9px] uppercase font-black tracking-wider text-purple-500">Code de confirmation reçu par e-mail</label>
+                          <label className="text-[9px] uppercase font-black tracking-wider text-[#8656E6]">Code de confirmation reçu par e-mail</label>
                           <input
                             type="text"
                             inputMode="numeric"
@@ -3870,18 +3890,18 @@ const user = freshViewedUser || freshCurrentUser;
                             placeholder="123456"
                             value={emailOtpCode}
                             onChange={(e) => setEmailOtpCode(e.target.value.replace(/\D/g, ''))}
-                            className="w-full bg-white dark:bg-[#14100D] border border-purple-400 text-gray-900 dark:text-white px-3 py-2 rounded-xl text-xs tracking-[0.3em] font-bold focus:border-purple-600 focus:outline-none"
+                            className="w-full bg-white dark:bg-[#14100D] border border-[#9B78EA] text-[#14100D] dark:text-white px-3 py-2 rounded-xl text-xs tracking-[0.3em] font-bold focus:border-[#7C3AED] focus:outline-none"
                           />
-                          <p className="text-[8.5px] text-zinc-400 leading-snug">
+                          <p className="text-[8.5px] text-[#8A7A6A] leading-snug">
                             Un code à 6 chiffres a été envoyé à la nouvelle adresse pour prouver qu'elle t'appartient.
                           </p>
                         </div>
                       )}
-                      <p className="text-[8.5px] text-zinc-400 leading-snug">
+                      <p className="text-[8.5px] text-[#8A7A6A] leading-snug">
                         {isAdmin
                           ? 'Administrateur : modification sans restriction.'
                           : emailLockedUntil
-                            ? `🔒 Modifiable à partir du ${fmtDate(emailLockedUntil)} (1 fois / 90 jours).`
+                            ? `Modifiable à partir du ${fmtDate(emailLockedUntil)} (1 fois / 90 jours).`
                             : 'Modifiable une seule fois tous les 90 jours. Un code de confirmation sera envoyé à la nouvelle adresse.'}
                       </p>
                     </div>
@@ -3894,8 +3914,8 @@ const user = freshViewedUser || freshCurrentUser;
                         disabled={isSavingProfile}
                         className={`w-full py-2.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition shadow-md ${
                           isSavingProfile
-                            ? 'bg-purple-400 text-white cursor-not-allowed'
-                            : 'bg-purple-600 hover:bg-purple-700 text-white cursor-pointer active:scale-[0.99]'
+                            ? 'bg-[#9B78EA] text-white cursor-not-allowed'
+                            : 'bg-[#7C3AED] hover:bg-[#6A2FCF] text-white cursor-pointer active:scale-[0.99]'
                         }`}
                       >
                         {isSavingProfile ? (
@@ -3913,30 +3933,30 @@ const user = freshViewedUser || freshCurrentUser;
                     )}
 
                     {/* Section: Type de compte */}
-                    <div className="space-y-3 bg-zinc-50 dark:bg-[#1E1814]/20 border border-purple-500/5 p-4 rounded-2xl">
-                      <h4 className="text-[10px] font-black uppercase text-purple-600 dark:text-purple-400 tracking-wider">
+                    <div className="space-y-3 bg-[#FAF8FD] dark:bg-[#1E1814]/20 border border-[#8656E6]/5 p-4 rounded-2xl">
+                      <h4 className="text-[10px] font-black uppercase text-[#7C3AED] dark:text-[#9B78EA] tracking-wider">
                         Type de compte
                       </h4>
 
                       {currentUser.hasChangedRole ? (
-                        <div className="p-3 bg-purple-500/5 dark:bg-[#06060A] border border-purple-500/10 rounded-xl space-y-1">
-                          <p className="text-[11px] text-gray-900 dark:text-zinc-300 font-medium leading-tight">
-                            Vous avez déjà utilisé votre unique modification.
+                        <div className="p-3 bg-[#8656E6]/5 dark:bg-[#06060A] border border-[#8656E6]/10 rounded-xl space-y-1">
+                          <p className="text-[11px] text-[#14100D] dark:text-[#D7C9F7] font-medium leading-tight">
+                            Tu as déjà utilisé ton unique changement.
                           </p>
-                          <p className="text-[9px] text-zinc-400">
+                          <p className="text-[9px] text-[#8A7A6A]">
                             Chaque compte Plume est verrouillé sur son type définitif (actuellement : {displayRole(currentUser.role)}) pour préserver l'équilibre de sa bibliographie.
                           </p>
                         </div>
                       ) : currentUser.role === 'Administrateur' ? (
-                        <div className="p-3 bg-zinc-100 dark:bg-[#1E1814] border border-zinc-200 dark:border-[#3A2F27] rounded-xl">
-                          <p className="text-[10px] text-zinc-400">
-                            Votre statut global est obligatoire pour ce compte.
+                        <div className="p-3 bg-[#F5F2FD] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl">
+                          <p className="text-[10px] text-[#8A7A6A]">
+                            Ce type de compte est imposé pour ce compte.
                           </p>
                         </div>
                       ) : (
                         <div className="space-y-3">
-                          <p className="text-[10px] text-zinc-450 leading-relaxed">
-                            Pour optimiser votre interface, déterminez votre spécialité de compte. <strong className="text-purple-600 dark:text-purple-400">Cette action n'est réalisable qu'une seule fois !</strong>
+                          <p className="text-[10px] text-[#6B5A48] leading-relaxed">
+                            Choisis ton type de compte. <strong className="text-[#7C3AED] dark:text-[#9B78EA]">Cette action n'est réalisable qu'une seule fois !</strong>
                           </p>
 
                           <div className="space-y-2">
@@ -3951,15 +3971,15 @@ const user = freshViewedUser || freshCurrentUser;
                                   onClick={() => setSelectedRoleType(item.id as UserRole)}
                                   className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer ${
                                     isSelected
-                                      ? 'bg-purple-600/5 dark:bg-purple-900/10 border-purple-605 text-gray-950 dark:text-white'
-                                      : 'bg-white dark:bg-[#14100D] border-gray-150 dark:border-[#3A2F27] text-gray-600 dark:text-zinc-400 hover:bg-gray-50'
+                                      ? 'bg-[#7C3AED]/5 dark:bg-[#5626A8]/10 border-[#6A2FCF] text-[#14100D] dark:text-white'
+                                      : 'bg-white dark:bg-[#14100D] border-[#ECE7F3] dark:border-[#3A2F27] text-[#4A3B2F] dark:text-[#8A7A6A] hover:bg-[#FAF8FD]'
                                   }`}
                                 >
                                   <div className="flex items-center justify-between">
                                     <span className="font-bold text-[10.5px]">{item.name}</span>
-                                    {isSelected && <Check className="w-3.5 h-3.5 text-purple-605" />}
+                                    {isSelected && <Check className="w-3.5 h-3.5 text-[#6A2FCF]" />}
                                   </div>
-                                  <p className="text-[9px] text-zinc-450 dark:text-zinc-500 mt-0.5 leading-snug">
+                                  <p className="text-[9px] text-[#6B5A48] dark:text-[#6B5A48] mt-0.5 leading-snug">
                                     {item.desc}
                                   </p>
                                 </button>
@@ -3969,7 +3989,7 @@ const user = freshViewedUser || freshCurrentUser;
                             {selectedRoleType !== currentUser.role && (
                               <button
                                 onClick={() => setShowRoleChangeConfirm(true)}
-                                className="w-full mt-2 py-2 bg-purple-600 hover:bg-purple-750 text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition shadow-md cursor-pointer"
+                                className="w-full mt-2 py-2 bg-[#7C3AED] hover:bg-[#5626A8] text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition shadow-md cursor-pointer"
                               >
                                 Confirmer la modification unique
                               </button>
@@ -3980,41 +4000,41 @@ const user = freshViewedUser || freshCurrentUser;
                     </div>
 
                     {/* PRIVATE AUDIENCE STATS (Moved from public profile) */}
-                    <div className="w-full bg-gradient-to-br from-purple-900/10 via-purple-950/15 to-black/30 p-4 rounded-2xl border border-purple-650/20 text-left space-y-3 font-sans">
-                      <div className="flex items-center space-x-2 text-[10px] font-black uppercase text-purple-400 tracking-wider">
-                        <Sliders className="w-4 h-4 text-purple-400 stroke-2" />
-                        <span>📈 Mes Statistiques Littéraires Privées</span>
+                    <div className="w-full bg-[#5626A8]/10 to-black/30 p-4 rounded-2xl border border-[#6A2FCF]/20 text-left space-y-3 font-sans">
+                      <div className="flex items-center space-x-2 text-[10px] font-black uppercase text-[#9B78EA] tracking-wider">
+                        <Sliders className="w-4 h-4 text-[#9B78EA] stroke-2" />
+                        <span>Mes statistiques privées</span>
                       </div>
                       
-                      <p className="text-[9.5px] text-zinc-400 leading-relaxed font-serif">
-                        Ces indices d'audience confidentiels ne sont visibles que par vous sous vos paramètres pour guider le perfectionnement de vos récits.
+                      <p className="text-[9.5px] text-[#8A7A6A] leading-relaxed font-serif">
+                        Ces chiffres ne sont visibles que par toi.
                       </p>
 
                       <div className="grid grid-cols-2 min-[420px]:grid-cols-4 gap-2 text-center pt-1">
-                        <div className="p-2.5 bg-white/70 dark:bg-black/45 rounded-xl border border-purple-500/10 dark:border-white/5">
-                          <span className="text-[8px] block text-zinc-500 dark:text-zinc-400 uppercase font-bold tracking-wider">Vues</span>
-                          <span className="font-mono text-sm font-black text-purple-400 block mt-1">{totalViews}</span>
-                          <span className="text-[7px] text-zinc-500 block leading-tight mt-0.5">Visites</span>
+                        <div className="p-2.5 bg-white/70 dark:bg-black/45 rounded-xl border border-[#8656E6]/10 dark:border-white/5">
+                          <span className="text-[8px] block text-[#6B5A48] dark:text-[#8A7A6A] uppercase font-bold tracking-wider">Vues</span>
+                          <span className="font-mono text-sm font-black text-[#9B78EA] block mt-1">{totalViews}</span>
+                          <span className="text-[7px] text-[#6B5A48] block leading-tight mt-0.5">Visites</span>
                         </div>
 
-                        <div className="p-2.5 bg-white/70 dark:bg-black/45 rounded-xl border border-purple-500/10 dark:border-white/5">
-                          <span className="text-[8px] block text-zinc-500 dark:text-zinc-400 uppercase font-bold tracking-wider">Lectures</span>
-                          <span className="font-mono text-sm font-black text-emerald-400 block mt-1">{totalReads}</span>
-                          <span className="text-[7px] text-zinc-500 block leading-tight mt-0.5">Finition</span>
+                        <div className="p-2.5 bg-white/70 dark:bg-black/45 rounded-xl border border-[#8656E6]/10 dark:border-white/5">
+                          <span className="text-[8px] block text-[#6B5A48] dark:text-[#8A7A6A] uppercase font-bold tracking-wider">Lectures</span>
+                          <span className="font-mono text-sm font-black text-[#9B78EA] block mt-1">{totalReads}</span>
+                          <span className="text-[7px] text-[#6B5A48] block leading-tight mt-0.5">Finition</span>
                         </div>
 
-                        <div className="p-2.5 bg-white/70 dark:bg-black/45 rounded-xl border border-purple-500/10 dark:border-white/5">
-                          <span className="text-[8px] block text-zinc-500 dark:text-zinc-400 uppercase font-bold tracking-wider">Mentions</span>
+                        <div className="p-2.5 bg-white/70 dark:bg-black/45 rounded-xl border border-[#8656E6]/10 dark:border-white/5">
+                          <span className="text-[8px] block text-[#6B5A48] dark:text-[#8A7A6A] uppercase font-bold tracking-wider">Mentions</span>
                           <span className="font-mono text-sm font-black text-rose-400 block mt-1">{totalLikes}</span>
-                          <span className="text-[7px] text-zinc-500 block leading-tight mt-0.5">Votes</span>
+                          <span className="text-[7px] text-[#6B5A48] block leading-tight mt-0.5">Votes</span>
                         </div>
 
-                        <div className="p-2.5 bg-white/70 dark:bg-black/45 rounded-xl border border-purple-500/10 dark:border-white/5">
-                          <span className="text-[8px] block text-zinc-500 dark:text-zinc-400 uppercase font-bold tracking-wider">Fidélité</span>
-                          <span className="font-mono text-sm font-black text-indigo-400 block mt-1">
+                        <div className="p-2.5 bg-white/70 dark:bg-black/45 rounded-xl border border-[#8656E6]/10 dark:border-white/5">
+                          <span className="text-[8px] block text-[#6B5A48] dark:text-[#8A7A6A] uppercase font-bold tracking-wider">Fidélité</span>
+                          <span className="font-mono text-sm font-black text-[#9B78EA] block mt-1">
                             {totalViews > 0 ? ((totalReads / totalViews) * 100).toFixed(1) : "0.0"}%
                           </span>
-                          <span className="text-[7px] text-zinc-500 block leading-tight mt-0.5">Complétion</span>
+                          <span className="text-[7px] text-[#6B5A48] block leading-tight mt-0.5">Complétion</span>
                         </div>
                       </div>
                     </div>
@@ -4022,12 +4042,12 @@ const user = freshViewedUser || freshCurrentUser;
                     {/* Section: Créer un mot de passe (comptes Google sans MDP).
                         Permet ensuite la connexion par e-mail + mot de passe. */}
                     {isOwnProfile && currentUser.hasPassword === false && (
-                      <div className="p-4 bg-purple-500/5 border border-purple-500/15 rounded-2xl space-y-2.5">
+                      <div className="p-4 bg-[#8656E6]/5 border border-[#8656E6]/15 rounded-2xl space-y-2.5">
                         <div className="space-y-0.5">
-                          <span className="text-[10px] font-black uppercase text-purple-600 dark:text-purple-400 tracking-wider flex items-center gap-1.5">
+                          <span className="text-[10px] font-black uppercase text-[#7C3AED] dark:text-[#9B78EA] tracking-wider flex items-center gap-1.5">
                             <KeyRound className="w-3.5 h-3.5" /> Créer un mot de passe
                           </span>
-                          <span className="text-[9px] text-zinc-450 block font-medium leading-snug">
+                          <span className="text-[9px] text-[#6B5A48] block font-medium leading-snug">
                             Ton compte a été créé avec Google. Ajoute un mot de passe pour aussi te connecter par e-mail.
                           </span>
                         </div>
@@ -4037,7 +4057,7 @@ const user = freshViewedUser || freshCurrentUser;
                           onChange={(e) => setNewPwd(e.target.value)}
                           placeholder="Nouveau mot de passe"
                           autoComplete="new-password"
-                          className="w-full bg-white dark:bg-[#14100D] border border-gray-200 dark:border-[#3A2F27] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-purple-500 dark:text-white"
+                          className="w-full bg-white dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#8656E6] dark:text-white"
                         />
                         <input
                           type="password"
@@ -4045,17 +4065,17 @@ const user = freshViewedUser || freshCurrentUser;
                           onChange={(e) => setNewPwdConfirm(e.target.value)}
                           placeholder="Confirmer le mot de passe"
                           autoComplete="new-password"
-                          className="w-full bg-white dark:bg-[#14100D] border border-gray-200 dark:border-[#3A2F27] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-purple-500 dark:text-white"
+                          className="w-full bg-white dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#8656E6] dark:text-white"
                         />
                         {pwdMsg && (
-                          <p className={`text-[10px] font-bold ${pwdMsg.type === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
-                            {pwdMsg.type === 'ok' ? '✓ ' : '⚠️ '}{pwdMsg.text}
+                          <p className={`text-[10px] font-bold ${pwdMsg.type === 'ok' ? 'text-[#7C3AED] dark:text-[#9B78EA]' : 'text-red-600 dark:text-red-400'}`}>
+                            {pwdMsg.type === 'ok' ? '✓ ' : ''}{pwdMsg.text}
                           </p>
                         )}
                         <button
                           onClick={handleCreatePassword}
                           disabled={pwdBusy}
-                          className="w-full py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition cursor-pointer"
+                          className="w-full py-2 bg-[#7C3AED] hover:bg-[#6A2FCF] disabled:opacity-60 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition cursor-pointer"
                         >
                           {pwdBusy ? 'Création…' : 'Créer le mot de passe'}
                         </button>
@@ -4063,10 +4083,10 @@ const user = freshViewedUser || freshCurrentUser;
                     )}
 
                     {/* Section: Déconnexion (garde la session sinon persistante) */}
-                    <div className="p-4 bg-zinc-50 dark:bg-[#1E1814]/40 border border-zinc-200/60 dark:border-[#3A2F27] rounded-2xl flex items-center justify-between gap-3">
+                    <div className="p-4 bg-[#FAF8FD] dark:bg-[#1E1814]/40 border border-[#ECE7F3]/60 dark:border-[#3A2F27] rounded-2xl flex items-center justify-between gap-3">
                       <div className="space-y-0.5">
-                        <span className="text-[10px] font-black uppercase text-zinc-600 dark:text-zinc-300 tracking-wider block">Session</span>
-                        <span className="text-[9px] text-zinc-450 block font-medium">Fermer votre session sur cet appareil.</span>
+                        <span className="text-[10px] font-black uppercase text-[#4A3B2F] dark:text-[#D7C9F7] tracking-wider block">Session</span>
+                        <span className="text-[9px] text-[#6B5A48] block font-medium">Te déconnecter de cet appareil.</span>
                       </div>
                       <button
                         id="settings-logout-btn"
@@ -4076,7 +4096,7 @@ const user = freshViewedUser || freshCurrentUser;
                             onLogout?.();
                           }
                         }}
-                        className="shrink-0 whitespace-nowrap py-2 px-3 bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-100 rounded-xl text-[9px] font-black uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5"
+                        className="shrink-0 whitespace-nowrap py-2 px-3 bg-[#ECE7F3] hover:bg-[#D7C9F7] dark:bg-[#1E1814] dark:hover:bg-[#3A2F27] text-[#3A2F27] dark:text-[#F5F2FD] rounded-xl text-[9px] font-black uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5"
                       >
                         <LogOut className="w-3.5 h-3.5" /> Déconnexion
                       </button>
@@ -4086,11 +4106,11 @@ const user = freshViewedUser || freshCurrentUser;
                     <div className="p-4 bg-red-500/5 border border-red-500/10 rounded-2xl flex items-center justify-between gap-3">
                       <div className="space-y-0.5">
                         <span className="text-[10px] font-black uppercase text-red-500 tracking-wider block">Zone dangereuse</span>
-                        <span className="text-[9px] text-zinc-450 block font-medium">Cette action effacera définitivement toutes vos données Plume.</span>
+                        <span className="text-[9px] text-[#6B5A48] block font-medium">Toutes tes données Plume seront effacées pour toujours.</span>
                       </div>
                       <button
                         onClick={async () => {
-                          const confirmDelete = window.confirm("ATTENTION : Êtes-vous absolument sûr de vouloir supprimer définitivement votre compte Plume ? Cette opération est irréversible.");
+                          const confirmDelete = window.confirm("ATTENTION : Veux-tu vraiment supprimer ton compte Plume pour toujours ? Cette opération est irréversible.");
                           if (!confirmDelete) return;
                           try {
                             const res = await fetch(`/api/users/${currentUser.id}`, {
@@ -4103,7 +4123,7 @@ const user = freshViewedUser || freshCurrentUser;
                             }
                             setIsSettingsOpen(false);
                             onLogout?.();
-                            alert("Votre compte et toutes vos données ont été supprimés définitivement. Au revoir !");
+                            alert("Ton compte et tes données ont été supprimés. Au revoir !");
                           } catch (err: any) {
                             alert(`La suppression a échoué : ${err.message || 'erreur serveur'}. Réessayez plus tard.`);
                           }
@@ -4115,10 +4135,10 @@ const user = freshViewedUser || freshCurrentUser;
                     </div>
 
                     {/* Liens légaux (requis stores) */}
-                    <div className="flex items-center justify-center gap-3 pt-1 text-[9px] text-zinc-400">
-                      <a href="/privacy.html" target="_blank" rel="noreferrer" className="hover:text-purple-500 underline">Confidentialité</a>
+                    <div className="flex items-center justify-center gap-3 pt-1 text-[9px] text-[#8A7A6A]">
+                      <a href="/privacy.html" target="_blank" rel="noreferrer" className="hover:text-[#8656E6] underline">Confidentialité</a>
                       <span>·</span>
-                      <a href="/terms.html" target="_blank" rel="noreferrer" className="hover:text-purple-500 underline">Conditions d'utilisation</a>
+                      <a href="/terms.html" target="_blank" rel="noreferrer" className="hover:text-[#8656E6] underline">Conditions d'utilisation</a>
                     </div>
                   </div>
                 )}
@@ -4129,20 +4149,20 @@ const user = freshViewedUser || freshCurrentUser;
                     ========================================================================= */}
                 {activeSettingsTab === 'privacy' && (
                   <div className="space-y-4 animate-scale-up">
-                    <p className="text-[10px] text-zinc-400 font-serif leading-relaxed">
-                      Prenez le contrôle de ce que les autres utilisateurs de Plume voient de votre activité sociale.
+                    <p className="text-[10px] text-[#8A7A6A] font-serif leading-relaxed">
+                      Choisis ce que les autres voient de ton activité.
                     </p>
 
-                    <div className="bg-zinc-50 dark:bg-[#1E1814]/20 border border-purple-500/5 p-4 rounded-2xl shadow-sm space-y-4">
+                    <div className="bg-[#FAF8FD] dark:bg-[#1E1814]/20 border border-[#8656E6]/5 p-4 rounded-2xl shadow-sm space-y-4">
                       
                       {/* Profil Privé */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
                           <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Profil privé</label>
-                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Seuls les abonnés approuvés pourront voir vos commentaires et favoris.</span>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Seuls les abonnés que tu acceptes verront tes commentaires et favoris.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={currentUser.privateProfile ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ privateProfile: e.target.checked });
@@ -4157,10 +4177,10 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
                           <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher mes abonnés</label>
-                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Permettre aux autres utilisateurs de voir la liste de mes abonnés. (Privé par défaut)</span>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Permettre aux autres utilisateurs de voir la liste de mes abonnés.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={currentUser.showFollowers ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ showFollowers: e.target.checked });
@@ -4175,10 +4195,10 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
                           <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher mes suivis</label>
-                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Permettre aux autres utilisateurs de parcourir mes abonnements d'auteurs. (Privé par défaut)</span>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Permettre aux autres utilisateurs de parcourir mes abonnements d'auteurs.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={currentUser.showFollowing ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ showFollowing: e.target.checked });
@@ -4193,10 +4213,10 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
                           <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher mes amis</label>
-                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Permettre aux autres utilisateurs de voir la liste de mes amis. (Privé par défaut)</span>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Permettre aux autres utilisateurs de voir la liste de mes amis.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={currentUser.showFriends ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ showFriends: e.target.checked });
@@ -4211,10 +4231,10 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
                           <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher mes mentions</label>
-                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Permettre aux autres utilisateurs de voir mes mentions reçues. (Privé par défaut)</span>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Permettre aux autres utilisateurs de voir mes mentions reçues.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={currentUser.showMentions ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ showMentions: e.target.checked });
@@ -4229,10 +4249,10 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
                           <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Partager mes lectures</label>
-                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Partager votre progression en direct et votre nombre de livres terminés. Le partage reste désactivé sur un profil privé.</span>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Partager ta lecture en direct et ton nombre de livres terminés. Le partage reste désactivé sur un profil privé.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={currentUser.showBooksRead ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ showBooksRead: e.target.checked });
@@ -4247,10 +4267,10 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
                           <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher le nombre de livres écrits</label>
-                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Afficher publiquement sur votre profil le nombre d'œuvres littéraires créées. (Privé par défaut)</span>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Afficher sur ton profil le nombre de livres que tu as écrits.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={currentUser.showBooksWritten ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ showBooksWritten: e.target.checked });
@@ -4265,10 +4285,10 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
                           <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher mon palmarès</label>
-                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Rendre visibles vos niveaux (XP) et vos accomplissements sur votre profil public. (Visible par défaut)</span>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Afficher ton niveau et tes trophées sur ton profil public. (Visible par défaut)</span>
                         </div>
                         <input
-                          type="checkbox"
+                          type="checkbox" role="switch"
                           checked={currentUser.showPalmares ?? true}
                           onChange={(e) => {
                             onUpdateProfile({ showPalmares: e.target.checked });
@@ -4283,10 +4303,10 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
                           <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher mon sexe</label>
-                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Rendre visible votre sexe sur votre profil public. (Visible par défaut)</span>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Afficher ton genre sur ton profil.</span>
                         </div>
                         <input
-                          type="checkbox"
+                          type="checkbox" role="switch"
                           checked={currentUser.showGender ?? true}
                           onChange={(e) => {
                             onUpdateProfile({ showGender: e.target.checked });
@@ -4302,10 +4322,10 @@ const user = freshViewedUser || freshCurrentUser;
                         <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                           <div className="space-y-0.5 pr-4">
                             <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher ma popularité Plume</label>
-                            <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Rendre visible sur votre profil public votre niveau de popularité (lectures, mentions, abonnés). (Visible par défaut)</span>
+                            <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Afficher ton niveau de popularité sur ton profil (lectures, mentions, abonnés). (Visible par défaut)</span>
                           </div>
                           <input
-                            type="checkbox"
+                            type="checkbox" role="switch"
                             checked={currentUser.showPlumePopularity ?? true}
                             onChange={(e) => {
                               onUpdateProfile({ showPlumePopularity: e.target.checked });
@@ -4321,10 +4341,10 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
                           <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher la vitrine de mes succès</label>
-                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Afficher sur votre profil l'étagère des 3 trophées que vous mettez en avant. (Visible par défaut)</span>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Afficher sur ton profil les 3 trophées que tu mets en avant. (Visible par défaut)</span>
                         </div>
                         <input
-                          type="checkbox"
+                          type="checkbox" role="switch"
                           checked={showcaseEnabled}
                           onChange={(e) => {
                             toggleShowcaseEnabled(e.target.checked);
@@ -4336,13 +4356,13 @@ const user = freshViewedUser || freshCurrentUser;
                       </div>
 
                       {/* Messages Privés */}
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-855">
+                      <div className="flex items-center justify-between pb-3 border-b border-[#F5F2FD] dark:border-[#14100D]">
                         <div className="space-y-0.5 pr-4">
                           <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Autoriser les messages privés</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Permettre aux visiteurs d'engager une discussion par messagerie interne.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={currentUser.allowMessages ?? true}
                           onChange={(e) => {
                             onUpdateProfile({ allowMessages: e.target.checked });
@@ -4355,7 +4375,7 @@ const user = freshViewedUser || freshCurrentUser;
 
                       {/* Qui peut me suivre */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest block font-mono">Qui peut me suivre</label>
+                        <label className="text-[10px] font-bold text-[#8A7A6A] uppercase tracking-widest block font-mono">Qui peut me suivre</label>
                         <select 
                           value={currentUser.whoCanFollow ?? 'all'}
                           onChange={(e) => {
@@ -4363,7 +4383,7 @@ const user = freshViewedUser || freshCurrentUser;
                             setShowStatusToast("Préférences de suivi sauvegardées !");
                             setTimeout(() => setShowStatusToast(null), 2550);
                           }}
-                          className="w-full bg-white dark:bg-[#14100D] border border-gray-200 dark:border-[#3A2F27] text-xs px-3 py-2 rounded-xl text-zinc-850 dark:text-zinc-200 focus:outline-none focus:border-purple-600"
+                          className="w-full bg-white dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] text-xs px-3 py-2 rounded-xl text-[#14100D] dark:text-[#ECE7F3] focus:outline-none focus:border-[#7C3AED]"
                         >
                           <option value="all">Tout le monde</option>
                           <option value="none">Personne (Bloquer les nouveaux abonnements)</option>
@@ -4372,7 +4392,7 @@ const user = freshViewedUser || freshCurrentUser;
 
                       {/* Qui peut commenter */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest block font-mono">Qui peut commenter mes histoires</label>
+                        <label className="text-[10px] font-bold text-[#8A7A6A] uppercase tracking-widest block font-mono">Qui peut commenter mes histoires</label>
                         <select 
                           value={currentUser.whoCanComment ?? 'all'}
                           onChange={(e) => {
@@ -4380,7 +4400,7 @@ const user = freshViewedUser || freshCurrentUser;
                             setShowStatusToast("Préférences de commentaires sauvegardées !");
                             setTimeout(() => setShowStatusToast(null), 2550);
                           }}
-                          className="w-full bg-white dark:bg-[#14100D] border border-gray-200 dark:border-[#3A2F27] text-xs px-3 py-2 rounded-xl text-zinc-850 dark:text-zinc-200 focus:outline-none focus:border-purple-600"
+                          className="w-full bg-white dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] text-xs px-3 py-2 rounded-xl text-[#14100D] dark:text-[#ECE7F3] focus:outline-none focus:border-[#7C3AED]"
                         >
                           <option value="all">Tout le monde, lecteurs connectés</option>
                           <option value="followers">Mes abonnés uniquement</option>
@@ -4390,7 +4410,7 @@ const user = freshViewedUser || freshCurrentUser;
 
                       {/* Comptes Bloqués (liste réelle) */}
                       <div className="pt-2 space-y-1.5">
-                        <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest block mb-1 font-mono">Comptes bloqués</label>
+                        <label className="text-[10px] font-bold text-[#8A7A6A] uppercase tracking-widest block mb-1 font-mono">Comptes bloqués</label>
                         {renderBlockedList()}
                       </div>
                     </div>
@@ -4403,15 +4423,15 @@ const user = freshViewedUser || freshCurrentUser;
                     ========================================================================= */}
                 {activeSettingsTab === 'reading' && (
                   <div className="space-y-4 animate-scale-up">
-                    <p className="text-[10px] text-zinc-400 font-serif leading-relaxed">
-                      Réglez les variables de rendu pour vos séances de lecture de nuit ou de grand soleil.
+                    <p className="text-[10px] text-[#8A7A6A] font-serif leading-relaxed">
+                      Taille du texte, police et thème de lecture.
                     </p>
 
-                    <div className="bg-zinc-50 dark:bg-[#1E1814]/20 border border-purple-500/5 p-4 rounded-2xl space-y-4">
+                    <div className="bg-[#FAF8FD] dark:bg-[#1E1814]/20 border border-[#8656E6]/5 p-4 rounded-2xl space-y-4">
                       
                       {/* Thème de lecture du texte */}
                       <div className="space-y-1.5 flex-col flex">
-                        <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block font-mono">Thème de rendu liseuse</label>
+                        <label className="text-[10px] font-bold text-[#6B5A48] uppercase tracking-wider block font-mono">Thème de rendu liseuse</label>
                         <div className="grid grid-cols-3 gap-2">
                           {['Clair', 'Sombre', 'Sépia'].map((themeName) => {
                             const isSel = (currentUser.readingTheme ?? 'Sombre') === themeName;
@@ -4425,8 +4445,8 @@ const user = freshViewedUser || freshCurrentUser;
                                 }}
                                 className={`py-1.5 px-3 rounded-xl text-[10px] uppercase tracking-wide font-black border transition cursor-pointer ${
                                   isSel 
-                                    ? 'bg-purple-600 text-white border-purple-600' 
-                                    : 'bg-white dark:bg-[#14100D] text-gray-700 dark:text-zinc-300 border-gray-150 dark:border-[#3A2F27] hover:bg-gray-100'
+                                    ? 'bg-[#7C3AED] text-white border-[#7C3AED]' 
+                                    : 'bg-white dark:bg-[#14100D] text-[#3A2F27] dark:text-[#D7C9F7] border-[#ECE7F3] dark:border-[#3A2F27] hover:bg-[#F5F2FD]'
                                 }`}
                               >
                                 {themeName}
@@ -4438,13 +4458,13 @@ const user = freshViewedUser || freshCurrentUser;
 
                       {/* Taille du texte */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block font-mono">Taille de police</label>
+                        <label className="text-[10px] font-bold text-[#6B5A48] uppercase tracking-wider block font-mono">Taille de police</label>
                         <select 
                           value={currentUser.readingFontSize ?? 'Standard'}
                           onChange={(e) => {
                             onUpdateProfile({ readingFontSize: e.target.value });
                           }}
-                          className="w-full bg-white dark:bg-[#14100D] border border-gray-200 dark:border-[#3A2F27] text-xs px-3 py-2 rounded-xl focus:outline-none"
+                          className="w-full bg-white dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] text-xs px-3 py-2 rounded-xl focus:outline-none"
                         >
                           <option value="Petit">Petite (12px)</option>
                           <option value="Standard">Standard (15px)</option>
@@ -4455,13 +4475,13 @@ const user = freshViewedUser || freshCurrentUser;
 
                       {/* Police de lecture */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block font-mono">Famille typographique</label>
+                        <label className="text-[10px] font-bold text-[#6B5A48] uppercase tracking-wider block font-mono">Famille typographique</label>
                         <select 
                           value={currentUser.readingFontFamily ?? 'Sans-Serif'}
                           onChange={(e) => {
                             onUpdateProfile({ readingFontFamily: e.target.value });
                           }}
-                          className="w-full bg-white dark:bg-[#14100D] border border-gray-200 dark:border-[#3A2F27] text-xs px-3 py-2 rounded-xl focus:outline-none"
+                          className="w-full bg-white dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] text-xs px-3 py-2 rounded-xl focus:outline-none"
                         >
                           <option value="Sans-Serif">Sans-Serif (Inter - Moderne)</option>
                           <option value="Serif">Serif (Playfair - Littéraire)</option>
@@ -4473,7 +4493,7 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between pt-1.5 pb-2 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Cacher la barre d'onglets (Plein écran)</label>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={currentUser.readingFullscreen ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ readingFullscreen: e.target.checked });
@@ -4485,10 +4505,10 @@ const user = freshViewedUser || freshCurrentUser;
                       {/* Historique de lecture */}
                       <div className="space-y-2 pt-2">
                         <div className="flex items-center justify-between">
-                          <label className="text-[10px] font-bold text-zinc-550 uppercase tracking-wider block font-mono">Historique de lecture</label>
+                          <label className="text-[10px] font-bold text-[#4A3B2F] uppercase tracking-wider block font-mono">Historique de lecture</label>
                           <button
                             onClick={async () => {
-                              if (!window.confirm("Effacer tout votre historique de lecture ? Cette action est irréversible.")) return;
+                              if (!window.confirm("Effacer tout ton historique de lecture ? C'est définitif.")) return;
                               try {
                                 const res = await fetch('/api/me/history', { method: 'DELETE', headers: authHeaders() });
                                 if (!res.ok && res.status !== 204) throw new Error(`history ${res.status}`);
@@ -4500,12 +4520,12 @@ const user = freshViewedUser || freshCurrentUser;
                               }
                               setTimeout(() => setShowStatusToast(null), 2500);
                             }}
-                            className="text-[9px] uppercase font-black text-purple-600 hover:text-purple-750 font-serif cursor-pointer"
+                            className="text-[9px] uppercase font-black text-[#7C3AED] hover:text-[#5626A8] font-serif cursor-pointer"
                           >
                             Effacer tout l’historique
                           </button>
                         </div>
-                        <p className="text-[9.5px] text-zinc-400 italic">Votre historique de lecture reste privé et n'est visible que par vous.</p>
+                        <p className="text-[9.5px] text-[#8A7A6A] italic">Ton historique de lecture est privé : toi seul le vois.</p>
                       </div>
                     </div>
                   </div>
@@ -4517,11 +4537,11 @@ const user = freshViewedUser || freshCurrentUser;
                     ========================================================================= */}
                 {activeSettingsTab === 'write' && (
                   <div className="space-y-4 animate-scale-up">
-                    <p className="text-[10px] text-zinc-400 font-serif leading-relaxed">
+                    <p className="text-[10px] text-[#8A7A6A] font-serif leading-relaxed">
                       Paramètres du pupitre créateur d'histoire. Paramétrez les automatismes de composition.
                     </p>
 
-                    <div className="bg-zinc-50 dark:bg-[#1E1814]/20 border border-purple-500/5 p-4 rounded-2xl space-y-4">
+                    <div className="bg-[#FAF8FD] dark:bg-[#1E1814]/20 border border-[#8656E6]/5 p-4 rounded-2xl space-y-4">
                       
                       {/* Brouillons en cours */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
@@ -4532,7 +4552,7 @@ const user = freshViewedUser || freshCurrentUser;
                         {(() => {
                           const draftCount = stories.filter((s) => s.authorId === currentUser.id && s.status === 'Brouillon').length;
                           return (
-                            <span className="text-[10px] bg-purple-500/10 text-purple-600 px-2 py-0.5 rounded-full font-bold">
+                            <span className="text-[10px] bg-[#8656E6]/10 text-[#7C3AED] px-2 py-0.5 rounded-full font-bold">
                               {draftCount} brouillon{draftCount > 1 ? 's' : ''} sauvegardé{draftCount > 1 ? 's' : ''}
                             </span>
                           );
@@ -4543,10 +4563,10 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5">
                           <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Confirmation avant suppression</label>
-                          <span className="text-[9px] text-zinc-455 block font-medium">Exiger une double validation authentifiée avant de supprimer vos chapitres ou histoires.</span>
+                          <span className="text-[9px] text-[#6B5A48] block font-medium">Exiger une double validation authentifiée avant de supprimer tes chapitres ou histoires.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={currentUser.confirmDeleteStory ?? true}
                           onChange={(e) => {
                             onUpdateProfile({ confirmDeleteStory: e.target.checked });
@@ -4557,19 +4577,19 @@ const user = freshViewedUser || freshCurrentUser;
 
                       {/* Gestion rapide des Histoires */}
                       <div className="space-y-1.5 pt-1">
-                        <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block font-mono">Vue globale du pupitre</span>
+                        <span className="text-[10px] font-bold text-[#6B5A48] uppercase tracking-wider block font-mono">Vue globale du pupitre</span>
                         <div className="grid grid-cols-2 gap-2 text-center">
-                          <div className="p-3 bg-white dark:bg-[#14100D] rounded-xl border border-gray-150 dark:border-[#3A2F27]">
-                            <span className="block text-lg font-serif font-black text-purple-600 leading-tight">
+                          <div className="p-3 bg-white dark:bg-[#14100D] rounded-xl border border-[#ECE7F3] dark:border-[#3A2F27]">
+                            <span className="block text-lg font-serif font-black text-[#7C3AED] leading-tight">
                               {stories.filter(s => s.authorId === currentUser.id && s.status === 'Publié').length}
                             </span>
-                            <span className="text-[8.5px] text-zinc-400 uppercase font-bold">Publiées</span>
+                            <span className="text-[8.5px] text-[#8A7A6A] uppercase font-bold">Publiées</span>
                           </div>
-                          <div className="p-3 bg-white dark:bg-[#14100D] rounded-xl border border-gray-150 dark:border-[#3A2F27]">
-                            <span className="block text-lg font-serif font-black text-purple-600 leading-tight">
+                          <div className="p-3 bg-white dark:bg-[#14100D] rounded-xl border border-[#ECE7F3] dark:border-[#3A2F27]">
+                            <span className="block text-lg font-serif font-black text-[#7C3AED] leading-tight">
                               {stories.filter(s => s.authorId === currentUser.id && s.status === 'Brouillon').length}
                             </span>
-                            <span className="text-[8.5px] text-zinc-400 uppercase font-bold font-serif">Brouillons</span>
+                            <span className="text-[8.5px] text-[#8A7A6A] uppercase font-bold font-serif">Brouillons</span>
                           </div>
                         </div>
                       </div>
@@ -4583,42 +4603,42 @@ const user = freshViewedUser || freshCurrentUser;
                     ========================================================================= */}
                 {activeSettingsTab === 'notifications' && (
                   <div className="space-y-4 animate-scale-up">
-                    <p className="text-[10px] text-zinc-400 font-serif leading-relaxed">
-                      Paramétrez l'arrivée des alertes instantanées pour votre compte.
+                    <p className="text-[10px] text-[#8A7A6A] font-serif leading-relaxed">
+                      Choisis les notifications que tu reçois.
                     </p>
 
                     {/* Autorisation push (navigateur / PWA) */}
-                    <div className="bg-zinc-50 dark:bg-[#1E1814]/20 border border-purple-500/5 p-4 rounded-2xl space-y-3">
+                    <div className="bg-[#FAF8FD] dark:bg-[#1E1814]/20 border border-[#8656E6]/5 p-4 rounded-2xl space-y-3">
                       <div className="flex items-center justify-between gap-3">
                         <div className="space-y-0.5 min-w-0">
-                          <label className="text-[11.5px] font-bold text-gray-900 dark:text-white block">Notifications push</label>
+                          <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block">Notifications push</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Recevoir les alertes même app fermée (web / PWA installée).</span>
                         </div>
                         {pushPerm === 'granted' ? (
-                          <span className="text-[10px] font-black uppercase tracking-wide text-emerald-600 shrink-0">Activées ✓</span>
+                          <span className="text-[10px] font-black uppercase tracking-wide text-[#7C3AED] shrink-0">Activées</span>
                         ) : pushPerm === 'denied' ? (
-                          <span className="text-[9px] text-zinc-400 shrink-0 text-right max-w-[120px]">Bloquées — autorise-les dans le navigateur</span>
+                          <span className="text-[9px] text-[#8A7A6A] shrink-0 text-right max-w-[120px]">Bloquées : autorise-les dans le navigateur</span>
                         ) : (
-                          <button onClick={enablePush} className="shrink-0 text-[10px] font-black uppercase tracking-wide bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 rounded-lg">Activer</button>
+                          <button onClick={enablePush} className="shrink-0 text-[10px] font-black uppercase tracking-wide bg-[#7C3AED] hover:bg-[#6A2FCF] text-white px-3 py-1.5 rounded-lg">Activer</button>
                         )}
                       </div>
                     </div>
 
                     {/* Sons de notification */}
-                    <div className="bg-zinc-50 dark:bg-[#1E1814]/20 border border-purple-500/5 p-4 rounded-2xl space-y-3.5">
+                    <div className="bg-[#FAF8FD] dark:bg-[#1E1814]/20 border border-[#8656E6]/5 p-4 rounded-2xl space-y-3.5">
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <label className="text-[11.5px] font-bold text-gray-900 dark:text-white block">Sons de notification</label>
+                          <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block">Sons de notification</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Active ou coupe les sons, et règle le volume.</span>
                         </div>
-                        <input type="checkbox" checked={soundCfg.enabled} onChange={(e) => updateSound({ enabled: e.target.checked })} className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer" />
+                        <input type="checkbox" role="switch" checked={soundCfg.enabled} onChange={(e) => updateSound({ enabled: e.target.checked })} className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer" />
                       </div>
 
                       {soundCfg.enabled && (
                         <>
                           <div className="flex items-center gap-3">
-                            <span className="text-[10px] text-zinc-500 w-14 shrink-0">Volume</span>
-                            <input type="range" min={0} max={1} step={0.05} value={soundCfg.volume} onChange={(e) => updateSound({ volume: parseFloat(e.target.value) })} className="flex-1 accent-purple-600" />
+                            <span className="text-[10px] text-[#6B5A48] w-14 shrink-0">Volume</span>
+                            <input type="range" min={0} max={1} step={0.05} value={soundCfg.volume} onChange={(e) => updateSound({ volume: parseFloat(e.target.value) })} className="flex-1 accent-[#7C3AED]" />
                           </div>
 
                           {([
@@ -4628,10 +4648,10 @@ const user = freshViewedUser || freshCurrentUser;
                             { k: 'achievement', label: 'Succès débloqué' },
                           ] as { k: NotifType; label: string }[]).map((row) => (
                             <div key={row.k} className="flex items-center justify-between gap-2">
-                              <span className="text-[11px] text-gray-700 dark:text-gray-200">{row.label}</span>
+                              <span className="text-[11px] text-[#3A2F27] dark:text-[#ECE7F3]">{row.label}</span>
                               <div className="flex items-center gap-2 shrink-0">
-                                <button type="button" onClick={() => playNotificationSound(row.k, true)} className="text-[9px] font-bold uppercase tracking-wide text-purple-600 hover:text-purple-700 px-2 py-1 rounded-lg hover:bg-purple-500/10">Tester</button>
-                                <input type="checkbox" checked={soundCfg.types[row.k]} onChange={(e) => toggleSoundType(row.k, e.target.checked)} className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer" />
+                                <button type="button" onClick={() => playNotificationSound(row.k, true)} className="text-[9px] font-bold uppercase tracking-wide text-[#7C3AED] hover:text-[#6A2FCF] px-2 py-1 rounded-lg hover:bg-[#8656E6]/10">Tester</button>
+                                <input type="checkbox" role="switch" checked={soundCfg.types[row.k]} onChange={(e) => toggleSoundType(row.k, e.target.checked)} className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer" />
                               </div>
                             </div>
                           ))}
@@ -4639,16 +4659,16 @@ const user = freshViewedUser || freshCurrentUser;
                       )}
                     </div>
 
-                    <div className="bg-zinc-50 dark:bg-[#1E1814]/20 border border-purple-500/5 p-4 rounded-2xl space-y-4">
+                    <div className="bg-[#FAF8FD] dark:bg-[#1E1814]/20 border border-[#8656E6]/5 p-4 rounded-2xl space-y-4">
                       
                       {/* Auteurs suivis */}
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <label className="text-[11.5px] font-bold text-gray-900 dark:text-white block">Nouveaux chapitres d'auteurs suivis</label>
+                          <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block">Nouveaux chapitres d'auteurs suivis</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Recevoir une alerte lors d'un nouveau chapitre.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={notifCats.newChapters}
                           onChange={(e) => toggleNotifCat('newChapters', e.target.checked)}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
@@ -4658,11 +4678,11 @@ const user = freshViewedUser || freshCurrentUser;
                       {/* Commentaires */}
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <label className="text-[11.5px] font-bold text-gray-900 dark:text-white block">Commentaires reçus</label>
-                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Recevoir une notification pour tout commentaire de votre histoire.</span>
+                          <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block">Commentaires reçus</label>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Recevoir une notification pour chaque commentaire sur ton histoire.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={notifCats.comments}
                           onChange={(e) => toggleNotifCat('comments', e.target.checked)}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
@@ -4672,11 +4692,11 @@ const user = freshViewedUser || freshCurrentUser;
                       {/* Réponses */}
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <label className="text-[11.5px] font-bold text-gray-905 dark:text-white block">Réponses aux commentaires</label>
-                          <span className="text-[9px] text-zinc-455 block font-medium">Alerte quand quelqu'un répond sous votre fil de discussion.</span>
+                          <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block">Réponses aux commentaires</label>
+                          <span className="text-[9px] text-[#6B5A48] block font-medium">Quand quelqu'un répond à ton message.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={notifCats.replies}
                           onChange={(e) => toggleNotifCat('replies', e.target.checked)}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
@@ -4686,11 +4706,11 @@ const user = freshViewedUser || freshCurrentUser;
                       {/* Abonnés */}
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <label className="text-[11.5px] font-bold text-gray-905 dark:text-white block">Nouveaux abonnés</label>
-                          <span className="text-[9px] text-zinc-455 block font-medium">Recevoir des encouragements quand un nouveau lecteur vous suit.</span>
+                          <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block">Nouveaux abonnés</label>
+                          <span className="text-[9px] text-[#6B5A48] block font-medium">Recevoir des encouragements quand un nouveau lecteur te suit.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={notifCats.followers}
                           onChange={(e) => toggleNotifCat('followers', e.target.checked)}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
@@ -4700,11 +4720,11 @@ const user = freshViewedUser || freshCurrentUser;
                       {/* Accomplissements */}
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <label className="text-[11.5px] font-bold text-gray-905 dark:text-white block">Accomplissements débloqués</label>
-                          <span className="text-[9px] text-zinc-455 block font-medium">Fêter de nouveaux insignes ou accomplissements débloqués.</span>
+                          <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block">Accomplissements débloqués</label>
+                          <span className="text-[9px] text-[#6B5A48] block font-medium">Fêter de nouveaux insignes ou accomplissements débloqués.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={notifCats.achievements}
                           onChange={(e) => toggleNotifCat('achievements', e.target.checked)}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
@@ -4714,11 +4734,11 @@ const user = freshViewedUser || freshCurrentUser;
                       {/* Messages privés */}
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <label className="text-[11.5px] font-bold text-gray-905 dark:text-white block">Messages privés</label>
-                          <span className="text-[9px] text-zinc-455 block font-medium">Alerte enveloppe lorsqu'un nouveau message d'écrivain est reçu.</span>
+                          <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block">Messages privés</label>
+                          <span className="text-[9px] text-[#6B5A48] block font-medium">Alerte enveloppe lorsqu'un nouveau message d'écrivain est reçu.</span>
                         </div>
                         <input 
-                          type="checkbox" 
+                          type="checkbox" role="switch"
                           checked={notifCats.dms}
                           onChange={(e) => toggleNotifCat('dms', e.target.checked)}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
@@ -4734,27 +4754,27 @@ const user = freshViewedUser || freshCurrentUser;
                     ========================================================================= */}
                 {activeSettingsTab === 'security' && (
                   <div className="space-y-4 animate-scale-up">
-                    <p className="text-[10px] text-zinc-400 font-serif leading-relaxed">
-                      Garantir l'antidote face aux intrusions de mot de passe frauduleuses.
+                    <p className="text-[10px] text-[#8A7A6A] font-serif leading-relaxed">
+                      Protège ton compte contre les connexions non autorisées.
                     </p>
 
-                    <div className="bg-zinc-50 dark:bg-[#1E1814]/20 border border-purple-500/5 p-4 rounded-2xl space-y-4">
+                    <div className="bg-[#FAF8FD] dark:bg-[#1E1814]/20 border border-[#8656E6]/5 p-4 rounded-2xl space-y-4">
                       
                       {/* Connexions Actives */}
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block font-mono">Sessions de Connexion Actives</label>
-                        <div className="space-y-1.5 font-mono text-[9px] leading-tight text-zinc-500">
-                          <div className="flex items-center justify-between p-2 bg-white dark:bg-[#14100D] rounded-lg border border-purple-500/10">
-                            <span>🔓 Cet appareil • Session courante</span>
-                            <span className="text-purple-650 font-bold uppercase text-[7.5px]">Actif</span>
+                        <label className="text-[10px] font-bold text-[#6B5A48] uppercase tracking-wider block font-mono">Sessions de Connexion Actives</label>
+                        <div className="space-y-1.5 font-mono text-[9px] leading-tight text-[#6B5A48]">
+                          <div className="flex items-center justify-between p-2 bg-white dark:bg-[#14100D] rounded-lg border border-[#8656E6]/10">
+                            <span>Cet appareil (session actuelle)</span>
+                            <span className="text-[#6A2FCF] font-bold uppercase text-[7.5px]">Actif</span>
                           </div>
-                          <p className="text-[8.5px] text-zinc-400 italic font-sans px-0.5">Le suivi multi-appareils n'est pas activé : seule votre session actuelle est affichée.</p>
+                          <p className="text-[8.5px] text-[#8A7A6A] italic font-sans px-0.5">Le suivi multi-appareils n'est pas activé : seule ta session actuelle est affichée.</p>
                         </div>
                       </div>
 
                       {/* Mot De Passe */}
-                      <div className="space-y-2.5 pt-2 border-t border-gray-100 dark:border-[#3A2F27]">
-                        <label className="text-[11.5px] font-bold text-gray-900 dark:text-white block font-sans">Changer le mot de passe</label>
+                      <div className="space-y-2.5 pt-2 border-t border-[#F5F2FD] dark:border-[#3A2F27]">
+                        <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block font-sans">Changer le mot de passe</label>
                         {isChangingPassword ? (
                           <div className="space-y-2">
                             <input
@@ -4763,7 +4783,7 @@ const user = freshViewedUser || freshCurrentUser;
                               placeholder="Mot de passe actuel"
                               value={currentPassword}
                               onChange={(e) => setCurrentPassword(e.target.value)}
-                              className="w-full bg-white dark:bg-[#14100D] border border-gray-250 dark:border-[#3A2F27] text-xs px-3 py-1.5 rounded-xl text-zinc-800 dark:text-zinc-200"
+                              className="w-full bg-white dark:bg-[#14100D] border border-[#D7C9F7] dark:border-[#3A2F27] text-xs px-3 py-1.5 rounded-xl text-[#1E1814] dark:text-[#ECE7F3]"
                             />
                             <input
                               type="password"
@@ -4771,7 +4791,7 @@ const user = freshViewedUser || freshCurrentUser;
                               placeholder="Nouveau mot de passe"
                               value={newPassword}
                               onChange={(e) => setNewPassword(e.target.value)}
-                              className="w-full bg-white dark:bg-[#14100D] border border-gray-250 dark:border-[#3A2F27] text-xs px-3 py-1.5 rounded-xl text-zinc-800 dark:text-zinc-200"
+                              className="w-full bg-white dark:bg-[#14100D] border border-[#D7C9F7] dark:border-[#3A2F27] text-xs px-3 py-1.5 rounded-xl text-[#1E1814] dark:text-[#ECE7F3]"
                             />
                             <input
                               type="password"
@@ -4779,13 +4799,13 @@ const user = freshViewedUser || freshCurrentUser;
                               placeholder="Confirmer le nouveau mot de passe"
                               value={confirmNewPassword}
                               onChange={(e) => setConfirmNewPassword(e.target.value)}
-                              className="w-full bg-white dark:bg-[#14100D] border border-gray-250 dark:border-[#3A2F27] text-xs px-3 py-1.5 rounded-xl text-zinc-800 dark:text-zinc-200"
+                              className="w-full bg-white dark:bg-[#14100D] border border-[#D7C9F7] dark:border-[#3A2F27] text-xs px-3 py-1.5 rounded-xl text-[#1E1814] dark:text-[#ECE7F3]"
                             />
                             <div className="flex space-x-2 pt-1 font-sans">
                               <button
                                 disabled={isSavingPassword}
                                 onClick={handleChangePassword}
-                                className="py-1 px-3 bg-purple-600 hover:bg-purple-750 text-white rounded-lg text-[9px] font-black uppercase transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="py-1 px-3 bg-[#7C3AED] hover:bg-[#5626A8] text-white rounded-lg text-[9px] font-black uppercase transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 {isSavingPassword ? 'Enregistrement…' : 'Enregistrer'}
                               </button>
@@ -4796,7 +4816,7 @@ const user = freshViewedUser || freshCurrentUser;
                                   setConfirmNewPassword('');
                                   setIsChangingPassword(false);
                                 }}
-                                className="py-1 px-3 bg-zinc-150 dark:bg-zinc-850 text-zinc-650 dark:text-zinc-300 rounded-lg text-[9px] font-bold uppercase transition cursor-pointer"
+                                className="py-1 px-3 bg-[#ECE7F3] dark:bg-[#14100D] text-[#3A2F27] dark:text-[#D7C9F7] rounded-lg text-[9px] font-bold uppercase transition cursor-pointer"
                               >
                                 Annuler
                               </button>
@@ -4805,7 +4825,7 @@ const user = freshViewedUser || freshCurrentUser;
                         ) : (
                           <button
                             onClick={() => setIsChangingPassword(true)}
-                            className="py-1.5 px-3 bg-zinc-100 hover:bg-zinc-200 dark:bg-[#1E1814] border border-gray-200 dark:border-[#3A2F27] text-gray-750 dark:text-zinc-300 rounded-xl text-[10px] font-bold transition cursor-pointer"
+                            className="py-1.5 px-3 bg-[#F5F2FD] hover:bg-[#ECE7F3] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] text-[#1E1814] dark:text-[#D7C9F7] rounded-xl text-[10px] font-bold transition cursor-pointer"
                           >
                             Modifier le mot de passe...
                           </button>
@@ -4813,14 +4833,14 @@ const user = freshViewedUser || freshCurrentUser;
                       </div>
 
                       {/* E-mail activé */}
-                      <div className="flex items-center justify-between pt-2 border-t border-gray-100 dark:border-[#3A2F27]">
-                        <label className="text-[11.5px] font-bold text-gray-900 dark:text-white block font-sans">Statut d'authentification</label>
+                      <div className="flex items-center justify-between pt-2 border-t border-[#F5F2FD] dark:border-[#3A2F27]">
+                        <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block font-sans">Statut d'authentification</label>
                         {currentUser.isVerified ? (
-                          <span className="text-[9.5px] bg-purple-100 dark:bg-purple-900/40 text-purple-655 dark:text-purple-400 font-bold px-2.5 py-0.5 rounded-full font-sans">
-                            Compte Vérifié ✓
+                          <span className="text-[9.5px] bg-[#EBE4FB] dark:bg-[#5626A8]/40 text-[#6A2FCF] dark:text-[#9B78EA] font-bold px-2.5 py-0.5 rounded-full font-sans">
+                            Compte vérifié
                           </span>
                         ) : (
-                          <span className="text-[9.5px] bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 font-bold px-2.5 py-0.5 rounded-full font-sans">
+                          <span className="text-[9.5px] bg-[#F5F2FD] dark:bg-[#1E1814] text-[#6B5A48] dark:text-[#8A7A6A] font-bold px-2.5 py-0.5 rounded-full font-sans">
                             Non vérifié
                           </span>
                         )}
@@ -4828,7 +4848,7 @@ const user = freshViewedUser || freshCurrentUser;
 
                       {/* Blocage (liste réelle) */}
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold text-zinc-550 uppercase tracking-wider block font-mono">Comptes bloqués</label>
+                        <label className="text-[10px] font-bold text-[#4A3B2F] uppercase tracking-wider block font-mono">Comptes bloqués</label>
                         {renderBlockedList()}
                       </div>
                     </div>
@@ -4841,25 +4861,25 @@ const user = freshViewedUser || freshCurrentUser;
                     ========================================================================= */}
                 {activeSettingsTab === 'about' && (
                   <div className="space-y-4 animate-scale-up">
-                    <p className="text-[10px] text-zinc-400 font-serif leading-relaxed">
+                    <p className="text-[10px] text-[#8A7A6A] font-serif leading-relaxed">
                       Mentions légales, assistance et fiches d'aide de l'application Plume.
                     </p>
 
-                    <div className="bg-zinc-50 dark:bg-[#1E1814]/20 border border-purple-500/5 p-4 rounded-2xl space-y-4">
+                    <div className="bg-[#FAF8FD] dark:bg-[#1E1814]/20 border border-[#8656E6]/5 p-4 rounded-2xl space-y-4">
                       
                       {/* Conditions d'utilisation */}
                       <div className="space-y-1 pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="flex items-center justify-between">
-                          <label className="text-[11.5px] font-bold text-gray-900 dark:text-white block">Conditions Générales d'Utilisation</label>
+                          <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block">Conditions Générales d'Utilisation</label>
                           <button
                             onClick={() => setExpandedLegalSection(expandedLegalSection === 'terms' ? null : 'terms')}
-                            className="text-purple-600 dark:text-purple-400 text-[10px] font-black uppercase cursor-pointer"
+                            className="text-[#7C3AED] dark:text-[#9B78EA] text-[10px] font-black uppercase cursor-pointer"
                           >
                             {expandedLegalSection === 'terms' ? 'Cacher' : 'Consulter'}
                           </button>
                         </div>
                         {expandedLegalSection === 'terms' && (
-                          <p className="text-[9px] text-zinc-500 pt-1 leading-relaxed text-justify bg-white dark:bg-[#14100D] p-2.5 rounded-lg border border-purple-550/10">
+                          <p className="text-[9px] text-[#6B5A48] pt-1 leading-relaxed text-justify bg-white dark:bg-[#14100D] p-2.5 rounded-lg border border-[#7C3AED]/10">
                             Bienvenue sur Plume. En utilisant notre service de distribution d'histoires littéraires, vous acceptez de ne pas distribuer de plagiat, de respecter le droit d'auteur des créateurs et d'agir avec correction et courtoisie dans les fils de critique. Toute œuvre enfreignant nos règles éditoriales sera modérée sans préavis.
                           </p>
                         )}
@@ -4868,16 +4888,16 @@ const user = freshViewedUser || freshCurrentUser;
                       {/* Politique de confidentialité */}
                       <div className="space-y-1 pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="flex items-center justify-between">
-                          <label className="text-[11.5px] font-bold text-gray-900 dark:text-white block">Politique de Confidentialité</label>
+                          <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block">Politique de Confidentialité</label>
                           <button
                             onClick={() => setExpandedLegalSection(expandedLegalSection === 'policy' ? null : 'policy')}
-                            className="text-purple-600 dark:text-purple-400 text-[10px] font-black uppercase cursor-pointer"
+                            className="text-[#7C3AED] dark:text-[#9B78EA] text-[10px] font-black uppercase cursor-pointer"
                           >
                             {expandedLegalSection === 'policy' ? 'Cacher' : 'Consulter'}
                           </button>
                         </div>
                         {expandedLegalSection === 'policy' && (
-                          <p className="text-[9px] text-zinc-500 pt-1 leading-relaxed text-justify bg-white dark:bg-[#14100D] p-2.5 rounded-lg border border-purple-550/10">
+                          <p className="text-[9px] text-[#6B5A48] pt-1 leading-relaxed text-justify bg-white dark:bg-[#14100D] p-2.5 rounded-lg border border-[#7C3AED]/10">
                             Plume se conforme scrupuleusement au Règlement Général sur la Protection des Données (RGPD). Vos listes d'abonnés et d'abonnements sont privées par défaut. Vos messages échangés en interne sont chiffrés en transit. Vous conservez la propriété exclusive de toutes les trames et chapitres textuels rédigés sur l'appareil.
                           </p>
                         )}
@@ -4885,13 +4905,13 @@ const user = freshViewedUser || freshCurrentUser;
 
                       {/* Signaler un problème */}
                       <div className="space-y-2 pb-1 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27] flex flex-col items-start gap-1">
-                        <label className="text-[11.5px] font-bold text-gray-905 dark:text-white block font-sans">Signaler un problème technique</label>
+                        <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block font-sans">Signaler un problème technique</label>
                         <textarea 
                           placeholder="Décrivez le problème rencontré sur l'interface..."
                           value={helpProblemText}
                           onChange={(e) => setHelpProblemText(e.target.value)}
                           rows={2}
-                          className="w-full bg-white dark:bg-[#14100D] border border-gray-250 dark:border-[#3A2F27] text-xs px-2.5 py-2 rounded-xl text-zinc-800 dark:text-zinc-200 outline-none focus:border-purple-600"
+                          className="w-full bg-white dark:bg-[#14100D] border border-[#D7C9F7] dark:border-[#3A2F27] text-xs px-2.5 py-2 rounded-xl text-[#1E1814] dark:text-[#ECE7F3] outline-none focus:border-[#7C3AED]"
                         />
                         <button
                           onClick={() => {
@@ -4913,7 +4933,7 @@ const user = freshViewedUser || freshCurrentUser;
                               alert("Veuillez saisir une explication avant d'envoyer.");
                             }
                           }}
-                          className="py-1 px-3 bg-purple-600 hover:bg-purple-750 text-white rounded-lg text-[9px] font-black uppercase transition cursor-pointer"
+                          className="py-1 px-3 bg-[#7C3AED] hover:bg-[#5626A8] text-white rounded-lg text-[9px] font-black uppercase transition cursor-pointer"
                         >
                           Envoyer au support
                         </button>
@@ -4922,16 +4942,16 @@ const user = freshViewedUser || freshCurrentUser;
                       {/* Rubrique d'Aide */}
                       <div className="space-y-1">
                         <div className="flex items-center justify-between">
-                          <label className="text-[11.5px] font-bold text-gray-909 dark:text-white block">Foire Aux Questions (Aide)</label>
+                          <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block">Foire Aux Questions (Aide)</label>
                           <button
                             onClick={() => setExpandedLegalSection(expandedLegalSection === 'help' ? null : 'help')}
-                            className="text-purple-600 dark:text-purple-400 text-[10px] font-black uppercase cursor-pointer"
+                            className="text-[#7C3AED] dark:text-[#9B78EA] text-[10px] font-black uppercase cursor-pointer"
                           >
                             {expandedLegalSection === 'help' ? 'Cacher' : 'Consulter'}
                           </button>
                         </div>
                         {expandedLegalSection === 'help' && (
-                          <div className="space-y-2 pt-1 font-serif text-[9px] text-zinc-550 bg-white dark:bg-[#14100D] p-2.5 rounded-lg border border-purple-550/10">
+                          <div className="space-y-2 pt-1 font-serif text-[9px] text-[#4A3B2F] bg-white dark:bg-[#14100D] p-2.5 rounded-lg border border-[#7C3AED]/10">
                             <p><strong>Q : Comment puis-je ajouter un livre ?</strong><br/>R : Accédez à l'onglet "Écriture" (si votre compte est Auteur) et cliquez sur l'icône de plume.</p>
                             <p><strong>Q : Les lecteurs voient-ils qui je suis ?</strong><br/>R : Oui, mais vous pouvez rendre votre profil privé ou masquer vos abonnés dans l'onglet "Confidentialité".</p>
                           </div>
@@ -4943,20 +4963,20 @@ const user = freshViewedUser || freshCurrentUser;
               </div>
 
               {/* Footer */}
-              <div className="px-5 py-3 border-t border-gray-100 dark:border-[#3A2F27] flex items-center justify-between bg-gray-50 dark:bg-[#08080C] shrink-0 font-sans">
+              <div className="px-5 py-3 border-t border-[#F5F2FD] dark:border-[#3A2F27] flex items-center justify-between bg-[#FBF7EF] dark:bg-[#1E1814] shrink-0 font-sans">
                 {selectedSettingsSection !== null ? (
                   <button
                     onClick={() => setSelectedSettingsSection(null)}
-                    className="py-2 px-4 bg-purple-600 hover:bg-purple-750 text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition cursor-pointer"
+                    className="min-h-[44px] px-5 rounded-xl text-xs font-black uppercase tracking-wider whitespace-nowrap transition cursor-pointer text-center bg-[#7C3AED] hover:bg-[#5626A8] text-white"
                   >
-                    Retour aux rubriques
+                    Retour
                   </button>
                 ) : (
                   <div />
                 )}
                 <button
                   onClick={() => setIsSettingsOpen(false)}
-                  className="w-full sm:w-auto py-2 px-5 bg-gray-150 dark:bg-[#1E1814] hover:bg-gray-200 dark:hover:bg-zinc-800 text-gray-800 dark:text-zinc-200 border border-gray-200 dark:border-[#3A2F27] rounded-xl text-[10px] font-black uppercase tracking-wider transition cursor-pointer text-center"
+                  className="min-h-[44px] px-5 rounded-xl text-xs font-black uppercase tracking-wider whitespace-nowrap transition cursor-pointer text-center sm:w-auto bg-white dark:bg-[#14100D] hover:bg-[#EBE4FB] text-[#241A14] dark:text-[#ECE7F3] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27]"
                 >
                   Fermer
                 </button>
@@ -4970,17 +4990,17 @@ const user = freshViewedUser || freshCurrentUser;
       {/* 13. SETTINGS ACCOUNT TYPE CHANGE CONFIRMATION OVERLAY */}
       {showRoleChangeConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in font-sans">
-          <div className="bg-white dark:bg-[#14100D] border border-gray-200 dark:border-purple-900/25 rounded-2xl max-w-sm w-full p-6 shadow-2xl relative text-center">
+          <div className="bg-white dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#5626A8]/25 rounded-2xl max-w-sm w-full p-6 shadow-2xl relative text-center">
             <div className="space-y-4">
-              <div className="w-12 h-12 bg-purple-500/10 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-2">
+              <div className="w-12 h-12 bg-[#8656E6]/10 text-[#7C3AED] rounded-full flex items-center justify-center mx-auto mb-2">
                 <Settings className="w-5 h-5" />
               </div>
-              <h3 className="font-serif font-black text-base text-gray-950 dark:text-gray-50 leading-tight">
+              <h3 className="font-serif font-black text-base text-[#14100D] dark:text-[#FAF8FD] leading-tight">
                 Confirmer la modification ?
               </h3>
-              <p className="text-xs text-gray-500 dark:text-zinc-400 leading-relaxed font-sans">
-                Cette modification ne pourra être faite qu'une <span className="font-extrabold text-purple-600 dark:text-purple-400">seule et unique fois</span> par compte. 
-                Une fois confirmé, votre type de compte sera définitivement réglé sur <span className="font-bold underline text-gray-900 dark:text-white">
+              <p className="text-xs text-[#6B5A48] dark:text-[#8A7A6A] leading-relaxed font-sans">
+                Cette modification ne pourra être faite qu'une <span className="font-extrabold text-[#7C3AED] dark:text-[#9B78EA]">seule et unique fois</span> par compte. 
+                Une fois confirmé, ton type de compte sera définitivement réglé sur <span className="font-bold underline text-[#14100D] dark:text-white">
                   {selectedRoleType}
                 </span>.
               </p>
@@ -4988,7 +5008,7 @@ const user = freshViewedUser || freshCurrentUser;
                 <button
                   id="settings-confirm-cancel"
                   onClick={() => setShowRoleChangeConfirm(false)}
-                  className="py-2.5 bg-gray-50 dark:bg-[#1E1814] hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-700 dark:text-zinc-200 border border-gray-200 dark:border-[#3A2F27] rounded-xl font-black uppercase tracking-wider transition cursor-pointer"
+                  className="py-2.5 bg-[#FAF8FD] dark:bg-[#1E1814] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814] text-[#3A2F27] dark:text-[#ECE7F3] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-xl font-black uppercase tracking-wider transition cursor-pointer"
                 >
                   Annuler
                 </button>
@@ -5002,7 +5022,7 @@ const user = freshViewedUser || freshCurrentUser;
                     setShowRoleChangeConfirm(false);
                     setIsSettingsOpen(false);
                   }}
-                  className="py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-black uppercase tracking-wider transition shadow-lg shadow-purple-500/15 cursor-pointer"
+                  className="py-2.5 bg-[#7C3AED] hover:bg-[#6A2FCF] text-white rounded-xl font-black uppercase tracking-wider transition shadow-lg shadow-[#8656E6]/15 cursor-pointer"
                 >
                   Confirmer
                 </button>
@@ -5019,12 +5039,13 @@ const user = freshViewedUser || freshCurrentUser;
           onClick={() => setActiveUserListModal(null)}
         >
           <div
-            className="bg-[#FAF8FD] dark:bg-[#14100D] border border-gray-200 dark:border-purple-950/40 rounded-2xl max-w-sm w-full h-[380px] shadow-[0_24px_70px_rgba(0,0,0,0.65)] relative flex flex-col overflow-hidden text-left animate-scale-up"
+            role="dialog" aria-modal="true" aria-label="Liste"
+            className="bg-[#FAF8FD] dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#5626A8]/40 rounded-2xl max-w-sm w-full h-[380px] shadow-[0_24px_70px_rgba(0,0,0,0.65)] relative flex flex-col overflow-hidden text-left animate-scale-up"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="px-5 py-4 border-b border-gray-150 dark:border-[#3A2F27] flex items-center justify-between shrink-0">
-              <span className="font-serif font-black text-xs uppercase tracking-wider text-purple-605 dark:text-purple-400">
+            <div className="px-5 py-4 border-b border-[#ECE7F3] dark:border-[#3A2F27] flex items-center justify-between shrink-0">
+              <span className="font-serif font-black text-xs uppercase tracking-wider text-[#6A2FCF] dark:text-[#9B78EA]">
                 {activeUserListModal === 'following' && 'Suivis'}
                 {activeUserListModal === 'followers' && 'Abonnés'}
                 {activeUserListModal === 'friends' && 'Amis'}
@@ -5032,7 +5053,7 @@ const user = freshViewedUser || freshCurrentUser;
               </span>
               <button
                 onClick={() => setActiveUserListModal(null)}
-                className="p-1 text-zinc-400 hover:text-black dark:hover:text-white transition font-black text-xs cursor-pointer"
+                className="p-1 text-[#8A7A6A] hover:text-black dark:hover:text-white transition font-black text-xs cursor-pointer"
               >
                 ✕
               </button>
@@ -5050,11 +5071,11 @@ const user = freshViewedUser || freshCurrentUser;
                 if (!isAuthorized) {
                   return (
                     <div className="flex flex-col items-center justify-center py-12 text-center space-y-3">
-                      <div className="p-3 bg-zinc-150 dark:bg-[#1E1814] rounded-full text-zinc-400">
+                      <div className="p-3 bg-[#ECE7F3] dark:bg-[#1E1814] rounded-full text-[#8A7A6A]">
                         <Lock className="w-6 h-6 stroke-[2]" />
                       </div>
-                      <p className="text-zinc-800 dark:text-zinc-200 text-xs font-bold uppercase tracking-wider">Cette information est privée.</p>
-                      <p className="text-zinc-400 text-[9px] leading-relaxed max-w-[210px]">L'utilisateur a restreint l'accès public à cette section de son profil.</p>
+                      <p className="text-[#1E1814] dark:text-[#ECE7F3] text-xs font-bold uppercase tracking-wider">Cette information est privée.</p>
+                      <p className="text-[#8A7A6A] text-[9px] leading-relaxed max-w-[210px]">L'utilisateur a restreint l'accès public à cette section de son profil.</p>
                     </div>
                   );
                 }
@@ -5065,11 +5086,11 @@ const user = freshViewedUser || freshCurrentUser;
                   // (avant, il était titré « Mentions » et toujours vide).
                   return (
                     <div className="flex flex-col items-center justify-center py-12 text-center space-y-2">
-                      <p className="font-serif text-2xl font-black text-purple-600 dark:text-purple-400">{totalLikes}</p>
-                      <p className="text-zinc-500 dark:text-zinc-400 text-xs font-bold leading-normal">
+                      <p className="font-serif text-2xl font-black text-[#7C3AED] dark:text-[#9B78EA]">{totalLikes}</p>
+                      <p className="text-[#6B5A48] dark:text-[#8A7A6A] text-xs font-bold leading-normal">
                         {totalLikes === 0 ? "Aucun j'aime reçu pour le moment." : `j'aime reçus sur ${totalLikes > 1 ? 'les œuvres' : "l'œuvre"} de ${user.username}.`}
                       </p>
-                      <p className="text-zinc-400 text-[9px]">Ce total cumule les j'aime de toutes les œuvres publiées.</p>
+                      <p className="text-[#8A7A6A] text-[9px]">Ce total cumule les j'aime de toutes les œuvres publiées.</p>
                     </div>
                   );
                 }
@@ -5081,7 +5102,7 @@ const user = freshViewedUser || freshCurrentUser;
 
                 if (listIds.length === 0) {
                   return (
-                    <div className="flex flex-col items-center justify-center py-12 text-center text-zinc-400 dark:text-zinc-500">
+                    <div className="flex flex-col items-center justify-center py-12 text-center text-[#8A7A6A] dark:text-[#6B5A48]">
                       <span className="text-[11px] font-medium font-serif italic">Aucun utilisateur trouvé</span>
                     </div>
                   );
@@ -5099,28 +5120,28 @@ const user = freshViewedUser || freshCurrentUser;
                             setActiveUserListModal(null);
                             onViewProfile?.(id);
                           }}
-                          className="flex items-center justify-between p-2 rounded-xl bg-zinc-50 hover:bg-purple-500/5 dark:bg-[#1E1814]/35 dark:hover:bg-purple-950/15 border border-transparent hover:border-purple-500/10 cursor-pointer transition"
+                          className="flex items-center justify-between p-2 rounded-xl bg-[#FAF8FD] hover:bg-[#8656E6]/5 dark:bg-[#1E1814]/35 dark:hover:bg-[#5626A8]/15 border border-transparent hover:border-[#8656E6]/10 cursor-pointer transition"
                         >
                           <div className="flex items-center space-x-2.5 min-w-0">
                             <img 
                               src={foundUser.avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100"} 
                               alt={foundUser.username}
                               referrerPolicy="no-referrer"
-                              className="w-8 h-8 rounded-full object-cover border border-purple-500/15 shrink-0"
+                              className="w-8 h-8 rounded-full object-cover border border-[#8656E6]/15 shrink-0"
                             />
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <span className="text-[11px] font-bold text-gray-900 dark:text-white truncate">
+                                <span className="text-[11px] font-bold text-[#14100D] dark:text-white truncate">
                                   {foundUser.username}
                                 </span>
                                 {foundUser.isVerified && <VerifiedBadge size="xs" />}
                               </div>
-                              <span className="block text-[8.5px] font-mono text-zinc-450 truncate">
+                              <span className="block text-[8.5px] font-mono text-[#6B5A48] truncate">
                                 {displayRole(foundUser.role)}
                               </span>
                             </div>
                           </div>
-                          <ChevronRight className="w-3.5 h-3.5 text-zinc-400 stroke-[2.5]" />
+                          <ChevronRight className="w-3.5 h-3.5 text-[#8A7A6A] stroke-[2.5]" />
                         </div>
                       );
                     })}
@@ -5130,10 +5151,10 @@ const user = freshViewedUser || freshCurrentUser;
             </div>
 
             {/* Footer */}
-            <div className="px-5 py-3 border-t border-gray-150 dark:border-[#3A2F27] flex items-center justify-end bg-gray-50 dark:bg-[#08080C] shrink-0">
+            <div className="px-5 py-3 border-t border-[#ECE7F3] dark:border-[#3A2F27] flex items-center justify-end bg-[#FBF7EF] dark:bg-[#1E1814] shrink-0">
               <button
                 onClick={() => setActiveUserListModal(null)}
-                className="w-full sm:w-auto py-1.5 px-4 bg-gray-150 dark:bg-[#1E1814] hover:bg-gray-200 dark:hover:bg-zinc-805 text-gray-800 dark:text-zinc-200 border border-gray-200 dark:border-[#3A2F27] rounded-xl text-[9px] font-black uppercase tracking-wider transition cursor-pointer text-center"
+                className="min-h-[44px] px-5 rounded-xl text-xs font-black uppercase tracking-wider whitespace-nowrap transition cursor-pointer text-center sm:w-auto bg-white dark:bg-[#14100D] hover:bg-[#EBE4FB] text-[#241A14] dark:text-[#ECE7F3] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27]"
               >
                 Fermer
               </button>

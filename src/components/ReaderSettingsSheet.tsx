@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, RotateCcw, Check, Headphones, Volume2, Film, Sun, Coffee, Play, Pause, Maximize2 } from 'lucide-react';
 import {
@@ -69,7 +69,7 @@ function Seg<V extends string>({ T, options, value, onChange }: { T: ReaderTheme
 
 function Toggle({ T, on, onClick, icon, label, hint }: { T: ReaderTheme; on: boolean; onClick: () => void; icon: React.ReactNode; label: string; hint?: string }) {
   return (
-    <button type="button" onClick={onClick} className="w-full flex items-center gap-3 py-2.5 text-left">
+    <button type="button" role="switch" aria-checked={on} onClick={onClick} className="w-full flex items-center gap-3 py-2.5 text-left">
       <span className="w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0" style={{ background: T.surface, color: T.accent, border: `1.5px solid ${T.line}` }}>{icon}</span>
       <span className="flex-1 min-w-0"><span className="block text-[14px] font-bold">{label}</span>{hint && <span className="block text-[11px]" style={{ color: T.muted }}>{hint}</span>}</span>
       <span className="w-12 h-7 rounded-full relative transition shrink-0" style={{ background: on ? T.accent : T.surface, border: `1.5px solid ${T.fg}` }}>
@@ -80,6 +80,13 @@ function Toggle({ T, on, onClick, icon, label, hint }: { T: ReaderTheme; on: boo
 }
 
 export default function ReaderSettingsSheet(p: Props) {
+  const { open, onClose } = p;
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
   if (!p.open) return null;
   const T = p.theme;
   const { prefs } = p;
@@ -90,7 +97,7 @@ export default function ReaderSettingsSheet(p: Props) {
       <div
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-xl rounded-t-[28px] animate-slide-up"
-        style={{ background: T.bg, color: T.fg, border: `1.5px solid ${T.fg}`, borderBottom: 'none', boxShadow: `0 -4px 0 ${T.fg}22`, maxHeight: '86vh', display: 'flex', flexDirection: 'column', paddingBottom: 'env(safe-area-inset-bottom)' }}
+        style={{ background: T.bg, color: T.fg, borderTop: `1.5px solid ${T.fg}`, borderLeft: `1.5px solid ${T.fg}`, borderRight: `1.5px solid ${T.fg}`, borderBottom: 'none', boxShadow: `0 -4px 0 ${T.fg}22`, maxHeight: '86vh', display: 'flex', flexDirection: 'column', paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div className="mx-auto mt-3 mb-1 w-12 h-1.5 rounded-full" style={{ background: T.fg, opacity: 0.35 }} />
         <div className="flex items-center gap-3 px-5 pt-2 pb-3">

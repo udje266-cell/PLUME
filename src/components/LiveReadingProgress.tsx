@@ -6,11 +6,19 @@ type Row = {
   user: { username: string }; story: { title: string }; chapter: { title: string };
 };
 
+function clampPercent(value: unknown): number {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.round(Math.min(100, Math.max(0, n))) : 0;
+}
+
 /** Socket invalidations plus a fallback refresh, with fresh authorization each time. */
-export default function LiveReadingProgress({ userId, storyId, groupId, embedded = false }: {
+export default function LiveReadingProgress({ userId, storyId, groupId, embedded = false, excludeUserId }: {
   userId?: string; storyId?: string; groupId?: string; embedded?: boolean;
+  /** Utilisateur courant : jamais affiché (on ne se voit pas lire soi-même). */
+  excludeUserId?: string;
 }) {
-  const [rows, setRows] = useState<Row[]>([]);
+  const [allRows, setRows] = useState<Row[]>([]);
+  const rows = excludeUserId ? allRows.filter(r => r.userId !== excludeUserId) : allRows;
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
@@ -49,14 +57,19 @@ export default function LiveReadingProgress({ userId, storyId, groupId, embedded
   // bandeau explicatif qui mangeait le haut de la discussion.
   // Dans le lecteur : rien à montrer tant que personne d'autre ne lit ce livre.
   if (storyId && !userId && !groupId && !rows.length) return null;
-  if (groupId && !failed && !rows.length) return <p role="status" className="shrink-0 px-4 py-1.5 text-[10px] text-zinc-500 dark:text-zinc-400 bg-purple-50/60 dark:bg-purple-950/10 border-b border-purple-500/10">📖 Lecture en direct · personne ne lit en ce moment</p>;
-  return <section aria-label={embedded ? "Progression partagée" : "Lecture en direct"} className={`shrink-0 p-3 ${groupId ? 'border-b border-purple-500/10' : 'rounded-xl'} bg-purple-50 dark:bg-purple-950/20 text-xs space-y-2 max-h-44 overflow-y-auto`}>
+  if (groupId && !failed && !rows.length) return <p role="status" className="shrink-0 px-4 py-1.5 text-[10px] text-[#6A2FCF] dark:text-[#B9A2F1] bg-[#F5F2FD] dark:bg-[#1E1814] border-b border-[#ECE7F3] dark:border-[#3A2F27]">📖 Lecture en direct · personne ne lit en ce moment</p>;
+  return <section aria-label={embedded ? "Progression partagée" : "Lecture en direct"} className={`shrink-0 p-3 ${groupId ? 'border-b border-[#ECE7F3] dark:border-[#3A2F27]' : 'rounded-xl border border-[#ECE7F3] dark:border-[#3A2F27]'} bg-[#F5F2FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] text-xs space-y-2 max-h-44 overflow-y-auto`}>
     {!embedded && <p className="font-bold">Lecture en direct</p>}
     {failed ? <p>Connexion interrompue. Nouvelle tentative automatique.</p> : !rows.length ?
-      <p className="text-zinc-500">Aucune lecture partagée ces 5 dernières minutes. Le partage dépend de la visibilité des lectures dans les paramètres du profil.</p> :
-      rows.map(row => <div key={row.userId} className="space-y-1">
-        <p><strong>{row.user.username}</strong> · {row.story.title} · {row.chapter.title} · {Math.round(row.progressPercent)} % du chapitre</p>
-        <progress className="w-full h-2 accent-purple-600" value={row.progressPercent} max={100} aria-label={`Progression de ${row.user.username}`} />
-      </div>)}
+      <p className="text-[#6A2FCF] dark:text-[#B9A2F1]">{userId && userId !== excludeUserId ? 'Pas de lecture en cours en ce moment.' : 'Aucune lecture partagée ces 5 dernières minutes.'}</p> :
+      rows.map(row => {
+        const pct = clampPercent(row.progressPercent);
+        return <div key={row.userId} className="space-y-1">
+          <p><strong>{row.user.username}</strong> · {row.story.title} · {row.chapter.title} · {pct} % du chapitre</p>
+          <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`Progression de ${row.user.username}`} className="w-full h-2 rounded-full bg-[#EBE4FB] dark:bg-[#3A2F27] overflow-hidden">
+            <div className="h-full rounded-full bg-[#7C3AED] transition-[width]" style={{ width: `${pct}%` }} />
+          </div>
+        </div>;
+      })}
   </section>;
 }

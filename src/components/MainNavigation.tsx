@@ -29,6 +29,7 @@ import {
 import { User, UserRole, AppNotification } from '../types';
 import HeaderLogo from './HeaderLogo';
 import { VerifiedBadge } from './VerifiedBadge';
+import { showToast } from '../utils/native';
 
 interface MainNavigationProps {
   activeTab: 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements';
@@ -115,19 +116,19 @@ export default function MainNavigation({
         key={tab.id}
         id={`nav-tab-${tab.id}`}
         onClick={() => onChangeTab(tab.id)}
-        className={`relative flex flex-col items-center justify-center min-w-[52px] p-1.5 focus:outline-none transition-all cursor-pointer ${
+        className={`relative flex flex-col items-center justify-center min-w-[52px] min-h-[44px] p-1.5 focus:outline-none transition-all cursor-pointer ${
           isSelected ? 'text-[#241A14] dark:text-[#F1E8DA]' : 'text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992] dark:hover:text-[#F1E8DA]'
         }`}
       >
-        <div className={`relative flex items-center justify-center w-12 h-8 rounded-full transition-colors ${isSelected ? 'bg-[#EBE4FB] text-[#241A14]' : ''}`}>
+        <div className={`relative flex items-center justify-center w-12 h-8 rounded-full transition-colors ${isSelected ? 'bg-[#EBE4FB] text-[#241A14] dark:bg-[#5626A8]/45 dark:text-[#F1E8DA]' : ''}`}>
           {tab.icon}
           {tab.id === 'messages' && unreadMessagesCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-3.5 px-0.75 rounded-full bg-[#9B78EA] text-[#241A14] text-[8px] font-black flex items-center justify-center border border-[#FAF8FD] dark:border-[#14100D]">
+            <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7C3AED] text-white text-[11px] font-black flex items-center justify-center border border-[#FAF8FD] dark:border-[#14100D]">
               {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}
             </span>
           )}
         </div>
-        <span className={`text-[10px] mt-1 font-sans tracking-wide ${isSelected ? 'font-extrabold' : 'font-medium'}`}>{tab.label}</span>
+        <span className={`text-[11px] mt-1 font-sans tracking-wide ${isSelected ? 'font-extrabold' : 'font-medium'}`}>{tab.label}</span>
         {isSelected && (
           <span className="sr-only">(onglet actif)</span>
         )}
@@ -145,7 +146,7 @@ export default function MainNavigation({
         <div className="flex items-center justify-between">
           
           <div className="flex items-center gap-1">
-            {activeTab !== 'home' && activeTab !== 'library' && <button id="sidebar-toggle-btn" onClick={onOpenSidebar} aria-label="Ouvrir le menu" className="p-1.5 text-zinc-500"><Menu className="h-5 w-5" /></button>}
+            <button id="sidebar-toggle-btn" onClick={onOpenSidebar} aria-label="Ouvrir le menu" className="h-11 w-11 -ml-2 flex items-center justify-center rounded-full text-[#5C4F44] dark:text-[#B8A992] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814]"><Menu className="h-5 w-5" /></button>
             <button aria-label="Accueil PLUME" onClick={() => onChangeTab('home')} className="h-11 w-[104px] flex items-center shrink-0">
               <HeaderLogo />
             </button>
@@ -156,30 +157,27 @@ export default function MainNavigation({
             <button
                id="theme-toggle-btn"
               onClick={onToggleDarkMode}
-              className="p-2 rounded-lg text-gray-500 hover:text-purple-600 dark:text-gray-400 dark:hover:text-purple-400 hover:bg-gray-100 dark:hover:bg-purple-950/20 transition-all active:scale-95 duration-200 outline-none cursor-pointer"
+              className="h-11 w-11 flex items-center justify-center rounded-full text-[#5C4F44] hover:text-[#6A2FCF] dark:text-[#B8A992] dark:hover:text-[#D7C9F7] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814] transition-all active:scale-95 duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] cursor-pointer"
+              aria-label={darkMode ? 'Passer en mode clair' : 'Passer en mode sombre'}
               title={darkMode ? 'Passer en mode clair' : 'Passer en mode sombre'}
             >
               <div className="transition-transform duration-500 hover:rotate-45">
-                {darkMode ? <Sun className="w-[21px] h-[21px] fill-purple-400 text-purple-400" /> : <Moon className="w-[21px] h-[21px] text-zinc-650" />}
+                {darkMode ? <Sun className="w-[21px] h-[21px] text-[#D7C9F7]" /> : <Moon className="w-[21px] h-[21px] text-[#5C4F44]" />}
               </div>
             </button>
 
             <div className="relative">
               <button
                 id="notifications-bell-btn"
-                onClick={() => {
-                  const nextOpenState = !isNotificationsOpen;
-                  setIsNotificationsOpen(nextOpenState);
-                  if (nextOpenState) {
-                    onMarkNotificationsRead?.(activeCategory.types ?? 'all');
-                  }
-                }}
-                className="relative p-2 rounded-lg text-gray-500 hover:text-purple-600 dark:text-gray-400 dark:hover:text-purple-400 hover:bg-gray-100 dark:hover:bg-purple-950/20 transition-all active:scale-95 duration-200 outline-none cursor-pointer"
+                onClick={() => setIsNotificationsOpen((open) => !open)}
+                aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} non lues` : 'Notifications'}
+                aria-expanded={isNotificationsOpen}
+                className="relative h-11 w-11 flex items-center justify-center rounded-full text-[#5C4F44] hover:text-[#6A2FCF] dark:text-[#B8A992] dark:hover:text-[#D7C9F7] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814] transition-all active:scale-95 duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] cursor-pointer"
                 title="Notifications"
               >
                 <Bell className="w-[21px] h-[21px]" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-purple-600 text-white text-[9px] font-black flex items-center justify-center border border-white dark:border-black">
+                  <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7C3AED] text-white text-[11px] font-black flex items-center justify-center border border-white dark:border-[#14100D]">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -207,7 +205,7 @@ export default function MainNavigation({
                     </button>
                   </div>
 
-                  <div className="flex gap-1.5 overflow-x-auto px-3 pb-3 scrollbar-none border-b-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
+                  <div className="flex gap-1.5 overflow-x-auto px-3 pb-3 scrollbar-none border-b-[1.5px] border-dashed border-[#D7C9F7] dark:border-[#3A2F27]">
                     {NOTIF_CATEGORIES.map((cat) => {
                       const count = countFor(cat.types);
                       return (
@@ -215,12 +213,11 @@ export default function MainNavigation({
                           key={cat.id}
                           onClick={() => {
                             setActiveNotificationTab(cat.id);
-                            onMarkNotificationsRead?.(cat.types ?? 'all');
                           }}
-                          className={`shrink-0 min-h-[36px] px-3 rounded-full border-[1.5px] text-[13px] font-bold transition ${
+                          className={`shrink-0 min-h-[44px] px-3 rounded-full border-[1.5px] text-[13px] font-bold transition ${
                             activeNotificationTab === cat.id
                               ? 'bg-[#7C3AED] text-[#FAF8FD] border-[#ECE7F3]'
-                              : 'bg-[#EFE6D6] text-[#241A14] border-transparent hover:border-[#ECE7F3] dark:bg-[#1E1814] dark:text-[#F1E8DA]'
+                              : 'bg-[#F5F2FD] text-[#241A14] border-transparent hover:border-[#ECE7F3] dark:bg-[#1E1814] dark:text-[#F1E8DA]'
                           }`}
                         >
                           {cat.label}
@@ -242,17 +239,27 @@ export default function MainNavigation({
                         return (
                           <button
                             key={notification.id}
-                            onClick={() => { onOpenNotification?.(notification); setIsNotificationsOpen(false); }}
-                            className={`relative w-full px-4 py-3 border-b border-[#E3D8C6] dark:border-[#3A2F27] flex gap-3 text-left cursor-pointer hover:bg-[#EFE6D6] dark:hover:bg-[#1E1814] transition ${
-                              notification.read ? 'bg-transparent' : 'bg-[#FBF7EF] dark:bg-[#1E1814] shadow-[inset_4px_0_0_#EBE4FB]'
+                            onClick={() => {
+                              onOpenNotification?.(notification);
+                              setIsNotificationsOpen(false);
+                            }}
+                            className={`relative w-full px-4 py-3 border-b border-[#ECE7F3] dark:border-[#3A2F27] flex gap-3 text-left cursor-pointer hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814] transition ${
+                              notification.read ? 'bg-transparent' : 'bg-[#EBE4FB] dark:bg-[#2A2140] shadow-[inset_4px_0_0_#7C3AED]'
                             }`}
                           >
-                            <img
-                              src={notification.actorAvatar}
-                              alt={notification.actorName}
-                              className="w-10 h-10 rounded-full object-cover border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shrink-0"
-                              referrerPolicy="no-referrer"
-                            />
+                            {notification.actorAvatar ? (
+                              <img
+                                src={notification.actorAvatar}
+                                alt={notification.actorName}
+                                className="w-10 h-10 rounded-full object-cover border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shrink-0"
+                                referrerPolicy="no-referrer"
+                              />
+                            ) : (
+                              <span aria-hidden="true" className="w-10 h-10 rounded-full bg-[#EBE4FB] text-[#5626A8] dark:bg-[#5626A8]/40 dark:text-[#D7C9F7] flex items-center justify-center font-bold shrink-0">
+                                {(notification.actorName || '?').charAt(0).toUpperCase()}
+                              </span>
+                            )}
+                            {!notification.read && <span className="sr-only">Non lue.</span>}
                             <div className="min-w-0 flex-1">
                               <div className="flex items-start justify-between gap-2">
                                 <p className="text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA] leading-snug">
@@ -280,8 +287,10 @@ export default function MainNavigation({
               )}
             </div>
 
-            <button aria-label="Mon profil" onClick={() => onChangeTab('profile')} className="relative ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-purple-100 ring-2 ring-purple-500 ring-offset-2 ring-offset-white dark:ring-offset-black">
-              {currentUser.avatar ? <img src={currentUser.avatar} alt={currentUser.username} className="h-full w-full rounded-full object-cover" referrerPolicy="no-referrer" /> : <span className="text-sm font-bold text-purple-700">{currentUser.username.charAt(0).toUpperCase()}</span>}
+            <button aria-label="Mon profil" onClick={() => onChangeTab('profile')} className="relative ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
+              <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#EBE4FB] dark:bg-[#5626A8]/40 ring-2 ring-[#B9A2F1] dark:ring-[#8656E6] ring-offset-2 ring-offset-white dark:ring-offset-[#14100D]">
+              {currentUser.avatar ? <img src={currentUser.avatar} alt={currentUser.username} className="h-full w-full rounded-full object-cover" referrerPolicy="no-referrer" /> : <span className="text-sm font-bold text-[#5626A8] dark:text-[#D7C9F7]">{currentUser.username.charAt(0).toUpperCase()}</span>}
+              </span>
               {currentUser.isVerified && <span className="absolute -bottom-1 -right-1 rounded-full bg-white dark:bg-[#14100D]"><VerifiedBadge size="xs" /></span>}
             </button>
           </div>
@@ -290,7 +299,7 @@ export default function MainNavigation({
       </header>
 
       {/* STICKY BOTTOM TAB NAVIGATION BAR (Écrire centré et surélevé) */}
-      <nav id="plume-bottom-nav" className="fixed md:absolute lg:hidden bottom-0 inset-x-0 bg-[#FAF8FD] dark:bg-[#14100D] border-t border-transparent pb-3 pt-2.5 px-3 z-40 transition-colors" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+      <nav id="plume-bottom-nav" className="fixed md:absolute lg:hidden bottom-0 inset-x-0 bg-[#FAF8FD] dark:bg-[#14100D] border-t border-[#ECE7F3] dark:border-[#3A2F27] pb-3 pt-2.5 px-3 z-40 transition-colors" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
         <div className="flex items-end justify-around">
           {leftTabs.map((tab) => renderTab(tab))}
 
@@ -302,7 +311,7 @@ export default function MainNavigation({
               if (canWrite || isAdmin) { onChangeTab('write'); return; }
               // Un Lecteur ne peut pas ecrire : on l'explique au lieu de le rediriger
               // silencieusement vers son profil.
-              alert("Pour publier vos propres récits, passez en compte « Auteur » : Profil → Réglages → Compte → Type de compte.");
+              showToast("Pour publier vos propres récits, passez en compte « Auteur » : Profil → Réglages → Compte → Type de compte.");
               onChangeTab('profile');
             }}
             className="relative -mt-6 flex flex-col items-center focus:outline-none cursor-pointer"
@@ -313,7 +322,7 @@ export default function MainNavigation({
             }`}>
               <img src="/feather-white.png" alt="" className="w-9 h-9 object-contain" draggable={false} />
             </span>
-            <span className={`text-[10px] mt-1 tracking-wide ${activeTab === 'write' ? 'text-[#241A14] dark:text-[#F1E8DA] font-extrabold' : 'text-[#6B5A48] dark:text-[#B8A992] font-medium'}`}>Écrire</span>
+            <span className={`text-[11px] mt-1 tracking-wide ${activeTab === 'write' ? 'text-[#241A14] dark:text-[#F1E8DA] font-extrabold' : 'text-[#6B5A48] dark:text-[#B8A992] font-medium'}`}>Écrire</span>
           </button>
 
           {rightTabs.map((tab) => renderTab(tab))}

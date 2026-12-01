@@ -39,7 +39,7 @@ async function getCloudinaryConfig(): Promise<{ cloudName: string; uploadPreset:
     /* on tombe sur l'erreur ci-dessous */
   }
   throw new Error(
-    "Service d'images indisponible : configuration Cloudinary absente (côté serveur : VITE_CLOUDINARY_CLOUD_NAME / VITE_CLOUDINARY_UPLOAD_PRESET).",
+    "L'envoi d'images est momentanément indisponible. Réessaie un peu plus tard.",
   );
 }
 
@@ -70,12 +70,12 @@ function postToCloudinary(
       try {
         data = JSON.parse(xhr.responseText || '{}');
       } catch {
-        return reject(new Error('Réponse Cloudinary illisible.'));
+        return reject(new Error("L'envoi a échoué. Réessaie dans un instant."));
       }
       if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) {
         resolve(data.secure_url as string);
       } else {
-        reject(new Error(data?.error?.message || `Échec de l'envoi (HTTP ${xhr.status}).`));
+        reject(new Error("L'envoi a échoué. Réessaie dans un instant."));
       }
     };
     xhr.onerror = () => reject(new Error('Erreur réseau pendant l’envoi de l’image.'));
@@ -110,12 +110,12 @@ function postVideoToCloudinary(
       try {
         data = JSON.parse(xhr.responseText || '{}');
       } catch {
-        return reject(new Error('Réponse Cloudinary illisible.'));
+        return reject(new Error("L'envoi a échoué. Réessaie dans un instant."));
       }
       if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) {
         resolve(data.secure_url as string);
       } else {
-        reject(new Error(data?.error?.message || `Échec de l'envoi (HTTP ${xhr.status}).`));
+        reject(new Error("L'envoi a échoué. Réessaie dans un instant."));
       }
     };
     xhr.onerror = () => reject(new Error('Erreur réseau pendant l’envoi de la vidéo.'));

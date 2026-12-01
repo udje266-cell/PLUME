@@ -61,3 +61,30 @@ export async function initNative(): Promise<void> {
     /* plugin indisponible : on ignore */
   }
 }
+
+/** Evenement global ecoute par App pour afficher un toast (remplace alert()). */
+export const TOAST_EVENT = 'plume:toast';
+export const TOAST_DURATION_MS = 4000;
+
+export function showToast(message: string): void {
+  try {
+    window.dispatchEvent(new CustomEvent<string>(TOAST_EVENT, { detail: message }));
+  } catch {
+    /* environnement sans DOM : on ignore */
+  }
+}
+
+/**
+ * Vibration protegee : uniquement apres un geste utilisateur (sinon Chrome
+ * bloque et logge un avertissement), et jamais d'exception.
+ */
+export function safeVibrate(pattern: number | number[]): void {
+  try {
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+    const activation = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+    if (!activation?.hasBeenActive) return;
+    navigator.vibrate(pattern);
+  } catch {
+    /* ignore */
+  }
+}

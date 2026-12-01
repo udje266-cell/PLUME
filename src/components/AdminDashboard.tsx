@@ -23,6 +23,7 @@ import {
 import { User, Story } from '../types';
 import { displayRole } from '../utils/role';
 import { VerifiedBadge } from './VerifiedBadge';
+import { showToast } from '../utils/native';
 
 interface AdminDashboardProps {
   currentUser: User;
@@ -209,7 +210,7 @@ export default function AdminDashboard({
                         id={`dismiss-flag-btn-${story.id}`}
                         onClick={() => {
                           onDismissFlag(story.id);
-                          alert(`Le signalement de "${story.title}" a été annulé avec succès.`);
+                          showToast(`Le signalement de "${story.title}" a été annulé avec succès.`);
                         }}
                         className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#FBF7EF] text-[#241A14] hover:bg-[#EBE4FB] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer"
                       >
@@ -298,7 +299,7 @@ export default function AdminDashboard({
                         id={`dismiss-user-flag-btn-${user.id}`}
                         onClick={() => {
                           onDismissUserFlag(user.id);
-                          alert(`Le signalement du compte de @${user.username} a été absous avec succès.`);
+                          showToast(`Le signalement du compte de @${user.username} a été absous avec succès.`);
                         }}
                         className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#FBF7EF] text-[#241A14] hover:bg-[#EBE4FB] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer"
                       >
@@ -311,7 +312,7 @@ export default function AdminDashboard({
                         onClick={() => {
                           if (confirm(`Voulez-vous suspendre définitivement l’utilisateur @${user.username} de PLUME ?`)) {
                             onBanUser(user.id);
-                            alert(`Le compte de @${user.username} a été banni avec succès.`);
+                            showToast(`Le compte de @${user.username} a été banni avec succès.`);
                           }
                         }}
                         className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#ECE7F3] bg-[#241A14] text-[#FAF8FD] hover:bg-[#B3361A] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer dark:border-[#9B78EA]"

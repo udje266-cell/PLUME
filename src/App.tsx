@@ -55,7 +55,7 @@ import InstallPrompt from './components/InstallPrompt';
 import { calculateAge, isUserAgeAllowed } from './utils/age';
 import { authHeaders as sharedAuthHeaders, setAuthToken, getAuthToken, restoreAuthToken } from './utils/auth';
 import { API_BASE } from './utils/api';
-import { applyStatusBarTheme } from './utils/native';
+import { applyStatusBarTheme, TOAST_EVENT, TOAST_DURATION_MS } from './utils/native';
 import { getBookProgress } from './utils/readingProgress';
 import StoryDetailView from './components/StoryDetailView';
 import { ensureWebPush } from './utils/pwa';
@@ -158,6 +158,21 @@ export default function App() {
 
   // Custom State for Floating Premium Achievements Toasts
   const [unlockedToasts, setUnlockedToasts] = useState<any[]>([]);
+  // Toasts simples (remplacent alert() natif) : voir showToast() dans utils/native.
+  const [appToasts, setAppToasts] = useState<{ id: string; message: string }[]>([]);
+  useEffect(() => {
+    const push = (message: string) => {
+      const id = `${Date.now()}_${Math.random()}`;
+      setAppToasts((prev) => [...prev, { id, message }].slice(-3));
+      window.setTimeout(() => setAppToasts((prev) => prev.filter((t) => t.id !== id)), TOAST_DURATION_MS);
+    };
+    const onToast = (e: Event) => push(String((e as CustomEvent<string>).detail ?? ''));
+    window.addEventListener(TOAST_EVENT, onToast);
+    // Tout alert() restant dans l'app s'affiche en toast, jamais en boite native.
+    const nativeAlert = window.alert;
+    window.alert = (msg?: unknown) => push(String(msg ?? ''));
+    return () => { window.removeEventListener(TOAST_EVENT, onToast); window.alert = nativeAlert; };
+  }, []);
 
   // Real-time notification toasts received through Socket.io
   const socketRef = useRef<Socket | null>(null);
@@ -1503,6 +1518,13 @@ export default function App() {
   // Ouvre l'élément pertinent depuis l'onglet Notifications.
   const handleOpenNotification = (n: AppNotification) => {
     if (!n) return;
+    // Seule la notification ouverte passe en « lue » (pas tout le panneau).
+    if (!n.read) {
+      saveNotifications(notifications.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
+      if (isAuthenticated) {
+        fetch(`/api/notifications/${encodeURIComponent(n.id)}/read`, { method: 'PUT', headers: authHeaders() }).catch(() => {});
+      }
+    }
     if (n.type === 'message') {
       // Message de GROUPE : on ouvre le bon groupe (avant, on ouvrait par erreur
       // un DM avec l'expediteur -> « conversation au hasard »).
@@ -3811,8 +3833,8 @@ export default function App() {
     }`}>
       
       {/* Background ambient lighting blur spots (desktop only) */}
-      <div className="hidden md:block absolute left-0 top-0 w-96 h-96 rounded-full bg-purple-600/5 blur-3xl pointer-events-none" />
-      <div className="hidden md:block absolute right-0 bottom-0 w-96 h-96 rounded-full bg-purple-600/5 blur-3xl pointer-events-none" />
+      <div className="hidden md:block absolute left-0 top-0 w-96 h-96 rounded-full bg-[#7C3AED]/5 blur-3xl pointer-events-none" />
+      <div className="hidden md:block absolute right-0 bottom-0 w-96 h-96 rounded-full bg-[#7C3AED]/5 blur-3xl pointer-events-none" />
 
       {/* Bandeau HORS-LIGNE : visible en haut dès que le réseau tombe. */}
       {isOffline && (
@@ -3823,7 +3845,7 @@ export default function App() {
       )}
       {/* De retour en ligne mais file non vide : synchronisation en cours. */}
       {!isOffline && pendingActions > 0 && (
-        <div className="fixed top-0 inset-x-0 z-[2147482000] bg-purple-600 text-white text-[11px] font-black uppercase tracking-wider text-center py-1.5 shadow" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+        <div className="fixed top-0 inset-x-0 z-[2147482000] bg-[#7C3AED] text-white text-[11px] font-black uppercase tracking-wider text-center py-1.5 shadow" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
           Synchronisation… {pendingActions} action{pendingActions > 1 ? 's' : ''} en attente
         </div>
       )}
@@ -3839,15 +3861,15 @@ export default function App() {
           />
           <div className="space-y-2">
             <h2 className="text-xl font-black text-white tracking-wide">PLUME s'étire…</h2>
-            <p className="text-sm text-purple-300/90 leading-relaxed max-w-xs mx-auto">
+            <p className="text-sm text-[#D7C9F7] leading-relaxed max-w-xs mx-auto">
               Le serveur se réveille, encore quelques secondes.
               <br />Merci de ta patience 🪶
             </p>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse" />
-            <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse" style={{ animationDelay: '200ms' }} />
-            <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse" style={{ animationDelay: '400ms' }} />
+            <span className="w-2 h-2 rounded-full bg-[#9B78EA] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[#9B78EA] animate-pulse" style={{ animationDelay: '200ms' }} />
+            <span className="w-2 h-2 rounded-full bg-[#9B78EA] animate-pulse" style={{ animationDelay: '400ms' }} />
           </div>
         </div>
       )}
@@ -3872,7 +3894,7 @@ export default function App() {
       {/* Main Responsive Mobile-First Centered Container. La marge de securite
           HAUTE est portee par l'en-tete lui-meme (un seul bloc continu, pas de
           bande separee). Les ecrans sans en-tete (auth) gerent leur propre marge. */}
-      <div className="relative w-full max-w-xl lg:max-w-none min-h-screen mx-auto flex flex-col overflow-hidden bg-white dark:bg-[#14100D] text-gray-900 dark:text-white shadow-xl md:border-x md:border-gray-200 md:dark:border-purple-900/10 lg:border-x-0 justify-center">
+      <div className="relative w-full max-w-xl lg:max-w-none min-h-screen mx-auto flex flex-col overflow-hidden bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] shadow-xl md:border-x md:border-[#ECE7F3] md:dark:border-[#3A2F27] lg:border-x-0 justify-center">
         {!isAuthenticated ? (
           <AuthView
             onLoginSuccess={(user) => {
@@ -3914,7 +3936,7 @@ export default function App() {
                 <div className="flex flex-col gap-2 w-full max-w-xs">
                   <button
                     onClick={() => { setProfileRecoveryFailed(false); setRecoveryNonce((n) => n + 1); }}
-                    className="text-xs font-black uppercase tracking-wider text-white bg-purple-600 px-4 py-3 rounded-xl hover:bg-purple-700"
+                    className="text-xs font-black uppercase tracking-wider text-white bg-[#7C3AED] px-4 py-3 rounded-xl hover:bg-[#6A2FCF]"
                   >
                     Réessayer
                   </button>
@@ -3925,7 +3947,7 @@ export default function App() {
                       localStorage.removeItem('plume_auth_token');
                       setIsAuthenticated(false);
                     }}
-                    className="text-xs font-black uppercase tracking-wider text-purple-600 bg-purple-500/10 px-4 py-3 rounded-xl hover:bg-purple-500/20"
+                    className="text-xs font-black uppercase tracking-wider text-[#6A2FCF] bg-[#EBE4FB] px-4 py-3 rounded-xl hover:bg-[#D7C9F7]"
                   >
                     Se reconnecter
                   </button>
@@ -3941,7 +3963,7 @@ export default function App() {
                     localStorage.removeItem('plume_auth_token');
                     setIsAuthenticated(false);
                   }}
-                  className="text-xs font-black uppercase tracking-wider text-purple-600 bg-purple-500/10 px-4 py-2.5 rounded-xl hover:bg-purple-500/20"
+                  className="text-xs font-black uppercase tracking-wider text-[#6A2FCF] bg-[#EBE4FB] px-4 py-2.5 rounded-xl hover:bg-[#D7C9F7]"
                 >
                   Se reconnecter
                 </button>
@@ -4298,31 +4320,28 @@ export default function App() {
           />
         )}
 
-        {/* REAL-TIME NOTIFICATIONS TOASTS OVERLAY */}
-        <div className="fixed top-6 right-6 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none font-sans">
+        {/* TOASTS : notification temps reel en haut, trophees + messages en bas.
+            Centres horizontalement, jamais hors de l'ecran (marge 16px). */}
+        <div className="fixed left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-3 w-[calc(100vw-32px)] max-w-sm pointer-events-none font-sans" style={{ top: 'calc(16px + env(safe-area-inset-top))' }} aria-live="polite">
           {realtimeToasts.map((toast) => (
             <div
               key={toast.id}
-              className="p-4 rounded-2xl border bg-white dark:bg-[#14100D] border-purple-500/25 text-zinc-900 dark:text-zinc-50 shadow-xl flex items-start gap-3 pointer-events-auto animate-slide-up duration-300 w-full"
+              className="p-4 rounded-2xl border-[1.5px] bg-[#FAF8FD] dark:bg-[#1E1814] border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] shadow-[0_4px_16px_rgba(124,58,237,0.12)] flex items-start gap-3 pointer-events-auto animate-slide-up w-full"
             >
-              <div className="p-2 bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-xl shrink-0">
+              <div className="p-2 bg-[#EBE4FB] text-[#6A2FCF] dark:bg-[#5626A8]/40 dark:text-[#D7C9F7] rounded-xl shrink-0">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-[9px] uppercase tracking-wider font-extrabold text-purple-600 dark:text-purple-400 block">
+                <span className="text-[11px] uppercase tracking-wider font-extrabold text-[#6A2FCF] dark:text-[#B9A2F1] block">
                   Notification PLUME
                 </span>
-                <h4 className="text-xs font-serif font-black text-zinc-900 dark:text-white leading-tight mt-0.5">
-                  {toast.title}
-                </h4>
-                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-normal mt-1">
-                  {toast.message}
-                </p>
+                <h4 className="text-[14px] font-serif font-black leading-tight mt-0.5 break-words">{toast.title}</h4>
+                <p className="text-[12px] text-[#5C4F44] dark:text-[#B8A992] leading-normal mt-1 break-words">{toast.message}</p>
               </div>
               <button
                 onClick={() => setRealtimeToasts((prev) => prev.filter((item) => item.id !== toast.id))}
-                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 text-xs font-black shrink-0 transition"
-                title="Fermer"
+                className="-m-2 h-11 w-11 flex items-center justify-center text-[#6B5A48] dark:text-[#B8A992] text-sm font-black shrink-0"
+                aria-label="Fermer"
               >
                 ✕
               </button>
@@ -4330,50 +4349,33 @@ export default function App() {
           ))}
         </div>
 
-        {/* ELEVATED PREMIUM ACCOMPLISHMENTS TOASTS OVERLAY */}
-        <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none font-sans">
+        <div className="fixed left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-3 w-[calc(100vw-32px)] max-w-sm pointer-events-none font-sans" style={{ bottom: 'calc(96px + env(safe-area-inset-bottom))' }} aria-live="polite">
+          {appToasts.map((t) => (
+            <div key={t.id} role="status" className="px-4 py-3 rounded-2xl border-[1.5px] bg-[#241A14] dark:bg-[#F5F2FD] border-transparent text-[#FAF8FD] dark:text-[#241A14] shadow-[0_4px_16px_rgba(36,26,20,0.18)] flex items-center gap-3 pointer-events-auto animate-slide-up w-full">
+              <p className="flex-1 min-w-0 text-[13px] leading-snug break-words">{t.message}</p>
+              <button onClick={() => setAppToasts((prev) => prev.filter((x) => x.id !== t.id))} className="-m-2 h-11 w-11 flex items-center justify-center text-sm font-black shrink-0 opacity-80" aria-label="Fermer">✕</button>
+            </div>
+          ))}
           {unlockedToasts.map(toast => {
-            let rarityColorClass = "border-zinc-200 dark:border-[#3A2F27] text-zinc-800 dark:text-zinc-200";
-            let bgClass = "bg-white dark:bg-[#14100D] text-zinc-900 dark:text-zinc-50 border-zinc-200 dark:border-[#3A2F27]";
-            let alertRarity = "Commun";
-            
-            if (toast.rarity === 'rare') {
-              rarityColorClass = "text-purple-600 dark:text-purple-400";
-              bgClass = "bg-white dark:bg-[#14100D] border-purple-500/30 text-zinc-950 dark:text-zinc-50 shadow-lg";
-              alertRarity = "Rare";
-            } else if (toast.rarity === 'epic') {
-              rarityColorClass = "text-purple-300";
-              bgClass = "bg-gradient-to-r from-zinc-950 to-[#231535] border-purple-800 text-white shadow-xl";
-              alertRarity = "Épique";
-            } else if (toast.rarity === 'mythic') {
-              rarityColorClass = "text-purple-400 font-black animate-pulse";
-              bgClass = "bg-black border-2 border-purple-505 text-white shadow-2xl";
-              alertRarity = "Mythique";
-            }
-
+            const alertRarity = toast.rarity === 'rare' ? 'Rare' : toast.rarity === 'epic' ? 'Épique' : toast.rarity === 'mythic' ? 'Mythique' : 'Commun';
+            const accent = toast.rarity === 'mythic' || toast.rarity === 'epic' ? 'border-[#8656E6] dark:border-[#9B78EA]' : 'border-[#ECE7F3] dark:border-[#3A2F27]';
             return (
               <div
                 key={toast.id}
-                className={`p-4 rounded-2xl border ${bgClass} flex items-start gap-3 pointer-events-auto animate-slide-up duration-300 w-full`}
+                className={`p-4 rounded-2xl border-[1.5px] ${accent} bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] shadow-[0_4px_16px_rgba(124,58,237,0.12)] flex items-start gap-3 pointer-events-auto animate-slide-up w-full`}
               >
-                <div className="p-2 bg-purple-500/10 text-purple-600 dark:text-purple-405 rounded-xl shrink-0">
-                  🏆
-                </div>
+                <div className="p-2 bg-[#EBE4FB] dark:bg-[#5626A8]/40 rounded-xl shrink-0" aria-hidden="true">🏆</div>
                 <div className="flex-1 min-w-0">
-                  <span className="text-[9px] uppercase tracking-wider font-extrabold text-purple-600 dark:text-purple-400 block">
-                    Trophée Débloqué • {alertRarity}
+                  <span className="text-[11px] uppercase tracking-wider font-extrabold text-[#6A2FCF] dark:text-[#B9A2F1] block">
+                    Trophée débloqué • {alertRarity}
                   </span>
-                  <h4 className="text-xs font-serif font-black text-zinc-900 dark:text-white leading-tight mt-0.5">
-                    {toast.title}
-                  </h4>
-                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-normal mt-1">
-                    {toast.realDesc}
-                  </p>
+                  <h4 className="text-[14px] font-serif font-black leading-tight mt-0.5 break-words">{toast.title}</h4>
+                  <p className="text-[12px] text-[#5C4F44] dark:text-[#B8A992] leading-normal mt-1 break-words">{toast.realDesc}</p>
                 </div>
                 <button
                   onClick={() => setUnlockedToasts(prev => prev.filter(t => t.id !== toast.id))}
-                  className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 text-xs font-black shrink-0 transition"
-                  title="Fermer"
+                  className="-m-2 h-11 w-11 flex items-center justify-center text-[#6B5A48] dark:text-[#B8A992] text-sm font-black shrink-0"
+                  aria-label="Fermer"
                 >
                   ✕
                 </button>

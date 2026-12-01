@@ -26,6 +26,7 @@ import { optimizedImage } from '../utils/imageUrl';
 import { displayRole } from '../utils/role';
 import { VerifiedBadge } from './VerifiedBadge';
 import { GENRES } from '../data';
+import { showToast } from '../utils/native';
 
 interface ExplorerViewProps {
   stories: Story[];
@@ -144,7 +145,7 @@ export default function ExplorerView({
     setSavedFilters([...savedFilters, newFilter]);
     setFilterNameInput('');
     setShowSaveDialog(false);
-    alert('Filtre sauvegardé avec succès ! Retrouvez-le en tête de page.');
+    showToast('Filtre sauvegardé. Retrouvez-le en tête de page.');
   };
 
   const handleApplySavedFilter = (filter: SavedFilter) => {
@@ -205,6 +206,12 @@ export default function ExplorerView({
   });
 
   // Apply Sorting
+  const TRENDING_HALF_LIFE_DAYS = 30;
+  const trendingScore = (story: Story) => {
+    const ageDays = Math.max(0, (Date.now() - new Date(story.publishDate).getTime()) / 86_400_000) || 0;
+    const engagement = (story.reads || 0) * Math.max(1, story.rating || 0) + (story.favoritesCount || 0) * 10;
+    return engagement / (1 + ageDays / TRENDING_HALF_LIFE_DAYS);
+  };
   const sortedStories = [...filteredStories].sort((a, b) => {
     if (sortBy === 'reads') {
       return b.reads - a.reads;
@@ -221,8 +228,9 @@ export default function ExplorerView({
     if (sortBy === 'favorites') {
       return (b.favoritesCount || 0) - (a.favoritesCount || 0);
     }
-    // Default 'trending'
-    return (b.rating * b.reads) - (a.rating * a.reads);
+    // Default 'trending' : popularite ponderee par la fraicheur (sinon
+    // identique a « Plus populaires »).
+    return trendingScore(b) - trendingScore(a);
   });
 
   // Profils correspondants : on ne les affiche que lorsqu'une recherche texte
@@ -306,7 +314,7 @@ export default function ExplorerView({
         </div>
 
         {/* Dropdown selectors for exact Genres */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col min-[420px]:flex-row min-[420px]:items-center gap-2">
           <div className="flex-1 min-w-0">
             <label className="block text-[12px] font-bold text-[#6B5A48] dark:text-[#B8A992] mb-1 pl-1">Genre littéraire</label>
             <select
@@ -332,6 +340,7 @@ export default function ExplorerView({
               <option value="reads">Plus populaires</option>
               <option value="rating">Mieux notées</option>
               <option value="newest">Plus récentes</option>
+              <option value="favorites">Plus de favoris</option>
               <option value="chapters">Plus de chapitres</option>
             </select>
           </div>
@@ -485,21 +494,21 @@ export default function ExplorerView({
                     Troncature propre par CSS si vraiment long, jamais coupée en
                     plein mot par un split(' '). */}
                 <div className="absolute top-2 -left-1.5 max-w-[75%]">
-                  <span className="block truncate -rotate-[4deg] rounded-md bg-[#EBE4FB] px-1.5 py-0.5 text-[10px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">
+                  <span className="block truncate -rotate-[4deg] rounded-md bg-[#EBE4FB] px-1.5 py-0.5 text-[11px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">
                     {story.genre}
                   </span>
                 </div>
 
                 {story.ageRating && story.ageRating !== 'all' && (
                   <div className="absolute top-2 right-1.5">
-                    <span className="block rotate-[5deg] rounded-md bg-[#241A14] px-1.5 py-0.5 text-[10px] font-extrabold text-[#FBF7EF]">
+                    <span className="block rotate-[5deg] rounded-md bg-[#241A14] px-1.5 py-0.5 text-[11px] font-extrabold text-[#FAF8FD]">
                       {story.ageRating}+
                     </span>
                   </div>
                 )}
 
                 {/* Statistics strip, collée sous la couverture */}
-                <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between rounded-full bg-[#FBF7EF]/95 dark:bg-[#14100D]/90 px-2 py-0.5 text-[10px] font-bold text-[#241A14] dark:text-[#F1E8DA]">
+                <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between rounded-full bg-[#FAF8FD]/95 dark:bg-[#14100D]/90 px-2 py-0.5 text-[11px] font-bold text-[#241A14] dark:text-[#F1E8DA]">
                   <span className="flex items-center gap-0.5">
                     <Eye className="w-3 h-3" />
                     <span>{story.reads}</span>

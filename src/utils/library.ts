@@ -1,7 +1,6 @@
 import type { Story } from '../types';
 import type { BookProgress } from './readingProgress';
-import { buildParaMeta, bookPercentFromParagraph } from './readingProgress';
-import { contentToParagraphs } from './chapterParagraphs';
+import { resolveBookProgress } from './readingProgress';
 
 export type ReadingStatus = 'currently' | 'later' | 'completed';
 export type LibrarySort = 'recent' | 'title' | 'author';
@@ -18,28 +17,9 @@ export const EMPTY_LIBRARY: LibrarySnapshot = { collections: [], entries: [], fa
 export const normalizeSearch = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr');
 const stamp = (value?: string) => value ? new Date(value).getTime() || 0 : 0;
 
-/** Exact local paragraph position wins only when it is newer than the server. */
+/** Progression unique : délègue à resolveBookProgress (serveur le plus récent = référence). */
 export function libraryProgress(story: Story, local: BookProgress | null, remote?: LibrarySnapshot['progress'][number]) {
-  const chapters = story.chapters.filter(chapter => chapter.isPublished);
-  if (local && (!remote || stamp(local.updatedAt) >= stamp(remote.lastReadAt))) {
-    const chapterIndex = Math.min(Math.max(0, local.chapterIndex), Math.max(0, chapters.length - 1));
-    const counts = chapters.map(chapter => Math.max(1, contentToParagraphs(chapter.content || '').length));
-    const para = local.percent === 100 || local.scrollRatio >= .995 ? counts[chapterIndex] : local.paragraphIndex;
-    const percent = typeof para === 'number' ? bookPercentFromParagraph(buildParaMeta(counts), chapterIndex, para) : local.percent;
-    return { percent: Math.max(0, Math.min(100, percent)), paragraphIndex: local.paragraphIndex, chapterIndex, updatedAt: local.updatedAt, source: 'local' as const };
-  }
-  if (remote) {
-    const chapterIndex = chapters.findIndex(chapter => chapter.id === remote.chapterId);
-    if (chapterIndex >= 0) {
-      const counts = chapters.map(chapter => Math.max(1, contentToParagraphs(chapter.content || '').length));
-      const before = counts.slice(0, chapterIndex).reduce((sum, count) => sum + count, 0);
-      const total = counts.reduce((sum, count) => sum + count, 0);
-      const current = typeof remote.paragraphIndex === 'number' ? Math.min(counts[chapterIndex], Math.max(0, remote.paragraphIndex)) : counts[chapterIndex] * Math.max(0, Math.min(100, remote.progressPercent)) / 100;
-      const paragraphIndex = Math.min(counts[chapterIndex] - 1, typeof remote.paragraphIndex === 'number' ? Math.max(0, remote.paragraphIndex) : Math.round(current));
-      return { paragraphIndex, percent: Math.round(100 * (before + current) / total), chapterIndex, updatedAt: remote.lastReadAt, source: 'server' as const };
-    }
-  }
-  return { percent: 0, paragraphIndex: 0, chapterIndex: 0, updatedAt: '', source: 'none' as const };
+  return resolveBookProgress(story, local, remote);
 }
 
 export function libraryStatus(id: string, percent: number, lists: Record<ReadingStatus, string[]>): ReadingStatus {

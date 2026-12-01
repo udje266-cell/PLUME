@@ -37,20 +37,22 @@ export default function LibraryView({ currentUser, stories, favorites, currently
   const [busy, setBusy] = useState(false);
   const [dialogError, setDialogError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Livre à ajouter automatiquement à la collection créée depuis son menu.
+  const [pendingBookId, setPendingBookId] = useState<string | null>(null);
   const gridRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async (signal?: AbortSignal) => {
     try {
       const response = await fetch('/api/me/library', { headers: authHeaders(), signal });
-      if (!response.ok) throw new Error('La synchronisation est indisponible. Vos données déjà enregistrées restent accessibles.');
+      if (!response.ok) throw new Error('La synchronisation est indisponible. Tes données déjà enregistrées restent accessibles.');
       const data: LibrarySnapshot = await response.json();
       if (signal?.aborted) return;
       setSnapshot(data); setError('');
       setOverrides(previous => Object.fromEntries(Object.entries(previous).filter(([id, status]) => !data.entries.some(entry => entry.storyId === id && entry.list === status))));
       try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch { /* quota */ }
     } catch (failure: any) {
-      if (!signal?.aborted) setError(failure instanceof TypeError ? 'Connexion interrompue. Votre bibliothèque enregistrée reste disponible.' : failure.message || 'Impossible de synchroniser votre bibliothèque.');
+      if (!signal?.aborted) setError(failure instanceof TypeError ? 'Connexion interrompue. Ta bibliothèque enregistrée reste disponible.' : failure.message || 'Impossible de synchroniser ta bibliothèque.');
     } finally { if (!signal?.aborted) setLoading(false); }
   }, [cacheKey]);
 
@@ -129,24 +131,30 @@ export default function LibraryView({ currentUser, stories, favorites, currently
     if (book.progress.source === 'server') {
       const remote = snapshot.progress.find(row => row.storyId === book.story.id)!;
       const fraction = Math.max(0, Math.min(1, remote.progressPercent / 100));
-      saveBookProgress(currentUser.id, book.story.id, { chapterIndex: book.progress.chapterIndex, scrollRatio: fraction, paragraphIndex: book.progress.paragraphIndex, percent: book.progress.percent });
+      // On garde l'horodatage serveur : la copie locale ne doit pas devenir « plus récente ».
+      saveBookProgress(currentUser.id, book.story.id, { chapterIndex: book.progress.chapterIndex, scrollRatio: fraction, paragraphIndex: book.progress.paragraphIndex, percent: book.progress.percent, updatedAt: remote.lastReadAt });
     }
     onSelectStory(book.story);
   };
   const request = async (method: string, path: string, body?: unknown) => {
     let response: Response;
     try { response = await fetch(path, { method, headers: authHeaders({ 'Content-Type': 'application/json' }), ...(body ? { body: JSON.stringify(body) } : {}) }); }
-    catch { throw new Error('Connexion interrompue. Réessayez après reconnexion pour enregistrer cette modification.'); }
-    if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || 'Impossible d’enregistrer cette modification. Réessayez après reconnexion.'); }
+    catch { throw new Error('Connexion interrompue. Réessaie une fois reconnecté.'); }
+    if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || 'Impossible d’enregistrer. Réessaie une fois reconnecté.'); }
     return response.status === 204 ? null : response.json();
   };
-  const openEditor = (collection?: ReaderCollection) => { setDialog({ id: collection?.id, name: collection?.name || '' }); setBookQuery(''); setDialogError(''); setConfirmDelete(false); };
+  const openEditor = (collection?: ReaderCollection, bookId: string | null = null) => { setPendingBookId(bookId); setDialog({ id: collection?.id, name: collection?.name || '' }); setBookQuery(''); setDialogError(''); setConfirmDelete(false); };
   const saveCollection = async (event: React.FormEvent) => {
     event.preventDefault(); if (!dialog || busy) return;
     setBusy(true); setDialogError('');
     try {
       const collection = await request(dialog.id ? 'PATCH' : 'POST', `/api/me/collections${dialog.id ? `/${encodeURIComponent(dialog.id)}` : ''}`, { name: dialog.name.trim() });
       await load();
+      if (!dialog.id && pendingBookId && collection?.id) {
+        await request('PUT', `/api/me/collections/${encodeURIComponent(collection.id)}/books/${encodeURIComponent(pendingBookId)}`);
+        setPendingBookId(null);
+        await load();
+      }
       if (dialog.id) setDialog(null); else setDialog({ id: collection.id, name: collection.name });
     } catch (failure: any) { setDialogError(failure.message); } finally { setBusy(false); }
   };
@@ -188,14 +196,14 @@ export default function LibraryView({ currentUser, stories, favorites, currently
     <header>
       <p className="plume-hand -rotate-2 origin-left text-[24px] leading-none text-[#9B78EA]">mes étagères à moi</p>
       <h1 className="mt-1 font-serif text-[clamp(30px,8.4vw,44px)] font-bold leading-[0.98] tracking-[-0.035em]">Ma <span className="italic font-medium text-[#7C3AED] dark:text-[#B9A2F1]">bibliothèque</span></h1>
-      <p className="mt-1.5 text-[14px] text-[#6B5A48] dark:text-[#B8A992] sm:text-base">Vos histoires, toujours à portée de main.</p>
+      <p className="mt-1.5 text-[14px] text-[#6B5A48] dark:text-[#B8A992] sm:text-base">Tes histoires, toujours à portée de main.</p>
       <div className="relative mt-4"><Search className="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-[#8A7A68]" /><input type="search" aria-label="Rechercher dans ma bibliothèque" placeholder="Rechercher dans ma bibliothèque…" value={query} onChange={event => setQuery(event.target.value)} className="h-12 w-full rounded-[16px] border-[1.5px] border-[#ECE7F3] bg-[#FBF7EF] pl-11 pr-3 text-[14px] outline-none placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#7C3AED]/50 dark:border-[#3A2F27] dark:bg-[#1E1814]" /></div>
     </header>
     <div role="tablist" aria-label="État de lecture" className="mt-4 grid grid-cols-3 gap-2">
       {(Object.keys(labels) as ReadingStatus[]).map(status => <button key={status} role="tab" aria-selected={tab === status} onClick={() => { setTab(status); setCollectionId(null); requestAnimationFrame(() => { const el = gridRef.current; if (el && el.getBoundingClientRect().top > window.innerHeight * .75) el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }); }} className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-1 text-[13px] font-bold transition ${pill(tab === status)}`}>{labels[status]}<span className={`rounded-full px-1.5 py-0.5 text-[11px] font-extrabold ${tab === status ? 'bg-[#EBE4FB] text-[#241A14]' : 'bg-[#FBF7EF] dark:bg-[#14100D]'}`}>{counts[status]}</span></button>)}
     </div>
     {error && <div role="status" className="mt-3 flex items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-[#ECE7F3] bg-[#FFF3C4] p-3 text-[13px] text-[#241A14] dark:border-[#3A2F27] dark:bg-[#2A2312] dark:text-[#F1E8DA]">{error}<button onClick={() => void load()} className="shrink-0 font-bold underline underline-offset-4">Réessayer</button></div>}
-    {loading && !books.length && <p role="status" className="py-4 text-[13px] text-[#6B5A48] dark:text-[#B8A992]">Synchronisation de votre bibliothèque…</p>}
+    {loading && !books.length && <p role="status" className="py-4 text-[13px] text-[#6B5A48] dark:text-[#B8A992]">Synchronisation de ta bibliothèque…</p>}
 
     {resume && !query && <section aria-label="Reprendre une histoire" className="mt-6">
       <div className="mb-2.5 flex items-end justify-between"><h2 className="font-serif text-[22px] font-bold tracking-[-0.02em]">Reprendre une histoire</h2><button onClick={() => { setTab('currently'); setCollectionId(null); gridRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }} className="flex min-h-[44px] items-center gap-1 text-[13px] font-bold text-[#7C3AED] underline underline-offset-4 dark:text-[#B9A2F1]">Tout voir<ChevronRight className="h-4 w-4" /></button></div>
@@ -238,22 +246,22 @@ export default function LibraryView({ currentUser, stories, favorites, currently
           {menuId === book.story.id && <><button aria-label="Fermer les options du livre" onClick={() => setMenuId(null)} className="fixed inset-0 z-20 cursor-default" /><div className="absolute right-0 top-10 z-30 min-w-[180px] rounded-[16px] border-[1.5px] border-[#ECE7F3] bg-[#FBF7EF] p-1.5 text-[13px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:shadow-none">
             {(Object.keys(labels) as ReadingStatus[]).map(status => <button key={status} onClick={() => setStatus(book.story.id, status)} className="flex min-h-[40px] w-full items-center justify-between rounded-[10px] px-2.5 text-left hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C]">{labels[status]}{book.status === status && <Check className="h-4 w-4 text-[#7C3AED] dark:text-[#B9A2F1]" />}</button>)}
             <button onClick={() => { onToggleFavorite(book.story.id); setMenuId(null); }} className="block min-h-[40px] w-full rounded-[10px] px-2.5 text-left hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C]">{favorites.includes(book.story.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button>
-            <button onClick={() => { openEditor(); setMenuId(null); }} className="block min-h-[40px] w-full rounded-[10px] px-2.5 text-left hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C]">Créer une collection</button>
+            <button onClick={() => { openEditor(undefined, book.story.id); setMenuId(null); }} className="block min-h-[40px] w-full rounded-[10px] px-2.5 text-left hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C]">Nouvelle collection avec ce livre</button>
           </div></>}
         </article>)}
-      </div> : <div className="rounded-[22px] border-[1.5px] border-dashed border-[#8A7A68] px-5 py-8 text-center dark:border-[#3A2F27]"><BookOpen className="mx-auto mb-3 h-8 w-8 -rotate-6 text-[#8A7A68]" /><p className="font-serif text-[17px] font-bold tracking-[-0.02em]">{query ? 'Aucun livre ne correspond à cette recherche.' : selectedCollection ? 'Cette collection attend ses premières histoires.' : `Aucun livre dans « ${tab === 'all' ? 'Tous mes livres' : labels[tab]} » pour le moment.`}</p><button onClick={selectedCollection ? () => openEditor(selectedCollection) : onDiscover} className="mt-4 min-h-[44px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] px-5 text-[14px] font-extrabold text-[#241A14] shadow-[0_2px_12px_rgba(124,58,237,0.08)]">{selectedCollection ? 'Ajouter des livres' : 'Découvrir des histoires'}</button></div>}
+      </div> : <div className="rounded-[22px] border-[1.5px] border-dashed border-[#8A7A68] px-5 py-8 text-center dark:border-[#3A2F27]"><BookOpen className="mx-auto mb-3 h-8 w-8 -rotate-6 text-[#8A7A68]" /><p className="font-serif text-[17px] font-bold tracking-[-0.02em]">{query ? 'Aucun livre ne correspond à cette recherche.' : selectedCollection ? 'Cette collection attend ses premières histoires.' : `Aucun livre dans « ${tab === 'all' ? 'Tous mes livres' : labels[tab]} » pour le moment.`}</p><button onClick={query ? () => setQuery('') : selectedCollection ? () => openEditor(selectedCollection) : onDiscover} className="mt-4 min-h-[44px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] px-5 text-[14px] font-extrabold whitespace-nowrap text-[#241A14] shadow-[0_2px_12px_rgba(124,58,237,0.08)]">{query ? 'Effacer la recherche' : selectedCollection ? 'Ajouter des livres' : 'Découvrir des histoires'}</button></div>}
     </section>
 
-    {dialog && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#241A14]/55 p-4" onClick={() => { if (!busy) setDialog(null); }}>
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="collection-dialog-title" onClick={event => event.stopPropagation()} className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-[22px] border-[1.5px] border-[#ECE7F3] bg-[#FAF8FD] p-5 text-[#241A14] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#F1E8DA] dark:shadow-none">
+    {dialog && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#241A14]/55 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={() => { if (!busy) setDialog(null); }}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="collection-dialog-title" onClick={event => event.stopPropagation()} className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-[22px] border-[1.5px] border-[#ECE7F3] bg-[#FAF8FD] p-5 text-[#241A14] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#F1E8DA] dark:shadow-none">
         <div className="flex items-center justify-between gap-2"><h2 id="collection-dialog-title" className="font-serif text-[24px] font-bold tracking-[-0.025em]">{dialog.id ? 'Ma collection' : 'Nouvelle collection'}</h2><button aria-label="Fermer la collection" disabled={busy} onClick={() => setDialog(null)} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C]"><X className="h-5 w-5" /></button></div>
         <form onSubmit={saveCollection} className="mt-4 space-y-3"><label className="block text-[13px] font-bold">Nom de la collection<input autoFocus maxLength={80} required value={dialog.name} onChange={event => setDialog({ ...dialog, name: event.target.value })} placeholder="Lectures du soir…" className="mt-1.5 w-full rounded-[14px] border-[1.5px] border-[#ECE7F3] bg-[#FBF7EF] p-3 text-[14px] font-normal outline-none focus:ring-2 focus:ring-[#7C3AED]/50 dark:border-[#3A2F27] dark:bg-[#14100D]" /></label><button disabled={busy || !dialog.name.trim()} className="min-h-[44px] w-full rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-[14px] font-extrabold text-[#241A14] shadow-[0_2px_12px_rgba(124,58,237,0.08)] disabled:opacity-50">{busy ? 'Enregistrement…' : dialog.id ? 'Enregistrer le nom' : 'Créer la collection'}</button></form>
         {dialogError && <p role="alert" className="mt-3 text-[13px] font-bold text-[#B3261E] dark:text-[#FF8A70]">{dialogError}</p>}
-        {dialog.id && <><h3 className="mt-6 font-serif text-[18px] font-bold tracking-[-0.02em]">Ajouter ou retirer des livres</h3><input aria-label="Rechercher un livre pour ma collection" type="search" value={bookQuery} onChange={event => setBookQuery(event.target.value)} placeholder="Titre ou auteur…" className="mt-2 w-full rounded-[14px] border-[1.5px] border-[#CDBFAE] bg-[#FBF7EF] p-2.5 text-[14px] outline-none focus:ring-2 focus:ring-[#7C3AED]/50 dark:border-[#3A2F27] dark:bg-[#14100D]" /><div className="mt-2 max-h-60 space-y-1 overflow-y-auto">
+        {dialog.id && <><h3 className="mt-6 font-serif text-[18px] font-bold tracking-[-0.02em]">Ajouter ou retirer des livres</h3><input aria-label="Rechercher un livre pour ma collection" type="search" value={bookQuery} onChange={event => setBookQuery(event.target.value)} placeholder="Titre ou auteur…" className="mt-2 w-full rounded-[14px] border-[1.5px] border-[#CDBFAE] bg-[#FBF7EF] p-2.5 text-[14px] outline-none focus:ring-2 focus:ring-[#7C3AED]/50 dark:border-[#3A2F27] dark:bg-[#14100D]" /><div className="mt-2 max-h-[30dvh] space-y-1 overflow-y-auto">
           {published.filter(story => normalizeSearch(`${story.title} ${story.authorName}`).includes(normalizeSearch(bookQuery))).map(story => <label key={story.id} className="flex cursor-pointer items-center gap-2.5 rounded-[12px] p-2 hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C]"><input type="checkbox" disabled={busy} checked={snapshot.collections.find(collection => collection.id === dialog.id)?.books.some(book => book.storyId === story.id) || false} onChange={event => void changeMembership(story.id, event.target.checked)} className="h-4 w-4 accent-[#7C3AED]" /><img src={cover(story, 80)} alt="" onError={fallback(story)} className="h-10 w-7 -rotate-2 rounded-[4px] object-cover shadow-[2px_2px_0_rgba(36,26,20,.25)]" /><span className="min-w-0 text-[13px]"><strong className="block truncate font-serif">{story.title}</strong><span className="text-[#6B5A48] dark:text-[#B8A992]">{story.authorName}</span></span></label>)}
-        </div><p className="plume-hand mt-2 -rotate-1 text-[18px] leading-tight text-[#6B5A48] dark:text-[#B8A992]">Les livres cochés sont enregistrés dans votre collection.</p>
-        {confirmDelete ? <div className="mt-4 rounded-[14px] border-[1.5px] border-[#B3261E] bg-[#FFE3DA] p-3 text-[13px] dark:bg-[#2A1A15]"><p>Supprimer cette collection ? Vos livres et leur progression seront conservés.</p><div className="mt-2 flex gap-4"><button disabled={busy} onClick={() => void removeCollection()} className="min-h-[40px] font-bold text-[#B3261E] underline underline-offset-4 dark:text-[#FF8A70]">Supprimer la collection</button><button onClick={() => setConfirmDelete(false)} className="min-h-[40px] underline underline-offset-4">Annuler</button></div></div> : <button onClick={() => setConfirmDelete(true)} className="mt-4 flex min-h-[40px] items-center gap-1 text-[13px] font-bold text-[#B3261E] underline underline-offset-4 dark:text-[#FF8A70]"><Trash2 className="h-4 w-4" />Supprimer cette collection</button>}
-        <button disabled={busy} onClick={() => setDialog(null)} className="mt-4 min-h-[44px] w-full rounded-full border-[1.5px] border-[#ECE7F3] bg-[#FBF7EF] text-[14px] font-bold dark:border-[#3A2F27] dark:bg-[#14100D]">Terminé</button></>}
+        </div><p className="plume-hand mt-2 -rotate-1 text-[18px] leading-tight text-[#6B5A48] dark:text-[#B8A992]">Les livres cochés sont enregistrés dans ta collection.</p>
+        {confirmDelete ? <div className="mt-4 rounded-[14px] border-[1.5px] border-[#B3261E] bg-[#FFE3DA] p-3 text-[13px] dark:bg-[#2A1A15]"><p>Supprimer cette collection ? Tes livres et ta progression sont conservés.</p><div className="mt-2 flex gap-4"><button disabled={busy} onClick={() => void removeCollection()} className="min-h-[40px] font-bold text-[#B3261E] underline underline-offset-4 dark:text-[#FF8A70]">Supprimer la collection</button><button onClick={() => setConfirmDelete(false)} className="min-h-[40px] underline underline-offset-4">Annuler</button></div></div> : <button onClick={() => setConfirmDelete(true)} className="mt-4 flex min-h-[40px] items-center gap-1 text-[13px] font-bold text-[#B3261E] underline underline-offset-4 dark:text-[#FF8A70]"><Trash2 className="h-4 w-4" />Supprimer cette collection</button>}
+        <button disabled={busy} onClick={() => setDialog(null)} className="sticky bottom-0 mt-4 min-h-[44px] w-full rounded-full border-[1.5px] border-[#ECE7F3] bg-[#FBF7EF] text-[14px] font-bold whitespace-nowrap dark:border-[#3A2F27] dark:bg-[#14100D]">Terminé</button></>}
       </div>
     </div>}
   </div>;

@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { GENRES, CATEGORIES, AMBIANCES, FORMATS } from '../data';
 import Logo from './Logo';
+import { showToast } from '../utils/native';
 import {
   BookOpen,
   Layers,
@@ -91,16 +92,20 @@ export default function LateralMenu({
 
       {/* Sidebar Container */}
       <aside
-        className={`absolute inset-y-0 left-0 w-72 bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] border-r-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none z-50 transform transition-transform duration-300 ease-in-out overflow-y-auto ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`absolute inset-y-0 left-0 w-72 bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] z-50 transform transition-transform duration-300 ease-in-out overflow-y-auto ${
+          isOpen
+            ? 'translate-x-0 border-r-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none'
+            : '-translate-x-full border-0 shadow-none invisible'
         }`}
+        aria-hidden={!isOpen}
       >
         {/* Header / Brand */}
-        <div className="flex items-center justify-between px-5 py-5 border-b-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
+        <div className="flex items-center justify-between px-5 py-5 border-b-[1.5px] border-dashed border-[#D7C9F7] dark:border-[#3A2F27]">
           <Logo size="md" showText={true} />
           <button
             onClick={onClose}
-            className="h-11 w-11 flex items-center justify-center rounded-full border-[1.5px] border-[#ECE7F3] bg-[#FBF7EF] text-[#241A14] hover:bg-[#EBE4FB] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#F1E8DA] transition-colors"
+            aria-label="Fermer le menu"
+            className="h-11 w-11 flex items-center justify-center rounded-full border-[1.5px] border-[#ECE7F3] bg-[#F5F2FD] text-[#241A14] hover:bg-[#EBE4FB] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#F1E8DA] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -132,7 +137,7 @@ export default function LateralMenu({
                     className={`w-full min-h-[44px] text-left px-4 py-2 rounded-full text-[15px] font-semibold transition-all border-[1.5px] ${
                       isSelected
                         ? 'bg-[#7C3AED] text-[#FAF8FD] border-[#ECE7F3]'
-                        : 'border-transparent hover:bg-[#EFE6D6] dark:hover:bg-[#1E1814]'
+                        : 'border-transparent hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814]'
                     }`}
                   >
                     {r.name}
@@ -151,7 +156,7 @@ export default function LateralMenu({
                 <button
                   type="button"
                   onClick={() => toggleSection(section.type)}
-                  className="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-[14px] font-serif text-[17px] font-bold tracking-[-0.02em] hover:bg-[#EFE6D6] dark:hover:bg-[#1E1814] transition-colors"
+                  className="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-[14px] font-serif text-[17px] font-bold tracking-[-0.02em] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814] transition-colors"
                   aria-expanded={isOpenSection}
                 >
                   <span className="flex items-center gap-2">
@@ -182,7 +187,7 @@ export default function LateralMenu({
                           className={`w-full min-h-[40px] text-left px-4 py-1.5 rounded-full text-[14px] font-medium transition-all truncate border-[1.5px] ${
                             isSelected
                               ? 'bg-[#EBE4FB] text-[#241A14] border-[#ECE7F3] font-bold'
-                              : 'border-transparent text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#1E1814]'
+                              : 'border-transparent text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814]'
                           }`}
                           title={item}
                         >
@@ -198,16 +203,16 @@ export default function LateralMenu({
         </div>
 
         {/* Footer actions inside the drawer */}
-        <div className="p-4 border-t-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] mt-auto bg-[#EFE6D6] dark:bg-[#1E1814]">
+        <div className="p-4 border-t-[1.5px] border-dashed border-[#D7C9F7] dark:border-[#3A2F27] mt-auto bg-[#F5F2FD] dark:bg-[#1E1814]">
           <div className="space-y-1">
             <button
               id="sidebar-help-btn"
               onClick={() => {
                 // Avant : appliquait par erreur un filtre « ranking » parasite.
-                alert('Aide : bienvenue sur PLUME ! Pour toute question ou assistance, écrivez directement à l\'équipe depuis la Messagerie (compte vérifié de l\'administrateur) ou consultez les réglages › À propos.');
+                showToast('Aide : bienvenue sur PLUME ! Pour toute question ou assistance, écrivez directement à l\'équipe depuis la Messagerie (compte vérifié de l\'administrateur) ou consultez les réglages › À propos.');
                 onClose();
               }}
-              className="flex items-center gap-3 w-full min-h-[44px] px-3 py-2 rounded-full text-[15px] font-semibold text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#FBF7EF] dark:hover:bg-[#14100D] transition-colors"
+              className="flex items-center gap-3 w-full min-h-[44px] px-3 py-2 rounded-full text-[15px] font-semibold text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F5F2FD] dark:hover:bg-[#14100D] transition-colors"
             >
               <HelpCircle className="w-4 h-4 text-[#6B5A48]" />
               <span>Aide & Support</span>

@@ -252,11 +252,8 @@ function cleanFrenchTypography(input: string): { text: string; changes: number }
   // Majuscule en debut de phrase (apres . ! ? … et en tout debut).
   text = text.replace(/(^|[.!?…]\s+|\n\s*)([a-zà-ÿ])/g, (_m, p1, p2) => p1 + p2.toUpperCase());
 
-  // Compte approximatif des corrections (difference de caracteres impactes).
-  let changes = 0;
-  const n = Math.min(before.length, text.length);
-  for (let i = 0; i < n; i++) if (before[i] !== text[i]) changes++;
-  changes += Math.abs(before.length - text.length);
+  // Nombre de corrections : diff par mots (occurrences ajoutees / retirees).
+  const changes = countTokenChanges(before, text);
   return { text, changes };
 }
 
@@ -398,6 +395,25 @@ interface TextAnalysis {
   tips: string[];
 }
 
+/** Compte de mots unique pour tout l'editeur (Sommaire, assistant, analyse). */
+function countWords(s: string): number {
+  return wordTokens(s).length;
+}
+
+/** Nombre d'occurrences de « mots » (separes par des espaces) qui different entre deux textes. */
+function countTokenChanges(before: string, after: string): number {
+  const counts = new Map<string, number>();
+  for (const t of before.split(/\s+/).filter(Boolean)) counts.set(t, (counts.get(t) || 0) + 1);
+  let added = 0;
+  for (const t of after.split(/\s+/).filter(Boolean)) {
+    const c = counts.get(t) || 0;
+    if (c > 0) counts.set(t, c - 1); else added++;
+  }
+  let removed = 0;
+  for (const c of counts.values()) removed += c;
+  return Math.max(added, removed);
+}
+
 function wordTokens(s: string): string[] {
   return (s.toLowerCase().match(/[a-zà-ÿ]+(?:[’'-][a-zà-ÿ]+)*/g) || []);
 }
@@ -527,7 +543,7 @@ export default function ImmersiveEditor({
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [chromeVisible, setChromeVisible] = useState(true);
   const [showSommaire, setShowSommaire] = useState(false);
-  const [wordCount, setWordCount] = useState(() => plainTextOf(chapter?.content || '').split(/\s+/).filter(Boolean).length);
+  const [wordCount, setWordCount] = useState(() => countWords(plainTextOf(chapter?.content || '')));
 
   // Assistant d'ecriture. Titres, resume, reecriture et suite passent par la
   // vraie IA (DeepSeek via le serveur) quand une cle est configuree ; sinon repli
@@ -579,7 +595,7 @@ export default function ImmersiveEditor({
             if (typeof draft.content === 'string') {
               contentRef.current = draft.content;
               if (editorRef.current) editorRef.current.innerHTML = draft.content;
-              setWordCount(plainTextOf(draft.content).split(/\s+/).filter(Boolean).length);
+              setWordCount(countWords(plainTextOf(draft.content)));
             }
             setSaveState('dirty');
             window.setTimeout(() => persistRef.current({ force: true }), 300);
@@ -677,9 +693,13 @@ export default function ImmersiveEditor({
     };
   }, []);
 
+  // Les boutons restent visibles tant que l'auteur n'a pas commence a ecrire
+  // dans cette session (ou que le chapitre est vide) : sinon page blanche sans repere.
+  const startedWritingRef = useRef(false);
   const wakeChrome = useCallback(() => {
     setChromeVisible(true);
     if (idleRef.current) clearTimeout(idleRef.current);
+    if (!startedWritingRef.current) return;
     idleRef.current = setTimeout(() => setChromeVisible(false), 2600);
   }, []);
   useEffect(() => { wakeChrome(); return () => { if (idleRef.current) clearTimeout(idleRef.current); }; }, [wakeChrome]);
@@ -699,7 +719,9 @@ export default function ImmersiveEditor({
   const onEditorInput = () => {
     const html = editorRef.current?.innerHTML || '';
     contentRef.current = html;
-    setWordCount(plainTextOf(html).split(/\s+/).filter(Boolean).length);
+    const words = countWords(plainTextOf(html));
+    setWordCount(words);
+    startedWritingRef.current = words > 0;
     scheduleSave();
     wakeChrome();
   };
@@ -727,11 +749,11 @@ export default function ImmersiveEditor({
   // Decoupage en paragraphes : IA (DeepSeek) si disponible, sinon moteur local.
   const runAIParagraphs = async () => {
     const text = currentEditorText();
-    const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+    const words = countWords(text);
     setAiMode('paragraphs');
     if (words < 25) {
       setAiParas([]);
-      setAiNote("Ecris ou colle d'abord un texte un peu plus long (au moins ~25 mots) pour que l'assistant puisse le decouper.");
+      setAiNote("Écris ou colle d'abord un texte un peu plus long (au moins ~25 mots) pour que l'assistant puisse le découper.");
       return;
     }
     setAiBusy(true);
@@ -745,11 +767,11 @@ export default function ImmersiveEditor({
       setAiParas(paras);
       setAiNote(paras.length <= 1
         ? "Le texte forme déjà un seul bloc cohérent : aucun découpage supplémentaire n'a été trouvé."
-        : `${paras.length} paragraphes proposes${ai ? ' par l’IA' : ''} a partir de ${words} mots.`);
+        : `${paras.length} paragraphes proposés${ai ? ' par l’IA' : ''} à partir de ${words} mots.`);
     } catch (e: any) {
       const paras = segmentIntoParagraphs(text);
       setAiParas(paras);
-      setAiNote(e?.message || `${paras.length} paragraphes proposes.`);
+      setAiNote(e?.message || `${paras.length} paragraphes proposés.`);
     } finally {
       setAiBusy(false);
     }
@@ -769,7 +791,7 @@ export default function ImmersiveEditor({
     const html = paragraphsToEditorHtml(aiParas);
     editorRef.current.innerHTML = html;
     contentRef.current = html;
-    setWordCount(plainTextOf(html).split(/\s+/).filter(Boolean).length);
+    setWordCount(countWords(plainTextOf(html)));
     setAiOpen(false);
     scheduleSave();
     wakeChrome();
@@ -781,7 +803,7 @@ export default function ImmersiveEditor({
     setAiMode('typo');
     if (!text) {
       setAiTypo('');
-      setAiNote("Ecris d'abord un peu de texte a nettoyer.");
+      setAiNote("Écris d'abord un peu de texte à nettoyer.");
       return;
     }
     setAiBusy(true);
@@ -812,7 +834,7 @@ export default function ImmersiveEditor({
     const html = paragraphsToEditorHtml(aiTypo.split(/\n\s*\n+/).map((p) => p.trim()).filter(Boolean));
     editorRef.current.innerHTML = html;
     contentRef.current = html;
-    setWordCount(plainTextOf(html).split(/\s+/).filter(Boolean).length);
+    setWordCount(countWords(plainTextOf(html)));
     setAiOpen(false);
     scheduleSave();
     wakeChrome();
@@ -824,7 +846,7 @@ export default function ImmersiveEditor({
     setAiMode('title');
     if (text.trim().length < 20) {
       setAiTitles(suggestChapterTitles(text, story.chapters.length + (isNew ? 1 : 0) || 1));
-      setAiNote("Ecris un peu plus de texte pour des suggestions plus fines.");
+      setAiNote("Écris un peu plus de texte pour des suggestions plus fines.");
       return;
     }
     setAiBusy(true);
@@ -859,9 +881,9 @@ export default function ImmersiveEditor({
   const runAnalyze = async () => {
     const text = currentEditorText();
     setAiMode('analyze');
-    if (text.trim().split(/\s+/).filter(Boolean).length < 30) {
+    if (countWords(text) < 30) {
       setAiAnalysis(null);
-      setAiNote("Ecris au moins une trentaine de mots pour une analyse utile.");
+      setAiNote("Écris au moins une trentaine de mots pour une analyse utile.");
       return;
     }
     // Stats locales affichees tout de suite.
@@ -889,9 +911,9 @@ export default function ImmersiveEditor({
   const runSummary = async () => {
     const text = currentEditorText();
     setAiMode('summary');
-    if (text.trim().split(/\s+/).filter(Boolean).length < 40) {
+    if (countWords(text) < 40) {
       setAiResult('');
-      setAiNote("Ecris un peu plus de texte pour en extraire un resume.");
+      setAiNote("Écris un peu plus de texte pour en extraire un résumé.");
       return;
     }
     setAiBusy(true);
@@ -913,9 +935,9 @@ export default function ImmersiveEditor({
   const runRewrite = async () => {
     const text = currentEditorText();
     setAiMode('rewrite');
-    if (text.trim().split(/\s+/).filter(Boolean).length < 20) {
+    if (countWords(text) < 20) {
       setAiResult('');
-      setAiNote("Ecris au moins une vingtaine de mots a reecrire.");
+      setAiNote("Écris au moins une vingtaine de mots à réécrire.");
       return;
     }
     setAiBusy(true);
@@ -950,7 +972,7 @@ export default function ImmersiveEditor({
     const html = paragraphsToEditorHtml(aiResult.split(/\n\s*\n+/).map((p) => p.trim()).filter(Boolean));
     editorRef.current.innerHTML = html;
     contentRef.current = html;
-    setWordCount(plainTextOf(html).split(/\s+/).filter(Boolean).length);
+    setWordCount(countWords(plainTextOf(html)));
     setAiOpen(false);
     scheduleSave();
     wakeChrome();
@@ -961,7 +983,7 @@ export default function ImmersiveEditor({
     const intro = `<div><i>${escapeHtml(aiResult)}</i></div><div><br></div>`;
     editorRef.current.innerHTML = intro + editorRef.current.innerHTML;
     contentRef.current = editorRef.current.innerHTML;
-    setWordCount(plainTextOf(contentRef.current).split(/\s+/).filter(Boolean).length);
+    setWordCount(countWords(plainTextOf(contentRef.current)));
     setAiOpen(false);
     scheduleSave();
     wakeChrome();
@@ -1008,16 +1030,21 @@ export default function ImmersiveEditor({
   return (
     <div className="fixed inset-0 z-[100] bg-[#FAF8FD] dark:bg-[#14100D] flex flex-col" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className={`shrink-0 px-3 h-14 flex items-center gap-1.5 border-b-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] transition-all duration-200 ${chromeVisible ? 'opacity-100' : 'opacity-0 -translate-y-2 pointer-events-none'}`}>
-        <button onClick={() => { persistNow(); onClose(); }} className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label="Retour">
+        <button onClick={() => { persistNow(); onClose(); }} className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label="Retour (modifications enregistrées automatiquement)" title="Retour — tes modifications sont enregistrées automatiquement">
           <ChevronLeft className="w-5 h-5" />
         </button>
-        <input
-          value={title}
-          onChange={(e) => { setTitle(e.target.value); scheduleSave(); wakeChrome(); }}
-          placeholder="Titre du chapitre"
-          className="flex-1 min-w-0 bg-transparent text-[17px] font-serif font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] placeholder:text-[#8A7A68] focus:outline-none truncate"
-        />
-        <span className="text-[#6B5A48] dark:text-[#B8A992] w-5 flex justify-center shrink-0" title={saveState === 'saving' ? 'Sauvegarde...' : 'A jour'}>
+        <div className="flex-1 min-w-0 flex flex-col">
+          <input
+            value={title}
+            onChange={(e) => { setTitle(e.target.value); scheduleSave(); wakeChrome(); }}
+            placeholder="Titre du chapitre"
+            className="w-full min-w-0 bg-transparent text-[17px] leading-tight font-serif font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] placeholder:text-[#8A7A68] focus:outline-none truncate"
+          />
+          <span className="text-[10.5px] leading-tight text-[#6B5A48] dark:text-[#B8A992] truncate">
+            {saveState === 'saving' ? 'Enregistrement…' : 'Enregistré automatiquement'}
+          </span>
+        </div>
+        <span className="text-[#6B5A48] dark:text-[#B8A992] w-5 flex justify-center shrink-0" title={saveState === 'saving' ? 'Sauvegarde…' : 'À jour'}>
           {saveState === 'saving' ? <Loader2 className="w-4 h-4 animate-spin" />
             : saveState === 'saved' ? <Check className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
             : saveState === 'dirty' ? <span className="w-1.5 h-1.5 rounded-full bg-[#9B78EA] block" /> : null}
@@ -1128,7 +1155,7 @@ export default function ImmersiveEditor({
                     : aiMode === 'rewrite' ? 'Réécrire (IA)'
                     : 'Titre du chapitre'}
                 </h3>
-                {aiMode !== 'menu' && <p className="plume-hand text-[17px] leading-none text-[#9B78EA] mt-1 truncate">{aiNote}</p>}
+                {aiMode !== 'menu' && !(aiMode === 'summary' && !aiResult && !aiBusy) && <p className="plume-hand text-[17px] leading-none text-[#9B78EA] mt-1 truncate">{aiNote}</p>}
               </div>
               <button onClick={() => setAiOpen(false)} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#241A14] dark:text-[#F1E8DA] shrink-0" aria-label="Fermer"><X className="w-4 h-4" /></button>
             </div>
@@ -1268,7 +1295,7 @@ export default function ImmersiveEditor({
                         { k: 'Phrase moy.', v: `${aiAnalysis.avgSentenceLen.toFixed(0)} mots` },
                         { k: 'Richesse', v: `${aiAnalysis.richnessPct.toFixed(0)} %` },
                         { k: 'Dialogue', v: `${aiAnalysis.dialoguePct.toFixed(0)} %` },
-                        { k: 'Adverbes -ment', v: String(aiAnalysis.adverbCount) },
+                        { k: 'Adv. en ‑ment', v: String(aiAnalysis.adverbCount) },
                         { k: 'Verbes faibles', v: `${aiAnalysis.weakVerbPct.toFixed(0)} %` },
                       ].map((s) => (
                         <div key={s.k} className="rounded-[14px] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] p-2 text-center odd:-rotate-1 even:rotate-1">

@@ -329,7 +329,7 @@ export function generateAuthorAchievements(stats: UserStats, userId: string = 'c
   const epicTitles = [
     "Plume d'Or", "Maître Conteur", "Créateur Légendaire", "Auteur d'Élite", "Bâtisseur de Légendes",
     "Architecte Suprême", "Univers Vivant", "Héritage Littéraire", "Auteur Inarrêtable", "Le Visionnaire",
-    "L'Immortel", "Générateur de Mondes", "Maître des Histoires", "Auteur Mythique", "Légende de l'Écriture"
+    "La Flamme Tenace", "Générateur de Mondes", "Maître des Histoires", "Auteur Mythique", "Légende de l'Écriture"
   ];
 
   const mythicTitles = [
@@ -629,7 +629,7 @@ export function generateAuthorAchievements(stats: UserStats, userId: string = 'c
     } else if (i === 85) { // Le Visionnaire
       isUnlocked = stats.likesReceived >= 60;
       realDesc = "Se projeter dans l'esprit populaire et obtenir 60 marques d'estime.";
-    } else if (i === 86) { // L'Immortel
+    } else if (i === 86) { // La Flamme Tenace
       isUnlocked = stats.activeDays >= 60;
       realDesc = "Garant de l'éternité avec 60 journées d'expressions poétiques de premier choix.";
     } else if (i === 87) { // Générateur de Mondes
@@ -855,4 +855,27 @@ export function getAchievementEnigma(ach: Achievement): AchievementEnigma {
       ? 'Continue de créer et de partager tes œuvres sur PLUME.'
       : 'Continue d’explorer, de lire et d’interagir sur PLUME.',
   };
+}
+
+/** Stats AUTEUR mesurées sur les œuvres réelles (source de vérité). */
+export function realAuthorStats(
+  stories: { authorId: string; likes: number; views?: number; reads?: number; chapters: { isPublished: boolean; content?: string; views?: number }[] }[],
+  userId: string,
+): Pick<UserStats, 'storiesCreated' | 'chaptersPublished' | 'likesReceived' | 'viewsReceived' | 'wordsWritten'> {
+  const mine = stories.filter((s) => s.authorId === userId);
+  const chapters = mine.flatMap((s) => s.chapters.filter((c) => c.isPublished));
+  const words = chapters.reduce((sum, c) => sum + (c.content || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length, 0);
+  return {
+    storiesCreated: mine.length,
+    chaptersPublished: chapters.length,
+    likesReceived: mine.reduce((sum, s) => sum + (Number(s.likes) || 0), 0),
+    viewsReceived: mine.reduce((sum, s) => sum + (Number(s.views) || 0), 0),
+    wordsWritten: words,
+  };
+}
+
+/** Les trophées auteur ne se débloquent QUE selon les vraies stats : les
+ *  compteurs locaux (gonflés, jamais décroissants) sont plafonnés au réel. */
+export function statsWithRealAuthorData(stats: UserStats, real: ReturnType<typeof realAuthorStats>): UserStats {
+  return { ...stats, ...real };
 }

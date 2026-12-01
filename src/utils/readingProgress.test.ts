@@ -94,3 +94,21 @@ describe('chapterParaFraction (envoi serveur) ⇄ paragraphFromChapterFraction (
     }
   });
 });
+
+import { resolveBookProgress, bookPercent } from './readingProgress';
+
+describe('resolveBookProgress (valeur unique)', () => {
+  const story = { id: 's', chapters: [
+    { id: 'a', isPublished: true, content: 'A\n\nB' },
+    { id: 'b', isPublished: true, content: 'C\n\nD' },
+  ] };
+  it('prend la valeur serveur quand le local n\'est pas plus récent', () => {
+    const local = { chapterIndex: 0, scrollRatio: 0.1, paragraphIndex: 0, percent: 0, updatedAt: '2026-10-22T00:00:00Z' };
+    const r = resolveBookProgress(story, local, { storyId: 's', chapterId: 'b', progressPercent: 50, paragraphIndex: 1, lastReadAt: '2026-10-22T00:00:00Z' });
+    expect(r.source).toBe('server');
+    expect(r.percent).toBe(75);
+  });
+  it('donne le même pourcentage pour la même position', () => {
+    expect(bookPercent([2, 2], 1, 1)).toBe(75);
+  });
+});
