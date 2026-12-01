@@ -1038,13 +1038,13 @@ const user = freshViewedUser || freshCurrentUser;
         key={story.id}
         id={`${isDraft ? 'drf' : 'pub'}-grid-item-${story.id}`}
         onClick={() => triggerBookOpenAnimation(story)}
-        className={`relative flex flex-col items-center group cursor-pointer animate-fade-in ${
+        className={`relative flex flex-col items-center group cursor-pointer animate-fade-in odd:[&>div:first-child]:-rotate-2 even:[&>div:first-child]:rotate-1 ${
           expandedMenuStoryId === story.id ? 'z-30' : 'z-10'
         }`}
       >
-        <div className="relative aspect-[2/3] w-full bg-zinc-100 dark:bg-zinc-900 rounded-r-lg shrink-0 shadow-[4px_10px_16px_rgba(0,0,0,0.22)] transition duration-250 group-hover:-translate-y-2 group-hover:shadow-[8px_16px_24px_rgba(0,0,0,0.38)] border-l-[3.5px] border-black/25 dark:border-purple-650/30">
+        <div className="relative aspect-[2/3] w-full bg-[#EFE6D6] dark:bg-[#1E1814] rounded-[7px] shrink-0 border-[1.5px] border-[#241A14] dark:border-[#3A2F27] shadow-[3px_4px_0_rgba(36,26,20,.25)] transition duration-200 group-hover:!rotate-0 group-hover:-translate-y-1.5">
           {/* Main image clipping container */}
-          <div className="absolute inset-0 rounded-r-lg overflow-hidden">
+          <div className="absolute inset-0 rounded-[6px] overflow-hidden">
             <img 
               src={story.cover} 
               alt={story.title} 
@@ -1053,7 +1053,7 @@ const user = freshViewedUser || freshCurrentUser;
             />
             {/* Ambient page edges / physical gradients */}
             <div className="absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-black/25 via-white/10 to-transparent pointer-events-none" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#241A14]/40 via-transparent to-transparent pointer-events-none" />
           </div>
           
           {/* Embedded options trigger */}
@@ -1181,7 +1181,7 @@ const user = freshViewedUser || freshCurrentUser;
 
         {/* Story Metadata Title Footer & labels */}
         <div className="mt-2 text-center w-full min-w-0 font-sans">
-          <p className="text-[10px] font-serif font-black text-zinc-800 dark:text-zinc-100 truncate leading-tight group-hover:text-purple-600 transition">
+          <p className="text-sm font-serif font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] truncate leading-tight group-hover:text-[#1C2FA8] dark:group-hover:text-[#93A2F0] transition">
             {story.title}
           </p>
           
@@ -1230,14 +1230,14 @@ const user = freshViewedUser || freshCurrentUser;
               </div>
               
               {/* Wood Shelf element centered nicely under the books base */}
-              <div className="absolute bottom-[-11px] left-0 right-0 h-4 bg-gradient-to-b from-[#8C5D3A] via-[#A27B5C] to-[#5C3A21] dark:from-[#2a1b11] dark:via-[#3d2719] dark:to-[#170e0a] rounded-sm shadow-[0_6px_15px_rgba(0,0,0,0.5)] border-t border-[#DDB892]/20 dark:border-[#5C2E16]/30 z-0">
+              <div className="absolute bottom-[-11px] left-0 right-0 h-3.5 bg-[#241A14] dark:bg-[#3A2F27] rounded-sm shadow-[0_4px_0_rgba(36,26,20,.18)] z-0">
                 {/* Fine wood accent highlight */}
                 <div className="absolute inset-x-0 top-0 h-[2px] bg-white/20 dark:bg-white/5" />
                 {/* Under depth shadow within the shelf */}
                 <div className="absolute inset-x-0 bottom-0 h-1 bg-black/20" />
               </div>
               {/* Drop ambient shadow underneath the shelf */}
-              <div className="absolute bottom-[-19px] left-3 right-3 h-2 bg-black/30 dark:bg-black/60 blur-[4.5px] rounded-full z-[-1]" />
+              
             </div>
           ))}
         </div>
@@ -1395,9 +1395,9 @@ const user = freshViewedUser || freshCurrentUser;
       
       {avatarImageSrc && (
         <div className="fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 font-sans">
-          <div className="w-full max-w-md bg-white dark:bg-[#0E0E14] rounded-3xl border border-purple-500/20 shadow-2xl overflow-hidden animate-scale-up">
+          <div className="w-full max-w-md bg-[#F6EFE3] dark:bg-[#14100D] rounded-[22px] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] shadow-[4px_4px_0_#241A14] dark:shadow-none overflow-hidden animate-scale-up">
             <div className="px-5 py-4 border-b border-zinc-150 dark:border-zinc-850">
-              <h3 className="font-serif font-black text-sm text-zinc-900 dark:text-white">
+              <h3 className="font-serif font-bold text-xl tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA]">
                 Rogner l'avatar
               </h3>
               <p className="text-[10px] text-zinc-400 mt-1">
@@ -1440,7 +1440,7 @@ const user = freshViewedUser || freshCurrentUser;
                   type="button"
                   onClick={handleCancelAvatarCrop}
                   disabled={isUploadingAvatar}
-                  className="py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-850 text-zinc-700 dark:text-zinc-200 text-[10px] font-black uppercase tracking-wider hover:bg-zinc-200 dark:hover:bg-zinc-800 transition disabled:opacity-50"
+                  className="min-h-[44px] rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] text-sm font-bold hover:bg-[#EFE6D6] transition disabled:opacity-50"
                 >
                   Annuler
                 </button>
@@ -1449,7 +1449,7 @@ const user = freshViewedUser || freshCurrentUser;
                   type="button"
                   onClick={handleConfirmAvatarCrop}
                   disabled={isUploadingAvatar}
-                  className="py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-[10px] font-black uppercase tracking-wider transition disabled:opacity-50"
+                  className="min-h-[44px] rounded-full bg-[#FF6B4A] border-[1.5px] border-[#241A14] text-[#241A14] text-sm font-extrabold transition hover:brightness-105 disabled:opacity-50"
                 >
                   {isUploadingAvatar ? 'Envoi...' : 'Valider'}
                 </button>
@@ -1461,9 +1461,9 @@ const user = freshViewedUser || freshCurrentUser;
 
       {bannerImageSrc && createPortal(
         <div className="fixed inset-0 z-[2147483000] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 font-sans overflow-y-auto">
-          <div className="w-full max-w-xl bg-white dark:bg-[#0E0E14] rounded-3xl border border-purple-500/20 shadow-2xl overflow-hidden animate-scale-up">
+          <div className="w-full max-w-xl bg-[#F6EFE3] dark:bg-[#14100D] rounded-[22px] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] shadow-[4px_4px_0_#241A14] dark:shadow-none overflow-hidden animate-scale-up">
             <div className="px-5 py-4 border-b border-zinc-150 dark:border-zinc-850">
-              <h3 className="font-serif font-black text-sm text-zinc-900 dark:text-white">
+              <h3 className="font-serif font-bold text-xl tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA]">
                 Rogner la bannière
               </h3>
               <p className="text-[10px] text-zinc-400 mt-1">
@@ -1506,7 +1506,7 @@ const user = freshViewedUser || freshCurrentUser;
                   type="button"
                   onClick={handleCancelBannerCrop}
                   disabled={isUploadingBanner}
-                  className="py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-850 text-zinc-700 dark:text-zinc-200 text-[10px] font-black uppercase tracking-wider hover:bg-zinc-200 dark:hover:bg-zinc-800 transition disabled:opacity-50"
+                  className="min-h-[44px] rounded-full bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] text-sm font-bold hover:bg-[#EFE6D6] transition disabled:opacity-50"
                 >
                   Annuler
                 </button>
@@ -1515,7 +1515,7 @@ const user = freshViewedUser || freshCurrentUser;
                   type="button"
                   onClick={handleConfirmBannerCrop}
                   disabled={isUploadingBanner}
-                  className="py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-[10px] font-black uppercase tracking-wider transition disabled:opacity-50"
+                  className="min-h-[44px] rounded-full bg-[#FF6B4A] border-[1.5px] border-[#241A14] text-[#241A14] text-sm font-extrabold transition hover:brightness-105 disabled:opacity-50"
                 >
                   {isUploadingBanner ? 'Envoi...' : 'Valider'}
                 </button>
@@ -1527,14 +1527,14 @@ const user = freshViewedUser || freshCurrentUser;
       )}
 
       {/* 1. EDITABLE PROFILE BANNER */}
-      <div className="relative h-40 sm:h-56 rounded-2xl overflow-hidden shadow-lg select-none group border border-purple-100 dark:border-zinc-800">
+      <div className="relative h-40 sm:h-56 rounded-[22px] overflow-hidden select-none group border-[1.5px] border-[#241A14] dark:border-[#3A2F27] shadow-[4px_4px_0_#241A14] dark:shadow-none">
         <img 
           src={profileBanner} 
           alt="Bannière du profil"
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-102"
           onError={() => setProfileBanner(BANNER_PRESETS[0])}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#241A14]/60 via-[#241A14]/10 to-transparent" />
         
         {/* Paramètres Button — UNIQUEMENT sur son propre profil. */}
         {isOwnProfile && (
@@ -1544,10 +1544,10 @@ const user = freshViewedUser || freshCurrentUser;
               setSelectedRoleType(currentUser.role);
               setIsSettingsOpen(true);
             }}
-            className="absolute top-4 right-4 bg-black/50 hover:bg-black/80 text-white rounded-xl p-2.5 transition backdrop-blur-md cursor-pointer shadow-md border border-white/5 active:scale-95 z-20"
+            className="absolute top-3 right-3 bg-[#FBF7EF] hover:bg-[#FFD84A] text-[#241A14] rounded-full w-11 h-11 flex items-center justify-center transition cursor-pointer border-[1.5px] border-[#241A14] shadow-[2px_2px_0_#241A14] active:scale-95 z-20"
             title="Paramètres de profil" aria-label="Paramètres de profil"
           >
-            <Settings className="w-4 h-4 text-purple-200" />
+            <Settings className="w-4 h-4 text-[#241A14]" />
           </button>
         )}
 
@@ -1557,15 +1557,15 @@ const user = freshViewedUser || freshCurrentUser;
             id="banner-picker-toggle"
             aria-label="Changer la bannière"
             onClick={() => setIsBannerPickerOpen(!isBannerPickerOpen)}
-            className="absolute top-4 right-16 bg-black/50 hover:bg-black/70 text-white rounded-xl p-2.5 text-xs flex items-center space-x-1 transition backdrop-blur-md whitespace-nowrap cursor-pointer shadow-md border border-white/5 z-20"
+            className="absolute top-3 right-16 bg-[#FBF7EF] hover:bg-[#FFD84A] text-[#241A14] rounded-full h-11 px-3.5 text-xs flex items-center space-x-1.5 transition whitespace-nowrap cursor-pointer border-[1.5px] border-[#241A14] shadow-[2px_2px_0_#241A14] z-20"
           >
-            <ImageIcon className="w-4 h-4 text-purple-200 shrink-0" />
-            <span className="text-[10px] uppercase font-bold tracking-wider hidden sm:inline">Changer de Décor</span>
+            <ImageIcon className="w-4 h-4 text-[#241A14] shrink-0" />
+            <span className="text-xs font-extrabold hidden sm:inline">Changer de Décor</span>
           </button>
         )}
 
         {isOwnProfile && isBannerPickerOpen && (
-          <div className="absolute top-16 left-2 right-2 overflow-x-auto bg-white dark:bg-[#1B1B26] border border-gray-150 dark:border-zinc-800 rounded-2xl p-3 z-50 flex space-x-2 shadow-2xl animate-fade-in">
+          <div className="absolute top-16 left-2 right-2 overflow-x-auto bg-[#F6EFE3] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[20px] p-3 z-50 flex space-x-2 shadow-[4px_4px_0_#241A14] animate-fade-in">
             <label
               htmlFor="banner-upload"
               className="w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-dashed border-purple-500/50 hover:border-purple-600 transition hover:scale-105 shadow-sm flex flex-col items-center justify-center cursor-pointer bg-purple-500/5 text-purple-600 dark:text-purple-300"
@@ -1612,8 +1612,8 @@ const user = freshViewedUser || freshCurrentUser;
 
         {/* Badge de rôle — placé en HAUT-gauche : en bas, l'avatar centré (qui
             déborde sur la couverture) le recouvrait à moitié (« Curateur Littér… »). */}
-        <div className="absolute top-4 left-4 flex items-center space-x-1.5 bg-purple-900/95 text-white font-extrabold text-[9px] px-3 py-1.5 rounded-lg uppercase tracking-wider select-none shadow-md backdrop-blur-xs">
-          <BookMarked className="w-3.5 h-3.5 text-purple-300 animate-pulse" />
+        <div className="absolute top-3 left-3 flex items-center space-x-1.5 bg-[#FFD84A] text-[#241A14] font-extrabold text-xs px-3 py-1.5 rounded-md -rotate-3 select-none border-[1.5px] border-[#241A14] shadow-[2px_2px_0_#241A14]">
+          <BookMarked className="w-3.5 h-3.5 text-[#241A14]" />
           <span>{displayRole(user.role)}</span>
         </div>
       </div>
@@ -1621,13 +1621,13 @@ const user = freshViewedUser || freshCurrentUser;
       {/* 2. OVERLAPPING AVATAR HERO COMPOSITION */}
       <div className="relative flex flex-col items-center justify-center text-center gap-3 z-10" style={{ marginTop: -44 }}>
         <div className="relative">
-          <ProfileAvatar user={user} className="w-28 h-28 rounded-full ring-2 ring-purple-500 ring-offset-2 ring-offset-white dark:ring-offset-[#101018] shadow-lg mx-auto" />
+          <ProfileAvatar user={user} className="w-28 h-28 rounded-full border-[3px] border-[#241A14] dark:border-[#F1E8DA] bg-[#FFD84A] text-[#241A14] shadow-[3px_4px_0_#241A14] dark:shadow-none mx-auto" />
 
           {isOwnProfile && (
             <>
               <label
                 htmlFor="avatar-upload"
-                className="absolute bottom-1 right-1 z-20 w-8 h-8 rounded-full bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center cursor-pointer shadow-lg border-2 border-white dark:border-black transition"
+                className="absolute bottom-0 right-0 z-20 w-10 h-10 rounded-full bg-[#FF6B4A] hover:brightness-105 text-[#241A14] flex items-center justify-center cursor-pointer border-[1.5px] border-[#241A14] shadow-[2px_2px_0_#241A14] transition"
                 title="Changer l'avatar"
               >
                 {isUploadingAvatar ? (
@@ -1651,21 +1651,21 @@ const user = freshViewedUser || freshCurrentUser;
 
         {/* Display name, birthday and gender */}
         <div className="flex flex-col items-center">
-          <h1 className="text-[28px] sm:text-3xl leading-tight font-serif font-bold text-gray-900 dark:text-white flex flex-wrap items-center gap-1.5 justify-center break-all">
+          <h1 className="text-[30px] sm:text-4xl leading-tight font-serif font-bold tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA] flex flex-wrap items-center gap-1.5 justify-center break-all">
             {user.username}
             {user.isVerified && <VerifiedBadge size="md" />}
           </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 break-all">@{user.username}</p>
+          <p className="plume-hand text-xl text-[#6B5A48] dark:text-[#B8A992] -rotate-1 break-all">@{user.username}</p>
           {isOwnProfile && (
-            <button id="profile-edit-button" onClick={() => { setSelectedRoleType(currentUser.role); setActiveSettingsTab('account'); setSelectedSettingsSection('account'); setIsSettingsOpen(true); }} className="mt-2 inline-flex items-center gap-2 rounded-full border border-purple-400/60 px-4 py-1.5 text-xs text-purple-700 dark:text-purple-300 hover:bg-purple-500/10">
+            <button id="profile-edit-button" onClick={() => { setSelectedRoleType(currentUser.role); setActiveSettingsTab('account'); setSelectedSettingsSection('account'); setIsSettingsOpen(true); }} className="mt-3 inline-flex items-center gap-2 min-h-[44px] rounded-full border-[1.5px] border-[#241A14] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-[#1E1814] px-5 text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] shadow-[2px_2px_0_#241A14] dark:shadow-none hover:bg-[#FFD84A] dark:hover:text-[#241A14] transition">
               <Edit className="h-3.5 w-3.5" /> Modifier mon profil
             </button>
           )}
           
-          <p className="text-[10px] text-zinc-400 font-mono tracking-widest uppercase mt-1">
+          <p className="text-xs text-[#6B5A48] dark:text-[#B8A992] mt-1">
             {currentUser.role === 'Administrateur' && (
               <>
-                ID <span className="font-bold text-purple-600 normal-case">#{String(user.id).slice(-8).toLowerCase()}</span>
+                ID <span className="font-bold text-[#1C2FA8] dark:text-[#93A2F0]">#{String(user.id).slice(-8).toLowerCase()}</span>
                 {user.gender && (
                   <span className="mx-2 text-zinc-300 dark:text-zinc-700">•</span>
                 )}
@@ -1693,7 +1693,7 @@ const user = freshViewedUser || freshCurrentUser;
                 <button
                   id={`profile-follow-action-${user.id}`}
                   onClick={() => onFollowAuthor?.(user.id)}
-                  className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center justify-center space-x-1.5 shadow ${
+                  className={`flex-1 min-h-[44px] py-2.5 px-4 rounded-full border-[1.5px] border-[#241A14] text-sm font-extrabold transition-all duration-200 cursor-pointer flex items-center justify-center space-x-1.5 shadow ${
                     iFollow
                       ? (theyFollowMe
                           ? 'bg-emerald-600 text-white hover:bg-emerald-700'
@@ -1711,7 +1711,7 @@ const user = freshViewedUser || freshCurrentUser;
             <button
               id={`profile-message-action-${user.id}`}
               onClick={() => onOpenDiscussion?.(user.id)}
-              className="flex-1 py-2.5 px-4 bg-white dark:bg-black text-purple-600 dark:text-purple-400 border border-purple-500/30 hover:border-purple-650 hover:bg-purple-500/5 rounded-xl text-xs font-black uppercase tracking-wider transition duration-200 cursor-pointer flex items-center justify-center space-x-1.5 shadow-sm"
+              className="flex-1 min-h-[44px] py-2.5 px-4 bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] hover:bg-[#FFD84A] dark:hover:text-[#241A14] rounded-full text-sm font-extrabold transition duration-200 cursor-pointer flex items-center justify-center space-x-1.5 shadow-sm"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>Message</span>
@@ -1724,7 +1724,7 @@ const user = freshViewedUser || freshCurrentUser;
                 setReportTarget('account');
                 setIsReportModalOpen(true);
               }}
-              className="py-2.5 px-3 bg-red-500/10 text-red-650 dark:text-red-400 hover:bg-red-500/20 hover:text-red-700 border border-red-500/20 hover:border-red-500/40 rounded-xl text-xs font-black transition duration-200 cursor-pointer flex items-center justify-center"
+              className="min-h-[44px] min-w-[44px] py-2.5 px-3 bg-[#FBF7EF] dark:bg-[#1E1814] text-red-700 dark:text-red-400 hover:bg-red-500/10 border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-full text-xs font-black transition duration-200 cursor-pointer flex items-center justify-center"
               title="Signaler ce profil"
             >
               <ShieldAlert className="w-4 h-4" />
@@ -1762,59 +1762,59 @@ const user = freshViewedUser || freshCurrentUser;
         )}
 
         {/* 3. LITERARY CABINET STATS GRID (Four compact columns on one row: Suivis | Abonnés | Amis | Mentions) */}
-        <div className="flex items-center justify-around py-2.5 w-full bg-zinc-50 dark:bg-zinc-900/35 border border-purple-500/10 dark:border-zinc-850/60 rounded-2xl shadow-sm px-1.5 sm:px-3 select-none flex-nowrap overflow-hidden">
+        <div className="flex items-center justify-around py-2.5 w-full bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[20px] px-1.5 sm:px-3 select-none flex-nowrap overflow-hidden">
           {/* Suivis */}
           <button
             id={`profile-stat-following-${user.id}`}
             onClick={() => setActiveUserListModal('following')}
-            className="flex-1 flex flex-col items-center justify-center p-1 sm:p-2 rounded-xl hover:bg-purple-500/5 dark:hover:bg-purple-950/10 transition cursor-pointer group min-w-0"
+            className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#FFD84A]/40 dark:hover:bg-[#FFD84A]/10 transition cursor-pointer group min-w-0"
           >
-            <span className="font-serif text-sm sm:text-base md:text-lg font-black text-purple-600 dark:text-purple-400 leading-tight group-hover:scale-105 transition truncate">
+            <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
               {canSeeFollowing ? (user.following?.length ?? 0) : <Lock className="w-3 h-3 text-zinc-400 dark:text-zinc-500 inline-block mb-0.5" />}
             </span>
-            <span className="text-zinc-500 dark:text-zinc-400 text-[11px] font-medium mt-0.5 truncate">Suivis</span>
+            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">Suivis</span>
           </button>
 
-          <div className="border-r border-purple-100 dark:border-zinc-850 h-5 my-auto shrink-0" />
+          <div className="border-r-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] h-7 my-auto shrink-0" />
 
           {/* Abonnés */}
           <button
             id={`profile-stat-followers-${user.id}`}
             onClick={() => setActiveUserListModal('followers')}
-            className="flex-1 flex flex-col items-center justify-center p-1 sm:p-2 rounded-xl hover:bg-purple-500/5 dark:hover:bg-purple-950/10 transition cursor-pointer group min-w-0"
+            className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#FFD84A]/40 dark:hover:bg-[#FFD84A]/10 transition cursor-pointer group min-w-0"
           >
-            <span className="font-serif text-sm sm:text-base md:text-lg font-black text-purple-600 dark:text-purple-400 leading-tight group-hover:scale-105 transition truncate">
+            <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
               {canSeeFollowers ? (user.followers?.length || 0) : <Lock className="w-3 h-3 text-zinc-400 dark:text-zinc-500 inline-block mb-0.5" />}
             </span>
-            <span className="text-zinc-500 dark:text-zinc-400 text-[11px] font-medium mt-0.5 truncate">Abonnés</span>
+            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">Abonnés</span>
           </button>
 
-          <div className="border-r border-purple-100 dark:border-zinc-850 h-5 my-auto shrink-0" />
+          <div className="border-r-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] h-7 my-auto shrink-0" />
 
           {/* Amis */}
           <button
             id={`profile-stat-friends-${user.id}`}
             onClick={() => setActiveUserListModal('friends')}
-            className="flex-1 flex flex-col items-center justify-center p-1 sm:p-2 rounded-xl hover:bg-purple-500/5 dark:hover:bg-purple-950/10 transition cursor-pointer group min-w-0"
+            className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#FFD84A]/40 dark:hover:bg-[#FFD84A]/10 transition cursor-pointer group min-w-0"
           >
-            <span className="font-serif text-sm sm:text-base md:text-lg font-black text-purple-600 dark:text-purple-400 leading-tight group-hover:scale-105 transition truncate">
+            <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
               {canSeeFriends ? friendsCount : <Lock className="w-3 h-3 text-zinc-400 dark:text-zinc-500 inline-block mb-0.5" />}
             </span>
-            <span className="text-zinc-500 dark:text-zinc-400 text-[11px] font-medium mt-0.5 truncate">Amis</span>
+            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">Amis</span>
           </button>
 
-          <div className="border-r border-purple-100 dark:border-zinc-850 h-5 my-auto shrink-0" />
+          <div className="border-r-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] h-7 my-auto shrink-0" />
 
           {/* Mentions */}
           <button
             id={`profile-stat-mentions-${user.id}`}
             onClick={() => setActiveUserListModal('mentions')}
-            className="flex-1 flex flex-col items-center justify-center p-1 sm:p-2 rounded-xl hover:bg-purple-500/5 dark:hover:bg-purple-950/10 transition cursor-pointer group min-w-0"
+            className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#FFD84A]/40 dark:hover:bg-[#FFD84A]/10 transition cursor-pointer group min-w-0"
           >
-            <span className="font-serif text-sm sm:text-base md:text-lg font-black text-purple-600 dark:text-purple-400 leading-tight group-hover:scale-105 transition truncate">
+            <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
               {canSeeMentions ? totalLikes : <Lock className="w-3 h-3 text-zinc-400 dark:text-zinc-500 inline-block mb-0.5" />}
             </span>
-            <span className="text-zinc-500 dark:text-zinc-400 text-[11px] font-medium mt-0.5 truncate">J'aime</span>
+            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">J'aime</span>
           </button>
         </div>
 
@@ -1828,7 +1828,7 @@ const user = freshViewedUser || freshCurrentUser;
                   setBioText(user.bio);
                   setIsEditingBio(true);
                 }}
-                className="p-1 px-2.5 bg-zinc-150 hover:bg-zinc-200 dark:bg-zinc-850 dark:hover:bg-zinc-800 text-zinc-650 dark:text-zinc-400 rounded-lg text-[9px] font-black uppercase tracking-wider transition duration-250 cursor-pointer flex items-center gap-1 border border-zinc-200 dark:border-zinc-850"
+                className="min-h-[36px] px-3 bg-[#FBF7EF] hover:bg-[#FFD84A] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] dark:hover:text-[#241A14] rounded-full text-xs font-bold transition cursor-pointer flex items-center gap-1 border-[1.5px] border-[#241A14] dark:border-[#3A2F27]"
               >
                 <Edit className="w-3 h-3" />
                 Modifier
@@ -1838,22 +1838,22 @@ const user = freshViewedUser || freshCurrentUser;
 
 
           {!isEditingBio ? (
-            <p className="text-sm text-zinc-600 dark:text-zinc-300 italic font-serif leading-relaxed pr-20">
+            <p className="text-[15px] text-[#241A14] dark:text-[#F1E8DA] italic font-serif leading-relaxed pr-24 border-l-[3px] border-[#FF6B4A] pl-3">
               {user.bio || "Un univers à découvrir, une histoire à partager."}
             </p>
           ) : (
-            <div className="space-y-4 pt-1 shadow-inner rounded-xl p-2 bg-zinc-50 dark:bg-zinc-950/40">
+            <div className="space-y-4 pt-1 rounded-[20px] p-3 bg-[#EFE6D6] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27]">
               <textarea
                 id="tiktok-bio-textarea"
                 value={bioText}
                 onChange={(e) => setBioText(e.target.value)}
                 rows={3}
                 placeholder="Racontez votre passion d'écriture et de lecture..."
-                className="w-full bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs rounded-xl p-3 focus:outline-none focus:ring-1 focus:ring-purple-600 dark:text-white"
+                className="w-full bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] text-sm rounded-[14px] p-3 focus:outline-none focus:ring-2 focus:ring-[#1C2FA8] text-[#241A14] dark:text-[#F1E8DA]"
               />
               
               <div className="space-y-2 pt-1">
-                <label className="block text-[10px] font-black uppercase text-zinc-400 font-sans tracking-widest">Mes Genres de prédilection</label>
+                <label className="block font-serif text-base font-bold text-[#241A14] dark:text-[#F1E8DA]">Mes Genres de prédilection</label>
                 <div className="flex flex-wrap gap-1 bg-white dark:bg-zinc-900 p-2 rounded-xl border border-zinc-200 dark:border-zinc-850">
                   {currentUser.favoriteGenres.length === 0 && (
                     <span className="text-[10px] text-zinc-400 italic">Aucun genre à l'affiche.</span>
@@ -1929,8 +1929,8 @@ const user = freshViewedUser || freshCurrentUser;
         setActiveSettingsTab('privacy'); setSelectedSettingsSection('privacy'); setIsSettingsOpen(true);
       }} />
 
-      {canSeePalmares && <section aria-label="Mon parcours" className="rounded-2xl border border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/60 dark:bg-white/[0.02] p-3 sm:p-4 space-y-3">
-        <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-zinc-900 dark:text-white"><BarChart3 className="w-5 h-5 text-purple-500" />Mon parcours</h2>
+      {canSeePalmares && <section aria-label="Mon parcours" className="rounded-[22px] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] shadow-[4px_4px_0_#241A14] dark:shadow-none p-4 sm:p-5 space-y-4">
+        <h2 className="flex items-center gap-2 font-serif text-2xl font-bold tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]"><BarChart3 className="w-5 h-5 text-[#FF6B4A]" />Mon parcours</h2>
 
       {/* NIVEAUX (XP) — deux jauges séparées Lecteur / Auteur, selon le rôle */}
       {canSeePalmares && (() => {
@@ -1941,21 +1941,21 @@ const user = freshViewedUser || freshCurrentUser;
         const Gauge = (p: ReturnType<typeof levelProgress>, label: string, accent: string) => (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="flex flex-wrap items-center gap-1 text-xs text-zinc-700 dark:text-zinc-200">
-                <span>Niveau {p.level}</span> · {label} · <span className="text-zinc-400 font-bold normal-case">{p.title}</span>
+              <span className="flex flex-wrap items-center gap-1 text-sm font-bold text-[#241A14] dark:text-[#F1E8DA]">
+                <span>Niveau {p.level}</span> · {label} · <span className="font-serif italic font-semibold text-[#6B5A48] dark:text-[#B8A992]">{p.title}</span>
               </span>
-              <span className="text-[10px] shrink-0 text-zinc-500 dark:text-zinc-400">{p.inLevel}/{p.levelSpan} XP</span>
+              <span className="text-xs font-semibold shrink-0 text-[#6B5A48] dark:text-[#B8A992]">{p.inLevel}/{p.levelSpan} XP</span>
             </div>
-            <div role="progressbar" aria-label={`Progression ${label}`} aria-valuenow={p.percent} aria-valuemin={0} aria-valuemax={100} className="h-2.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+            <div role="progressbar" aria-label={`Progression ${label}`} aria-valuenow={p.percent} aria-valuemin={0} aria-valuemax={100} className="h-3.5 w-full rounded-full bg-[#EFE6D6] dark:bg-[#14100D] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] overflow-hidden">
               <div className={`h-full rounded-full ${accent} transition-all`} style={{ width: `${p.percent}%` }} />
             </div>
-            <p className="text-[10px] text-zinc-500 dark:text-zinc-400">Encore {p.nextLevelXp - p.xp} XP avant le niveau {p.level + 1}.</p>
+            <p className="plume-hand text-lg leading-none text-[#6B5A48] dark:text-[#B8A992]">Encore {p.nextLevelXp - p.xp} XP avant le niveau {p.level + 1}.</p>
           </div>
         );
         return (
           <div className="space-y-3 font-sans text-left">
-            {showReaderLvl && Gauge(rp, 'Lecteur', 'bg-gradient-to-r from-purple-500 to-fuchsia-600')}
-            {showAuthorLvl && Gauge(ap, 'Auteur', 'bg-gradient-to-r from-purple-500 to-fuchsia-600')}
+            {showReaderLvl && Gauge(rp, 'Lecteur', 'bg-[#FFD84A]')}
+            {showAuthorLvl && Gauge(ap, 'Auteur', 'bg-[#FFD84A]')}
           </div>
         );
       })()}
@@ -1969,19 +1969,19 @@ const user = freshViewedUser || freshCurrentUser;
           return <button key={slot} type="button" disabled={!pickable}
             // Mon profil : ouvre l'étagère (dans le volet replié) et le choix du trophée.
             onClick={() => { if (!pickable) return; if (parcoursDetailsRef.current) parcoursDetailsRef.current.open = true; setPickerSlot(slot); }}
-            className={`rounded-xl border px-2 py-3 flex flex-col sm:flex-row items-center gap-1.5 text-center sm:text-left ${pickable ? 'cursor-pointer active:scale-95 transition' : 'cursor-default'} ${snapshot ? 'border-amber-500/40 bg-amber-500/10' : 'border-zinc-200 dark:border-zinc-800'}`}>
-            <Trophy className={`w-5 h-5 shrink-0 ${snapshot ? 'text-amber-500' : 'text-zinc-400 dark:text-zinc-600'}`} />
-            <span className="text-[10px] leading-snug text-zinc-600 dark:text-zinc-300">{snapshot?.title || (isOwnProfile ? 'À mettre en avant' : 'À découvrir')}</span>
+            className={`rounded-md border-[1.5px] px-2 py-3 min-h-[64px] flex flex-col sm:flex-row items-center gap-1.5 text-center sm:text-left ${slot === 1 ? 'rotate-2' : slot === 0 ? '-rotate-2' : 'rotate-1'} ${pickable ? 'cursor-pointer active:scale-95 transition' : 'cursor-default'} ${snapshot ? 'border-[#241A14] bg-[#FFD84A] shadow-[2px_3px_0_#241A14]' : 'border-dashed border-[#CDBFAE] dark:border-[#3A2F27] bg-[#EFE6D6] dark:bg-[#14100D]'}`}>
+            <Trophy className={`w-5 h-5 shrink-0 ${snapshot ? 'text-[#241A14]' : 'text-[#8A7A68]'}`} />
+            <span className={`text-xs font-extrabold leading-snug ${snapshot ? 'text-[#241A14]' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>{snapshot?.title || (isOwnProfile ? 'À mettre en avant' : 'À découvrir')}</span>
           </button>;
         })}
       </div>
-      <details ref={parcoursDetailsRef} className="group/parcours border-t border-zinc-200 dark:border-zinc-800 pt-2">
-        <summary className="list-none cursor-pointer flex items-center gap-2 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 [&::-webkit-details-marker]:hidden">
-          <Trophy className="w-4 h-4 text-amber-500" /> {isOwnProfile ? 'Voir mes trophées et légendes' : 'Voir ses trophées et légendes'}
+      <details ref={parcoursDetailsRef} className="group/parcours border-t-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] pt-2">
+        <summary className="list-none cursor-pointer flex items-center gap-2 min-h-[44px] text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
+          <Trophy className="w-4 h-4 text-[#FF6B4A]" /> {isOwnProfile ? 'Voir mes trophées et légendes' : 'Voir ses trophées et légendes'}
           <ChevronRight className="w-4 h-4 ml-auto transition-transform group-open/parcours:rotate-90" />
         </summary>
         <div className="pt-3 space-y-3">
-          {isOwnProfile && <button type="button" onClick={() => setShowAllAchievements(true)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20"><Award className="w-4 h-4" />Tous mes trophées et leurs légendes<ChevronRight className="w-4 h-4" /></button>}
+          {isOwnProfile && <button type="button" onClick={() => setShowAllAchievements(true)} className="flex items-center gap-2 rounded-full min-h-[44px] px-4 text-sm font-bold bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#FFD84A] dark:hover:text-[#241A14]"><Award className="w-4 h-4" />Tous mes trophées et leurs légendes<ChevronRight className="w-4 h-4" /></button>}
       {/* LÉGENDES : trophées légendaires/secrets débloqués. En mode `owner` (mon
           profil) l'évaluation serveur se déclenche et célèbre les nouveautés ;
           en mode `public` on n'affiche que les légendes déjà obtenues. */}
@@ -2051,9 +2051,9 @@ const user = freshViewedUser || freshCurrentUser;
                 cliquables → la sélection ne se sauvegardait pas). */}
             {pickerSlot !== null && createPortal(
               <div className="fixed inset-0 z-[2147483000] bg-black/60 flex items-end sm:items-center justify-center p-3 sm:p-4" onClick={() => setPickerSlot(null)}>
-                <div className="w-full max-w-md bg-white dark:bg-[#0E0E14] rounded-3xl overflow-hidden flex flex-col max-h-[80vh] shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                <div className="w-full max-w-md bg-[#F6EFE3] dark:bg-[#14100D] rounded-3xl overflow-hidden flex flex-col max-h-[80vh] shadow-2xl" onClick={(e) => e.stopPropagation()}>
                   <div className="flex items-center justify-between p-4 pb-2 shrink-0">
-                    <h3 className="font-serif font-black text-sm">Choisir un trophée</h3>
+                    <h3 className="font-serif font-bold text-xl tracking-[-0.02em]">Choisir un trophée</h3>
                     {showcase[pickerSlot] && (
                       <button onClick={() => setShowcaseSlot(pickerSlot, null)} className="text-red-500 text-xs font-bold">Retirer</button>
                     )}
@@ -2139,7 +2139,7 @@ const user = freshViewedUser || freshCurrentUser;
           if (!displaysRead && !displaysWritten) return null;
 
           return (
-            <div className="w-full bg-white dark:bg-[#0E0E14] border border-purple-500/10 dark:border-purple-900/15 p-3.5 rounded-2xl text-left space-y-2.5 shadow-xs select-none animate-fade-in">
+            <div className="w-full bg-[#F6EFE3] dark:bg-[#14100D] border border-purple-500/10 dark:border-purple-900/15 p-3.5 rounded-2xl text-left space-y-2.5 shadow-xs select-none animate-fade-in">
               <div className="flex items-center space-x-2 text-[10px] font-mono font-black uppercase text-zinc-450 dark:text-zinc-500 tracking-wider">
                 <BookOpen className="w-3.5 h-3.5 text-purple-600 animate-pulse" />
                 <span>Activité Littéraire</span>
@@ -2195,11 +2195,11 @@ const user = freshViewedUser || freshCurrentUser;
       </details>
       </section>}
 
-      <div role="tablist" aria-label="Publications et lectures" className="grid grid-cols-2 border-b border-zinc-200 dark:border-zinc-700">
-        <button id="profile-tab-writings" role="tab" aria-selected={activeSubTab === 'writings'} aria-controls="profile-writings" onClick={() => setActiveSubTab('writings')} className={`py-3 text-xs border-b-2 transition ${activeSubTab === 'writings' ? 'border-purple-600 text-purple-700 dark:text-purple-300 font-semibold' : 'border-transparent text-zinc-500 dark:text-zinc-400'}`}>
+      <div role="tablist" aria-label="Publications et lectures" className="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-[#EFE6D6] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27]">
+        <button id="profile-tab-writings" role="tab" aria-selected={activeSubTab === 'writings'} aria-controls="profile-writings" onClick={() => setActiveSubTab('writings')} className={`min-h-[44px] rounded-full text-sm font-bold transition ${activeSubTab === 'writings' ? 'bg-[#1C2FA8] text-[#F6EFE3] dark:bg-[#93A2F0] dark:text-[#14100D]' : 'text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C]'}`}>
           {isOwnProfile ? 'Mes écrits' : 'Ses écrits'} ({writtenStories.length})
         </button>
-        <button id="profile-tab-favorites" role="tab" aria-selected={activeSubTab === 'favorites'} aria-controls="profile-readings" onClick={() => setActiveSubTab('favorites')} className={`py-3 text-xs border-b-2 transition ${activeSubTab === 'favorites' ? 'border-purple-600 text-purple-700 dark:text-purple-300 font-semibold' : 'border-transparent text-zinc-500 dark:text-zinc-400'}`}>
+        <button id="profile-tab-favorites" role="tab" aria-selected={activeSubTab === 'favorites'} aria-controls="profile-readings" onClick={() => setActiveSubTab('favorites')} className={`min-h-[44px] rounded-full text-sm font-bold transition ${activeSubTab === 'favorites' ? 'bg-[#1C2FA8] text-[#F6EFE3] dark:bg-[#93A2F0] dark:text-[#14100D]' : 'text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C]'}`}>
           {isOwnProfile ? 'Mes lectures' : 'Ses lectures'}
         </button>
       </div>
@@ -2211,15 +2211,14 @@ const user = freshViewedUser || freshCurrentUser;
         {activeSubTab === 'writings' && (
           <div id="profile-writings" role="tabpanel" aria-labelledby="profile-tab-writings" className="space-y-8 animate-fade-in text-left">
             {writtenStories.length === 0 ? (
-              <div className="relative overflow-hidden text-center py-5 px-4 rounded-2xl border border-purple-500/15 bg-gradient-to-br from-purple-50 via-white to-purple-50 dark:from-purple-950/20 dark:via-[#101018] dark:to-purple-950/10">
-                <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(168,85,247,0.12),transparent_70%)]" />
-                <img src="/app-icon.png" alt="" className="relative w-20 h-20 rounded-full object-contain mx-auto drop-shadow-[0_0_18px_rgba(168,85,247,0.4)]" />
-                <h2 className="relative font-serif font-bold text-lg text-zinc-900 dark:text-white mt-2">{isOwnProfile ? 'Votre première histoire commence ici' : 'Une première histoire à venir'}</h2>
+              <div className="relative overflow-hidden text-center py-6 px-4 rounded-[22px] border-[1.5px] border-dashed border-[#241A14] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814]">
+                                <img src="/app-icon.png" alt="" className="relative w-20 h-20 rounded-full object-contain mx-auto -rotate-3" />
+                <h2 className="relative font-serif font-bold text-xl tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] mt-2">{isOwnProfile ? 'Votre première histoire commence ici' : 'Une première histoire à venir'}</h2>
                 <p className="relative text-xs text-zinc-500 dark:text-zinc-400 mt-1">{isOwnProfile ? 'Donnez vie à vos idées, un chapitre à la fois.' : 'Les histoires publiées apparaîtront ici.'}</p>
                 {isOwnProfile && <button onClick={() => {
                   if (currentUser.role !== 'Lecteur') onStartWriting?.();
                   else { setSelectedRoleType('Auteur'); setActiveSettingsTab('account'); setSelectedSettingsSection('account'); setIsSettingsOpen(true); }
-                }} className="relative mt-4 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white text-xs font-semibold shadow-lg shadow-purple-500/15 hover:brightness-110">
+                }} className="relative mt-4 inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-6 bg-[#FF6B4A] text-[#241A14] text-sm font-extrabold border-[1.5px] border-[#241A14] shadow-[4px_4px_0_#241A14] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#241A14]">
                   <Edit className="w-4 h-4" />Écrire mon premier chapitre
                 </button>}
               </div>
@@ -2230,25 +2229,25 @@ const user = freshViewedUser || freshCurrentUser;
                 <div className="space-y-3">
                   <div className="flex items-center space-x-1.5 border-b border-purple-500/15 pb-2">
                     <span className="h-2 w-2 rounded-full bg-[#1C2FA8] block animate-pulse" />
-                    <h4 className="font-serif font-black text-sm text-zinc-800 dark:text-neutral-200">
+                    <h4 className="font-serif font-bold text-lg tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA]">
                       Récits Publiés & Parus ({writtenStories.filter(s => s.status === 'Publié').length})
                     </h4>
                   </div>
-                  <p className="text-[10px] text-zinc-400 italic font-sans leading-relaxed">
+                  <p className="text-xs text-[#6B5A48] dark:text-[#B8A992] font-sans leading-relaxed">
                     Œuvres parues à la vue du public. Cliquez sur l'une d'elles pour administrer les chapitres parus.
                   </p>
 
                   {writtenStories.filter(s => s.status === 'Publié').length === 0 ? (
-                    <div className="py-8 bg-zinc-100/50 dark:bg-black/20 text-center rounded-2xl border border-dashed border-zinc-200 dark:border-purple-900/15">
-                      <span className="text-xs text-zinc-400 italic">Aucun livre n'a encore été mis sous presse.</span>
+                    <div className="py-8 bg-[#EFE6D6] dark:bg-[#1E1814] text-center rounded-[20px] border-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
+                      <span className="text-sm text-[#6B5A48] dark:text-[#B8A992] italic">Aucun livre n'a encore été mis sous presse.</span>
                     </div>
                   ) : (
-                    <div className="relative pt-6 pb-2 px-6 bg-zinc-50/50 dark:bg-zinc-950/10 border border-purple-500/15 dark:border-zinc-900 rounded-2xl shadow-sm">
+                    <div className="relative pt-6 pb-2 px-6 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[22px]">
                       {renderStoriesGrid(writtenStories.filter(s => s.status === 'Publié'), false)}
 
                       {/* GLASS/METALLIC VIOLET BACKDROP shelf (only if not showing wood shelf) */}
                       {writtenStories.length <= 7 && (
-                        <div className="w-full h-2.5 bg-gradient-to-r from-purple-900 via-purple-650 to-purple-900 border-t border-purple-400/50 rounded-b-lg shadow-[0_4px_12px_rgba(124,58,237,0.3)] mt-6 -mx-4 relative z-0" />
+                        <div className="w-full h-2.5 bg-[#241A14] dark:bg-[#3A2F27] rounded-sm mt-6 relative z-0" />
                       )}
                     </div>
                   )}
@@ -2262,21 +2261,21 @@ const user = freshViewedUser || freshCurrentUser;
                       Atelier des Brouillons en Gestation ({writtenStories.filter(s => s.status === 'Brouillon').length})
                     </h4>
                   </div>
-                  <p className="text-[10px] text-zinc-400 italic font-sans leading-relaxed">
+                  <p className="text-xs text-[#6B5A48] dark:text-[#B8A992] font-sans leading-relaxed">
                     Textes secrets et manuscrits en cours d’écriture ou de peaufinage avant publication finale.
                   </p>
 
                   {writtenStories.filter(s => s.status === 'Brouillon').length === 0 ? (
                     <div className="py-8 bg-zinc-100/50 dark:bg-zinc-950/20 text-center rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-850">
-                      <span className="text-xs text-zinc-400 italic">Aucune œuvre secrète en préparation actuellement.</span>
+                      <span className="text-sm text-[#6B5A48] dark:text-[#B8A992] italic">Aucune œuvre secrète en préparation actuellement.</span>
                     </div>
                   ) : (
-                    <div className="relative pt-6 pb-2 px-6 bg-zinc-50/50 dark:bg-zinc-950/10 border border-purple-500/15 dark:border-zinc-900 rounded-2xl shadow-sm">
+                    <div className="relative pt-6 pb-2 px-6 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[22px]">
                       {renderStoriesGrid(writtenStories.filter(s => s.status === 'Brouillon'), true)}
 
                       {/* GLASS/METALLIC VIOLET BACKDROP shelf (only if not showing wood shelf) */}
                       {writtenStories.length <= 7 && (
-                        <div className="w-full h-2.5 bg-gradient-to-r from-purple-900 via-purple-650 to-purple-900 border-t border-purple-400/50 rounded-b-lg shadow-[0_4px_12px_rgba(124,58,237,0.3)] mt-6 -mx-4 relative z-0" />
+                        <div className="w-full h-2.5 bg-[#241A14] dark:bg-[#3A2F27] rounded-sm mt-6 relative z-0" />
                       )}
                     </div>
                   )}
@@ -2350,7 +2349,7 @@ const user = freshViewedUser || freshCurrentUser;
                               referrerPolicy="no-referrer"
                             />
                             <div className="absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-black/25 via-white/10 to-transparent pointer-events-none" />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#241A14]/40 via-transparent to-transparent pointer-events-none" />
 
                             {/* Minimal shelf flag markers */}
                             <div className="absolute top-1 right-1 flex flex-col gap-0.5 items-end">
@@ -2436,7 +2435,7 @@ const user = freshViewedUser || freshCurrentUser;
                   </div>
 
                   {/* GLASS/METALLIC VIOLET BACKDROP shelf */}
-                  <div className="w-full h-2.5 bg-gradient-to-r from-purple-900 via-purple-650 to-purple-900 border-t border-purple-400/50 rounded-b-lg shadow-[0_4px_12px_rgba(124,58,237,0.3)] mt-6 -mx-4 relative z-0" />
+                  <div className="w-full h-2.5 bg-[#241A14] dark:bg-[#3A2F27] rounded-sm mt-6 relative z-0" />
                 </div>
               </div>
             )}
@@ -2453,11 +2452,11 @@ const user = freshViewedUser || freshCurrentUser;
           if (suggestedUsers.length === 0) return null;
 
           return (
-            <div className="pt-6 border-t border-purple-550/10 dark:border-zinc-850/80 space-y-4">
+            <div className="pt-6 border-t-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
-                  <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                  <h4 className="font-serif font-bold text-lg text-gray-900 dark:text-white">
+                  <Sparkles className="w-4 h-4 text-[#FF6B4A]" />
+                  <h4 className="font-serif font-bold text-2xl tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">
                     À découvrir
                   </h4>
                 </div>
@@ -2467,7 +2466,7 @@ const user = freshViewedUser || freshCurrentUser;
                   <button
                     id="suggest-scroll-prev"
                     onClick={() => scrollCarousel('left')}
-                    className="p-1 px-1.5 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition cursor-pointer"
+                    className="w-11 h-11 flex items-center justify-center bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#FFD84A] dark:hover:text-[#241A14] transition cursor-pointer"
                     title="Précédent"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -2475,7 +2474,7 @@ const user = freshViewedUser || freshCurrentUser;
                   <button
                     id="suggest-scroll-next"
                     onClick={() => scrollCarousel('right')}
-                    className="p-1 px-1.5 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition cursor-pointer"
+                    className="w-11 h-11 flex items-center justify-center bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#FFD84A] dark:hover:text-[#241A14] transition cursor-pointer"
                     title="Suivant"
                   >
                     <ChevronLeft className="w-4 h-4 rotate-180" />
@@ -2494,9 +2493,9 @@ const user = freshViewedUser || freshCurrentUser;
                       key={su.id}
                       id={`suggested-user-card-${su.id}`}
                       onClick={() => onViewProfile?.(su.id)}
-                      className="flex-none w-[220px] bg-zinc-50 dark:bg-zinc-900/35 border border-purple-500/5 hover:border-purple-500/20 dark:border-zinc-850 dark:hover:border-zinc-700/60 p-3 rounded-xl grid grid-cols-[40px_1fr] items-center text-left gap-x-3 gap-y-2 shadow-xs hover:shadow-md transition duration-200 cursor-pointer group"
+                      className="flex-none w-[220px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] hover:shadow-[3px_3px_0_#241A14] dark:hover:shadow-none p-3 rounded-[20px] grid grid-cols-[40px_1fr] items-center text-left gap-x-3 gap-y-2 shadow-xs hover:shadow-md transition duration-200 cursor-pointer group"
                     >
-                      <ProfileAvatar user={su} className="w-10 h-10 rounded-full ring-1 ring-purple-500/20 row-span-2" />
+                      <ProfileAvatar user={su} className="w-10 h-10 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] row-span-2" />
 
                       <div className="min-w-0 w-full font-sans">
                         <p className="text-[11px] font-sans font-black text-zinc-800 dark:text-zinc-100 truncate leading-tight group-hover:text-purple-500 transition">
@@ -2546,7 +2545,7 @@ const user = freshViewedUser || freshCurrentUser;
               }}
             />
 
-            <div className="relative w-full max-w-sm bg-white dark:bg-[#0E0E14] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-gray-150 dark:border-purple-950/40 p-5 space-y-4 animate-scale-up text-left z-10 font-sans">
+            <div className="relative w-full max-w-sm bg-[#F6EFE3] dark:bg-[#14100D] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-gray-150 dark:border-purple-950/40 p-5 space-y-4 animate-scale-up text-left z-10 font-sans">
               <div className="flex items-center space-x-2 text-rose-500">
                 <ShieldAlert className="w-5 h-5 animate-pulse" />
                 <h4 className="font-serif font-black text-sm text-gray-100 dark:text-white uppercase tracking-wider">
@@ -2866,7 +2865,7 @@ const user = freshViewedUser || freshCurrentUser;
       {editingChapterInStory && (
         <div className="fixed inset-0 z-[100] bg-white dark:bg-[#0F0F14] flex flex-col animate-fade-in text-left">
           {/* Editor Header */}
-          <div className="px-5 py-4 border-b border-gray-100 dark:border-zinc-850/80 flex items-center justify-between">
+          <div className="px-5 py-4 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]/80 flex items-center justify-between">
             <div>
               <span className="text-[10px] font-black text-purple-600 dark:text-purple-400 uppercase tracking-widest block">
                 {editingChapterInStory.story.title}
@@ -2984,7 +2983,7 @@ const user = freshViewedUser || freshCurrentUser;
         >
           <div
             role="dialog" aria-modal="true" aria-label="Mes trophées" onKeyDown={event => { if (event.key === 'Escape') setShowAllAchievements(false); }}
-            className="bg-white dark:bg-[#0E0E14] border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-2xl w-full p-6 shadow-2xl relative flex flex-col max-h-[90vh]"
+            className="bg-[#F6EFE3] dark:bg-[#14100D] border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-2xl w-full p-6 shadow-2xl relative flex flex-col max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -3669,7 +3668,7 @@ const user = freshViewedUser || freshCurrentUser;
       {/* 12. PLUME SETTINGS OVERLAY MODAL */}
       {isSettingsOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-sm animate-fade-in font-sans select-none">
-          <div className="bg-white dark:bg-[#0E0E14] border border-gray-200 dark:border-purple-950/40 rounded-2xl max-w-xl w-full h-[85vh] sm:h-[620px] shadow-[0_24px_70px_rgba(0,0,0,0.65)] relative flex flex-col overflow-hidden text-left">
+          <div className="bg-[#F6EFE3] dark:bg-[#14100D] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[22px] max-w-xl w-full h-[85vh] sm:h-[620px] shadow-[4px_4px_0_#241A14] dark:shadow-none relative flex flex-col overflow-hidden text-left">
             
             {selectedSettingsSection === null ? (
               /* =========================================================================
@@ -3680,13 +3679,13 @@ const user = freshViewedUser || freshCurrentUser;
                 <div className="px-5 py-4 border-b border-gray-150 dark:border-zinc-850 flex items-center justify-between shrink-0">
                   <div className="flex items-center space-x-2 text-purple-605 font-bold">
                     <Settings className="w-4 h-4 text-purple-600 stroke-[2.5]" />
-                    <span className="font-serif font-black text-xs uppercase tracking-wider text-gray-900 dark:text-gray-100">
+                    <span className="font-serif font-bold text-2xl tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">
                       Paramètres
                     </span>
                   </div>
                   <button
                     onClick={() => setIsSettingsOpen(false)}
-                    className="p-1 text-zinc-400 hover:text-black dark:hover:text-white transition font-black text-xs cursor-pointer"
+                    className="w-11 h-11 flex items-center justify-center rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#FFD84A] dark:hover:text-[#241A14] transition font-black text-sm cursor-pointer"
                     title="Fermer les paramètres"
                   >
                     ✕
@@ -3695,15 +3694,15 @@ const user = freshViewedUser || freshCurrentUser;
 
                 {/* Status Toast Notification banner inside Settings */}
                 {showStatusToast && (
-                  <div className="mx-5 mt-4 px-4 py-2 bg-purple-600 text-white text-[10px] uppercase font-black tracking-wider rounded-xl shadow-md border border-purple-500/25 flex items-center justify-between animate-fade-in">
+                  <div className="mx-5 mt-4 px-4 py-2 bg-[#FFD84A] text-[#241A14] text-sm font-extrabold rounded-full border-[1.5px] border-[#241A14] shadow-[2px_2px_0_#241A14] flex items-center justify-between animate-fade-in">
                     <span>{showStatusToast}</span>
-                    <button onClick={() => setShowStatusToast(null)} className="font-black text-white ml-2 text-xs">✕</button>
+                    <button onClick={() => setShowStatusToast(null)} className="font-black text-[#241A14] ml-2 text-xs">✕</button>
                   </div>
                 )}
 
                 {/* Vertical list layout details */}
                 <div className="flex-1 overflow-y-auto p-5 select-none space-y-3">
-                  <p className="text-[10px] text-zinc-500 font-serif leading-relaxed mb-4">
+                  <p className="plume-hand text-lg text-[#6B5A48] dark:text-[#B8A992] -rotate-1 leading-snug mb-4">
                     Gérez vos préférences de navigation, confidentialité, d'éditeur auteur et de sécurité de session.
                   </p>
 
@@ -3725,17 +3724,17 @@ const user = freshViewedUser || freshCurrentUser;
                           setSelectedSettingsSection(tab.id as any);
                           setActiveSettingsTab(tab.id as any);
                         }}
-                        className="w-full flex items-center justify-between p-3.5 bg-zinc-50 dark:bg-[#08080C] border border-gray-150 dark:border-zinc-850 hover:border-purple-605/30 hover:bg-purple-600/5 dark:hover:bg-purple-950/10 rounded-2xl transition-all duration-200 cursor-pointer text-left group"
+                        className="w-full flex items-center justify-between p-3.5 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] hover:shadow-[3px_3px_0_#241A14] dark:hover:shadow-none rounded-[20px] transition-all duration-200 cursor-pointer text-left group"
                       >
                         <div className="flex items-center space-x-3">
-                          <div className="p-2 bg-white dark:bg-zinc-950 border border-zinc-150 dark:border-zinc-850/50 rounded-lg text-purple-600 dark:text-purple-400 shrink-0 group-hover:bg-purple-600 group-hover:text-white transition duration-200">
+                          <div className="p-2 bg-[#FFD84A] border-[1.5px] border-[#241A14] rounded-full text-[#241A14] shrink-0 group-hover:bg-[#FF6B4A] transition duration-200">
                             <IconComponent className="w-4 h-4 stroke-[2]" />
                           </div>
                           <div>
-                            <span className="block text-[11.5px] font-bold text-gray-900 dark:text-gray-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition">
+                            <span className="block font-serif text-base font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] transition">
                               {tab.name}
                             </span>
-                            <span className="block text-[8.5px] text-zinc-455 mt-0.5 leading-snug">
+                            <span className="block text-xs text-[#6B5A48] dark:text-[#B8A992] mt-0.5 leading-snug">
                               {tab.desc}
                             </span>
                           </div>
@@ -3789,7 +3788,7 @@ const user = freshViewedUser || freshCurrentUser;
 
                   <button
                     onClick={() => setIsSettingsOpen(false)}
-                    className="p-1 text-zinc-400 hover:text-black dark:hover:text-white transition font-black text-xs cursor-pointer"
+                    className="w-11 h-11 flex items-center justify-center rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#FFD84A] dark:hover:text-[#241A14] transition font-black text-sm cursor-pointer"
                     title="Fermer les paramètres"
                   >
                     ✕
@@ -3798,9 +3797,9 @@ const user = freshViewedUser || freshCurrentUser;
 
                 {/* Status Toast Notification banner inside Settings */}
                 {showStatusToast && (
-                  <div className="mx-5 mt-4 px-4 py-2 bg-purple-600 text-white text-[10px] uppercase font-black tracking-wider rounded-xl shadow-md border border-purple-500/25 flex items-center justify-between animate-fade-in font-sans">
+                  <div className="mx-5 mt-4 px-4 py-2 bg-[#FFD84A] text-[#241A14] text-sm font-extrabold rounded-full border-[1.5px] border-[#241A14] shadow-[2px_2px_0_#241A14] flex items-center justify-between animate-fade-in font-sans">
                     <span>{showStatusToast}</span>
-                    <button onClick={() => setShowStatusToast(null)} className="font-black text-white ml-2 text-xs">✕</button>
+                    <button onClick={() => setShowStatusToast(null)} className="font-black text-[#241A14] ml-2 text-xs">✕</button>
                   </div>
                 )}
 
@@ -4137,10 +4136,10 @@ const user = freshViewedUser || freshCurrentUser;
                     <div className="bg-zinc-50 dark:bg-zinc-900/20 border border-purple-500/5 p-4 rounded-2xl shadow-sm space-y-4">
                       
                       {/* Profil Privé */}
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-850">
+                      <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
-                          <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Profil privé</label>
-                          <span className="text-[9px] text-zinc-455 block">Seuls les abonnés approuvés pourront voir vos commentaires et favoris.</span>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Profil privé</label>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Seuls les abonnés approuvés pourront voir vos commentaires et favoris.</span>
                         </div>
                         <input 
                           type="checkbox" 
@@ -4150,15 +4149,15 @@ const user = freshViewedUser || freshCurrentUser;
                             setShowStatusToast(e.target.checked ? "Profil passé en Privé !" : "Profil de nouveau Public !");
                             setTimeout(() => setShowStatusToast(null), 2550);
                           }}
-                          className="w-4 h-4 text-purple-650 rounded border-gray-300 focus:ring-purple-500 cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
                       {/* Afficher mes abonnés */}
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-850">
+                      <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
-                          <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Afficher mes abonnés</label>
-                          <span className="text-[9px] text-zinc-455 block">Permettre aux autres utilisateurs de voir la liste de mes abonnés. (Privé par défaut)</span>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher mes abonnés</label>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Permettre aux autres utilisateurs de voir la liste de mes abonnés. (Privé par défaut)</span>
                         </div>
                         <input 
                           type="checkbox" 
@@ -4168,15 +4167,15 @@ const user = freshViewedUser || freshCurrentUser;
                             setShowStatusToast(e.target.checked ? "Abonnés visibles publiquement !" : "Abonnés masqués (Privés) !");
                             setTimeout(() => setShowStatusToast(null), 2550);
                           }}
-                          className="w-4 h-4 text-purple-650 rounded border-gray-300 focus:ring-purple-500 cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
                       {/* Afficher mes suivis */}
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-850">
+                      <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
-                          <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Afficher mes suivis</label>
-                          <span className="text-[9px] text-zinc-455 block">Permettre aux autres utilisateurs de parcourir mes abonnements d'auteurs. (Privé par défaut)</span>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher mes suivis</label>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Permettre aux autres utilisateurs de parcourir mes abonnements d'auteurs. (Privé par défaut)</span>
                         </div>
                         <input 
                           type="checkbox" 
@@ -4186,15 +4185,15 @@ const user = freshViewedUser || freshCurrentUser;
                             setShowStatusToast(e.target.checked ? "Suivis visibles publiquement !" : "Suivis masqués (Privés) !");
                             setTimeout(() => setShowStatusToast(null), 2550);
                           }}
-                          className="w-4 h-4 text-purple-650 rounded border-gray-300 focus:ring-purple-500 cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
                       {/* Afficher mes amis */}
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-850">
+                      <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
-                          <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Afficher mes amis</label>
-                          <span className="text-[9px] text-zinc-455 block">Permettre aux autres utilisateurs de voir la liste de mes amis. (Privé par défaut)</span>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher mes amis</label>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Permettre aux autres utilisateurs de voir la liste de mes amis. (Privé par défaut)</span>
                         </div>
                         <input 
                           type="checkbox" 
@@ -4204,15 +4203,15 @@ const user = freshViewedUser || freshCurrentUser;
                             setShowStatusToast(e.target.checked ? "Amis visibles publiquement !" : "Amis masqués (Privés) !");
                             setTimeout(() => setShowStatusToast(null), 2550);
                           }}
-                          className="w-4 h-4 text-purple-650 rounded border-gray-300 focus:ring-purple-500 cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
                       {/* Afficher mes mentions */}
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-850">
+                      <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
-                          <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Afficher mes mentions</label>
-                          <span className="text-[9px] text-zinc-455 block">Permettre aux autres utilisateurs de voir mes mentions reçues. (Privé par défaut)</span>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher mes mentions</label>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Permettre aux autres utilisateurs de voir mes mentions reçues. (Privé par défaut)</span>
                         </div>
                         <input 
                           type="checkbox" 
@@ -4222,15 +4221,15 @@ const user = freshViewedUser || freshCurrentUser;
                             setShowStatusToast(e.target.checked ? "Mentions visibles publiquement !" : "Mentions masquées (Privées) !");
                             setTimeout(() => setShowStatusToast(null), 2550);
                           }}
-                          className="w-4 h-4 text-purple-650 rounded border-gray-300 focus:ring-purple-500 cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
                       {/* Afficher le nombre de livres lus */}
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-850">
+                      <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
-                          <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Partager mes lectures</label>
-                          <span className="text-[9px] text-zinc-455 block">Partager votre progression en direct et votre nombre de livres terminés. Le partage reste désactivé sur un profil privé.</span>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Partager mes lectures</label>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Partager votre progression en direct et votre nombre de livres terminés. Le partage reste désactivé sur un profil privé.</span>
                         </div>
                         <input 
                           type="checkbox" 
@@ -4240,15 +4239,15 @@ const user = freshViewedUser || freshCurrentUser;
                             setShowStatusToast(e.target.checked ? "Partage des lectures activé !" : "Partage des lectures désactivé !");
                             setTimeout(() => setShowStatusToast(null), 2550);
                           }}
-                          className="w-4 h-4 text-purple-650 rounded border-gray-300 focus:ring-purple-500 cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
                       {/* Afficher le nombre de livres écrits */}
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-850">
+                      <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
-                          <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Afficher le nombre de livres écrits</label>
-                          <span className="text-[9px] text-zinc-455 block">Afficher publiquement sur votre profil le nombre d'œuvres littéraires créées. (Privé par défaut)</span>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher le nombre de livres écrits</label>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Afficher publiquement sur votre profil le nombre d'œuvres littéraires créées. (Privé par défaut)</span>
                         </div>
                         <input 
                           type="checkbox" 
@@ -4258,15 +4257,15 @@ const user = freshViewedUser || freshCurrentUser;
                             setShowStatusToast(e.target.checked ? "Affichage du livre écrits activé !" : "Affichage du livre écrits désactivé !");
                             setTimeout(() => setShowStatusToast(null), 2550);
                           }}
-                          className="w-4 h-4 text-purple-650 rounded border-gray-300 focus:ring-purple-500 cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
                       {/* Afficher le palmarès / les niveaux */}
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-850">
+                      <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
-                          <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Afficher mon palmarès</label>
-                          <span className="text-[9px] text-zinc-455 block">Rendre visibles vos niveaux (XP) et vos accomplissements sur votre profil public. (Visible par défaut)</span>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher mon palmarès</label>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Rendre visibles vos niveaux (XP) et vos accomplissements sur votre profil public. (Visible par défaut)</span>
                         </div>
                         <input
                           type="checkbox"
@@ -4276,15 +4275,15 @@ const user = freshViewedUser || freshCurrentUser;
                             setShowStatusToast(e.target.checked ? "Palmarès rendu public !" : "Palmarès masqué !");
                             setTimeout(() => setShowStatusToast(null), 2550);
                           }}
-                          className="w-4 h-4 text-purple-650 rounded border-gray-300 focus:ring-purple-500 cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
                       {/* Afficher mon sexe */}
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-850">
+                      <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
-                          <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Afficher mon sexe</label>
-                          <span className="text-[9px] text-zinc-455 block">Rendre visible votre sexe sur votre profil public. (Visible par défaut)</span>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher mon sexe</label>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Rendre visible votre sexe sur votre profil public. (Visible par défaut)</span>
                         </div>
                         <input
                           type="checkbox"
@@ -4294,16 +4293,16 @@ const user = freshViewedUser || freshCurrentUser;
                             setShowStatusToast(e.target.checked ? "Sexe rendu public !" : "Sexe masqué !");
                             setTimeout(() => setShowStatusToast(null), 2550);
                           }}
-                          className="w-4 h-4 text-purple-650 rounded border-gray-300 focus:ring-purple-500 cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
                       {/* Afficher ma popularité Plume (auteurs uniquement) */}
                       {(currentUser.role === 'Auteur' || currentUser.role === 'Administrateur') && (
-                        <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-850">
+                        <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                           <div className="space-y-0.5 pr-4">
-                            <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Afficher ma popularité Plume</label>
-                            <span className="text-[9px] text-zinc-455 block">Rendre visible sur votre profil public votre niveau de popularité (lectures, mentions, abonnés). (Visible par défaut)</span>
+                            <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher ma popularité Plume</label>
+                            <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Rendre visible sur votre profil public votre niveau de popularité (lectures, mentions, abonnés). (Visible par défaut)</span>
                           </div>
                           <input
                             type="checkbox"
@@ -4313,16 +4312,16 @@ const user = freshViewedUser || freshCurrentUser;
                               setShowStatusToast(e.target.checked ? "Popularité Plume rendue publique !" : "Popularité Plume masquée !");
                               setTimeout(() => setShowStatusToast(null), 2550);
                             }}
-                            className="w-4 h-4 text-purple-650 rounded border-gray-300 focus:ring-purple-500 cursor-pointer"
+                            className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                           />
                         </div>
                       )}
 
                       {/* Vitrine des succès (étagère à trophées) */}
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-850">
+                      <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pr-4">
-                          <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Afficher la vitrine de mes succès</label>
-                          <span className="text-[9px] text-zinc-455 block">Afficher sur votre profil l'étagère des 3 trophées que vous mettez en avant. (Visible par défaut)</span>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Afficher la vitrine de mes succès</label>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Afficher sur votre profil l'étagère des 3 trophées que vous mettez en avant. (Visible par défaut)</span>
                         </div>
                         <input
                           type="checkbox"
@@ -4332,15 +4331,15 @@ const user = freshViewedUser || freshCurrentUser;
                             setShowStatusToast(e.target.checked ? "Vitrine des succès activée !" : "Vitrine des succès masquée !");
                             setTimeout(() => setShowStatusToast(null), 2550);
                           }}
-                          className="w-4 h-4 text-purple-650 rounded border-gray-300 focus:ring-purple-500 cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
                       {/* Messages Privés */}
                       <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-855">
                         <div className="space-y-0.5 pr-4">
-                          <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Autoriser les messages privés</label>
-                          <span className="text-[9px] text-zinc-455 block">Permettre aux visiteurs d'engager une discussion par messagerie interne.</span>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Autoriser les messages privés</label>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Permettre aux visiteurs d'engager une discussion par messagerie interne.</span>
                         </div>
                         <input 
                           type="checkbox" 
@@ -4350,7 +4349,7 @@ const user = freshViewedUser || freshCurrentUser;
                             setShowStatusToast(e.target.checked ? "Messages privés activés !" : "Messages privés restreints !");
                             setTimeout(() => setShowStatusToast(null), 2550);
                           }}
-                          className="w-4 h-4 text-purple-650 rounded border-gray-300 focus:ring-purple-500 cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
@@ -4471,15 +4470,15 @@ const user = freshViewedUser || freshCurrentUser;
                       </div>
 
                       {/* Mode Plein Écran */}
-                      <div className="flex items-center justify-between pt-1.5 pb-2 border-b border-gray-100 dark:border-zinc-850">
-                        <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Cacher la barre d'onglets (Plein écran)</label>
+                      <div className="flex items-center justify-between pt-1.5 pb-2 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
+                        <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Cacher la barre d'onglets (Plein écran)</label>
                         <input 
                           type="checkbox" 
                           checked={currentUser.readingFullscreen ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ readingFullscreen: e.target.checked });
                           }}
-                          className="w-4 h-4 text-purple-650 rounded cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
@@ -4525,10 +4524,10 @@ const user = freshViewedUser || freshCurrentUser;
                     <div className="bg-zinc-50 dark:bg-zinc-900/20 border border-purple-500/5 p-4 rounded-2xl space-y-4">
                       
                       {/* Brouillons en cours */}
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-850">
+                      <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5">
-                          <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Statut des Brouillons</label>
-                          <span className="text-[9px] text-zinc-455 block">Réseau d'oeuvres archivées ou non-publiées.</span>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Statut des Brouillons</label>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Réseau d'oeuvres archivées ou non-publiées.</span>
                         </div>
                         {(() => {
                           const draftCount = stories.filter((s) => s.authorId === currentUser.id && s.status === 'Brouillon').length;
@@ -4541,9 +4540,9 @@ const user = freshViewedUser || freshCurrentUser;
                       </div>
 
                       {/* Confirmation suppression */}
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-850">
+                      <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5">
-                          <label className="text-[11px] font-bold text-gray-900 dark:text-white block">Confirmation avant suppression</label>
+                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">Confirmation avant suppression</label>
                           <span className="text-[9px] text-zinc-455 block font-medium">Exiger une double validation authentifiée avant de supprimer vos chapitres ou histoires.</span>
                         </div>
                         <input 
@@ -4552,7 +4551,7 @@ const user = freshViewedUser || freshCurrentUser;
                           onChange={(e) => {
                             onUpdateProfile({ confirmDeleteStory: e.target.checked });
                           }}
-                          className="w-4 h-4 text-purple-650 rounded cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
@@ -4593,7 +4592,7 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between gap-3">
                         <div className="space-y-0.5 min-w-0">
                           <label className="text-[11.5px] font-bold text-gray-900 dark:text-white block">Notifications push</label>
-                          <span className="text-[9px] text-zinc-455 block">Recevoir les alertes même app fermée (web / PWA installée).</span>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Recevoir les alertes même app fermée (web / PWA installée).</span>
                         </div>
                         {pushPerm === 'granted' ? (
                           <span className="text-[10px] font-black uppercase tracking-wide text-emerald-600 shrink-0">Activées ✓</span>
@@ -4610,9 +4609,9 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
                           <label className="text-[11.5px] font-bold text-gray-900 dark:text-white block">Sons de notification</label>
-                          <span className="text-[9px] text-zinc-455 block">Active ou coupe les sons, et règle le volume.</span>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Active ou coupe les sons, et règle le volume.</span>
                         </div>
-                        <input type="checkbox" checked={soundCfg.enabled} onChange={(e) => updateSound({ enabled: e.target.checked })} className="w-4 h-4 text-purple-650 rounded cursor-pointer" />
+                        <input type="checkbox" checked={soundCfg.enabled} onChange={(e) => updateSound({ enabled: e.target.checked })} className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer" />
                       </div>
 
                       {soundCfg.enabled && (
@@ -4632,7 +4631,7 @@ const user = freshViewedUser || freshCurrentUser;
                               <span className="text-[11px] text-gray-700 dark:text-gray-200">{row.label}</span>
                               <div className="flex items-center gap-2 shrink-0">
                                 <button type="button" onClick={() => playNotificationSound(row.k, true)} className="text-[9px] font-bold uppercase tracking-wide text-purple-600 hover:text-purple-700 px-2 py-1 rounded-lg hover:bg-purple-500/10">Tester</button>
-                                <input type="checkbox" checked={soundCfg.types[row.k]} onChange={(e) => toggleSoundType(row.k, e.target.checked)} className="w-4 h-4 text-purple-650 rounded cursor-pointer" />
+                                <input type="checkbox" checked={soundCfg.types[row.k]} onChange={(e) => toggleSoundType(row.k, e.target.checked)} className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer" />
                               </div>
                             </div>
                           ))}
@@ -4646,13 +4645,13 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
                           <label className="text-[11.5px] font-bold text-gray-900 dark:text-white block">Nouveaux chapitres d'auteurs suivis</label>
-                          <span className="text-[9px] text-zinc-455 block">Recevoir une alerte lors d'un nouveau chapitre.</span>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Recevoir une alerte lors d'un nouveau chapitre.</span>
                         </div>
                         <input 
                           type="checkbox" 
                           checked={notifCats.newChapters}
                           onChange={(e) => toggleNotifCat('newChapters', e.target.checked)}
-                          className="w-4 h-4 text-purple-650 rounded cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
@@ -4660,13 +4659,13 @@ const user = freshViewedUser || freshCurrentUser;
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
                           <label className="text-[11.5px] font-bold text-gray-900 dark:text-white block">Commentaires reçus</label>
-                          <span className="text-[9px] text-zinc-455 block">Recevoir une notification pour tout commentaire de votre histoire.</span>
+                          <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">Recevoir une notification pour tout commentaire de votre histoire.</span>
                         </div>
                         <input 
                           type="checkbox" 
                           checked={notifCats.comments}
                           onChange={(e) => toggleNotifCat('comments', e.target.checked)}
-                          className="w-4 h-4 text-purple-650 rounded cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
@@ -4680,7 +4679,7 @@ const user = freshViewedUser || freshCurrentUser;
                           type="checkbox" 
                           checked={notifCats.replies}
                           onChange={(e) => toggleNotifCat('replies', e.target.checked)}
-                          className="w-4 h-4 text-purple-650 rounded cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
@@ -4694,7 +4693,7 @@ const user = freshViewedUser || freshCurrentUser;
                           type="checkbox" 
                           checked={notifCats.followers}
                           onChange={(e) => toggleNotifCat('followers', e.target.checked)}
-                          className="w-4 h-4 text-purple-650 rounded cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
@@ -4708,7 +4707,7 @@ const user = freshViewedUser || freshCurrentUser;
                           type="checkbox" 
                           checked={notifCats.achievements}
                           onChange={(e) => toggleNotifCat('achievements', e.target.checked)}
-                          className="w-4 h-4 text-purple-650 rounded cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
 
@@ -4722,7 +4721,7 @@ const user = freshViewedUser || freshCurrentUser;
                           type="checkbox" 
                           checked={notifCats.dms}
                           onChange={(e) => toggleNotifCat('dms', e.target.checked)}
-                          className="w-4 h-4 text-purple-650 rounded cursor-pointer"
+                          className="appearance-none shrink-0 w-11 h-6 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#1C2FA8] dark:checked:bg-[#93A2F0] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2FA8] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
                     </div>
@@ -4849,7 +4848,7 @@ const user = freshViewedUser || freshCurrentUser;
                     <div className="bg-zinc-50 dark:bg-zinc-900/20 border border-purple-500/5 p-4 rounded-2xl space-y-4">
                       
                       {/* Conditions d'utilisation */}
-                      <div className="space-y-1 pb-3 border-b border-gray-100 dark:border-zinc-850">
+                      <div className="space-y-1 pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="flex items-center justify-between">
                           <label className="text-[11.5px] font-bold text-gray-900 dark:text-white block">Conditions Générales d'Utilisation</label>
                           <button
@@ -4867,7 +4866,7 @@ const user = freshViewedUser || freshCurrentUser;
                       </div>
 
                       {/* Politique de confidentialité */}
-                      <div className="space-y-1 pb-3 border-b border-gray-100 dark:border-zinc-850">
+                      <div className="space-y-1 pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="flex items-center justify-between">
                           <label className="text-[11.5px] font-bold text-gray-900 dark:text-white block">Politique de Confidentialité</label>
                           <button
@@ -4885,7 +4884,7 @@ const user = freshViewedUser || freshCurrentUser;
                       </div>
 
                       {/* Signaler un problème */}
-                      <div className="space-y-2 pb-1 border-b border-gray-100 dark:border-zinc-850 flex flex-col items-start gap-1">
+                      <div className="space-y-2 pb-1 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27] flex flex-col items-start gap-1">
                         <label className="text-[11.5px] font-bold text-gray-905 dark:text-white block font-sans">Signaler un problème technique</label>
                         <textarea 
                           placeholder="Décrivez le problème rencontré sur l'interface..."
@@ -5020,7 +5019,7 @@ const user = freshViewedUser || freshCurrentUser;
           onClick={() => setActiveUserListModal(null)}
         >
           <div
-            className="bg-white dark:bg-[#0E0E14] border border-gray-200 dark:border-purple-950/40 rounded-2xl max-w-sm w-full h-[380px] shadow-[0_24px_70px_rgba(0,0,0,0.65)] relative flex flex-col overflow-hidden text-left animate-scale-up"
+            className="bg-[#F6EFE3] dark:bg-[#14100D] border border-gray-200 dark:border-purple-950/40 rounded-2xl max-w-sm w-full h-[380px] shadow-[0_24px_70px_rgba(0,0,0,0.65)] relative flex flex-col overflow-hidden text-left animate-scale-up"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}

@@ -23,7 +23,7 @@ interface AuthViewProps {
 // anciennes URLs Unsplash qui pouvaient ne pas charger (réseau / CORS).
 function defaultAvatarFor(name: string): string {
   const initial = (name.trim()[0] || 'P').toUpperCase();
-  const palettes = [['#1C2FA8', '#c084fc'], ['#2563eb', '#60a5fa'], ['#db2777', '#f9a8d4'], ['#059669', '#6ee7b7']];
+  const palettes = [['#1C2FA8', '#121E6D'], ['#FF6B4A', '#E0502F'], ['#FFD84A', '#F0B92A'], ['#241A14', '#6B5A48']];
   const idx = (initial.charCodeAt(0) || 0) % palettes.length;
   const [c1, c2] = palettes[idx];
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="160" height="160" fill="url(#g)"/><text x="80" y="80" dy="0.36em" text-anchor="middle" font-family="Inter, sans-serif" font-size="78" font-weight="700" fill="#ffffff">${initial}</text></svg>`;
@@ -346,90 +346,30 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center lg:p-6 bg-white dark:bg-[#0E0E14] lg:bg-gradient-to-br lg:from-[#17123a] lg:via-[#241155] lg:to-[#0d0a1f] animate-fade-in text-gray-900 dark:text-gray-100">
-      {/* Carte de connexion CENTREE (desktop) : le split violet / blanc vit DANS
-          une carte arrondie qui flotte sur un fond sombre violet, facon page web.
-          Sur mobile, pas de carte : le formulaire occupe l'ecran normalement. */}
-      <div className="w-full lg:max-w-[1400px] lg:grid lg:grid-cols-2 lg:min-h-[640px] lg:rounded-[2rem] lg:overflow-hidden lg:shadow-2xl lg:border lg:border-purple-500/20 bg-white dark:bg-[#0E0E14]">
+    <div className="min-h-screen flex items-center justify-center lg:p-8 bg-[#F6EFE3] dark:bg-[#14100D] animate-fade-in text-[#241A14] dark:text-[#F1E8DA]">
+      <div className="w-full lg:max-w-[1240px] lg:grid lg:grid-cols-[1.05fr_1fr] lg:min-h-[640px] lg:rounded-[28px] lg:overflow-hidden lg:border-[1.5px] lg:border-[#241A14] lg:shadow-[6px_6px_0_#241A14] bg-[#F6EFE3] dark:bg-[#14100D] dark:lg:border-[#3A2F27] dark:lg:shadow-none">
 
-      {/* Panneau de MARQUE (DESKTOP >= lg) — facon page de connexion de site web,
-          inspire du modele fourni (visuel + accroche + badge), aux couleurs de
-          PLUME (degrade violet -> fuchsia sur fond sombre de l'appli). */}
-      <div className="hidden lg:flex flex-col justify-between gap-8 px-14 py-12 bg-gradient-to-br from-[#0E0E14] via-purple-800 to-fuchsia-600 text-white relative overflow-hidden">
-        {/* Halos lumineux */}
-        <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-fuchsia-400/20 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 -left-24 w-80 h-80 rounded-full bg-purple-400/20 blur-3xl pointer-events-none" />
-        <div className="absolute inset-0 opacity-[0.06] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '22px 22px' }} />
-
-        {/* NUAGES : silhouettes douces flottant dans le panneau (comme le modele),
-            en blanc tres transparent, derriere le contenu. */}
-        <svg className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="xMidYMid slice" viewBox="0 0 620 720" fill="#ffffff" aria-hidden="true">
-          <g opacity="0.10">
-            <g transform="translate(470,120)">
-              <ellipse cx="0" cy="0" rx="66" ry="38" /><ellipse cx="60" cy="14" rx="50" ry="30" />
-              <ellipse cx="-58" cy="16" rx="44" ry="28" /><rect x="-100" y="10" width="166" height="34" rx="17" />
-            </g>
-          </g>
-          <g opacity="0.08">
-            <g transform="translate(540,330)">
-              <ellipse cx="0" cy="0" rx="54" ry="30" /><ellipse cx="48" cy="12" rx="40" ry="24" />
-              <ellipse cx="-46" cy="12" rx="36" ry="22" /><rect x="-82" y="8" width="130" height="26" rx="13" />
-            </g>
-          </g>
-          <g opacity="0.07">
-            <g transform="translate(470,470)">
-              <ellipse cx="0" cy="0" rx="44" ry="26" /><ellipse cx="40" cy="10" rx="32" ry="20" />
-              <ellipse cx="-38" cy="10" rx="28" ry="18" /><rect x="-66" y="6" width="106" height="22" rx="11" />
-            </g>
-          </g>
-          <g opacity="0.06">
-            <g transform="translate(150,560)">
-              <ellipse cx="0" cy="0" rx="40" ry="24" /><ellipse cx="36" cy="9" rx="30" ry="19" />
-              <ellipse cx="-34" cy="9" rx="26" ry="17" /><rect x="-60" y="5" width="96" height="20" rx="10" />
-            </g>
-          </g>
-        </svg>
-
-        {/* Zone LOGO : le VRAI logo PLUME (plume + wordmark), variante claire. */}
-        <div className="relative z-10 -ml-2">
-          <Logo onDark size="xl" />
-        </div>
-
-        {/* Accroche promotionnelle (facon « 50% OFF »), adaptee a PLUME. */}
-        <div className="relative z-10 space-y-4 max-w-md">
-          <div>
-            <p className="font-serif font-black text-5xl leading-none tracking-tight drop-shadow-sm">100% gratuit</p>
-            <p className="font-serif font-black text-3xl leading-tight text-white/90 mt-1">pour lire &amp; écrire</p>
-          </div>
-          <p className="text-white/80 text-sm leading-relaxed">
+      {/* Panneau de MARQUE (desktop) : une page de carnet cobalt, livres poses
+          de travers, etiquettes collees, note manuscrite. */}
+      <div className="hidden lg:flex flex-col justify-between gap-8 px-14 py-12 bg-[#1C2FA8] text-[#F6EFE3] relative overflow-hidden border-r-[1.5px] border-[#241A14]">
+        <div className="absolute inset-0 opacity-[0.10] pointer-events-none" style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent 0 31px, #F6EFE3 31px 32px)' }} />
+        <div className="relative z-10 -ml-2"><Logo onDark size="xl" /></div>
+        <div className="relative z-10 max-w-md">
+          <p className="plume-hand -rotate-2 origin-left text-[28px] leading-none text-[#FFD84A]">bienvenue à l'atelier,</p>
+          <p className="mt-2 font-serif font-bold text-[56px] leading-[0.95] tracking-[-0.035em]">Lis. Écris.<br /><span className="italic font-medium text-[#FFD84A]">Raconte-toi.</span></p>
+          <p className="mt-5 text-[#DDE2FA] text-[15px] leading-relaxed">
             Des milliers de récits à dévorer, un atelier pour écrire les vôtres, et une communauté de lecteurs et d'auteurs. Votre imaginaire prend vie.
           </p>
-
-          {/* Illustration on-brand : livre ouvert + plume + étoiles (trait clair,
-              esprit du visuel du modèle). */}
-          <div className="py-2">
-            <svg viewBox="0 0 320 170" className="w-full max-w-sm h-auto text-white/85" fill="none" aria-hidden="true">
-              <path d="M40 118c40-16 80-16 120 0 40-16 80-16 120 0V64c-40-16-80-16-120 0-40-16-80-16-120 0v54Z" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round"/>
-              <path d="M160 64v54" stroke="currentColor" strokeWidth="2.5"/>
-              <path d="M64 78c22-7 44-7 72 4M64 92c22-7 44-7 72 4M184 82c22-11 44-11 72-4M184 96c22-11 44-11 72-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" opacity="0.7"/>
-              {/* Plume qui écrit */}
-              <path d="M232 40c-26 6-44 22-52 44 14-2 30-8 42-22 8-9 11-16 10-22Z" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round"/>
-              <path d="M180 92l16-16" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
-              {/* Étoiles */}
-              <path d="M96 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" fill="currentColor" opacity="0.9"/>
-              <path d="M280 112l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="currentColor" opacity="0.8"/>
-              <circle cx="52" cy="150" r="2.5" fill="currentColor" opacity="0.6"/>
-              <circle cx="268" cy="52" r="2.5" fill="currentColor" opacity="0.6"/>
-            </svg>
+          <div className="relative mt-8 h-44" aria-hidden="true">
+            <div className="absolute left-2 top-4 h-36 w-24 -rotate-6 rounded-md border-[1.5px] border-[#241A14] bg-[#FF6B4A] shadow-[3px_4px_0_#121E6D] p-3"><div className="h-1.5 w-12 rounded bg-[#241A14]/70" /><div className="mt-1.5 h-1.5 w-8 rounded bg-[#241A14]/50" /></div>
+            <div className="absolute left-24 top-0 h-40 w-28 rotate-2 rounded-md border-[1.5px] border-[#241A14] bg-[#F6EFE3] shadow-[3px_4px_0_#121E6D] p-3"><BookOpen className="h-6 w-6 text-[#1C2FA8]" /><div className="mt-14 h-1.5 w-16 rounded bg-[#241A14]/70" /><div className="mt-1.5 h-1.5 w-10 rounded bg-[#241A14]/40" /></div>
+            <div className="absolute left-52 top-6 h-32 w-24 rotate-[8deg] rounded-md border-[1.5px] border-[#241A14] bg-[#FFD84A] shadow-[3px_4px_0_#121E6D] p-3"><PenTool className="h-5 w-5 text-[#241A14]" /></div>
+            <span className="absolute left-[200px] -top-3 rotate-[-6deg] rounded-md border-[1.5px] border-[#241A14] bg-[#FFD84A] px-2.5 py-1 text-[13px] font-extrabold text-[#241A14]">100 % gratuit</span>
+            <span className="absolute left-0 bottom-0 rotate-[4deg] rounded-full border-[1.5px] border-[#241A14] bg-[#F6EFE3] px-3 py-1 text-[12px] font-extrabold text-[#241A14] inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />lecteurs &amp; auteurs</span>
           </div>
         </div>
-
-        {/* Bandeau « avantage » facon coupon du modele : CLIQUABLE -> ouvre le
-            formulaire de creation de compte. DISPARAIT une fois qu'on est deja
-            sur l'inscription (on garde sa place via `invisible` pour ne pas
-            deranger la mise en page du panneau). */}
         <div className={`relative z-10 flex items-center gap-3 ${mode === 'register' ? 'invisible' : ''}`}>
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">Nouveau ?</span>
+          <span className="plume-hand text-[22px] text-[#DDE2FA] -rotate-1">nouveau ici ?</span>
           <button
             type="button"
             onClick={() => {
@@ -437,24 +377,20 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               setSuccessMsg('');
               setMode('register');
             }}
-            className="inline-flex items-center gap-2 bg-white text-purple-700 font-black text-sm px-4 py-2 rounded-xl shadow-lg tracking-wide hover:bg-purple-50 active:scale-[0.98] transition"
+            className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#241A14] bg-[#FF6B4A] px-5 py-2.5 text-sm font-extrabold text-[#241A14] shadow-[3px_3px_0_#241A14] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition"
           >
             <Feather className="w-4 h-4" /> Inscrivez-vous maintenant
           </button>
         </div>
       </div>
 
-      {/* Colonne du FORMULAIRE (centre). Sur desktop, sa hauteur est portee par
-          la carte (pas de min-h-screen qui deborderait). */}
-      <div className="flex flex-col items-center justify-center min-h-[90vh] lg:min-h-0 py-8 px-6 lg:px-12">
+      <div className="flex flex-col items-center justify-center min-h-[90vh] lg:min-h-0 py-8 px-4 sm:px-6 lg:px-12">
 
-      {/* Brand Launcher Block — masque sur desktop (le panneau de gauche marque
-          deja PLUME) pour un formulaire epure facon site web. */}
-      <div className="text-center mb-8 lg:hidden">
+      <div className="text-center mb-7 lg:hidden">
         <div className="flex justify-center items-center mb-2">
           <Logo size="2xl" showText={true} />
         </div>
-        <p className="text-xs text-gray-500 dark:text-zinc-400 font-sans tracking-wide">
+        <p className="plume-hand -rotate-1 text-[22px] leading-tight text-[#FF6B4A]">
           Lisez, écrivez, partagez — votre imaginaire prend vie.
         </p>
       </div>
@@ -462,33 +398,32 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
       {/* Main card panel. Sur desktop : plus large, plus aere, champs et titres
           agrandis (variantes lg: ciblant les input/h2/label descendants) pour un
           vrai rendu web ; sur mobile, la carte compacte reste identique. */}
-      <div className="w-full max-w-sm lg:max-w-[420px] bg-white dark:bg-[#0E0E14] border border-gray-150 dark:border-purple-900/15 rounded-2xl p-6 lg:p-0 shadow-xl lg:shadow-none lg:border-0 lg:bg-transparent lg:dark:bg-transparent relative overflow-hidden transition-all duration-300 lg:[&_input]:py-3.5 lg:[&_input]:text-sm lg:[&_h2]:text-2xl lg:[&_label]:text-[11px]">
+      <div className="w-full max-w-sm lg:max-w-[420px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[22px] p-6 shadow-[4px_4px_0_#241A14] dark:shadow-none lg:p-0 lg:shadow-none lg:border-0 lg:bg-transparent lg:dark:bg-transparent relative overflow-hidden transition-all duration-300 lg:[&_h2]:text-[34px]">
         
         {/* Decorative Top Accent line (masque sur desktop : la carte englobante
             porte deja son propre cadre). */}
-        <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-purple-600 to-violet-850 lg:hidden" />
-
+        
         {/* Global Loading screen */}
         {isLoading && (
-          <div className="absolute inset-0 bg-white/80 dark:bg-black/80 z-50 flex flex-col items-center justify-center space-y-3">
-            <div className="w-8 h-8 rounded-full border-t-2 border-r-2 border-purple-600 animate-spin" />
-            <p className="text-[10px] uppercase font-bold tracking-widest text-[#1C2FA8]">Traitement en cours</p>
+          <div className="absolute inset-0 bg-[#F6EFE3]/90 dark:bg-[#14100D]/90 z-50 flex flex-col items-center justify-center space-y-3">
+            <div className="w-8 h-8 rounded-full border-t-2 border-r-2 border-[#1C2FA8] animate-spin" />
+            <p className="plume-hand text-[22px] text-[#1C2FA8] dark:text-[#93A2F0]">Traitement en cours…</p>
           </div>
         )}
 
         {/* 1. LOGIN MODE */}
         {mode === 'login' && (
           <div className="space-y-5 animate-fade-in">
-            <div className="text-center">
-              <h2 className="text-xl font-black tracking-tight text-gray-905 dark:text-white">Heureux de vous revoir !</h2>
-              <p className="text-[11px] text-gray-400 mt-1">Saisissez vos accès pour reprendre vos lectures.</p>
+            <div className="text-left">
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">Heureux de vous revoir !</h2>
+              <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">Saisissez vos accès pour reprendre vos lectures.</p>
             </div>
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Adresse E-mail</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Adresse E-mail</label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-3 flex items-center text-gray-400">
+                  <span className="absolute inset-y-0 left-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
                     <Mail className="w-4 h-4" />
                   </span>
                   <input
@@ -499,27 +434,27 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="nom@exemple.com"
-                    className="w-full pl-9 pr-4 py-2.5 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl text-xs focus:ring-1 focus:ring-purple-500 focus:outline-hidden"
+                    className="w-full pl-10 pr-4 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#1C2FA8]/50 focus:outline-hidden"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center">
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Mot de Passe</label>
+                  <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Mot de Passe</label>
                   <button
                     type="button"
                     onClick={() => {
                       setErrorMsg('');
                       setMode('forgot');
                     }}
-                    className="text-[9px] font-extrabold text-[#1C2FA8] dark:text-purple-400 hover:underline"
+                    className="min-h-[32px] text-[13px] font-bold text-[#1C2FA8] dark:text-[#93A2F0] underline underline-offset-4"
                   >
                     Oublié ?
                   </button>
                 </div>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-3 flex items-center text-gray-400">
+                  <span className="absolute inset-y-0 left-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
                     <Lock className="w-4 h-4" />
                   </span>
                   <input
@@ -530,12 +465,12 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-9 pr-10 py-2.5 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl text-xs focus:ring-1 focus:ring-purple-500 focus:outline-hidden"
+                    className="w-full pl-10 pr-10 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#1C2FA8]/50 focus:outline-hidden"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600"
+                    className="absolute inset-y-0 right-1 w-11 flex items-center justify-center text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -543,20 +478,20 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               </div>
 
               {errorMsg && (
-                <div className="text-[10px] p-2.5 bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 rounded-xl font-bold">
-                  ⚠️ {errorMsg}
+                <div className="text-[13px] p-3 bg-[#FFE1D8] dark:bg-[#3A1E16] border-[1.5px] border-[#241A14] dark:border-[#FF6B4A] text-[#8A2410] dark:text-[#FFB3A1] rounded-[14px] font-semibold">
+                  {errorMsg}
                 </div>
               )}
 
               {successMsg && (
-                <div className="text-[10px] p-2.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-xl font-bold">
+                <div className="text-[13px] p-3 bg-[#FFF3C4] dark:bg-[#2E2610] border-[1.5px] border-[#241A14] dark:border-[#FFD84A] text-[#241A14] dark:text-[#FFE89A] rounded-[14px] font-semibold">
                   {successMsg}
                 </div>
               )}
 
               <button
                 type="submit"
-                className="w-full py-2.5 lg:py-3.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs lg:text-sm font-black uppercase tracking-wider transition-all duration-300 transform hover:scale-[1.01] hover:shadow-lg hover:shadow-purple-500/10 flex items-center justify-center space-x-1.5 cursor-pointer"
+                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#241A14] bg-[#FF6B4A] text-[#241A14] text-[15px] font-extrabold shadow-[3px_3px_0_#241A14] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <span>S'authentifier</span>
                 <ArrowRight className="w-4 h-4" />
@@ -566,9 +501,9 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
             {GOOGLE_ENABLED && (
               <>
                 <div className="flex items-center gap-3 py-0.5">
-                  <span className="h-px flex-1 bg-gray-200 dark:bg-zinc-800" />
-                  <span className="text-[9px] uppercase tracking-widest text-gray-400 font-bold">ou</span>
-                  <span className="h-px flex-1 bg-gray-200 dark:bg-zinc-800" />
+                  <span className="h-[1.5px] flex-1 bg-[#CDBFAE] dark:bg-[#3A2F27]" />
+                  <span className="plume-hand text-[20px] text-[#6B5A48] dark:text-[#B8A992]">ou</span>
+                  <span className="h-[1.5px] flex-1 bg-[#CDBFAE] dark:bg-[#3A2F27]" />
                 </div>
                 <GoogleSignInButton
                   text="signin_with"
@@ -580,7 +515,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
             )}
 
             <div className="pt-2 text-center">
-              <p className="text-[10px] text-gray-400">
+              <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992]">
                 Nouveau membre sur Plume ?{' '}
                 <button
                   onClick={() => {
@@ -588,7 +523,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     setSuccessMsg('');
                     setMode('register');
                   }}
-                  className="font-extrabold text-[#1C2FA8] dark:text-purple-400 hover:underline"
+                  className="font-extrabold text-[#1C2FA8] dark:text-[#93A2F0] underline underline-offset-4"
                 >
                   S'inscrire gratuitement
                 </button>
@@ -600,16 +535,16 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         {/* 2. REGISTRATION MODE */}
         {mode === 'register' && (
           <div className="space-y-4 animate-fade-in">
-            <div className="text-center">
-              <h2 className="text-xl font-black tracking-tight text-gray-905 dark:text-white">Créer mon profil</h2>
-              <p className="text-[11px] text-gray-400 mt-0.5">Rejoignez l'archipel des conteurs francophones.</p>
+            <div className="text-left">
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">Créer mon profil</h2>
+              <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">Rejoignez l'archipel des conteurs francophones.</p>
             </div>
 
             <form onSubmit={handlePreRegister} className="space-y-3.5">
               <div className="space-y-1">
-                <label className="text-[9px] font-bold uppercase tracking-wider text-gray-400">Nom de plume</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Nom de plume</label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-3 flex items-center text-gray-400">
+                  <span className="absolute inset-y-0 left-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
                     <UserIcon className="w-4 h-4" />
                   </span>
                   <input
@@ -620,15 +555,15 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Alex_Plume_21"
-                    className="w-full pl-9 pr-4 py-2 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl text-xs focus:ring-1 focus:ring-purple-500 focus:outline-hidden"
+                    className="w-full pl-10 pr-4 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#1C2FA8]/50 focus:outline-hidden"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-[9px] font-bold uppercase tracking-wider text-gray-400">E-mail de contact</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">E-mail de contact</label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-3 flex items-center text-gray-400">
+                  <span className="absolute inset-y-0 left-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
                     <Mail className="w-4 h-4" />
                   </span>
                   <input
@@ -639,13 +574,13 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="contact@plume.ovh"
-                    className="w-full pl-9 pr-4 py-2 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl text-xs focus:ring-1 focus:ring-purple-500 focus:outline-hidden"
+                    className="w-full pl-10 pr-4 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#1C2FA8]/50 focus:outline-hidden"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-[9px] font-bold uppercase tracking-wider text-gray-400 font-sans">Mot de passe</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Mot de passe</label>
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -655,12 +590,12 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Min. 8 caractères (lettre + chiffre)"
-                    className="w-full px-3 pr-10 py-2 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl text-xs focus:ring-1 focus:ring-purple-500 focus:outline-hidden"
+                    className="w-full px-3 pr-10 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#1C2FA8]/50 focus:outline-hidden"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600"
+                    className="absolute inset-y-0 right-1 w-11 flex items-center justify-center text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -668,29 +603,29 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               </div>
 
               <div className="space-y-1">
-                <label className="text-[9px] font-bold uppercase tracking-wider text-gray-400">Date de naissance</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Date de naissance</label>
                 <input
                   type="date"
                   required
                   value={birthDate}
                   max={new Date().toISOString().split('T')[0]}
                   onChange={(e) => setBirthDate(e.target.value)}
-                  className="w-full px-3 py-2 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl text-xs focus:ring-1 focus:ring-purple-500 focus:outline-hidden text-gray-700 dark:text-gray-200"
+                  className="w-full px-3 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#1C2FA8]/50 focus:outline-hidden text-[#241A14] dark:text-[#F1E8DA]"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[9px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Genre</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] block mb-1">Genre</label>
                 <div className="grid grid-cols-2 gap-1.5 text-center">
                   {(['Homme', 'Femme'] as const).map((g) => (
                     <button
                       type="button"
                       key={g}
                       onClick={() => setGender(g)}
-                      className={`py-1.5 rounded-lg text-[9px] font-black uppercase transition-all tracking-wider ${
+                      className={`min-h-[44px] rounded-full text-[14px] font-bold transition-all border-[1.5px] ${
                         gender === g
-                          ? 'bg-purple-600 text-white shadow'
-                          : 'bg-gray-50 dark:bg-zinc-900 text-gray-500 border border-gray-200 dark:border-zinc-800'
+                          ? 'bg-[#1C2FA8] text-[#F6EFE3] border-[#241A14]'
+                          : 'bg-[#EFE6D6] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-transparent dark:border-[#3A2F27]'
                       }`}
                     >
                       {g}
@@ -700,17 +635,17 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               </div>
 
               <div className="space-y-1">
-                <label className="text-[9px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Type d'affinité</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] block mb-1">Type d'affinité</label>
                 <div className="grid grid-cols-2 gap-1.5 text-center">
                   {(['Lecteur', 'Auteur'] as const).map((r) => (
                     <button
                       type="button"
                       key={r}
                       onClick={() => setRole(r)}
-                      className={`py-1.5 rounded-lg text-[9px] font-black uppercase transition-all tracking-wider ${
+                      className={`min-h-[44px] rounded-full text-[14px] font-bold transition-all border-[1.5px] ${
                         role === r
-                          ? 'bg-purple-600 text-white shadow'
-                          : 'bg-gray-50 dark:bg-zinc-900 text-gray-500 border border-gray-200 dark:border-zinc-800'
+                          ? 'bg-[#1C2FA8] text-[#F6EFE3] border-[#241A14]'
+                          : 'bg-[#EFE6D6] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-transparent dark:border-[#3A2F27]'
                       }`}
                     >
                       {r}
@@ -721,8 +656,8 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
               {/* Tag/Genres choices */}
               <div className="space-y-1">
-                <label className="text-[9px] font-bold uppercase tracking-wider text-gray-400">Genres d'intérêt (Options)</label>
-                <div className="flex flex-wrap gap-1">
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Genres d'intérêt <span className="plume-hand text-[18px] font-normal text-[#FF6B4A]">facultatif</span></label>
+                <div className="flex flex-wrap gap-1.5">
                   {GENRE_OPTIONS.map((g) => {
                     const isSel = favoriteGenres.includes(g);
                     return (
@@ -730,10 +665,10 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                         type="button"
                         key={g}
                         onClick={() => handleToggleGenre(g)}
-                        className={`text-[8px] px-2 py-0.5 rounded-md font-bold transition-all border ${
+                        className={`min-h-[36px] text-[13px] px-3.5 rounded-full font-semibold transition-all border-[1.5px] ${
                           isSel
-                            ? 'bg-purple-600/15 text-purple-600 dark:text-purple-300 border-purple-500/30'
-                            : 'bg-transparent text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 border-gray-200 dark:border-[#2a2a35]'
+                            ? 'bg-[#FFD84A] text-[#241A14] border-[#241A14]'
+                            : 'bg-[#FBF7EF] dark:bg-[#1E1814] text-[#6B5A48] dark:text-[#B8A992] hover:text-[#241A14] border-[#CDBFAE] dark:border-[#3A2F27]'
                         }`}
                       >
                         {g}
@@ -744,14 +679,14 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               </div>
 
               {errorMsg && (
-                <div className="text-[10px] p-2.5 bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 rounded-xl font-bold">
-                  ⚠️ {errorMsg}
+                <div className="text-[13px] p-3 bg-[#FFE1D8] dark:bg-[#3A1E16] border-[1.5px] border-[#241A14] dark:border-[#FF6B4A] text-[#8A2410] dark:text-[#FFB3A1] rounded-[14px] font-semibold">
+                  {errorMsg}
                 </div>
               )}
 
               <button
                 type="submit"
-                className="w-full py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-300 flex items-center justify-center space-x-1.5 cursor-pointer"
+                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#241A14] bg-[#FF6B4A] text-[#241A14] text-[15px] font-extrabold shadow-[3px_3px_0_#241A14] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <span>Créer mon compte</span>
                 <Sparkles className="w-3.5 h-3.5" />
@@ -767,7 +702,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                   setErrorMsg('');
                   setMode('login');
                 }}
-                className="text-[10px] text-gray-400 hover:text-gray-600 dark:hover:text-white flex items-center justify-center space-x-1 mx-auto"
+                className="min-h-[44px] text-[14px] font-semibold text-[#6B5A48] dark:text-[#B8A992] hover:text-[#241A14] dark:hover:text-white underline underline-offset-4 flex items-center justify-center gap-1.5 mx-auto"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Déjà membre ? Se connecter</span>
@@ -779,18 +714,18 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         {/* 3. FORGOT PASSWORD MODE */}
         {mode === 'forgot' && (
           <div className="space-y-4 animate-fade-in">
-            <div className="text-center">
-              <h2 className="text-lg font-black tracking-tight text-gray-950 dark:text-white">Mot de passe oublié</h2>
-              <p className="text-[11px] text-gray-400 mt-1 leading-normal">
+            <div className="text-left">
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">Mot de passe oublié</h2>
+              <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">
                 Nous allons vous envoyer un code OTP de secours pour vérifier votre identité.
               </p>
             </div>
 
             <form onSubmit={handleRequestPasswordReset} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Saisissez votre e-mail</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Saisissez votre e-mail</label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-3 flex items-center text-gray-400">
+                  <span className="absolute inset-y-0 left-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
                     <Mail className="w-4 h-4" />
                   </span>
                   <input
@@ -801,20 +736,20 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="nom@exemple.com"
-                    className="w-full pl-9 pr-4 py-2.5 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl text-xs focus:ring-1 focus:ring-purple-500 focus:outline-hidden"
+                    className="w-full pl-10 pr-4 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#1C2FA8]/50 focus:outline-hidden"
                   />
                 </div>
               </div>
 
               {errorMsg && (
-                <div className="text-[10px] p-2.5 bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 rounded-xl font-bold">
-                  ⚠️ {errorMsg}
+                <div className="text-[13px] p-3 bg-[#FFE1D8] dark:bg-[#3A1E16] border-[1.5px] border-[#241A14] dark:border-[#FF6B4A] text-[#8A2410] dark:text-[#FFB3A1] rounded-[14px] font-semibold">
+                  {errorMsg}
                 </div>
               )}
 
               <button
                 type="submit"
-                className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-violet-800 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center space-x-1 cursor-pointer"
+                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#241A14] bg-[#FF6B4A] text-[#241A14] text-[15px] font-extrabold shadow-[3px_3px_0_#241A14] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <span>Envoyer le code OTP</span>
                 <KeyRound className="w-3.5 h-3.5" />
@@ -827,7 +762,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                   setErrorMsg('');
                   setMode('login');
                 }}
-                className="text-[10px] text-gray-400 hover:text-gray-600 dark:hover:text-white flex items-center justify-center space-x-1 mx-auto"
+                className="min-h-[44px] text-[14px] font-semibold text-[#6B5A48] dark:text-[#B8A992] hover:text-[#241A14] dark:hover:text-white underline underline-offset-4 flex items-center justify-center gap-1.5 mx-auto"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Retour au formulaire</span>
@@ -839,18 +774,18 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         {/* 3b. NEW PASSWORD MODE */}
         {mode === 'new-password' && (
           <div className="space-y-4 animate-fade-in">
-            <div className="text-center">
-              <h2 className="text-lg font-black tracking-tight text-gray-950 dark:text-white">Nouveau mot de passe</h2>
-              <p className="text-[11px] text-gray-400 mt-1 leading-normal">
+            <div className="text-left">
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">Nouveau mot de passe</h2>
+              <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">
                 Votre code OTP est validé. Créez maintenant un nouveau mot de passe.
               </p>
             </div>
 
             <form onSubmit={handleResetPassword} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Nouveau mot de passe</label>
+                <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">Nouveau mot de passe</label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-3 flex items-center text-gray-400">
+                  <span className="absolute inset-y-0 left-3.5 flex items-center text-[#6B5A48] dark:text-[#B8A992]">
                     <Lock className="w-4 h-4" />
                   </span>
                   <input
@@ -861,12 +796,12 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 8 caractères (lettre + chiffre)"
-                    className="w-full pl-9 pr-10 py-2.5 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl text-xs focus:ring-1 focus:ring-purple-500 focus:outline-hidden"
+                    className="w-full pl-10 pr-10 h-12 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#1C2FA8]/50 focus:outline-hidden"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600"
+                    className="absolute inset-y-0 right-1 w-11 flex items-center justify-center text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -874,13 +809,13 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               </div>
 
               {errorMsg && (
-                <div className="text-[10px] p-2.5 bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 rounded-xl font-bold">
-                  ⚠️ {errorMsg}
+                <div className="text-[13px] p-3 bg-[#FFE1D8] dark:bg-[#3A1E16] border-[1.5px] border-[#241A14] dark:border-[#FF6B4A] text-[#8A2410] dark:text-[#FFB3A1] rounded-[14px] font-semibold">
+                  {errorMsg}
                 </div>
               )}
 
               {successMsg && (
-                <div className="text-[10px] p-2.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-xl font-bold">
+                <div className="text-[13px] p-3 bg-[#FFF3C4] dark:bg-[#2E2610] border-[1.5px] border-[#241A14] dark:border-[#FFD84A] text-[#241A14] dark:text-[#FFE89A] rounded-[14px] font-semibold">
                   {successMsg}
                 </div>
               )}
@@ -888,7 +823,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-2.5 lg:py-3.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs lg:text-sm font-black uppercase tracking-wider flex items-center justify-center space-x-1 cursor-pointer disabled:opacity-60"
+                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#241A14] bg-[#FF6B4A] text-[#241A14] text-[15px] font-extrabold shadow-[3px_3px_0_#241A14] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <span>{isLoading ? 'Réinitialisation...' : 'Réinitialiser le mot de passe'}</span>
                 <Check className="w-4 h-4" />
@@ -903,7 +838,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                   setPassword('');
                   setMode('login');
                 }}
-                className="text-[10px] text-gray-400 hover:text-gray-600 dark:hover:text-white flex items-center justify-center space-x-1 mx-auto"
+                className="min-h-[44px] text-[14px] font-semibold text-[#6B5A48] dark:text-[#B8A992] hover:text-[#241A14] dark:hover:text-white underline underline-offset-4 flex items-center justify-center gap-1.5 mx-auto"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Retour à la connexion</span>
@@ -915,26 +850,26 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         {/* 4. OTP DOUBLE-FACTOR CONFIRMATION MODE */}
         {mode === 'otp' && (
           <div className="space-y-5 animate-fade-in">
-            <div className="text-center">
-              <div className="inline-flex p-3 rounded-full bg-purple-500/10 text-purple-600 mb-2">
+            <div className="text-left">
+              <div className="inline-flex p-3 rounded-full border-[1.5px] border-[#241A14] bg-[#FFD84A] text-[#241A14] mb-3 -rotate-6">
                 <KeyRound className="w-6 h-6" />
               </div>
-              <h2 className="text-lg font-black tracking-tight text-gray-905 dark:text-white animate-pulse">Code OTP Secret</h2>
-              <p className="text-[11px] text-gray-400 mt-1 leading-normal">
-                Saisissez le code de validation reçu à <span className="font-extrabold text-gray-600 dark:text-zinc-200">{email}</span>.
+              <h2 className="font-serif text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">Code OTP Secret</h2>
+              <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5 leading-snug">
+                Saisissez le code de validation reçu à <span className="font-bold text-[#241A14] dark:text-[#F1E8DA]">{email}</span>.
               </p>
             </div>
 
             {/* In-app visual simulation feedback helper */}
-            <div className="p-3 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200/50 dark:border-indigo-900/50 rounded-xl text-center">
-              <p className="text-[9px] font-mono leading-relaxed text-[#1C2FA8] dark:text-indigo-300">
-                📬 [E-mail envoyé]<br />
+            <div className="p-3 bg-[#DDE2FA] dark:bg-[#121E6D]/40 border-[1.5px] border-[#1C2FA8] dark:border-[#93A2F0]/50 rounded-[14px] text-left rotate-[-0.5deg]">
+              <p className="text-[13px] leading-relaxed text-[#121E6D] dark:text-[#DDE2FA]">
+                <span className="font-extrabold">E-mail envoyé.</span><br />
                 Saisissez le code de validation à 6 chiffres reçu par e-mail.
               </p>
             </div>
 
             <div className="space-y-4">
-              <div className="flex justify-center items-center space-x-2">
+              <div className="flex justify-center items-center gap-2">
                 {otpCode.map((digit, idx) => (
                   <input
                     key={idx}
@@ -948,19 +883,19 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     onKeyDown={(e) => handleOtpKeyDown(e, idx)}
                     onPaste={(e) => handleOtpPaste(e, idx)}
                     onChange={(e) => handleOtpChange(e.target.value, idx)}
-                    className="w-10 h-11 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-lg text-center text-sm font-black focus:ring-1 focus:ring-purple-505 focus:outline-hidden"
+                    className="w-11 h-14 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[12px] text-center font-serif text-[22px] font-bold focus:ring-2 focus:ring-[#1C2FA8]/50 focus:outline-hidden"
                   />
                 ))}
               </div>
 
               {errorMsg && (
-                <div className="text-[10px] p-2.5 bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 rounded-xl font-bold text-center">
-                  ⚠️ {errorMsg}
+                <div className="text-[13px] p-3 bg-[#FFE1D8] dark:bg-[#3A1E16] border-[1.5px] border-[#241A14] dark:border-[#FF6B4A] text-[#8A2410] dark:text-[#FFB3A1] rounded-[14px] font-semibold text-center">
+                  {errorMsg}
                 </div>
               )}
 
               {successMsg && (
-                <div className="text-[10px] p-2.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-xl font-bold text-center">
+                <div className="text-[13px] p-3 bg-[#FFF3C4] dark:bg-[#2E2610] border-[1.5px] border-[#241A14] dark:border-[#FFD84A] text-[#241A14] dark:text-[#FFE89A] rounded-[14px] font-semibold text-center">
                   {successMsg}
                 </div>
               )}
@@ -968,7 +903,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               <button
                 onClick={() => handleVerifyOtp()}
                 disabled={isLoading}
-                className="w-full py-2.5 bg-[#1C2FA8] hover:bg-purple-700 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center space-x-1 cursor-pointer disabled:opacity-60"
+                className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#241A14] bg-[#FF6B4A] text-[#241A14] text-[15px] font-extrabold shadow-[3px_3px_0_#241A14] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <span>Vérifier le Code</span>
                 <Check className="w-4 h-4" />
@@ -976,7 +911,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
               <button
                 onClick={handleResendOtp}
-                className="w-full text-center text-[9px] font-black uppercase text-gray-400 hover:text-purple-600 transition"
+                className="w-full min-h-[44px] text-center text-[14px] font-bold text-[#1C2FA8] dark:text-[#93A2F0] underline underline-offset-4"
               >
                 Renvoyer le code OTP
               </button>
@@ -990,7 +925,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                   // Retour vers l'étape précédente selon le contexte OTP.
                   setMode(otpReason === 'reset' ? 'forgot' : 'register');
                 }}
-                className="w-full flex items-center justify-center space-x-1 text-[11px] font-bold text-gray-500 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition pt-1"
+                className="w-full min-h-[44px] flex items-center justify-center gap-1.5 text-[14px] font-semibold text-[#6B5A48] dark:text-[#B8A992] hover:text-[#241A14] dark:hover:text-white transition"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{otpReason === 'reset' ? "Modifier l'adresse e-mail" : "Retour à l'inscription"}</span>
@@ -1001,11 +936,11 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
       </div>
 
       {/* Liens légaux (requis stores) */}
-      <p className="mt-5 text-[9px] text-gray-400 dark:text-zinc-500 text-center">
+      <p className="mt-6 max-w-sm text-[12px] leading-relaxed text-[#6B5A48] dark:text-[#B8A992] text-center">
         En continuant, vous acceptez nos{' '}
-        <a href="/terms.html" target="_blank" rel="noreferrer" className="underline hover:text-purple-600 dark:hover:text-purple-400">Conditions d'utilisation</a>
+        <a href="/terms.html" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#1C2FA8] dark:hover:text-[#93A2F0]">Conditions d'utilisation</a>
         {' '}et notre{' '}
-        <a href="/privacy.html" target="_blank" rel="noreferrer" className="underline hover:text-purple-600 dark:hover:text-purple-400">Politique de confidentialité</a>.
+        <a href="/privacy.html" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#1C2FA8] dark:hover:text-[#93A2F0]">Politique de confidentialité</a>.
       </p>
       </div>
       </div>

@@ -72,77 +72,87 @@ export default function StoryDetailView({
   const chapterNumber = (chapterId: string) => chapters.findIndex((c) => c.id === chapterId);
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black text-gray-900 dark:text-white pb-28">
+    <div className="min-h-screen bg-[#F6EFE3] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] pb-28">
       {/* En-tête */}
-      <div className="sticky top-0 z-30 bg-white/90 dark:bg-black/90 backdrop-blur-md border-b border-gray-100 dark:border-zinc-900" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
-        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center gap-3">
-          <button onClick={onBack} className="flex items-center gap-1 text-xs font-black uppercase tracking-wider text-gray-500 hover:text-purple-600 transition">
-            <ArrowLeft className="w-4 h-4" /> Retour
+      <div className="sticky top-0 z-30 bg-[#F6EFE3]/95 dark:bg-[#14100D]/95 border-b-[1.5px] border-[#241A14]/15 dark:border-[#3A2F27]" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
+        <div className="max-w-2xl mx-auto px-4 py-2 flex items-center gap-3">
+          <button onClick={onBack} className="flex min-h-[44px] items-center gap-1.5 text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA] underline-offset-4 hover:underline">
+            <ArrowLeft className="w-5 h-5" /> Retour
           </button>
           {onToggleFavorite && (
             <button
               onClick={() => onToggleFavorite(story.id)}
-              className={`ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition ${isFavorited ? 'bg-purple-600 text-white' : 'bg-gray-100 dark:bg-zinc-900 text-gray-500'}`}
+              className={`ml-auto flex min-h-[40px] items-center gap-1.5 px-3.5 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] text-[13px] font-bold transition ${isFavorited ? 'bg-[#FFD84A] text-[#241A14]' : 'bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA]'}`}
             >
-              <Bookmark className="w-3.5 h-3.5" /> {isFavorited ? 'En favori' : 'Favori'}
+              <Bookmark className="w-4 h-4" fill={isFavorited ? 'currentColor' : 'none'} /> {isFavorited ? 'En favori' : 'Favori'}
             </button>
           )}
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-7">
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
         {/* Couverture + titre */}
-        <div className="flex gap-4">
-          <img
-            src={story.cover || generateCoverDataUri(story.title)}
-            alt={story.title}
-            referrerPolicy="no-referrer"
-            className="w-28 h-40 rounded-xl object-cover border border-gray-150 dark:border-zinc-800 shadow-md shrink-0"
-          />
+        <div className="flex gap-5">
+          <div className="relative shrink-0 pt-1">
+            <img
+              src={story.cover || generateCoverDataUri(story.title)}
+              alt={story.title}
+              referrerPolicy="no-referrer"
+              className="w-[112px] h-[166px] -rotate-2 rounded-[8px] object-cover border-[1.5px] border-[#241A14] dark:border-[#3A2F27] shadow-[3px_4px_0_rgba(36,26,20,.25)]"
+            />
+            {genres[0] && (
+              <span className="absolute -bottom-2 -right-3 max-w-[120px] truncate rotate-[6deg] rounded-md bg-[#FFD84A] px-2 py-0.5 text-[11px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">{genres[0]}</span>
+            )}
+          </div>
           <div className="min-w-0 flex-1">
-            <h1 className="font-serif text-2xl font-semibold leading-tight tracking-tight text-balance">{story.title}</h1>
+            <h1 className="font-serif text-[27px] font-bold leading-[1.02] tracking-[-0.03em] text-balance">{story.title}</h1>
             <button
               onClick={() => onViewProfile?.(story.authorId)}
-              className="mt-1 text-sm text-gray-500 dark:text-gray-400 hover:text-purple-600 transition"
+              className="mt-1 min-h-[32px] text-[14px] text-[#6B5A48] dark:text-[#B8A992] underline-offset-4 hover:underline hover:text-[#1C2FA8] dark:hover:text-[#93A2F0] transition"
             >
               Par {story.authorName}
             </button>
-            {genres.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {genres.map((g) => (
-                  <span key={g} className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/12 text-purple-700 dark:text-purple-300">{g}</span>
+            {genres.length > 1 && (
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {genres.slice(1).map((g) => (
+                  <span key={g} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#EAE0CE] dark:bg-[#1E1814] border border-[#CDBFAE] dark:border-[#3A2F27]">{g}</span>
                 ))}
               </div>
             )}
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-400">
-              <span className="flex items-center gap-1"><BookOpen className="w-3 h-3" />{chapters.length} chapitre{chapters.length > 1 ? 's' : ''}</span>
-              <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{formatMinutes(storyMinutes(story))}</span>
-              <span className="flex items-center gap-1"><Eye className="w-3 h-3" />{story.reads || 0}</span>
-              <span className="flex items-center gap-1"><Heart className="w-3 h-3" />{story.likes || 0}</span>
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-bold text-[#6B5A48] dark:text-[#B8A992]">
+              <span className="flex items-center gap-1"><BookOpen className="w-3.5 h-3.5" />{chapters.length} chapitre{chapters.length > 1 ? 's' : ''}</span>
+              <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{formatMinutes(storyMinutes(story))}</span>
+              <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{story.reads || 0}</span>
+              <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" />{story.likes || 0}</span>
             </div>
           </div>
         </div>
 
         {/* Bouton principal : commencer ou reprendre */}
         {chapters.length > 0 && (
-          <button
-            onClick={() => onStartReading(hasStarted ? null : story.chapters.findIndex((c) => c.id === chapters[0]?.id))}
-            className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black uppercase tracking-wider shadow-md active:scale-[0.99] transition"
-          >
-            <Play className="w-4 h-4" />
-            {hasStarted ? `Reprendre au chapitre ${startedIndex + 1}` : 'Commencer la lecture'}
-          </button>
+          <div>
+            <button
+              onClick={() => onStartReading(hasStarted ? null : story.chapters.findIndex((c) => c.id === chapters[0]?.id))}
+              className="w-full min-h-[52px] flex items-center justify-center gap-2 px-5 rounded-full border-[1.5px] border-[#241A14] bg-[#FF6B4A] text-[#241A14] text-[15px] font-extrabold shadow-[4px_4px_0_#241A14] dark:shadow-[4px_4px_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition"
+            >
+              <Play className="w-4 h-4" fill="currentColor" />
+              {hasStarted ? `Reprendre au chapitre ${startedIndex + 1}` : 'Commencer la lecture'}
+            </button>
+            <p className="plume-hand mt-2 -rotate-1 text-center text-[20px] leading-none text-[#6B5A48] dark:text-[#B8A992]">
+              {hasStarted ? 'on garde ta page au chaud' : 'installe-toi, la première page t’attend'}
+            </p>
+          </div>
         )}
 
         {/* Synopsis */}
         {story.description?.trim() && (
-          <section>
-            <h2 className="text-[10px] font-black uppercase tracking-[0.14em] text-purple-500 mb-2">Synopsis</h2>
-            <p className={`text-sm leading-relaxed text-gray-700 dark:text-gray-300 whitespace-pre-line ${synopsisOpen ? '' : 'line-clamp-6'}`}>
+          <section className="rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#CDBFAE] dark:border-[#3A2F27] p-4">
+            <h2 className="font-serif text-[22px] font-bold tracking-[-0.02em] mb-2">Synopsis</h2>
+            <p className={`text-[15px] leading-relaxed text-[#3A2E25] dark:text-[#E3D8C7] whitespace-pre-line ${synopsisOpen ? '' : 'line-clamp-6'}`}>
               {story.description}
             </p>
             {story.description.length > 320 && (
-              <button onClick={() => setSynopsisOpen((v) => !v)} className="mt-1.5 text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:underline">
+              <button onClick={() => setSynopsisOpen((v) => !v)} className="mt-1.5 min-h-[36px] text-[13px] font-bold text-[#1C2FA8] dark:text-[#93A2F0] underline underline-offset-4">
                 {synopsisOpen ? 'Réduire' : 'Lire la suite'}
               </button>
             )}
@@ -151,19 +161,19 @@ export default function StoryDetailView({
 
         {/* Sommaire : chapitres (groupés par tome si besoin) */}
         <section>
-          <h2 className="text-[10px] font-black uppercase tracking-[0.14em] text-purple-500 mb-2">
+          <h2 className="font-serif text-[22px] font-bold tracking-[-0.02em] mb-3">
             {useTomes ? 'Tomes & chapitres' : 'Chapitres'}
           </h2>
           {chapters.length === 0 ? (
-            <p className="text-sm text-gray-400 py-6 text-center">Aucun chapitre publié pour l'instant.</p>
+            <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] py-6 text-center">Aucun chapitre publié pour l'instant.</p>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-5">
               {groups.map((g) => (
                 <div key={g.key}>
                   {g.title && (
-                    <p className="text-[11px] font-black uppercase tracking-wider text-gray-400 mb-1.5">{g.title}</p>
+                    <h3 className="font-serif italic text-[17px] font-semibold text-[#1C2FA8] dark:text-[#93A2F0] mb-2">{g.title}</h3>
                   )}
-                  <div className="rounded-2xl border border-gray-150 dark:border-zinc-800 divide-y divide-gray-100 dark:divide-zinc-900 overflow-hidden">
+                  <div className="rounded-[20px] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] divide-y divide-[#241A14]/10 dark:divide-[#3A2F27] overflow-hidden">
                     {g.items.map((ch) => {
                       const idx = chapterNumber(ch.id);
                       const isRead = readChapters.includes(ch.id);
@@ -172,16 +182,16 @@ export default function StoryDetailView({
                         <button
                           key={ch.id}
                           onClick={() => onStartReading(isCurrent ? null : story.chapters.findIndex((c) => c.id === ch.id))}
-                          className={`w-full text-left px-4 py-3 flex items-center gap-3 transition hover:bg-purple-500/5 ${isCurrent ? 'bg-purple-500/10' : ''}`}
+                          className={`w-full min-h-[56px] text-left px-4 py-3 flex items-center gap-3 transition hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C] ${isCurrent ? 'bg-[#FFF3C4] dark:bg-[#2A2312]' : ''}`}
                         >
-                          <span className={`w-6 text-[11px] font-mono shrink-0 ${isRead ? 'text-purple-500' : 'text-gray-400'}`}>
+                          <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-extrabold shrink-0 ${isRead ? 'bg-[#1C2FA8] text-[#FBF7EF] dark:bg-[#93A2F0] dark:text-[#14100D]' : 'border border-[#CDBFAE] dark:border-[#3A2F27] text-[#6B5A48] dark:text-[#B8A992]'}`}>
                             {isRead ? <Check className="w-3.5 h-3.5" /> : idx + 1}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold truncate">{ch.title}</span>
-                            <span className="block text-[10px] text-gray-400">{formatMinutes(chapterMinutes(ch))} de lecture</span>
+                            <span className="block font-serif text-[16px] font-semibold tracking-[-0.01em] truncate">{ch.title}</span>
+                            <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{formatMinutes(chapterMinutes(ch))} de lecture</span>
                           </span>
-                          {isCurrent && <span className="text-[9px] font-black uppercase text-purple-600 shrink-0">En cours</span>}
+                          {isCurrent && <span className="shrink-0 rotate-[4deg] rounded-md bg-[#FFD84A] px-1.5 py-0.5 text-[11px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">En cours</span>}
                         </button>
                       );
                     })}

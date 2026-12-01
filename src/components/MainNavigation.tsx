@@ -81,7 +81,7 @@ export default function MainNavigation({
   const notifIcon = (t: AppNotification['type']) =>
     t === 'follow' || t === 'friend' ? Users : t === 'comment' ? MessageCircle : t === 'message' ? Send : t === 'favorite' ? Star : Heart;
   const notifColor = (t: AppNotification['type']) =>
-    t === 'like' ? 'text-pink-500' : t === 'favorite' ? 'text-amber-500' : t === 'comment' ? 'text-purple-500' : t === 'message' ? 'text-blue-500' : 'text-indigo-500';
+    t === 'like' ? 'text-[#FF6B4A]' : t === 'favorite' ? 'text-[#C99A00]' : t === 'message' ? 'text-[#6B5A48] dark:text-[#B8A992]' : 'text-[#1C2FA8] dark:text-[#93A2F0]';
 
   const formatNotificationDate = (dateValue: string) => {
     const date = new Date(dateValue);
@@ -193,21 +193,21 @@ export default function MainNavigation({
                     onClick={() => setIsNotificationsOpen(false)}
                     aria-hidden="true"
                   />
-                <div className="fixed inset-x-3 top-[calc(3.5rem+env(safe-area-inset-top))] sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-80 bg-white dark:bg-[#0E0E14] border border-gray-150 dark:border-zinc-850 rounded-2xl shadow-2xl z-50 overflow-hidden animate-fade-in">
-                  <div className="px-4 py-3 border-b border-gray-100 dark:border-zinc-850 flex items-center justify-between">
+                <div className="fixed inset-x-3 top-[calc(3.5rem+env(safe-area-inset-top))] sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-[22rem] bg-[#F6EFE3] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[22px] shadow-[4px_4px_0_#241A14] dark:shadow-none z-50 overflow-hidden animate-fade-in">
+                  <div className="px-4 pt-4 pb-2 flex items-end justify-between">
                     <div>
-                      <h3 className="text-xs font-serif font-black text-gray-950 dark:text-white">Notifications</h3>
-                      <p className="text-[9px] text-zinc-400 font-mono uppercase tracking-wider">Suivis, commentaires et likes</p>
+                      <h3 className="font-serif text-[22px] font-bold leading-none tracking-[-0.03em]">Notifications</h3>
+                      <p className="plume-hand -rotate-1 mt-1 text-[18px] leading-none text-[#FF6B4A]">suivis, commentaires et likes</p>
                     </div>
                     <button
                       onClick={() => onMarkNotificationsRead?.('all')}
-                      className="text-[9px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400 hover:underline"
+                      className="min-h-[44px] px-1 text-[13px] font-bold text-[#1C2FA8] dark:text-[#93A2F0] underline underline-offset-4"
                     >
                       Tout lu
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-5 gap-1 p-2 bg-zinc-50 dark:bg-zinc-950/40">
+                  <div className="flex gap-1.5 overflow-x-auto px-3 pb-3 scrollbar-none border-b-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                     {NOTIF_CATEGORIES.map((cat) => {
                       const count = countFor(cat.types);
                       return (
@@ -217,14 +217,14 @@ export default function MainNavigation({
                             setActiveNotificationTab(cat.id);
                             onMarkNotificationsRead?.(cat.types ?? 'all');
                           }}
-                          className={`py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider transition ${
+                          className={`shrink-0 min-h-[36px] px-3 rounded-full border-[1.5px] text-[13px] font-bold transition ${
                             activeNotificationTab === cat.id
-                              ? 'bg-purple-600 text-white shadow-sm'
-                              : 'text-zinc-500 dark:text-zinc-400 hover:bg-white dark:hover:bg-zinc-900'
+                              ? 'bg-[#1C2FA8] text-[#F6EFE3] border-[#241A14]'
+                              : 'bg-[#EFE6D6] text-[#241A14] border-transparent hover:border-[#241A14] dark:bg-[#1E1814] dark:text-[#F1E8DA]'
                           }`}
                         >
                           {cat.label}
-                          {count > 0 && <span className="ml-1 opacity-80">{count}</span>}
+                          {count > 0 && <span className="ml-1 opacity-75">{count}</span>}
                         </button>
                       );
                     })}
@@ -232,9 +232,9 @@ export default function MainNavigation({
 
                   <div className="max-h-80 overflow-y-auto scrollbar-none">
                     {getVisibleNotifications().length === 0 ? (
-                      <div className="py-10 px-4 text-center text-zinc-400">
-                        <Bell className="w-8 h-8 mx-auto mb-2 text-purple-300" />
-                        <p className="text-xs font-bold">Aucune notification ici.</p>
+                      <div className="py-10 px-4 text-center text-[#6B5A48] dark:text-[#B8A992]">
+                        <Bell className="w-8 h-8 mx-auto mb-2 -rotate-12 text-[#1C2FA8] dark:text-[#93A2F0]" />
+                        <p className="font-serif text-[16px] font-bold">Aucune notification ici.</p>
                       </div>
                     ) : (
                       getVisibleNotifications().map((notification) => {
@@ -243,30 +243,30 @@ export default function MainNavigation({
                           <button
                             key={notification.id}
                             onClick={() => { onOpenNotification?.(notification); setIsNotificationsOpen(false); }}
-                            className={`w-full px-4 py-3 border-b border-gray-100 dark:border-zinc-850 flex gap-3 text-left cursor-pointer hover:bg-purple-500/10 transition ${
-                              notification.read ? 'bg-white dark:bg-[#0E0E14]' : 'bg-purple-500/5 dark:bg-purple-950/15'
+                            className={`relative w-full px-4 py-3 border-b border-[#E3D8C6] dark:border-[#3A2F27] flex gap-3 text-left cursor-pointer hover:bg-[#EFE6D6] dark:hover:bg-[#1E1814] transition ${
+                              notification.read ? 'bg-transparent' : 'bg-[#FBF7EF] dark:bg-[#1E1814] shadow-[inset_4px_0_0_#FFD84A]'
                             }`}
                           >
                             <img
                               src={notification.actorAvatar}
                               alt={notification.actorName}
-                              className="w-9 h-9 rounded-full object-cover ring-1 ring-purple-500/20 shrink-0"
+                              className="w-10 h-10 rounded-full object-cover border-[1.5px] border-[#241A14] dark:border-[#3A2F27] shrink-0"
                               referrerPolicy="no-referrer"
                             />
                             <div className="min-w-0 flex-1">
                               <div className="flex items-start justify-between gap-2">
-                                <p className="text-[11px] font-black text-zinc-850 dark:text-zinc-100 leading-snug">
+                                <p className="text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA] leading-snug">
                                   {notification.title}
                                 </p>
-                                <Icon className={`w-3.5 h-3.5 shrink-0 ${notifColor(notification.type)}`} />
+                                <Icon className={`w-4 h-4 shrink-0 ${notifColor(notification.type)}`} />
                               </div>
-                              <p className="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-300 leading-snug line-clamp-2">
+                              <p className="mt-0.5 text-[13px] text-[#6B5A48] dark:text-[#B8A992] leading-snug line-clamp-2">
                                 {notification.message}
                               </p>
                               {notification.excerpt && (
-                                <p className="mt-1 text-[9px] italic text-zinc-400 line-clamp-1">“{notification.excerpt}”</p>
+                                <p className="mt-1 font-serif text-[13px] italic text-[#6B5A48] dark:text-[#B8A992] line-clamp-1">“{notification.excerpt}”</p>
                               )}
-                              <p className="mt-1 text-[8px] text-zinc-400 font-mono">
+                              <p className="mt-1 text-[11px] text-[#6B5A48] dark:text-[#B8A992]">
                                 {formatNotificationDate(notification.createdAt)}
                               </p>
                             </div>

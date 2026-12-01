@@ -345,69 +345,71 @@ export default function HomeView({
         </section>}
 
         {featuredStory && <section aria-label="À la une">
-          <h2 className="mb-2 flex items-center gap-2 text-[15px] font-bold sm:text-lg"><Star className="h-5 w-5 fill-purple-600 text-purple-600" />À la une</h2>
-          <div className="relative isolate flex min-h-[174px] overflow-hidden rounded-[19px] bg-[#221034] shadow-md sm:min-h-[260px] lg:min-h-[320px]">
-            <img src={cover(featuredStory, 1200)} alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full scale-110 object-cover opacity-60 blur-[2px]" onError={onCoverError(featuredStory.title)} />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#190d30] via-[#29103a]/80 to-purple-800/10" />
-            <div className="relative z-10 flex w-[61%] flex-col items-start justify-center px-4 py-5 sm:px-7 sm:py-8 lg:px-10">
-              <p className="mb-2 text-[8px] font-medium uppercase tracking-[0.16em] text-purple-200 sm:text-[11px]">Votre prochaine obsession</p>
-              <h3 className="line-clamp-3 font-serif text-[clamp(24px,6vw,46px)] font-bold leading-[1.02] tracking-[-0.025em] text-white">{featuredStory.title}</h3>
-              <p className="mt-2 line-clamp-1 text-[11px] text-purple-100 sm:text-sm">{[featuredStory.genre, ...(featuredStory.tags || []).slice(0, 1)].filter(Boolean).join(' · ')}</p>
-              <button onClick={() => onSelectStory(featuredStory)} className="mt-4 flex items-center gap-1.5 rounded-full bg-[#f6efff] px-4 py-2 text-xs font-bold text-purple-800 transition hover:bg-white sm:mt-6 sm:px-5 sm:py-3 sm:text-sm">Découvrir <ChevronRight className="h-4 w-4" /></button>
+          <div className="mb-2 flex items-end gap-2">
+            <h2 className="font-serif text-[20px] font-bold tracking-[-0.02em] sm:text-2xl">À la une</h2>
+            <span className="plume-hand -rotate-2 pb-0.5 text-[19px] leading-none text-[#FF6B4A]">choisi pour toi</span>
+          </div>
+          <div className="relative isolate flex min-h-[186px] overflow-hidden rounded-[22px] border-[1.5px] border-[#241A14] bg-[#FFD84A] shadow-[4px_4px_0_#241A14] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:shadow-none sm:min-h-[260px] lg:min-h-[300px]">
+            <div className="absolute -right-10 -top-10 -z-10 h-44 w-44 rounded-full bg-[#FF6B4A] opacity-90 dark:opacity-30 sm:h-64 sm:w-64" aria-hidden="true" />
+            <div className="relative z-10 flex w-[60%] flex-col items-start justify-center px-4 py-5 sm:px-7 sm:py-8 lg:px-10">
+              <span className="mb-2 rotate-[-4deg] rounded-md border-[1.5px] border-[#241A14] bg-[#FBF7EF] px-2 py-0.5 text-[11px] font-extrabold text-[#241A14] sm:text-xs">Votre prochaine obsession</span>
+              <h3 className="line-clamp-3 font-serif text-[clamp(24px,6vw,46px)] font-bold leading-[1.02] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">{featuredStory.title}</h3>
+              <p className="mt-2 line-clamp-1 text-[12px] font-medium text-[#6B5A48] dark:text-[#B8A992] sm:text-sm">{[featuredStory.genre, ...(featuredStory.tags || []).slice(0, 1)].filter(Boolean).join(' · ')}</p>
+              <button onClick={() => onSelectStory(featuredStory)} className="mt-4 flex min-h-[44px] items-center gap-1.5 rounded-full border-[1.5px] border-[#241A14] bg-[#1C2FA8] px-5 text-[13px] font-extrabold text-[#F6EFE3] transition hover:bg-[#17268A] sm:mt-6 sm:text-sm">Découvrir <ChevronRight className="h-4 w-4" /></button>
             </div>
-            <div className="pointer-events-none absolute bottom-[8%] right-[5%] top-[9%] w-[33%]" style={{ perspective: '800px' }}>
-              <img src={cover(featuredStory, 500)} alt={`Couverture de ${featuredStory.title}`} onError={onCoverError(featuredStory.title)} className="h-full w-full rounded-r-lg border-l-[3px] border-white/20 object-cover shadow-[8px_12px_20px_#0009]" style={{ transform: 'rotateY(-15deg) rotate(7deg)' }} />
+            <div className="pointer-events-none absolute bottom-[10%] right-[6%] top-[10%] w-[30%]">
+              <img src={cover(featuredStory, 500)} alt={`Couverture de ${featuredStory.title}`} onError={onCoverError(featuredStory.title)} className="h-full w-full rotate-[4deg] rounded-[8px] border-[1.5px] border-[#241A14] object-cover shadow-[4px_5px_0_rgba(36,26,20,.35)]" />
             </div>
           </div>
         </section>}
 
         <section aria-label="Pour vous">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-[15px] font-bold sm:text-lg"><Compass className="h-5 w-5 text-purple-600" />Pour vous</h2>
-            <button onClick={() => onOpenLibrary?.()} className="flex items-center gap-1 text-xs font-medium text-purple-700 dark:text-purple-400">Tout voir<ChevronRight className="h-4 w-4" /></button>
+            <h2 className="font-serif text-[20px] font-bold tracking-[-0.02em] sm:text-2xl">Pour vous</h2>
+            <button onClick={() => onOpenLibrary?.()} className="flex min-h-[44px] items-center gap-1 text-[13px] font-bold text-[#1C2FA8] underline underline-offset-4 dark:text-[#93A2F0]">Tout voir<ChevronRight className="h-4 w-4" /></button>
           </div>
-          <div aria-label="Filtrer par genre" className="mb-3 flex gap-2 overflow-x-auto pb-0.5 scrollbar-none">
-            {genres.map(genre => <button key={genre} aria-pressed={genreFilter === genre} onClick={() => setGenreFilter(genre)} className={`shrink-0 rounded-full px-5 py-1.5 text-[11px] font-medium transition ${genreFilter === genre ? 'bg-gradient-to-r from-purple-600 to-[#a600f5] text-white' : 'bg-[#EAE0CE] text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400'}`}>{genre}</button>)}
+          <div aria-label="Filtrer par genre" className="mb-4 flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+            {genres.map(genre => <button key={genre} aria-pressed={genreFilter === genre} onClick={() => setGenreFilter(genre)} className={`min-h-[36px] shrink-0 rounded-full border-[1.5px] px-4 text-[13px] font-bold transition ${genreFilter === genre ? 'border-[#241A14] bg-[#1C2FA8] text-[#F6EFE3]' : 'border-transparent bg-[#EAE0CE] text-[#241A14] hover:border-[#241A14] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#F1E8DA]'}`}>{genre}</button>)}
           </div>
-          {visibleBooks.length ? <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:gap-x-5 lg:grid-cols-5">
-            {visibleBooks.map(story => <article key={story.id} className="min-w-0">
-              <button onClick={() => onSelectStory(story)} className="block w-full text-left transition hover:-translate-y-1" aria-label={`Découvrir ${story.title}`}>
-                <img src={cover(story)} alt={story.title} onError={onCoverError(story.title)} loading="lazy" className="aspect-[0.78] w-full rounded-[10px] bg-zinc-100 object-cover shadow-sm dark:bg-zinc-900" />
-                <h3 className="mt-1.5 line-clamp-2 font-serif text-[12px] font-bold leading-snug sm:text-base">{story.title}</h3>
+          {visibleBooks.length ? <div className="grid grid-cols-3 gap-x-3 gap-y-6 sm:gap-x-5 lg:grid-cols-5">
+            {visibleBooks.map((story, i) => <article key={story.id} className="min-w-0">
+              <button onClick={() => onSelectStory(story)} className="group block w-full text-left" aria-label={`Découvrir ${story.title}`}>
+                <img src={cover(story)} alt={story.title} onError={onCoverError(story.title)} loading="lazy" className={`aspect-[0.78] w-full rounded-[7px] border-[1.5px] border-[#241A14] bg-[#EFE6D6] object-cover shadow-[3px_4px_0_rgba(36,26,20,.25)] transition group-hover:-translate-y-1 group-hover:rotate-0 dark:border-[#3A2F27] dark:bg-[#1E1814] ${i % 3 === 0 ? '-rotate-2' : i % 3 === 1 ? 'rotate-1' : '-rotate-1'}`} />
+                <h3 className="mt-2 line-clamp-2 font-serif text-[13px] font-bold leading-snug tracking-[-0.01em] sm:text-base">{story.title}</h3>
               </button>
-              <button onClick={() => onViewProfile?.(story.authorId)} className="mt-0.5 block max-w-full truncate text-left text-[10px] text-zinc-400 hover:text-purple-600 sm:text-xs">{story.authorName}</button>
-              <div className="mt-1.5 flex items-center gap-2 text-[9px] text-zinc-400 sm:gap-3 sm:text-xs"><span className="flex items-center gap-1"><Eye className="h-3 w-3" />{formatStat(story.reads || story.views || 0)}</span><span className="flex items-center gap-1"><Heart className="h-3 w-3" />{formatStat(story.likes || 0)}</span></div>
+              <button onClick={() => onViewProfile?.(story.authorId)} className="mt-0.5 block max-w-full truncate text-left text-[11px] text-[#6B5A48] hover:text-[#1C2FA8] dark:text-[#B8A992] sm:text-xs">{story.authorName}</button>
+              <div className="mt-1 flex items-center gap-2 text-[11px] text-[#6B5A48] dark:text-[#B8A992] sm:gap-3 sm:text-xs"><span className="flex items-center gap-1"><Eye className="h-3 w-3" />{formatStat(story.reads || story.views || 0)}</span><span className="flex items-center gap-1"><Heart className="h-3 w-3 text-[#FF6B4A]" />{formatStat(story.likes || 0)}</span></div>
             </article>)}
-          </div> : <div className="rounded-2xl bg-purple-50/60 p-6 text-center text-sm text-zinc-500 dark:bg-purple-950/20">{publishedStories.length ? 'Aucun récit dans ce genre pour le moment.' : 'Les premières histoires arrivent bientôt. Votre prochain coup de cœur vous attend ici.'}</div>}
+          </div> : <div className="rounded-[20px] border-[1.5px] border-dashed border-[#CDBFAE] bg-[#FBF7EF] p-6 text-center text-[14px] text-[#6B5A48] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#B8A992]">{publishedStories.length ? 'Aucun récit dans ce genre pour le moment.' : 'Les premières histoires arrivent bientôt. Votre prochain coup de cœur vous attend ici.'}</div>}
         </section>
       {/* SECTION: LIVRES TÉLÉCHARGÉS (disponibles hors ligne) */}
       {offlineBooks.length > 0 && (
         <section className="space-y-3">
-          <h3 className="font-extrabold text-[10px] uppercase tracking-widest text-emerald-600 dark:text-emerald-400 flex items-center space-x-1.5">
-            <Download className="w-3.5 h-3.5" />
-            <span>Disponibles hors ligne ({offlineBooks.length})</span>
-          </h3>
+          <h2 className="flex items-center gap-2 font-serif text-[20px] font-bold tracking-[-0.02em] sm:text-2xl">
+            <Download className="h-5 w-5 text-[#1C2FA8] dark:text-[#93A2F0]" />
+            <span>Disponibles hors ligne <span className="plume-hand text-[20px] font-normal text-[#FF6B4A]">({offlineBooks.length})</span></span>
+          </h2>
           <div className="flex space-x-3 overflow-x-auto pb-2 scrollbar-none lg:grid lg:grid-cols-5 lg:gap-4 lg:space-x-0 lg:overflow-visible">
             {offlineBooks.map((book) => (
               <div key={book.id} className="w-32 flex-shrink-0 lg:w-auto relative">
                 <div
                   onClick={() => onSelectStory(book)}
-                  className="aspect-[2/3] w-full rounded-xl overflow-hidden cursor-pointer bg-gray-100 dark:bg-zinc-900 border border-emerald-500/20 relative group"
+                  className="aspect-[2/3] w-full rounded-[7px] overflow-hidden cursor-pointer bg-[#EFE6D6] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] shadow-[3px_4px_0_rgba(36,26,20,.25)] relative group"
                 >
                   {book.cover && (
                     <img src={optimizedImage(book.cover, 220)} alt={book.title} onError={onCoverError(book.title)} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                   )}
-                  <span className="absolute top-1 left-1 text-[7px] bg-emerald-600 text-white font-black px-1.5 py-0.5 rounded uppercase shadow">Hors ligne</span>
+                  <span className="absolute top-1.5 left-1.5 rotate-[-5deg] text-[10px] bg-[#FFD84A] text-[#241A14] border border-[#241A14] font-extrabold px-1.5 py-0.5 rounded">Hors ligne</span>
                   <button
                     onClick={(e) => { e.stopPropagation(); removeDownload(book.id); }}
-                    className="absolute top-1 right-1 p-1 rounded-lg bg-black/50 text-white hover:bg-red-600 transition"
+                    className="absolute top-1 right-1 p-1.5 rounded-full bg-[#FBF7EF] border border-[#241A14] text-[#241A14] hover:bg-[#FF6B4A] transition"
                     title="Retirer le téléchargement"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
                 </div>
-                <h4 onClick={() => onSelectStory(book)} className="mt-1.5 text-[11px] font-black text-gray-950 dark:text-gray-50 line-clamp-1 cursor-pointer hover:text-purple-600">{book.title}</h4>
-                <p className="text-[9px] text-gray-400 line-clamp-1">{book.authorName}</p>
+                <h4 onClick={() => onSelectStory(book)} className="mt-1.5 font-serif text-[13px] font-bold line-clamp-1 cursor-pointer hover:text-[#1C2FA8]">{book.title}</h4>
+                <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] line-clamp-1">{book.authorName}</p>
               </div>
             ))}
           </div>

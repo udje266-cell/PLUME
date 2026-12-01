@@ -67,67 +67,67 @@ export default function AdminDashboard({
   const aggregateVols = stories.reduce((sum, s) => sum + s.views, 0);
 
   return (
-    <div className="lg:max-w-none mx-auto px-4 sm:px-6 lg:px-10 xl:px-16 py-8 space-y-8 animate-fade-in text-left">
+    <div className="lg:max-w-none mx-auto px-4 sm:px-6 lg:px-10 xl:px-16 py-8 space-y-8 animate-fade-in text-left text-[#241A14] dark:text-[#F1E8DA]">
       
       {/* Intro banner */}
       <div>
-        <h1 className="text-2xl md:text-3xl font-sans font-bold text-gray-900 dark:text-white flex items-center space-x-2">
-          <ShieldCheck className="w-7 h-7 text-purple-600" />
+        <h1 className="font-serif text-[28px] md:text-[38px] font-bold leading-[1.02] tracking-[-0.035em] flex items-center gap-3">
+          <ShieldCheck className="w-8 h-8 shrink-0 -rotate-6 text-[#1C2FA8] dark:text-[#93A2F0]" />
           <span>Panneau de Modération Administrative</span>
         </h1>
-        <p className="text-xs text-gray-400 mt-1">
+        <p className="plume-hand -rotate-1 origin-left text-[20px] leading-tight text-[#6B5A48] dark:text-[#B8A992] mt-2 max-w-2xl">
           Supervisez la sécurité de PLUME, attribuez les certifications d'authenticité, et traitez les signalements communautaires.
         </p>
       </div>
 
       {/* Global Analytics Board */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         
         <button
           id="stat-card-members"
           type="button"
           onClick={() => goToSegment('users-management')}
-          className="text-left bg-white dark:bg-[#0E0E14] border border-[#ecebf6] dark:border-purple-900/15 rounded-2xl p-5 transition hover:border-purple-500/50 hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-500/40"
+          className="text-left bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[20px] p-5 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#241A14] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1C2FA8]/50"
         >
-          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Membres Actifs</span>
-          <p className="text-2xl font-bold font-mono text-gray-900 dark:text-white mt-1.5">{allUsers.length}</p>
-          <div className="text-[9px] text-purple-500/80 mt-1 font-semibold">Cliquez pour gérer les comptes →</div>
+          <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992] block">Membres Actifs</span>
+          <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] mt-2">{allUsers.length}</p>
+          <div className="text-[12px] text-[#1C2FA8] dark:text-[#93A2F0] mt-1.5 font-bold">Cliquez pour gérer les comptes →</div>
         </button>
 
-        <div className="bg-white dark:bg-[#0E0E14] border border-[#ecebf6] dark:border-purple-900/15 rounded-2xl p-5">
-          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Publications Globales</span>
-          <p className="text-2xl font-bold font-mono text-gray-900 dark:text-white mt-1.5">{stories.length}</p>
-          <div className="text-[9px] text-gray-455 mt-1">{(() => { const n = stories.filter(s => s.status === 'Publié').length; return `${n} récit${n > 1 ? 's' : ''} publié${n > 1 ? 's' : ''}`; })()}</div>
+        <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[20px] p-5">
+          <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992] block">Publications Globales</span>
+          <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] mt-2">{stories.length}</p>
+          <div className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] mt-1">{(() => { const n = stories.filter(s => s.status === 'Publié').length; return `${n} récit${n > 1 ? 's' : ''} publié${n > 1 ? 's' : ''}`; })()}</div>
         </div>
 
         <button
           id="stat-card-reports"
           type="button"
           onClick={() => goToSegment('moderation')}
-          className="text-left bg-white dark:bg-[#0E0E14] border border-[#ecebf6] dark:border-purple-900/15 rounded-2xl p-5 transition hover:border-purple-500/50 hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-500/40"
+          className="relative text-left bg-[#FFD84A] border-[1.5px] border-[#241A14] rounded-[20px] p-5 shadow-[4px_4px_0_#241A14] transition hover:-translate-y-0.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1C2FA8]/50"
         >
-          <span className="text-[10px] font-bold text-purple-650 dark:text-purple-400 uppercase tracking-wider block">Signalements Actifs</span>
-          <p className="text-2xl font-bold font-mono text-purple-600 mt-1.5">{flaggedStories.length + flaggedUsers.length}</p>
-          <div className="text-[9px] text-purple-500/80 mt-1 font-semibold">Cliquez pour traiter les signalements →</div>
+          <span className="text-[13px] font-bold text-[#241A14] block">Signalements Actifs</span>
+          <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] mt-2">{flaggedStories.length + flaggedUsers.length}</p>
+          <div className="text-[12px] text-[#241A14] mt-1.5 font-bold">Cliquez pour traiter les signalements →</div>
         </button>
 
-        <div className="bg-white dark:bg-[#0E0E14] border border-[#ecebf6] dark:border-purple-900/15 rounded-2xl p-5">
-          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Lectures Cumulées</span>
-          <p className="text-2xl font-bold font-mono text-gray-900 dark:text-white mt-1.5">{aggregateVols}</p>
-          <div className="text-[9px] text-gray-455 mt-1">Vues de chapitres cumulées</div>
+        <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[20px] p-5">
+          <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992] block">Lectures Cumulées</span>
+          <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] mt-2">{aggregateVols}</p>
+          <div className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] mt-1">Vues de chapitres cumulées</div>
         </div>
 
       </div>
 
       {/* Navigation Tabs between Moderation and Users */}
-      <div ref={segmentRef} className="flex bg-gray-100 dark:bg-black p-1 rounded-xl self-start w-fit border border-gray-200/50 dark:border-purple-900/15">
+      <div ref={segmentRef} className="flex flex-wrap gap-2 scroll-mt-4">
         <button
           id="admin-tab-moderation"
           onClick={() => setActiveSegment('moderation')}
-          className={`flex items-center space-x-1.5 px-5 py-2.5 rounded-lg text-xs font-bold transition-all ${
+          className={`flex min-h-[44px] items-center gap-1.5 px-5 py-2 rounded-full border-[1.5px] text-[14px] font-bold transition-all ${
             activeSegment === 'moderation'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'text-gray-600 dark:text-gray-400 hover:text-purple-600'
+              ? 'bg-[#1C2FA8] text-[#F6EFE3] border-[#241A14]'
+              : 'bg-[#EFE6D6] text-[#241A14] border-transparent hover:border-[#241A14] dark:bg-[#1E1814] dark:text-[#F1E8DA] dark:border-[#3A2F27]'
           }`}
         >
           <ShieldAlert className="w-4 h-4" />
@@ -137,10 +137,10 @@ export default function AdminDashboard({
         <button
           id="admin-tab-users"
           onClick={() => setActiveSegment('users-management')}
-          className={`flex items-center space-x-1.5 px-5 py-2.5 rounded-lg text-xs font-bold transition-all ${
+          className={`flex min-h-[44px] items-center gap-1.5 px-5 py-2 rounded-full border-[1.5px] text-[14px] font-bold transition-all ${
             activeSegment === 'users-management'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'text-gray-600 dark:text-gray-400 hover:text-purple-600'
+              ? 'bg-[#1C2FA8] text-[#F6EFE3] border-[#241A14]'
+              : 'bg-[#EFE6D6] text-[#241A14] border-transparent hover:border-[#241A14] dark:bg-[#1E1814] dark:text-[#F1E8DA] dark:border-[#3A2F27]'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -155,16 +155,16 @@ export default function AdminDashboard({
           
           {/* SECTION : HISTOIRES SIGNALÉES */}
           <div className="space-y-4">
-            <h3 className="font-sans font-bold text-xs text-purple-600 dark:text-purple-400 uppercase tracking-wider border-b border-purple-500/10 pb-2 flex items-center space-x-2">
+            <h3 className="font-serif text-[22px] font-bold tracking-[-0.02em] border-b-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] pb-2 flex items-center gap-2">
               <ShieldAlert className="w-4 h-4" />
               <span>Histoires Signalées ({flaggedStories.length})</span>
             </h3>
 
             {flaggedStories.length === 0 ? (
-              <div className="bg-white dark:bg-[#0E0E14] border border-gray-200/60 dark:border-purple-900/15 rounded-2xl py-8 text-center min-h-[140px] flex flex-col justify-center items-center">
-                <CheckCircle className="w-8 h-8 text-purple-500/70 mb-2" />
-                <h4 className="font-sans font-bold text-xs text-gray-800 dark:text-white leading-tight">Aucun récit signalé</h4>
-                <p className="text-[10px] text-gray-400 mt-0.5">Félicitations ! Tous les récits respectent pleinement la charte de PLUME.</p>
+              <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] rounded-[20px] py-8 text-center min-h-[140px] flex flex-col justify-center items-center">
+                <CheckCircle className="w-8 h-8 -rotate-6 text-[#1C2FA8] dark:text-[#93A2F0] mb-2" />
+                <h4 className="font-serif text-[18px] font-bold leading-tight">Aucun récit signalé</h4>
+                <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1">Félicitations ! Tous les récits respectent pleinement la charte de PLUME.</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -172,31 +172,31 @@ export default function AdminDashboard({
                   <div 
                     key={story.id} 
                     id={`flagged-story-admin-card-${story.id}`}
-                    className="bg-white dark:bg-[#0E0E14] border-l-4 border-purple-600 rounded-2xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-xs border-r border-t border-b border-gray-150 dark:border-purple-900/15"
+                    className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[20px] p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-[4px_4px_0_#FF6B4A] dark:shadow-none"
                   >
                     
                     {/* Left part: details on why the story is flagged */}
                     <div className="space-y-2 flex-1 text-left">
                       <div className="flex items-center space-x-2">
-                        <span className="text-[10px] font-bold text-purple-600 dark:text-purple-405 uppercase tracking-widest bg-purple-500/10 dark:bg-purple-950/40 px-2 py-0.5 rounded-md">
+                        <span className="inline-block rotate-[-3deg] text-[12px] font-extrabold text-[#241A14] bg-[#FF6B4A] border-[1.5px] border-[#241A14] px-2 py-0.5 rounded-md">
                           Récit Signalé
                         </span>
-                        <span className="text-xs font-mono text-gray-400">ID: {story.id}</span>
+                        <span className="text-[12px] font-mono text-[#6B5A48] dark:text-[#B8A992]">ID: {story.id}</span>
                       </div>
 
-                      <h4 className="text-sm font-bold text-gray-900 dark:text-white tracking-tight">{story.title}</h4>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 leading-normal line-clamp-2">
+                      <h4 className="font-serif text-[18px] font-bold tracking-[-0.02em]">{story.title}</h4>
+                      <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] leading-normal line-clamp-2">
                         Synopsis: {story.description}
                       </p>
 
-                      <div className="p-3 bg-purple-500/5 dark:bg-purple-950/15 border border-purple-500/10 dark:border-purple-900/25 rounded-xl">
-                        <p className="text-xs text-purple-700 dark:text-purple-300 font-semibold leading-relaxed">
-                          <strong className="uppercase font-sans tracking-wide text-[10px] mr-1 block sm:inline">Motif du signalement :</strong>
+                      <div className="p-3 bg-[#FFF3C4] dark:bg-[#2E2610] border-[1.5px] border-dashed border-[#241A14]/40 dark:border-[#FFD84A]/40 rounded-[14px]">
+                        <p className="text-[14px] text-[#241A14] dark:text-[#FFE89A] leading-relaxed">
+                          <strong className="font-bold mr-1 block sm:inline">Motif du signalement :</strong>
                           {story.flagReason || 'Aucun motif de signalement spécifié.'}
                         </p>
                       </div>
 
-                      <div className="flex items-center space-x-2 text-[10px] text-gray-400">
+                      <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#6B5A48] dark:text-[#B8A992]">
                         <span>Auteur : <strong>{story.authorName}</strong></span>
                         <span>•</span>
                         <span>Genre : <strong>{story.genre}</strong></span>
@@ -204,14 +204,14 @@ export default function AdminDashboard({
                     </div>
 
                     {/* Actions buttons panel */}
-                    <div className="flex items-center space-x-2 w-full md:w-auto justify-end flex-shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end flex-shrink-0">
                       <button
                         id={`dismiss-flag-btn-${story.id}`}
                         onClick={() => {
                           onDismissFlag(story.id);
                           alert(`Le signalement de "${story.title}" a été annulé avec succès.`);
                         }}
-                        className="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white border border-purple-600 rounded-xl text-xs font-bold transition flex items-center space-x-1 cursor-pointer"
+                        className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#241A14] bg-[#FBF7EF] text-[#241A14] hover:bg-[#FFD84A] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Rétablir le récit</span>
@@ -224,7 +224,7 @@ export default function AdminDashboard({
                             onDeleteStory(story.id);
                           }
                         }}
-                        className="px-3.5 py-2 bg-black hover:bg-purple-950 text-white border border-purple-900/40 rounded-xl text-xs font-bold transition flex items-center space-x-1 cursor-pointer"
+                        className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#241A14] bg-[#241A14] text-[#F6EFE3] hover:bg-[#B3361A] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer dark:border-[#FF6B4A]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Supprimer le récit</span>
@@ -239,16 +239,16 @@ export default function AdminDashboard({
 
           {/* SECTION : COMPTES D'UTILISATEURS SIGNALÉS */}
           <div className="space-y-4 pt-4">
-            <h3 className="font-sans font-bold text-xs text-purple-600 dark:text-purple-400 uppercase tracking-wider border-b border-purple-500/10 pb-2 flex items-center space-x-2">
+            <h3 className="font-serif text-[22px] font-bold tracking-[-0.02em] border-b-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] pb-2 flex items-center gap-2">
               <Users className="w-4 h-4" />
               <span>Comptes d'Utilisateurs Signalés ({flaggedUsers.length})</span>
             </h3>
 
             {flaggedUsers.length === 0 ? (
-              <div className="bg-white dark:bg-[#0E0E14] border border-gray-200/60 dark:border-purple-900/15 rounded-2xl py-8 text-center min-h-[140px] flex flex-col justify-center items-center">
-                <CheckCircle className="w-8 h-8 text-purple-600/70 mb-2" />
-                <h4 className="font-sans font-bold text-xs text-gray-800 dark:text-white leading-tight">Aucun compte signalé</h4>
-                <p className="text-[10px] text-gray-400 mt-0.5">Tous les membres de PLUME se comportent de manière exemplaire.</p>
+              <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] rounded-[20px] py-8 text-center min-h-[140px] flex flex-col justify-center items-center">
+                <CheckCircle className="w-8 h-8 -rotate-6 text-[#1C2FA8] dark:text-[#93A2F0] mb-2" />
+                <h4 className="font-serif text-[18px] font-bold leading-tight">Aucun compte signalé</h4>
+                <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1">Tous les membres de PLUME se comportent de manière exemplaire.</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -256,51 +256,51 @@ export default function AdminDashboard({
                   <div 
                     key={user.id} 
                     id={`flagged-user-admin-card-${user.id}`}
-                    className="bg-white dark:bg-[#0E0E14] border-l-4 border-purple-600 rounded-2xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-xs border-r border-t border-b border-gray-150 dark:border-purple-900/15"
+                    className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[20px] p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-[4px_4px_0_#FF6B4A] dark:shadow-none"
                   >
                     
                     {/* Left part: details on why the user is flagged */}
                     <div className="space-y-2 flex-1 text-left">
                       <div className="flex items-center space-x-2">
-                        <span className="text-[10px] font-bold text-purple-600 dark:text-purple-405 uppercase tracking-widest bg-purple-500/10 dark:bg-purple-950/40 px-2 py-0.5 rounded-md">
+                        <span className="inline-block rotate-[-3deg] text-[12px] font-extrabold text-[#241A14] bg-[#FF6B4A] border-[1.5px] border-[#241A14] px-2 py-0.5 rounded-md">
                           Compte Signalé
                         </span>
-                        <span className="text-xs font-mono text-gray-400">ID: {user.id}</span>
+                        <span className="text-[12px] font-mono text-[#6B5A48] dark:text-[#B8A992]">ID: {user.id}</span>
                       </div>
 
                       <div className="flex items-center space-x-3">
                         <img
                           src={user.avatar}
                           alt={user.username}
-                          className="w-10 h-10 rounded-full object-cover ring-2 ring-purple-600/10"
+                          className="w-11 h-11 rounded-full object-cover border-[1.5px] border-[#241A14] dark:border-[#3A2F27]"
                           referrerPolicy="no-referrer"
                         />
                         <div>
-                          <h4 className="text-sm font-bold text-gray-950 dark:text-white tracking-tight flex items-center space-x-1.5 leading-none">
+                          <h4 className="font-serif text-[17px] font-bold tracking-[-0.02em] flex items-center gap-1.5 leading-none">
                             <span>{user.username}</span>
                             {user.isVerified && <VerifiedBadge size="sm" />}
                           </h4>
-                          <span className="text-[10px] text-zinc-400">{user.email} • Rôle : {displayRole(user.role)}</span>
+                          <span className="text-[13px] text-[#6B5A48] dark:text-[#B8A992]">{user.email} • Rôle : {displayRole(user.role)}</span>
                         </div>
                       </div>
 
-                      <div className="p-3 bg-purple-500/5 dark:bg-purple-950/15 border border-purple-500/10 dark:border-purple-900/25 rounded-xl">
-                        <p className="text-xs text-purple-700 dark:text-purple-300 font-semibold leading-relaxed">
-                          <strong className="uppercase font-sans tracking-wide text-[10px] mr-1 block sm:inline">Motif du signalement :</strong>
+                      <div className="p-3 bg-[#FFF3C4] dark:bg-[#2E2610] border-[1.5px] border-dashed border-[#241A14]/40 dark:border-[#FFD84A]/40 rounded-[14px]">
+                        <p className="text-[14px] text-[#241A14] dark:text-[#FFE89A] leading-relaxed">
+                          <strong className="font-bold mr-1 block sm:inline">Motif du signalement :</strong>
                           {user.flagReason || 'Aucun motif de signalement spécifié.'}
                         </p>
                       </div>
                     </div>
 
                     {/* Actions buttons panel */}
-                    <div className="flex items-center space-x-2 w-full md:w-auto justify-end flex-shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end flex-shrink-0">
                       <button
                         id={`dismiss-user-flag-btn-${user.id}`}
                         onClick={() => {
                           onDismissUserFlag(user.id);
                           alert(`Le signalement du compte de @${user.username} a été absous avec succès.`);
                         }}
-                        className="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white border border-purple-600 rounded-xl text-xs font-bold transition flex items-center space-x-1 cursor-pointer"
+                        className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#241A14] bg-[#FBF7EF] text-[#241A14] hover:bg-[#FFD84A] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Rétablir le compte</span>
@@ -314,7 +314,7 @@ export default function AdminDashboard({
                             alert(`Le compte de @${user.username} a été banni avec succès.`);
                           }
                         }}
-                        className="px-3.5 py-2 bg-black hover:bg-purple-950 text-white border border-purple-900/40 rounded-xl text-xs font-bold transition flex items-center space-x-1 cursor-pointer"
+                        className="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#241A14] bg-[#241A14] text-[#F6EFE3] hover:bg-[#B3361A] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer dark:border-[#FF6B4A]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Bannir le compte</span>
@@ -331,11 +331,11 @@ export default function AdminDashboard({
       ) : (
         /* AUTHORS LIST / VERIFY CERTIFICATIONS */
         <div className="space-y-4">
-          <h3 className="font-sans font-bold text-xs text-gray-400 uppercase tracking-wider block">
+          <h3 className="font-serif text-[22px] font-bold tracking-[-0.02em] block">
             Attribution des certifications d'Authenticité Plume
           </h3>
 
-          <div className="bg-white dark:bg-[#0E0E14] border border-gray-200/50 dark:border-purple-900/15 rounded-2xl overflow-hidden divide-y divide-[#ecebf6]/30 dark:divide-purple-900/15">
+          <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[20px] overflow-hidden divide-y divide-[#E3D8C6] dark:divide-[#3A2F27]">
             {allUsers.map((user) => {
               return (
                 <div 
@@ -349,36 +349,36 @@ export default function AdminDashboard({
                     <img
                       src={user.avatar}
                       alt={user.username}
-                      className="w-10 h-10 rounded-full object-cover ring-2 ring-purple-600/10"
+                      className="w-11 h-11 rounded-full object-cover border-[1.5px] border-[#241A14] dark:border-[#3A2F27]"
                       referrerPolicy="no-referrer"
                     />
                     <div>
                       <div className="flex items-center space-x-1.5">
-                        <span className="text-xs font-bold text-gray-900 dark:text-white leading-tight">
+                        <span className="text-[15px] font-bold leading-tight">
                           {user.username}
                         </span>
                         {user.isVerified && <VerifiedBadge size="sm" />}
                         {user.isBanned && (
-                          <span className="text-[9px] font-bold text-red-600 dark:text-red-400 uppercase tracking-wide bg-red-500/10 px-1.5 py-0.5 rounded">
+                          <span className="rotate-[-3deg] text-[11px] font-extrabold text-[#241A14] bg-[#FF6B4A] border border-[#241A14] px-1.5 py-0.5 rounded">
                             Suspendu
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] text-gray-400">{user.email} • Rôle : {displayRole(user.role)}</p>
+                      <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992]">{user.email} • Rôle : {displayRole(user.role)}</p>
                     </div>
                   </div>
 
                   {/* Operational controls */}
-                  <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
 
                     {/* Mise en avant du compte */}
                     {onToggleUserFeatured && user.id !== currentUser.id && (
                       <button
                         onClick={() => onToggleUserFeatured(user.id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 border ${
+                        className={`min-h-[40px] px-3.5 rounded-full text-[13px] font-bold transition flex items-center gap-1.5 border-[1.5px] ${
                           user.featured
-                            ? 'bg-amber-500 text-white border-amber-500'
-                            : 'bg-amber-500/10 border-amber-500/20 text-amber-600 hover:bg-amber-500/20'
+                            ? 'bg-[#FFD84A] text-[#241A14] border-[#241A14]'
+                            : 'bg-[#FBF7EF] text-[#241A14] border-[#CDBFAE] hover:border-[#241A14] dark:bg-[#14100D] dark:text-[#F1E8DA] dark:border-[#3A2F27]'
                         }`}
                         title="Mettre ce compte en avant"
                       >
@@ -391,17 +391,17 @@ export default function AdminDashboard({
                       <button
                         id={`toggle-verification-${user.id}`}
                         onClick={() => onToggleUserVerification(user.id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 border cursor-pointer ${
+                        className={`min-h-[40px] px-3.5 rounded-full text-[13px] font-bold transition flex items-center gap-1.5 border-[1.5px] cursor-pointer ${
                           user.isVerified
-                            ? 'bg-purple-600 text-white border-purple-600 hover:bg-purple-750'
-                            : 'bg-purple-500/10 dark:bg-purple-950/40 border-purple-500/20 text-purple-600 hover:bg-purple-500/20'
+                            ? 'bg-[#1C2FA8] text-[#F6EFE3] border-[#241A14] hover:bg-[#17268A]'
+                            : 'bg-[#DDE2FA] text-[#121E6D] border-[#1C2FA8] hover:bg-[#C9D0F5] dark:bg-[#121E6D]/40 dark:text-[#DDE2FA] dark:border-[#93A2F0]/50'
                         }`}
                       >
                         <Award className="w-3.5 h-3.5" />
                         <span>{user.isVerified ? 'Retirer certification' : 'Certifier (Auteur)'}</span>
                       </button>
                     ) : (
-                      <span className="min-w-0 text-[10px] text-gray-400 italic px-2">Certification réservée aux auteurs</span>
+                      <span className="plume-hand min-w-0 text-[17px] text-[#6B5A48] dark:text-[#B8A992] px-2">Certification réservée aux auteurs</span>
                     )}
 
                     {/* Suspension / réactivation (jamais soi-même ni un autre admin) */}
@@ -410,7 +410,7 @@ export default function AdminDashboard({
                         <button
                           id={`unban-user-btn-${user.id}`}
                           onClick={() => onUnbanUser(user.id)}
-                          className="shrink-0 whitespace-nowrap p-1.5 px-3 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 dark:bg-emerald-950/20 hover:bg-emerald-500/20 rounded-lg transition cursor-pointer flex items-center space-x-1.5"
+                          className="shrink-0 whitespace-nowrap min-h-[40px] px-3.5 text-[13px] font-bold text-[#241A14] bg-[#FFD84A] border-[1.5px] border-[#241A14] hover:brightness-105 rounded-full transition cursor-pointer flex items-center gap-1.5"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>Réactiver</span>
@@ -423,7 +423,7 @@ export default function AdminDashboard({
                               onBanUser(user.id);
                             }
                           }}
-                          className="shrink-0 whitespace-nowrap p-1.5 px-3 text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 dark:bg-purple-950/20 hover:bg-purple-500/20 rounded-lg transition cursor-pointer"
+                          className="shrink-0 whitespace-nowrap min-h-[40px] px-3.5 text-[13px] font-bold text-[#B3361A] dark:text-[#FF8A6E] bg-[#FBF7EF] dark:bg-[#14100D] border-[1.5px] border-[#B3361A] dark:border-[#FF8A6E] hover:bg-[#FFE1D8] rounded-full transition cursor-pointer"
                         >
                           Bannir
                         </button>

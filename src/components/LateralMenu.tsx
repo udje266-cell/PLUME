@@ -55,25 +55,25 @@ export default function LateralMenu({
   const sections = [
     {
       title: 'Genres',
-      icon: <BookOpen className="w-4 h-4 text-purple-500" />,
+      icon: <BookOpen className="w-4 h-4 text-[#1C2FA8] dark:text-[#93A2F0]" />,
       items: GENRES,
       type: 'genre' as const
     },
     {
       title: 'Catégories',
-      icon: <Layers className="w-4 h-4 text-purple-500" />,
+      icon: <Layers className="w-4 h-4 text-[#1C2FA8] dark:text-[#93A2F0]" />,
       items: CATEGORIES,
       type: 'category' as const
     },
     {
       title: 'Ambiances',
-      icon: <Sparkles className="w-4 h-4 text-purple-500" />,
+      icon: <Sparkles className="w-4 h-4 text-[#1C2FA8] dark:text-[#93A2F0]" />,
       items: AMBIANCES,
       type: 'ambiance' as const
     },
     {
       title: 'Formats',
-      icon: <Clock className="w-4 h-4 text-purple-500" />,
+      icon: <Clock className="w-4 h-4 text-[#1C2FA8] dark:text-[#93A2F0]" />,
       items: FORMATS,
       type: 'format' as const
     }
@@ -84,23 +84,23 @@ export default function LateralMenu({
       {/* Background Overlay */}
       {isOpen && (
         <div
-          className="absolute inset-0 bg-black/60 backdrop-blur-xs z-40 transition-opacity"
+          className="absolute inset-0 bg-[#241A14]/50 z-40 transition-opacity"
           onClick={onClose}
         />
       )}
 
       {/* Sidebar Container */}
       <aside
-        className={`absolute inset-y-0 left-0 w-72 bg-white dark:bg-[#0E0E14] border-r border-[#ecebf6] dark:border-purple-900/15 z-50 transform transition-transform duration-300 ease-in-out overflow-y-auto ${
+        className={`absolute inset-y-0 left-0 w-72 bg-[#F6EFE3] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] border-r-[1.5px] border-[#241A14] dark:border-[#3A2F27] shadow-[4px_0_0_#241A14] dark:shadow-none z-50 transform transition-transform duration-300 ease-in-out overflow-y-auto ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Header / Brand */}
-        <div className="flex items-center justify-between p-6 border-b border-[#ecebf6] dark:border-purple-900/15">
+        <div className="flex items-center justify-between px-5 py-5 border-b-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
           <Logo size="md" showText={true} />
           <button
             onClick={onClose}
-            className="p-2 text-gray-500 hover:text-purple-600 dark:text-gray-400 dark:hover:text-purple-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            className="h-11 w-11 flex items-center justify-center rounded-full border-[1.5px] border-[#241A14] bg-[#FBF7EF] text-[#241A14] hover:bg-[#FFD84A] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#F1E8DA] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -110,8 +110,8 @@ export default function LateralMenu({
         <div className="p-4 space-y-6">
           {/* Rankings Quick Filter */}
           <div>
-            <div className="flex items-center space-x-2 px-3 mb-2 text-xs font-bold tracking-widest text-purple-600 dark:text-purple-400 uppercase">
-              <Crown className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2 px-3 mb-2 font-serif text-[19px] font-bold tracking-[-0.02em]">
+              <Crown className="w-4 h-4 text-[#FF6B4A]" />
               <span>Classements</span>
             </div>
             <div className="space-y-1">
@@ -129,10 +129,10 @@ export default function LateralMenu({
                       onFilterSelect('ranking', r.val);
                       onClose();
                     }}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                    className={`w-full min-h-[44px] text-left px-4 py-2 rounded-full text-[15px] font-semibold transition-all border-[1.5px] ${
                       isSelected
-                        ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border-l-2 border-purple-600'
-                        : 'text-[#1F2937] dark:text-[#F5F5F5] hover:bg-gray-50 dark:hover:bg-gray-800/40'
+                        ? 'bg-[#1C2FA8] text-[#F6EFE3] border-[#241A14]'
+                        : 'border-transparent hover:bg-[#EFE6D6] dark:hover:bg-[#1E1814]'
                     }`}
                   >
                     {r.name}
@@ -151,18 +151,18 @@ export default function LateralMenu({
                 <button
                   type="button"
                   onClick={() => toggleSection(section.type)}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold tracking-widest text-gray-500 dark:text-gray-400 uppercase hover:bg-gray-50 dark:hover:bg-purple-950/20 transition-colors"
+                  className="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-[14px] font-serif text-[17px] font-bold tracking-[-0.02em] hover:bg-[#EFE6D6] dark:hover:bg-[#1E1814] transition-colors"
                   aria-expanded={isOpenSection}
                 >
-                  <span className="flex items-center space-x-2">
+                  <span className="flex items-center gap-2">
                     {section.icon}
                     <span>{section.title}</span>
                   </span>
 
                   {isOpenSection ? (
-                    <ChevronDown className="w-4 h-4 text-gray-400" />
+                    <ChevronDown className="w-4 h-4 text-[#6B5A48] dark:text-[#B8A992]" />
                   ) : (
-                    <ChevronRight className="w-4 h-4 text-gray-400" />
+                    <ChevronRight className="w-4 h-4 text-[#6B5A48] dark:text-[#B8A992]" />
                   )}
                 </button>
 
@@ -179,10 +179,10 @@ export default function LateralMenu({
                             onFilterSelect(section.type, item);
                             onClose();
                           }}
-                          className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-all truncate ${
+                          className={`w-full min-h-[40px] text-left px-4 py-1.5 rounded-full text-[14px] font-medium transition-all truncate border-[1.5px] ${
                             isSelected
-                              ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/45 dark:text-purple-300 border-l-2 border-purple-500'
-                              : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-purple-950/20'
+                              ? 'bg-[#FFD84A] text-[#241A14] border-[#241A14] font-bold'
+                              : 'border-transparent text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#1E1814]'
                           }`}
                           title={item}
                         >
@@ -198,7 +198,7 @@ export default function LateralMenu({
         </div>
 
         {/* Footer actions inside the drawer */}
-        <div className="p-4 border-t border-[#ecebf6] dark:border-purple-900/15 mt-auto bg-gray-50/50 dark:bg-black">
+        <div className="p-4 border-t-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] mt-auto bg-[#EFE6D6] dark:bg-[#1E1814]">
           <div className="space-y-1">
             <button
               id="sidebar-help-btn"
@@ -207,9 +207,9 @@ export default function LateralMenu({
                 alert('Aide : bienvenue sur PLUME ! Pour toute question ou assistance, écrivez directement à l\'équipe depuis la Messagerie (compte vérifié de l\'administrateur) ou consultez les réglages › À propos.');
                 onClose();
               }}
-              className="flex items-center space-x-3 w-full px-3 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="flex items-center gap-3 w-full min-h-[44px] px-3 py-2 rounded-full text-[15px] font-semibold text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#FBF7EF] dark:hover:bg-[#14100D] transition-colors"
             >
-              <HelpCircle className="w-4 h-4 text-gray-500" />
+              <HelpCircle className="w-4 h-4 text-[#6B5A48]" />
               <span>Aide & Support</span>
             </button>
             <button
@@ -218,7 +218,7 @@ export default function LateralMenu({
                 onLogout();
                 onClose();
               }}
-              className="flex items-center space-x-3 w-full px-3 py-2 rounded-lg text-sm font-medium text-purple-600 dark:text-purple-400 hover:bg-purple-500/5 dark:hover:bg-purple-950/20 transition-colors"
+              className="flex items-center gap-3 w-full min-h-[44px] px-3 py-2 rounded-full text-[15px] font-bold text-[#B3361A] dark:text-[#FF8A6E] hover:bg-[#FFE1D8] dark:hover:bg-[#3A1E16] transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span>Déconnexion</span>

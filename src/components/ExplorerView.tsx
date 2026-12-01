@@ -238,36 +238,39 @@ export default function ExplorerView({
       }).slice(0, 12)
     : [];
 
+  const fieldCls = 'w-full h-11 rounded-[14px] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] px-3 text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA] outline-none focus:ring-2 focus:ring-[#1C2FA8]/50';
+
   return (
-    <div className="max-w-xl lg:max-w-none mx-auto px-[18px] sm:px-7 lg:px-10 xl:px-16 pt-2 space-y-5 animate-fade-in text-left select-none pb-32 text-[#181224] dark:text-zinc-100">
+    <div className="max-w-xl lg:max-w-none mx-auto px-4 sm:px-7 lg:px-10 xl:px-16 pt-2 space-y-6 animate-fade-in text-left select-none pb-32 text-[#241A14] dark:text-[#F1E8DA]">
       
       {/* 1. Header Banner */}
       <header>
-        <h1 className="font-serif text-[clamp(28px,7.5vw,44px)] font-bold leading-tight tracking-[-0.04em]">Explorer</h1>
-        <p className="mt-1 text-[13px] text-zinc-500 dark:text-zinc-400 sm:text-base">Toutes les histoires de PLUME, à portée de main.</p>
+        <p className="plume-hand -rotate-2 origin-left text-[24px] leading-none text-[#FF6B4A]">fouille, flâne, trouve</p>
+        <h1 className="mt-1 font-serif text-[clamp(30px,8.4vw,44px)] font-bold leading-[0.98] tracking-[-0.035em]">Explorer</h1>
+        <p className="mt-1.5 text-[14px] text-[#6B5A48] dark:text-[#B8A992] sm:text-base">Toutes les histoires de PLUME, à portée de main.</p>
       </header>
 
       {/* Mise en page DESKTOP : filtres a gauche (colonne collante) + resultats
           a droite. Sur mobile, tout reste empile (styles lg: uniquement). */}
       <div className="lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-6 lg:items-start">
-      <aside className="space-y-6 lg:sticky lg:top-4">
+      <aside className="space-y-5 lg:sticky lg:top-4">
       {/* 2. Saved filters row */}
       {savedFilters.length > 0 && (
         <div className="space-y-2">
-          <span className="text-[9px] font-black uppercase text-[#1C2FA8] dark:text-purple-400 tracking-wider">Mes filtres sauvegardés</span>
-          <div className="flex flex-wrap gap-1.5">
+          <h2 className="font-serif text-[18px] font-bold tracking-[-0.02em]">Mes filtres sauvegardés</h2>
+          <div className="flex flex-wrap gap-2">
             {savedFilters.map((f) => (
               <span 
                 key={f.id} 
                 onClick={() => handleApplySavedFilter(f)}
-                className="inline-flex items-center space-x-1 px-3 py-1.5 bg-purple-500/10 hover:bg-purple-500/15 border border-purple-500/20 text-purple-600 dark:text-purple-300 rounded-xl text-[10px] font-bold cursor-pointer transition-all"
+                className="inline-flex min-h-[36px] items-center gap-1.5 pl-3 pr-1 rounded-full bg-[#EAE0CE] dark:bg-[#1E1814] border border-[#CDBFAE] dark:border-[#3A2F27] text-[13px] font-bold cursor-pointer transition hover:bg-[#DDE2FA] dark:hover:bg-[#2A221C]"
               >
-                <Bookmark className="w-3 h-3 fill-purple-600/10" />
+                <Bookmark className="w-3.5 h-3.5 text-[#1C2FA8] dark:text-[#93A2F0]" />
                 <span>{f.name}</span>
                 <button
                   id={`del-saved-filter-${f.id}`}
                   onClick={(e) => handleDeleteSavedFilter(f.id, e)}
-                  className="p-0.5 rounded-full hover:bg-purple-500/20 text-purple-600 hover:text-purple-400 ml-1 font-bold"
+                  className="w-7 h-7 rounded-full hover:bg-[#FBF7EF] dark:hover:bg-[#14100D] text-[#6B5A48] dark:text-[#B8A992] font-bold"
                   title="Supprimer ce filtre"
                 >
                   ×
@@ -279,38 +282,38 @@ export default function ExplorerView({
       )}
 
       {/* 3. Search block */}
-      <div className="space-y-3 rounded-2xl bg-[#EFE6D6] dark:bg-zinc-900/60 p-3">
+      <div className="space-y-3 rounded-[22px] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EFE6D6] dark:bg-[#1E1814] p-3.5 shadow-[4px_4px_0_#241A14] dark:shadow-none">
         
         {/* Search input bar */}
         <div className="relative">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#8A7A68]" />
           <input
             id="explorer-search-field"
             type="text"
             placeholder="Titre, auteur, mot-clé, tag…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-11 w-full rounded-[17px] bg-white dark:bg-zinc-950 pl-11 pr-8 text-xs outline-none focus:ring-2 focus:ring-purple-500/40 text-zinc-900 dark:text-white"
+            className="h-12 w-full rounded-[16px] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] pl-11 pr-11 text-[14px] outline-none placeholder:text-[#8A7A68] focus:ring-2 focus:ring-[#1C2FA8]/50 text-[#241A14] dark:text-[#F1E8DA]"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-gray-150 text-gray-400"
+              className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full text-[#6B5A48] dark:text-[#B8A992] hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C]"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
         {/* Dropdown selectors for exact Genres */}
-        <div className="flex items-center gap-2 pt-1 pb-1">
+        <div className="flex items-center gap-2">
           <div className="flex-1 min-w-0">
-            <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Genre littéraire</label>
+            <label className="block text-[12px] font-bold text-[#6B5A48] dark:text-[#B8A992] mb-1 pl-1">Genre littéraire</label>
             <select
               id="explorer-genre-dropdown"
               value={selectedGenre}
               onChange={(e) => setSelectedGenre(e.target.value)}
-              className="w-full bg-white dark:bg-zinc-950 text-[11px] rounded-xl px-2.5 py-2 outline-none focus:ring-2 focus:ring-purple-500/40 text-zinc-800 dark:text-zinc-100"
+              className={fieldCls}
             >
               <option value="Tous">Tous les genres</option>
               {ALL_SPEC_GENRES.map(g => <option key={g} value={g}>{g}</option>)}
@@ -318,12 +321,12 @@ export default function ExplorerView({
           </div>
 
           <div className="flex-1 min-w-0">
-            <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Trier par</label>
+            <label className="block text-[12px] font-bold text-[#6B5A48] dark:text-[#B8A992] mb-1 pl-1">Trier par</label>
             <select
               id="explorer-sort-dropdown"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="w-full bg-white dark:bg-zinc-950 text-[11px] rounded-xl px-2.5 py-2 outline-none focus:ring-2 focus:ring-purple-500/40 text-zinc-800 dark:text-zinc-100"
+              className={fieldCls}
             >
               <option value="trending">Tendances</option>
               <option value="reads">Plus populaires</option>
@@ -335,14 +338,14 @@ export default function ExplorerView({
         </div>
 
         {/* Actions row: Save filter button */}
-        <div className="pt-1 flex justify-between items-center gap-2">
-          <span className="text-[11px] text-zinc-500 flex items-center gap-2">
+        <div className="pt-1 flex flex-wrap justify-between items-center gap-2">
+          <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992] flex items-center gap-2">
             {filteredStories.length} résultat{filteredStories.length > 1 ? 's' : ''} filtré{filteredStories.length > 1 ? 's' : ''}
             {hasActiveFilters && (
               <button
                 id="explorer-clear-filters"
                 onClick={resetFilters}
-                className="px-2 py-0.5 rounded-full bg-purple-600/10 text-purple-600 dark:text-purple-400 font-black uppercase tracking-wider text-[9px] hover:bg-purple-600/20 transition"
+                className="min-h-[32px] px-1 text-[13px] font-bold text-[#1C2FA8] dark:text-[#93A2F0] underline underline-offset-4"
               >
                 ✕ Tout effacer
               </button>
@@ -353,26 +356,26 @@ export default function ExplorerView({
             <button
               id="show-save-filter-btn"
               onClick={() => setShowSaveDialog(true)}
-              className="shrink-0 px-2.5 py-1.5 rounded-xl border border-purple-400 text-[11px] text-purple-700 dark:text-purple-300 flex items-center gap-1 transition hover:bg-purple-50 dark:hover:bg-purple-950/30"
+              className="shrink-0 min-h-[40px] px-3.5 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] text-[13px] font-bold flex items-center gap-1.5 transition hover:bg-[#FFD84A] hover:text-[#241A14]"
             >
-              <BookmarkCheck className="w-3.5 h-3.5" />
+              <BookmarkCheck className="w-4 h-4" />
               <span>Sauvegarder ce filtre</span>
             </button>
           ) : (
-            <form onSubmit={handleSaveFilter} className="flex items-center space-x-1.5 w-full max-w-xs justify-end">
+            <form onSubmit={handleSaveFilter} className="flex items-center gap-1.5 w-full justify-end">
               <input
                 id="save-filter-input"
                 type="text"
                 placeholder="Nom (Ex. Thrillers Sombre)"
                 value={filterNameInput}
                 onChange={(e) => setFilterNameInput(e.target.value)}
-                className="bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 text-[10px] rounded p-1.5 focus:outline-none w-36 dark:text-white"
+                className="min-w-0 flex-1 h-10 rounded-[14px] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] px-3 text-[14px] outline-none focus:ring-2 focus:ring-[#1C2FA8]/50"
                 required
               />
               <button
                 type="submit"
                 id="save-filter-submit"
-                className="bg-purple-600 hover:bg-purple-700 text-white rounded px-2 py-1.5 text-[10px] font-bold"
+                className="h-10 px-4 rounded-full border-[1.5px] border-[#241A14] bg-[#FF6B4A] text-[#241A14] text-[13px] font-extrabold"
               >
                 Ok
               </button>
@@ -380,7 +383,7 @@ export default function ExplorerView({
                 type="button"
                 id="save-filter-cancel"
                 onClick={() => setShowSaveDialog(false)}
-                className="text-gray-400 font-bold px-1.5 hover:text-purple-600 text-sm"
+                className="w-10 h-10 rounded-full text-[#6B5A48] dark:text-[#B8A992] font-bold text-lg hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C]"
               >
                 ×
               </button>
@@ -393,13 +396,13 @@ export default function ExplorerView({
       </aside>
 
       {/* Colonne de droite : profils correspondants + grille de resultats. */}
-      <div className="space-y-6 min-w-0">
+      <div className="space-y-6 min-w-0 mt-6 lg:mt-0">
       {/* 3.5 Matching profiles (only when a text search is active) */}
       {matchedUsers.length > 0 && (
-        <div className="space-y-2">
-          <div className="flex items-center gap-1.5 px-1">
-            <UserCheck className="w-3.5 h-3.5 text-purple-500" />
-            <h3 className="font-serif text-xl font-semibold tracking-tight text-zinc-950 dark:text-white">
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-2">
+            <UserCheck className="w-4 h-4 text-[#1C2FA8] dark:text-[#93A2F0]" />
+            <h3 className="font-serif text-[22px] font-bold tracking-[-0.02em]">
               Profils ({matchedUsers.length})
             </h3>
           </div>
@@ -409,19 +412,19 @@ export default function ExplorerView({
                 key={u.id}
                 id={`search-profile-${u.id}`}
                 onClick={() => onViewProfile?.(u.id)}
-                className="flex items-center gap-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 p-2.5 hover:shadow-md transition cursor-pointer"
+                className="flex items-center gap-3 rounded-[18px] border border-[#CDBFAE] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] p-3 transition hover:border-[#241A14] cursor-pointer"
               >
                 <img
                   src={optimizedImage(u.avatar, 64, { square: true })}
                   alt={u.username}
-                  className="w-10 h-10 rounded-full object-cover bg-zinc-200 dark:bg-zinc-800 flex-shrink-0"
+                  className="w-11 h-11 rounded-full object-cover border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#14100D] flex-shrink-0"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1">
-                    <span className="text-xs font-bold text-gray-900 dark:text-white truncate">{u.username}</span>
+                    <span className="text-[14px] font-bold truncate">{u.username}</span>
                     {u.isVerified && <VerifiedBadge size="xs" className="flex-shrink-0" />}
                   </div>
-                  <p className="text-[11px] text-gray-400 truncate">{u.bio || displayRole(u.role)}</p>
+                  <p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] truncate">{u.bio || displayRole(u.role)}</p>
                 </div>
                 <button
                   type="button"
@@ -429,10 +432,10 @@ export default function ExplorerView({
                     e.stopPropagation();
                     onOpenDiscussion(u.id);
                   }}
-                  className="flex-shrink-0 p-2 rounded-full text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition"
+                  className="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-[#1C2FA8] dark:text-[#93A2F0] hover:bg-[#DDE2FA] dark:hover:bg-[#2A221C] transition"
                   title="Envoyer un message"
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  <MessageCircle className="w-5 h-5" />
                 </button>
               </div>
             ))}
@@ -442,25 +445,25 @@ export default function ExplorerView({
 
       {/* 4. Results List / Grid */}
       {sortedStories.length === 0 && matchedUsers.length === 0 ? (
-        <div className="py-12 px-5 text-center rounded-2xl bg-purple-50/60 dark:bg-purple-950/20">
-          <SlidersHorizontal className="w-10 h-10 mx-auto text-purple-400 stroke-1" />
-          <h4 className="font-serif text-lg font-semibold text-zinc-900 dark:text-zinc-100 mt-2">Aucun résultat trouvé</h4>
-          <p className="text-[11px] text-gray-400 mt-1 max-w-xs mx-auto text-center">
+        <div className="py-10 px-5 text-center rounded-[22px] border-[1.5px] border-dashed border-[#8A7A68] dark:border-[#3A2F27]">
+          <SlidersHorizontal className="w-9 h-9 mx-auto -rotate-6 text-[#8A7A68]" />
+          <h4 className="font-serif text-[20px] font-bold tracking-[-0.02em] mt-2">Aucun résultat trouvé</h4>
+          <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] mt-1 max-w-xs mx-auto text-center">
             Modifiez la recherche, changez de genre ou désactivez les filtres pour découvrir de nouvelles œuvres.
           </p>
           {hasActiveFilters && (
             <button
               id="explorer-clear-filters-empty"
               onClick={resetFilters}
-              className="mt-3 px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:brightness-110 text-white text-xs font-semibold transition"
+              className="mt-4 min-h-[44px] px-5 rounded-full border-[1.5px] border-[#241A14] bg-[#FF6B4A] text-[#241A14] text-[14px] font-extrabold shadow-[2px_2px_0_#241A14] transition"
             >
               Réinitialiser les filtres
             </button>
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-5 pb-8">
-          {sortedStories.map((story) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-7 pb-8">
+          {sortedStories.map((story, position) => (
             <div
               key={story.id}
               id={`search-story-${story.id}`}
@@ -469,69 +472,65 @@ export default function ExplorerView({
               {/* Aspect 2:3 Cover container with responsive tags */}
               <div 
                 onClick={() => onSelectStory(story)}
-                className="relative aspect-[2/3] w-full rounded-xl bg-zinc-100 dark:bg-zinc-900 cursor-pointer overflow-hidden shadow-sm"
+                className={`relative aspect-[2/3] w-full cursor-pointer transition-transform group-hover:rotate-0 ${position % 3 === 1 ? 'rotate-1' : '-rotate-1'}`}
               >
                 <img 
                   src={optimizedImage(story.cover, 240)} 
                   alt={story.title} 
-                  className="w-full h-full object-cover group-hover:scale-[1.01] transition-transform" 
+                  className="w-full h-full rounded-[7px] object-cover bg-[#EAE0CE] dark:bg-[#1E1814] shadow-[3px_4px_0_rgba(36,26,20,.25)]" 
                   referrerPolicy="no-referrer"
                 />
 
                 {/* Floating genre pill — genre COMPLET (« Huis clos », pas « Huis »).
                     Troncature propre par CSS si vraiment long, jamais coupée en
                     plein mot par un split(' '). */}
-                <div className="absolute top-2 left-2 max-w-[62%]">
-                  <span className="block truncate text-[8px] px-1.5 py-1 rounded-full bg-white/95 text-zinc-700 shadow-sm">
+                <div className="absolute top-2 -left-1.5 max-w-[75%]">
+                  <span className="block truncate -rotate-[4deg] rounded-md bg-[#FFD84A] px-1.5 py-0.5 text-[10px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">
                     {story.genre}
                   </span>
                 </div>
 
                 {story.ageRating && story.ageRating !== 'all' && (
-                  <div className="absolute top-2 right-2">
-                    {/* Âge : chip discret (l'accent violet est réservé au genre). */}
-                    <span className="text-[8px] px-1.5 py-1 rounded-full bg-black/50 text-white/90 backdrop-blur-[2px]">
+                  <div className="absolute top-2 right-1.5">
+                    <span className="block rotate-[5deg] rounded-md bg-[#241A14] px-1.5 py-0.5 text-[10px] font-extrabold text-[#FBF7EF]">
                       {story.ageRating}+
                     </span>
                   </div>
                 )}
 
-                {/* Cover dark overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent opacity-90" />
-
-                {/* Statistics Overlay at cover bottom */}
-                <div className="absolute bottom-2 left-2 right-2 text-left text-white flex items-center justify-between text-[10px]">
-                  <span className="flex items-center space-x-0.5">
-                    <Eye className="w-3 h-3 text-gray-300" />
+                {/* Statistics strip, collée sous la couverture */}
+                <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between rounded-full bg-[#FBF7EF]/95 dark:bg-[#14100D]/90 px-2 py-0.5 text-[10px] font-bold text-[#241A14] dark:text-[#F1E8DA]">
+                  <span className="flex items-center gap-0.5">
+                    <Eye className="w-3 h-3" />
                     <span>{story.reads}</span>
                   </span>
-                  <span className="flex items-center space-x-0.5">
-                    <Heart className="w-3 h-3 text-purple-500 fill-purple-500" />
+                  <span className="flex items-center gap-0.5">
+                    <Heart className="w-3 h-3 text-[#FF6B4A] fill-[#FF6B4A]" />
                     <span>{story.likes}</span>
                   </span>
-                  <span className="flex items-center space-x-0.5">
-                    <BookOpen className="w-3 h-3 text-purple-400" />
+                  <span className="flex items-center gap-0.5">
+                    <BookOpen className="w-3 h-3 text-[#1C2FA8] dark:text-[#93A2F0]" />
                     <span>{story.chapters.length}</span>
                   </span>
                 </div>
               </div>
 
               {/* Title & Author Info Section */}
-              <div className="pt-1.5 text-left space-y-0.5">
+              <div className="pt-2.5 text-left space-y-1">
                 <h4 
                   onClick={() => onSelectStory(story)}
-                  className="font-serif text-base font-semibold leading-tight text-zinc-950 dark:text-white line-clamp-2 hover:text-purple-600 cursor-pointer"
+                  className="font-serif text-[16px] font-bold leading-[1.1] tracking-[-0.02em] line-clamp-2 hover:text-[#1C2FA8] dark:hover:text-[#93A2F0] cursor-pointer"
                 >
                   {story.title}
                 </h4>
                 
                 {/* Author consultation clickable button (Satisfies: Consulter un auteur) */}
-                <div className="flex items-center space-x-1.5 w-fit">
+                <div className="flex items-center gap-1.5 w-fit">
                   <img 
                     src={optimizedImage(story.authorAvatar, 48, { square: true })} 
                     alt={story.authorName} 
                     onClick={() => setViewedAuthor(story)}
-                    className="w-4 h-4 rounded-full object-cover ring-1 ring-purple-600/20 cursor-pointer hover:scale-110 transition-transform" 
+                    className="w-5 h-5 rounded-full object-cover border border-[#241A14] dark:border-[#3A2F27] cursor-pointer hover:scale-110 transition-transform" 
                     referrerPolicy="no-referrer"
                     title="Consulter cet auteur"
                   />
@@ -543,7 +542,7 @@ export default function ExplorerView({
                         onOpenDiscussion(story.authorId);
                       }
                     }}
-                    className="text-[10px] text-zinc-400 line-clamp-1 hover:text-purple-600 cursor-pointer transition-colors"
+                    className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] line-clamp-1 hover:text-[#1C2FA8] dark:hover:text-[#93A2F0] cursor-pointer transition-colors"
                     title="Consulter le profil de l'auteur"
                   >
                     Par {story.authorName}
@@ -561,34 +560,34 @@ export default function ExplorerView({
 
       {/* AUTHOR INFOS OVERLAY MODAL */}
       {viewedAuthor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center animate-fade-in select-none">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in select-none">
           <div 
-            className="absolute inset-0 bg-black/60 backdrop-blur-xs" 
+            className="absolute inset-0 bg-[#241A14]/55" 
             onClick={() => setViewedAuthor(null)} 
           />
 
-          <div className="relative w-full max-w-xs bg-white dark:bg-black rounded-2xl border border-gray-150 dark:border-purple-900/25 shadow-2xl animate-scale-up p-5 text-center space-y-4">
+          <div className="relative w-full max-w-xs bg-[#F6EFE3] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] rounded-[22px] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] shadow-[4px_4px_0_#241A14] dark:shadow-none animate-scale-up p-5 text-center space-y-4">
             <button 
               id="close-author-modal"
               onClick={() => setViewedAuthor(null)}
-              className="absolute top-2.5 right-2.5 p-1 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-900 text-gray-400"
+              className="absolute top-1.5 right-1.5 w-11 h-11 flex items-center justify-center rounded-full hover:bg-[#EAE0CE] dark:hover:bg-[#2A221C] text-[#6B5A48] dark:text-[#B8A992]"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
 
             <img 
               src={optimizedImage(viewedAuthor.authorAvatar, 96, { square: true })} 
               alt={viewedAuthor.authorName} 
-              className="w-16 h-16 rounded-full object-cover ring-4 ring-purple-600/10 mx-auto"
+              className="w-20 h-20 rounded-full object-cover border-[1.5px] border-[#241A14] dark:border-[#3A2F27] mx-auto"
               referrerPolicy="no-referrer"
             />
 
             <div>
-              <h3 className="font-sans font-black text-sm text-gray-950 dark:text-white flex items-center justify-center space-x-1">
+              <h3 className="font-serif font-bold text-[22px] tracking-[-0.025em] flex items-center justify-center gap-1">
                 <span>{viewedAuthor.authorName}</span>
                 {viewedAuthor.authorVerified && <VerifiedBadge size="sm" />}
               </h3>
-              <span className="text-[10px] py-0.5 px-2 rounded bg-purple-500/10 text-purple-600 font-bold inline-block uppercase mt-1">Auteur Plume</span>
+              <span className="mt-1.5 inline-block -rotate-3 rounded-md bg-[#FFD84A] px-2 py-0.5 text-[11px] font-extrabold text-[#241A14] shadow-[1.5px_1.5px_0_#241A14]">Auteur Plume</span>
             </div>
 
             {(() => {
@@ -596,13 +595,13 @@ export default function ExplorerView({
               // d'une citation inventee. Repli neutre si la bio est vide.
               const realBio = (users || []).find((u) => u.id === viewedAuthor.authorId)?.bio?.trim();
               return (
-                <p className="text-xs text-gray-500 dark:text-gray-400 leading-normal">
+                <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] leading-normal">
                   {realBio ? realBio : `Auteur sur PLUME — écrit notamment du ${viewedAuthor.genre}.`}
                 </p>
               );
             })()}
 
-            <div className="pt-2 border-t border-gray-100 dark:border-zinc-900 flex justify-center space-x-2">
+            <div className="pt-3 border-t border-[#241A14]/15 dark:border-[#3A2F27] flex justify-center gap-2">
               {onViewProfile && (
                 <button
                   id="view-profile-btn"
@@ -610,7 +609,7 @@ export default function ExplorerView({
                     onViewProfile(viewedAuthor.authorId);
                     setViewedAuthor(null);
                   }}
-                  className="px-3.5 py-2 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-850 text-gray-850 dark:text-zinc-200 text-[10px] font-black uppercase tracking-wider rounded-xl transition duration-150 border border-transparent dark:border-purple-900/10"
+                  className="min-h-[44px] px-5 rounded-full border-[1.5px] border-[#241A14] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#14100D] text-[14px] font-bold transition"
                 >
                   Profil
                 </button>
@@ -621,7 +620,7 @@ export default function ExplorerView({
                   onOpenDiscussion(viewedAuthor.authorId);
                   setViewedAuthor(null);
                 }}
-                className="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition duration-150 shadow-md shadow-purple-500/10"
+                className="min-h-[44px] px-5 rounded-full border-[1.5px] border-[#241A14] bg-[#FF6B4A] text-[#241A14] text-[14px] font-extrabold shadow-[2px_2px_0_#241A14] transition"
               >
                 Message
               </button>
