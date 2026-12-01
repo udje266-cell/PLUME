@@ -27,7 +27,7 @@ export async function applyStatusBarTheme(dark: boolean): Promise<void> {
     // -> plus aucun chevauchement avec l'heure / wifi / batterie.
     await StatusBar.setOverlaysWebView({ overlay: false });
     await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light });
-    await StatusBar.setBackgroundColor({ color: dark ? '#000000' : '#FFFFFF' });
+    await StatusBar.setBackgroundColor({ color: dark ? '#14100D' : '#F6EFE3' });
   } catch {
     /* plugin indisponible : on ignore */
   }

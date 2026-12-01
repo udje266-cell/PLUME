@@ -116,20 +116,20 @@ export default function MainNavigation({
         id={`nav-tab-${tab.id}`}
         onClick={() => onChangeTab(tab.id)}
         className={`relative flex flex-col items-center justify-center min-w-[52px] p-1.5 focus:outline-none transition-all cursor-pointer ${
-          isSelected ? 'text-[#FFD84A]' : 'text-[#CDBFAE] hover:text-[#F6EFE3]'
+          isSelected ? 'text-[#241A14] dark:text-[#F1E8DA]' : 'text-[#6B5A48] hover:text-[#241A14] dark:text-[#B8A992] dark:hover:text-[#F1E8DA]'
         }`}
       >
-        <div className="relative">
+        <div className={`relative flex items-center justify-center w-12 h-8 rounded-full transition-colors ${isSelected ? 'bg-[#FFD84A] text-[#241A14]' : ''}`}>
           {tab.icon}
           {tab.id === 'messages' && unreadMessagesCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-3.5 px-0.75 rounded-full bg-[#FF6B4A] text-[#241A14] text-[8px] font-black flex items-center justify-center border border-[#241A14]">
+            <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-3.5 px-0.75 rounded-full bg-[#FF6B4A] text-[#241A14] text-[8px] font-black flex items-center justify-center border border-[#F6EFE3] dark:border-[#14100D]">
               {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}
             </span>
           )}
         </div>
         <span className={`text-[10px] mt-1 font-sans tracking-wide ${isSelected ? 'font-extrabold' : 'font-medium'}`}>{tab.label}</span>
         {isSelected && (
-          <span className="absolute -bottom-1 w-4 h-[3px] rounded-full bg-[#FFD84A]" />
+          <span className="sr-only">(onglet actif)</span>
         )}
       </button>
     );
@@ -141,7 +141,7 @@ export default function MainNavigation({
       {/* TOP ACTIONS APP HEADER — fond OPAQUE qui remonte jusqu'en haut de
           l'ecran (integre la barre systeme) : un seul bloc continu avec le corps,
           sans bande separee ni transparence qui se superpose. */}
-      <header className="w-full bg-[#F6EFE3] dark:bg-black transition-colors pb-1 px-[18px]" style={{ paddingTop: 'calc(0.375rem + env(safe-area-inset-top))' }}>
+      <header className="w-full bg-[#F6EFE3] dark:bg-[#14100D] transition-colors pb-1 px-[18px]" style={{ paddingTop: 'calc(0.375rem + env(safe-area-inset-top))' }}>
         <div className="flex items-center justify-between">
           
           <div className="flex items-center gap-1">
@@ -282,7 +282,7 @@ export default function MainNavigation({
 
             <button aria-label="Mon profil" onClick={() => onChangeTab('profile')} className="relative ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-purple-100 ring-2 ring-purple-500 ring-offset-2 ring-offset-white dark:ring-offset-black">
               {currentUser.avatar ? <img src={currentUser.avatar} alt={currentUser.username} className="h-full w-full rounded-full object-cover" referrerPolicy="no-referrer" /> : <span className="text-sm font-bold text-purple-700">{currentUser.username.charAt(0).toUpperCase()}</span>}
-              {currentUser.isVerified && <span className="absolute -bottom-1 -right-1 rounded-full bg-white dark:bg-black"><VerifiedBadge size="xs" /></span>}
+              {currentUser.isVerified && <span className="absolute -bottom-1 -right-1 rounded-full bg-white dark:bg-[#14100D]"><VerifiedBadge size="xs" /></span>}
             </button>
           </div>
 
@@ -290,7 +290,7 @@ export default function MainNavigation({
       </header>
 
       {/* STICKY BOTTOM TAB NAVIGATION BAR (Écrire centré et surélevé) */}
-      <nav id="plume-bottom-nav" className="fixed md:absolute lg:hidden bottom-0 inset-x-0 bg-[#241A14] dark:bg-[#0B0806] border-t border-[#241A14] dark:border-zinc-900 pb-3 pt-2.5 px-3 z-40 transition-colors" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+      <nav id="plume-bottom-nav" className="fixed md:absolute lg:hidden bottom-0 inset-x-0 bg-[#F6EFE3] dark:bg-[#14100D] border-t border-transparent pb-3 pt-2.5 px-3 z-40 transition-colors" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
         <div className="flex items-end justify-around">
           {leftTabs.map((tab) => renderTab(tab))}
 
@@ -308,12 +308,12 @@ export default function MainNavigation({
             className="relative -mt-6 flex flex-col items-center focus:outline-none cursor-pointer"
             aria-label="Écrire"
           >
-            <span className={`w-14 h-14 rounded-[18px] flex items-center justify-center bg-[#FF6B4A] border-2 border-[#241A14] shadow-[3px_3px_0_#FFD84A] transition-transform active:scale-95 ${
+            <span className={`w-14 h-14 rounded-[18px] flex items-center justify-center bg-[#FF6B4A] border-2 border-[#241A14] shadow-[3px_3px_0_#241A14] transition-transform active:scale-95 ${
               activeTab === 'write' ? '-rotate-6' : 'rotate-3'
             }`}>
               <img src="/feather-white.png" alt="" className="w-9 h-9 object-contain" draggable={false} />
             </span>
-            <span className={`text-[10px] mt-1 tracking-wide ${activeTab === 'write' ? 'text-[#FFD84A] font-extrabold' : 'text-[#CDBFAE] font-medium'}`}>Écrire</span>
+            <span className={`text-[10px] mt-1 tracking-wide ${activeTab === 'write' ? 'text-[#241A14] dark:text-[#F1E8DA] font-extrabold' : 'text-[#6B5A48] dark:text-[#B8A992] font-medium'}`}>Écrire</span>
           </button>
 
           {rightTabs.map((tab) => renderTab(tab))}

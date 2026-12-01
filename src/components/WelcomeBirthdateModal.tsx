@@ -51,7 +51,7 @@ export default function WelcomeBirthdateModal({ username, isReader, onSubmit }: 
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-fade-in">
-      <div className="w-full max-w-sm bg-white dark:bg-[#0E0E14] rounded-[1.75rem] border border-purple-500/20 shadow-2xl overflow-hidden">
+      <div className="w-full max-w-sm bg-white dark:bg-[#1E1814] rounded-[1.75rem] border border-purple-500/20 shadow-2xl overflow-hidden">
         {/* En-tête de MARQUE, façon écran de connexion PLUME (dégradé violet,
             plume dans un médaillon, accroche). */}
         <div className="relative bg-gradient-to-br from-purple-700 via-purple-600 to-fuchsia-600 px-6 pt-7 pb-6 text-white text-center overflow-hidden">
@@ -86,7 +86,7 @@ export default function WelcomeBirthdateModal({ username, isReader, onSubmit }: 
               value={birthDate}
               max={maxDate}
               onChange={(e) => setBirthDate(e.target.value)}
-              className="w-full px-3 py-2.5 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl text-sm focus:ring-1 focus:ring-purple-500 focus:outline-none dark:text-white"
+              className="w-full px-3 py-2.5 bg-gray-50 dark:bg-[#1E1814] border border-gray-200 dark:border-[#3A2F27] rounded-xl text-sm focus:ring-1 focus:ring-purple-500 focus:outline-none dark:text-white"
             />
             <p className="text-[10px] text-gray-400 leading-snug">
               Nécessaire pour t'afficher les œuvres adaptées à ton âge. Sans elle, certaines œuvres restent masquées.

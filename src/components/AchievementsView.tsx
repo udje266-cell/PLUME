@@ -110,7 +110,7 @@ export default function AchievementsView({ currentUser }: AchievementsViewProps)
       <LegendaryTrophies mode="owner" />
 
       {/* Sélecteur Lecteur / Auteur */}
-      <div className="grid grid-cols-2 gap-2 bg-gray-100 dark:bg-zinc-900 p-1 rounded-2xl">
+      <div className="grid grid-cols-2 gap-2 bg-gray-100 dark:bg-[#1E1814] p-1 rounded-2xl">
         <button
           onClick={() => setTab('reader')}
           className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition ${
@@ -150,7 +150,7 @@ export default function AchievementsView({ currentUser }: AchievementsViewProps)
       {/* Détail d'un succès (description si débloqué, indice sinon). */}
       {selected && (
         <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-sm flex items-center justify-center p-5" onClick={() => setSelected(null)}>
-          <div className={`w-full max-w-sm rounded-3xl border bg-gradient-to-br p-6 ${RARITY_STYLE[selected.rarity]} bg-white dark:bg-[#0E0E14]`} onClick={(e) => e.stopPropagation()}>
+          <div className={`w-full max-w-sm rounded-3xl border bg-gradient-to-br p-6 ${RARITY_STYLE[selected.rarity]} bg-white dark:bg-[#1E1814]`} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
               <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-300">{RARITY_LABEL[selected.rarity]}</span>
               {selected.isUnlocked ? <Trophy className="w-6 h-6 text-amber-500" /> : <Lock className="w-6 h-6 text-zinc-400" />}

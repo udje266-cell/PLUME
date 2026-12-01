@@ -230,7 +230,7 @@ export default function HomeView({
         </h1>
         <form role="search" onSubmit={e => { e.preventDefault(); if (searchText.trim()) onOpenLibrary?.(searchText.trim()); }} className="relative mt-3">
           <Search className="pointer-events-none absolute left-3.5 top-3 h-5 w-5 text-zinc-400" />
-          <input type="search" aria-label="Rechercher un livre ou un auteur" value={searchText} onChange={e => setSearchText(e.target.value)} placeholder="Un livre, un auteur, un univers…" className="h-12 w-full rounded-[16px] border-[1.5px] border-[#241A14] bg-[#FBF7EF] dark:bg-zinc-900 dark:border-zinc-700 pl-11 pr-4 text-[14px] placeholder:text-[#8A7A68] outline-none shadow-[3px_3px_0_#241A14] dark:shadow-none focus:ring-2 focus:ring-[#1C2FA8]/50" />
+          <input type="search" aria-label="Rechercher un livre ou un auteur" value={searchText} onChange={e => setSearchText(e.target.value)} placeholder="Un livre, un auteur, un univers…" className="h-12 w-full rounded-[16px] border-[1.5px] border-[#241A14] bg-[#FBF7EF] dark:bg-[#1E1814] dark:border-zinc-700 pl-11 pr-4 text-[14px] placeholder:text-[#8A7A68] outline-none shadow-[3px_3px_0_#241A14] dark:shadow-none focus:ring-2 focus:ring-[#1C2FA8]/50" />
         </form>
       </header>
       {/* RÉSULTATS DE RECHERCHE (livres + comptes) — remplacent le fil tant
@@ -263,7 +263,7 @@ export default function HomeView({
                     <button
                       key={u.id}
                       onClick={() => onViewProfile?.(u.id)}
-                      className="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-gray-50 dark:bg-[#0E0E14] border border-gray-100 dark:border-purple-900/15 hover:border-purple-500/30 transition text-left"
+                      className="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-gray-50 dark:bg-[#1E1814] border border-gray-100 dark:border-purple-900/15 hover:border-purple-500/30 transition text-left"
                     >
                       <img
                         src={optimizedImage(u.avatar, 64, { square: true }) || ('https://api.dicebear.com/7.x/initials/svg?seed=' + encodeURIComponent(u.username))}
@@ -295,7 +295,7 @@ export default function HomeView({
                     <button
                       key={s.id}
                       onClick={() => onSelectStory(s)}
-                      className="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-gray-50 dark:bg-[#0E0E14] border border-gray-100 dark:border-purple-900/15 hover:border-purple-500/30 transition text-left"
+                      className="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-gray-50 dark:bg-[#1E1814] border border-gray-100 dark:border-purple-900/15 hover:border-purple-500/30 transition text-left"
                     >
                       <img src={optimizedImage(s.cover, 120)} alt={s.title} className="w-10 h-14 rounded-lg object-cover shrink-0" referrerPolicy="no-referrer" />
                       <div className="min-w-0 flex-1">
@@ -337,7 +337,7 @@ export default function HomeView({
             </div>
 
             <button aria-label="Options de la lecture" aria-expanded={resumeMenu} onClick={() => setResumeMenu(!resumeMenu)} className="absolute right-3 top-2 p-1 text-[#DDE2FA]"><MoreHorizontal className="h-5 w-5" /></button>
-            {resumeMenu && <><button aria-label="Fermer les options" className="fixed inset-0 z-10 cursor-default" onClick={() => setResumeMenu(false)} /><div className="absolute right-3 top-10 z-20 rounded-xl border border-zinc-100 bg-white p-1.5 text-xs shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
+            {resumeMenu && <><button aria-label="Fermer les options" className="fixed inset-0 z-10 cursor-default" onClick={() => setResumeMenu(false)} /><div className="absolute right-3 top-10 z-20 rounded-xl border border-zinc-100 bg-white p-1.5 text-xs shadow-xl dark:border-[#3A2F27] dark:bg-[#1E1814]">
               <button className="block w-full rounded-lg p-2 text-left hover:bg-purple-50 dark:hover:bg-zinc-800" onClick={() => { onToggleFavorite(resumeInfo.story.id); setResumeMenu(false); }}>{favorites.includes(resumeInfo.story.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button>
               <button className="block w-full rounded-lg p-2 text-left hover:bg-purple-50 dark:hover:bg-zinc-800" onClick={() => { void handleShareStory(resumeInfo.story); setResumeMenu(false); }}>Partager ce récit</button>
             </div></>}
@@ -424,7 +424,7 @@ export default function HomeView({
             onClick={() => setShareStory(null)} 
           />
 
-          <div className="relative w-full max-w-xl bg-white dark:bg-black rounded-t-[2rem] border-t border-gray-150 dark:border-purple-905/20 shadow-[0_-10px_40px_rgba(0,0,0,0.3)] animate-slide-up flex flex-col p-6 space-y-5">
+          <div className="relative w-full max-w-xl bg-white dark:bg-[#14100D] rounded-t-[2rem] border-t border-gray-150 dark:border-purple-905/20 shadow-[0_-10px_40px_rgba(0,0,0,0.3)] animate-slide-up flex flex-col p-6 space-y-5">
             
             {/* Top little handle grip indicator */}
             <div className="w-10 h-1 bg-gray-300 dark:bg-zinc-800 rounded-full mx-auto" />
@@ -437,7 +437,7 @@ export default function HomeView({
               <button 
                 id="close-home-share-modal"
                 onClick={() => setShareStory(null)}
-                className="p-1 rounded-full bg-gray-50 hover:bg-gray-100 dark:bg-zinc-900"
+                className="p-1 rounded-full bg-gray-50 hover:bg-gray-100 dark:bg-[#1E1814]"
               >
                 <CloseIcon className="w-4 h-4 text-gray-500" />
               </button>
@@ -465,7 +465,7 @@ export default function HomeView({
 
             {/* Copie manuelle du lien réel */}
             <div className="pt-3 border-t border-gray-100 dark:border-zinc-900 flex items-center space-x-2">
-              <div className="flex-1 bg-gray-50 dark:bg-zinc-950 p-2.5 rounded-xl text-[11px] text-gray-500 font-mono truncate select-all">
+              <div className="flex-1 bg-gray-50 dark:bg-[#14100D] p-2.5 rounded-xl text-[11px] text-gray-500 font-mono truncate select-all">
                 {storyShareUrl(shareStory.id)}
               </div>
               <button

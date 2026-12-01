@@ -40,7 +40,7 @@ export default function SimilarStories({
   if (!items.length) return null;
 
   return (
-    <section className="mt-10 pt-8 border-t border-gray-205/60 dark:border-zinc-800">
+    <section className="mt-10 pt-8 border-t border-gray-205/60 dark:border-[#3A2F27]">
       <h3 className="text-[11px] font-black uppercase tracking-widest text-purple-500 mb-4 flex items-center gap-2">
         <BookOpen className="w-3.5 h-3.5" /> Les lecteurs ont aussi aimé
       </h3>
@@ -52,7 +52,7 @@ export default function SimilarStories({
             onClick={() => onSelect?.(s)}
             className="snap-start shrink-0 w-32 text-left group"
           >
-            <div className="w-32 h-44 rounded-xl overflow-hidden bg-gray-100 dark:bg-zinc-900 border border-gray-150 dark:border-zinc-800 shadow-sm group-hover:shadow-md group-active:scale-[0.98] transition">
+            <div className="w-32 h-44 rounded-xl overflow-hidden bg-gray-100 dark:bg-[#1E1814] border border-gray-150 dark:border-[#3A2F27] shadow-sm group-hover:shadow-md group-active:scale-[0.98] transition">
               <img
                 src={s.cover || generateCoverDataUri(s.title)}
                 alt={s.title}

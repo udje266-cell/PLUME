@@ -132,7 +132,7 @@ export default function LegendaryTrophies({ mode, userId, compact }: Props) {
       {/* Detail d'une legende (jamais la condition — description poetique seule). */}
       {selected && (
         <div className="fixed inset-0 z-[130] bg-black/70 backdrop-blur-sm flex items-center justify-center p-5" onClick={() => setSelected(null)}>
-          <div className={`w-full max-w-sm rounded-3xl border bg-gradient-to-br p-6 ${RARITY_STYLE[selected.rarity]} bg-white dark:bg-[#0E0E14]`} onClick={(e) => e.stopPropagation()}>
+          <div className={`w-full max-w-sm rounded-3xl border bg-gradient-to-br p-6 ${RARITY_STYLE[selected.rarity]} bg-white dark:bg-[#1E1814]`} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
               <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full ${
                 selected.rarity === 'divin' ? 'bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-300' : 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
@@ -157,7 +157,7 @@ export default function LegendaryTrophies({ mode, userId, compact }: Props) {
       {/* CELEBRATION : nouveau deblocage. */}
       {celebrate.length > 0 && (
         <div className="fixed inset-0 z-[140] bg-black/80 backdrop-blur-md flex items-center justify-center p-5 animate-fade-in" onClick={() => setCelebrate([])}>
-          <div className={`relative w-full max-w-sm rounded-[2rem] border bg-gradient-to-br p-7 text-center ${RARITY_STYLE[celebrate[0].rarity]} bg-white dark:bg-[#0E0E14]`} onClick={(e) => e.stopPropagation()}>
+          <div className={`relative w-full max-w-sm rounded-[2rem] border bg-gradient-to-br p-7 text-center ${RARITY_STYLE[celebrate[0].rarity]} bg-white dark:bg-[#1E1814]`} onClick={(e) => e.stopPropagation()}>
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-fuchsia-500 to-amber-400 text-white text-[9px] font-black uppercase tracking-widest shadow-lg">
               <Sparkles className="w-3 h-3" /> Légende débloquée
             </div>

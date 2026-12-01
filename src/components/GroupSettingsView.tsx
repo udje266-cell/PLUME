@@ -236,7 +236,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
   const vis = visibilityMeta[group.visibility || 'private'];
 
   return createPortal(
-    <div className="fixed inset-0 z-[2147483000] bg-white dark:bg-black flex flex-col" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+    <div className="fixed inset-0 z-[2147483000] bg-white dark:bg-[#14100D] flex flex-col" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       {/* En-tete */}
       <div className="shrink-0 h-14 flex items-center gap-2 px-3 border-b border-gray-100 dark:border-zinc-900">
         <button onClick={onClose} className="p-1.5 -ml-1 text-gray-600 dark:text-gray-300" aria-label="Retour"><ChevronLeft className="w-6 h-6" /></button>
@@ -259,8 +259,8 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
 
           {editingInfo ? (
             <div className="w-full max-w-sm mt-3 space-y-2">
-              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} className="w-full text-center text-lg font-serif font-black bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl px-3 py-2" placeholder="Nom du groupe" />
-              <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={3} className="w-full text-sm bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl px-3 py-2 resize-none" placeholder="Description du groupe" />
+              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} className="w-full text-center text-lg font-serif font-black bg-gray-50 dark:bg-[#1E1814] border border-gray-200 dark:border-[#3A2F27] rounded-xl px-3 py-2" placeholder="Nom du groupe" />
+              <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={3} className="w-full text-sm bg-gray-50 dark:bg-[#1E1814] border border-gray-200 dark:border-[#3A2F27] rounded-xl px-3 py-2 resize-none" placeholder="Description du groupe" />
               <div className="flex gap-2">
                 <button onClick={() => { setEditingInfo(false); setName(group.name); setDescription(group.description || ''); }} className="flex-1 py-2 rounded-xl bg-gray-100 dark:bg-zinc-850 text-gray-600 dark:text-gray-300 text-xs font-black uppercase">Annuler</button>
                 <button onClick={saveInfo} className="flex-1 py-2 rounded-xl bg-purple-600 text-white text-xs font-black uppercase flex items-center justify-center gap-1"><Check className="w-4 h-4" /> Enregistrer</button>
@@ -274,7 +274,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{active.length} membre{active.length > 1 ? 's' : ''}</p>
               {group.description && <p className="text-sm text-gray-600 dark:text-gray-300 mt-2 max-w-sm whitespace-pre-wrap">{group.description}</p>}
-              <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-gray-500 bg-gray-100 dark:bg-zinc-900 px-2.5 py-1 rounded-full">{vis.icon}{vis.label}</span>
+              <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-gray-500 bg-gray-100 dark:bg-[#1E1814] px-2.5 py-1 rounded-full">{vis.icon}{vis.label}</span>
             </>
           )}
         </div>
@@ -286,7 +286,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
             <div className="px-4 space-y-3">
               <label className="block">
                 <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wide">Visibilité</span>
-                <select value={group.visibility || 'private'} onChange={(e) => patchSettings({ visibility: e.target.value as any })} className="mt-1 w-full bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-sm">
+                <select value={group.visibility || 'private'} onChange={(e) => patchSettings({ visibility: e.target.value as any })} className="mt-1 w-full bg-gray-50 dark:bg-[#1E1814] border border-gray-200 dark:border-[#3A2F27] rounded-xl px-3 py-2 text-sm">
                   <option value="public">Public — visible et ouvert</option>
                   <option value="private">Privé — sur ajout d'un admin</option>
                   <option value="invite">Sur invitation uniquement</option>
@@ -294,7 +294,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
               </label>
               <label className="block">
                 <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wide">Qui peut modifier les infos</span>
-                <select value={group.whoCanEditInfo || 'admins'} onChange={(e) => patchSettings({ whoCanEditInfo: e.target.value as any })} className="mt-1 w-full bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-sm">
+                <select value={group.whoCanEditInfo || 'admins'} onChange={(e) => patchSettings({ whoCanEditInfo: e.target.value as any })} className="mt-1 w-full bg-gray-50 dark:bg-[#1E1814] border border-gray-200 dark:border-[#3A2F27] rounded-xl px-3 py-2 text-sm">
                   <option value="admins">Administrateurs uniquement</option>
                   <option value="all">Tout le monde</option>
                 </select>
@@ -320,7 +320,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
             {/* Invitation */}
             <SectionTitle icon={<Link2 className="w-4 h-4" />}>Lien d'invitation</SectionTitle>
             <div className="px-4 space-y-2">
-              <div className="flex items-center gap-2 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl px-3 py-2">
+              <div className="flex items-center gap-2 bg-gray-50 dark:bg-[#1E1814] border border-gray-200 dark:border-[#3A2F27] rounded-xl px-3 py-2">
                 <Link2 className="w-4 h-4 text-gray-400 shrink-0" />
                 <span className="text-xs text-gray-600 dark:text-gray-300 font-mono truncate flex-1">{invite?.enabled ? (inviteLink || '...') : 'Lien désactivé'}</span>
                 <button onClick={copyInvite} disabled={!invite?.enabled} className="text-purple-600 disabled:opacity-40" aria-label="Copier"><Copy className="w-4 h-4" /></button>
@@ -403,8 +403,8 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
       {/* Feuille d'action sur un membre */}
       {memberSheet && (
         <div className="fixed inset-0 z-[10] bg-black/50 flex items-end" onClick={() => setMemberSheet(null)}>
-          <div className="w-full bg-white dark:bg-[#0E0E14] rounded-t-3xl p-4 animate-slide-up" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
-            <div className="flex items-center gap-3 pb-3 mb-2 border-b border-gray-100 dark:border-zinc-800">
+          <div className="w-full bg-white dark:bg-[#1E1814] rounded-t-3xl p-4 animate-slide-up" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
+            <div className="flex items-center gap-3 pb-3 mb-2 border-b border-gray-100 dark:border-[#3A2F27]">
               <img src={memberSheet.avatar ? optimizedImage(memberSheet.avatar, 80) : ''} alt="" className="w-11 h-11 rounded-full object-cover bg-gray-200 dark:bg-zinc-800" referrerPolicy="no-referrer" />
               <div className="min-w-0">
                 <div className="text-sm font-black text-gray-900 dark:text-white truncate">{memberSheet.username}</div>
@@ -445,7 +445,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
       {/* Confirmation */}
       {confirm && (
         <div className="fixed inset-0 z-[20] bg-black/60 flex items-center justify-center p-5" onClick={() => setConfirm(null)}>
-          <div className="w-full max-w-sm bg-white dark:bg-[#0E0E14] rounded-2xl p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-sm bg-white dark:bg-[#1E1814] rounded-2xl p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-base font-serif font-black text-gray-900 dark:text-white">{confirm.title}</h3>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-2 leading-relaxed">{confirm.message}</p>
             <div className="flex gap-2 mt-4">
@@ -480,10 +480,10 @@ function AddMembersSheet({ users, onCancel, onConfirm }: { users: User[]; onCanc
   const toggle = (id: string) => setSelected((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; });
   return (
     <div className="fixed inset-0 z-[15] bg-black/50 flex items-end" onClick={onCancel}>
-      <div className="w-full bg-white dark:bg-[#0E0E14] rounded-t-3xl flex flex-col max-h-[80vh]" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}>
+      <div className="w-full bg-white dark:bg-[#1E1814] rounded-t-3xl flex flex-col max-h-[80vh]" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}>
         <div className="p-4 pb-2 shrink-0">
           <h3 className="text-base font-serif font-black text-gray-900 dark:text-white mb-2">Ajouter des membres</h3>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher..." className="w-full bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-sm" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher..." className="w-full bg-gray-50 dark:bg-[#1E1814] border border-gray-200 dark:border-[#3A2F27] rounded-xl px-3 py-2 text-sm" />
         </div>
         <div className="flex-1 overflow-y-auto px-2">
           {filtered.map((u) => (
@@ -495,7 +495,7 @@ function AddMembersSheet({ users, onCancel, onConfirm }: { users: User[]; onCanc
           ))}
           {filtered.length === 0 && <p className="text-xs text-gray-400 text-center py-6">Aucun utilisateur.</p>}
         </div>
-        <div className="p-3 flex gap-2 shrink-0 border-t border-gray-100 dark:border-zinc-800">
+        <div className="p-3 flex gap-2 shrink-0 border-t border-gray-100 dark:border-[#3A2F27]">
           <button onClick={onCancel} className="flex-1 py-2.5 rounded-xl bg-gray-100 dark:bg-zinc-850 text-gray-600 dark:text-gray-300 text-xs font-black uppercase">Annuler</button>
           <button onClick={() => onConfirm(Array.from(selected))} disabled={!selected.size} className="flex-1 py-2.5 rounded-xl bg-purple-600 text-white text-xs font-black uppercase disabled:opacity-40">Ajouter ({selected.size})</button>
         </div>

@@ -3872,7 +3872,7 @@ export default function App() {
       {/* Main Responsive Mobile-First Centered Container. La marge de securite
           HAUTE est portee par l'en-tete lui-meme (un seul bloc continu, pas de
           bande separee). Les ecrans sans en-tete (auth) gerent leur propre marge. */}
-      <div className="relative w-full max-w-xl lg:max-w-none min-h-screen mx-auto flex flex-col overflow-hidden bg-white dark:bg-black text-gray-900 dark:text-white shadow-xl md:border-x md:border-gray-200 md:dark:border-purple-900/10 lg:border-x-0 justify-center">
+      <div className="relative w-full max-w-xl lg:max-w-none min-h-screen mx-auto flex flex-col overflow-hidden bg-white dark:bg-[#14100D] text-gray-900 dark:text-white shadow-xl md:border-x md:border-gray-200 md:dark:border-purple-900/10 lg:border-x-0 justify-center">
         {!isAuthenticated ? (
           <AuthView
             onLoginSuccess={(user) => {
@@ -4303,7 +4303,7 @@ export default function App() {
           {realtimeToasts.map((toast) => (
             <div
               key={toast.id}
-              className="p-4 rounded-2xl border bg-white dark:bg-zinc-950 border-purple-500/25 text-zinc-900 dark:text-zinc-50 shadow-xl flex items-start gap-3 pointer-events-auto animate-slide-up duration-300 w-full"
+              className="p-4 rounded-2xl border bg-white dark:bg-[#14100D] border-purple-500/25 text-zinc-900 dark:text-zinc-50 shadow-xl flex items-start gap-3 pointer-events-auto animate-slide-up duration-300 w-full"
             >
               <div className="p-2 bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-xl shrink-0">
                 <Sparkles className="w-4 h-4" />
@@ -4333,13 +4333,13 @@ export default function App() {
         {/* ELEVATED PREMIUM ACCOMPLISHMENTS TOASTS OVERLAY */}
         <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none font-sans">
           {unlockedToasts.map(toast => {
-            let rarityColorClass = "border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200";
-            let bgClass = "bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 border-zinc-200 dark:border-zinc-800";
+            let rarityColorClass = "border-zinc-200 dark:border-[#3A2F27] text-zinc-800 dark:text-zinc-200";
+            let bgClass = "bg-white dark:bg-[#14100D] text-zinc-900 dark:text-zinc-50 border-zinc-200 dark:border-[#3A2F27]";
             let alertRarity = "Commun";
             
             if (toast.rarity === 'rare') {
               rarityColorClass = "text-purple-600 dark:text-purple-400";
-              bgClass = "bg-white dark:bg-zinc-950 border-purple-500/30 text-zinc-950 dark:text-zinc-50 shadow-lg";
+              bgClass = "bg-white dark:bg-[#14100D] border-purple-500/30 text-zinc-950 dark:text-zinc-50 shadow-lg";
               alertRarity = "Rare";
             } else if (toast.rarity === 'epic') {
               rarityColorClass = "text-purple-300";

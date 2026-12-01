@@ -82,7 +82,7 @@ export default function TopNav({
   };
 
   return (
-    <header className="hidden lg:flex sticky top-0 z-40 h-16 items-center border-b border-gray-150 dark:border-purple-900/15 bg-white/95 dark:bg-black/95 backdrop-blur-md">
+    <header className="hidden lg:flex sticky top-0 z-40 h-16 items-center border-b border-gray-150 dark:border-purple-900/15 bg-white/95 dark:bg-[#14100D] backdrop-blur-md">
       <div className="w-full max-w-none mx-auto px-6 lg:px-10 xl:px-16 flex items-center gap-6">
         {/* Logo */}
         <button onClick={() => go('home')} className="shrink-0 h-11 flex items-center cursor-pointer" aria-label="Accueil">
@@ -122,7 +122,7 @@ export default function TopNav({
         {/* Recherche (redirige vers Parcourir) */}
         <button
           onClick={() => go('explore')}
-          className="ml-auto hidden xl:flex items-center gap-2 w-64 px-3.5 py-2 rounded-full bg-gray-100 dark:bg-zinc-900 text-gray-400 hover:bg-gray-150 dark:hover:bg-zinc-850 transition text-left cursor-text"
+          className="ml-auto hidden xl:flex items-center gap-2 w-64 px-3.5 py-2 rounded-full bg-gray-100 dark:bg-[#1E1814] text-gray-400 hover:bg-gray-150 dark:hover:bg-zinc-850 transition text-left cursor-text"
         >
           <Search className="w-4 h-4 shrink-0" />
           <span className="text-xs truncate">Rechercher une œuvre, un auteur…</span>
@@ -154,8 +154,8 @@ export default function TopNav({
             </button>
 
             {notifOpen && (
-              <div className="absolute right-0 mt-2 w-80 max-h-[70vh] overflow-y-auto bg-white dark:bg-[#0E0E14] border border-gray-150 dark:border-purple-900/20 rounded-2xl shadow-2xl z-50">
-                <div className="px-4 py-3 border-b border-gray-100 dark:border-zinc-850 flex items-center justify-between sticky top-0 bg-white dark:bg-[#0E0E14]">
+              <div className="absolute right-0 mt-2 w-80 max-h-[70vh] overflow-y-auto bg-white dark:bg-[#1E1814] border border-gray-150 dark:border-purple-900/20 rounded-2xl shadow-2xl z-50">
+                <div className="px-4 py-3 border-b border-gray-100 dark:border-[#3A2F27] flex items-center justify-between sticky top-0 bg-white dark:bg-[#1E1814]">
                   <span className="text-xs font-black uppercase tracking-wider text-gray-700 dark:text-gray-200">Notifications</span>
                   <button onClick={() => onMarkNotificationsRead?.('all')} className="text-[10px] font-bold text-purple-600 hover:text-purple-500">Tout lu</button>
                 </div>
@@ -194,7 +194,7 @@ export default function TopNav({
               referrerPolicy="no-referrer"
             />
             {currentUser.isVerified && (
-              <span className="absolute -bottom-1 -right-1 bg-white dark:bg-black rounded-full p-[0.5px] scale-90">
+              <span className="absolute -bottom-1 -right-1 bg-white dark:bg-[#14100D] rounded-full p-[0.5px] scale-90">
                 <VerifiedBadge size="xs" />
               </span>
             )}

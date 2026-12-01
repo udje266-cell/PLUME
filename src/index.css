@@ -169,10 +169,10 @@ img, video, canvas, svg {
 .native-app body {
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
-  background: #ffffff;
+  background: #F6EFE3;
 }
 .native-app.dark body {
-  background: #000000;
+  background: #14100D;
 }
 
 /* Pas de `forwards` : l'état final vaut l'état normal, et une animation qui
@@ -266,6 +266,7 @@ img, video, canvas, svg {
 
 /* Carnet × Atelier : fond papier en mode clair, titres serif, ombres d'encre. */
 html:not(.dark) body { background: #F6EFE3; color: #241A14; }
+html.dark body { background: #14100D; color: #F1E8DA; }
 .font-serif { letter-spacing: -0.02em; }
 .plume-hand { font-family: "Caveat", cursive; font-weight: 600; }
 .plume-ink-shadow { box-shadow: 4px 4px 0 #241A14; border: 1.5px solid #241A14; }

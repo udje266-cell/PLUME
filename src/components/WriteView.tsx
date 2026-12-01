@@ -496,7 +496,7 @@ export default function WriteView({
       {coverImageSrc && (
         <div className="fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 font-sans">
           <div className="w-full max-w-md bg-[#F6EFE3] dark:bg-[#1E1814] rounded-[22px] border-[1.5px] border-[#241A14] shadow-[5px_5px_0_#241A14] overflow-hidden animate-scale-up">
-            <div className="px-5 py-4 border-b border-zinc-150 dark:border-zinc-850">
+            <div className="px-5 py-4 border-b border-zinc-150 dark:border-[#3A2F27]">
               <h3 className="font-serif font-black text-sm text-zinc-900 dark:text-white">
                 Rogner la couverture
               </h3>
@@ -848,7 +848,7 @@ export default function WriteView({
           {managingStoryChapters ? (
             /* INLINE CHAPTER MANAGER IN THE WORKSHOP */
             <div className="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-[22px] p-5 sm:p-6 shadow-[4px_4px_0_#241A14] dark:shadow-none text-left max-w-4xl mx-auto animate-fade-in space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-zinc-850 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-[#3A2F27] pb-4">
                 <div>
                   <span className="plume-hand text-[20px] leading-none text-[#FF6B4A] -rotate-1 inline-block">
                     Atelier de rédaction
@@ -973,7 +973,7 @@ export default function WriteView({
                         <button
                           disabled={importingNow}
                           onClick={() => runImport([{ title: importPreview.fileName, content: importPreview.html }], story.id)}
-                          className={`w-full py-2.5 rounded-xl text-[13px] font-extrabold transition disabled:opacity-60 ${canSplit ? 'border border-gray-200 dark:border-zinc-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-zinc-900' : 'bg-[#FF6B4A] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#241A14] dark:border-[#F1E8DA] shadow-[3px_3px_0_#241A14] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none'}`}
+                          className={`w-full py-2.5 rounded-xl text-[13px] font-extrabold transition disabled:opacity-60 ${canSplit ? 'border border-gray-200 dark:border-[#3A2F27] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-zinc-900' : 'bg-[#FF6B4A] hover:brightness-105 text-[#241A14] border-[1.5px] border-[#241A14] dark:border-[#F1E8DA] shadow-[3px_3px_0_#241A14] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none'}`}
                         >
                           {importingNow ? 'Import…' : 'Importer en 1 seul chapitre'}
                         </button>
@@ -1614,7 +1614,7 @@ export default function WriteView({
                                             <span>{story.status === 'Publié' ? 'Dépublier l\'histoire' : 'Publier l\'histoire'}</span>
                                           </button>
                                           
-                                          <div className="border-t border-gray-100 dark:border-zinc-850 my-1" />
+                                          <div className="border-t border-gray-100 dark:border-[#3A2F27] my-1" />
                                           
                                           <button
                                             onClick={(e) => {

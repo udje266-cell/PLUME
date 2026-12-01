@@ -1517,11 +1517,12 @@ export default function ReadingView({
 
   if (!story.chapters || story.chapters.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto py-12 px-4 text-center">
-        <h2 className="text-xl font-bold mb-4 font-serif">Cette histoire n'a pas encore de chapitre publié.</h2>
+      <div className="max-w-md mx-auto my-16 px-6 py-10 text-center rounded-[24px] bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] shadow-[4px_4px_0_#241A14] dark:shadow-none text-[#241A14] dark:text-[#F1E8DA]">
+        <p className="plume-hand -rotate-2 text-[22px] text-[#C2401F] dark:text-[#FF6B4A]">encore un peu de patience,</p>
+        <h2 className="text-2xl font-bold mt-1 mb-6 font-serif">Cette histoire n'a pas encore de chapitre publié.</h2>
         <button 
           onClick={onBack}
-          className="px-4 py-2 bg-purple-600 text-white rounded-full text-sm font-medium hover:bg-purple-700 transition-colors inline-flex items-center space-x-2"
+          className="min-h-[44px] px-5 bg-[#FF6B4A] text-[#241A14] border-[1.5px] border-[#241A14] rounded-full text-sm font-extrabold hover:brightness-105 transition inline-flex items-center space-x-2"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Retour</span>
@@ -3032,22 +3033,22 @@ export default function ReadingView({
       {/* ==================== SCREEN 6: EXTRA BEAUTIFUL GENIUS-STYLE LYRICARD MODAL ==================== */}
       {isLyricardOpen && (
         <div className="fixed inset-0 z-55 flex items-center justify-center animate-fade-in p-4 text-left">
-          <div className="absolute inset-0 bg-black/80 backdrop-blur-md" onClick={() => setIsLyricardOpen(false)} />
+          <div className="absolute inset-0 bg-[#241A14]/70" onClick={() => setIsLyricardOpen(false)} />
           
-          <div className="relative w-full max-w-4xl bg-white dark:bg-zinc-950 border border-gray-150 dark:border-zinc-900 text-gray-900 dark:text-white rounded-[2rem] p-6 md:p-8 shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+          <div className="relative w-full max-w-4xl bg-[#F6EFE3] dark:bg-[#14100D] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] rounded-[24px] shadow-[6px_6px_0_#241A14] dark:shadow-none p-6 md:p-8 shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
             
             {/* Header title */}
             <div className="flex justify-between items-start mb-6">
               <div>
-                <span className="text-[9px] uppercase font-mono tracking-widest text-[#1C2FA8] dark:text-purple-400 font-black">Genius Lyricard Studio</span>
-                <h3 className="text-sm font-serif font-black flex items-center gap-1.5 text-gray-900 dark:text-white">
-                  <Sparkles className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                <span className="plume-hand -rotate-1 inline-block text-[18px] text-[#C2401F] dark:text-[#FF6B4A]">fais-en une carte,</span>
+                <h3 className="text-[22px] font-serif font-bold flex items-center gap-1.5 text-[#241A14] dark:text-[#F1E8DA]">
+                  <Sparkles className="w-5 h-5 text-[#1C2FA8] dark:text-[#93A2F0]" />
                   <span>Générateur de Citations Plume</span>
                 </h3>
               </div>
               <button
                 onClick={() => setIsLyricardOpen(false)}
-                className="p-1 px-3.5 bg-gray-100 hover:bg-gray-200 dark:bg-zinc-900 hover:text-red-500 rounded-full text-[10px] font-black uppercase text-gray-500 cursor-pointer"
+                className="min-h-[44px] px-4 bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] rounded-full text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] cursor-pointer"
               >
                 Fermer
               </button>
@@ -3057,13 +3058,13 @@ export default function ReadingView({
             <div className="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-8 pb-4 scrollbar-none pr-1">
               
               {/* Left Column: Live render card using responsive canvas */}
-              <div className="flex flex-col items-center justify-center bg-gray-50 dark:bg-zinc-900/10 p-4 rounded-[1.5rem] border border-gray-105 dark:border-zinc-905 overflow-hidden space-y-3">
-                <div className="w-full flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-zinc-400">
+              <div className="flex flex-col items-center justify-center bg-[#EFE6D6] dark:bg-[#1E1814] p-4 rounded-[20px] border-[1.5px] border-[#241A14] dark:border-[#3A2F27] overflow-hidden space-y-3">
+                <div className="w-full flex items-center justify-between text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">
                   <span>Aperçu avant téléchargement</span>
                   <button
                     type="button"
                     onClick={() => drawPlumeCard(previewCanvasRef.current)}
-                    className="px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-300 hover:bg-purple-500/15 transition"
+                    className="px-2.5 py-1 rounded-full min-h-[36px] border-[1.5px] border-[#241A14] bg-[#FBF7EF] text-[#241A14] dark:bg-[#1E1814] dark:text-[#F1E8DA] transition"
                   >
                     Actualiser
                   </button>
@@ -3090,7 +3091,7 @@ export default function ReadingView({
                       onChange={(e) => setLyricText(e.target.value)}
                       maxLength={350}
                       rows={3}
-                      className="w-full text-xs p-3 rounded-xl border border-gray-205 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900/60 text-gray-800 dark:text-gray-100 font-serif leading-relaxed focus:ring-2 focus:ring-purple-605 outline-none resize-none"
+                      className="w-full text-xs p-3 rounded-xl border border-gray-205 dark:border-[#3A2F27] bg-gray-50 dark:bg-[#1E1814]/60 text-gray-800 dark:text-gray-100 font-serif leading-relaxed focus:ring-2 focus:ring-purple-605 outline-none resize-none"
                     />
                   </div>
 
@@ -3147,7 +3148,7 @@ export default function ReadingView({
                       <label className="block text-xs font-mono font-black uppercase text-gray-450 dark:text-zinc-500 mb-1.5">
                         Typographie
                       </label>
-                      <div className="flex flex-wrap gap-1 bg-gray-100 dark:bg-zinc-900 p-1 rounded-lg border border-gray-200/60 dark:border-zinc-800 text-[10px] font-bold">
+                      <div className="flex flex-wrap gap-1 bg-gray-100 dark:bg-[#1E1814] p-1 rounded-lg border border-gray-200/60 dark:border-[#3A2F27] text-[10px] font-bold">
                         {([
                           { id: 'serif', label: 'Serif' },
                           { id: 'playfair', label: 'Playfair' },
@@ -3165,7 +3166,7 @@ export default function ReadingView({
                             onClick={() => setLyricTextStyle(style.id)}
                             className={`py-1 px-2 rounded-md cursor-pointer text-center text-[9px] ${
                               lyricTextStyle === style.id
-                                ? 'bg-white dark:bg-zinc-805 text-purple-600 dark:text-purple-400 shadow-xs font-black'
+                                ? 'bg-[#FBF7EF] dark:bg-zinc-805 text-purple-600 dark:text-purple-400 shadow-xs font-black'
                                 : 'text-gray-500 dark:text-zinc-400 hover:text-purple-600'
                             }`}
                           >
@@ -3179,14 +3180,14 @@ export default function ReadingView({
                       <label className="block text-xs font-mono font-black uppercase text-gray-450 dark:text-zinc-500 mb-1.5 font-bold">
                         Alignement
                       </label>
-                      <div className="flex bg-gray-100 dark:bg-zinc-900 p-0.5 rounded-lg border border-gray-205/60 dark:border-zinc-805 text-[10px] font-bold">
+                      <div className="flex bg-gray-100 dark:bg-[#1E1814] p-0.5 rounded-lg border border-gray-205/60 dark:border-zinc-805 text-[10px] font-bold">
                         {(['left', 'center', 'right'] as const).map((align) => (
                           <button
                             key={align}
                             onClick={() => setLyricAlign(align)}
                             className={`flex-1 py-1 rounded-md capitalize cursor-pointer ${
                               lyricAlign === align
-                                ? 'bg-white dark:bg-zinc-805 text-purple-600 dark:text-purple-400 shadow-xs font-black'
+                                ? 'bg-[#FBF7EF] dark:bg-zinc-805 text-purple-600 dark:text-purple-400 shadow-xs font-black'
                                 : 'text-gray-500 dark:text-zinc-400 font-normal'
                             }`}
                           >
@@ -3227,7 +3228,7 @@ export default function ReadingView({
                       navigator.clipboard.writeText(`« ${lyricText} »\n— ${story.title.toUpperCase()} (De ${story.authorName})`);
                       alert('Citation copiée au presse-papiers !');
                     }}
-                    className="p-3 bg-zinc-150/60 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-850 border border-transparent dark:border-zinc-800 text-gray-700 dark:text-zinc-200 rounded-xl transition cursor-pointer"
+                    className="p-3 bg-zinc-150/60 hover:bg-zinc-200/80 dark:bg-[#1E1814] dark:hover:bg-zinc-850 border border-transparent dark:border-[#3A2F27] text-gray-700 dark:text-zinc-200 rounded-xl transition cursor-pointer"
                     title="Copier le texte formaté"
                   >
                     <Copy className="w-4 h-4" />
