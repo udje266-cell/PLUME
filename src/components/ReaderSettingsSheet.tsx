@@ -41,16 +41,16 @@ const SOUNDS: { id: Soundscape; label: string }[] = [
 
 const chipStyle = (T: ReaderTheme, active: boolean): React.CSSProperties => ({
   background: active ? T.accent : T.surface,
-  color: active ? '#fff' : T.fg,
-  border: `1.5px solid ${active ? T.accent : T.line}`,
+  color: active ? T.bg : T.fg,
+  border: `1.5px solid ${active ? T.fg : T.line}`,
 });
 
 function Section({ T, title, value, children }: { T: ReaderTheme; title: string; value?: string; children: React.ReactNode }) {
   return (
-    <section className="py-4" style={{ borderTop: `1px solid ${T.line}` }}>
-      <div className="flex items-center justify-between mb-3">
-        <h4 className="text-[13px] font-bold">{title}</h4>
-        {value && <span className="text-[12px]" style={{ color: T.muted }}>{value}</span>}
+    <section className="py-5" style={{ borderTop: `1.5px dashed ${T.line}` }}>
+      <div className="flex items-baseline justify-between mb-3">
+        <h4 className="font-serif text-[17px] font-bold tracking-[-0.02em]">{title}</h4>
+        {value && <span className="plume-hand text-[18px] -rotate-1" style={{ color: T.accent }}>{value}</span>}
       </div>
       {children}
     </section>
@@ -61,7 +61,7 @@ function Seg<V extends string>({ T, options, value, onChange }: { T: ReaderTheme
   return (
     <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0,1fr))` }}>
       {options.map(([v, label]) => (
-        <button key={v} type="button" onClick={() => onChange(v)} className="py-2.5 rounded-xl text-[12px] font-bold transition" style={chipStyle(T, value === v)}>{label}</button>
+        <button key={v} type="button" onClick={() => onChange(v)} className="min-h-[44px] px-2 rounded-full text-[13px] font-bold transition active:translate-y-px" style={chipStyle(T, value === v)}>{label}</button>
       ))}
     </div>
   );
@@ -70,10 +70,10 @@ function Seg<V extends string>({ T, options, value, onChange }: { T: ReaderTheme
 function Toggle({ T, on, onClick, icon, label, hint }: { T: ReaderTheme; on: boolean; onClick: () => void; icon: React.ReactNode; label: string; hint?: string }) {
   return (
     <button type="button" onClick={onClick} className="w-full flex items-center gap-3 py-2.5 text-left">
-      <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: T.surface, color: T.accent }}>{icon}</span>
-      <span className="flex-1 min-w-0"><span className="block text-[13px] font-semibold">{label}</span>{hint && <span className="block text-[11px]" style={{ color: T.muted }}>{hint}</span>}</span>
-      <span className="w-11 h-6 rounded-full relative transition shrink-0" style={{ background: on ? T.accent : T.line }}>
-        <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all" style={{ left: on ? 22 : 2 }} />
+      <span className="w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0" style={{ background: T.surface, color: T.accent, border: `1.5px solid ${T.line}` }}>{icon}</span>
+      <span className="flex-1 min-w-0"><span className="block text-[14px] font-bold">{label}</span>{hint && <span className="block text-[11px]" style={{ color: T.muted }}>{hint}</span>}</span>
+      <span className="w-12 h-7 rounded-full relative transition shrink-0" style={{ background: on ? T.accent : T.surface, border: `1.5px solid ${T.fg}` }}>
+        <span className="absolute top-[2px] w-5 h-5 rounded-full transition-all" style={{ left: on ? 22 : 2, background: on ? T.bg : T.fg }} />
       </span>
     </button>
   );
@@ -86,31 +86,31 @@ export default function ReaderSettingsSheet(p: Props) {
   const chip = (active: boolean) => chipStyle(T, active);
   return createPortal(
     <div className="fixed inset-0 z-[2147483100] flex items-end justify-center" onClick={p.onClose}>
-      <div className="absolute inset-0 bg-black/45" />
+      <div className="absolute inset-0 bg-[#241A14]/50" />
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-xl rounded-t-[28px] shadow-2xl animate-slide-up"
-        style={{ background: T.bg, color: T.fg, maxHeight: '86vh', display: 'flex', flexDirection: 'column', paddingBottom: 'env(safe-area-inset-bottom)' }}
+        className="relative w-full max-w-xl rounded-t-[28px] animate-slide-up"
+        style={{ background: T.bg, color: T.fg, border: `1.5px solid ${T.fg}`, borderBottom: 'none', boxShadow: `0 -4px 0 ${T.fg}22`, maxHeight: '86vh', display: 'flex', flexDirection: 'column', paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="mx-auto mt-2.5 mb-1 w-10 h-1.5 rounded-full" style={{ background: T.line }} />
+        <div className="mx-auto mt-3 mb-1 w-12 h-1.5 rounded-full" style={{ background: T.fg, opacity: 0.35 }} />
         <div className="flex items-center gap-3 px-5 pt-2 pb-3">
           <div className="flex-1">
-            <h3 className="text-[19px] font-black">Affichage</h3>
-            <p className="text-[12px]" style={{ color: T.muted }}>Chaque réglage s’applique en direct.</p>
+            <h3 className="font-serif text-[26px] font-bold tracking-[-0.03em] leading-none">Affichage</h3>
+            <p className="plume-hand text-[18px] mt-1 -rotate-1" style={{ color: T.muted }}>Chaque réglage s’applique en direct.</p>
           </div>
-          <button type="button" onClick={p.onReset} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[12px] font-semibold" style={{ background: T.surface, color: T.muted }}>
+          <button type="button" onClick={p.onReset} className="flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-full text-[13px] font-bold" style={{ background: T.surface, color: T.fg, border: `1.5px solid ${T.fg}` }}>
             <RotateCcw className="w-3.5 h-3.5" /> Rétablir
           </button>
-          <button type="button" onClick={p.onClose} aria-label="Fermer" className="p-2 rounded-xl" style={{ color: T.muted }}><X className="w-5 h-5" /></button>
+          <button type="button" onClick={p.onClose} aria-label="Fermer" className="w-11 h-11 flex items-center justify-center rounded-full" style={{ color: T.fg, border: `1.5px solid ${T.fg}` }}><X className="w-5 h-5" /></button>
         </div>
 
         <div className="overflow-y-auto px-5 pb-6" style={{ overscrollBehavior: 'contain' }}>
           {/* Taille */}
           <Section T={T} title="Taille du texte" value={`${prefs.fontSize} px`}>
             <div className="flex items-center gap-3">
-              <button type="button" onClick={() => p.setPrefs({ fontSize: Math.max(14, prefs.fontSize - 1) })} className="w-10 h-10 rounded-full font-serif text-sm" style={{ background: T.surface }}>A</button>
+              <button type="button" onClick={() => p.setPrefs({ fontSize: Math.max(14, prefs.fontSize - 1) })} className="w-11 h-11 rounded-full font-serif text-sm font-bold" style={{ background: T.surface, border: `1.5px solid ${T.fg}` }}>A</button>
               <input type="range" min={14} max={32} value={prefs.fontSize} onChange={(e) => p.setPrefs({ fontSize: Number(e.target.value) })} className="flex-1" style={{ accentColor: T.accent }} />
-              <button type="button" onClick={() => p.setPrefs({ fontSize: Math.min(32, prefs.fontSize + 1) })} className="w-10 h-10 rounded-full font-serif text-xl" style={{ background: T.surface }}>A</button>
+              <button type="button" onClick={() => p.setPrefs({ fontSize: Math.min(32, prefs.fontSize + 1) })} className="w-11 h-11 rounded-full font-serif text-xl font-bold" style={{ background: T.surface, border: `1.5px solid ${T.fg}` }}>A</button>
             </div>
           </Section>
 
@@ -122,12 +122,12 @@ export default function ReaderSettingsSheet(p: Props) {
                 const on = prefs.theme === k;
                 return (
                   <button key={k} type="button" onClick={() => p.setPrefs({ theme: k })} className="flex flex-col items-center gap-1.5">
-                    <span className="relative w-full aspect-[4/3] rounded-2xl flex items-end justify-between px-2.5 pb-2" style={{ background: t.bg, color: t.fg, border: `2px solid ${on ? T.accent : t.line}` }}>
+                    <span className="relative w-full aspect-[4/3] rounded-[16px] transition flex items-end justify-between px-2.5 pb-2" style={{ background: t.bg, color: t.fg, border: `${on ? 2 : 1.5}px solid ${on ? T.fg : t.line}`, boxShadow: on ? `3px 3px 0 ${T.fg}` : 'none' }}>
                       <span className="font-serif text-[17px] font-bold">Aa</span>
                       <span className="flex flex-col gap-1 items-end"><i className="block h-[2px] w-5 rounded" style={{ background: t.accent }} /><i className="block h-[2px] w-6 rounded" style={{ background: t.muted }} /><i className="block h-[2px] w-6 rounded" style={{ background: t.muted }} /></span>
-                      {on && <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full flex items-center justify-center" style={{ background: T.accent }}><Check className="w-3 h-3 text-white" /></span>}
+                      {on && <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full flex items-center justify-center" style={{ background: T.accent }}><Check className="w-3 h-3" style={{ color: T.bg }} /></span>}
                     </span>
-                    <span className="text-[11px] font-semibold" style={{ color: on ? T.fg : T.muted }}>{k === 'system' ? 'Système' : t.label}</span>
+                    <span className="text-[12px] font-bold" style={{ color: on ? T.fg : T.muted }}>{k === 'system' ? 'Système' : t.label}</span>
                   </button>
                 );
               })}
@@ -140,7 +140,7 @@ export default function ReaderSettingsSheet(p: Props) {
               {READER_FONTS.map((f) => {
                 const on = prefs.font === f.key;
                 return (
-                  <button key={f.key} type="button" onClick={() => p.setPrefs({ font: f.key })} className="rounded-2xl py-3 px-2 flex flex-col items-center gap-1 transition" style={{ background: on ? `${T.accent}22` : T.surface, border: `2px solid ${on ? T.accent : 'transparent'}` }}>
+                  <button key={f.key} type="button" onClick={() => p.setPrefs({ font: f.key })} className="rounded-[16px] py-3 px-2 flex flex-col items-center gap-1 transition" style={{ background: on ? `${T.accent}22` : T.surface, border: `1.5px solid ${on ? T.fg : T.line}`, boxShadow: on ? `3px 3px 0 ${T.fg}` : 'none' }}>
                     <span style={{ fontFamily: f.css, fontSize: 22, lineHeight: 1.1 }}>Aa</span>
                     <span className="text-[11px] font-semibold truncate max-w-full" style={{ color: on ? T.fg : T.muted }}>{f.label}</span>
                   </button>
@@ -166,7 +166,7 @@ export default function ReaderSettingsSheet(p: Props) {
             <input type="range" min={100} max={600} step={10} value={prefs.autoScrollWpm} onChange={(e) => p.setPrefs({ autoScrollWpm: Number(e.target.value) })} className="w-full mb-3" style={{ accentColor: T.accent }} />
             <p className="text-[12px] mb-2" style={{ color: T.muted }}>À la fin du chapitre</p>
             <Seg T={T} options={[['next', 'Chapitre suivant'], ['stop', 'S’arrêter']]} value={prefs.autoScrollEnd} onChange={(v) => p.setPrefs({ autoScrollEnd: v })} />
-            <button type="button" onClick={() => { p.onToggleAutoScroll(); p.onClose(); }} className="mt-3 w-full py-3 rounded-2xl text-[13px] font-bold flex items-center justify-center gap-2 text-white" style={{ background: T.accent }}>
+            <button type="button" onClick={() => { p.onToggleAutoScroll(); p.onClose(); }} className="mt-4 w-full min-h-[48px] rounded-full text-[14px] font-extrabold flex items-center justify-center gap-2 text-[#241A14] active:translate-x-[2px] active:translate-y-[2px] transition" style={{ background: '#FF6B4A', border: `1.5px solid ${T.fg}`, boxShadow: `3px 3px 0 ${T.fg}` }}>
               {p.autoScrolling ? <><Pause className="w-4 h-4" /> Arrêter le défilement</> : <><Play className="w-4 h-4" /> Lancer le défilement</>}
             </button>
           </Section>
@@ -189,7 +189,7 @@ export default function ReaderSettingsSheet(p: Props) {
             <p className="text-[12px] mt-2 mb-2 flex items-center gap-1.5" style={{ color: T.muted }}><Volume2 className="w-3.5 h-3.5" /> Ambiance sonore</p>
             <div className="grid grid-cols-4 gap-2">
               {SOUNDS.map((s) => (
-                <button key={s.id} type="button" onClick={() => p.setSoundscape(s.id)} className="py-2 rounded-xl text-[11px] font-bold" style={chip(p.soundscape === s.id)}>{s.label}</button>
+                <button key={s.id} type="button" onClick={() => p.setSoundscape(s.id)} className="min-h-[44px] rounded-full text-[12px] font-bold" style={chip(p.soundscape === s.id)}>{s.label}</button>
               ))}
             </div>
             {p.soundscape !== 'none' && (
@@ -200,7 +200,7 @@ export default function ReaderSettingsSheet(p: Props) {
             )}
           </Section>
 
-          <p className="text-[11px] text-center pt-3" style={{ color: T.muted }}>Vos réglages restent sur cet appareil, en ligne comme hors ligne.</p>
+          <p className="plume-hand text-[18px] text-center pt-4 -rotate-1" style={{ color: T.muted }}>Vos réglages restent sur cet appareil, en ligne comme hors ligne.</p>
         </div>
       </div>
     </div>,
