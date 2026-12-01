@@ -1,5 +1,7 @@
 import type { Conversation, Message } from '../types';
 import { chatSharePreview } from './chatContent';
+import i18n from '../i18n';
+import { formatDate } from '../i18n/format';
 
 export type InboxFilter = 'all' | 'unread' | 'requests';
 export const normalizeInboxSearch = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().trim();
@@ -9,14 +11,14 @@ export const unreadMessages = (conversation: Pick<Conversation, 'unreadCount'>) 
 export const inboxTimestamp = (date?: string | null) => date && Number.isFinite(Date.parse(date)) ? Date.parse(date) : 0;
 
 export function messagePreview(message?: Pick<Message, 'content' | 'deletedForEveryone'>): string {
-  if (!message) return 'Commencez la discussion';
-  if (message.deletedForEveryone) return 'Message supprimé';
+  if (!message) return i18n.t('system:inbox.startConversation');
+  if (message.deletedForEveryone) return i18n.t('system:inbox.deleted');
   const shared = chatSharePreview(message.content);
   if (shared) return shared;
-  if (message.content.startsWith('[poll]')) return '📊 Sondage';
-  if (message.content.startsWith('[sticker]')) return '🪶 Sticker';
-  if (message.content.startsWith('[🎙️ Note Vocale')) return '🎙️ Note vocale';
-  return message.content.replace(/\|\|[\s\S]+?\|\|/g, 'Spoiler');
+  if (message.content.startsWith('[poll]')) return i18n.t('system:inbox.poll');
+  if (message.content.startsWith('[sticker]')) return i18n.t('system:inbox.sticker');
+  if (message.content.startsWith('[🎙️ Note Vocale')) return i18n.t('system:inbox.voiceNote');
+  return message.content.replace(/\|\|[\s\S]+?\|\|/g, i18n.t('system:inbox.spoiler'));
 }
 
 /** Pins survive new arrivals; incoming requests are distinct from requests sent. */
@@ -32,7 +34,7 @@ export function selectInboxConversations(conversations: Conversation[], userId: 
     if (!search) return true;
     const partner = conversation.participants.find(user => user.id !== userId);
     const last = lastVisibleMessage(conversation, hidden);
-    return normalizeInboxSearch(partner?.username || 'Compte supprimé').includes(search)
+    return normalizeInboxSearch(partner?.username || i18n.t('system:inbox.deletedAccount')).includes(search)
       || (!!last && !last.deletedForEveryone && !last.content.startsWith('[sticker]') && normalizeInboxSearch(messagePreview(last)).includes(search));
   }).sort((a, b) => {
     if (!!a.isPinned !== !!b.isPinned) return a.isPinned ? -1 : 1;
@@ -50,8 +52,8 @@ export function formatInboxDate(value?: string | null, now = new Date()): string
   if (!inboxTimestamp(value)) return '';
   const date = new Date(value!);
   const sameDay = (left: Date, right: Date) => left.getFullYear() === right.getFullYear() && left.getMonth() === right.getMonth() && left.getDate() === right.getDate();
-  if (sameDay(date, now)) return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  if (sameDay(date, now)) return formatDate(date, { hour: '2-digit', minute: '2-digit' });
   const yesterday = new Date(now); yesterday.setDate(yesterday.getDate() - 1);
-  if (sameDay(date, yesterday)) return 'Hier';
-  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(date.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
+  if (sameDay(date, yesterday)) return i18n.t('system:inbox.yesterday');
+  return formatDate(date, { day: 'numeric', month: 'short', ...(date.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
 }

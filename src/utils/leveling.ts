@@ -9,6 +9,7 @@
  * Courbe : XP cumulé pour ATTEINDRE le niveau L = floor(100 × (L-1)^1.5).
  *   Niveau 1 = 0 XP · Niv.2 = 100 · Niv.3 = 283 · Niv.6 = 1118 · Niv.11 = 3162.
  */
+import i18n from '../i18n';
 
 const BASE = 100;
 const EXP = 1.5;
@@ -55,10 +56,10 @@ export function levelProgress(xp: number): LevelProgress {
 
 /** Titre thématique selon le niveau. */
 export function titleForLevel(level: number): string {
-  if (level >= 50) return "Légende de l'Archipel";
-  if (level >= 35) return 'Maître Plume';
-  if (level >= 20) return 'Conteur·se';
-  if (level >= 10) return 'Plume Confirmée';
-  if (level >= 5) return 'Plume Novice';
-  return 'Apprenti·e';
+  if (level >= 50) return i18n.t('system:levels.legend');
+  if (level >= 35) return i18n.t('system:levels.master');
+  if (level >= 20) return i18n.t('system:levels.storyteller');
+  if (level >= 10) return i18n.t('system:levels.confirmed');
+  if (level >= 5) return i18n.t('system:levels.novice');
+  return i18n.t('system:levels.apprentice');
 }

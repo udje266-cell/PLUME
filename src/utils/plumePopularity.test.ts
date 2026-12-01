@@ -2,8 +2,11 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect } from 'vitest';
+import i18n from '../i18n';
 import { computePlumePopularity, PLUME_LEVELS } from './plumePopularity';
+
+beforeAll(async () => { await i18n.changeLanguage('fr'); });
 
 describe('computePlumePopularity', () => {
   it('niveau 0 pour un nouveau compte', () => {

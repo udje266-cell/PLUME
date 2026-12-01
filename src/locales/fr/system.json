@@ -1,0 +1,40 @@
+{
+  "inbox": {
+    "startConversation": "Commencez la discussion",
+    "deleted": "Message supprimé",
+    "poll": "📊 Sondage",
+    "sticker": "🪶 Sticker",
+    "voiceNote": "🎙️ Note vocale",
+    "spoiler": "Spoiler",
+    "deletedAccount": "Compte supprimé",
+    "yesterday": "Hier"
+  },
+  "levels": {
+    "legend": "Légende de l'Archipel",
+    "master": "Maître Plume",
+    "storyteller": "Conteur·se",
+    "confirmed": "Plume Confirmée",
+    "novice": "Plume Novice",
+    "apprentice": "Apprenti·e"
+  },
+  "popularity": {
+    "level0": "Nouvelle Page",
+    "level1": "Nouvelle Histoire",
+    "level2": "Auteur en Devenir",
+    "level3": "Conteur",
+    "level4": "Belle Signature",
+    "level5": "Maître Plume",
+    "level6": "Grand Auteur",
+    "level7": "Plume Légendaire"
+  },
+  "notifications": {
+    "followTitle": "Nouvel abonné",
+    "followMessage": "{{name}} te suit.",
+    "favoriteTitle": "Nouveau favori",
+    "favoriteMessage": "{{name}} a ajouté ton livre « {{title}} » à ses favoris.",
+    "likeTitle": "Nouveau like",
+    "likeMessage": "{{name}} a aimé ton livre « {{title}} ».",
+    "commentTitle": "Nouveau commentaire",
+    "commentMessage": "{{name}} a commenté « {{title}} » : {{content}}"
+  }
+}

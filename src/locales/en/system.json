@@ -1,0 +1,40 @@
+{
+  "inbox": {
+    "startConversation": "Start the conversation",
+    "deleted": "Message deleted",
+    "poll": "📊 Poll",
+    "sticker": "🪶 Sticker",
+    "voiceNote": "🎙️ Voice note",
+    "spoiler": "Spoiler",
+    "deletedAccount": "Deleted account",
+    "yesterday": "Yesterday"
+  },
+  "levels": {
+    "legend": "Legend of the Archipelago",
+    "master": "Master Quill",
+    "storyteller": "Storyteller",
+    "confirmed": "Seasoned Quill",
+    "novice": "Novice Quill",
+    "apprentice": "Apprentice"
+  },
+  "popularity": {
+    "level0": "New Page",
+    "level1": "New Story",
+    "level2": "Rising Author",
+    "level3": "Storyteller",
+    "level4": "Fine Signature",
+    "level5": "Master Quill",
+    "level6": "Great Author",
+    "level7": "Legendary Quill"
+  },
+  "notifications": {
+    "followTitle": "New follower",
+    "followMessage": "{{name}} is following you.",
+    "favoriteTitle": "New favorite",
+    "favoriteMessage": "{{name}} added your book “{{title}}” to their favorites.",
+    "likeTitle": "New like",
+    "likeMessage": "{{name}} liked your book “{{title}}”.",
+    "commentTitle": "New comment",
+    "commentMessage": "{{name}} commented on “{{title}}”: {{content}}"
+  }
+}

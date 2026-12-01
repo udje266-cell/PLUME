@@ -6,6 +6,9 @@ import { chapterMinutes, formatMinutes, storyMinutes } from '../utils/readingTim
 import { getBookProgress } from '../utils/readingProgress';
 import { generateCoverDataUri } from '../utils/coverImage';
 import { authHeaders } from '../utils/auth';
+import { useTranslation } from 'react-i18next';
+import { formatNumber } from '../i18n/format';
+import { labelGenre, labelStatus } from '../i18n/taxonomy';
 
 /**
  * FICHE D'ŒUVRE — écran d'entrée d'un récit.
@@ -34,6 +37,7 @@ export default function StoryDetailView({
   onToggleFavorite?: (storyId: string) => void;
   readChapters?: string[];
 }) {
+  const { t } = useTranslation('detail');
   const [synopsisOpen, setSynopsisOpen] = useState(false);
 
   const chapters = (story.chapters || []).filter((c) => c.isPublished !== false);
@@ -65,8 +69,8 @@ export default function StoryDetailView({
   const useTomes = story.structure === 'tomes' && tomes.length > 0;
   const groups = useTomes
     ? [
-        ...tomes.map((t) => ({ key: t.id, title: t.title, items: chapters.filter((c) => c.tomeId === t.id) })),
-        { key: '__none__', title: 'Hors tome', items: chapters.filter((c) => !c.tomeId) },
+        ...tomes.map((tome) => ({ key: tome.id, title: tome.title, items: chapters.filter((c) => c.tomeId === tome.id) })),
+        { key: '__none__', title: t('noTome'), items: chapters.filter((c) => !c.tomeId) },
       ].filter((g) => g.items.length > 0)
     : [{ key: '__all__', title: '', items: chapters }];
 
@@ -77,7 +81,7 @@ export default function StoryDetailView({
   const readCount = chapters.filter((c) => readChapters.includes(c.id)).length;
   const firstIndex = story.chapters.findIndex((c) => c.id === chapters[0]?.id);
   const handleShare = async () => {
-    const data = { title: story.title, text: `${story.title} — ${story.authorName} sur PLUME` };
+    const data = { title: story.title, text: t('shareText', { title: story.title, author: story.authorName }) };
     try {
       if (navigator.share) await navigator.share(data);
       else await navigator.clipboard?.writeText(data.text);
@@ -95,18 +99,18 @@ export default function StoryDetailView({
           : <img src={coverSrc} alt="" aria-hidden referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-125 object-cover blur-xl opacity-80" />}
         <div className="absolute inset-0 bg-gradient-to-b from-[#14100D]/25 via-transparent to-[#FAF8FD]/30 dark:to-[#14100D]/50" />
         <div className="relative max-w-2xl mx-auto px-4 flex items-center gap-2" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
-          <button onClick={onBack} aria-label="Retour" className={roundBtn}><ArrowLeft className="w-5 h-5" /></button>
+          <button onClick={onBack} aria-label={t('common:back')} className={roundBtn}><ArrowLeft className="rtl:rotate-180 w-5 h-5" /></button>
           {story.rating > 0 && (
-            <span className="ml-auto flex items-center gap-1 rounded-full bg-[#14100D]/45 px-3 py-1.5 text-[12px] font-bold text-white backdrop-blur-md">
-              <Star className="w-3.5 h-3.5 text-[#F5B941]" fill="currentColor" />{story.rating.toFixed(1)}
+            <span className="ms-auto flex items-center gap-1 rounded-full bg-[#14100D]/45 px-3 py-1.5 text-[12px] font-bold text-white backdrop-blur-md">
+              <Star className="w-3.5 h-3.5 text-[#F5B941]" fill="currentColor" />{formatNumber(story.rating, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
             </span>
           )}
           {onToggleFavorite && (
             <button
               onClick={() => onToggleFavorite(story.id)}
-              aria-label={isFavorited ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+              aria-label={isFavorited ? t('unfavorite') : t('favorite')}
               aria-pressed={!!isFavorited}
-              className={`${roundBtn} ${story.rating > 0 ? '' : 'ml-auto'}`}
+              className={`${roundBtn} ${story.rating > 0 ? '' : 'ms-auto'}`}
             >
               <Bookmark className="w-5 h-5" fill={isFavorited ? 'currentColor' : 'none'} />
             </button>
@@ -134,14 +138,14 @@ export default function StoryDetailView({
               {story.authorName}
             </button>
             {!Number.isNaN(year) && <> – {year}</>}
-            {' – '}{story.status === 'Publié' ? 'Publié' : 'Brouillon'}
+            {' – '}{labelStatus(story.status === 'Publié' ? 'Publié' : 'Brouillon')}
           </p>
-          {genres.length > 0 && <p className="text-[13px] text-[#9A8F86]">{genres.join(' – ')}</p>}
+          {genres.length > 0 && <p className="text-[13px] text-[#9A8F86]">{genres.map((g) => labelGenre(g)).join(' – ')}</p>}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[12px] font-semibold text-[#9A8F86]">
-            <span className="flex items-center gap-1"><BookOpen className="w-3.5 h-3.5" />{chapters.length} chapitre{chapters.length > 1 ? 's' : ''}</span>
+            <span className="flex items-center gap-1"><BookOpen className="w-3.5 h-3.5" />{t('chapterCount', { count: formatNumber(chapters.length) })}</span>
             <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{formatMinutes(storyMinutes(story))}</span>
-            <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{story.reads || 0}</span>
-            <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" />{story.likes || 0}</span>
+            <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{formatNumber(story.reads || 0)}</span>
+            <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" />{formatNumber(story.likes || 0)}</span>
             <StoryLanguageNote language={story.language} allowTranslation={story.allowTranslation} />
           </div>
         </div>
@@ -154,7 +158,7 @@ export default function StoryDetailView({
             </p>
             {story.description.length > 260 && (
               <button onClick={() => setSynopsisOpen((v) => !v)} className="min-h-[44px] text-[13px] font-bold text-[#7C3AED] dark:text-[#B9A2F1]">
-                {synopsisOpen ? 'Réduire' : 'Lire la suite'}
+                {synopsisOpen ? t('showLess') : t('readMore')}
               </button>
             )}
           </div>
@@ -163,16 +167,16 @@ export default function StoryDetailView({
         {/* Puces d'action */}
         <div className="flex flex-wrap gap-2">
           {chapters.length > 0 && (
-            <button className={pill} onClick={() => onStartReading(hasStarted ? null : firstIndex)}><BookOpen className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />Lire</button>
+            <button className={pill} onClick={() => onStartReading(hasStarted ? null : firstIndex)}><BookOpen className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />{t('read')}</button>
           )}
           {onToggleFavorite && (
             <button className={pill} onClick={() => onToggleFavorite(story.id)}>
-              <Bookmark className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" fill={isFavorited ? 'currentColor' : 'none'} />{isFavorited ? 'En favori' : 'Favori'}
+              <Bookmark className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" fill={isFavorited ? 'currentColor' : 'none'} />{isFavorited ? t('inFavorites') : t('favoriteShort')}
             </button>
           )}
-          <button className={pill} onClick={handleShare}><Share2 className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />Partager</button>
+          <button className={pill} onClick={handleShare}><Share2 className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />{t('share')}</button>
           {onViewProfile && (
-            <button className={pill} onClick={() => onViewProfile(story.authorId)}><UserIcon className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />Auteur</button>
+            <button className={pill} onClick={() => onViewProfile(story.authorId)}><UserIcon className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />{t('author')}</button>
           )}
         </div>
 
@@ -180,12 +184,12 @@ export default function StoryDetailView({
         <section className="rounded-[20px] bg-[#F3EFF9] dark:bg-[#1E1814] p-4">
           <div className="flex items-baseline justify-between mb-2">
             <h2 className="font-serif text-[20px] font-semibold text-[#7C3AED] dark:text-[#B9A2F1]">
-              {useTomes ? 'Tomes & chapitres' : 'Liste des chapitres'}
+              {useTomes ? t('tomesAndChapters') : t('chapterList')}
             </h2>
-            {chapters.length > 0 && <span className="text-[12px] text-[#9A8F86]">{readCount}/{chapters.length} lus</span>}
+            {chapters.length > 0 && <span className="text-[12px] text-[#9A8F86]">{t('readCount', { read: readCount, total: chapters.length })}</span>}
           </div>
           {chapters.length === 0 ? (
-            <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] py-6 text-center">Aucun chapitre publié pour l'instant.</p>
+            <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] py-6 text-center">{t('noChapters')}</p>
           ) : (
             <div className="space-y-4">
               {groups.map((g) => (
@@ -200,17 +204,17 @@ export default function StoryDetailView({
                         <button
                           key={ch.id}
                           onClick={() => onStartReading(isCurrent ? null : story.chapters.findIndex((c) => c.id === ch.id))}
-                          aria-label={`Chapitre ${idx + 1} : ${ch.title}${isRead ? ' (lu)' : ''}`}
-                          className="w-full min-h-[56px] text-left py-3 flex items-center gap-3 rounded-[10px] transition hover:bg-[#EBE4FB]/60 dark:hover:bg-[#2A221C]"
+                          aria-label={isRead ? t('chapterAriaRead', { n: idx + 1, title: ch.title }) : t('chapterAria', { n: idx + 1, title: ch.title })}
+                          className="w-full min-h-[56px] text-start py-3 flex items-center gap-3 rounded-[10px] transition hover:bg-[#EBE4FB]/60 dark:hover:bg-[#2A221C]"
                         >
                           <span className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isRead ? 'bg-[#7C3AED] text-white dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'bg-[#D7C9F7]/60 text-[#B9A2F1] dark:bg-[#3A2F27] dark:text-[#6B5A48]'}`}>
                             <Check className="w-3.5 h-3.5" strokeWidth={3} />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className={`block text-[14px] font-semibold truncate ${isCurrent ? 'text-[#7C3AED] dark:text-[#B9A2F1]' : ''}`}>Chapitre {idx + 1} : {ch.title}</span>
-                            <span className="block text-[12px] text-[#9A8F86]">{isCurrent ? 'En cours · ' : ''}{formatMinutes(chapterMinutes(ch))} de lecture</span>
+                            <span className={`block text-[14px] font-semibold truncate ${isCurrent ? 'text-[#7C3AED] dark:text-[#B9A2F1]' : ''}`}>{t('chapterTitle', { n: idx + 1, title: ch.title })}</span>
+                            <span className="block text-[12px] text-[#9A8F86]">{isCurrent ? t('inProgressTime', { time: formatMinutes(chapterMinutes(ch)) }) : t('readTime', { time: formatMinutes(chapterMinutes(ch)) })}</span>
                           </span>
-                          <ChevronRight className="w-5 h-5 shrink-0 text-[#B9A2F1]" />
+                          <ChevronRight className="rtl:rotate-180 w-5 h-5 shrink-0 text-[#B9A2F1]" />
                         </button>
                       );
                     })}
@@ -232,7 +236,7 @@ export default function StoryDetailView({
               style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
             >
               <Play className="w-4 h-4" fill="currentColor" />
-              {hasStarted ? `Continuer la lecture (${startedIndex + 1}/${chapters.length})` : 'Commencer la lecture'}
+              {hasStarted ? t('continue', { n: startedIndex + 1, total: chapters.length }) : t('start')}
             </button>
           </div>
         </div>

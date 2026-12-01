@@ -1,0 +1,40 @@
+{
+  "inbox": {
+    "startConversation": "Comece a conversa",
+    "deleted": "Mensagem apagada",
+    "poll": "📊 Enquete",
+    "sticker": "🪶 Figurinha",
+    "voiceNote": "🎙️ Mensagem de voz",
+    "spoiler": "Spoiler",
+    "deletedAccount": "Conta excluída",
+    "yesterday": "Ontem"
+  },
+  "levels": {
+    "legend": "Lenda do Arquipélago",
+    "master": "Mestre da Pena",
+    "storyteller": "Contador(a) de histórias",
+    "confirmed": "Pena experiente",
+    "novice": "Pena novata",
+    "apprentice": "Aprendiz"
+  },
+  "popularity": {
+    "level0": "Página nova",
+    "level1": "História nova",
+    "level2": "Autor em ascensão",
+    "level3": "Contador de histórias",
+    "level4": "Bela assinatura",
+    "level5": "Mestre da Pena",
+    "level6": "Grande autor",
+    "level7": "Pena lendária"
+  },
+  "notifications": {
+    "followTitle": "Novo seguidor",
+    "followMessage": "{{name}} está seguindo você.",
+    "favoriteTitle": "Novo favorito",
+    "favoriteMessage": "{{name}} adicionou seu livro “{{title}}” aos favoritos.",
+    "likeTitle": "Nova curtida",
+    "likeMessage": "{{name}} curtiu seu livro “{{title}}”.",
+    "commentTitle": "Novo comentário",
+    "commentMessage": "{{name}} comentou “{{title}}”: {{content}}"
+  }
+}

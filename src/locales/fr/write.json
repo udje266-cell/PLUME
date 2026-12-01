@@ -1,0 +1,197 @@
+{
+  "location": {
+    "chapter": "Chapitre {{n}}",
+    "chapterTitled": "Chapitre {{n}} · {{title}}"
+  },
+  "tomes": {
+    "title": "Tomes",
+    "titleCount": "Tomes ({{count}})",
+    "chapterCount": "{{count}} ch.",
+    "renamePrompt": "Renommer le tome :",
+    "rename": "Renommer",
+    "deleteConfirm": "Supprimer « {{title}} » ? Ses chapitres seront conservés (remis hors tome).",
+    "none": "Hors tome",
+    "hint": "Optionnel : regroupe tes chapitres en volumes (Tome 1, Tome 2…).",
+    "add": "Ajouter un tome",
+    "titlePlaceholder": "Titre du tome (ex. Tome 1 : L'éveil)",
+    "create": "Créer",
+    "moveChapter": "Ranger ce chapitre dans un tome",
+    "emptyTitle": "Crée ton premier tome",
+    "emptyDesc": "Cette œuvre est organisée en tomes. Ajoute un tome ci-dessus, puis écris ses chapitres dedans.",
+    "writeIn": "Écrire un chapitre dans « {{title}} »",
+    "writeChapter": "Écrire un chapitre",
+    "empty": "Ce tome est vide. Écris un chapitre pour commencer à le remplir."
+  },
+  "import": {
+    "tooLarge": "Fichier trop lourd (15 Mo maximum).",
+    "readFailed": "Impossible de lire ce fichier.",
+    "doneMany": "Chapitres importés en brouillon : {{count}}. Relis-les puis publie-les.",
+    "doneOne": "Chapitre importé en brouillon. Relis-le puis publie-le.",
+    "failed": "L'import a échoué (aucun chapitre créé).",
+    "buttonTitle": "Importer un fichier Word (.docx) ou texte (.txt)",
+    "reading": "Lecture…",
+    "button": "Importer",
+    "previewTitle": "Importer « {{name}} »",
+    "previewDesc": "Les chapitres sont créés en <b>brouillon</b> : tu les relis et les publies quand tu veux.",
+    "storeIn": "Ranger dans",
+    "sections": "📚 Sections détectées dans le document : {{count}}",
+    "importing": "Import…",
+    "split": "Découper en chapitres ({{count}})",
+    "single": "Importer en 1 seul chapitre"
+  },
+  "cover": {
+    "pickImage": "Choisis un fichier image (JPG, PNG…).",
+    "tooLarge": "L'image ne doit pas dépasser 5 Mo.",
+    "uploadFailed": "Impossible d'envoyer la couverture pour le moment.",
+    "cropPrepareFailed": "Impossible de préparer l'image rognée.",
+    "cropFailed": "Impossible de rogner l'image."
+  },
+  "form": {
+    "missingTitle": "Ajoute un titre et un synopsis pour créer ton œuvre.",
+    "missingGenre": "Choisis au moins un genre pour ton œuvre (il aide les lecteurs à la trouver).",
+    "editTitle": "Modifier le projet littéraire",
+    "createTitle": "Créer un nouveau projet littéraire",
+    "editDesc": "Modifie les caractéristiques et le synopsis de ton œuvre.",
+    "createDesc": "Configure les caractéristiques de ton œuvre avant d'écrire tes chapitres.",
+    "title": "Titre de l'histoire",
+    "titlePlaceholder": "Ex. L'Odyssée de Séléné",
+    "synopsis": "Description / Synopsis",
+    "synopsisPlaceholder": "Présente les enjeux, tes protagonistes et le décor pour donner envie au lecteur…",
+    "cover": "Couverture de l'histoire",
+    "coverPreview": "Aperçu de la couverture",
+    "noImage": "Aucune image",
+    "coverHint": "Ajoute une vraie image de couverture : elle sera rognée au format livre puis envoyée. Sans image, PLUME génère une couverture automatique.",
+    "changeCover": "Changer la couverture",
+    "importCover": "Importer une couverture",
+    "remove": "Retirer",
+    "coverUploading": "Envoi de la couverture en cours…",
+    "banner": "Bannière (optionnelle)",
+    "bannerPreview": "Aperçu de la bannière",
+    "noBanner": "Aucune bannière — la couverture floutée sera utilisée",
+    "changeBanner": "Changer la bannière",
+    "importBanner": "Importer une bannière",
+    "genres": "Genres principaux",
+    "genresHint": "(un ou plusieurs)",
+    "category": "Catégorie",
+    "ambiance": "Ambiance",
+    "format": "Format",
+    "language": "Langue d'écriture de l'œuvre",
+    "languageHint": "La langue dans laquelle tu écris : les lecteurs d'autres langues pourront demander une traduction.",
+    "age": "Tranche d'âge autorisée",
+    "structure": "Structure de l'œuvre",
+    "byChapters": "📖 Par chapitres",
+    "byChaptersDesc": "Une suite de chapitres. Simple et direct.",
+    "byTomes": "📚 Par tomes",
+    "byTomesDesc": "Des volumes (Tome 1, 2…), chacun avec ses chapitres.",
+    "tags": "Tags (séparés par des virgules)",
+    "tagsPlaceholder": "Futuriste, Voyage, Psychologie",
+    "creating": "Création…",
+    "saveChanges": "Enregistrer les modifications",
+    "submitCreate": "Valider et créer l’œuvre"
+  },
+  "age": {
+    "all": "Tout public",
+    "n": "{{n}} ans +",
+    "adult": "18 ans + (adulte)"
+  },
+  "crop": {
+    "bannerTitle": "Rogner la bannière",
+    "coverTitle": "Rogner la couverture",
+    "bannerHint": "Ajuste l'image au format large (16:9) avant de valider.",
+    "coverHint": "Ajuste l'image au format couverture verticale avant de valider.",
+    "zoom": "Zoom",
+    "sending": "Envoi…",
+    "confirm": "Valider"
+  },
+  "workshop": {
+    "title": "Atelier de rédaction",
+    "newChapter": "Nouveau chapitre",
+    "emptyTitle": "Aucun chapitre encore rédigé",
+    "emptyDesc": "Commence l'écriture du premier chapitre de ton œuvre.",
+    "writeFirst": "Écrire le premier chapitre",
+    "chapterTitle": "Chapitre {{n}} : {{title}}",
+    "edit": "Modifier",
+    "writtenChapters": "Chapitres rédigés ({{count}})"
+  },
+  "chapterStatus": {
+    "publishedOn": "Publié le {{date}} — vues : {{views}}",
+    "publishedToday": "Publié aujourd’hui — vues : {{views}}",
+    "ready": "Prêt — visible dès que l'œuvre sera mise en ligne",
+    "draft": "Brouillon — non visible des lecteurs",
+    "publishConfirm": "Mettre ce chapitre en ligne ? Il deviendra visible des lecteurs et tes abonnés seront notifiés.",
+    "publishConfirmDraftStory": "Publier ce chapitre ? (L'œuvre elle-même n'est pas encore publiée : publie-la pour qu'elle apparaisse.)",
+    "publish": "Mettre en ligne",
+    "unpublishConfirm": "Repasser ce chapitre en brouillon ? Il ne sera plus visible des lecteurs.",
+    "unpublish": "Repasser en brouillon",
+    "online": "En ligne",
+    "readyShort": "Prêt"
+  },
+  "header": {
+    "title": "Atelier d’<em>écriture</em>",
+    "subtitle": "Tes histoires prennent vie ici.",
+    "newStory": "Nouvelle histoire",
+    "tabs": "Atelier"
+  },
+  "tabs": {
+    "books": "Mes manuscrits",
+    "stats": "Statistiques"
+  },
+  "stats": {
+    "reads": "Lectures",
+    "readsDesc": "Cumul de chapitres lus",
+    "views": "Vues",
+    "viewsDesc": "Cumul des visites de fiches",
+    "ratio": "Lectures / vues",
+    "ratioDesc": "Chapitres lus par visite de fiche",
+    "favorites": "Favoris",
+    "favoritesDesc": "Ajouts aux bibliothèques",
+    "comments": "Commentaires",
+    "commentsDesc": "Retours de lecteurs",
+    "followers": "Abonnés",
+    "followersDesc": "Communauté consolidée"
+  },
+  "funnel": {
+    "title": "Parcours de lecture par chapitre",
+    "desc": "Lecteurs ayant lu chaque chapitre <b>en entier</b> — là où la barre chute, c'est là qu'on décroche.",
+    "minutes": "{{n}} min",
+    "seconds": "{{n}} s",
+    "summary": "Lecteurs : {{readers}} · complétion {{completion}} %",
+    "ch": "Ch. {{n}}",
+    "fullReads": "Lectures : {{count}}",
+    "drop": "décrochage",
+    "legend": "« démarrages → terminés » par chapitre + temps de lecture moyen (télémétrie récente). Le repère <b>décrochage</b> marque le chapitre où le plus de lecteurs s'arrêtent. Sans assez de données, on affiche les lectures complètes."
+  },
+  "resonance": {
+    "title": "Résonance par manuscrit",
+    "empty": "Aucun manuscrit publié à analyser.",
+    "reads": "Lectures : {{count}}"
+  },
+  "feedback": {
+    "title": "Retours constructifs ({{count}})",
+    "empty": "Aucun commentaire direct."
+  },
+  "empty": {
+    "title": "Ta plume attend de s'exercer",
+    "desc": "Crée ton tout premier manuscrit et invite la communauté à te lire !",
+    "cta": "Créer mon premier manuscrit"
+  },
+  "menu": {
+    "options": "Options de l'œuvre",
+    "edit": "Modifier l'histoire",
+    "continue": "Continuer l'écriture",
+    "publish": "Publier l'histoire",
+    "unpublish": "Dépublier l'histoire",
+    "delete": "Supprimer l'histoire",
+    "editTitle": "Modifier les options du livre",
+    "chaptersTitle": "Gérer les chapitres du livre",
+    "chapters": "Chapitres",
+    "toDraft": "Mettre en brouillon",
+    "publishStory": "Publier l’œuvre",
+    "takeDown": "Retirer du site"
+  },
+  "deleteModal": {
+    "title": "Supprimer « {{title}} » ?",
+    "desc": "Cette action est irréversible. L'œuvre, ses chapitres, ses brouillons, ses commentaires et ses statistiques de lecture seront définitivement effacés.",
+    "confirm": "Confirmer"
+  }
+}

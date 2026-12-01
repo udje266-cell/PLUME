@@ -2372,8 +2372,8 @@ export default function App() {
           actorId: currentUser.id,
           actorName: currentUser.username,
           actorAvatar: currentUser.avatar,
-          title: 'Nouvel abonné',
-          message: `${currentUser.username} vous suit.`,
+          title: t('system:notifications.followTitle'),
+          message: t('system:notifications.followMessage', { name: currentUser.username }),
         });
       }
       return;
@@ -2556,8 +2556,8 @@ export default function App() {
         actorAvatar: currentUser.avatar,
         storyId: targetStory.id,
         storyTitle: targetStory.title,
-        title: 'Nouveau favori',
-        message: `${currentUser.username} a ajouté votre livre « ${targetStory.title} » à ses favoris.`,
+        title: t('system:notifications.favoriteTitle'),
+        message: t('system:notifications.favoriteMessage', { name: currentUser.username, title: targetStory.title }),
       });
     }
 
@@ -2643,8 +2643,8 @@ export default function App() {
         actorAvatar: currentUser.avatar,
         storyId: targetStory.id,
         storyTitle: targetStory.title,
-        title: 'Nouveau like',
-        message: `${currentUser.username} a aimé votre livre « ${targetStory.title} ».`,
+        title: t('system:notifications.likeTitle'),
+        message: t('system:notifications.likeMessage', { name: currentUser.username, title: targetStory.title }),
       });
     }
 
@@ -2760,8 +2760,8 @@ export default function App() {
       storyTitle: selectedStoryForReading.title,
       chapterId,
       commentId: newComment.id,
-      title: 'Nouveau commentaire',
-      message: `${currentUser.username} a commenté « ${selectedStoryForReading.title} » : ${content.trim()}`,
+      title: t('system:notifications.commentTitle'),
+      message: t('system:notifications.commentMessage', { name: currentUser.username, title: selectedStoryForReading.title, content: content.trim() }),
       excerpt: content.trim(),
     });
 

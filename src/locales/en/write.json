@@ -1,0 +1,197 @@
+{
+  "location": {
+    "chapter": "Chapter {{n}}",
+    "chapterTitled": "Chapter {{n}} · {{title}}"
+  },
+  "tomes": {
+    "title": "Volumes",
+    "titleCount": "Volumes ({{count}})",
+    "chapterCount": "{{count}} ch.",
+    "renamePrompt": "Rename volume:",
+    "rename": "Rename",
+    "deleteConfirm": "Delete “{{title}}”? Its chapters will be kept (moved out of any volume).",
+    "none": "No volume",
+    "hint": "Optional: group your chapters into volumes (Volume 1, Volume 2…).",
+    "add": "Add a volume",
+    "titlePlaceholder": "Volume title (e.g. Volume 1: The Awakening)",
+    "create": "Create",
+    "moveChapter": "Move this chapter to a volume",
+    "emptyTitle": "Create your first volume",
+    "emptyDesc": "This work is organized in volumes. Add a volume above, then write its chapters inside.",
+    "writeIn": "Write a chapter in “{{title}}”",
+    "writeChapter": "Write a chapter",
+    "empty": "This volume is empty. Write a chapter to start filling it."
+  },
+  "import": {
+    "tooLarge": "File too large (15 MB max).",
+    "readFailed": "Couldn't read this file.",
+    "doneMany": "Chapters imported as drafts: {{count}}. Review them, then publish.",
+    "doneOne": "Chapter imported as a draft. Review it, then publish.",
+    "failed": "Import failed (no chapter created).",
+    "buttonTitle": "Import a Word (.docx) or text (.txt) file",
+    "reading": "Reading…",
+    "button": "Import",
+    "previewTitle": "Import “{{name}}”",
+    "previewDesc": "Chapters are created as <b>drafts</b>: review and publish them whenever you like.",
+    "storeIn": "Place in",
+    "sections": "📚 Sections found in the document: {{count}}",
+    "importing": "Importing…",
+    "split": "Split into chapters ({{count}})",
+    "single": "Import as a single chapter"
+  },
+  "cover": {
+    "pickImage": "Choose an image file (JPG, PNG…).",
+    "tooLarge": "The image must not exceed 5 MB.",
+    "uploadFailed": "Couldn't upload the cover right now.",
+    "cropPrepareFailed": "Couldn't prepare the cropped image.",
+    "cropFailed": "Couldn't crop the image."
+  },
+  "form": {
+    "missingTitle": "Add a title and a synopsis to create your work.",
+    "missingGenre": "Pick at least one genre for your work (it helps readers find it).",
+    "editTitle": "Edit literary project",
+    "createTitle": "Create a new literary project",
+    "editDesc": "Edit your work's key details and synopsis.",
+    "createDesc": "Set up your work's key details before writing your chapters.",
+    "title": "Story title",
+    "titlePlaceholder": "E.g. Selene's Odyssey",
+    "synopsis": "Description / Synopsis",
+    "synopsisPlaceholder": "Introduce the stakes, your protagonists and the setting to hook the reader…",
+    "cover": "Story cover",
+    "coverPreview": "Cover preview",
+    "noImage": "No image",
+    "coverHint": "Add a real cover image: it will be cropped to book format and uploaded. Without one, PLUME generates a cover automatically.",
+    "changeCover": "Change cover",
+    "importCover": "Upload a cover",
+    "remove": "Remove",
+    "coverUploading": "Uploading cover…",
+    "banner": "Banner (optional)",
+    "bannerPreview": "Banner preview",
+    "noBanner": "No banner — the blurred cover will be used",
+    "changeBanner": "Change banner",
+    "importBanner": "Upload a banner",
+    "genres": "Main genres",
+    "genresHint": "(one or more)",
+    "category": "Category",
+    "ambiance": "Mood",
+    "format": "Format",
+    "language": "Language the work is written in",
+    "languageHint": "The language you write in: readers of other languages can request a translation.",
+    "age": "Age rating",
+    "structure": "Work structure",
+    "byChapters": "📖 By chapters",
+    "byChaptersDesc": "A series of chapters. Simple and direct.",
+    "byTomes": "📚 By volumes",
+    "byTomesDesc": "Volumes (Volume 1, 2…), each with its own chapters.",
+    "tags": "Tags (comma-separated)",
+    "tagsPlaceholder": "Futuristic, Travel, Psychology",
+    "creating": "Creating…",
+    "saveChanges": "Save changes",
+    "submitCreate": "Create the work"
+  },
+  "age": {
+    "all": "All ages",
+    "n": "{{n}}+",
+    "adult": "18+ (adult)"
+  },
+  "crop": {
+    "bannerTitle": "Crop banner",
+    "coverTitle": "Crop cover",
+    "bannerHint": "Adjust the image to wide format (16:9) before confirming.",
+    "coverHint": "Adjust the image to a vertical cover format before confirming.",
+    "zoom": "Zoom",
+    "sending": "Uploading…",
+    "confirm": "Confirm"
+  },
+  "workshop": {
+    "title": "Writing workshop",
+    "newChapter": "New chapter",
+    "emptyTitle": "No chapter written yet",
+    "emptyDesc": "Start writing the first chapter of your work.",
+    "writeFirst": "Write the first chapter",
+    "chapterTitle": "Chapter {{n}}: {{title}}",
+    "edit": "Edit",
+    "writtenChapters": "Written chapters ({{count}})"
+  },
+  "chapterStatus": {
+    "publishedOn": "Published on {{date}} — views: {{views}}",
+    "publishedToday": "Published today — views: {{views}}",
+    "ready": "Ready — visible as soon as the work is published",
+    "draft": "Draft — not visible to readers",
+    "publishConfirm": "Publish this chapter? It will become visible to readers and your followers will be notified.",
+    "publishConfirmDraftStory": "Publish this chapter? (The work itself isn't published yet: publish it so it appears.)",
+    "publish": "Publish",
+    "unpublishConfirm": "Move this chapter back to draft? Readers will no longer see it.",
+    "unpublish": "Back to draft",
+    "online": "Live",
+    "readyShort": "Ready"
+  },
+  "header": {
+    "title": "Writing <em>studio</em>",
+    "subtitle": "Your stories come to life here.",
+    "newStory": "New story",
+    "tabs": "Studio"
+  },
+  "tabs": {
+    "books": "My manuscripts",
+    "stats": "Statistics"
+  },
+  "stats": {
+    "reads": "Reads",
+    "readsDesc": "Total chapters read",
+    "views": "Views",
+    "viewsDesc": "Total story page visits",
+    "ratio": "Reads / views",
+    "ratioDesc": "Chapters read per page visit",
+    "favorites": "Favorites",
+    "favoritesDesc": "Library additions",
+    "comments": "Comments",
+    "commentsDesc": "Reader feedback",
+    "followers": "Followers",
+    "followersDesc": "Your community"
+  },
+  "funnel": {
+    "title": "Reading journey by chapter",
+    "desc": "Readers who read each chapter <b>in full</b> — where the bar drops is where people stop.",
+    "minutes": "{{n}} min",
+    "seconds": "{{n}}s",
+    "summary": "Readers: {{readers}} · completion {{completion}}%",
+    "ch": "Ch. {{n}}",
+    "fullReads": "Reads: {{count}}",
+    "drop": "drop-off",
+    "legend": "“started → finished” per chapter + average reading time (recent telemetry). The <b>drop-off</b> marker shows the chapter where most readers stop. Without enough data, full reads are shown."
+  },
+  "resonance": {
+    "title": "Reach by manuscript",
+    "empty": "No published manuscript to analyze.",
+    "reads": "Reads: {{count}}"
+  },
+  "feedback": {
+    "title": "Constructive feedback ({{count}})",
+    "empty": "No direct comments."
+  },
+  "empty": {
+    "title": "Your pen is waiting to write",
+    "desc": "Create your very first manuscript and invite the community to read you!",
+    "cta": "Create my first manuscript"
+  },
+  "menu": {
+    "options": "Work options",
+    "edit": "Edit story",
+    "continue": "Continue writing",
+    "publish": "Publish story",
+    "unpublish": "Unpublish story",
+    "delete": "Delete story",
+    "editTitle": "Edit book options",
+    "chaptersTitle": "Manage book chapters",
+    "chapters": "Chapters",
+    "toDraft": "Move to draft",
+    "publishStory": "Publish the work",
+    "takeDown": "Take offline"
+  },
+  "deleteModal": {
+    "title": "Delete “{{title}}”?",
+    "desc": "This can't be undone. The work, its chapters, drafts, comments and reading stats will be permanently deleted.",
+    "confirm": "Confirm"
+  }
+}

@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import i18n from '../i18n';
 import type { Conversation, Message } from '../types';
 import { formatInboxDate, isIncomingRequest, lastVisibleMessage, messagePreview, selectInboxConversations } from './inbox';
 const message = (id: string, content: string, date = '2026-10-22T10:00:00Z', extra = {}) => ({ id, content, date, createdAt: date, senderId: 'other', ...extra } as Message);
 const conversation = (id: string, extra = {}) => ({ id, participants: [{ id: 'me', username: 'Moi' }, { id: 'other', username: 'Éléa' }], messages: [message(id, 'Bonjour')], updatedAt: '2026-10-22T10:00:00Z', unreadCount: 0, ...extra } as Conversation);
+beforeAll(async () => { await i18n.changeLanguage('fr'); });
+
 describe('personal message inbox', () => {
   it('distinguishes incoming requests from sent, accepted, rejected and malformed requests', () => {
     expect(isIncomingRequest(conversation('in', { requestStatus: 'PENDING', requesterId: 'other' }), 'me')).toBe(true);

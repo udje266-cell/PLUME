@@ -15,6 +15,7 @@
  *
  * Les comptes LECTEURS n'ont pas de popularite Plume (voir l'appelant).
  */
+import i18n from '../i18n';
 
 export interface PlumeLevelDef {
   level: number;
@@ -55,6 +56,11 @@ export interface PlumePopularity {
  * les TROIS seuils sont satisfaits ; la progression affichee vers le suivant est
  * la moyenne ponderee (40/25/35) des trois fractions plafonnees a 100 %.
  */
+/** Nom localise d'un palier (affichage seulement). */
+export function popularityLevelName(level: number): string {
+  return i18n.t(`system:popularity.level${level}`);
+}
+
 export function computePlumePopularity(reads: number, mentions: number, subscribers: number): PlumePopularity {
   const r = Math.max(0, Number(reads) || 0);
   const m = Math.max(0, Number(mentions) || 0);
@@ -82,5 +88,11 @@ export function computePlumePopularity(reads: number, mentions: number, subscrib
     );
   }
 
-  return { level: current.level, icon: current.icon, name: current.name, next, percentToNext };
+  return {
+    level: current.level,
+    icon: current.icon,
+    name: popularityLevelName(current.level),
+    next: next ? { ...next, name: popularityLevelName(next.level) } : null,
+    percentToNext,
+  };
 }

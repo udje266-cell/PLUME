@@ -7,6 +7,11 @@
  * compte est administrateur. Les POUVOIRS admin restent intacts (la logique
  * s'appuie sur le rôle réel `user.role`, pas sur ce libellé d'affichage).
  */
+import i18n from '../i18n';
+const ROLE_KEYS: Record<string, string> = { Lecteur: 'reader', Auteur: 'author', Administrateur: 'author' };
+
 export function displayRole(role?: string | null): string {
-  return role === 'Administrateur' ? 'Auteur' : (role || '');
+  if (!role) return '';
+  const key = ROLE_KEYS[role];
+  return key ? i18n.t(`common:roles.${key}`) : role;
 }

@@ -1,0 +1,40 @@
+{
+  "inbox": {
+    "startConversation": "ابدأ المحادثة",
+    "deleted": "رسالة محذوفة",
+    "poll": "📊 استطلاع",
+    "sticker": "🪶 ملصق",
+    "voiceNote": "🎙️ رسالة صوتية",
+    "spoiler": "حرق أحداث",
+    "deletedAccount": "حساب محذوف",
+    "yesterday": "أمس"
+  },
+  "levels": {
+    "legend": "أسطورة الأرخبيل",
+    "master": "سيّد القلم",
+    "storyteller": "راوٍ",
+    "confirmed": "قلم متمرّس",
+    "novice": "قلم مبتدئ",
+    "apprentice": "متدرّب"
+  },
+  "popularity": {
+    "level0": "صفحة جديدة",
+    "level1": "قصة جديدة",
+    "level2": "كاتب صاعد",
+    "level3": "راوٍ",
+    "level4": "توقيع مميّز",
+    "level5": "سيّد القلم",
+    "level6": "كاتب كبير",
+    "level7": "قلم أسطوري"
+  },
+  "notifications": {
+    "followTitle": "متابع جديد",
+    "followMessage": "{{name}} يتابعك.",
+    "favoriteTitle": "إضافة جديدة إلى المفضلة",
+    "favoriteMessage": "أضاف {{name}} كتابك «{{title}}» إلى المفضلة.",
+    "likeTitle": "إعجاب جديد",
+    "likeMessage": "أُعجب {{name}} بكتابك «{{title}}».",
+    "commentTitle": "تعليق جديد",
+    "commentMessage": "علّق {{name}} على «{{title}}»: {{content}}"
+  }
+}

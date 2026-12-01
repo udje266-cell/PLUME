@@ -1,0 +1,197 @@
+{
+  "location": {
+    "chapter": "Kapitel {{n}}",
+    "chapterTitled": "Kapitel {{n}} · {{title}}"
+  },
+  "tomes": {
+    "title": "Bände",
+    "titleCount": "Bände ({{count}})",
+    "chapterCount": "{{count}} Kap.",
+    "renamePrompt": "Band umbenennen:",
+    "rename": "Umbenennen",
+    "deleteConfirm": "„{{title}}“ löschen? Die Kapitel bleiben erhalten (ohne Band).",
+    "none": "Ohne Band",
+    "hint": "Optional: Fasse deine Kapitel in Bänden zusammen (Band 1, Band 2 …).",
+    "add": "Band hinzufügen",
+    "titlePlaceholder": "Titel des Bandes (z. B. Band 1: Das Erwachen)",
+    "create": "Erstellen",
+    "moveChapter": "Kapitel einem Band zuordnen",
+    "emptyTitle": "Erstelle deinen ersten Band",
+    "emptyDesc": "Dieses Werk ist in Bände gegliedert. Füge oben einen Band hinzu und schreib dann seine Kapitel.",
+    "writeIn": "Kapitel in „{{title}}“ schreiben",
+    "writeChapter": "Kapitel schreiben",
+    "empty": "Dieser Band ist leer. Schreib ein Kapitel, um ihn zu füllen."
+  },
+  "import": {
+    "tooLarge": "Datei zu groß (max. 15 MB).",
+    "readFailed": "Diese Datei konnte nicht gelesen werden.",
+    "doneMany": "Als Entwurf importierte Kapitel: {{count}}. Lies sie durch und veröffentliche sie.",
+    "doneOne": "Kapitel als Entwurf importiert. Lies es durch und veröffentliche es.",
+    "failed": "Import fehlgeschlagen (kein Kapitel erstellt).",
+    "buttonTitle": "Word- (.docx) oder Textdatei (.txt) importieren",
+    "reading": "Wird gelesen …",
+    "button": "Importieren",
+    "previewTitle": "„{{name}}“ importieren",
+    "previewDesc": "Die Kapitel werden als <b>Entwurf</b> angelegt: Du liest sie durch und veröffentlichst sie, wann du willst.",
+    "storeIn": "Einordnen in",
+    "sections": "📚 Erkannte Abschnitte im Dokument: {{count}}",
+    "importing": "Import …",
+    "split": "In Kapitel aufteilen ({{count}})",
+    "single": "Als ein einziges Kapitel importieren"
+  },
+  "cover": {
+    "pickImage": "Wähle eine Bilddatei (JPG, PNG …).",
+    "tooLarge": "Das Bild darf höchstens 5 MB groß sein.",
+    "uploadFailed": "Das Cover konnte gerade nicht hochgeladen werden.",
+    "cropPrepareFailed": "Das zugeschnittene Bild konnte nicht vorbereitet werden.",
+    "cropFailed": "Das Bild konnte nicht zugeschnitten werden."
+  },
+  "form": {
+    "missingTitle": "Füge einen Titel und eine Inhaltsangabe hinzu, um dein Werk zu erstellen.",
+    "missingGenre": "Wähle mindestens ein Genre für dein Werk (so finden Leser es leichter).",
+    "editTitle": "Literarisches Projekt bearbeiten",
+    "createTitle": "Neues literarisches Projekt erstellen",
+    "editDesc": "Bearbeite die Eckdaten und die Inhaltsangabe deines Werks.",
+    "createDesc": "Lege die Eckdaten deines Werks fest, bevor du deine Kapitel schreibst.",
+    "title": "Titel der Geschichte",
+    "titlePlaceholder": "z. B. Selenes Odyssee",
+    "synopsis": "Beschreibung / Inhaltsangabe",
+    "synopsisPlaceholder": "Stell die Konflikte, deine Hauptfiguren und den Schauplatz vor, um Leser neugierig zu machen …",
+    "cover": "Cover der Geschichte",
+    "coverPreview": "Cover-Vorschau",
+    "noImage": "Kein Bild",
+    "coverHint": "Füge ein echtes Coverbild hinzu: Es wird aufs Buchformat zugeschnitten und hochgeladen. Ohne Bild erstellt PLUME automatisch ein Cover.",
+    "changeCover": "Cover ändern",
+    "importCover": "Cover hochladen",
+    "remove": "Entfernen",
+    "coverUploading": "Cover wird hochgeladen …",
+    "banner": "Banner (optional)",
+    "bannerPreview": "Banner-Vorschau",
+    "noBanner": "Kein Banner – das unscharfe Cover wird verwendet",
+    "changeBanner": "Banner ändern",
+    "importBanner": "Banner hochladen",
+    "genres": "Hauptgenres",
+    "genresHint": "(eines oder mehrere)",
+    "category": "Kategorie",
+    "ambiance": "Stimmung",
+    "format": "Format",
+    "language": "Sprache des Werks",
+    "languageHint": "Die Sprache, in der du schreibst: Leser anderer Sprachen können eine Übersetzung anfordern.",
+    "age": "Altersfreigabe",
+    "structure": "Aufbau des Werks",
+    "byChapters": "📖 In Kapiteln",
+    "byChaptersDesc": "Eine Folge von Kapiteln. Einfach und direkt.",
+    "byTomes": "📚 In Bänden",
+    "byTomesDesc": "Bände (Band 1, 2 …), jeder mit eigenen Kapiteln.",
+    "tags": "Tags (durch Kommas getrennt)",
+    "tagsPlaceholder": "Futuristisch, Reise, Psychologie",
+    "creating": "Wird erstellt …",
+    "saveChanges": "Änderungen speichern",
+    "submitCreate": "Werk erstellen"
+  },
+  "age": {
+    "all": "Ohne Altersbeschränkung",
+    "n": "ab {{n}}",
+    "adult": "ab 18 (Erwachsene)"
+  },
+  "crop": {
+    "bannerTitle": "Banner zuschneiden",
+    "coverTitle": "Cover zuschneiden",
+    "bannerHint": "Passe das Bild vor dem Bestätigen an das Breitformat (16:9) an.",
+    "coverHint": "Passe das Bild vor dem Bestätigen an das Hochformat des Covers an.",
+    "zoom": "Zoom",
+    "sending": "Wird hochgeladen …",
+    "confirm": "Bestätigen"
+  },
+  "workshop": {
+    "title": "Schreibwerkstatt",
+    "newChapter": "Neues Kapitel",
+    "emptyTitle": "Noch kein Kapitel geschrieben",
+    "emptyDesc": "Beginne mit dem ersten Kapitel deines Werks.",
+    "writeFirst": "Erstes Kapitel schreiben",
+    "chapterTitle": "Kapitel {{n}}: {{title}}",
+    "edit": "Bearbeiten",
+    "writtenChapters": "Geschriebene Kapitel ({{count}})"
+  },
+  "chapterStatus": {
+    "publishedOn": "Veröffentlicht am {{date}} – Aufrufe: {{views}}",
+    "publishedToday": "Heute veröffentlicht – Aufrufe: {{views}}",
+    "ready": "Bereit – sichtbar, sobald das Werk online ist",
+    "draft": "Entwurf – für Leser nicht sichtbar",
+    "publishConfirm": "Dieses Kapitel veröffentlichen? Es wird für Leser sichtbar und deine Follower werden benachrichtigt.",
+    "publishConfirmDraftStory": "Dieses Kapitel veröffentlichen? (Das Werk selbst ist noch nicht veröffentlicht – veröffentliche es, damit es erscheint.)",
+    "publish": "Veröffentlichen",
+    "unpublishConfirm": "Dieses Kapitel wieder zum Entwurf machen? Leser sehen es dann nicht mehr.",
+    "unpublish": "Zurück zum Entwurf",
+    "online": "Online",
+    "readyShort": "Bereit"
+  },
+  "header": {
+    "title": "Schreib<em>werkstatt</em>",
+    "subtitle": "Hier werden deine Geschichten lebendig.",
+    "newStory": "Neue Geschichte",
+    "tabs": "Werkstatt"
+  },
+  "tabs": {
+    "books": "Meine Manuskripte",
+    "stats": "Statistiken"
+  },
+  "stats": {
+    "reads": "Lesungen",
+    "readsDesc": "Gelesene Kapitel insgesamt",
+    "views": "Aufrufe",
+    "viewsDesc": "Aufrufe der Werkseiten insgesamt",
+    "ratio": "Lesungen / Aufrufe",
+    "ratioDesc": "Gelesene Kapitel pro Seitenaufruf",
+    "favorites": "Favoriten",
+    "favoritesDesc": "In Bibliotheken gespeichert",
+    "comments": "Kommentare",
+    "commentsDesc": "Leserfeedback",
+    "followers": "Follower",
+    "followersDesc": "Deine Community"
+  },
+  "funnel": {
+    "title": "Leseverlauf pro Kapitel",
+    "desc": "Leser, die jedes Kapitel <b>vollständig</b> gelesen haben – wo der Balken abfällt, steigen sie aus.",
+    "minutes": "{{n}} Min.",
+    "seconds": "{{n}} s",
+    "summary": "Leser: {{readers}} · Abschluss {{completion}} %",
+    "ch": "Kap. {{n}}",
+    "fullReads": "Lesungen: {{count}}",
+    "drop": "Ausstieg",
+    "legend": "„begonnen → beendet“ pro Kapitel + durchschnittliche Lesezeit (aktuelle Telemetrie). Die Markierung <b>Ausstieg</b> zeigt das Kapitel, an dem die meisten Leser aufhören. Ohne genug Daten werden vollständige Lesungen angezeigt."
+  },
+  "resonance": {
+    "title": "Resonanz pro Manuskript",
+    "empty": "Kein veröffentlichtes Manuskript zum Auswerten.",
+    "reads": "Lesungen: {{count}}"
+  },
+  "feedback": {
+    "title": "Konstruktives Feedback ({{count}})",
+    "empty": "Keine direkten Kommentare."
+  },
+  "empty": {
+    "title": "Deine Feder wartet aufs Schreiben",
+    "desc": "Erstelle dein allererstes Manuskript und lade die Community zum Lesen ein!",
+    "cta": "Mein erstes Manuskript erstellen"
+  },
+  "menu": {
+    "options": "Werkoptionen",
+    "edit": "Geschichte bearbeiten",
+    "continue": "Weiterschreiben",
+    "publish": "Geschichte veröffentlichen",
+    "unpublish": "Veröffentlichung zurückziehen",
+    "delete": "Geschichte löschen",
+    "editTitle": "Buchoptionen bearbeiten",
+    "chaptersTitle": "Kapitel des Buchs verwalten",
+    "chapters": "Kapitel",
+    "toDraft": "Zum Entwurf machen",
+    "publishStory": "Werk veröffentlichen",
+    "takeDown": "Offline nehmen"
+  },
+  "deleteModal": {
+    "title": "„{{title}}“ löschen?",
+    "desc": "Diese Aktion kann nicht rückgängig gemacht werden. Das Werk, seine Kapitel, Entwürfe, Kommentare und Lesestatistiken werden endgültig gelöscht.",
+    "confirm": "Bestätigen"
+  }
+}

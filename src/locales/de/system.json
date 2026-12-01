@@ -1,0 +1,40 @@
+{
+  "inbox": {
+    "startConversation": "Starte die Unterhaltung",
+    "deleted": "Nachricht gelöscht",
+    "poll": "📊 Umfrage",
+    "sticker": "🪶 Sticker",
+    "voiceNote": "🎙️ Sprachnachricht",
+    "spoiler": "Spoiler",
+    "deletedAccount": "Gelöschtes Konto",
+    "yesterday": "Gestern"
+  },
+  "levels": {
+    "legend": "Legende des Archipels",
+    "master": "Meisterfeder",
+    "storyteller": "Erzähler:in",
+    "confirmed": "Erfahrene Feder",
+    "novice": "Neue Feder",
+    "apprentice": "Lehrling"
+  },
+  "popularity": {
+    "level0": "Neue Seite",
+    "level1": "Neue Geschichte",
+    "level2": "Aufstrebende:r Autor:in",
+    "level3": "Erzähler:in",
+    "level4": "Starke Handschrift",
+    "level5": "Meisterfeder",
+    "level6": "Große:r Autor:in",
+    "level7": "Legendäre Feder"
+  },
+  "notifications": {
+    "followTitle": "Neuer Follower",
+    "followMessage": "{{name}} folgt dir.",
+    "favoriteTitle": "Neuer Favorit",
+    "favoriteMessage": "{{name}} hat dein Buch „{{title}}“ zu den Favoriten hinzugefügt.",
+    "likeTitle": "Neues Like",
+    "likeMessage": "{{name}} gefällt dein Buch „{{title}}“.",
+    "commentTitle": "Neuer Kommentar",
+    "commentMessage": "{{name}} hat „{{title}}“ kommentiert: {{content}}"
+  }
+}
