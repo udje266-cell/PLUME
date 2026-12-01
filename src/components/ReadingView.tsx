@@ -1677,7 +1677,7 @@ export default function ReadingView({
     ctx.scale(scale, scale);
 
     const plumePinkPurple = ctx.createLinearGradient(0, 100, 100, 0);
-    plumePinkPurple.addColorStop(0, '#7C3AED');
+    plumePinkPurple.addColorStop(0, '#1C2FA8');
     plumePinkPurple.addColorStop(0.35, '#A855F7');
     plumePinkPurple.addColorStop(0.7, '#D946EF');
     plumePinkPurple.addColorStop(1, '#EC4899');
@@ -1719,7 +1719,7 @@ export default function ReadingView({
     const p5 = new Path2D("M 10 90 L 7 93 L 5 95 L 9 92 Z");
     ctx.fillStyle = '#1E1B4B';
     ctx.fill(p5);
-    ctx.strokeStyle = '#7C3AED';
+    ctx.strokeStyle = '#1C2FA8';
     ctx.lineWidth = 0.5;
     ctx.stroke(p5);
 
@@ -1790,7 +1790,7 @@ export default function ReadingView({
         gradient.addColorStop(1, '#fbbf24');
       } else if (lyricBg === 'neon') {
         gradient.addColorStop(0, '#3b0764');
-        gradient.addColorStop(0.5, '#6d28d9');
+        gradient.addColorStop(0.5, '#17268A');
         gradient.addColorStop(1, '#c084fc');
       } else if (lyricBg === 'dark') {
         gradient.addColorStop(0, '#09090b');
@@ -2151,7 +2151,7 @@ export default function ReadingView({
               <button
                 onClick={toggleAudiobook}
                 aria-label={isSpeaking ? 'Mettre en pause' : 'Écouter le livre'}
-                className="flex items-center justify-center w-10 h-10 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] transition shrink-0"
+                className="flex items-center justify-center w-10 h-10 rounded-full bg-[#1C2FA8] hover:bg-[#17268A] transition shrink-0"
               >
                 {isSpeaking ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
               </button>
@@ -2390,7 +2390,7 @@ export default function ReadingView({
                           e.stopPropagation();
                           toggleSavePassage(pText);
                         }}
-                        className={`font-black hover:text-[#7C3AED] ${savedQuotes.includes(pText.replace(/^[#\-\*\s]+/, '').trim()) ? 'text-purple-600' : 'text-gray-400'}`}
+                        className={`font-black hover:text-[#1C2FA8] ${savedQuotes.includes(pText.replace(/^[#\-\*\s]+/, '').trim()) ? 'text-purple-600' : 'text-gray-400'}`}
                         title="Sauvegarder la citation dans mon carnet"
                       >
                         <Bookmark className="w-3 h-3" />
@@ -2578,7 +2578,7 @@ export default function ReadingView({
 
             {/* Repère de position dans l'œuvre : chapitre courant (le pourcentage
                 de lecture a été retiré). */}
-            <span className="text-xs font-sans font-black uppercase tracking-widest px-4 py-1.5 bg-[#7C3AED]/10 text-[#7C3AED] dark:text-purple-400 rounded-full">
+            <span className="text-xs font-sans font-black uppercase tracking-widest px-4 py-1.5 bg-[#1C2FA8]/10 text-[#1C2FA8] dark:text-purple-400 rounded-full">
               Chapitre {activeChapterIndex + 1} / {story.chapters.length}
             </span>
 
@@ -2700,9 +2700,9 @@ export default function ReadingView({
 
           {/* PERSONAL LIBRARY STATUS CONTROLLER (HIDDEN IN IMMERSIVE) */}
           {!isImmersive && (
-            <div className="mt-5 bg-[#7C3AED]/5 border border-[#7C3AED]/10 p-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+            <div className="mt-5 bg-[#1C2FA8]/5 border border-[#1C2FA8]/10 p-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
               <div className="max-w-xs">
-                <span className="text-[9px] uppercase font-black text-[#7C3AED] font-sans tracking-widest block">Classement Bibliothèque</span>
+                <span className="text-[9px] uppercase font-black text-[#1C2FA8] font-sans tracking-widest block">Classement Bibliothèque</span>
                 <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5 leading-snug">Ranger cette histoire dans l'un de vos tiroirs d'abonné.</p>
               </div>
               
@@ -2787,7 +2787,7 @@ export default function ReadingView({
 
             <div className="px-5 pb-3 border-b border-gray-100 dark:border-purple-900/15 flex items-center justify-between gap-3 font-sans">
               <div className="min-w-0 flex-1 text-left">
-                <span className="text-[9px] uppercase font-mono tracking-widest text-[#7C3AED] font-bold">{commentParagraph === null ? 'Retour sur ce chapitre' : `Paragraphe ${commentParagraph + 1}`}</span>
+                <span className="text-[9px] uppercase font-mono tracking-widest text-[#1C2FA8] font-bold">{commentParagraph === null ? 'Retour sur ce chapitre' : `Paragraphe ${commentParagraph + 1}`}</span>
                 <h3 className="font-serif font-black text-sm text-gray-900 dark:text-white mt-0.5">
                   Commentaires ({drawerComments.length})
                 </h3>
@@ -2812,7 +2812,7 @@ export default function ReadingView({
               {drawerComments.length === 0 ? (
                 <div className="text-center py-16 px-4">
                   <div className="w-12 h-12 rounded-full bg-purple-500/10 flex items-center justify-center mx-auto mb-3">
-                    <MessageCircle className="w-6 h-6 text-[#7C3AED]" />
+                    <MessageCircle className="w-6 h-6 text-[#1C2FA8]" />
                   </div>
                   <h4 className="font-bold text-xs text-gray-800 dark:text-gray-200">Aucun retour pour l'instant</h4>
                   <p className="text-[11px] text-gray-400 mt-1 max-w-xs mx-auto">
@@ -2863,7 +2863,7 @@ export default function ReadingView({
                       {com.content}
                     </p>
 
-                    <div className="flex items-center justify-between text-[10px] font-bold text-[#7C3AED] pt-1.5 border-t border-gray-100 dark:border-zinc-800">
+                    <div className="flex items-center justify-between text-[10px] font-bold text-[#1C2FA8] pt-1.5 border-t border-gray-100 dark:border-zinc-800">
                       <button
                         onClick={() => onLikeComment(com.id)}
                         className={`flex items-center space-x-1 hover:text-purple-600 transition-colors ${com.likedByMe ? 'font-black text-pink-500' : ''}`}
@@ -3039,7 +3039,7 @@ export default function ReadingView({
             {/* Header title */}
             <div className="flex justify-between items-start mb-6">
               <div>
-                <span className="text-[9px] uppercase font-mono tracking-widest text-[#7C3AED] dark:text-purple-400 font-black">Genius Lyricard Studio</span>
+                <span className="text-[9px] uppercase font-mono tracking-widest text-[#1C2FA8] dark:text-purple-400 font-black">Genius Lyricard Studio</span>
                 <h3 className="text-sm font-serif font-black flex items-center gap-1.5 text-gray-900 dark:text-white">
                   <Sparkles className="w-4 h-4 text-yellow-500 fill-yellow-500" />
                   <span>Générateur de Citations Plume</span>

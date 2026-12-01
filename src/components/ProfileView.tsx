@@ -121,22 +121,22 @@ const createVisualBannerPreset = (scene: 'library' | 'forest' | 'city' | 'cosmos
             <stop offset="0%" stop-color="#09090b"/><stop offset="45%" stop-color="#3b0764"/><stop offset="100%" stop-color="#111827"/>
           </linearGradient>
           <radialGradient id="lamp" cx="78%" cy="14%" r="60%">
-            <stop offset="0%" stop-color="#f5d0fe" stop-opacity="0.38"/><stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+            <stop offset="0%" stop-color="#f5d0fe" stop-opacity="0.38"/><stop offset="100%" stop-color="#1C2FA8" stop-opacity="0"/>
           </radialGradient>
         </defs>
         <rect width="1200" height="400" fill="url(#bg)"/>
         <rect width="1200" height="400" fill="url(#lamp)"/>
         <rect x="0" y="308" width="1200" height="92" fill="#020617" opacity="0.52"/>
         <g opacity="0.95">
-          <rect x="70" y="86" width="110" height="226" rx="10" fill="#2e1065"/><rect x="88" y="110" width="18" height="176" fill="#a78bfa" opacity="0.7"/><rect x="115" y="104" width="28" height="182" fill="#f5f3ff" opacity="0.22"/><rect x="152" y="122" width="16" height="164" fill="#c084fc" opacity="0.75"/>
-          <rect x="210" y="62" width="132" height="250" rx="12" fill="#1e1b4b"/><rect x="232" y="90" width="20" height="196" fill="#ddd6fe" opacity="0.36"/><rect x="266" y="80" width="35" height="206" fill="#7c3aed" opacity="0.72"/><rect x="313" y="104" width="14" height="182" fill="#faf5ff" opacity="0.35"/>
-          <rect x="382" y="114" width="98" height="198" rx="10" fill="#581c87"/><rect x="404" y="136" width="18" height="150" fill="#c4b5fd" opacity="0.63"/><rect x="438" y="132" width="24" height="154" fill="#f5f3ff" opacity="0.2"/>
-          <rect x="520" y="82" width="120" height="230" rx="10" fill="#2e1065"/><rect x="545" y="108" width="24" height="178" fill="#a78bfa" opacity="0.5"/><rect x="586" y="100" width="34" height="186" fill="#f5f3ff" opacity="0.22"/>
+          <rect x="70" y="86" width="110" height="226" rx="10" fill="#2e1065"/><rect x="88" y="110" width="18" height="176" fill="#6B7DE3" opacity="0.7"/><rect x="115" y="104" width="28" height="182" fill="#F2EADC" opacity="0.22"/><rect x="152" y="122" width="16" height="164" fill="#c084fc" opacity="0.75"/>
+          <rect x="210" y="62" width="132" height="250" rx="12" fill="#1e1b4b"/><rect x="232" y="90" width="20" height="196" fill="#ddd6fe" opacity="0.36"/><rect x="266" y="80" width="35" height="206" fill="#1C2FA8" opacity="0.72"/><rect x="313" y="104" width="14" height="182" fill="#F6EFE3" opacity="0.35"/>
+          <rect x="382" y="114" width="98" height="198" rx="10" fill="#581c87"/><rect x="404" y="136" width="18" height="150" fill="#c4b5fd" opacity="0.63"/><rect x="438" y="132" width="24" height="154" fill="#F2EADC" opacity="0.2"/>
+          <rect x="520" y="82" width="120" height="230" rx="10" fill="#2e1065"/><rect x="545" y="108" width="24" height="178" fill="#6B7DE3" opacity="0.5"/><rect x="586" y="100" width="34" height="186" fill="#F2EADC" opacity="0.22"/>
         </g>
         <g opacity="0.85">
           <ellipse cx="930" cy="315" rx="190" ry="32" fill="#000" opacity="0.35"/>
-          <path d="M802 286 C866 210 980 210 1052 286 Z" fill="#f5f3ff" opacity="0.88"/>
-          <path d="M836 282 C884 238 965 238 1018 282 Z" fill="#7c3aed" opacity="0.62"/>
+          <path d="M802 286 C866 210 980 210 1052 286 Z" fill="#F2EADC" opacity="0.88"/>
+          <path d="M836 282 C884 238 965 238 1018 282 Z" fill="#1C2FA8" opacity="0.62"/>
           <path d="M802 286 C880 318 974 318 1052 286" fill="none" stroke="#111827" stroke-width="10" opacity="0.35"/>
           <circle cx="930" cy="126" r="52" fill="#f5d0fe" opacity="0.18"/>
         </g>
@@ -157,7 +157,7 @@ const createVisualBannerPreset = (scene: 'library' | 'forest' | 'city' | 'cosmos
           <path d="M80 340 L150 120 L225 340 Z" fill="#111827"/><path d="M160 340 L250 72 L345 340 Z" fill="#18181b"/><path d="M310 340 L410 95 L515 340 Z" fill="#111827"/>
           <path d="M470 340 L595 42 L720 340 Z" fill="#0f172a"/><path d="M690 340 L800 110 L910 340 Z" fill="#18181b"/><path d="M850 340 L980 70 L1115 340 Z" fill="#111827"/>
         </g>
-        <g opacity="0.42"><path d="M0 300 C160 250 275 320 420 280 S650 235 800 284 S1040 340 1200 270 V400 H0 Z" fill="#a78bfa"/></g>
+        <g opacity="0.42"><path d="M0 300 C160 250 275 320 420 280 S650 235 800 284 S1040 340 1200 270 V400 H0 Z" fill="#6B7DE3"/></g>
         <path d="M0 338 C210 300 350 377 560 332 S940 292 1200 345 V400 H0 Z" fill="#020617" opacity="0.72"/>
       </svg>
     `,
@@ -175,19 +175,19 @@ const createVisualBannerPreset = (scene: 'library' | 'forest' | 'city' | 'cosmos
           <rect x="95" y="205" width="14" height="24"/><rect x="125" y="246" width="14" height="24"/><rect x="218" y="148" width="16" height="28"/><rect x="258" y="205" width="16" height="28"/><rect x="500" y="128" width="18" height="30"/><rect x="550" y="184" width="18" height="30"/><rect x="690" y="184" width="18" height="30"/><rect x="852" y="135" width="18" height="30"/><rect x="900" y="204" width="18" height="30"/><rect x="1010" y="205" width="18" height="30"/>
         </g>
         <path d="M0 310 C180 275 335 345 510 305 S870 265 1200 318 V400 H0 Z" fill="#000" opacity="0.44"/>
-        <path d="M0 350 H1200" stroke="#a78bfa" stroke-width="3" opacity="0.45"/>
+        <path d="M0 350 H1200" stroke="#6B7DE3" stroke-width="3" opacity="0.45"/>
       </svg>
     `,
     cosmos: `
       <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
         <defs>
           <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#020617"/><stop offset="45%" stop-color="#312e81"/><stop offset="100%" stop-color="#000000"/></linearGradient>
-          <radialGradient id="nebula" cx="53%" cy="40%" r="60%"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.52"/><stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
+          <radialGradient id="nebula" cx="53%" cy="40%" r="60%"><stop offset="0%" stop-color="#6B7DE3" stop-opacity="0.52"/><stop offset="100%" stop-color="#1C2FA8" stop-opacity="0"/></radialGradient>
         </defs>
         <rect width="1200" height="400" fill="url(#bg)"/><rect width="1200" height="400" fill="url(#nebula)"/>
         <g fill="#fff" opacity="0.8"><circle cx="92" cy="78" r="2"/><circle cx="180" cy="155" r="1.5"/><circle cx="345" cy="68" r="2"/><circle cx="500" cy="135" r="1.8"/><circle cx="735" cy="70" r="2"/><circle cx="900" cy="150" r="1.5"/><circle cx="1040" cy="84" r="2"/><circle cx="1120" cy="210" r="1.6"/></g>
         <ellipse cx="610" cy="210" rx="255" ry="82" fill="none" stroke="#ddd6fe" stroke-width="5" opacity="0.34" transform="rotate(-9 610 210)"/>
-        <circle cx="610" cy="210" r="88" fill="#7c3aed" opacity="0.45"/><circle cx="575" cy="176" r="42" fill="#f5d0fe" opacity="0.22"/>
+        <circle cx="610" cy="210" r="88" fill="#1C2FA8" opacity="0.45"/><circle cx="575" cy="176" r="42" fill="#f5d0fe" opacity="0.22"/>
         <path d="M0 327 C230 282 370 360 575 315 S930 265 1200 332 V400 H0 Z" fill="#000" opacity="0.55"/>
       </svg>
     `,
@@ -1093,7 +1093,7 @@ const user = freshViewedUser || freshCurrentUser;
                           setExpandedMenuStoryId(null);
                           handleOpenEditStoryMeta(story);
                         }}
-                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-gray-700 dark:text-zinc-200 hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
+                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-gray-700 dark:text-zinc-200 hover:bg-[#1C2FA8]/10 hover:text-[#1C2FA8] dark:hover:bg-[#1C2FA8]/15 transition flex items-center gap-2 cursor-pointer"
                       >
                         <Edit className="w-3.5 h-3.5 text-zinc-400" />
                         <span>Modifier l'histoire</span>
@@ -1105,7 +1105,7 @@ const user = freshViewedUser || freshCurrentUser;
                           setExpandedMenuStoryId(null);
                           triggerBookOpenAnimation(story);
                         }}
-                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-gray-700 dark:text-zinc-200 hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
+                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-gray-700 dark:text-zinc-200 hover:bg-[#1C2FA8]/10 hover:text-[#1C2FA8] dark:hover:bg-[#1C2FA8]/15 transition flex items-center gap-2 cursor-pointer"
                       >
                         <FileText className="w-3.5 h-3.5 text-zinc-400" />
                         <span>Continuer l'écriture</span>
@@ -1118,7 +1118,7 @@ const user = freshViewedUser || freshCurrentUser;
                           const nextStatus = story.status === 'Publié' ? 'Brouillon' : 'Publié';
                           onUpdateStory(story.id, { status: nextStatus });
                         }}
-                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-gray-700 dark:text-zinc-200 hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
+                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-gray-700 dark:text-zinc-200 hover:bg-[#1C2FA8]/10 hover:text-[#1C2FA8] dark:hover:bg-[#1C2FA8]/15 transition flex items-center gap-2 cursor-pointer"
                       >
                         <Power className="w-3.5 h-3.5 text-zinc-400" />
                         <span>{story.status === 'Publié' ? "Dépublier l'histoire" : "Publier l'histoire"}</span>
@@ -1152,7 +1152,7 @@ const user = freshViewedUser || freshCurrentUser;
                           setExpandedMenuStoryId(null);
                           triggerBookOpenAnimation(story);
                         }}
-                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-gray-700 dark:text-zinc-200 hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] dark:hover:bg-[#7C3AED]/15 transition flex items-center gap-2 cursor-pointer"
+                        className="w-full px-3.5 py-2 text-[10.5px] font-bold text-gray-700 dark:text-zinc-200 hover:bg-[#1C2FA8]/10 hover:text-[#1C2FA8] dark:hover:bg-[#1C2FA8]/15 transition flex items-center gap-2 cursor-pointer"
                       >
                         <BookOpen className="w-3.5 h-3.5 text-purple-500" />
                         <span>Lire l'histoire</span>
@@ -2229,7 +2229,7 @@ const user = freshViewedUser || freshCurrentUser;
                 {/* SHELF 1: Published Writings */}
                 <div className="space-y-3">
                   <div className="flex items-center space-x-1.5 border-b border-purple-500/15 pb-2">
-                    <span className="h-2 w-2 rounded-full bg-[#7C3AED] block animate-pulse" />
+                    <span className="h-2 w-2 rounded-full bg-[#1C2FA8] block animate-pulse" />
                     <h4 className="font-serif font-black text-sm text-zinc-800 dark:text-neutral-200">
                       Récits Publiés & Parus ({writtenStories.filter(s => s.status === 'Publié').length})
                     </h4>
@@ -2800,7 +2800,7 @@ const user = freshViewedUser || freshCurrentUser;
               {/* Title Chapter block */}
               <div className="space-y-3">
                 <div className="flex justify-between items-center pb-2 border-b border-gray-100 dark:border-zinc-900">
-                  <h4 className="font-extrabold text-[10px] uppercase tracking-widest text-[#7C3AED] dark:text-purple-400">
+                  <h4 className="font-extrabold text-[10px] uppercase tracking-widest text-[#1C2FA8] dark:text-purple-400">
                     Chapitres Parus ({selectedStoryToManage.chapters.length})
                   </h4>
 
@@ -2834,7 +2834,7 @@ const user = freshViewedUser || freshCurrentUser;
                         className="flex items-center justify-between p-3.5 bg-gray-50 dark:bg-zinc-900/40 rounded-xl border border-gray-100 dark:border-zinc-850/50"
                       >
                         <div className="flex items-center space-x-3 text-left">
-                          <span className="text-[10px] font-mono font-black bg-[#7C3AED]/15 text-[#7C3AED] dark:text-purple-400 w-6 h-6 rounded-full flex items-center justify-center">
+                          <span className="text-[10px] font-mono font-black bg-[#1C2FA8]/15 text-[#1C2FA8] dark:text-purple-400 w-6 h-6 rounded-full flex items-center justify-center">
                             {idx + 1}
                           </span>
                           <div>
@@ -2888,7 +2888,7 @@ const user = freshViewedUser || freshCurrentUser;
           {/* Composer Forms fields */}
           <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5 max-w-2xl mx-auto w-full pb-20">
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-widest text-[#7C3AED] dark:text-purple-400 mb-2">
+              <label className="block text-[10px] font-black uppercase tracking-widest text-[#1C2FA8] dark:text-purple-400 mb-2">
                 Titre du Chapitre
               </label>
               <input
@@ -2903,7 +2903,7 @@ const user = freshViewedUser || freshCurrentUser;
 
             <div className="flex flex-col flex-1 h-[55vh]">
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-[10px] font-black uppercase tracking-widest text-[#7C3AED] dark:text-purple-400">
+                <label className="block text-[10px] font-black uppercase tracking-widest text-[#1C2FA8] dark:text-purple-400">
                   Contenu du Récit
                 </label>
                 <span className="text-[9px] text-gray-400 font-mono">Pratique : séparez vos paragraphes pour l'archipel de lecteurs.</span>
@@ -3406,7 +3406,7 @@ const user = freshViewedUser || freshCurrentUser;
                     <p>
                       Conformité de certification automatique :{' '}
                       {currentUser.isVerified ? (
-                        <span className="text-purple-400 font-bold bg-[#A78BFA]/10 px-2 py-0.5 rounded-full text-[9px] uppercase border border-purple-500/20">
+                        <span className="text-purple-400 font-bold bg-[#6B7DE3]/10 px-2 py-0.5 rounded-full text-[9px] uppercase border border-purple-500/20">
                           ✓ CERTIFIÉ AUTOMATIQUEMENT
                         </span>
                       ) : currentUser.role === 'Auteur' ? (

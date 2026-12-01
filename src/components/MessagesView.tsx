@@ -403,7 +403,7 @@ function VoicePlayerMockup({ durationStr, isSentByMe, audioUrl }: { durationStr:
                 style={{ 
                   height: `${height}px`,
                   backgroundColor: hasPassed 
-                    ? (isSentByMe ? '#ffffff' : '#7C3AED') 
+                    ? (isSentByMe ? '#ffffff' : '#1C2FA8') 
                     : (isSentByMe ? 'rgba(255,255,255,0.35)' : 'rgba(156,163,175,0.3)')
                 }}
               ></span>
@@ -509,7 +509,7 @@ export default function MessagesView({
 
   // Arrière-plan des discussions : 5 fonds prédéfinis (thème PLUME) + image perso.
   const CHAT_BG_PRESETS: { id: string; label: string; css: string }[] = [
-    { id: 'plume', label: 'Violet', css: 'linear-gradient(160deg,#f5f3ff,#e9d5ff)' },
+    { id: 'plume', label: 'Violet', css: 'linear-gradient(160deg,#F2EADC,#e9d5ff)' },
     { id: 'parchemin', label: 'Parchemin', css: 'linear-gradient(160deg,#faf6ee,#efe2c9)' },
     { id: 'nuit', label: 'Nuit étoilée', css: 'radial-gradient(circle at 30% 20%,#3b2f63,#15131f 70%)' },
     { id: 'emeraude', label: 'Émeraude', css: 'linear-gradient(160deg,#ecfdf5,#bbf7d0)' },
@@ -1708,10 +1708,10 @@ export default function MessagesView({
               interlocuteur, mais une invite claire. */}
           {!activeConversationId && !activeGroupId && (
             <div className="hidden md:flex absolute inset-0 z-20 flex-col items-center justify-center text-center p-8 bg-white dark:bg-black select-none">
-              <div className="w-16 h-16 rounded-full bg-purple-100 dark:bg-purple-950/20 flex items-center justify-center mb-4 text-[#7C3AED]">
+              <div className="w-16 h-16 rounded-full bg-purple-100 dark:bg-purple-950/20 flex items-center justify-center mb-4 text-[#1C2FA8]">
                 <Feather className="w-8 h-8" />
               </div>
-              <h5 className="font-bold text-[#7C3AED] dark:text-white text-sm">Ta messagerie PLUME</h5>
+              <h5 className="font-bold text-[#1C2FA8] dark:text-white text-sm">Ta messagerie PLUME</h5>
               <p className="text-xs text-gray-400 max-w-xs mt-1 leading-relaxed">Sélectionne une discussion à gauche pour commencer à échanger.</p>
             </div>
           )}
@@ -1745,7 +1745,7 @@ export default function MessagesView({
                     <h4 className="text-xs font-serif font-black text-gray-900 dark:text-white leading-none truncate max-w-[190px]">
                       {activeGroup?.name}
                     </h4>
-                    <p className="text-[9px] text-[#A78BFA] font-bold mt-1.5 truncate max-w-[190px]">
+                    <p className="text-[9px] text-[#6B7DE3] font-bold mt-1.5 truncate max-w-[190px]">
                       {activeGroupId && groupTyping?.[activeGroupId] ? `${groupTyping[activeGroupId]} écrit…` : (activeGroup?.description || `${activeGroup?.members.length || 0} membres`)}
                     </p>
                   </div>
@@ -1788,14 +1788,14 @@ export default function MessagesView({
               <button
                 type="button"
                 onClick={() => setInfoPaneOpen((v) => !v)}
-                className={`hidden xl:inline-flex p-2 rounded-full transition ${infoPaneOpen ? 'bg-purple-500/15 text-purple-600 dark:text-purple-300' : 'hover:bg-purple-50 dark:hover:bg-zinc-900 text-[#7C3AED] dark:text-purple-400'}`}
+                className={`hidden xl:inline-flex p-2 rounded-full transition ${infoPaneOpen ? 'bg-purple-500/15 text-purple-600 dark:text-purple-300' : 'hover:bg-purple-50 dark:hover:bg-zinc-900 text-[#1C2FA8] dark:text-purple-400'}`}
                 title={infoPaneOpen ? 'Masquer les infos' : (activeGroupId ? 'Infos du groupe' : 'Infos du contact')}
               >
                 <Info className="w-4 h-4" />
               </button>
               <button
                 type="button"
-                className="p-2 hover:bg-purple-50 dark:hover:bg-zinc-900 rounded-full transition text-[#7C3AED] dark:text-purple-400"
+                className="p-2 hover:bg-purple-50 dark:hover:bg-zinc-900 rounded-full transition text-[#1C2FA8] dark:text-purple-400"
                 title={activeGroupId ? 'Lancer un appel de groupe' : 'Lancer un appel audio'}
                 onClick={() => {
                   if (activeGroupId) onStartGroupCall?.(activeGroupId, activeGroup?.members || []);
@@ -1892,7 +1892,7 @@ export default function MessagesView({
               // Group Thread messaging
               activeGroupMessages.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center p-8 select-none">
-                  <div className="w-16 h-16 rounded-full bg-purple-100 dark:bg-purple-950/20 flex items-center justify-center mb-4 text-[#7C3AED]">
+                  <div className="w-16 h-16 rounded-full bg-purple-100 dark:bg-purple-950/20 flex items-center justify-center mb-4 text-[#1C2FA8]">
                     <Users className="w-8 h-8" />
                   </div>
                   <h5 className="font-bold text-gray-900 dark:text-white text-sm">Groupe de lecture sécurisé</h5>
@@ -2030,7 +2030,7 @@ export default function MessagesView({
               // Direct solo Message thread
               threadMessages.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center p-8 select-none">
-                  <div className="w-16 h-16 rounded-full bg-purple-100 dark:bg-purple-950/20 flex items-center justify-center mb-4 text-[#7C3AED]">
+                  <div className="w-16 h-16 rounded-full bg-purple-100 dark:bg-purple-950/20 flex items-center justify-center mb-4 text-[#1C2FA8]">
                     <MessageSquare className="w-8 h-8" />
                   </div>
                   <h5 className="font-bold text-gray-900 dark:text-white text-sm">Votre conversation commence ici</h5>
@@ -2419,7 +2419,7 @@ export default function MessagesView({
                       rows={1}
                       maxLength={2000}
                       placeholder={activeGroupId ? "Message de groupe..." : "Rédiger votre message..."}
-                      className="flex-1 w-full min-w-0 min-h-[46px] resize-none bg-gray-100 dark:bg-zinc-900 border border-transparent focus:border-[#7C3AED]/35 text-[15px] rounded-2xl px-4 py-3 focus:outline-none focus:ring-1 focus:ring-purple-500/35 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 leading-relaxed scrollbar-none"
+                      className="flex-1 w-full min-w-0 min-h-[46px] resize-none bg-gray-100 dark:bg-zinc-900 border border-transparent focus:border-[#1C2FA8]/35 text-[15px] rounded-2xl px-4 py-3 focus:outline-none focus:ring-1 focus:ring-purple-500/35 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 leading-relaxed scrollbar-none"
                       value={messageText}
                       disabled={sendingMessage}
                       aria-label="Votre message"

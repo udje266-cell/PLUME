@@ -222,15 +222,15 @@ export default function HomeView({
   const cover = (story: Story, width = 360) => optimizedImage(story.cover, width) || generateCoverDataUri(story.title);
 
   return (
-    <div className="home-redesign mx-auto w-full max-w-6xl px-[18px] pt-2 pb-8 text-left text-[#191329] dark:text-zinc-100 sm:px-7 lg:px-10 lg:pt-7">
+    <div className="home-redesign mx-auto w-full max-w-6xl px-[18px] pt-2 pb-8 text-left text-[#241A14] dark:text-zinc-100 sm:px-7 lg:px-10 lg:pt-7">
       <header className="mb-4">
-        <h1 className="font-serif text-[clamp(21px,5.1vw,32px)] font-bold tracking-[-0.035em] leading-tight">
-          {greeting.message}, <span className="break-words">@{currentUser.username.replace(/^@/, '')}</span> <span className="whitespace-nowrap">{greeting.emoji}</span>
+        <p className="plume-hand -rotate-2 origin-left text-[24px] leading-none text-[#FF6B4A]">{greeting.message.toLowerCase()} {currentUser.username.replace(/^@/, '').split(' ')[0]},</p>
+        <h1 className="mt-1 font-serif text-[clamp(30px,8.4vw,44px)] font-bold leading-[0.98] tracking-[-0.035em]">
+          Lis. Écris. <span className="italic font-medium text-[#1C2FA8] dark:text-[#93A2F0]">Raconte-toi.</span>
         </h1>
-        <p className="mt-1 text-[14px] sm:text-base text-zinc-500 dark:text-zinc-400">Une nouvelle histoire vous attend.</p>
         <form role="search" onSubmit={e => { e.preventDefault(); if (searchText.trim()) onOpenLibrary?.(searchText.trim()); }} className="relative mt-3">
           <Search className="pointer-events-none absolute left-3.5 top-3 h-5 w-5 text-zinc-400" />
-          <input type="search" aria-label="Rechercher un livre ou un auteur" value={searchText} onChange={e => setSearchText(e.target.value)} placeholder="Un livre, un auteur, un univers…" className="h-11 w-full rounded-[18px] bg-[#f3f3f7] dark:bg-zinc-900 pl-11 pr-4 text-[13px] placeholder:text-zinc-400 outline-none focus:ring-2 focus:ring-purple-500/50" />
+          <input type="search" aria-label="Rechercher un livre ou un auteur" value={searchText} onChange={e => setSearchText(e.target.value)} placeholder="Un livre, un auteur, un univers…" className="h-12 w-full rounded-[16px] border-[1.5px] border-[#241A14] bg-[#FBF7EF] dark:bg-zinc-900 dark:border-zinc-700 pl-11 pr-4 text-[14px] placeholder:text-[#8A7A68] outline-none shadow-[3px_3px_0_#241A14] dark:shadow-none focus:ring-2 focus:ring-[#1C2FA8]/50" />
         </form>
       </header>
       {/* RÉSULTATS DE RECHERCHE (livres + comptes) — remplacent le fil tant
@@ -319,23 +319,24 @@ export default function HomeView({
       {!searchText.trim() && <div className="space-y-4 sm:space-y-7">
         {resumeInfo && <section id="resume-reading-card" aria-label="Reprendre ma lecture">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-[15px] font-bold sm:text-lg"><Clock className="h-5 w-5 text-purple-600" />Reprendre ma lecture</h2>
+            <h2 className="font-serif text-[20px] font-bold sm:text-2xl">Reprendre ma lecture</h2>
             <button aria-label="Voir ma bibliothèque" onClick={onOpenPersonalLibrary} className="p-1"><ChevronRight className="h-5 w-5 text-zinc-500" /></button>
           </div>
-          <div className="relative flex items-center gap-3 rounded-[19px] bg-[#f6f0fd] dark:bg-purple-950/30 p-3 sm:gap-5 sm:p-4">
+          <div className="relative flex items-center gap-3 rounded-[22px] bg-[#1C2FA8] text-[#F6EFE3] border-[1.5px] border-[#241A14] shadow-[4px_4px_0_#241A14] p-3.5 sm:gap-5 sm:p-4">
             <button onClick={() => onSelectStory(resumeInfo.story)} aria-label={`Reprendre ${resumeInfo.story.title}`} className="shrink-0">
-              <img src={cover(resumeInfo.story, 180)} alt={resumeInfo.story.title} onError={onCoverError(resumeInfo.story.title)} className="h-[82px] w-[58px] rounded-lg object-cover shadow-sm sm:h-28 sm:w-20" />
+              <img src={cover(resumeInfo.story, 180)} alt={resumeInfo.story.title} onError={onCoverError(resumeInfo.story.title)} className="h-[96px] w-[66px] -rotate-3 rounded-md object-cover shadow-[3px_4px_0_#121E6D] sm:h-28 sm:w-20" />
             </button>
             <div className="min-w-0 flex-1 self-center">
               <h3 className="line-clamp-2 pr-5 font-serif text-base font-bold leading-tight sm:text-xl">{resumeInfo.story.title}</h3>
-              <p className="mt-1 truncate text-xs text-zinc-500">{resumeInfo.story.authorName}</p>
+              <p className="mt-1 truncate text-xs text-[#DDE2FA]">{resumeInfo.story.authorName}</p>
               <p className="mt-2 text-[11px] sm:text-xs">Chapitre {resumeInfo.chapterIndex + 1} <span className="px-1">·</span> {Math.round(resumeInfo.percent)} %</p>
-              <div role="progressbar" aria-label="Progression de lecture" aria-valuenow={Math.round(resumeInfo.percent)} aria-valuemin={0} aria-valuemax={100} className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-purple-200/60 dark:bg-purple-900">
-                <div className="h-full rounded-full bg-gradient-to-r from-purple-600 to-fuchsia-500" style={{ width: `${resumeInfo.percent}%` }} />
+              <div role="progressbar" aria-label="Progression de lecture" aria-valuenow={Math.round(resumeInfo.percent)} aria-valuemin={0} aria-valuemax={100} className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#121E6D]">
+                <div className="h-full rounded-full bg-[#FFD84A]" style={{ width: `${resumeInfo.percent}%` }} />
               </div>
+              <button onClick={() => onSelectStory(resumeInfo.story)} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#FF6B4A] border-[1.5px] border-[#241A14] px-4 py-2 text-[13px] font-extrabold text-[#241A14] hover:brightness-105"><BookOpen className="h-4 w-4" />Reprendre</button>
             </div>
-            <button onClick={() => onSelectStory(resumeInfo.story)} className="mt-5 flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-[#a600f5] px-3 py-3 text-[11px] font-semibold text-white shadow-sm hover:brightness-110 sm:px-5 sm:text-sm"><BookOpen className="h-4 w-4" />Reprendre</button>
-            <button aria-label="Options de la lecture" aria-expanded={resumeMenu} onClick={() => setResumeMenu(!resumeMenu)} className="absolute right-3 top-2 p-1 text-zinc-400"><MoreHorizontal className="h-5 w-5" /></button>
+
+            <button aria-label="Options de la lecture" aria-expanded={resumeMenu} onClick={() => setResumeMenu(!resumeMenu)} className="absolute right-3 top-2 p-1 text-[#DDE2FA]"><MoreHorizontal className="h-5 w-5" /></button>
             {resumeMenu && <><button aria-label="Fermer les options" className="fixed inset-0 z-10 cursor-default" onClick={() => setResumeMenu(false)} /><div className="absolute right-3 top-10 z-20 rounded-xl border border-zinc-100 bg-white p-1.5 text-xs shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
               <button className="block w-full rounded-lg p-2 text-left hover:bg-purple-50 dark:hover:bg-zinc-800" onClick={() => { onToggleFavorite(resumeInfo.story.id); setResumeMenu(false); }}>{favorites.includes(resumeInfo.story.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button>
               <button className="block w-full rounded-lg p-2 text-left hover:bg-purple-50 dark:hover:bg-zinc-800" onClick={() => { void handleShareStory(resumeInfo.story); setResumeMenu(false); }}>Partager ce récit</button>
@@ -366,7 +367,7 @@ export default function HomeView({
             <button onClick={() => onOpenLibrary?.()} className="flex items-center gap-1 text-xs font-medium text-purple-700 dark:text-purple-400">Tout voir<ChevronRight className="h-4 w-4" /></button>
           </div>
           <div aria-label="Filtrer par genre" className="mb-3 flex gap-2 overflow-x-auto pb-0.5 scrollbar-none">
-            {genres.map(genre => <button key={genre} aria-pressed={genreFilter === genre} onClick={() => setGenreFilter(genre)} className={`shrink-0 rounded-full px-5 py-1.5 text-[11px] font-medium transition ${genreFilter === genre ? 'bg-gradient-to-r from-purple-600 to-[#a600f5] text-white' : 'bg-[#f3f3f7] text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400'}`}>{genre}</button>)}
+            {genres.map(genre => <button key={genre} aria-pressed={genreFilter === genre} onClick={() => setGenreFilter(genre)} className={`shrink-0 rounded-full px-5 py-1.5 text-[11px] font-medium transition ${genreFilter === genre ? 'bg-gradient-to-r from-purple-600 to-[#a600f5] text-white' : 'bg-[#EAE0CE] text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400'}`}>{genre}</button>)}
           </div>
           {visibleBooks.length ? <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:gap-x-5 lg:grid-cols-5">
             {visibleBooks.map(story => <article key={story.id} className="min-w-0">

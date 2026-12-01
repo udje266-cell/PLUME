@@ -44,7 +44,7 @@ export default function InstallPrompt() {
           <p className="text-[13px] font-black text-gray-900 dark:text-white leading-tight">Installer PLUME</p>
           {iosHint ? (
             <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-snug mt-0.5 flex items-center flex-wrap gap-x-1">
-              Touche <Share className="inline w-3.5 h-3.5 -mt-0.5 text-[#7C3AED]" /> puis <span className="font-bold">« Sur l'écran d'accueil »</span> <Plus className="inline w-3.5 h-3.5 -mt-0.5 text-[#7C3AED]" />
+              Touche <Share className="inline w-3.5 h-3.5 -mt-0.5 text-[#1C2FA8]" /> puis <span className="font-bold">« Sur l'écran d'accueil »</span> <Plus className="inline w-3.5 h-3.5 -mt-0.5 text-[#1C2FA8]" />
             </p>
           ) : (
             <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-snug mt-0.5">Accès rapide, notifications et plein écran, comme une vraie app.</p>

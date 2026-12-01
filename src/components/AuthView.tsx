@@ -23,7 +23,7 @@ interface AuthViewProps {
 // anciennes URLs Unsplash qui pouvaient ne pas charger (réseau / CORS).
 function defaultAvatarFor(name: string): string {
   const initial = (name.trim()[0] || 'P').toUpperCase();
-  const palettes = [['#7c3aed', '#c084fc'], ['#2563eb', '#60a5fa'], ['#db2777', '#f9a8d4'], ['#059669', '#6ee7b7']];
+  const palettes = [['#1C2FA8', '#c084fc'], ['#2563eb', '#60a5fa'], ['#db2777', '#f9a8d4'], ['#059669', '#6ee7b7']];
   const idx = (initial.charCodeAt(0) || 0) % palettes.length;
   const [c1, c2] = palettes[idx];
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="160" height="160" fill="url(#g)"/><text x="80" y="80" dy="0.36em" text-anchor="middle" font-family="Inter, sans-serif" font-size="78" font-weight="700" fill="#ffffff">${initial}</text></svg>`;
@@ -472,7 +472,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         {isLoading && (
           <div className="absolute inset-0 bg-white/80 dark:bg-black/80 z-50 flex flex-col items-center justify-center space-y-3">
             <div className="w-8 h-8 rounded-full border-t-2 border-r-2 border-purple-600 animate-spin" />
-            <p className="text-[10px] uppercase font-bold tracking-widest text-[#7C3AED]">Traitement en cours</p>
+            <p className="text-[10px] uppercase font-bold tracking-widest text-[#1C2FA8]">Traitement en cours</p>
           </div>
         )}
 
@@ -513,7 +513,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                       setErrorMsg('');
                       setMode('forgot');
                     }}
-                    className="text-[9px] font-extrabold text-[#7C3AED] dark:text-purple-400 hover:underline"
+                    className="text-[9px] font-extrabold text-[#1C2FA8] dark:text-purple-400 hover:underline"
                   >
                     Oublié ?
                   </button>
@@ -588,7 +588,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                     setSuccessMsg('');
                     setMode('register');
                   }}
-                  className="font-extrabold text-[#7C3AED] dark:text-purple-400 hover:underline"
+                  className="font-extrabold text-[#1C2FA8] dark:text-purple-400 hover:underline"
                 >
                   S'inscrire gratuitement
                 </button>
@@ -927,7 +927,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
             {/* In-app visual simulation feedback helper */}
             <div className="p-3 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200/50 dark:border-indigo-900/50 rounded-xl text-center">
-              <p className="text-[9px] font-mono leading-relaxed text-[#7C3AED] dark:text-indigo-300">
+              <p className="text-[9px] font-mono leading-relaxed text-[#1C2FA8] dark:text-indigo-300">
                 📬 [E-mail envoyé]<br />
                 Saisissez le code de validation à 6 chiffres reçu par e-mail.
               </p>
@@ -968,7 +968,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
               <button
                 onClick={() => handleVerifyOtp()}
                 disabled={isLoading}
-                className="w-full py-2.5 bg-[#7C3AED] hover:bg-purple-700 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center space-x-1 cursor-pointer disabled:opacity-60"
+                className="w-full py-2.5 bg-[#1C2FA8] hover:bg-purple-700 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center space-x-1 cursor-pointer disabled:opacity-60"
               >
                 <span>Vérifier le Code</span>
                 <Check className="w-4 h-4" />

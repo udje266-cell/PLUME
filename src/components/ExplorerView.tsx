@@ -254,7 +254,7 @@ export default function ExplorerView({
       {/* 2. Saved filters row */}
       {savedFilters.length > 0 && (
         <div className="space-y-2">
-          <span className="text-[9px] font-black uppercase text-[#7C3AED] dark:text-purple-400 tracking-wider">Mes filtres sauvegardés</span>
+          <span className="text-[9px] font-black uppercase text-[#1C2FA8] dark:text-purple-400 tracking-wider">Mes filtres sauvegardés</span>
           <div className="flex flex-wrap gap-1.5">
             {savedFilters.map((f) => (
               <span 
@@ -279,7 +279,7 @@ export default function ExplorerView({
       )}
 
       {/* 3. Search block */}
-      <div className="space-y-3 rounded-2xl bg-[#f6f4fb] dark:bg-zinc-900/60 p-3">
+      <div className="space-y-3 rounded-2xl bg-[#EFE6D6] dark:bg-zinc-900/60 p-3">
         
         {/* Search input bar */}
         <div className="relative">

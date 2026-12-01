@@ -1081,7 +1081,7 @@ export default function ImmersiveEditor({
             fontSize: sizeStyle,
             lineHeight: 1.7,
             padding: `10px 14px ${Math.max(120, keyboardH + 80)}px 14px`,
-            caretColor: '#7C3AED',
+            caretColor: '#1C2FA8',
             whiteSpace: 'pre-wrap',
             overflowWrap: 'anywhere',
             width: '100%',

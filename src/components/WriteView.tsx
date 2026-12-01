@@ -885,7 +885,7 @@ export default function WriteView({
                     <button
                       id="btn-add-chapter-directly"
                       onClick={() => handleOpenChapterEditor(currentStoryToManage || managingStoryChapters, null)}
-                      className="h-9 px-4 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold flex items-center gap-1.5 transition duration-150"
+                      className="h-9 px-4 rounded-xl bg-[#1C2FA8] hover:bg-[#17268A] text-white text-xs font-bold flex items-center gap-1.5 transition duration-150"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Nouveau Chapitre</span>
@@ -1061,7 +1061,7 @@ export default function WriteView({
                   <button
                     id="btn-write-first-chapter"
                     onClick={() => handleOpenChapterEditor(currentStoryToManage || managingStoryChapters, null)}
-                    className="mt-4 bg-[#7C3AED] hover:bg-[#6D28D9] text-white px-4 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5"
+                    className="mt-4 bg-[#1C2FA8] hover:bg-[#17268A] text-white px-4 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Écrire le premier chapitre</span>
@@ -1081,7 +1081,7 @@ export default function WriteView({
                     className="p-4 bg-gray-55 dark:bg-black rounded-xl border border-gray-150 dark:border-purple-900/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="font-mono text-xs font-black w-8 h-8 rounded-lg bg-purple-500/10 text-[#7C3AED] dark:text-purple-400 flex items-center justify-center shrink-0">
+                      <span className="font-mono text-xs font-black w-8 h-8 rounded-lg bg-purple-500/10 text-[#1C2FA8] dark:text-purple-400 flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
                       <div className="min-w-0">
@@ -1121,7 +1121,7 @@ export default function WriteView({
                               onUpdateChapter(story.id, chapter.id, { isPublished: true });
                             }
                           }}
-                          className="h-8 px-3 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[10.5px] font-bold transition flex items-center gap-1.5"
+                          className="h-8 px-3 rounded-lg bg-[#1C2FA8] hover:bg-[#17268A] text-white text-[10.5px] font-bold transition flex items-center gap-1.5"
                         >
                           <Send className="w-3.5 h-3.5" />
                           <span>Mettre en ligne</span>
@@ -1197,7 +1197,7 @@ export default function WriteView({
                             {isTome && (
                               <button
                                 onClick={() => handleOpenChapterEditor(story, null, g.id)}
-                                className="h-7 px-2.5 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[10px] font-bold flex items-center gap-1 shrink-0 transition"
+                                className="h-7 px-2.5 rounded-lg bg-[#1C2FA8] hover:bg-[#17268A] text-white text-[10px] font-bold flex items-center gap-1 shrink-0 transition"
                                 title={`Écrire un chapitre dans « ${g.title} »`}
                               >
                                 <Plus className="w-3 h-3" /> Écrire un chapitre
@@ -1256,7 +1256,7 @@ export default function WriteView({
                       role="tab"
                       aria-selected={activeSubTab === t.id}
                       onClick={() => setActiveSubTab(t.id)}
-                      className={`flex items-center justify-center gap-1.5 rounded-xl px-1 py-2.5 text-xs transition ${activeSubTab === t.id ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-sm' : 'bg-[#f0eff5] text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'}`}
+                      className={`flex items-center justify-center gap-1.5 rounded-xl px-1 py-2.5 text-xs transition ${activeSubTab === t.id ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-sm' : 'bg-[#EAE0CE] text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'}`}
                     >
                       {t.label}
                       {t.count !== null && <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${activeSubTab === t.id ? 'bg-white/25' : 'bg-zinc-200/60 dark:bg-zinc-800'}`}>{t.count}</span>}
@@ -1272,10 +1272,10 @@ export default function WriteView({
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
                     
                     {/* Global Reads */}
-                    <div className="rounded-2xl bg-[#f6f4fb] dark:bg-zinc-900/60 p-4 flex flex-col justify-between min-h-[105px]">
+                    <div className="rounded-2xl bg-[#EFE6D6] dark:bg-zinc-900/60 p-4 flex flex-col justify-between min-h-[105px]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Lectures</span>
-                        <Eye className="w-4 h-4 text-[#7C3AED]" />
+                        <Eye className="w-4 h-4 text-[#1C2FA8]" />
                       </div>
                       <div>
                         <p className="font-serif text-3xl font-bold leading-none text-zinc-950 dark:text-white">{totalReads}</p>
@@ -1284,10 +1284,10 @@ export default function WriteView({
                     </div>
  
                     {/* Lecteurs uniques */}
-                    <div className="rounded-2xl bg-[#f6f4fb] dark:bg-zinc-900/60 p-4 flex flex-col justify-between min-h-[105px]">
+                    <div className="rounded-2xl bg-[#EFE6D6] dark:bg-zinc-900/60 p-4 flex flex-col justify-between min-h-[105px]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Vues</span>
-                        <Compass className="w-4 h-4 text-[#7C3AED]" />
+                        <Compass className="w-4 h-4 text-[#1C2FA8]" />
                       </div>
                       <div>
                         <p className="font-serif text-3xl font-bold leading-none text-zinc-950 dark:text-white">{totalViews}</p>
@@ -1296,7 +1296,7 @@ export default function WriteView({
                     </div>
 
                     {/* Taux de complétion */}
-                    <div className="rounded-2xl bg-[#f6f4fb] dark:bg-zinc-900/60 p-4 flex flex-col justify-between min-h-[105px]">
+                    <div className="rounded-2xl bg-[#EFE6D6] dark:bg-zinc-900/60 p-4 flex flex-col justify-between min-h-[105px]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Lectures / vues</span>
                       </div>
@@ -1307,7 +1307,7 @@ export default function WriteView({
                     </div>
 
                     {/* Favoris */}
-                    <div className="rounded-2xl bg-[#f6f4fb] dark:bg-zinc-900/60 p-4 flex flex-col justify-between min-h-[105px]">
+                    <div className="rounded-2xl bg-[#EFE6D6] dark:bg-zinc-900/60 p-4 flex flex-col justify-between min-h-[105px]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Favoris</span>
                         <BookMarked className="w-4 h-4 text-purple-600" />
@@ -1321,7 +1321,7 @@ export default function WriteView({
                     </div>
 
                     {/* Commentaires */}
-                    <div className="rounded-2xl bg-[#f6f4fb] dark:bg-zinc-900/60 p-4 flex flex-col justify-between min-h-[105px]">
+                    <div className="rounded-2xl bg-[#EFE6D6] dark:bg-zinc-900/60 p-4 flex flex-col justify-between min-h-[105px]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Commentaires</span>
                         <FileText className="w-4 h-4 text-purple-600" />
@@ -1333,7 +1333,7 @@ export default function WriteView({
                     </div>
 
                     {/* Croissance Abonnés */}
-                    <div className="rounded-2xl bg-[#f6f4fb] dark:bg-zinc-900/60 p-4 flex flex-col justify-between min-h-[105px]">
+                    <div className="rounded-2xl bg-[#EFE6D6] dark:bg-zinc-900/60 p-4 flex flex-col justify-between min-h-[105px]">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Abonnés</span>
                         <Users className="w-4 h-4 text-purple-600" />
@@ -1352,7 +1352,7 @@ export default function WriteView({
                       compteurs bruts ne donnent jamais — OÙ les lecteurs
                       décrochent (lectures COMPLÈTES par chapitre). */}
                   {authorStats && authorStats.some((s) => s.chapters.length > 0) && (
-                    <div className="rounded-2xl bg-[#f6f4fb] dark:bg-zinc-900/60 p-4 sm:p-6 space-y-6">
+                    <div className="rounded-2xl bg-[#EFE6D6] dark:bg-zinc-900/60 p-4 sm:p-6 space-y-6">
                       <div>
                         <h3 className="font-serif text-xl font-semibold tracking-tight text-zinc-950 dark:text-white">Parcours de lecture par chapitre</h3>
                         <p className="text-[10px] text-gray-400 mt-1">
@@ -1425,7 +1425,7 @@ export default function WriteView({
 
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     {/* Visual bar completion */}
-                    <div className="lg:col-span-7 rounded-2xl bg-[#f6f4fb] dark:bg-zinc-900/60 p-4 sm:p-6">
+                    <div className="lg:col-span-7 rounded-2xl bg-[#EFE6D6] dark:bg-zinc-900/60 p-4 sm:p-6">
                       <h3 className="font-serif text-xl font-semibold tracking-tight text-zinc-950 dark:text-white mb-4">Résonance par manuscrit</h3>
                       
                       {userStories.length === 0 ? (
@@ -1454,7 +1454,7 @@ export default function WriteView({
                     </div>
 
                     {/* Micro comments dashboard */}
-                    <div className="lg:col-span-5 rounded-2xl bg-[#f6f4fb] dark:bg-zinc-900/60 p-4 sm:p-6">
+                    <div className="lg:col-span-5 rounded-2xl bg-[#EFE6D6] dark:bg-zinc-900/60 p-4 sm:p-6">
                       <h3 className="font-serif text-xl font-semibold tracking-tight text-zinc-950 dark:text-white mb-4">Retours constructifs ({authorWorkComments.length})</h3>
                       
                       <div className="space-y-3 max-h-72 overflow-y-auto pr-2">
@@ -1508,7 +1508,7 @@ export default function WriteView({
                         return (
                           <div 
                             key={story.id} 
-                            className={`rounded-2xl p-3 sm:p-4 flex gap-3 sm:gap-5 bg-[#f6f4fb] dark:bg-zinc-900/60 shadow-sm transition-all duration-200 ${
+                            className={`rounded-2xl p-3 sm:p-4 flex gap-3 sm:gap-5 bg-[#EFE6D6] dark:bg-zinc-900/60 shadow-sm transition-all duration-200 ${
                               isSelected ? 'ring-2 ring-purple-500/60' : ''
                             }`}
                           >

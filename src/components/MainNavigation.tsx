@@ -115,21 +115,21 @@ export default function MainNavigation({
         key={tab.id}
         id={`nav-tab-${tab.id}`}
         onClick={() => onChangeTab(tab.id)}
-        className={`relative flex flex-col items-center justify-center p-1.5 focus:outline-none transition-all cursor-pointer ${
-          isSelected ? 'text-[#7C3AED] dark:text-purple-400 scale-105' : 'text-gray-400 dark:text-gray-500'
+        className={`relative flex flex-col items-center justify-center min-w-[52px] p-1.5 focus:outline-none transition-all cursor-pointer ${
+          isSelected ? 'text-[#FFD84A]' : 'text-[#CDBFAE] hover:text-[#F6EFE3]'
         }`}
       >
         <div className="relative">
           {tab.icon}
           {tab.id === 'messages' && unreadMessagesCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-3.5 px-0.75 rounded-full bg-purple-600 text-white text-[8px] font-black flex items-center justify-center border border-white dark:border-black">
+            <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-3.5 px-0.75 rounded-full bg-[#FF6B4A] text-[#241A14] text-[8px] font-black flex items-center justify-center border border-[#241A14]">
               {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}
             </span>
           )}
         </div>
-        <span className="text-[9px] mt-1 font-bold font-sans tracking-wide">{tab.label}</span>
+        <span className={`text-[10px] mt-1 font-sans tracking-wide ${isSelected ? 'font-extrabold' : 'font-medium'}`}>{tab.label}</span>
         {isSelected && (
-          <span className="absolute -bottom-1.5 w-1.5 h-1.5 rounded-full bg-[#7C3AED] dark:bg-purple-400" />
+          <span className="absolute -bottom-1 w-4 h-[3px] rounded-full bg-[#FFD84A]" />
         )}
       </button>
     );
@@ -141,7 +141,7 @@ export default function MainNavigation({
       {/* TOP ACTIONS APP HEADER — fond OPAQUE qui remonte jusqu'en haut de
           l'ecran (integre la barre systeme) : un seul bloc continu avec le corps,
           sans bande separee ni transparence qui se superpose. */}
-      <header className="w-full bg-white dark:bg-black transition-colors pb-1 px-[18px]" style={{ paddingTop: 'calc(0.375rem + env(safe-area-inset-top))' }}>
+      <header className="w-full bg-[#F6EFE3] dark:bg-black transition-colors pb-1 px-[18px]" style={{ paddingTop: 'calc(0.375rem + env(safe-area-inset-top))' }}>
         <div className="flex items-center justify-between">
           
           <div className="flex items-center gap-1">
@@ -290,7 +290,7 @@ export default function MainNavigation({
       </header>
 
       {/* STICKY BOTTOM TAB NAVIGATION BAR (Écrire centré et surélevé) */}
-      <nav id="plume-bottom-nav" className="fixed md:absolute lg:hidden bottom-0 inset-x-0 bg-white/95 dark:bg-black/95 backdrop-blur-md border-t border-gray-100 dark:border-purple-900/15 pb-3 pt-2.5 px-3 z-40 transition-colors" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+      <nav id="plume-bottom-nav" className="fixed md:absolute lg:hidden bottom-0 inset-x-0 bg-[#241A14] dark:bg-[#0B0806] border-t border-[#241A14] dark:border-zinc-900 pb-3 pt-2.5 px-3 z-40 transition-colors" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
         <div className="flex items-end justify-around">
           {leftTabs.map((tab) => renderTab(tab))}
 
@@ -305,15 +305,15 @@ export default function MainNavigation({
               alert("Pour publier vos propres récits, passez en compte « Auteur » : Profil → Réglages → Compte → Type de compte.");
               onChangeTab('profile');
             }}
-            className="relative -mt-7 flex flex-col items-center focus:outline-none cursor-pointer"
+            className="relative -mt-6 flex flex-col items-center focus:outline-none cursor-pointer"
             aria-label="Écrire"
           >
-            <span className={`w-14 h-14 rounded-full flex items-center justify-center overflow-hidden shadow-lg shadow-purple-600/30 border-4 border-white dark:border-black transition-transform active:scale-95 ${
-              activeTab === 'write' ? 'ring-2 ring-purple-400' : ''
-            } bg-gradient-to-br from-purple-600 to-fuchsia-600`}>
-              <img src="/app-icon.png" alt="Écrire" className="w-full h-full object-cover" draggable={false} />
+            <span className={`w-14 h-14 rounded-[18px] flex items-center justify-center bg-[#FF6B4A] border-2 border-[#241A14] shadow-[3px_3px_0_#FFD84A] transition-transform active:scale-95 ${
+              activeTab === 'write' ? '-rotate-6' : 'rotate-3'
+            }`}>
+              <img src="/feather-white.png" alt="" className="w-9 h-9 object-contain" draggable={false} />
             </span>
-            <span className={`text-[9px] mt-1 font-bold tracking-wide ${activeTab === 'write' ? 'text-purple-600 dark:text-purple-400' : 'text-gray-400 dark:text-gray-500'}`}>Écrire</span>
+            <span className={`text-[10px] mt-1 tracking-wide ${activeTab === 'write' ? 'text-[#FFD84A] font-extrabold' : 'text-[#CDBFAE] font-medium'}`}>Écrire</span>
           </button>
 
           {rightTabs.map((tab) => renderTab(tab))}
