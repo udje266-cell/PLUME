@@ -33,6 +33,8 @@ import {
   filterPresence,
   canRelayGroupSignal,
   ageInYears,
+  resolveInitialRole,
+  isSignupCompletionPath,
 } from './src/server/securityRules';
 import { ensureAdminAccount } from './src/server/adminAccount';
 import { partitionAddableMembers, otherPartyIds, type AddableContext } from './src/utils/clubMembers';
@@ -239,6 +241,7 @@ function serializeUser(user: any, includePrivate = false, viewerId?: string | nu
     delete result.usernameChangedAt;
     delete result.emailChangedAt;
     delete result.hasChangedRole;
+    delete result.signupCompleted;
     // Sexe masqué aux tiers si l'utilisateur l'a demandé (showGender=false). La
     // préférence doit être une VRAIE frontière serveur : sans ça, le champ
     // `gender` reste lisible via GET /api/users/:id malgré le masquage UI. Pour
@@ -2053,13 +2056,15 @@ export async function createServerInstance() {
     if (!user.googleId && !user.birthDate) return true;
     if (user.birthDate && ageInYears(new Date(user.birthDate)) >= MIN_USER_AGE) return true;
     const path = String(req.path || req.originalUrl || '').split('?')[0];
-    const selfPath = `/api/users/${user.id}`;
-    return (
-      ((req.method === 'PUT' || req.method === 'DELETE') && path === selfPath) ||
-      path === '/api/auth/logout' ||
-      path === '/api/devices/register' ||
-      path === '/api/client-error'
-    );
+    return isSignupCompletionPath(req.method, path, user.id);
+  }
+
+  // Inscription incomplete (type de compte non choisi, ex. compte Google) :
+  // memes routes ouvertes que pour la date de naissance, le reste est bloque.
+  function signupGateOpen(user: any, req: any): boolean {
+    if (isAdminUser(user) || user.signupCompleted !== false) return true;
+    const path = String(req.path || req.originalUrl || '').split('?')[0];
+    return isSignupCompletionPath(req.method, path, user.id);
   }
 
   async function requireAuth(req: any, res: any, next: any) {
@@ -2082,6 +2087,9 @@ export async function createServerInstance() {
       // du compte restent ouvertes).
       if (req.method !== 'GET' && !birthDateGateOpen(user, req)) {
         return res.status(403).json({ error: 'Renseignez votre date de naissance pour continuer.', code: 'BIRTHDATE_REQUIRED' });
+      }
+      if (req.method !== 'GET' && !signupGateOpen(user, req)) {
+        return res.status(403).json({ error: 'Choisissez votre type de compte pour continuer.', code: 'SIGNUP_INCOMPLETE' });
       }
       req.user = user;
       next();
@@ -2822,6 +2830,9 @@ export async function createServerInstance() {
             googleId,
             emailVerified: true,
             role: 'Lecteur',
+            // Le type de compte (Lecteur/Auteur) est choisi juste apres, dans
+            // l'ecran de fin d'inscription (POST /api/auth/complete-signup).
+            signupCompleted: false,
             avatar: picture,
             bio: '',
             favoriteGenres: '[]',
@@ -2900,6 +2911,37 @@ export async function createServerInstance() {
     } catch (error) {
       console.error('[AUTH DEMO] Erreur lors du demo-login:', error);
       res.status(500).json({ error: 'Erreur serveur lors de la connexion démo.' });
+    }
+  });
+
+  // Fin d'inscription (compte Google) : choix du type de compte + date de
+  // naissance si absente. Autorise UNIQUEMENT tant que signupCompleted=false ;
+  // ne consomme pas hasChangedRole. Ensuite, la regle normale s'applique.
+  app.post('/api/auth/complete-signup', authLimiter, requireAuth, async (req: any, res) => {
+    try {
+      const me = req.user;
+      const decision = resolveInitialRole(me.signupCompleted !== false, req.body?.initialRole);
+      if (!decision.allowed || !decision.role) return res.status(decision.status ?? 400).json({ error: decision.error, field: 'role' });
+      const data: any = { role: decision.role, signupCompleted: true };
+      const birthDate = req.body?.birthDate;
+      if (birthDate !== undefined && birthDate !== null && birthDate !== '') {
+        const birthErr = validateBirthDate(birthDate);
+        if (birthErr) return res.status(400).json({ error: birthErr, field: 'birthDate' });
+        data.birthDate = new Date(birthDate);
+      } else if (!me.birthDate && !isAdminUser(me)) {
+        return res.status(400).json({ error: 'Date de naissance requise.', field: 'birthDate' });
+      }
+      // Garde atomique : un seul passage possible meme en cas de requetes concurrentes.
+      const upd = await prisma.user.updateMany({ where: { id: me.id, signupCompleted: false }, data });
+      if (upd.count !== 1) return res.status(409).json({ error: 'Inscription déjà terminée.' });
+      const user = await prisma.user.findUnique({
+        where: { id: me.id },
+        include: { followers: true, following: true, blockedUsers: true },
+      });
+      res.json({ user: serializeUser(user, true) });
+    } catch (error) {
+      console.error('[AUTH] complete-signup :', error);
+      res.status(500).json({ error: 'Erreur lors de la finalisation de l’inscription.' });
     }
   });
 

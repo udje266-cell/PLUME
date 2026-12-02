@@ -7,6 +7,8 @@ import {
   filterPresence,
   canRelayGroupSignal,
   ageInYears,
+  resolveInitialRole,
+  isSignupCompletionPath,
 } from './securityRules';
 
 describe('otpCodesEqual', () => {
@@ -97,5 +99,31 @@ describe('ageInYears', () => {
     const now = new Date('2026-06-15T00:00:00Z');
     expect(ageInYears(new Date('2013-06-15T00:00:00Z'), now)).toBe(13);
     expect(ageInYears(new Date('2013-06-16T00:00:00Z'), now)).toBe(12);
+  });
+});
+
+describe('resolveInitialRole', () => {
+  it('allows Lecteur or Auteur while signup is not completed', () => {
+    expect(resolveInitialRole(false, 'Auteur')).toEqual({ allowed: true, role: 'Auteur' });
+    expect(resolveInitialRole(false, 'Lecteur')).toEqual({ allowed: true, role: 'Lecteur' });
+  });
+  it('refuses once signup is completed (normal one-change rule applies)', () => {
+    const r = resolveInitialRole(true, 'Auteur');
+    expect(r.allowed).toBe(false);
+    expect(r.status).toBe(409);
+  });
+  it('never allows Administrateur or unknown roles', () => {
+    expect(resolveInitialRole(false, 'Administrateur').allowed).toBe(false);
+    expect(resolveInitialRole(false, 'x').allowed).toBe(false);
+    expect(resolveInitialRole(false, undefined).allowed).toBe(false);
+  });
+});
+
+describe('isSignupCompletionPath', () => {
+  it('opens only completion, self profile, logout and technical routes', () => {
+    expect(isSignupCompletionPath('POST', '/api/auth/complete-signup', 'u1')).toBe(true);
+    expect(isSignupCompletionPath('PUT', '/api/users/u1', 'u1')).toBe(true);
+    expect(isSignupCompletionPath('PUT', '/api/users/u2', 'u1')).toBe(false);
+    expect(isSignupCompletionPath('POST', '/api/stories', 'u1')).toBe(false);
   });
 });

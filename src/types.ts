@@ -22,6 +22,8 @@ export interface User {
   birthDate?: string;
   gender?: 'Homme' | 'Femme';
   hasChangedRole?: boolean;
+  // false tant que le type de compte n'a pas ete choisi (inscription Google).
+  signupCompleted?: boolean;
   usernameChangedAt?: string | null;
   emailChangedAt?: string | null;
   isFlagged?: boolean;

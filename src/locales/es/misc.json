@@ -52,7 +52,6 @@
     "title": "Bienvenido a PLUME",
     "greeting": "Qué alegría tenerte con nosotros, <b>{{username}}</b>",
     "tagline": "Lee, escribe, comparte: tu imaginación cobra vida.",
-    "readerMode": "Tu cuenta se creó en <mode>modo Lector</mode>. Puedes hacerte <b>Autor</b> cuando quieras desde <b>Perfil → Ajustes → Tipo de cuenta</b>.",
     "birthDate": "Tu fecha de nacimiento",
     "birthDateHint": "Necesaria para mostrarte obras adecuadas a tu edad. Sin ella, algunas obras permanecen ocultas.",
     "saving": "Guardando…",
@@ -62,8 +61,15 @@
       "missing": "Indica tu fecha de nacimiento.",
       "invalid": "Fecha no válida.",
       "tooYoung": "Debes tener al menos 13 años para usar PLUME.",
-      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
-    }
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "roleMissing": "Elige tu tipo de cuenta."
+    },
+    "stepOf": "Paso {{step}} de {{total}}",
+    "roleReaderDesc": "Descubre, lee y comenta las historias de la comunidad.",
+    "roleAuthorDesc": "Escribe y publica tus propias historias (y lee también las de otros).",
+    "roleHint": "Podrás cambiar de tipo de cuenta una vez más tarde, en Ajustes.",
+    "next": "Continuar",
+    "back": "Volver"
   },
   "install": {
     "title": "Instalar PLUME",

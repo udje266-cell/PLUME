@@ -52,7 +52,6 @@
     "title": "Welcome to PLUME",
     "greeting": "So glad to have you with us, <b>{{username}}</b>",
     "tagline": "Read, write, share — your imagination comes to life.",
-    "readerMode": "Your account was created in <mode>Reader mode</mode>. You can become an <b>Author</b> anytime from <b>Profile → Settings → Account type</b>.",
     "birthDate": "Your date of birth",
     "birthDateHint": "Needed to show you stories suited to your age. Without it, some stories stay hidden.",
     "saving": "Saving…",
@@ -62,8 +61,15 @@
       "missing": "Enter your date of birth.",
       "invalid": "Invalid date.",
       "tooYoung": "You must be at least 13 to use PLUME.",
-      "saveFailed": "Couldn’t save. Try again."
-    }
+      "saveFailed": "Couldn’t save. Try again.",
+      "roleMissing": "Choose your account type."
+    },
+    "stepOf": "Step {{step}} of {{total}}",
+    "roleReaderDesc": "Discover, read and comment on stories from the community.",
+    "roleAuthorDesc": "Write and publish your own stories (and read others' too).",
+    "roleHint": "You can change your account type once later, in Settings.",
+    "next": "Continue",
+    "back": "Back"
   },
   "install": {
     "title": "Install PLUME",

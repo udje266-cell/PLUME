@@ -24,7 +24,7 @@ import { User, Story, Comment, Message, UserRole, Chapter, AppNotification, Read
 import MainNavigation from './components/MainNavigation';
 import TopNav from './components/TopNav';
 import SiteFooter from './components/SiteFooter';
-import WelcomeBirthdateModal from './components/WelcomeBirthdateModal';
+import WelcomeBirthdateModal, { type WelcomeSubmit } from './components/WelcomeBirthdateModal';
 import { SETTINGS_SECTION_IDS, type SettingsSectionId, type ThemeMode } from './components/settings/types';
 import LateralMenu from './components/LateralMenu';
 // NB : vues importées en STATIQUE (un seul bundle). Le code-splitting (React.lazy
@@ -2328,6 +2328,29 @@ export default function App() {
     }
   };
 
+  // Fin d'inscription (compte Google) : type de compte (+ date de naissance).
+  // Le choix initial passe par une route dediee qui ne consomme PAS le
+  // changement de role unique ; le serveur refuse si l'inscription est finie.
+  const handleCompleteSignup = async ({ birthDate, role }: WelcomeSubmit) => {
+    if (!currentUser) return;
+    if (!role) { await handleUpdateProfile({ birthDate } as Partial<User>); return; }
+    const res = await fetch('/api/auth/complete-signup', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ initialRole: role, ...(birthDate ? { birthDate } : {}) }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.user) throw new Error(data?.error || t('errors.profileSaveNetwork'));
+    // Purge une eventuelle edition locale perimee (signupCompleted=false) qui
+    // ferait reapparaitre la fenetre au prochain chargement.
+    const edits = getLocalUserEdits();
+    delete edits[currentUser.id];
+    localStorage.setItem('plume_user_edits_by_id', JSON.stringify(edits));
+    setCurrentUser(data.user);
+    localStorage.setItem('plume_current_user', JSON.stringify(data.user));
+    setAllUsers(prev => prev.map(u => u.id === data.user.id ? data.user : u));
+  };
+
   // Method to increment stats and evaluate automatic certification dynamically
   // Persistance SERVEUR des statistiques de succes (debounce) : la progression
   // survit desormais au changement d'appareil / vidage de cache.
@@ -4487,11 +4510,12 @@ export default function App() {
             Google). On collecte l'age -> debloque l'affichage des oeuvres selon
             l'age, et on informe du mode Lecteur. Non affiche pendant lecture /
             chat plein ecran pour ne pas gener. */}
-        {isAuthenticated && currentUser && !currentUser.birthDate && !chatFullscreen && !selectedStoryForReading && (
+        {isAuthenticated && currentUser && (!currentUser.birthDate || currentUser.signupCompleted === false) && !chatFullscreen && !selectedStoryForReading && (
           <WelcomeBirthdateModal
             username={currentUser.username}
-            isReader={currentUser.role === 'Lecteur'}
-            onSubmit={async (birthDate) => { await handleUpdateProfile({ birthDate } as any); }}
+            needsBirthDate={!currentUser.birthDate}
+            needsRole={currentUser.signupCompleted === false}
+            onSubmit={handleCompleteSignup}
           />
         )}
 

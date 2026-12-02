@@ -52,7 +52,6 @@
     "title": "Willkommen bei PLUME",
     "greeting": "Schön, dass du dabei bist, <b>{{username}}</b>",
     "tagline": "Lesen, schreiben, teilen – deine Fantasie wird lebendig.",
-    "readerMode": "Dein Konto wurde im <mode>Lesemodus</mode> erstellt. Du kannst jederzeit <b>Autor</b> werden unter <b>Profil → Einstellungen → Kontotyp</b>.",
     "birthDate": "Dein Geburtsdatum",
     "birthDateHint": "Nötig, um dir altersgerechte Werke zu zeigen. Ohne sie bleiben manche Werke verborgen.",
     "saving": "Wird gespeichert…",
@@ -62,8 +61,15 @@
       "missing": "Gib dein Geburtsdatum ein.",
       "invalid": "Ungültiges Datum.",
       "tooYoung": "Du musst mindestens 13 Jahre alt sein, um PLUME zu nutzen.",
-      "saveFailed": "Speichern fehlgeschlagen. Versuch es erneut."
-    }
+      "saveFailed": "Speichern fehlgeschlagen. Versuch es erneut.",
+      "roleMissing": "Wähle deinen Kontotyp."
+    },
+    "stepOf": "Schritt {{step}} von {{total}}",
+    "roleReaderDesc": "Entdecke, lies und kommentiere Geschichten der Community.",
+    "roleAuthorDesc": "Schreib und veröffentliche deine eigenen Geschichten (und lies auch andere).",
+    "roleHint": "Du kannst deinen Kontotyp später einmal in den Einstellungen ändern.",
+    "next": "Weiter",
+    "back": "Zurück"
   },
   "install": {
     "title": "PLUME installieren",

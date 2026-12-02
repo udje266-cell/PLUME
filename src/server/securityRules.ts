@@ -99,3 +99,33 @@ export function ageInYears(birthDate: Date, now: Date = new Date()): number {
   if (m < 0 || (m === 0 && now.getUTCDate() < birthDate.getUTCDate())) age -= 1;
   return age;
 }
+
+/**
+ * Choix du type de compte a la fin d'une inscription (Google) : autorise
+ * uniquement tant que l'inscription n'est pas terminee, Lecteur ou Auteur
+ * seulement. Ne consomme PAS le changement de role unique (hasChangedRole).
+ */
+export function resolveInitialRole(
+  signupCompleted: boolean,
+  requestedRole: unknown,
+): { allowed: boolean; role?: PublicRole; status?: number; error?: string } {
+  if (signupCompleted) {
+    return { allowed: false, status: 409, error: 'Inscription déjà terminée : le changement de rôle suit la règle normale.' };
+  }
+  if (requestedRole !== 'Lecteur' && requestedRole !== 'Auteur') {
+    return { allowed: false, status: 400, error: 'Rôle invalide.' };
+  }
+  return { allowed: true, role: requestedRole };
+}
+
+/** Routes d'ecriture encore ouvertes a un compte dont l'inscription est incomplete. */
+export function isSignupCompletionPath(method: string, path: string, userId: string): boolean {
+  const selfPath = `/api/users/${userId}`;
+  return (
+    ((method === 'PUT' || method === 'DELETE') && path === selfPath) ||
+    path === '/api/auth/complete-signup' ||
+    path === '/api/auth/logout' ||
+    path === '/api/devices/register' ||
+    path === '/api/client-error'
+  );
+}

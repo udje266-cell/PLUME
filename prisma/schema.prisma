@@ -36,6 +36,10 @@ model User {
   birthDate         DateTime?
   gender            String?
   hasChangedRole    Boolean  @default(false)
+  // Inscription terminee (type de compte choisi). false pour un compte cree via
+  // Google tant que l'utilisateur n'a pas choisi Lecteur/Auteur : ce premier
+  // choix ne consomme PAS hasChangedRole.
+  signupCompleted   Boolean  @default(true)
   // Dates des dernières modifications soumises à délai (pseudo: 30j, e-mail: 90j).
   usernameChangedAt DateTime?
   emailChangedAt    DateTime?

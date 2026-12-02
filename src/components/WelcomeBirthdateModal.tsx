@@ -8,34 +8,65 @@
  * LECTEUR, (2) collecte sa date de naissance — indispensable pour afficher les
  * œuvres adaptées à son âge (sans elle, l'âge vaut 0 et le contenu classé est
  * masqué). Impossible à fermer sans saisir une date valide (13 ans minimum).
+ * Si le type de compte n'a pas encore été choisi (inscription Google), une
+ * première étape demande Lecteur / Auteur (même boutons que AuthView). Ce
+ * choix fait partie de l'inscription : il ne consomme pas le changement de
+ * rôle unique (le serveur reste l'autorité, POST /api/auth/complete-signup).
  */
 
 import { useState } from 'react';
-import { Feather, BookOpen, Calendar } from 'lucide-react';
+import { Feather, BookOpen, Calendar, PenTool } from 'lucide-react';
 import { Trans, useTranslation } from 'react-i18next';
 import { calculateAge } from '../utils/age';
 
-interface Props {
-  username: string;
-  isReader: boolean; // afficher la mention « mode Lecteur »
-  onSubmit: (birthDate: string) => Promise<void>;
+export type InitialRole = 'Lecteur' | 'Auteur';
+
+export interface WelcomeSubmit {
+  birthDate?: string;
+  role?: InitialRole;
 }
 
-export default function WelcomeBirthdateModal({ username, isReader, onSubmit }: Props) {
+interface Props {
+  username: string;
+  needsBirthDate: boolean;
+  needsRole: boolean; // type de compte jamais choisi (inscription Google)
+  onSubmit: (values: WelcomeSubmit) => Promise<void>;
+}
+
+/** Validation locale de la date (le serveur revalide). Retourne une clé d'erreur ou null. */
+export function birthDateErrorKey(birthDate: string): string | null {
+  if (!birthDate) return 'welcome.errors.missing';
+  const d = new Date(birthDate);
+  if (isNaN(d.getTime()) || d >= new Date()) return 'welcome.errors.invalid';
+  if (calculateAge(birthDate) < 13) return 'welcome.errors.tooYoung';
+  return null;
+}
+
+export default function WelcomeBirthdateModal({ username, needsBirthDate, needsRole, onSubmit }: Props) {
   const { t } = useTranslation('misc');
   const [birthDate, setBirthDate] = useState('');
+  const [role, setRole] = useState<InitialRole | null>(null);
+  const [step, setStep] = useState<'role' | 'birth'>(needsRole ? 'role' : 'birth');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const totalSteps = (needsRole ? 1 : 0) + (needsBirthDate ? 1 : 0);
+  const isLastStep = step === 'birth' || !needsBirthDate;
 
   const handle = async () => {
     setError('');
-    if (!birthDate) { setError(t('welcome.errors.missing')); return; }
-    const d = new Date(birthDate);
-    if (isNaN(d.getTime()) || d >= new Date()) { setError(t('welcome.errors.invalid')); return; }
-    if (calculateAge(birthDate) < 13) { setError(t('welcome.errors.tooYoung')); return; }
+    if (step === 'role') {
+      if (!role) { setError(t('welcome.errors.roleMissing')); return; }
+      if (needsBirthDate) { setStep('birth'); return; }
+    } else {
+      const errKey = birthDateErrorKey(birthDate);
+      if (errKey) { setError(t(errKey)); return; }
+    }
     setBusy(true);
     try {
-      await onSubmit(birthDate);
+      await onSubmit({
+        ...(needsBirthDate ? { birthDate } : {}),
+        ...(needsRole && role ? { role } : {}),
+      });
     } catch (e: any) {
       setError(e?.message || t('welcome.errors.saveFailed'));
     } finally {
@@ -68,15 +99,46 @@ export default function WelcomeBirthdateModal({ username, isReader, onSubmit }: 
         </div>
 
         <div className="p-6 space-y-4">
-          {isReader && (
-            <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-[#7C3AED]/10 border border-[#7C3AED]/15">
-              <BookOpen className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1] shrink-0 mt-0.5" />
-              <p className="text-[11px] text-[#241A14] dark:text-[#EDE6DC] leading-snug">
-                <Trans t={t} i18nKey="welcome.readerMode" components={{ mode: <span className="font-bold text-[#7C3AED] dark:text-[#B9A2F1]" />, b: <span className="font-bold" /> }} />
-              </p>
-            </div>
+          {totalSteps > 1 && (
+            <p className="text-[11px] font-bold text-[#7C3AED] dark:text-[#B9A2F1] text-center">
+              {t('welcome.stepOf', { step: step === 'role' ? 1 : 2, total: totalSteps })}
+            </p>
           )}
 
+          {step === 'role' ? (
+            <div className="space-y-2">
+              <label className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('auth:register.accountType')}</label>
+              <div role="radiogroup" aria-label={t('auth:register.accountType')} className="space-y-2">
+                {(['Lecteur', 'Auteur'] as const).map((r) => {
+                  const selected = role === r;
+                  const Icon = r === 'Auteur' ? PenTool : BookOpen;
+                  return (
+                    <button
+                      type="button"
+                      key={r}
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setRole(r)}
+                      className={`w-full min-h-[44px] flex items-start gap-2.5 p-3 rounded-2xl text-start transition-all border-[1.5px] ${
+                        selected
+                          ? 'bg-[#7C3AED] text-[#FAF8FD] border-[#ECE7F3]'
+                          : 'bg-[#F5F2FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border-transparent dark:border-[#3A2F27]'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span>
+                        <span className="block text-[14px] font-bold">{t(r === 'Auteur' ? 'common:roles.author' : 'common:roles.reader')}</span>
+                        <span className={`block text-[11px] leading-snug ${selected ? 'text-white/85' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>
+                          {t(r === 'Auteur' ? 'welcome.roleAuthorDesc' : 'welcome.roleReaderDesc')}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] leading-snug">{t('welcome.roleHint')}</p>
+            </div>
+          ) : (
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold text-[#6B5A48] dark:text-[#B8A992] flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5" /> {t('welcome.birthDate')}
@@ -93,6 +155,7 @@ export default function WelcomeBirthdateModal({ username, isReader, onSubmit }: 
               {t('welcome.birthDateHint')}
             </p>
           </div>
+          )}
 
           {error && (
             <div className="text-[11px] p-2.5 bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 rounded-xl font-bold">
@@ -105,8 +168,19 @@ export default function WelcomeBirthdateModal({ username, isReader, onSubmit }: 
             disabled={busy}
             className="w-full py-3 bg-[#7C3AED] hover:bg-[#6D28D9] disabled:opacity-60 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2"
           >
-            {busy ? t('welcome.saving') : t('welcome.start')}
+            {busy ? t('welcome.saving') : isLastStep ? t('welcome.start') : t('welcome.next')}
           </button>
+
+          {needsRole && step === 'birth' && (
+            <button
+              type="button"
+              onClick={() => { setError(''); setStep('role'); }}
+              disabled={busy}
+              className="w-full py-2 text-[11px] font-bold text-[#6B5A48] dark:text-[#B8A992] hover:text-[#7C3AED]"
+            >
+              {t('welcome.back')}
+            </button>
+          )}
 
           <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] text-center leading-snug pt-0.5">
             <Trans t={t} i18nKey="welcome.tip" components={{ b: <span className="font-bold" /> }} />
