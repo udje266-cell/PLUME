@@ -19,7 +19,7 @@ export default defineConfig(() => {
     test: {
       // Les skills d'agent (.agents/, .claude/) embarquent leurs propres tests :
       // ils ne font pas partie de l'appli.
-      exclude: ['**/node_modules/**', '**/dist/**', '.agents/**', '.claude/**'],
+      exclude: ['**/node_modules/**', '**/dist/**', '.agents/**', '.claude/**', 'e2e/**'],
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
