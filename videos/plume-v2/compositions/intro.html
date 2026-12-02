@@ -1,0 +1,51 @@
+<template id="intro-template">
+  <style>
+@font-face{font-family:'Fraunces';src:url('assets/fonts/Fraunces-normal-400-800.ttf') format('truetype');font-weight:400 800;font-style:normal}
+@font-face{font-family:'Fraunces';src:url('assets/fonts/Fraunces-italic-400-700.ttf') format('truetype');font-weight:400 700;font-style:italic}
+@font-face{font-family:'Bricolage Grotesque';src:url('assets/fonts/BricolageGrotesque-normal-400-800.ttf') format('truetype');font-weight:400 800;font-style:normal}
+@font-face{font-family:'Caveat';src:url('assets/fonts/Caveat-normal-700.ttf') format('truetype');font-weight:700;font-style:normal}
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Bricolage Grotesque',sans-serif;color:#241A14}
+.bg{position:absolute;inset:0}
+.glow{position:absolute;width:1400px;height:1400px;border-radius:50%;left:-160px;top:0;background:radial-gradient(circle,rgba(124,58,237,.16) 0%,rgba(124,58,237,0) 62%)}
+.phone{position:absolute;left:304px;top:190px;width:472px;height:996px;border-radius:64px;background:#17121C;box-shadow:0 50px 100px rgba(36,26,20,.28),0 0 0 2px #2c2533 inset}
+.screen{position:absolute;left:12px;top:12px;width:448px;height:972px;border-radius:52px;overflow:hidden;background:#fff}
+.screen img{position:absolute;left:0;top:0;width:448px;height:auto;display:block}
+.island{position:absolute;left:50%;top:22px;width:110px;height:32px;margin-left:-55px;border-radius:18px;background:#0b0910}
+.kw{position:absolute;font-family:'Caveat',cursive;font-weight:700;color:#7C3AED;white-space:nowrap;line-height:1}
+.chip{position:absolute;padding:18px 30px;border-radius:999px;background:#fff;color:#241A14;font:700 40px/1 'Bricolage Grotesque',sans-serif;box-shadow:0 18px 40px rgba(124,58,237,.22),0 0 0 2px #EBE4FB inset;white-space:nowrap}
+.chip b{color:#7C3AED}
+.serif{font-family:'Fraunces',serif;letter-spacing:-.02em}
+.tap{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(124,58,237,.28);border:3px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0}
+
+  </style>
+  <div id="root" data-composition-id="intro" data-width="1080" data-height="1920" data-duration="5.45" data-layout-allow-overflow data-layout-allow-overlap>
+    <div class="bg" id="intro-bg" style="background:#FAF8FD"></div>
+    <div class="glow"></div><div id="intro-c0" style="position:absolute;left:-60px;top:1050px;width:220px;height:330px;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px rgba(36,26,20,.25);transform:rotate(-9deg)"><img src="assets/covers/cover-cartographe.png" alt="" style="width:100%;height:100%;object-fit:cover"></div><div id="intro-c1" style="position:absolute;left:900px;top:1000px;width:220px;height:330px;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px rgba(36,26,20,.25);transform:rotate(8deg)"><img src="assets/covers/cover-lunes.png" alt="" style="width:100%;height:100%;object-fit:cover"></div><div id="intro-c2" style="position:absolute;left:40px;top:1420px;width:220px;height:330px;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px rgba(36,26,20,.25);transform:rotate(7deg)"><img src="assets/covers/cover-maison.png" alt="" style="width:100%;height:100%;object-fit:cover"></div><div id="intro-c3" style="position:absolute;left:820px;top:1380px;width:220px;height:330px;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px rgba(36,26,20,.25);transform:rotate(-6deg)"><img src="assets/covers/cover-etoiles.png" alt="" style="width:100%;height:100%;object-fit:cover"></div>
+<div id="intro-l1" class="serif" style="position:absolute;left:90px;right:90px;top:600px;text-align:center;font-size:96px;font-weight:600;line-height:1.08"><span id="intro-a0" style="display:inline-block">Il y a des</span> <span id="intro-a1" style="display:inline-block">histoires</span> <span id="intro-a2" style="display:inline-block">qui n’attendent</span> <span id="intro-a3" style="display:inline-block">que</span><br><span id="intro-toi1" class="kw" style="position:relative;font-size:150px;display:inline-block">toi…</span></div>
+<div id="intro-l2" class="serif" style="position:absolute;left:90px;right:90px;top:720px;text-align:center;font-size:96px;font-weight:600;line-height:1.08"><span id="intro-b0" style="display:inline-block">Et</span> <span id="intro-b1" style="display:inline-block">d’autres…</span> <span id="intro-b2" style="display:inline-block">que</span> <span id="intro-b3" style="display:inline-block">toi</span> <span id="intro-b4" style="display:inline-block">seul</span> <span id="intro-b5" style="display:inline-block">peux</span><br><span id="intro-ecr" class="kw" style="position:relative;font-size:190px;display:inline-block">écrire.</span>
+<svg id="intro-line" width="560" height="40" viewBox="0 0 560 40" style="position:absolute;left:170px;top:330px;overflow:visible"><path id="intro-path" d="M10 26 C 140 6, 300 40, 550 14" fill="none" stroke="#7C3AED" stroke-width="9" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"/></svg></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo('#intro-c0',{y:-30},{y:50,duration:5.45,ease:'none'},0);
+    tl.fromTo('#intro-c1',{y:40},{y:-60,duration:5.45,ease:'none'},0);
+    tl.fromTo('#intro-c2',{y:-30},{y:50,duration:5.45,ease:'none'},0);
+    tl.fromTo('#intro-c3',{y:40},{y:-60,duration:5.45,ease:'none'},0);
+    tl.fromTo('#intro-a1',{y:50,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'},0.4);
+    tl.fromTo('#intro-a2',{y:50,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'},1.0);
+    tl.fromTo('#intro-a3',{y:50,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'},1.85);
+    tl.fromTo('#intro-toi1',{scale:.5,opacity:0,rotation:-8},{scale:1,opacity:1,rotation:0,duration:0.55,ease:'back.out(1.8)'},2.02);
+    tl.to('#intro-l1',{y:-300,opacity:.25,scale:.8,duration:.6,ease:'power3.inOut'},2.62);
+    tl.fromTo('#intro-b0',{y:50,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'},2.72);
+    tl.fromTo('#intro-b1',{y:50,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'},2.84);
+    tl.fromTo('#intro-b2',{y:50,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'},3.75);
+    tl.fromTo('#intro-b3',{y:50,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'},3.9);
+    tl.fromTo('#intro-b4',{y:50,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'},4.2);
+    tl.fromTo('#intro-b5',{y:50,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'},4.4);
+    tl.fromTo('#intro-ecr',{scale:.4,opacity:0,rotation:6},{scale:1,opacity:1,rotation:0,duration:0.6,ease:'back.out(1.8)'},4.72);
+    tl.to('#intro-path',{strokeDashoffset:0,duration:.5,ease:'power2.out'},4.95);
+    tl.to(['#intro-l1','#intro-l2'],{scale:1.06,duration:.4,ease:'power2.in'},5.05);
+
+    window.__timelines["intro"] = tl;
+  </script>
+</template>

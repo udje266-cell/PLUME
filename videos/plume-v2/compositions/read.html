@@ -1,0 +1,117 @@
+<template id="read-template">
+  <style>
+@font-face{font-family:'Fraunces';src:url('assets/fonts/Fraunces-normal-400-800.ttf') format('truetype');font-weight:400 800;font-style:normal}
+@font-face{font-family:'Fraunces';src:url('assets/fonts/Fraunces-italic-400-700.ttf') format('truetype');font-weight:400 700;font-style:italic}
+@font-face{font-family:'Bricolage Grotesque';src:url('assets/fonts/BricolageGrotesque-normal-400-800.ttf') format('truetype');font-weight:400 800;font-style:normal}
+@font-face{font-family:'Caveat';src:url('assets/fonts/Caveat-normal-700.ttf') format('truetype');font-weight:700;font-style:normal}
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Bricolage Grotesque',sans-serif;color:#241A14}
+.bg{position:absolute;inset:0}
+.glow{position:absolute;width:1400px;height:1400px;border-radius:50%;left:-160px;top:0;background:radial-gradient(circle,rgba(124,58,237,.16) 0%,rgba(124,58,237,0) 62%)}
+.phone{position:absolute;left:304px;top:190px;width:472px;height:996px;border-radius:64px;background:#17121C;box-shadow:0 50px 100px rgba(36,26,20,.28),0 0 0 2px #2c2533 inset}
+.screen{position:absolute;left:12px;top:12px;width:448px;height:972px;border-radius:52px;overflow:hidden;background:#fff}
+.screen img{position:absolute;left:0;top:0;width:448px;height:auto;display:block}
+.island{position:absolute;left:50%;top:22px;width:110px;height:32px;margin-left:-55px;border-radius:18px;background:#0b0910}
+.kw{position:absolute;font-family:'Caveat',cursive;font-weight:700;color:#7C3AED;white-space:nowrap;line-height:1}
+.chip{position:absolute;padding:18px 30px;border-radius:999px;background:#fff;color:#241A14;font:700 40px/1 'Bricolage Grotesque',sans-serif;box-shadow:0 18px 40px rgba(124,58,237,.22),0 0 0 2px #EBE4FB inset;white-space:nowrap}
+.chip b{color:#7C3AED}
+.serif{font-family:'Fraunces',serif;letter-spacing:-.02em}
+.tap{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(124,58,237,.28);border:3px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0}
+
+  </style>
+  <div id="root" data-composition-id="read" data-width="1080" data-height="1920" data-duration="6.0" data-layout-allow-overflow data-layout-allow-overlap>
+    <div class="bg" id="read-bg" style="background:#FAF8FD"></div>
+    <div class="glow"></div><div id="read-dark" style="position:absolute;inset:0;background:#14100D;opacity:0"></div>
+<div class="phone" id="read-phone"><div class="screen" id="read-scr"><img id="read-0" src="assets/screens/reader.png" alt="" style="opacity:1"><img id="read-1" src="assets/screens/reader-scroll.png" alt="" style="opacity:0"><img id="read-2" src="assets/screens/reader-settings-sepia.png" alt="" style="opacity:0"><img id="read-3" src="assets/screens/reader-sepia.png" alt="" style="opacity:0"><img id="read-4" src="assets/screens/reader-oled.png" alt="" style="opacity:0"></div><div class="island"></div></div>
+<div class="tap" id="read-tap"></div>
+<div class="chip" id="read-k0" style="left:60px;top:250px"><b>Lis</b> où tu veux</div>
+<div class="chip" id="read-k1" style="left:640px;top:520px">Thème</div>
+<div class="chip" id="read-k2" style="left:70px;top:760px;font-family:'Fraunces',serif;font-style:italic">Police</div>
+<div id="read-wave" style="position:absolute;left:800px;top:840px;width:220px;height:110px"><div class="bar" id="read-bar0" style="position:absolute;left:0px;bottom:0;width:14px;height:110px;border-radius:7px;background:#7C3AED;transform-origin:50% 100%"></div><div class="bar" id="read-bar1" style="position:absolute;left:26px;bottom:0;width:14px;height:110px;border-radius:7px;background:#7C3AED;transform-origin:50% 100%"></div><div class="bar" id="read-bar2" style="position:absolute;left:52px;bottom:0;width:14px;height:110px;border-radius:7px;background:#7C3AED;transform-origin:50% 100%"></div><div class="bar" id="read-bar3" style="position:absolute;left:78px;bottom:0;width:14px;height:110px;border-radius:7px;background:#7C3AED;transform-origin:50% 100%"></div><div class="bar" id="read-bar4" style="position:absolute;left:104px;bottom:0;width:14px;height:110px;border-radius:7px;background:#7C3AED;transform-origin:50% 100%"></div><div class="bar" id="read-bar5" style="position:absolute;left:130px;bottom:0;width:14px;height:110px;border-radius:7px;background:#7C3AED;transform-origin:50% 100%"></div><div class="bar" id="read-bar6" style="position:absolute;left:156px;bottom:0;width:14px;height:110px;border-radius:7px;background:#7C3AED;transform-origin:50% 100%"></div><div class="bar" id="read-bar7" style="position:absolute;left:182px;bottom:0;width:14px;height:110px;border-radius:7px;background:#7C3AED;transform-origin:50% 100%"></div><div class="bar" id="read-bar8" style="position:absolute;left:208px;bottom:0;width:14px;height:110px;border-radius:7px;background:#7C3AED;transform-origin:50% 100%"></div></div>
+<div class="chip" id="read-k3" style="left:600px;top:990px">🎧 À voix haute</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo('#read-phone',{y:900},{y:0,duration:.7,ease:'expo.out'},0);
+    tl.fromTo('#read-k0',{scale:.4,opacity:0},{scale:1,opacity:1,duration:0.5,ease:'back.out(1.8)'},0.14);
+    tl.set('#read-tap',{left:540,top:900,y:0,opacity:0,scale:1},0.99);
+    tl.to('#read-tap',{opacity:1,scale:.8,duration:.15},1.0);
+    tl.to('#read-tap',{y:-380,duration:.45,ease:'power2.inOut'},1.15);
+    tl.to('#read-tap',{opacity:0,scale:1.3,duration:.25},1.6);
+    tl.to('#read-0',{y:-260,opacity:0,duration:.45,ease:'power2.in'},1.2);
+    tl.fromTo('#read-1',{y:320,opacity:0},{y:0,opacity:1,duration:.55,ease:'power3.out'},1.3199999999999998);
+    tl.to('#read-k0',{opacity:0,scale:.9,duration:0.3,ease:'power2.in'},2.4);
+    tl.set('#read-tap',{left:680,top:230,y:0,opacity:0,scale:1},2.49);
+    tl.to('#read-tap',{opacity:1,scale:.8,duration:.15},2.5);
+    tl.to('#read-tap',{opacity:0,scale:1.3,duration:.25},2.8);
+    tl.fromTo('#read-2',{opacity:0,scale:1.04},{opacity:1,scale:1,duration:.35,ease:'power2.out'},2.8);
+    tl.set('#read-1',{opacity:0},3.1599999999999997);
+    tl.fromTo('#read-k1',{scale:.4,opacity:0},{scale:1,opacity:1,duration:0.5,ease:'back.out(1.8)'},2.8);
+    tl.fromTo('#read-3',{opacity:0,scale:1.04},{opacity:1,scale:1,duration:.35,ease:'power2.out'},3.35);
+    tl.set('#read-2',{opacity:0},3.71);
+    tl.fromTo('#read-k2',{scale:.4,opacity:0},{scale:1,opacity:1,duration:0.5,ease:'back.out(1.8)'},3.35);
+    tl.to('#read-k1',{opacity:0,scale:.9,duration:0.3,ease:'power2.in'},3.95);
+    tl.to('#read-k2',{opacity:0,scale:.9,duration:0.3,ease:'power2.in'},3.95);
+    tl.fromTo('#read-4',{opacity:0,scale:1.04},{opacity:1,scale:1,duration:.35,ease:'power2.out'},4.0);
+    tl.set('#read-3',{opacity:0},4.36);
+    tl.to('#read-dark',{opacity:1,duration:.5,ease:'power2.inOut'},4.0);
+    tl.fromTo('#read-k3',{scale:.4,opacity:0},{scale:1,opacity:1,duration:0.5,ease:'back.out(1.8)'},4.6);
+    tl.fromTo('#read-wave',{opacity:0},{opacity:1,duration:.3},4.6);
+    tl.to('#read-bar0',{scaleY:0.3,duration:.2,ease:'sine.inOut'},4.6);
+    tl.to('#read-bar0',{scaleY:0.9,duration:.2,ease:'sine.inOut'},4.8);
+    tl.to('#read-bar0',{scaleY:0.5,duration:.2,ease:'sine.inOut'},5.0);
+    tl.to('#read-bar0',{scaleY:1,duration:.2,ease:'sine.inOut'},5.199999999999999);
+    tl.to('#read-bar0',{scaleY:0.4,duration:.2,ease:'sine.inOut'},5.3999999999999995);
+    tl.to('#read-bar0',{scaleY:0.7,duration:.2,ease:'sine.inOut'},5.6);
+    tl.to('#read-bar1',{scaleY:0.9,duration:.2,ease:'sine.inOut'},4.6);
+    tl.to('#read-bar1',{scaleY:0.5,duration:.2,ease:'sine.inOut'},4.8);
+    tl.to('#read-bar1',{scaleY:1,duration:.2,ease:'sine.inOut'},5.0);
+    tl.to('#read-bar1',{scaleY:0.4,duration:.2,ease:'sine.inOut'},5.199999999999999);
+    tl.to('#read-bar1',{scaleY:0.7,duration:.2,ease:'sine.inOut'},5.3999999999999995);
+    tl.to('#read-bar1',{scaleY:0.3,duration:.2,ease:'sine.inOut'},5.6);
+    tl.to('#read-bar2',{scaleY:0.5,duration:.2,ease:'sine.inOut'},4.6);
+    tl.to('#read-bar2',{scaleY:1,duration:.2,ease:'sine.inOut'},4.8);
+    tl.to('#read-bar2',{scaleY:0.4,duration:.2,ease:'sine.inOut'},5.0);
+    tl.to('#read-bar2',{scaleY:0.7,duration:.2,ease:'sine.inOut'},5.199999999999999);
+    tl.to('#read-bar2',{scaleY:0.3,duration:.2,ease:'sine.inOut'},5.3999999999999995);
+    tl.to('#read-bar2',{scaleY:0.9,duration:.2,ease:'sine.inOut'},5.6);
+    tl.to('#read-bar3',{scaleY:1,duration:.2,ease:'sine.inOut'},4.6);
+    tl.to('#read-bar3',{scaleY:0.4,duration:.2,ease:'sine.inOut'},4.8);
+    tl.to('#read-bar3',{scaleY:0.7,duration:.2,ease:'sine.inOut'},5.0);
+    tl.to('#read-bar3',{scaleY:0.3,duration:.2,ease:'sine.inOut'},5.199999999999999);
+    tl.to('#read-bar3',{scaleY:0.9,duration:.2,ease:'sine.inOut'},5.3999999999999995);
+    tl.to('#read-bar3',{scaleY:0.5,duration:.2,ease:'sine.inOut'},5.6);
+    tl.to('#read-bar4',{scaleY:0.4,duration:.2,ease:'sine.inOut'},4.6);
+    tl.to('#read-bar4',{scaleY:0.7,duration:.2,ease:'sine.inOut'},4.8);
+    tl.to('#read-bar4',{scaleY:0.3,duration:.2,ease:'sine.inOut'},5.0);
+    tl.to('#read-bar4',{scaleY:0.9,duration:.2,ease:'sine.inOut'},5.199999999999999);
+    tl.to('#read-bar4',{scaleY:0.5,duration:.2,ease:'sine.inOut'},5.3999999999999995);
+    tl.to('#read-bar4',{scaleY:1,duration:.2,ease:'sine.inOut'},5.6);
+    tl.to('#read-bar5',{scaleY:0.7,duration:.2,ease:'sine.inOut'},4.6);
+    tl.to('#read-bar5',{scaleY:0.3,duration:.2,ease:'sine.inOut'},4.8);
+    tl.to('#read-bar5',{scaleY:0.9,duration:.2,ease:'sine.inOut'},5.0);
+    tl.to('#read-bar5',{scaleY:0.5,duration:.2,ease:'sine.inOut'},5.199999999999999);
+    tl.to('#read-bar5',{scaleY:1,duration:.2,ease:'sine.inOut'},5.3999999999999995);
+    tl.to('#read-bar5',{scaleY:0.4,duration:.2,ease:'sine.inOut'},5.6);
+    tl.to('#read-bar6',{scaleY:0.3,duration:.2,ease:'sine.inOut'},4.6);
+    tl.to('#read-bar6',{scaleY:0.9,duration:.2,ease:'sine.inOut'},4.8);
+    tl.to('#read-bar6',{scaleY:0.5,duration:.2,ease:'sine.inOut'},5.0);
+    tl.to('#read-bar6',{scaleY:1,duration:.2,ease:'sine.inOut'},5.199999999999999);
+    tl.to('#read-bar6',{scaleY:0.4,duration:.2,ease:'sine.inOut'},5.3999999999999995);
+    tl.to('#read-bar6',{scaleY:0.7,duration:.2,ease:'sine.inOut'},5.6);
+    tl.to('#read-bar7',{scaleY:0.9,duration:.2,ease:'sine.inOut'},4.6);
+    tl.to('#read-bar7',{scaleY:0.5,duration:.2,ease:'sine.inOut'},4.8);
+    tl.to('#read-bar7',{scaleY:1,duration:.2,ease:'sine.inOut'},5.0);
+    tl.to('#read-bar7',{scaleY:0.4,duration:.2,ease:'sine.inOut'},5.199999999999999);
+    tl.to('#read-bar7',{scaleY:0.7,duration:.2,ease:'sine.inOut'},5.3999999999999995);
+    tl.to('#read-bar7',{scaleY:0.3,duration:.2,ease:'sine.inOut'},5.6);
+    tl.to('#read-bar8',{scaleY:0.5,duration:.2,ease:'sine.inOut'},4.6);
+    tl.to('#read-bar8',{scaleY:1,duration:.2,ease:'sine.inOut'},4.8);
+    tl.to('#read-bar8',{scaleY:0.4,duration:.2,ease:'sine.inOut'},5.0);
+    tl.to('#read-bar8',{scaleY:0.7,duration:.2,ease:'sine.inOut'},5.199999999999999);
+    tl.to('#read-bar8',{scaleY:0.3,duration:.2,ease:'sine.inOut'},5.3999999999999995);
+    tl.to('#read-bar8',{scaleY:0.9,duration:.2,ease:'sine.inOut'},5.6);
+    tl.to('#read-phone',{scale:1.04,duration:1.4,ease:'sine.inOut'},4.6);
+
+    window.__timelines["read"] = tl;
+  </script>
+</template>

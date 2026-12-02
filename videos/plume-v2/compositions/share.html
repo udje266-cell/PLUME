@@ -1,0 +1,66 @@
+<template id="share-template">
+  <style>
+@font-face{font-family:'Fraunces';src:url('assets/fonts/Fraunces-normal-400-800.ttf') format('truetype');font-weight:400 800;font-style:normal}
+@font-face{font-family:'Fraunces';src:url('assets/fonts/Fraunces-italic-400-700.ttf') format('truetype');font-weight:400 700;font-style:italic}
+@font-face{font-family:'Bricolage Grotesque';src:url('assets/fonts/BricolageGrotesque-normal-400-800.ttf') format('truetype');font-weight:400 800;font-style:normal}
+@font-face{font-family:'Caveat';src:url('assets/fonts/Caveat-normal-700.ttf') format('truetype');font-weight:700;font-style:normal}
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Bricolage Grotesque',sans-serif;color:#241A14}
+.bg{position:absolute;inset:0}
+.glow{position:absolute;width:1400px;height:1400px;border-radius:50%;left:-160px;top:0;background:radial-gradient(circle,rgba(124,58,237,.16) 0%,rgba(124,58,237,0) 62%)}
+.phone{position:absolute;left:304px;top:190px;width:472px;height:996px;border-radius:64px;background:#17121C;box-shadow:0 50px 100px rgba(36,26,20,.28),0 0 0 2px #2c2533 inset}
+.screen{position:absolute;left:12px;top:12px;width:448px;height:972px;border-radius:52px;overflow:hidden;background:#fff}
+.screen img{position:absolute;left:0;top:0;width:448px;height:auto;display:block}
+.island{position:absolute;left:50%;top:22px;width:110px;height:32px;margin-left:-55px;border-radius:18px;background:#0b0910}
+.kw{position:absolute;font-family:'Caveat',cursive;font-weight:700;color:#7C3AED;white-space:nowrap;line-height:1}
+.chip{position:absolute;padding:18px 30px;border-radius:999px;background:#fff;color:#241A14;font:700 40px/1 'Bricolage Grotesque',sans-serif;box-shadow:0 18px 40px rgba(124,58,237,.22),0 0 0 2px #EBE4FB inset;white-space:nowrap}
+.chip b{color:#7C3AED}
+.serif{font-family:'Fraunces',serif;letter-spacing:-.02em}
+.tap{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(124,58,237,.28);border:3px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0}
+
+  </style>
+  <div id="root" data-composition-id="share" data-width="1080" data-height="1920" data-duration="5.9" data-layout-allow-overflow data-layout-allow-overlap>
+    <div class="bg" id="share-bg" style="background:#FAF8FD"></div>
+    <div class="glow"></div>
+<div class="phone" id="share-phone"><div class="screen" id="share-scr"><img id="share-0" src="assets/screens/home-scroll.png" alt="" style="opacity:1"><img id="share-1" src="assets/screens/club-chat.png" alt="" style="opacity:0"><img id="share-2" src="assets/screens/trophies.png" alt="" style="opacity:0"></div><div class="island"></div></div>
+<div class="chip" id="share-k0" style="left:50px;top:300px">❤️ Coups de <b>cœur</b></div>
+<div class="chip" id="share-k1" style="left:560px;top:560px">💬 Clubs de <b>lecture</b></div>
+<div class="chip" id="share-k2" style="left:60px;top:820px">🏆 <b>Trophées</b></div>
+<div id="share-h0" style="position:absolute;left:180px;top:1000px;font-size:70px;opacity:0">❤️</div><div id="share-h1" style="position:absolute;left:820px;top:1000px;font-size:56px;opacity:0">💜</div><div id="share-h2" style="position:absolute;left:300px;top:1000px;font-size:50px;opacity:0">❤️</div><div id="share-h3" style="position:absolute;left:700px;top:1000px;font-size:64px;opacity:0">💜</div>
+<div id="share-s0" style="position:absolute;left:240px;top:560px;font-size:60px;opacity:0;color:#F5B700">✦</div><div id="share-s1" style="position:absolute;left:800px;top:420px;font-size:60px;opacity:0;color:#F5B700">✦</div><div id="share-s2" style="position:absolute;left:860px;top:760px;font-size:60px;opacity:0;color:#F5B700">✦</div><div id="share-s3" style="position:absolute;left:190px;top:960px;font-size:60px;opacity:0;color:#F5B700">✦</div><div id="share-s4" style="position:absolute;left:540px;top:260px;font-size:60px;opacity:0;color:#F5B700">✦</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo('#share-phone',{y:950,rotation:-4},{y:0,rotation:0,duration:.7,ease:'expo.out'},0);
+    tl.fromTo('#share-k0',{scale:.4,opacity:0},{scale:1,opacity:1,duration:0.5,ease:'back.out(1.8)'},0.1);
+    tl.fromTo('#share-h0',{y:0,opacity:0,scale:.5},{y:-500,opacity:1,scale:1.1,duration:1.1,ease:'power1.out'},0.15);
+    tl.to('#share-h0',{opacity:0,duration:.35},1.3);
+    tl.fromTo('#share-h1',{y:0,opacity:0,scale:.5},{y:-590,opacity:1,scale:1.1,duration:1.1,ease:'power1.out'},0.32999999999999996);
+    tl.to('#share-h1',{opacity:0,duration:.35},1.48);
+    tl.fromTo('#share-h2',{y:0,opacity:0,scale:.5},{y:-680,opacity:1,scale:1.1,duration:1.1,ease:'power1.out'},0.51);
+    tl.to('#share-h2',{opacity:0,duration:.35},1.6600000000000001);
+    tl.fromTo('#share-h3',{y:0,opacity:0,scale:.5},{y:-770,opacity:1,scale:1.1,duration:1.1,ease:'power1.out'},0.6900000000000001);
+    tl.to('#share-h3',{opacity:0,duration:.35},1.84);
+    tl.to('#share-0',{x:-448,duration:.5,ease:'power3.inOut'},1.49);
+    tl.fromTo('#share-1',{x:448,opacity:1},{x:0,opacity:1,duration:.5,ease:'power3.inOut'},1.49);
+    tl.to('#share-k0',{opacity:0,scale:.9,duration:0.3,ease:'power2.in'},1.4);
+    tl.fromTo('#share-k1',{scale:.4,opacity:0},{scale:1,opacity:1,duration:0.5,ease:'back.out(1.8)'},1.49);
+    tl.to('#share-1',{x:-448,duration:.5,ease:'power3.inOut'},2.98);
+    tl.fromTo('#share-2',{x:448,opacity:1},{x:0,opacity:1,duration:.5,ease:'power3.inOut'},2.98);
+    tl.to('#share-k1',{opacity:0,scale:.9,duration:0.3,ease:'power2.in'},2.9);
+    tl.fromTo('#share-k2',{scale:.4,opacity:0},{scale:1,opacity:1,duration:0.5,ease:'back.out(1.8)'},2.98);
+    tl.fromTo('#share-s0',{scale:0,opacity:0,rotation:0},{scale:1.2,opacity:1,rotation:90,duration:.4,ease:'back.out(2)'},3.1);
+    tl.to('#share-s0',{scale:0,opacity:0,duration:.4},3.9);
+    tl.fromTo('#share-s1',{scale:0,opacity:0,rotation:0},{scale:1.2,opacity:1,rotation:90,duration:.4,ease:'back.out(2)'},3.2);
+    tl.to('#share-s1',{scale:0,opacity:0,duration:.4},4.0);
+    tl.fromTo('#share-s2',{scale:0,opacity:0,rotation:0},{scale:1.2,opacity:1,rotation:90,duration:.4,ease:'back.out(2)'},3.3000000000000003);
+    tl.to('#share-s2',{scale:0,opacity:0,duration:.4},4.1);
+    tl.fromTo('#share-s3',{scale:0,opacity:0,rotation:0},{scale:1.2,opacity:1,rotation:90,duration:.4,ease:'back.out(2)'},3.4000000000000004);
+    tl.to('#share-s3',{scale:0,opacity:0,duration:.4},4.2);
+    tl.fromTo('#share-s4',{scale:0,opacity:0,rotation:0},{scale:1.2,opacity:1,rotation:90,duration:.4,ease:'back.out(2)'},3.5);
+    tl.to('#share-s4',{scale:0,opacity:0,duration:.4},4.3);
+    tl.to('#share-phone',{scale:1.05,duration:2.5,ease:'sine.inOut'},3.0);
+    tl.to('#share-k2',{opacity:0,scale:.9,duration:0.3,ease:'power2.in'},5.5);
+
+    window.__timelines["share"] = tl;
+  </script>
+</template>

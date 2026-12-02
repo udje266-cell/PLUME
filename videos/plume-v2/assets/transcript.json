@@ -1,0 +1,590 @@
+[
+  {
+    "text": "Il",
+    "start": 0.07,
+    "end": 0.12,
+    "id": "w0"
+  },
+  {
+    "text": "y",
+    "start": 0.12,
+    "end": 0.18,
+    "id": "w1"
+  },
+  {
+    "text": "a",
+    "start": 0.18,
+    "end": 0.24,
+    "id": "w2"
+  },
+  {
+    "text": "des",
+    "start": 0.24,
+    "end": 0.43,
+    "id": "w3"
+  },
+  {
+    "text": "histoires",
+    "start": 0.43,
+    "end": 1,
+    "id": "w4"
+  },
+  {
+    "text": "qui",
+    "start": 1,
+    "end": 1.05,
+    "id": "w5"
+  },
+  {
+    "text": "n'attendent",
+    "start": 1.2,
+    "end": 1.88,
+    "id": "w6"
+  },
+  {
+    "text": "que",
+    "start": 1.88,
+    "end": 2.07,
+    "id": "w7"
+  },
+  {
+    "text": "toi,",
+    "start": 2.07,
+    "end": 2.64,
+    "id": "w8"
+  },
+  {
+    "text": "et",
+    "start": 2.75,
+    "end": 2.84,
+    "id": "w9"
+  },
+  {
+    "text": "d'autres",
+    "start": 2.84,
+    "end": 3.32,
+    "id": "w10"
+  },
+  {
+    "text": "que",
+    "start": 3.77,
+    "end": 3.87,
+    "id": "w11"
+  },
+  {
+    "text": "toi",
+    "start": 3.93,
+    "end": 4.11,
+    "id": "w12"
+  },
+  {
+    "text": "seul",
+    "start": 4.24,
+    "end": 4.42,
+    "id": "w13"
+  },
+  {
+    "text": "peut",
+    "start": 4.42,
+    "end": 4.69,
+    "id": "w14"
+  },
+  {
+    "text": "écrire.",
+    "start": 4.77,
+    "end": 5.48,
+    "id": "w15"
+  },
+  {
+    "text": "Voici",
+    "start": 5.55,
+    "end": 6.08,
+    "id": "w16"
+  },
+  {
+    "text": "Plume,",
+    "start": 6.08,
+    "end": 6.95,
+    "id": "w17"
+  },
+  {
+    "text": "la",
+    "start": 6.96,
+    "end": 7.07,
+    "id": "w18"
+  },
+  {
+    "text": "nouvelle",
+    "start": 7.07,
+    "end": 7.53,
+    "id": "w19"
+  },
+  {
+    "text": "maison",
+    "start": 7.53,
+    "end": 7.66,
+    "id": "w20"
+  },
+  {
+    "text": "des",
+    "start": 7.66,
+    "end": 8.05,
+    "id": "w21"
+  },
+  {
+    "text": "lecteurs",
+    "start": 8.23,
+    "end": 8.51,
+    "id": "w22"
+  },
+  {
+    "text": "et",
+    "start": 8.51,
+    "end": 8.6,
+    "id": "w23"
+  },
+  {
+    "text": "des",
+    "start": 8.68,
+    "end": 8.79,
+    "id": "w24"
+  },
+  {
+    "text": "auteurs.",
+    "start": 8.79,
+    "end": 9.42,
+    "id": "w25"
+  },
+  {
+    "text": "Lies",
+    "start": 9.49,
+    "end": 9.72,
+    "id": "w26"
+  },
+  {
+    "text": "où",
+    "start": 9.72,
+    "end": 9.87,
+    "id": "w27"
+  },
+  {
+    "text": "tu",
+    "start": 9.87,
+    "end": 10.02,
+    "id": "w28"
+  },
+  {
+    "text": "veux,",
+    "start": 10.02,
+    "end": 10.47,
+    "id": "w29"
+  },
+  {
+    "text": "comme",
+    "start": 10.47,
+    "end": 10.79,
+    "id": "w30"
+  },
+  {
+    "text": "tu",
+    "start": 10.88,
+    "end": 11,
+    "id": "w31"
+  },
+  {
+    "text": "veux,",
+    "start": 11,
+    "end": 11.5,
+    "id": "w32"
+  },
+  {
+    "text": "change",
+    "start": 11.5,
+    "end": 11.6,
+    "id": "w33"
+  },
+  {
+    "text": "de",
+    "start": 11.83,
+    "end": 12.01,
+    "id": "w34"
+  },
+  {
+    "text": "thème,",
+    "start": 12.15,
+    "end": 12.48,
+    "id": "w35"
+  },
+  {
+    "text": "de",
+    "start": 12.48,
+    "end": 12.7,
+    "id": "w36"
+  },
+  {
+    "text": "police",
+    "start": 12.7,
+    "end": 13.36,
+    "id": "w37"
+  },
+  {
+    "text": "ou",
+    "start": 13.36,
+    "end": 13.44,
+    "id": "w38"
+  },
+  {
+    "text": "laisse-toi",
+    "start": 13.44,
+    "end": 13.84,
+    "id": "w39"
+  },
+  {
+    "text": "lire",
+    "start": 13.98,
+    "end": 14.04,
+    "id": "w40"
+  },
+  {
+    "text": "l'histoire",
+    "start": 14.04,
+    "end": 14.47,
+    "id": "w41"
+  },
+  {
+    "text": "à",
+    "start": 14.47,
+    "end": 14.55,
+    "id": "w42"
+  },
+  {
+    "text": "voix",
+    "start": 14.55,
+    "end": 14.59,
+    "id": "w43"
+  },
+  {
+    "text": "haute.",
+    "start": 14.99,
+    "end": 15.42,
+    "id": "w44"
+  },
+  {
+    "text": "Tu",
+    "start": 15.49,
+    "end": 15.56,
+    "id": "w45"
+  },
+  {
+    "text": "écris,",
+    "start": 15.56,
+    "end": 16.06,
+    "id": "w46"
+  },
+  {
+    "text": "ton",
+    "start": 16.06,
+    "end": 16.28,
+    "id": "w47"
+  },
+  {
+    "text": "atelier",
+    "start": 16.28,
+    "end": 16.78,
+    "id": "w48"
+  },
+  {
+    "text": "t'attend,",
+    "start": 16.79,
+    "end": 17.58,
+    "id": "w49"
+  },
+  {
+    "text": "chapitre,",
+    "start": 17.58,
+    "end": 18.48,
+    "id": "w50"
+  },
+  {
+    "text": "tome,",
+    "start": 18.48,
+    "end": 18.86,
+    "id": "w51"
+  },
+  {
+    "text": "couverture,",
+    "start": 19.19,
+    "end": 20.1,
+    "id": "w52"
+  },
+  {
+    "text": "bannière,",
+    "start": 20.1,
+    "end": 20.98,
+    "id": "w53"
+  },
+  {
+    "text": "ton",
+    "start": 21.03,
+    "end": 21.13,
+    "id": "w54"
+  },
+  {
+    "text": "œuvre",
+    "start": 21.13,
+    "end": 21.38,
+    "id": "w55"
+  },
+  {
+    "text": "prend",
+    "start": 21.38,
+    "end": 21.48,
+    "id": "w56"
+  },
+  {
+    "text": "forme,",
+    "start": 21.69,
+    "end": 22.45,
+    "id": "w57"
+  },
+  {
+    "text": "page",
+    "start": 22.48,
+    "end": 22.75,
+    "id": "w58"
+  },
+  {
+    "text": "après",
+    "start": 22.75,
+    "end": 23.09,
+    "id": "w59"
+  },
+  {
+    "text": "page.",
+    "start": 23.14,
+    "end": 23.47,
+    "id": "w60"
+  },
+  {
+    "text": "Partage",
+    "start": 23.55,
+    "end": 23.9,
+    "id": "w61"
+  },
+  {
+    "text": "tes",
+    "start": 23.9,
+    "end": 24.08,
+    "id": "w62"
+  },
+  {
+    "text": "coups",
+    "start": 24.08,
+    "end": 24.38,
+    "id": "w63"
+  },
+  {
+    "text": "de",
+    "start": 24.38,
+    "end": 24.49,
+    "id": "w64"
+  },
+  {
+    "text": "cœur,",
+    "start": 24.49,
+    "end": 24.85,
+    "id": "w65"
+  },
+  {
+    "text": "rejoins",
+    "start": 24.94,
+    "end": 25.27,
+    "id": "w66"
+  },
+  {
+    "text": "des",
+    "start": 25.28,
+    "end": 25.46,
+    "id": "w67"
+  },
+  {
+    "text": "clubs",
+    "start": 25.46,
+    "end": 25.66,
+    "id": "w68"
+  },
+  {
+    "text": "de",
+    "start": 25.66,
+    "end": 26.23,
+    "id": "w69"
+  },
+  {
+    "text": "lecture",
+    "start": 26.23,
+    "end": 26.32,
+    "id": "w70"
+  },
+  {
+    "text": "et",
+    "start": 26.32,
+    "end": 26.43,
+    "id": "w71"
+  },
+  {
+    "text": "débloque",
+    "start": 26.43,
+    "end": 26.86,
+    "id": "w72"
+  },
+  {
+    "text": "des",
+    "start": 26.87,
+    "end": 26.9,
+    "id": "w73"
+  },
+  {
+    "text": "trophées",
+    "start": 27.25,
+    "end": 27.52,
+    "id": "w74"
+  },
+  {
+    "text": "à",
+    "start": 27.52,
+    "end": 27.58,
+    "id": "w75"
+  },
+  {
+    "text": "chaque",
+    "start": 27.58,
+    "end": 27.9,
+    "id": "w76"
+  },
+  {
+    "text": "étape",
+    "start": 28.03,
+    "end": 28.31,
+    "id": "w77"
+  },
+  {
+    "text": "de",
+    "start": 28.31,
+    "end": 28.44,
+    "id": "w78"
+  },
+  {
+    "text": "ton",
+    "start": 28.44,
+    "end": 28.61,
+    "id": "w79"
+  },
+  {
+    "text": "aventure.",
+    "start": 28.61,
+    "end": 29.29,
+    "id": "w80"
+  },
+  {
+    "text": "En",
+    "start": 29.49,
+    "end": 29.57,
+    "id": "w81"
+  },
+  {
+    "text": "français,",
+    "start": 29.57,
+    "end": 30.34,
+    "id": "w82"
+  },
+  {
+    "text": "en",
+    "start": 30.34,
+    "end": 30.47,
+    "id": "w83"
+  },
+  {
+    "text": "anglais,",
+    "start": 30.48,
+    "end": 31.09,
+    "id": "w84"
+  },
+  {
+    "text": "en",
+    "start": 31.19,
+    "end": 31.31,
+    "id": "w85"
+  },
+  {
+    "text": "espagnol,",
+    "start": 31.38,
+    "end": 32.09,
+    "id": "w86"
+  },
+  {
+    "text": "en",
+    "start": 32.17,
+    "end": 32.24,
+    "id": "w87"
+  },
+  {
+    "text": "portugais,",
+    "start": 32.24,
+    "end": 33.08,
+    "id": "w88"
+  },
+  {
+    "text": "en",
+    "start": 33.19,
+    "end": 33.23,
+    "id": "w89"
+  },
+  {
+    "text": "allemand",
+    "start": 33.23,
+    "end": 33.84,
+    "id": "w90"
+  },
+  {
+    "text": "et",
+    "start": 33.84,
+    "end": 33.99,
+    "id": "w91"
+  },
+  {
+    "text": "en",
+    "start": 33.99,
+    "end": 34.12,
+    "id": "w92"
+  },
+  {
+    "text": "arabe.",
+    "start": 34.18,
+    "end": 34.64,
+    "id": "w93"
+  },
+  {
+    "text": "Plume,",
+    "start": 34.71,
+    "end": 35.59,
+    "id": "w94"
+  },
+  {
+    "text": "lis,",
+    "start": 35.59,
+    "end": 36.01,
+    "id": "w95"
+  },
+  {
+    "text": "écris,",
+    "start": 36.1,
+    "end": 36.62,
+    "id": "w96"
+  },
+  {
+    "text": "raconte-toi.",
+    "start": 36.62,
+    "end": 37.76,
+    "id": "w97"
+  }
+]
