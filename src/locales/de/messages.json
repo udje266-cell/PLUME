@@ -93,6 +93,7 @@
   },
   "errors": {
     "network": "Netzwerkfehler.",
+    "actionFailed": "Die Aktion ist fehlgeschlagen. Prüfe deine Verbindung und versuch es noch mal.",
     "reactionFailed": "Die Reaktion konnte nicht gespeichert werden. Versuch es noch mal.",
     "captionTooLong": "Die Bildunterschrift darf höchstens {{max}} Zeichen lang sein.",
     "messageTooLong": "Die Nachricht ist zu lang. Kürze die Bildunterschrift.",

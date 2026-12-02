@@ -107,8 +107,8 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
     setBusy(true);
     try {
       const url = await uploadImageToCloudinary(file);
-      await api(`/api/groups/${group.id}`, 'PUT', { avatar: url });
-      showToast(t('toast.photoUpdated'));
+      const r = await api(`/api/groups/${group.id}`, 'PUT', { avatar: url });
+      if (r) showToast(t('toast.photoUpdated'));
     } catch (err: any) {
       showToast(err?.message || t('toast.imageUploadFailed'));
     } finally { setBusy(false); }
@@ -155,10 +155,10 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
   const setRole = async (userId: string, role: GroupRole) => { const r = await api(`/api/groups/${group.id}/members/${userId}/role`, 'POST', { role }); if (r) { showToast(t('toast.roleUpdated')); setMemberSheet(null); } };
   const removeMember = async (userId: string) => { const r = await api(`/api/groups/${group.id}/members/${userId}`, 'DELETE'); if (r) { showToast(t('toast.memberRemoved')); setMemberSheet(null); } };
   const banMember = async (userId: string) => { const r = await api(`/api/groups/${group.id}/members/${userId}/ban`, 'POST'); if (r) { showToast(t('toast.memberBanned')); setMemberSheet(null); } };
-  const unbanMember = async (userId: string) => { await api(`/api/groups/${group.id}/members/${userId}/unban`, 'POST'); showToast(t('toast.banLifted')); };
-  const approve = async (userId: string) => { await api(`/api/groups/${group.id}/requests/${userId}/approve`, 'POST'); showToast(t('toast.requestApproved')); };
-  const reject = async (userId: string) => { await api(`/api/groups/${group.id}/requests/${userId}/reject`, 'POST'); showToast(t('toast.requestRejected')); };
-  const addMembers = async (ids: string[]) => { if (!ids.length) return; await api(`/api/groups/${group.id}/members`, 'POST', { memberIds: ids }); showToast(t('toast.membersAdded')); setShowAddMembers(false); };
+  const unbanMember = async (userId: string) => { const r = await api(`/api/groups/${group.id}/members/${userId}/unban`, 'POST'); if (r) showToast(t('toast.banLifted')); };
+  const approve = async (userId: string) => { const r = await api(`/api/groups/${group.id}/requests/${userId}/approve`, 'POST'); if (r) showToast(t('toast.requestApproved')); };
+  const reject = async (userId: string) => { const r = await api(`/api/groups/${group.id}/requests/${userId}/reject`, 'POST'); if (r) showToast(t('toast.requestRejected')); };
+  const addMembers = async (ids: string[]) => { if (!ids.length) return; const r = await api(`/api/groups/${group.id}/members`, 'POST', { memberIds: ids }); if (r) { showToast(t('toast.membersAdded')); setShowAddMembers(false); } };
 
   const leaveGroup = async () => { const r = await api(`/api/groups/${group.id}/members/${currentUser.id}`, 'DELETE'); if (r) { onLeftOrDeleted?.(); onClose(); } };
   const deleteGroup = async () => { const r = await api(`/api/groups/${group.id}`, 'DELETE'); if (r) { onLeftOrDeleted?.(); onClose(); } };

@@ -23,7 +23,12 @@ export function xpForLevel(level: number): number {
 /** Niveau correspondant à un total d'XP (commence à 1). */
 export function levelFromXp(xp: number): number {
   const x = Math.max(0, Number(xp) || 0);
-  return Math.floor(Math.pow(x / BASE, 1 / EXP)) + 1;
+  // Estimation puis ajustement sur xpForLevel : les arrondis (floor) et la
+  // précision flottante rendaient l'estimation fausse pile sur les seuils.
+  let level = Math.max(1, Math.floor(Math.pow(x / BASE, 1 / EXP)) + 1);
+  while (level > 1 && xpForLevel(level) > x) level -= 1;
+  while (xpForLevel(level + 1) <= x) level += 1;
+  return level;
 }
 
 export interface LevelProgress {

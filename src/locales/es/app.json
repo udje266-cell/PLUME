@@ -33,7 +33,8 @@
     "ageRestricted": "Acceso denegado. Esta obra está clasificada como {{rating}} y tienes {{age}} años.",
     "allAges": "para todos los públicos",
     "agePlus": "+{{age}} años",
-    "server": "error del servidor"
+    "server": "error del servidor",
+    "authorWriteFailed": "No se pudo guardar en el servidor. Tus cambios no se han aplicado."
   },
   "groups": {
     "invalidInvite": "Enlace de invitación no válido.",

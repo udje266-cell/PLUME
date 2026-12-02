@@ -78,11 +78,16 @@ export default function LibraryView({ currentUser, stories, favorites, currently
     return () => { window.removeEventListener('plume:book-progress', refresh); window.removeEventListener('storage', storage); };
   }, [currentUser.id]);
   useEffect(() => { try { localStorage.setItem(optionsKey, JSON.stringify({ view, sort })); } catch { /* unavailable */ } }, [view, sort, optionsKey]);
+  // busy lu via une ref : l'effet ne se relance (et ne restaure le focus)
+  // qu'à l'ouverture / fermeture de la boîte de dialogue.
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+  const dialogOpen = !!dialog;
   useEffect(() => {
-    if (!dialog) return;
+    if (!dialogOpen) return;
     const previous = document.activeElement as HTMLElement | null;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !busy) setDialog(null);
+      if (event.key === 'Escape' && !busyRef.current) setDialog(null);
       if (event.key === 'Tab') {
         const nodes = dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)');
         if (!nodes?.length) return;
@@ -93,7 +98,7 @@ export default function LibraryView({ currentUser, stories, favorites, currently
     };
     document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('keydown', onKey); previous?.focus(); };
-  }, [!!dialog, busy]);
+  }, [dialogOpen]);
 
   const published = stories.filter(story => story.status === 'Publié' && !story.isFlagged);
   const saved = getSavedBookProgress(currentUser.id);

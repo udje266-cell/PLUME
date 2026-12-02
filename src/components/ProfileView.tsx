@@ -70,6 +70,7 @@ import type { SettingsSectionId, ThemeMode } from './settings/types';
 import {
 
   getUserStats,
+  INITIAL_STATS,
   generateReaderAchievements,
   generateAuthorAchievements,
   countAndEvaluateCertification,
@@ -726,6 +727,9 @@ const user = freshViewedUser || freshCurrentUser;
       ...generateAuthorAchievements(uStats, currentUser.id, ownerAllUnlocked),
     ];
   }, [currentUser.id, currentUser.role, currentUser.username, stories]);
+  // Dénominateurs des onglets dérivés du catalogue (et non codés en dur).
+  const readerAchievementCount = useMemo(() => generateReaderAchievements(INITIAL_STATS).length, []);
+  const authorAchievementCount = useMemo(() => generateAuthorAchievements(INITIAL_STATS).length, []);
   // Titre FRANCAIS source : stocke dans le snapshot serveur de la vitrine.
   const resolveAchTitle = (id: string | null) => (id ? (myAchievementsList.find((a) => a.id === id)?.title || id) : '');
 
@@ -751,22 +755,22 @@ const user = freshViewedUser || freshCurrentUser;
   const [showcaseEnabled, setShowcaseEnabled] = useState<boolean>(() => {
     try { return localStorage.getItem(showcaseEnabledKey) !== '0'; } catch { return true; }
   });
+  // Pas de champ serveur dédié : désactiver la vitrine vide la vitrine publique
+  // (serveur) tout en gardant les choix en local pour une réactivation.
+  const showcaseSnapshots = (ids: (string | null)[]) => ids
+    .filter((id): id is string => !!id)
+    .map((id) => ({ id, title: resolveAchTitle(id) }));
   const toggleShowcaseEnabled = (on: boolean) => {
     setShowcaseEnabled(on);
     try { localStorage.setItem(showcaseEnabledKey, on ? '1' : '0'); } catch { /* ignore */ }
+    onUpdateProfile({ showcase: on ? showcaseSnapshots(showcase) : [] });
   };
   const setShowcaseSlot = (slot: number, achId: string | null) => {
-    setShowcase((prev) => {
-      const next = [...prev];
-      next[slot] = achId;
-      try { localStorage.setItem(showcaseKey, JSON.stringify(next)); } catch { /* ignore */ }
-      // Persistance serveur (snapshots {id,title}) → visible par les visiteurs.
-      const snapshots = next
-        .filter((id): id is string => !!id)
-        .map((id) => ({ id, title: resolveAchTitle(id) }));
-      onUpdateProfile({ showcase: snapshots });
-      return next;
-    });
+    const next = showcase.map((id, i) => (i === slot ? achId : id));
+    setShowcase(next);
+    try { localStorage.setItem(showcaseKey, JSON.stringify(next)); } catch { /* ignore */ }
+    // Persistance serveur (snapshots {id,title}) → visible par les visiteurs.
+    if (showcaseEnabled) onUpdateProfile({ showcase: showcaseSnapshots(next) });
     setPickerSlot(null);
   };
 
@@ -2608,7 +2612,7 @@ const user = freshViewedUser || freshCurrentUser;
             <div className="relative w-full max-w-sm bg-[#FAF8FD] dark:bg-[#14100D] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-[#ECE7F3] dark:border-[#5626A8]/40 p-5 space-y-4 animate-scale-up text-start z-10 font-sans">
               <div className="flex items-center space-x-2 rtl:space-x-reverse text-rose-500">
                 <ShieldAlert className="w-5 h-5 animate-pulse" />
-                <h4 className="font-serif font-black text-sm text-[#F5F2FD] dark:text-white uppercase tracking-wider">
+                <h4 className="font-serif font-black text-sm text-[#14100D] dark:text-white uppercase tracking-wider">
                   {tp('report.title')}
                 </h4>
               </div>
@@ -3074,7 +3078,7 @@ const user = freshViewedUser || freshCurrentUser;
                         : 'text-[#6B5A48] hover:text-[#1E1814] dark:hover:text-[#D7C9F7]'
                     }`}
                   >
-                    {tp('trophies.tabReader', { count: 125 })}
+                    {tp('trophies.tabReader', { count: readerAchievementCount })}
                   </button>
                 )}
                 {currentUser.role !== 'Lecteur' && (
@@ -3089,7 +3093,7 @@ const user = freshViewedUser || freshCurrentUser;
                         : 'text-[#6B5A48] hover:text-[#1E1814] dark:hover:text-[#D7C9F7]'
                     }`}
                   >
-                    {tp('trophies.tabAuthor', { count: 100 })}
+                    {tp('trophies.tabAuthor', { count: authorAchievementCount })}
                   </button>
                 )}
               </div>
@@ -3727,8 +3731,8 @@ const user = freshViewedUser || freshCurrentUser;
       )}
 
       {/* 13. SETTINGS ACCOUNT TYPE CHANGE CONFIRMATION OVERLAY */}
-      {showRoleChangeConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in font-sans">
+      {showRoleChangeConfirm && createPortal(
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in font-sans">
           <div className="bg-white dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#5626A8]/25 rounded-2xl max-w-sm w-full p-6 shadow-[0_2px_10px_rgba(124,58,237,0.10)] relative text-center">
             <div className="space-y-4">
               <div className="w-12 h-12 bg-[#8656E6]/10 text-[#7C3AED] rounded-full flex items-center justify-center mx-auto mb-2">
@@ -3766,7 +3770,7 @@ const user = freshViewedUser || freshCurrentUser;
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
 
       {/* 14. SOCIAL LIST MODAL POPUP (Abonnés, Suivis, Amis, Mentions) */}
       {activeUserListModal && (

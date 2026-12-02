@@ -93,6 +93,7 @@
   },
   "errors": {
     "network": "Error de red.",
+    "actionFailed": "No se pudo completar la acción. Revisa tu conexión e inténtalo de nuevo.",
     "reactionFailed": "No se pudo guardar la reacción. Inténtalo de nuevo.",
     "captionTooLong": "El texto puede tener como máximo {{max}} caracteres.",
     "messageTooLong": "El mensaje es demasiado largo. Acorta el texto.",

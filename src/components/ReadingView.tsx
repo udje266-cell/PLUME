@@ -1590,6 +1590,23 @@ export default function ReadingView({
     return () => { touched.forEach(({ el, prev }) => { el.style.background = prev; }); };
   }, [T.bg]);
 
+  // Placé AVANT le return anticipé (état vide) : règles des hooks.
+  // Échap ferme la feuille ouverte (la plus au-dessus d'abord).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (noteEditor) setNoteEditor(null);
+      else if (isLyricardOpen) setIsLyricardOpen(false);
+      else if (isCommentsOpen) { setIsCommentsOpen(false); setCommentParagraph(null); }
+      else if (isChaptersOpen) setIsChaptersOpen(false);
+      else if (toolsIdx !== null) setToolsIdx(null);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [noteEditor, isLyricardOpen, isCommentsOpen, isChaptersOpen, toolsIdx]);
+
   // Split chapter text into readable paragraphs
   const paragraphs = translatedParagraphs ?? originalParagraphs;
 
@@ -2093,21 +2110,6 @@ export default function ReadingView({
   // Liste affichée dans le tiroir : un paragraphe précis, ou tout le chapitre.
   const drawerComments = commentParagraph === null ? chapterComments : chapterComments.filter((c) => c.paragraphIndex === commentParagraph);
 
-  // Échap ferme la feuille ouverte (la plus au-dessus d'abord).
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (noteEditor) setNoteEditor(null);
-      else if (isLyricardOpen) setIsLyricardOpen(false);
-      else if (isCommentsOpen) { setIsCommentsOpen(false); setCommentParagraph(null); }
-      else if (isChaptersOpen) setIsChaptersOpen(false);
-      else if (toolsIdx !== null) setToolsIdx(null);
-      else return;
-      e.preventDefault();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [noteEditor, isLyricardOpen, isCommentsOpen, isChaptersOpen, toolsIdx]);
 
   return (
     <div ref={readerRootRef} className={`min-h-screen pb-24 transition-colors duration-500 ${T.dark ? 'dark' : ''}`} style={{ background: T.bg, color: T.fg }}>

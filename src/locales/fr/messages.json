@@ -93,6 +93,7 @@
   },
   "errors": {
     "network": "Erreur réseau.",
+    "actionFailed": "L’action n’a pas abouti. Vérifie ta connexion et réessaie.",
     "reactionFailed": "La réaction n’a pas pu être enregistrée. Réessaie.",
     "captionTooLong": "La légende doit contenir au maximum {{max}} caractères.",
     "messageTooLong": "Le message est trop long. Raccourcis sa légende.",

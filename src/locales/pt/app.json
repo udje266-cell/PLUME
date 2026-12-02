@@ -33,7 +33,8 @@
     "ageRestricted": "Acesso negado. Esta obra é classificada como {{rating}} e você tem {{age}} anos.",
     "allAges": "livre para todos",
     "agePlus": "{{age}}+ anos",
-    "server": "erro do servidor"
+    "server": "erro do servidor",
+    "authorWriteFailed": "Não foi possível guardar no servidor. As tuas alterações não foram aplicadas."
   },
   "groups": {
     "invalidInvite": "Link de convite inválido.",

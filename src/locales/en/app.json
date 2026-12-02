@@ -33,7 +33,8 @@
     "ageRestricted": "Access denied. This work is rated {{rating}} and you are {{age}}.",
     "allAges": "for all ages",
     "agePlus": "{{age}}+",
-    "server": "server error"
+    "server": "server error",
+    "authorWriteFailed": "Saving to the server failed. Your changes were not applied."
   },
   "groups": {
     "invalidInvite": "Invalid invitation link.",

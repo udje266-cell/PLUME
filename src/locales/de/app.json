@@ -33,7 +33,8 @@
     "ageRestricted": "Zugriff verweigert. Dieses Werk ist {{rating}} eingestuft und du bist {{age}}.",
     "allAges": "für alle Altersgruppen",
     "agePlus": "ab {{age}}",
-    "server": "Serverfehler"
+    "server": "Serverfehler",
+    "authorWriteFailed": "Speichern auf dem Server fehlgeschlagen. Deine Änderungen wurden nicht übernommen."
   },
   "groups": {
     "invalidInvite": "Ungültiger Einladungslink.",

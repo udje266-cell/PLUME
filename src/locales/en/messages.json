@@ -93,6 +93,7 @@
   },
   "errors": {
     "network": "Network error.",
+    "actionFailed": "The action didn't go through. Check your connection and try again.",
     "reactionFailed": "Your reaction couldn't be saved. Try again.",
     "captionTooLong": "The caption can be at most {{max}} characters.",
     "messageTooLong": "The message is too long. Shorten the caption.",

@@ -238,3 +238,11 @@ describe('achievements and certifications utility', () => {
     });
   });
 });
+
+describe('fresh account achievements', () => {
+  it('unlocks no reader achievement for a blank account', () => {
+    localStorage.clear();
+    const list = generateReaderAchievements({ ...INITIAL_STATS }, 'blank_user');
+    expect(list.filter((a) => a.isUnlocked)).toEqual([]);
+  });
+});

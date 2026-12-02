@@ -4,7 +4,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import React, { useState, useEffect, useRef, Suspense } from 'react';
+import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { 
   Sparkles, 
@@ -536,9 +536,17 @@ export default function App() {
     saveNotifications(nextNotifications);
 
     if (isAuthenticated) {
+      // Filtre par type : on n'envoie au serveur QUE les ids concernés (sinon
+      // tout repassait « lu » au rechargement).
+      const isAll = !type || type === 'all';
+      const ids = isAll ? undefined : notifications
+        .filter((n) => n.targetUserId === currentUser.id && !n.read && matchesType(n.type))
+        .map((n) => n.id);
+      if (ids && ids.length === 0) return;
       fetch(`/api/notifications/${currentUser.id}/read-all`, {
         method: 'PUT',
-        headers: authHeaders(),
+        headers: authHeaders(ids ? { 'Content-Type': 'application/json' } : {}),
+        body: ids ? JSON.stringify({ ids }) : undefined,
       }).catch(() => {});
     }
   };
@@ -1657,7 +1665,10 @@ export default function App() {
       return false;
     };
     return () => { delete (window as any).__plumeHandleBack; };
-  }, [isSidebarOpen, selectedStoryForReading, viewedUser, activeTab, chatFullscreen]);
+    // Pas de tableau de dépendances : le handler est réinstallé à chaque rendu
+    // pour toujours lire l'état courant (évite les closures périmées, ex. fiche
+    // d'œuvre ouverte non vue → retour à l'accueil au lieu de fermer la fiche).
+  });
 
   const refreshUsersData = async () => {
     try {
@@ -2143,6 +2154,10 @@ export default function App() {
     if (!currentUser?.id) return;
     localStorage.setItem(getReadChaptersStorageKey(currentUser.id), JSON.stringify(readChapters));
   }, [readChapters, currentUser?.id]);
+  const readChapterIds = useMemo(
+    () => readChapters.map(key => key.includes(':') ? key.split(':').pop() || key : key),
+    [readChapters],
+  );
 
   useEffect(() => {
     if (!currentUser?.id) return;
@@ -2498,14 +2513,6 @@ export default function App() {
     }
   };
 
-  const syncStoryMetricsToServer = (storyId: string, nextStoryObj: Story) => {
-    fetch(`/api/stories/${storyId}`, {
-      method: 'PUT',
-      headers: authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify(nextStoryObj)
-    }).catch(e => console.error('[PLUME] Erreur de synchronisation métriques récit :', e));
-  };
-
   // Add / remove a story from favorites. One user = one favorite per story.
   // Le compteur public favoritesCount est calculé à partir de favoritedBy.length.
   const handleToggleFavorite = (storyId: string) => {
@@ -2569,13 +2576,8 @@ export default function App() {
 
     setSelectedStoryForReading(selectedUpdatedStory);
 
-    const storyToSync = updatedStoryForSync || {
-      ...targetStory,
-      favoritedBy: nextFavoritedBy,
-      favoritesCount: nextFavoritedBy.length,
-    };
-
-    syncStoryMetricsToServer(storyId, storyToSync);
+    // Synchronisation serveur via la route dédiée (like/favorite) plus bas :
+    // plus de PUT du récit complet depuis le compte d'un lecteur.
 
     if (!hasFavorited && targetStory.authorId !== currentUser.id && !isAuthenticated) {
       createLocalNotification({
@@ -2656,13 +2658,8 @@ export default function App() {
 
     setSelectedStoryForReading(selectedUpdatedStory);
 
-    const storyToSync = updatedStoryForSync || {
-      ...targetStory,
-      likedBy: nextLikedBy,
-      likes: nextLikedBy.length,
-    };
-
-    syncStoryMetricsToServer(storyId, storyToSync);
+    // Synchronisation serveur via la route dédiée (like/favorite) plus bas :
+    // plus de PUT du récit complet depuis le compte d'un lecteur.
 
     if (!hasLiked && !isAuthenticated) {
       createLocalNotification({
@@ -3021,6 +3018,19 @@ export default function App() {
     };
   }, [autoRefresh]);
 
+  // Écritures auteur : une réponse HTTP en erreur (400/403/500) doit être
+  // traitée comme un échec — on annule l'état optimiste et on prévient.
+  const fetchOrThrow = async (url: string, init: RequestInit): Promise<Response> => {
+    const res = await fetch(url, init);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res;
+  };
+  const reportAuthorWriteFailure = (context: string, error: unknown, rollback: () => void) => {
+    console.error(`[PLUME] ${context} :`, error);
+    rollback();
+    alert(t('errors.authorWriteFailed'));
+  };
+
   const handleCreateStory = (storyData: Partial<Story>) => {
     // Increment stats for achievements
     handleUpdateAndVerifyUserStats(st => {
@@ -3060,33 +3070,41 @@ export default function App() {
       tomes: [],
     };
 
-    setStories([newStory, ...stories]);
+    setStories(prev => [newStory, ...prev]);
 
     // Send new story to the backend server. On RENVOIE la promesse : le mode
     // « tomes » attend la confirmation serveur avant d'ouvrir l'atelier (sinon
     // créer un tome dans la foulée tombait en 404, l'œuvre n'existant pas encore).
-    return fetch('/api/stories', {
+    return fetchOrThrow('/api/stories', {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(newStory)
-    }).then(() => { refreshCurrentUser(); }).catch(e => console.error('[PLUME] Erreur de création de récit sur le serveur :', e));
+    }).then(() => { refreshCurrentUser(); }).catch(e => reportAuthorWriteFailure(
+      'Erreur de création de récit sur le serveur', e,
+      () => setStories(prev => prev.filter(st => st.id !== newStory.id)),
+    ));
   };
 
   const handleUpdateStory = (storyId: string, updatedStory: Partial<Story>) => {
     const oldStory = stories.find(s => s.id === storyId);
     if (oldStory) {
       const nextStoryObj = { ...oldStory, ...updatedStory };
-      setStories(stories.map(s => s.id === storyId ? nextStoryObj : s));
-      if (selectedStoryForReading && selectedStoryForReading.id === storyId) {
-        setSelectedStoryForReading(nextStoryObj);
-      }
+      setStories(prev => prev.map(s => s.id === storyId ? nextStoryObj : s));
+      const wasReading = selectedStoryForReading?.id === storyId;
+      if (wasReading) setSelectedStoryForReading(nextStoryObj);
 
       // Sync updated story to backend database
-      fetch(`/api/stories/${storyId}`, {
+      fetchOrThrow(`/api/stories/${storyId}`, {
         method: 'PUT',
         headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(nextStoryObj)
-      }).then(() => refreshCurrentUser()).catch(e => console.error('[PLUME] Erreur de mise à jour du récit sur le serveur :', e));
+      }).then(() => refreshCurrentUser()).catch(e => reportAuthorWriteFailure(
+        'Erreur de mise à jour du récit sur le serveur', e,
+        () => {
+          setStories(prev => prev.map(s => s.id === storyId ? oldStory : s));
+          if (wasReading) setSelectedStoryForReading(cur => (cur?.id === storyId ? oldStory : cur));
+        },
+      ));
     }
   };
 
@@ -3124,61 +3142,73 @@ export default function App() {
     setStories(prev => prev.map(s => (s.id === storyId ? { ...s, chapters: [...s.chapters, newChapter] } : s)));
     // Envoi au serveur HORS du « updater » de setState (React peut rejouer un
     // updater : l'appel partait alors deux fois → doublon / erreur 500).
-    fetch(`/api/stories/${storyId}/chapters`, {
+    fetchOrThrow(`/api/stories/${storyId}/chapters`, {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(newChapter)
-    }).then(() => refreshCurrentUser()).catch(e => console.error('[PLUME] Erreur ajout de chapitre :', e));
+    }).then(() => refreshCurrentUser()).catch(e => reportAuthorWriteFailure(
+      'Erreur ajout de chapitre', e,
+      () => setStories(prev => prev.map(s => (s.id === storyId ? { ...s, chapters: s.chapters.filter(ch => ch.id !== newChapter.id) } : s))),
+    ));
 
     return newChapter; // l'éditeur immersif s'en sert pour passer en mode mise à jour
   };
 
   const handleUpdateChapter = (storyId: string, chapterId: string, updatedChapter: Partial<Chapter>) => {
-    setStories(prev => prev.map(s => {
-      if (s.id === storyId) {
-        // Mise en ligne : on date tout de suite le chapitre (sinon « Publié le
-        // Invalid Date » s'affiche jusqu'au prochain rechargement).
-        const prevCh = s.chapters.find(ch => ch.id === chapterId);
-        const patch = updatedChapter.isPublished && !prevCh?.isPublished && !updatedChapter.publishDate
-          ? { ...updatedChapter, publishDate: new Date().toISOString().split('T')[0] }
-          : updatedChapter;
-        const freshChapters = s.chapters.map(ch => ch.id === chapterId ? { ...ch, ...patch } : ch);
-        const matchChapter = freshChapters.find(ch => ch.id === chapterId);
-        
-        if (matchChapter) {
-          // Sync updated chapter draft / published status to server
-          fetch(`/api/stories/${storyId}/chapters/${chapterId}`, {
-            method: 'PUT',
-            headers: authHeaders({ 'Content-Type': 'application/json' }),
-            body: JSON.stringify(matchChapter)
-          }).then(() => refreshCurrentUser()).catch(e => console.error('[PLUME] Erreur édition chapitre :', e));
-        }
-
-        return {
-          ...s,
-          chapters: freshChapters
-        };
-      }
-      return s;
-    }));
+    // Calcul HORS de l'updater setState (un updater peut être rejoué : le PUT
+    // partait deux fois en StrictMode), puis un seul appel serveur.
+    const story = stories.find(s => s.id === storyId);
+    const prevCh = story?.chapters.find(ch => ch.id === chapterId);
+    if (!story || !prevCh) {
+      // Chapitre pas encore visible dans ce rendu (ajouté juste avant) : fusion
+      // fonctionnelle locale + envoi du patch tel quel.
+      setStories(prev => prev.map(s => (s.id === storyId
+        ? { ...s, chapters: s.chapters.map(c => (c.id === chapterId ? { ...c, ...updatedChapter } : c)) }
+        : s)));
+      fetchOrThrow(`/api/stories/${storyId}/chapters/${chapterId}`, {
+        method: 'PUT',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(updatedChapter)
+      }).then(() => refreshCurrentUser()).catch(e => reportAuthorWriteFailure('Erreur édition chapitre', e, () => {}));
+      return;
+    }
+    // Mise en ligne : on date tout de suite le chapitre (sinon « Publié le
+    // Invalid Date » s'affiche jusqu'au prochain rechargement).
+    const patch = updatedChapter.isPublished && !prevCh.isPublished && !updatedChapter.publishDate
+      ? { ...updatedChapter, publishDate: new Date().toISOString().split('T')[0] }
+      : updatedChapter;
+    const matchChapter = { ...prevCh, ...patch };
+    const replaceChapter = (ch: Chapter) => setStories(prev => prev.map(s => (s.id === storyId
+      ? { ...s, chapters: s.chapters.map(c => (c.id === chapterId ? ch : c)) }
+      : s)));
+    replaceChapter(matchChapter);
+    fetchOrThrow(`/api/stories/${storyId}/chapters/${chapterId}`, {
+      method: 'PUT',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(matchChapter)
+    }).then(() => refreshCurrentUser()).catch(e => reportAuthorWriteFailure(
+      'Erreur édition chapitre', e, () => replaceChapter(prevCh),
+    ));
   };
 
   const handleDeleteChapter = (storyId: string, chapterId: string) => {
-    setStories(stories.map(s => {
-      if (s.id === storyId) {
-        // Sync chapter removal to backend
-        fetch(`/api/stories/${storyId}/chapters/${chapterId}`, {
-          method: 'DELETE',
-          headers: authHeaders()
-        }).then(() => refreshCurrentUser()).catch(e => console.error('[PLUME] Erreur d’effacement chapitre :', e));
-
-        return {
-          ...s,
-          chapters: s.chapters.filter(ch => ch.id !== chapterId)
-        };
-      }
-      return s;
-    }));
+    const story = stories.find(s => s.id === storyId);
+    const removed = story?.chapters.find(ch => ch.id === chapterId);
+    if (!story || !removed) return;
+    const removedIndex = story.chapters.findIndex(ch => ch.id === chapterId);
+    setStories(prev => prev.map(s => (s.id === storyId ? { ...s, chapters: s.chapters.filter(ch => ch.id !== chapterId) } : s)));
+    fetchOrThrow(`/api/stories/${storyId}/chapters/${chapterId}`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    }).then(() => refreshCurrentUser()).catch(e => reportAuthorWriteFailure(
+      'Erreur d’effacement chapitre', e,
+      () => setStories(prev => prev.map(s => {
+        if (s.id !== storyId || s.chapters.some(ch => ch.id === chapterId)) return s;
+        const chapters = [...s.chapters];
+        chapters.splice(Math.min(removedIndex, chapters.length), 0, removed);
+        return { ...s, chapters };
+      })),
+    ));
   };
 
   // ----- Tomes (optionnels) : gestion depuis l'atelier -----
@@ -3247,19 +3277,24 @@ export default function App() {
   const handleRenameTome = (storyId: string, tomeId: string, title: string) => {
     const clean = title.trim();
     if (!clean) return;
-    setStories(prev => prev.map(s => (s.id === storyId
-      ? { ...s, tomes: (s.tomes || []).map(t => (t.id === tomeId ? { ...t, title: clean } : t)) }
+    const previousTitle = stories.find(s => s.id === storyId)?.tomes?.find(tm => tm.id === tomeId)?.title;
+    const setTomeTitle = (title: string) => setStories(prev => prev.map(s => (s.id === storyId
+      ? { ...s, tomes: (s.tomes || []).map(tm => (tm.id === tomeId ? { ...tm, title } : tm)) }
       : s)));
-    fetch(`/api/tomes/${tomeId}`, {
+    setTomeTitle(clean);
+    fetchOrThrow(`/api/tomes/${tomeId}`, {
       method: 'PUT',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ title: clean }),
-    }).catch(() => {});
+    }).catch(e => reportAuthorWriteFailure('Erreur renommage tome', e, () => {
+      if (previousTitle !== undefined) setTomeTitle(previousTitle);
+    }));
   };
 
   // Suppression : le tome disparaît, ses chapitres redeviennent « hors tome »
   // (jamais supprimés — miroir du SetNull côté serveur).
   const handleDeleteTome = (storyId: string, tomeId: string) => {
+    const snapshot = stories.find(s => s.id === storyId);
     setStories(prev => prev.map(s => {
       if (s.id !== storyId) return s;
       return {
@@ -3268,7 +3303,10 @@ export default function App() {
         chapters: s.chapters.map(ch => (ch.tomeId === tomeId ? { ...ch, tomeId: null } : ch)),
       };
     }));
-    fetch(`/api/tomes/${tomeId}`, { method: 'DELETE', headers: authHeaders() }).catch(() => {});
+    fetchOrThrow(`/api/tomes/${tomeId}`, { method: 'DELETE', headers: authHeaders() })
+      .catch(e => reportAuthorWriteFailure('Erreur suppression tome', e, () => {
+        if (snapshot) setStories(prev => prev.map(s => (s.id === storyId ? { ...s, tomes: snapshot.tomes, chapters: snapshot.chapters } : s)));
+      }));
   };
 
   // Messages operations
@@ -3495,49 +3533,28 @@ export default function App() {
   };
 
   // Admin Operations
-  const handleToggleUserVerification = (userId: string) => {
-    const updatedUsers = allUsers.map(u => {
-      if (u.id === userId) {
-        const nextStatus = !u.isVerified;
-        const nextUserObj = { ...u, isVerified: nextStatus };
-        
-        // Sync modified verification details to server
-        fetch(`/api/users/${userId}`, {
-          method: 'PUT',
-          headers: authHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify(nextUserObj)
-        }).catch(e => console.error('[PLUME] Erreur de certification Admin backend :', e));
-
-        // Update also currentUser to keep synchronous
-        if (currentUser?.id === userId) {
-          setCurrentUser(nextUserObj);
-        }
-        return nextUserObj;
-      }
-      return u;
-    });
-
-    setAllUsers(updatedUsers);
-
-    // Sync story verified badges
-    const targetUser = updatedUsers.find(u => u.id === userId);
-    if (targetUser) {
-      setStories(stories.map(s => {
-        if (s.authorId === userId) {
-          const updatedSt = { ...s, authorVerified: targetUser.isVerified };
-          
-          fetch(`/api/stories/${s.id}`, {
-            method: 'PUT',
-            headers: authHeaders({ 'Content-Type': 'application/json' }),
-            body: JSON.stringify(updatedSt)
-          }).catch(e => console.error('[PLUME] Erreur mise à jour badge récit :', e));
-
-          return updatedSt;
-        }
-        return s;
-      }));
+  const handleToggleUserVerification = async (userId: string) => {
+    // Le SERVEUR décide : on n'envoie que la demande (isVerified souhaité) et on
+    // applique la valeur renvoyée. Les badges authorVerified des récits sont
+    // dérivés côté serveur de l'auteur : plus de PUT par récit.
+    const target = allUsers.find(u => u.id === userId);
+    if (!target) return;
+    try {
+      const res = await fetchOrThrow(`/api/users/${userId}`, {
+        method: 'PUT',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ isVerified: !target.isVerified })
+      });
+      const saved = await res.json().catch(() => null);
+      const verified = typeof saved?.isVerified === 'boolean' ? saved.isVerified : !target.isVerified;
+      setAllUsers(prev => prev.map(u => (u.id === userId ? { ...u, isVerified: verified } : u)));
+      if (currentUser?.id === userId) setCurrentUser(prev => (prev ? { ...prev, isVerified: verified } : prev));
+      setStories(prev => prev.map(st => (st.authorId === userId ? { ...st, authorVerified: verified } : st)));
+    } catch (e) {
+      reportAuthorWriteFailure('Erreur de certification Admin backend', e, () => {});
     }
   };
+
 
   // Mise en avant (admin) d'un COMPTE.
   const handleToggleUserFeatured = async (userId: string) => {
@@ -3644,38 +3661,33 @@ export default function App() {
       });
   };
 
-  const handleDismissFlag = (storyId: string) => {
-    setStories(stories.map(s => {
-      if (s.id === storyId) {
-        const updated = { ...s, isFlagged: false, flagReason: undefined };
-        
-        fetch(`/api/stories/${storyId}`, {
-          method: 'PUT',
-          headers: authHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify(updated)
-        }).catch(e => console.error('[PLUME] Erreur absoudre signalement récit backend :', e));
-
-        return updated;
-      }
-      return s;
-    }));
+  const handleDismissFlag = async (storyId: string) => {
+    const story = stories.find(st => st.id === storyId);
+    if (!story) return;
+    const updated = { ...story, isFlagged: false, flagReason: undefined };
+    try {
+      await fetchOrThrow(`/api/stories/${storyId}`, {
+        method: 'PUT',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(updated)
+      });
+      setStories(prev => prev.map(st => (st.id === storyId ? { ...st, isFlagged: false, flagReason: undefined } : st)));
+    } catch (e) {
+      reportAuthorWriteFailure('Erreur absoudre signalement récit backend', e, () => {});
+    }
   };
 
-  const handleDismissUserFlag = (userId: string) => {
-    setAllUsers(prev => prev.map(u => {
-      if (u.id === userId) {
-        const updated = { ...u, isFlagged: false, flagReason: undefined };
-        
-        fetch(`/api/users/${userId}`, {
-          method: 'PUT',
-          headers: authHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify(updated)
-        }).catch(e => console.error('[PLUME] Erreur absoudre signalement compte backend :', e));
-
-        return updated;
-      }
-      return u;
-    }));
+  const handleDismissUserFlag = async (userId: string) => {
+    try {
+      await fetchOrThrow(`/api/users/${userId}`, {
+        method: 'PUT',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ isFlagged: false, flagReason: null })
+      });
+      setAllUsers(prev => prev.map(u => (u.id === userId ? { ...u, isFlagged: false, flagReason: undefined } : u)));
+    } catch (e) {
+      reportAuthorWriteFailure('Erreur absoudre signalement compte backend', e, () => {});
+    }
   };
 
   // Log Out
@@ -4138,7 +4150,7 @@ export default function App() {
                   userRating={myRatings[selectedStoryForReading.id] || 0}
                   onMarkChapterRead={handleMarkChapterRead}
                   onChapterFullyRead={handleChapterFullyRead}
-                  readChapters={readChapters.map(key => key.includes(':') ? key.split(':').pop() || key : key)}
+                  readChapters={readChapterIds}
                   onOpenDiscussion={handleOpenDiscussion}
                   currentlyReading={currentlyReading}
                   completedStories={completedStories}
@@ -4158,7 +4170,7 @@ export default function App() {
                   onViewProfile={handleViewUserProfile}
                   isFavorited={favorites.includes(selectedStoryForDetail.id)}
                   onToggleFavorite={handleToggleFavorite}
-                  readChapters={readChapters}
+                  readChapters={readChapterIds}
                   onStartReading={(chapterIndex) => {
                     setStartChapterIndex(chapterIndex);
                     handleSelectStoryForReading(selectedStoryForDetail, { force: true });
@@ -4173,7 +4185,7 @@ export default function App() {
                       allUsers={allUsers}
                       stories={allowedStories}
                       favorites={favorites}
-                      readChapters={readChapters.map(key => key.includes(':') ? key.split(':').pop() || key : key)}
+                      readChapters={readChapterIds}
                       lastReadProgress={lastReadProgress}
                       onSelectStory={handleSelectStoryForReading}
                       onToggleFavorite={handleToggleFavorite}

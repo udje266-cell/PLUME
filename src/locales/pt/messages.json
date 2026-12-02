@@ -93,6 +93,7 @@
   },
   "errors": {
     "network": "Erro de rede.",
+    "actionFailed": "Não foi possível concluir a ação. Verifique sua conexão e tente de novo.",
     "reactionFailed": "Não foi possível salvar a reação. Tente de novo.",
     "captionTooLong": "A legenda pode ter no máximo {{max}} caracteres.",
     "messageTooLong": "A mensagem é longa demais. Encurte a legenda.",

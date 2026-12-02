@@ -197,7 +197,7 @@ export default function WriteView({
   // Chapter editing screen (l'éditeur immersif gère titre/contenu en interne).
   // tomeId : tome cible quand on crée un NOUVEAU chapitre directement dans un
   // tome (« + Chapitre » sous un tome). Ignoré à l'édition d'un chapitre existant.
-  const [editingChapterInStory, setEditingChapterInStory] = useState<{ story: Story; chapter: Chapter | null; tomeId?: string | null } | null>(null);
+  const [editingChapterInStory, setEditingChapterInStory] = useState<{ story: Story; chapter: Chapter | null; tomeId?: string | null; nonce: number } | null>(null);
 
   // Bouton retour Android : ferme la surcouche la plus haute de CETTE vue au
   // lieu de renvoyer brutalement à l'accueil (voire de quitter l'app).
@@ -424,7 +424,9 @@ export default function WriteView({
         allowTranslation,
         tags: tagsArray,
         ageRating,
-        cover: coverImage || selectedStoryToEdit.cover,
+        // coverImage est pré-rempli avec la couverture existante : vide = retirée
+        // par l'auteur → couverture générée (comme à la création).
+        cover: coverImage || generateCoverDataUri(title),
         bannerImage: bannerImage || null
       });
     } else {
@@ -510,7 +512,7 @@ export default function WriteView({
 
   // Ouvre l'éditeur immersif (qui gère lui-même titre/contenu + auto-sauvegarde).
   const handleOpenChapterEditor = (story: Story, chapterToEdit: Chapter | null, tomeId?: string | null) => {
-    setEditingChapterInStory({ story, chapter: chapterToEdit, tomeId: tomeId ?? null });
+    setEditingChapterInStory({ story, chapter: chapterToEdit, tomeId: tomeId ?? chapterToEdit?.tomeId ?? null, nonce: Date.now() });
   };
 
   // Toggle book state Publié vs Brouillon
@@ -628,7 +630,8 @@ export default function WriteView({
           const freshStory = userStories.find((s) => s.id === editingChapterInStory.story.id) || editingChapterInStory.story;
           return (
             <ImmersiveEditor
-              key={editingChapterInStory.chapter?.id || 'new'}
+              // Nonce : chaque « Nouveau chapitre » remonte un éditeur vierge.
+              key={editingChapterInStory.chapter?.id || `new-${editingChapterInStory.nonce}`}
               story={freshStory}
               chapter={editingChapterInStory.chapter}
               fontFamily={currentUser.readingFontFamily}
@@ -637,7 +640,13 @@ export default function WriteView({
               onPersistUpdate={(chId, data) => onUpdateChapter(editingChapterInStory.story.id, chId, data)}
               onDelete={(chId) => onDeleteChapter(editingChapterInStory.story.id, chId)}
               onClose={() => setEditingChapterInStory(null)}
-              onSwitchChapter={(target) => setEditingChapterInStory({ story: freshStory, chapter: target === 'new' ? null : target })}
+              onSwitchChapter={(target) => setEditingChapterInStory((prev) => ({
+                story: freshStory,
+                chapter: target === 'new' ? null : target,
+                // Garde le tome courant pour un nouveau chapitre (mode tomes).
+                tomeId: target === 'new' ? (prev?.chapter?.tomeId ?? prev?.tomeId ?? null) : (target.tomeId ?? null),
+                nonce: Date.now(),
+              }))}
             />
           );
         })()

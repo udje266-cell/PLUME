@@ -170,7 +170,7 @@ export default function SecuritySection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* E-mail activé */}
                       <div className="flex items-center justify-between pt-2 border-t border-[#F5F2FD] dark:border-[#3A2F27]">
                         <label className="text-[11.5px] font-bold text-[#14100D] dark:text-white block font-sans">{t('security.authStatus')}</label>
-                        {currentUser.isVerified ? (
+                        {currentUser.emailVerified ? (
                           <span className="text-[11px] bg-[#EBE4FB] dark:bg-[#5626A8]/40 text-[#6A2FCF] dark:text-[#9B78EA] font-bold px-2.5 py-0.5 rounded-full font-sans">
                             {t('security.verified')}
                           </span>

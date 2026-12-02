@@ -33,7 +33,8 @@
     "ageRestricted": "Accès refusé. Cette œuvre est classée {{rating}} et tu as {{age}} ans.",
     "allAges": "tout public",
     "agePlus": "{{age}} ans et plus",
-    "server": "erreur serveur"
+    "server": "erreur serveur",
+    "authorWriteFailed": "L'enregistrement sur le serveur a échoué. Tes modifications n'ont pas été prises en compte."
   },
   "groups": {
     "invalidInvite": "Lien d'invitation invalide.",

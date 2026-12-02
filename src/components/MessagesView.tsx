@@ -1002,6 +1002,8 @@ export default function MessagesView({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const audioStreamRef = useRef<MediaStream | null>(null);
+  // Fil cible figé AU DÉBUT de l'enregistrement (une note commencée dans A part dans A).
+  const voiceTargetRef = useRef<{ groupId: string | null; conversationId: string | null } | null>(null);
 
 
   // Timers de la démo "auto-débat" : suivis pour pouvoir les annuler au
@@ -1054,8 +1056,21 @@ export default function MessagesView({
     : 'member';
   const myGroupRank = GROUP_RANK[myGroupRole] ?? 0;
   const isGroupModPlus = myGroupRank >= GROUP_RANK.moderator;
-  const groupModApi = (path: string, method: string, body?: any) =>
-    fetch(path, { method, headers: authHeaders(body ? { 'Content-Type': 'application/json' } : undefined), body: body ? JSON.stringify(body) : undefined }).catch(() => {});
+  // Échec visible (droits, réseau, réveil du serveur) au lieu d'un échec silencieux.
+  const groupModApi = async (path: string, method: string, body?: any): Promise<boolean> => {
+    try {
+      const res = await fetch(path, { method, headers: authHeaders(body ? { 'Content-Type': 'application/json' } : undefined), body: body ? JSON.stringify(body) : undefined });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setThreadError((data && typeof data.error === 'string' && data.error) || t('errors.actionFailed'));
+        return false;
+      }
+      return true;
+    } catch {
+      setThreadError(t('errors.actionFailed'));
+      return false;
+    }
+  };
   const reactGroupMsg = (id: string, emoji: string) => { groupModApi(`/api/groups/messages/${id}/react`, 'POST', { emoji }); setActionMsg(null); };
   const pinGroupMsg = (m: any) => { groupModApi(`/api/groups/messages/${m.id}/${m.pinned ? 'unpin' : 'pin'}`, 'POST'); setActionMsg(null); };
   const adminDeleteGroupMsg = (id: string) => { groupModApi(`/api/groups/messages/${id}/admin`, 'DELETE'); setActionMsg(null); };
@@ -1549,17 +1564,26 @@ export default function MessagesView({
       alert(t('voice.notSupported'));
       return;
     }
+    const threadAtStart = composingThreadRef.current;
+    const voiceTarget = { groupId: activeGroupId || null, conversationId: activeConversationId || null };
     try {
       // Réducteur de bruit parasite intégré (suppression de bruit + écho + gain auto).
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { noiseSuppression: true, echoCancellation: true, autoGainControl: true } as MediaTrackConstraints,
       });
+      // Fil changé (ou écran quitté) pendant la demande d'autorisation : on libère le micro.
+      if (composingThreadRef.current !== threadAtStart || !voiceMountedRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       audioStreamRef.current = stream;
-      audioChunksRef.current = [];
+      voiceTargetRef.current = voiceTarget;
+      const chunks: Blob[] = [];
+      audioChunksRef.current = chunks;
       const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm'
         : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
       const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunksRef.current.push(e.data); };
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       mediaRecorderRef.current = rec;
       rec.start();
       setIsRecording(true);
@@ -1576,8 +1600,11 @@ export default function MessagesView({
 
   // Annule l'enregistrement (pas d'envoi).
   const handleDiscardVoiceNote = () => {
-    try { mediaRecorderRef.current?.stop(); } catch { /* ignore */ }
+    const rec = mediaRecorderRef.current;
+    if (rec) rec.onstop = null;
+    try { rec?.stop(); } catch { /* ignore */ }
     mediaRecorderRef.current = null;
+    voiceTargetRef.current = null;
     audioChunksRef.current = [];
     stopStream();
     setIsRecording(false);
@@ -1589,18 +1616,23 @@ export default function MessagesView({
   const handleSendVoiceNote = () => {
     emitRecording(false);
     const rec = mediaRecorderRef.current;
-    if (!rec) { setIsRecording(false); return; }
+    if (!rec) { setIsRecording(false); stopStream(); return; }
+    const voiceTarget = voiceTargetRef.current;
+    const chunks = audioChunksRef.current;
+    const stream = audioStreamRef.current;
+    // On détache l'enregistreur : un changement de fil n'annule plus cet envoi.
+    mediaRecorderRef.current = null;
+    voiceTargetRef.current = null;
     const finalSecs = recordingSeconds || 1;
     const mins = Math.floor(finalSecs / 60);
     const secs = finalSecs % 60;
     const durationStr = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 
     rec.onstop = async () => {
-      stopStream();
-      const blob = new Blob(audioChunksRef.current, { type: rec.mimeType || 'audio/webm' });
-      audioChunksRef.current = [];
-      mediaRecorderRef.current = null;
-      if (!blob.size) { setIsRecording(false); return; }
+      stream?.getTracks().forEach((track) => track.stop());
+      if (audioStreamRef.current === stream) audioStreamRef.current = null;
+      const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+      if (!blob.size || !voiceTarget) { setIsRecording(false); return; }
       // Composer verrouillé (blocage…) : on n'upload PAS le fichier — avant,
       // la note partait sur Cloudinary avant que le serveur rejette l'envoi.
       if (composerLocked) { setIsRecording(false); return; }
@@ -1609,18 +1641,38 @@ export default function MessagesView({
         const url = await uploadVoiceToCloudinary(blob);
         // Format rétro-compatible : « [🎙️ Note Vocale - mm:ss|URL] ».
         const voiceTag = `[🎙️ Note Vocale - ${durationStr}|${url}]`;
-        if (activeGroupId) onSendGroupMessage(activeGroupId, voiceTag);
-        else if (activeConversationId) onSendMessage(activeConversationId, voiceTag);
+        if (voiceTarget.groupId) onSendGroupMessage(voiceTarget.groupId, voiceTag);
+        else if (voiceTarget.conversationId) onSendMessage(voiceTarget.conversationId, voiceTag);
       } catch (e: any) {
         alert(e?.message || t('voice.uploadFailed'));
       } finally {
         setUploadingVoice(false);
       }
     };
-    try { rec.stop(); } catch { /* ignore */ }
+    try { rec.stop(); } catch { stream?.getTracks().forEach((track) => track.stop()); }
     setIsRecording(false);
     setRecordingSeconds(0);
   };
+
+  // Changement de fil ou démontage : on abandonne l'enregistrement en cours et
+  // on libère TOUJOURS le micro.
+  const discardVoiceRef = useRef(handleDiscardVoiceNote);
+  discardVoiceRef.current = handleDiscardVoiceNote;
+  const voiceMountedRef = useRef(true);
+  useEffect(() => {
+    if (mediaRecorderRef.current || audioStreamRef.current) discardVoiceRef.current();
+  }, [composingThread]);
+  useEffect(() => {
+    voiceMountedRef.current = true;
+    return () => {
+      voiceMountedRef.current = false;
+      const rec = mediaRecorderRef.current;
+      if (rec) { rec.onstop = null; try { rec.stop(); } catch { /* ignore */ } }
+      mediaRecorderRef.current = null;
+      audioStreamRef.current?.getTracks().forEach((track) => track.stop());
+      audioStreamRef.current = null;
+    };
+  }, []);
 
   // Custom formatted dynamic timing helper for recorder
   const formatRecordTime = (secondsCount: number) => {

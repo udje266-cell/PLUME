@@ -4710,7 +4710,17 @@ export async function createServerInstance() {
 
   app.put('/api/notifications/:userId/read-all', requireAuth, async (req: any, res) => {
     if (req.user.id !== req.params.userId && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
-    await prisma.notification.updateMany({ where: { userId: req.params.userId, isRead: false }, data: { isRead: true } });
+    // `ids` (optionnel) : ne marquer que ces notifications (ex. « marquer
+    // comme lu » d'une seule catégorie). Absent → toutes.
+    const rawIds = req.body?.ids;
+    if (rawIds !== undefined && (!Array.isArray(rawIds) || rawIds.length > 500 || rawIds.some((v: unknown) => typeof v !== 'string' || v.length > 100))) {
+      return res.status(400).json({ error: 'Liste invalide' });
+    }
+    if (Array.isArray(rawIds) && rawIds.length === 0) return res.json({ success: true });
+    await prisma.notification.updateMany({
+      where: { userId: req.params.userId, isRead: false, ...(Array.isArray(rawIds) ? { id: { in: rawIds } } : {}) },
+      data: { isRead: true },
+    });
     res.json({ success: true });
   });
 

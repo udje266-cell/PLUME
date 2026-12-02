@@ -154,6 +154,11 @@ export function speakText(text: string, opts: SpeakOpts): void {
 let sharedAudio: HTMLAudioElement | null = null;
 let currentAudio: HTMLAudioElement | null = null;
 let neuralAvailable: boolean | null = null; // null = pas encore sonde
+// Jeton de generation + requete en vol : ttsCancel() incremente le jeton et
+// annule le fetch /api/tts, pour qu'une reponse tardive ne soit jamais jouee
+// apres Pause/Stop (ni sur l'ecran suivant).
+let neuralGeneration = 0;
+let neuralAbort: AbortController | null = null;
 
 // mp3 silencieux minimal (pour débloquer la lecture dans le geste).
 const SILENT_MP3 =
@@ -209,12 +214,20 @@ export function speakNeural(text: string, opts: SpeakOpts): void {
   if (!text || !text.trim()) { finishEnd(); return; }
   const rate = Math.min(2, Math.max(0.5, opts.rate ?? 1));
 
+  neuralAbort?.abort();
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  neuralAbort = controller;
+  const generation = ++neuralGeneration;
+  const isStale = () => generation !== neuralGeneration;
+
   fetch('/api/tts', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
     body: JSON.stringify({ text }),
+    signal: controller?.signal,
   })
     .then(async (res) => {
+      if (isStale()) return;
       if (!res.ok) {
         // 401/402/429 = cle invalide / quota epuise : on desactive le neuronal
         // pour le reste de la session (repli natif).
@@ -222,6 +235,9 @@ export function speakNeural(text: string, opts: SpeakOpts): void {
         throw new Error('tts ' + res.status);
       }
       const blob = await res.blob();
+      // Session annulee pendant le telechargement : on ne joue rien.
+      if (isStale()) return;
+      if (neuralAbort === controller) neuralAbort = null;
       const url = URL.createObjectURL(blob);
       // On REUTILISE l'element debloque dans le geste (sinon lecture muette).
       if (!sharedAudio) sharedAudio = new Audio();
@@ -235,10 +251,17 @@ export function speakNeural(text: string, opts: SpeakOpts): void {
       audio.onerror = () => { cleanup(); finishErr(); };
       audio.play().catch(() => { cleanup(); finishErr(); });
     })
-    .catch(() => finishErr());
+    .catch(() => { if (!isStale()) finishErr(); });
+}
+
+/** Annule toute requete neuronale en vol (les reponses tardives sont ignorees). */
+function cancelPendingNeural(): void {
+  neuralGeneration += 1;
+  if (neuralAbort) { try { neuralAbort.abort(); } catch { /* ignore */ } neuralAbort = null; }
 }
 
 export function ttsCancel(): void {
+  cancelPendingNeural();
   stopCurrentAudio();
   if (isNative()) { try { TextToSpeech.stop(); } catch { /* ignore */ } return; }
   if (webSpeechAvailable()) { try { window.speechSynthesis.cancel(); } catch { /* ignore */ } }

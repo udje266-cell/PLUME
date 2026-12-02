@@ -43,12 +43,24 @@ export function useChapterTranslation({ storyId, storyLanguage, allowTranslation
   const [cache, setCache] = useState<Record<string, ChapterTranslationText>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Incrémenté par enable() : permet de relancer après une erreur même si la
+  // langue choisie n'a pas changé.
+  const [retry, setRetry] = useState(0);
+  // Changement de livre sans remontage : on recharge la préférence du nouveau
+  // livre (ajustement d'état pendant le rendu, motif recommandé par React).
+  const [prefStoryId, setPrefStoryId] = useState(storyId);
+  if (prefStoryId !== storyId) {
+    setPrefStoryId(storyId);
+    setTarget(allowTranslation !== false && targets.length > 0 ? readPref(storyId, targets) : null);
+    setError(null);
+    setLoading(false);
+  }
 
   const key = target ? `${chapterId}:${target}` : '';
   const hasChapter = Boolean(chapterId) && chapterId !== '__empty__';
 
   useEffect(() => {
-    if (!available || !target || !hasChapter || cache[key]) return;
+    if (!available || !target || !hasChapter || cache[key]) { setLoading(false); return; }
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -68,12 +80,13 @@ export function useChapterTranslation({ storyId, storyLanguage, allowTranslation
         setError(e?.status === 503 ? 'unavailable' : e?.status === 403 ? 'refused' : 'failed');
       })
       .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [available, target, hasChapter, chapterId, key, cache]);
+    return () => { cancelled = true; setLoading(false); };
+  }, [available, target, hasChapter, chapterId, key, cache, retry]);
 
   const enable = useCallback((lang: TranslationLanguage) => {
     setError(null);
     setTarget(lang);
+    setRetry((n) => n + 1);
     try { localStorage.setItem(translationPrefKey(storyId), lang); } catch { /* stockage indisponible */ }
   }, [storyId]);
 

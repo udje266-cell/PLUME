@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { BookOpen, Layers, Sparkles, Clock, ChevronDown, Crown, Heart, TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { GENRES, CATEGORIES, AMBIANCES, FORMATS } from '../../data';
+import { labelTaxonomy } from '../../i18n/taxonomy';
 
 type FilterType = 'genre' | 'category' | 'ambiance' | 'format' | 'language' | 'ranking';
 
@@ -65,7 +66,7 @@ export default function DiscoverSection({ activeFilter, onSelect }: DiscoverSect
               <Icon className="w-[18px] h-[18px] text-[#6B5A48] dark:text-[#B8A992]" aria-hidden />
               <span className="flex-1 text-start">{t(titleKey)}</span>
               {selected && !expanded && (
-                <span className="max-w-[90px] truncate text-[12px] text-[#7C3AED] dark:text-[#B9A2F1]">{selected}</span>
+                <span className="max-w-[90px] truncate text-[12px] text-[#7C3AED] dark:text-[#B9A2F1]">{labelTaxonomy(type, selected)}</span>
               )}
               <ChevronDown className={`w-4 h-4 text-[#9A8F86] transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden />
             </button>
@@ -80,7 +81,7 @@ export default function DiscoverSection({ activeFilter, onSelect }: DiscoverSect
                     onClick={() => onSelect(type, item)}
                     className={`${chipBase} ${isActive(type, item) ? chipActive : chipIdle}`}
                   >
-                    {item}
+                    {labelTaxonomy(type, item)}
                   </button>
                 ))}
               </div>

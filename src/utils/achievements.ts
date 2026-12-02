@@ -212,7 +212,7 @@ export function generateReaderAchievements(stats: UserStats, userId: string = 'c
         const sub = lvlIndex - 15;
         const levels = [1, 2, 3, 4, 5];
         const target = levels[sub - 1];
-        const actualGenres = stats.genresReadCount || Math.min(5, Math.max(1, Math.floor(stats.chaptersRead / 8)));
+        const actualGenres = stats.genresReadCount || Math.min(5, Math.floor((stats.chaptersRead || 0) / 8));
         isUnlocked = actualGenres >= target;
         title = `Genres Découverts ${"I".repeat(sub)}`;
         realDesc = `A exploré d'autres horizons avec au moins ${target} genres littéraires parcourus.`;
@@ -223,7 +223,7 @@ export function generateReaderAchievements(stats: UserStats, userId: string = 'c
         const sub = lvlIndex - 20;
         const levels = [1, 2, 4, 6, 10];
         const target = levels[sub - 1];
-        const actualAuthors = stats.authorsFollowedCount || Math.min(10, Math.max(1, Math.floor(stats.likesGiven / 4)));
+        const actualAuthors = stats.authorsFollowedCount || Math.min(10, Math.floor((stats.likesGiven || 0) / 4));
         isUnlocked = actualAuthors >= target;
         title = `Auteurs Suivis ${"I".repeat(sub)}`;
         realDesc = `A manifesté de la fidélité en suivant ${target} plumes distinctes de l'archipel.`;
