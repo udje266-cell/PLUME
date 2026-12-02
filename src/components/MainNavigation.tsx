@@ -27,6 +27,7 @@ import {
   Feather, LibraryBig, BookOpen
 } from 'lucide-react';
 import { User, UserRole, AppNotification } from '../types';
+import { notificationText } from '../utils/notificationText';
 import HeaderLogo from './HeaderLogo';
 import { VerifiedBadge } from './VerifiedBadge';
 import { showToast } from '../utils/native';
@@ -306,12 +307,12 @@ export default function MainNavigation({
                             <div className="min-w-0 flex-1">
                               <div className="flex items-start justify-between gap-2">
                                 <p className="text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA] leading-snug">
-                                  {notification.title}
+                                  {notificationText(notification).title}
                                 </p>
                                 <Icon className={`w-4 h-4 shrink-0 ${notifColor(notification.type)}`} />
                               </div>
                               <p className="mt-0.5 text-[13px] text-[#6B5A48] dark:text-[#B8A992] leading-snug line-clamp-2">
-                                {notification.message}
+                                {notificationText(notification).message}
                               </p>
                               {notification.excerpt && (
                                 <p className="mt-1 font-serif text-[13px] italic text-[#6B5A48] dark:text-[#B8A992] line-clamp-1">“{notification.excerpt}”</p>

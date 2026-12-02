@@ -110,6 +110,10 @@ if (typeof window !== 'undefined' && !(window as any).__plumeFetchPatched) {
         const timeZone = currentTimeZone();
         if (timeZone && !headers.has('X-Timezone')) headers.set('X-Timezone', timeZone);
 
+        // Langue de l'app : le serveur traduit les pushs dans cette langue.
+        const appLocale = i18n.resolvedLanguage || i18n.language;
+        if (appLocale && !headers.has('X-App-Locale')) headers.set('X-App-Locale', appLocale);
+
         const nextInit: RequestInit = { credentials: 'include', ...init, headers };
 
         if (input instanceof Request) {

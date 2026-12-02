@@ -11,6 +11,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Home, Compass, PenTool, MessageSquare, Trophy, ShieldCheck, Search, Bell, Sun, Moon, LibraryBig } from 'lucide-react';
 import { User, AppNotification } from '../types';
+import { notificationText } from '../utils/notificationText';
 import HeaderLogo from './HeaderLogo';
 import { VerifiedBadge } from './VerifiedBadge';
 import { useTranslation } from 'react-i18next';
@@ -175,8 +176,8 @@ export default function TopNav({
                           ? <img src={n.actorAvatar} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" />
                           : <span className="w-9 h-9 rounded-full bg-[#7C3AED]/15 flex items-center justify-center text-[#7C3AED] shrink-0">🪶</span>}
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[11px] font-bold text-[#14100D] dark:text-white truncate">{n.title}</span>
-                          <span className="block text-[11px] text-[#6B5A48] dark:text-[#B8A992] line-clamp-2">{n.message}</span>
+                          <span className="block text-[11px] font-bold text-[#14100D] dark:text-white truncate">{notificationText(n).title}</span>
+                          <span className="block text-[11px] text-[#6B5A48] dark:text-[#B8A992] line-clamp-2">{notificationText(n).message}</span>
                           <span className="block text-[11px] text-[#8A7A6A] mt-0.5">{fmtDate(n.createdAt)}</span>
                         </span>
                       </button>

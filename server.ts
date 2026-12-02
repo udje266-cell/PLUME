@@ -64,6 +64,7 @@ import { ChapterStatsCache, chapterStamp, chapterTextStats } from './src/server/
 
 const chapterStatsCache = new ChapterStatsCache();
 import { sendPushToUser } from './src/server/push';
+import { matchNotificationLocale, notificationContent, pushTextFor, renderNotification } from './src/server/notificationTemplates';
 // Trophees LEGENDAIRES & SECRETS : logique 100 % serveur (conditions jamais
 // exposees au client). Voir src/server/legendary.ts.
 import {
@@ -1255,11 +1256,12 @@ export async function createServerInstance() {
       if (nd.actorId) data.senderId = String(nd.actorId);
       if (nd.actorName) data.senderName = String(nd.actorName);
     }
-    sendPushToUser(userId, {
-      title: notification?.title || 'PLUME',
-      body: notification?.message || '',
-      data,
-    }).catch(() => {});
+    // Texte du push dans la langue préférée du destinataire (User.locale).
+    void (async () => {
+      const target = await prisma.user.findUnique({ where: { id: userId }, select: { locale: true } }).catch(() => null);
+      const text = pushTextFor(notification || {}, target?.locale);
+      await sendPushToUser(userId, { title: text.title, body: text.body, data });
+    })().catch(() => {});
   };
 
   // Notifie les ABONNÉS de l'auteur qu'un NOUVEAU CHAPITRE est disponible —
@@ -1297,8 +1299,7 @@ export async function createServerInstance() {
               data: {
                 userId: f.followerId,
                 type: 'NEW_CHAPTER',
-                title: 'Nouveau chapitre 🪶',
-                message: `${author?.username || 'Un auteur'} a publié « ${chapter.title || 'un nouveau chapitre'} » dans ${story.title}.`,
+                ...notificationContent('newChapter', { actor: author?.username || '', chapter: chapter.title || '', story: story.title }),
                 data: payload,
               },
             });
@@ -1340,8 +1341,7 @@ export async function createServerInstance() {
               data: {
                 userId: f.followerId,
                 type: 'NEW_STORY',
-                title: 'Nouvelle œuvre 🪶',
-                message: `${author?.username || 'Un auteur'} vient de publier « ${story.title} ».`,
+                ...notificationContent('newStory', { actor: author?.username || '', story: story.title }),
                 data: payload,
               },
             });
@@ -1511,7 +1511,7 @@ export async function createServerInstance() {
       res.header('Vary', 'Origin');
       res.header('Access-Control-Allow-Credentials', 'true');
       res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
-      res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Timezone');
+      res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Timezone, X-App-Locale');
     }
     if (req.method === 'OPTIONS') return res.sendStatus(204);
     next();
@@ -1602,7 +1602,8 @@ export async function createServerInstance() {
 
     return async (req: any, res: any, next: any) => {
       // Désactivé en test pour ne pas rendre les tests flaky.
-      if (process.env.NODE_ENV === 'test') return next();
+      // E2E_DISABLE_RATE_LIMIT : parcours Playwright locaux/CI, jamais en production.
+      if (process.env.NODE_ENV === 'test' || (process.env.E2E_DISABLE_RATE_LIMIT === '1' && process.env.NODE_ENV !== 'production')) return next();
       const ip = req.ip || req.connection?.remoteAddress || 'unknown';
 
       // Chemin Redis (multi-instances) : compteur partagé via INCR + expiration.
@@ -2091,6 +2092,12 @@ export async function createServerInstance() {
       if (req.method !== 'GET' && !signupGateOpen(user, req)) {
         return res.status(403).json({ error: 'Choisissez votre type de compte pour continuer.', code: 'SIGNUP_INCOMPLETE' });
       }
+      // Langue préférée (pushs traduits) : en-tête X-App-Locale posé par le
+      // client (langue de l'app), sinon Accept-Language. Écrit seulement si elle change.
+      const preferredLocale = matchNotificationLocale(req.headers['x-app-locale']) ?? matchNotificationLocale(req.headers['accept-language']);
+      if (preferredLocale && preferredLocale !== (user as any).locale) {
+        prisma.user.update({ where: { id: user.id }, data: { locale: preferredLocale } }).catch(() => {});
+      }
       req.user = user;
       next();
     } catch (err: any) {
@@ -2365,9 +2372,15 @@ export async function createServerInstance() {
           const g = await prisma.readingGroup.findUnique({ where: { id: groupId }, select: { name: true } }).catch(() => null);
           groupName = g?.name || undefined;
         }
+        const callee = await prisma.user.findUnique({ where: { id: toUserId }, select: { locale: true } }).catch(() => null);
+        const callText = renderNotification(
+          groupId ? (groupName ? 'groupCallNamed' : 'groupCall') : 'callIncoming',
+          { actor: callerName, group: groupName || '' },
+          callee?.locale,
+        );
         await sendPushToUser(toUserId, {
-          title: groupId ? `Appel de groupe${groupName ? ' • ' + groupName : ''}` : 'Appel entrant',
-          body: groupId ? `${callerName} démarre un appel audio` : `${callerName} vous appelle`,
+          title: callText.title,
+          body: callText.body,
           data: {
             category: 'call',
             callerId: authUserId,
@@ -3705,8 +3718,9 @@ export async function createServerInstance() {
           data: {
             userId: a.id,
             type: 'STORY_REPORT' as any,
-            title: 'Œuvre signalée',
-            message: `@${req.user.username || 'Un lecteur'} a signalé « ${story.title} »${reason ? ` : ${reason.slice(0, 120)}` : ''} (${count} signalement${count > 1 ? 's' : ''})`,
+            ...notificationContent(reason ? 'storyReportReason' : 'storyReport', {
+              actor: req.user.username || '', story: story.title, count, reason: reason ? reason.slice(0, 120) : '',
+            }),
             data: { storyId: story.id, storyTitle: story.title, actorId: req.user.id, actorName: req.user.username, actorAvatar: req.user.avatar || '' } as any,
           },
         });
@@ -4630,8 +4644,7 @@ export async function createServerInstance() {
           data: {
             userId: story.authorId,
             type: 'COMMENT' as any,
-            title: 'Nouveau commentaire',
-            message: `Quelqu’un a commenté ton histoire « ${story.title} ».`,
+            ...notificationContent('comment', { actor: req.user.username || '', story: story.title }),
             data: {
               actorId: req.user.id,
               actorName: req.user.username,
@@ -4747,8 +4760,7 @@ export async function createServerInstance() {
           data: {
             userId: parent.userId,
             type: 'COMMENT_REPLY' as any,
-            title: 'Nouvelle réponse',
-            message: 'Quelqu’un a répondu à ton commentaire.',
+            ...notificationContent('commentReply', { actor: req.user.username || '' }),
             data: {
               actorId: req.user.id,
               actorName: req.user.username,
@@ -4784,8 +4796,7 @@ export async function createServerInstance() {
           data: {
             userId: a.id,
             type: 'SUPPORT_REPORT' as any,
-            title: 'Problème signalé',
-            message: `@${req.user.username || 'Un utilisateur'} : ${text.length > 180 ? text.slice(0, 177) + '…' : text}`,
+            ...notificationContent('supportReport', { actor: req.user.username || '', text: text.length > 180 ? text.slice(0, 177) + '…' : text }),
             data: { actorId: req.user.id, actorName: req.user.username, actorAvatar: req.user.avatar || '', excerpt: text, device } as any,
           },
         });
@@ -5362,8 +5373,7 @@ export async function createServerInstance() {
               data: {
                 userId: p.id,
                 type: 'MESSAGE' as any,
-                title: `💬 ${actualSender.username}`,
-                message: preview,
+                ...notificationContent('message', { actor: actualSender.username, preview }),
                 data: {
                   actorId: actualSender.id,
                   actorName: actualSender.username,
@@ -5705,10 +5715,9 @@ export async function createServerInstance() {
               data: {
                 userId: m.id,
                 type: 'MESSAGE' as any,
-                title: mentioned ? `💬 Mention · ${group.name}` : `👥 ${group.name}`,
-                message: mentioned
-                  ? `${req.user.username || 'Un membre'} vous a mentionné : ${gPreview}`
-                  : `${req.user.username || 'Un membre'} : ${gPreview}`,
+                ...notificationContent(mentioned ? 'groupMention' : 'groupMessage', {
+                  actor: req.user.username || '', group: group.name, preview: gPreview,
+                }),
                 data: {
                   actorId: req.user.id,
                   actorName: req.user.username,
@@ -6252,8 +6261,7 @@ export async function createServerInstance() {
               data: {
                 userId: adminId,
                 type: 'GROUP_REQUEST' as any,
-                title: 'Demande d’adhésion',
-                message: `@${req.user.username || 'Un utilisateur'} souhaite rejoindre « ${group.name} ».`,
+                ...notificationContent('groupRequest', { actor: req.user.username || '', group: group.name }),
                 data: {
                   groupId: group.id,
                   groupName: group.name,
@@ -6460,8 +6468,7 @@ export async function createServerInstance() {
           data: {
             userId: followingId,
             type: 'FOLLOW' as any,
-            title: 'Nouvel abonné',
-            message: `@${req.user.username || 'Un utilisateur'} a commencé à te suivre.`,
+            ...notificationContent('follow', { actor: req.user.username || '' }),
             data: {
               actorId: req.user.id,
               actorName: req.user.username,
@@ -6575,8 +6582,7 @@ export async function createServerInstance() {
           data: {
             userId: receiverId,
             type: 'FRIEND_ACCEPTED' as any,
-            title: 'Demande acceptée',
-            message: 'Ta demande d’ami a été acceptée.',
+            ...notificationContent('friendAccepted', { actor: req.user.username || '' }),
             data: { actorId: req.user.id, actorName: req.user.username, actorAvatar: req.user.avatar || '' } as any,
           },
         });
@@ -6594,8 +6600,7 @@ export async function createServerInstance() {
         data: {
           userId: receiverId,
           type: 'FRIEND_REQUEST' as any,
-          title: 'Demande d’ami',
-          message: 'Tu as reçu une demande d’ami.',
+          ...notificationContent('friendRequest', { actor: req.user.username || '' }),
           data: {
             actorId: req.user.id,
             actorName: req.user.username,
@@ -6625,8 +6630,7 @@ export async function createServerInstance() {
         data: {
           userId: friendship.requesterId,
           type: 'FRIEND_ACCEPTED' as any,
-          title: 'Demande acceptée',
-          message: 'Ta demande d’ami a été acceptée.',
+          ...notificationContent('friendAccepted', { actor: req.user.username || '' }),
           data: {
             actorId: req.user.id,
             actorName: req.user.username,
@@ -6693,8 +6697,7 @@ export async function createServerInstance() {
           data: {
             userId: story.authorId,
             type: 'LIKE' as any,
-            title: 'Nouveau like',
-            message: 'Quelqu’un a aimé ton histoire.',
+            ...notificationContent('like', { actor: req.user.username || '', story: story.title }),
             data: {
               actorId: req.user.id,
               actorName: req.user.username,
@@ -6783,8 +6786,7 @@ export async function createServerInstance() {
           data: {
             userId: story.authorId,
             type: 'FAVORITE' as any,
-            title: 'Nouveau favori',
-            message: 'Quelqu’un a ajouté ton histoire en favori.',
+            ...notificationContent('favorite', { actor: req.user.username || '', story: story.title }),
             data: {
               actorId: req.user.id,
               actorName: req.user.username,

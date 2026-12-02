@@ -1,6 +1,7 @@
-# Intégration continue : types + tests à CHAQUE push / pull request.
-# Sans ce garde-fou, une régression pouvait atteindre `main` (et donc le
-# déploiement Render automatique) sans jamais être exécutée par personne.
+# Integration continue : types, tests unitaires, build et parcours E2E a CHAQUE
+# push sur main / pull request vers main. Le workflow « Android release » la
+# reutilise (workflow_call) : l'APK n'est publie que si elle passe.
+# Aucun secret ici : la base PostgreSQL est un service jetable du job.
 
 name: CI
 
@@ -8,10 +9,32 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
+  workflow_call:
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: plume
+          POSTGRES_PASSWORD: plume
+          POSTGRES_DB: plume_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U plume -d plume_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # Base de TEST locale au runner (identifiants jetables, pas un secret).
+      E2E_DATABASE_URL: postgresql://plume:plume@localhost:5432/plume_e2e
+      DATABASE_URL: postgresql://plume:plume@localhost:5432/plume_e2e
+      DIRECT_URL: postgresql://plume:plume@localhost:5432/plume_e2e
     steps:
       - uses: actions/checkout@v4
 
@@ -20,14 +43,35 @@ jobs:
           node-version: '22'
           cache: npm
 
-      - name: Installer les dépendances
+      - name: Installer les dependances
         run: npm ci --ignore-scripts
 
-      - name: Générer le client Prisma
+      - name: Generer le client Prisma
         run: npx prisma generate
 
-      - name: Vérification des types
+      - name: Verification des types
         run: npx tsc --noEmit
 
-      - name: Tests
+      - name: Tests unitaires
         run: npx vitest run
+
+      - name: Build
+        run: npm run build
+
+      - name: Migrations (base de test)
+        run: npx prisma migrate deploy
+
+      - name: Installer Chromium (Playwright)
+        run: npx playwright install --with-deps chromium
+
+      - name: Parcours E2E
+        run: npm run test:e2e
+
+      - name: Rapport E2E
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7

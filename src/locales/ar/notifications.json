@@ -1,0 +1,80 @@
+{
+  "templates": {
+    "newChapter": {
+      "title": "فصل جديد 🪶",
+      "body": "نشر {{actor}} «{{chapter}}» في {{story}}."
+    },
+    "newStory": {
+      "title": "عمل جديد 🪶",
+      "body": "نشر {{actor}} للتو «{{story}}»."
+    },
+    "storyReport": {
+      "title": "تم الإبلاغ عن عمل",
+      "body": "أبلغ @{{actor}} عن «{{story}}» (عدد البلاغات: {{count}})"
+    },
+    "storyReportReason": {
+      "title": "تم الإبلاغ عن عمل",
+      "body": "أبلغ @{{actor}} عن «{{story}}»: {{reason}} (عدد البلاغات: {{count}})"
+    },
+    "comment": {
+      "title": "تعليق جديد",
+      "body": "علّق أحدهم على قصتك «{{story}}»."
+    },
+    "commentReply": {
+      "title": "رد جديد",
+      "body": "ردّ أحدهم على تعليقك."
+    },
+    "supportReport": {
+      "title": "تم الإبلاغ عن مشكلة",
+      "body": "@{{actor}}: {{text}}"
+    },
+    "message": {
+      "title": "💬 {{actor}}",
+      "body": "{{preview}}"
+    },
+    "groupMessage": {
+      "title": "👥 {{group}}",
+      "body": "{{actor}}: {{preview}}"
+    },
+    "groupMention": {
+      "title": "💬 إشارة · {{group}}",
+      "body": "أشار إليك {{actor}}: {{preview}}"
+    },
+    "groupRequest": {
+      "title": "طلب انضمام",
+      "body": "يريد @{{actor}} الانضمام إلى «{{group}}»."
+    },
+    "follow": {
+      "title": "متابع جديد",
+      "body": "بدأ @{{actor}} بمتابعتك."
+    },
+    "friendRequest": {
+      "title": "طلب صداقة",
+      "body": "وصلك طلب صداقة."
+    },
+    "friendAccepted": {
+      "title": "تم قبول الطلب",
+      "body": "تم قبول طلب صداقتك."
+    },
+    "like": {
+      "title": "إعجاب جديد",
+      "body": "أعجب أحدهم بقصتك."
+    },
+    "favorite": {
+      "title": "مفضلة جديدة",
+      "body": "أضاف أحدهم قصتك إلى المفضلة."
+    },
+    "callIncoming": {
+      "title": "مكالمة واردة",
+      "body": "{{actor}} يتصل بك"
+    },
+    "groupCall": {
+      "title": "مكالمة جماعية",
+      "body": "{{actor}} يبدأ مكالمة صوتية"
+    },
+    "groupCallNamed": {
+      "title": "مكالمة جماعية • {{group}}",
+      "body": "{{actor}} يبدأ مكالمة صوتية"
+    }
+  }
+}

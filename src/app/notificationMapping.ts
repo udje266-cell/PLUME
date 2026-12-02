@@ -1,0 +1,55 @@
+import type { AppNotification } from '../types';
+import i18n from '../i18n';
+
+export type RealtimeNotificationToast = {
+  id: string;
+  title: string;
+  message: string;
+  type?: string;
+};
+
+export function mapServerNotificationType(type: string): AppNotification['type'] {
+  const map: Record<string, AppNotification['type']> = {
+    FOLLOW: 'follow',
+    COMMENT: 'comment',
+    LIKE: 'like',
+    FAVORITE: 'favorite',
+    FRIEND_REQUEST: 'friend',
+    FRIEND_ACCEPTED: 'friend',
+    MESSAGE: 'message',
+    COMMENT_REPLY: 'comment',
+    NEW_CHAPTER: 'comment',
+    NEW_STORY: 'comment', // porte un storyId → le clic ouvre l'œuvre
+    // Demande d'adhesion a un groupe : porte un groupId → le clic ouvre le
+    // groupe (l'admin y approuve la demande via Reglages → Demandes en attente).
+    GROUP_REQUEST: 'message',
+    // Signalements reçus par les admins : œuvre (ouvre l'œuvre) / problème technique (ouvre le profil de l'auteur du rapport).
+    STORY_REPORT: 'comment',
+    SUPPORT_REPORT: 'follow',
+  };
+  return map[type] || 'follow';
+}
+
+export function mapServerNotification(n: any): AppNotification {
+  const data = n.data && typeof n.data === 'object' ? n.data : {};
+  return {
+    id: n.id,
+    type: mapServerNotificationType(n.type),
+    targetUserId: n.userId,
+    actorId: data.actorId || '',
+    actorName: data.actorName || n.title || 'PLUME',
+    actorAvatar: data.actorAvatar || '',
+    title: n.title || i18n.t('app:notification.default'),
+    message: n.message || '',
+    params: n.params ?? undefined,
+    createdAt: n.createdAt ? new Date(n.createdAt).toISOString() : new Date().toISOString(),
+    read: Boolean(n.isRead),
+    storyId: data.storyId,
+    storyTitle: data.storyTitle,
+    chapterId: data.chapterId,
+    commentId: data.commentId,
+    excerpt: data.excerpt,
+    conversationId: data.conversationId,
+    groupId: data.groupId,
+  };
+}

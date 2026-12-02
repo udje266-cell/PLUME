@@ -32,7 +32,13 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Garde-fou : la CI complete (types, tests, build, E2E) doit passer avant
+  # toute compilation / publication de l'AAB et de l'APK.
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

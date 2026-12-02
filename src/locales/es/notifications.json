@@ -1,0 +1,80 @@
+{
+  "templates": {
+    "newChapter": {
+      "title": "Nuevo capítulo 🪶",
+      "body": "{{actor}} publicó «{{chapter}}» en {{story}}."
+    },
+    "newStory": {
+      "title": "Nueva obra 🪶",
+      "body": "{{actor}} acaba de publicar «{{story}}»."
+    },
+    "storyReport": {
+      "title": "Obra denunciada",
+      "body": "@{{actor}} denunció «{{story}}» (denuncias: {{count}})"
+    },
+    "storyReportReason": {
+      "title": "Obra denunciada",
+      "body": "@{{actor}} denunció «{{story}}»: {{reason}} (denuncias: {{count}})"
+    },
+    "comment": {
+      "title": "Nuevo comentario",
+      "body": "Alguien comentó tu historia «{{story}}»."
+    },
+    "commentReply": {
+      "title": "Nueva respuesta",
+      "body": "Alguien respondió a tu comentario."
+    },
+    "supportReport": {
+      "title": "Problema reportado",
+      "body": "@{{actor}}: {{text}}"
+    },
+    "message": {
+      "title": "💬 {{actor}}",
+      "body": "{{preview}}"
+    },
+    "groupMessage": {
+      "title": "👥 {{group}}",
+      "body": "{{actor}}: {{preview}}"
+    },
+    "groupMention": {
+      "title": "💬 Mención · {{group}}",
+      "body": "{{actor}} te mencionó: {{preview}}"
+    },
+    "groupRequest": {
+      "title": "Solicitud de ingreso",
+      "body": "@{{actor}} quiere unirse a «{{group}}»."
+    },
+    "follow": {
+      "title": "Nuevo seguidor",
+      "body": "@{{actor}} empezó a seguirte."
+    },
+    "friendRequest": {
+      "title": "Solicitud de amistad",
+      "body": "Recibiste una solicitud de amistad."
+    },
+    "friendAccepted": {
+      "title": "Solicitud aceptada",
+      "body": "Tu solicitud de amistad fue aceptada."
+    },
+    "like": {
+      "title": "Nuevo me gusta",
+      "body": "A alguien le gustó tu historia."
+    },
+    "favorite": {
+      "title": "Nuevo favorito",
+      "body": "Alguien añadió tu historia a favoritos."
+    },
+    "callIncoming": {
+      "title": "Llamada entrante",
+      "body": "{{actor}} te está llamando"
+    },
+    "groupCall": {
+      "title": "Llamada de grupo",
+      "body": "{{actor}} inicia una llamada de audio"
+    },
+    "groupCallNamed": {
+      "title": "Llamada de grupo • {{group}}",
+      "body": "{{actor}} inicia una llamada de audio"
+    }
+  }
+}

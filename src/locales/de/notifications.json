@@ -1,0 +1,80 @@
+{
+  "templates": {
+    "newChapter": {
+      "title": "Neues Kapitel 🪶",
+      "body": "{{actor}} hat „{{chapter}}“ in {{story}} veröffentlicht."
+    },
+    "newStory": {
+      "title": "Neues Werk 🪶",
+      "body": "{{actor}} hat gerade „{{story}}“ veröffentlicht."
+    },
+    "storyReport": {
+      "title": "Werk gemeldet",
+      "body": "@{{actor}} hat „{{story}}“ gemeldet (Meldungen: {{count}})"
+    },
+    "storyReportReason": {
+      "title": "Werk gemeldet",
+      "body": "@{{actor}} hat „{{story}}“ gemeldet: {{reason}} (Meldungen: {{count}})"
+    },
+    "comment": {
+      "title": "Neuer Kommentar",
+      "body": "Jemand hat deine Geschichte „{{story}}“ kommentiert."
+    },
+    "commentReply": {
+      "title": "Neue Antwort",
+      "body": "Jemand hat auf deinen Kommentar geantwortet."
+    },
+    "supportReport": {
+      "title": "Problem gemeldet",
+      "body": "@{{actor}}: {{text}}"
+    },
+    "message": {
+      "title": "💬 {{actor}}",
+      "body": "{{preview}}"
+    },
+    "groupMessage": {
+      "title": "👥 {{group}}",
+      "body": "{{actor}}: {{preview}}"
+    },
+    "groupMention": {
+      "title": "💬 Erwähnung · {{group}}",
+      "body": "{{actor}} hat dich erwähnt: {{preview}}"
+    },
+    "groupRequest": {
+      "title": "Beitrittsanfrage",
+      "body": "@{{actor}} möchte „{{group}}“ beitreten."
+    },
+    "follow": {
+      "title": "Neuer Follower",
+      "body": "@{{actor}} folgt dir jetzt."
+    },
+    "friendRequest": {
+      "title": "Freundschaftsanfrage",
+      "body": "Du hast eine Freundschaftsanfrage erhalten."
+    },
+    "friendAccepted": {
+      "title": "Anfrage angenommen",
+      "body": "Deine Freundschaftsanfrage wurde angenommen."
+    },
+    "like": {
+      "title": "Neues Like",
+      "body": "Jemand mag deine Geschichte."
+    },
+    "favorite": {
+      "title": "Neuer Favorit",
+      "body": "Jemand hat deine Geschichte zu den Favoriten hinzugefügt."
+    },
+    "callIncoming": {
+      "title": "Eingehender Anruf",
+      "body": "{{actor}} ruft dich an"
+    },
+    "groupCall": {
+      "title": "Gruppenanruf",
+      "body": "{{actor}} startet einen Audioanruf"
+    },
+    "groupCallNamed": {
+      "title": "Gruppenanruf • {{group}}",
+      "body": "{{actor}} startet einen Audioanruf"
+    }
+  }
+}

@@ -24,6 +24,8 @@ model User {
   // avec Google ». NULL pour les comptes classiques (e-mail + mot de passe).
   googleId          String?  @unique
   role              String   @default("Lecteur")
+  // Langue preferee (fr, en, es, pt, ar, de) : textes des notifications push.
+  locale            String?
   avatar            String?
   // Bannière de profil persistée côté serveur (visible par toute la communauté).
   banner            String?
@@ -417,6 +419,8 @@ model Notification {
   title     String
   message   String
   data      Json?
+  // Modele de texte { key, vars } : traduit cote client / push (title/message = repli FR).
+  params    Json?
   isRead    Boolean          @default(false)
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime         @default(now())

@@ -1,0 +1,316 @@
+import SharedChatContent from '../SharedChatContent';
+import { CHAT_SHARE_PREFIX } from '../../utils/chatContent';
+import { messagePreview } from '../../utils/inbox';
+import { formatDate } from '../../i18n/format';
+import React from 'react';
+import { MessageSquare, Plus, MoreVertical, Users, Trash2, Sticker } from 'lucide-react';
+import { Message, User, GroupMessage, Story } from '../../types';
+import { getCustomStickers, addCustomSticker, parseSticker, isStickerUrl, isVideoSticker } from '../../utils/stickers';
+import { renderMessageText, maskSpoilers, type InlineOpts } from './messageText';
+import PollCard, { parsePollContent } from './PollCard';
+import { DateSeparator, MessageTicks, isSameDay } from './messageMeta';
+import VoicePlayerMockup from './VoicePlayer';
+import { useTranslation } from 'react-i18next';
+
+export interface ThreadMessageListProps {
+  activeGroupId: string;
+  activeGroupMessages: GroupMessage[];
+  deletedForMe: Set<string>;
+  currentUser: User;
+  startLongPress: (msg: Message) => void;
+  cancelLongPress: () => void;
+  setActionMsg: React.Dispatch<React.SetStateAction<Message>>;
+  stories: Story[];
+  openStory: (story: Story) => void;
+  groupRenderOpts: InlineOpts;
+  groupReadByAll: (msgDate: string) => boolean;
+  reactGroupMsg: (id: string, emoji: string) => void;
+  threadMessages: Message[];
+  interlocutor: User;
+  customStickers: string[];
+  setCustomStickers: React.Dispatch<React.SetStateAction<string[]>>;
+  onSyncStickers: (stickers: string[]) => void;
+  reactionBusy: boolean;
+  reactDirectMessage: (message: Message, emoji: string) => Promise<void>;
+}
+
+export default function ThreadMessageList({ activeGroupId, activeGroupMessages, deletedForMe, currentUser, startLongPress, cancelLongPress, setActionMsg, stories, openStory, groupRenderOpts, groupReadByAll, reactGroupMsg, threadMessages, interlocutor, customStickers, setCustomStickers, onSyncStickers, reactionBusy, reactDirectMessage }: ThreadMessageListProps) {
+  const { t } = useTranslation('messages');
+  return (
+    <>
+            {activeGroupId ? (
+              // Group Thread messaging
+              activeGroupMessages.length === 0 ? (
+                <div className="h-full flex flex-col items-center justify-center text-center p-8 select-none">
+                  <div className="w-16 h-16 rounded-full bg-[#EBE4FB] border border-[#ECE7F3] flex items-center justify-center mb-4 text-[#241A14]">
+                    <Users className="w-8 h-8" />
+                  </div>
+                  <h5 className="font-bold text-[#241A14] dark:text-[#F1E8DA] text-sm">{t('club.emptyTitle')}</h5>
+                  <p className="text-sm text-[#6B5A48] dark:text-[#B8A992] max-w-xs mt-1 leading-relaxed">
+                    {t('club.emptyDesc')}
+                  </p>
+                </div>
+              ) : (
+                activeGroupMessages.map((msg, mi) => {
+                  if (deletedForMe.has(msg.id)) return null; // supprimé pour moi
+                  const isSentByMe = msg.senderId === currentUser.id;
+                  const isVoiceStr = (msg.content || '').startsWith('[🎙️ Note Vocale');
+                  const showDate = mi === 0 || !isSameDay(activeGroupMessages[mi - 1]?.date, msg.date);
+                  const dateSep = showDate ? <DateSeparator date={msg.date} /> : null;
+
+                  // Message supprimé pour tout le monde.
+                  if (msg.deletedForEveryone) {
+                    return (
+                      <React.Fragment key={msg.id}>{dateSep}
+                      <div className={`flex ${isSentByMe ? 'justify-end' : 'justify-start'} animate-fade-in`}>
+                        <div className="max-w-[80%] px-3 py-1.5 rounded-xl bg-[#EBE4FB]/60 dark:bg-[#3A2F27]/60 text-[#8A7A68] dark:text-[#8A7A68] italic text-xs flex items-center gap-1.5">
+                          <Trash2 className="w-3 h-3" /> {t('deleted.this')}
+                        </div>
+                      </div>
+                      </React.Fragment>
+                    );
+                  }
+
+                  const repliedMsg = msg.replyToId ? activeGroupMessages.find((m) => m.id === msg.replyToId) : null;
+
+                  return (
+                    <React.Fragment key={msg.id}>{dateSep}
+                    <div
+                      id={`gmsg-${msg.id}`}
+                      className={`flex ${isSentByMe ? 'justify-end' : 'justify-start'} animate-fade-in scroll-mt-24`}
+                    >
+                      <div
+                        onTouchStart={() => startLongPress(msg as any)}
+                        onTouchEnd={cancelLongPress}
+                        onTouchMove={cancelLongPress}
+                        onContextMenu={(e) => { e.preventDefault(); setActionMsg(msg as any); }}
+                        className={`relative max-w-[85.5%] md:max-w-[75%] px-3.5 py-2 ${
+                        isSentByMe
+                          ? 'bg-[#7C3AED] text-[#FAF8FD] border-[1.5px] border-[#5626A8] dark:border-[#B9A2F1]/40 rounded-[20px] rounded-ee-md text-end'
+                          : 'bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] rounded-[20px] rounded-es-md border border-[#ECE7F3] dark:border-[#3A2F27] text-start'
+                      }`}>
+
+                        {/* Group member identifier tag top */}
+                        {!isSentByMe && (
+                          <div className="flex items-center space-x-1 mb-1 border-b border-dashed border-[#D7C9F7] dark:border-[#3A2F27] pb-0.5">
+                            <img
+                              src={msg.senderAvatar}
+                              alt={msg.senderName}
+                              className="w-3.5 h-3.5 rounded-full object-cover ring-1 ring-[#9B78EA]/20"
+                            />
+                            <span className="text-[11px] font-sans font-extrabold text-[#7C3AED] dark:text-[#B9A2F1]">
+                              {msg.senderName}
+                            </span>
+                          </div>
+                        )}
+
+                        {/* Citation du message auquel on répond. */}
+                        {repliedMsg && (
+                          <div className={`mb-1 px-2 py-1 rounded-lg border-s-2 text-start ${isSentByMe ? 'bg-[#FAF8FD]/15 border-[#EBE4FB]' : 'bg-[#F5F2FD] dark:bg-white/5 border-[#7C3AED] dark:border-[#B9A2F1]'}`}>
+                            <p className={`text-[9px] font-bold truncate ${isSentByMe ? 'opacity-90' : 'text-[#7C3AED] dark:text-[#B9A2F1]'}`}>{repliedMsg.senderId === currentUser.id ? t('you') : repliedMsg.senderName}</p>
+                            <p className="text-[10px] opacity-80 truncate">{repliedMsg.deletedForEveryone ? t('deleted.short') : parseSticker(repliedMsg.content) ? `🪶 ${t('preview.sticker')}` : (repliedMsg.content || '').startsWith('[🎙️ Note Vocale') ? `🎙️ ${t('preview.voice')}` : (repliedMsg.content || '').startsWith('[poll]') ? `📊 ${t('poll.badge')}` : maskSpoilers(repliedMsg.content)}</p>
+                          </div>
+                        )}
+
+                        {/* Indicateur epingle / annonce */}
+                        {(msg.pinned || msg.isAnnouncement) && (
+                          <div className={"flex items-center gap-1.5 mb-1.5 text-[10px] font-extrabold"}>
+                            {msg.isAnnouncement && <span className="inline-block -rotate-3 rounded-md bg-[#EBE4FB] text-[#241A14] border border-[#ECE7F3] px-1.5 py-0.5">📣 {t('badges.announcement')}</span>}
+                            {msg.pinned && <span className="inline-block rotate-2 rounded-md bg-[#EBE4FB] text-[#241A14] border border-[#ECE7F3] px-1.5 py-0.5">📌 {t('badges.pinned')}</span>}
+                          </div>
+                        )}
+
+                        {/* Content text / Voice / Sticker */}
+                        {msg.deletedForEveryone ? (
+                          <p className="text-xs italic opacity-70 break-words text-start">{msg.deletedByAdmin ? `🛡️ ${t('deleted.byAdmin')}` : t('deleted.short')}</p>
+                        ) : parseSticker(msg.content) ? (
+                          isStickerUrl(parseSticker(msg.content)!)
+                            ? (isVideoSticker(parseSticker(msg.content)!)
+                                ? <video src={parseSticker(msg.content)!} className="w-24 h-24 object-contain rounded-lg" muted loop autoPlay playsInline />
+                                : <img src={parseSticker(msg.content)!} alt={t('preview.sticker')} className="w-24 h-24 object-contain" referrerPolicy="no-referrer" />)
+                            : <span className="text-5xl leading-none">{parseSticker(msg.content)}</span>
+                        ) : isVoiceStr ? (
+                          <VoicePlayerMockup
+                            durationStr={msg.content.match(/Note Vocale - ([\d:]+)/)?.[1] || '0:05'}
+                            isSentByMe={isSentByMe}
+                            audioUrl={msg.content.match(/\|(https?:\/\/[^\]]+)\]/)?.[1]}
+                          />
+                        ) : msg.content.startsWith(CHAT_SHARE_PREFIX) ? <SharedChatContent content={msg.content} stories={stories} onSelectStory={openStory} renderCaption={caption => renderMessageText(caption, true, groupRenderOpts)} /> : parsePollContent(msg.content) ? (
+                          (() => { const p = parsePollContent(msg.content)!; return <PollCard messageId={msg.id} question={p.q} options={p.o} />; })()
+                        ) : (
+                          <p className="text-sm leading-relaxed break-words text-start">
+                            {renderMessageText(msg.content, true, groupRenderOpts)}
+                          </p>
+                        )}
+
+                        <div className={`flex items-center justify-end space-x-1 mt-1 text-[8.5px] font-mono ${
+                          isSentByMe ? 'text-[#D7C9F7]' : 'text-[#8A7A68]'
+                        }`}>
+                          {msg.editedAt && <span className="italic opacity-80">{t('badges.edited')}</span>}
+                          <span>
+                            {formatDate(msg.date, { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                          {isSentByMe && <MessageTicks isDelivered isRead={groupReadByAll(msg.date)} />}
+                        </div>
+
+                        {/* Reactions */}
+                        {!msg.deletedForEveryone && Array.isArray(msg.reactions) && msg.reactions.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-1.5 justify-start">
+                            {msg.reactions.map((r) => {
+                              const mine = r.mine || (Array.isArray(r.userIds) && r.userIds.includes(currentUser.id));
+                              return (
+                                <button
+                                  key={r.emoji}
+                                  onClick={() => reactGroupMsg(msg.id, r.emoji)}
+                                  className={`text-[11px] leading-none px-1.5 py-1 rounded-full font-bold transition ${mine ? 'bg-white/30 dark:bg-white/20 ring-1 ring-white/40' : isSentByMe ? 'bg-black/15' : 'bg-black/10 dark:bg-white/10'}`}
+                                >
+                                  {r.emoji} {r.count}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    </React.Fragment>
+                  );
+                })
+              )
+            ) : (
+              // Direct solo Message thread
+              threadMessages.length === 0 ? (
+                <div className="h-full flex flex-col items-center justify-center text-center p-8 select-none">
+                  <div className="w-16 h-16 rounded-full bg-[#EBE4FB] border border-[#ECE7F3] flex items-center justify-center mb-4 text-[#241A14]">
+                    <MessageSquare className="w-8 h-8" />
+                  </div>
+                  <h5 className="font-bold text-[#241A14] dark:text-[#F1E8DA] text-sm">{t('direct.emptyTitle')}</h5>
+                  <p className="text-sm text-[#6B5A48] dark:text-[#B8A992] max-w-xs mt-1 leading-relaxed">
+                    {t('direct.emptyDesc', { name: interlocutor.username })}
+                  </p>
+                </div>
+              ) : (
+                threadMessages.map((msg, mi) => {
+                  if (deletedForMe.has(msg.id)) return null; // supprimé pour moi
+                  const isSentByMe = msg.senderId === currentUser.id;
+                  const isVoiceStr = msg.content.startsWith('[🎙️ Note Vocale');
+                  const sticker = parseSticker(msg.content);
+                  const showDate = mi === 0 || !isSameDay(threadMessages[mi - 1]?.date, msg.date);
+                  const dateSep = showDate ? <DateSeparator date={msg.date} /> : null;
+
+                  // Message supprimé pour tout le monde.
+                  if (msg.deletedForEveryone) {
+                    return (
+                      <React.Fragment key={msg.id}>{dateSep}
+                      <div className={`flex ${isSentByMe ? 'justify-end' : 'justify-start'} animate-fade-in`}>
+                        <div className="max-w-[80%] px-3 py-1.5 rounded-xl bg-[#EBE4FB]/60 dark:bg-[#3A2F27]/60 text-[#8A7A68] dark:text-[#8A7A68] italic text-xs flex items-center gap-1.5">
+                          <Trash2 className="w-3 h-3" /> {t('deleted.this')}
+                        </div>
+                      </div>
+                      </React.Fragment>
+                    );
+                  }
+
+                  // Sticker : affichage SANS bulle (grand emoji ou image).
+                  if (sticker) {
+                    const savable = !isSentByMe && isStickerUrl(sticker) && !customStickers.includes(sticker);
+                    return (
+                      <React.Fragment key={msg.id}>{dateSep}
+                      <div id={`dmsg-${msg.id}`} data-message-id={msg.id} className={`flex flex-col ${isSentByMe ? 'items-end' : 'items-start'} animate-fade-in`}>
+                        <div
+                          className="relative group"
+                          onTouchStart={() => startLongPress(msg)}
+                          onTouchEnd={cancelLongPress}
+                          onTouchMove={cancelLongPress}
+                          onContextMenu={(e) => { e.preventDefault(); setActionMsg(msg); }}
+                        >
+                          <button type="button" aria-label={t('actions.label')} onClick={() => setActionMsg(msg)} className="absolute -top-2 -end-2 rounded-full p-1 bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] opacity-0 focus:opacity-100 group-hover:opacity-100"><MoreVertical className="w-3 h-3" /></button>
+                          {isStickerUrl(sticker)
+                            ? (isVideoSticker(sticker)
+                                ? <video src={sticker} className="w-28 h-28 object-contain drop-shadow rounded-lg" muted loop autoPlay playsInline />
+                                : <img src={sticker} alt={t('preview.sticker')} className="w-28 h-28 object-contain drop-shadow" referrerPolicy="no-referrer" />)
+                            : <span className="text-[64px] leading-none">{sticker}</span>}
+                          {/* Enregistrer le sticker d'un autre (comme sur WhatsApp). */}
+                          {savable && (
+                            <button
+                              type="button"
+                              onClick={() => { addCustomSticker(sticker); setCustomStickers(getCustomStickers()); onSyncStickers?.(getCustomStickers()); }}
+                              className="absolute -bottom-1 -end-1 bg-[#7C3AED] text-white rounded-full p-1 shadow-[0_2px_10px_rgba(124,58,237,0.10)] active:scale-90 transition"
+                              title={t('sticker.save')} aria-label={t('sticker.save')}
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1 mt-0.5 text-[9px] font-mono text-[#8A7A68]">
+                          <span>{formatDate(msg.date, { hour: '2-digit', minute: '2-digit' })}</span>
+                          {isSentByMe && <MessageTicks isDelivered={msg.isDelivered} isRead={msg.isRead} />}
+                        </div>
+                        {!!msg.reactions?.length && <div aria-label={t('reactions.label')} className="flex gap-1.5 mt-1">
+                          {msg.reactions.map(reaction => <button type="button" key={reaction.emoji} disabled={reactionBusy} aria-label={t('reactions.item', { emoji: reaction.emoji, count: reaction.count })} aria-pressed={!!reaction.userIds?.includes(currentUser.id)} onClick={() => void reactDirectMessage(msg, reaction.emoji)} className="rounded-full border border-[#9B78EA]/30 bg-[#8656E6]/10 px-2 py-0.5 text-xs">{reaction.emoji} {reaction.count}</button>)}
+                        </div>}
+                      </div>
+                      </React.Fragment>
+                    );
+                  }
+
+                  const repliedMsg = msg.replyToId ? threadMessages.find((m) => m.id === msg.replyToId) || msg.replyTo : null;
+                  return (
+                    <React.Fragment key={msg.id}>{dateSep}
+                    <div id={`dmsg-${msg.id}`} data-message-id={msg.id}
+                      className={`group flex ${isSentByMe ? 'justify-end' : 'justify-start'} animate-fade-in`}
+                    >
+                      <div
+                        onTouchStart={() => startLongPress(msg)}
+                        onTouchEnd={cancelLongPress}
+                        onTouchMove={cancelLongPress}
+                        onContextMenu={(e) => { e.preventDefault(); setActionMsg(msg); }}
+                        className={`relative max-w-[80.5%] md:max-w-[70%] px-3 py-2 ${
+                        isSentByMe
+                          ? 'bg-[#7C3AED] text-[#FAF8FD] border-[1.5px] border-[#5626A8] dark:border-[#B9A2F1]/40 rounded-[20px] rounded-ee-md'
+                          : 'bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] rounded-[20px] rounded-es-md border border-[#ECE7F3] dark:border-[#3A2F27]'
+                      }`}>
+
+                        <button type="button" aria-label={t('actions.label')} onClick={() => setActionMsg(msg)} className="absolute -top-2 -end-2 rounded-full p-1 bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] opacity-0 focus:opacity-100 group-hover:opacity-100"><MoreVertical className="w-3 h-3" /></button>
+                        {/* Citation du message auquel on répond. */}
+                        {repliedMsg && (
+                          <div className={`mb-1 px-2 py-1 rounded-lg border-s-2 text-start ${isSentByMe ? 'bg-[#FAF8FD]/15 border-[#EBE4FB]' : 'bg-[#F5F2FD] dark:bg-white/5 border-[#7C3AED] dark:border-[#B9A2F1]'}`}>
+                            <p className={`text-[9px] font-bold truncate ${isSentByMe ? 'opacity-90' : 'text-[#7C3AED] dark:text-[#B9A2F1]'}`}>{repliedMsg.senderId === currentUser.id ? t('you') : (interlocutor?.username || t('author'))}</p>
+                            <p className="text-[10px] opacity-80 truncate">{messagePreview(repliedMsg)}</p>
+                          </div>
+                        )}
+
+                        {msg.content.startsWith(CHAT_SHARE_PREFIX) ? <SharedChatContent content={msg.content} stories={stories} onSelectStory={openStory} renderCaption={caption => renderMessageText(caption, true)} /> : isVoiceStr ? (
+                          <VoicePlayerMockup
+                            durationStr={msg.content.match(/Note Vocale - ([\d:]+)/)?.[1] || '0:05'}
+                            isSentByMe={isSentByMe}
+                            audioUrl={msg.content.match(/\|(https?:\/\/[^\]]+)\]/)?.[1]}
+                          />
+                        ) : (
+                          <p className="text-sm leading-relaxed break-words pe-1 text-start">
+                            {renderMessageText(msg.content, true)}
+                          </p>
+                        )}
+
+                        <div className={`flex items-center justify-end space-x-1 mt-1 text-[9px] font-mono ${
+                          isSentByMe ? 'text-[#D7C9F7]' : 'text-[#8A7A68]'
+                        }`}>
+                          {msg.editedAt && <span className="italic opacity-80">{t('badges.edited')}</span>}
+                          <span>
+                            {formatDate(msg.date, { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                          {isSentByMe && <MessageTicks isDelivered={msg.isDelivered} isRead={msg.isRead} />}
+                        </div>
+
+                        {!!msg.reactions?.length && <div aria-label={t('reactions.label')} className="flex flex-wrap gap-1.5 mt-1.5">
+                          {msg.reactions.map(reaction => <button type="button" key={reaction.emoji} disabled={reactionBusy} aria-label={t('reactions.item', { emoji: reaction.emoji, count: reaction.count })} aria-pressed={!!reaction.userIds?.includes(currentUser.id)} onClick={() => void reactDirectMessage(msg, reaction.emoji)} className={`rounded-full border px-2 py-0.5 text-xs ${reaction.userIds?.includes(currentUser.id) ? 'border-[#7C3AED] bg-[#F5F2FD] text-[#241A14] dark:bg-[#7C3AED]/25 dark:text-[#F1E8DA]' : 'border-[#ECE7F3] bg-[#FAF8FD] text-[#241A14] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#F1E8DA]'}`}>{reaction.emoji} {reaction.count}</button>)}
+                        </div>}
+                      </div>
+                    </div>
+                    </React.Fragment>
+                  );
+                })
+              )
+            )}
+    </>
+  );
+}

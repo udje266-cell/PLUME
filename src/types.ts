@@ -253,6 +253,8 @@ export interface AppNotification {
   excerpt?: string;
   conversationId?: string;
   groupId?: string;
+  /** Modele de texte serveur ({ key, vars }) : traduit a l'affichage (notificationText). */
+  params?: unknown;
 }
 
 export type GroupRole = 'owner' | 'admin' | 'moderator' | 'member';
