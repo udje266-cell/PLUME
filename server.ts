@@ -17,9 +17,9 @@ import { prisma } from './src/server/prisma';
 import { normalizeStoryLanguage, isTranslationLanguage, type TranslationLanguage } from './src/utils/storyLanguage';
 import { chapterContentHash, splitIntoChunks, preserveEdgeWhitespace, translationSystemPrompt, cleanModelOutput } from './src/server/translation';
 import { registerLibraryRoutes } from './src/server/library';
-import { registerChatRoutes, hydrateDirectMessages, validateChatShare } from './src/server/chat';
+import { registerChatRoutes, hydrateDirectMessages, validateChatShare, olderMessagesCursor, MESSAGE_PAGE_ORDER } from './src/server/chat';
 import { messagePreview } from './src/utils/inbox';
-import { parseChatShare } from './src/utils/chatContent';
+import { isEditableChatText, parseChatShare } from './src/utils/chatContent';
 import { redis } from './src/server/redis';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { recommendStories, weightsForDiscovery, explorationRatioForDiscovery } from './src/utils/recommendation';
@@ -4695,15 +4695,13 @@ export async function createServerInstance() {
       // format (tableau des 500 derniers) pour les clients non mis a jour.
       const paged = req.query.paged === '1';
       const limit = Math.min(500, Math.max(1, parseInt(String(req.query.limit || (paged ? 80 : 500)), 10) || 80));
-      const beforeDate = req.query.before ? new Date(String(req.query.before)) : null;
-      const where: any = { conversationId: req.params.id };
-      if (beforeDate && !isNaN(beforeDate.getTime())) where.createdAt = { lt: beforeDate };
+      const where: any = { conversationId: req.params.id, ...olderMessagesCursor(req.query.before, req.query.beforeId) };
       const rows = await prisma.message.findMany({
         where,
         include: {
           sender: { select: SAFE_USER_SELECT }, reactions: true
         },
-        orderBy: { createdAt: 'desc' },
+        orderBy: MESSAGE_PAGE_ORDER,
         take: limit + 1,
       });
       const hasMore = rows.length > limit;
@@ -4951,6 +4949,7 @@ export async function createServerInstance() {
       const content = String(req.body?.content || '').trim();
       if (!content) return res.status(400).json({ error: 'Contenu vide.' });
       if (content.length > 2000) return res.status(400).json({ error: 'Message trop long.' });
+      if (!isEditableChatText(msg.content) || !isEditableChatText(content)) return res.status(400).json({ error: 'Seuls les messages texte peuvent être modifiés.' });
       const shareError = await validateChatShare(prisma, content);
       if (shareError) return res.status(400).json({ error: shareError });
       const updated = await prisma.message.update({ where: { id: req.params.id }, data: { content, editedAt: new Date() }, include: { sender: { select: SAFE_USER_SELECT }, reactions: true } });
@@ -5096,13 +5095,11 @@ export async function createServerInstance() {
       // Pagination identique aux conversations 1-a-1 (?paged=1&limit&before).
       const paged = req.query.paged === '1';
       const limit = Math.min(500, Math.max(1, parseInt(String(req.query.limit || (paged ? 80 : 500)), 10) || 80));
-      const beforeDate = req.query.before ? new Date(String(req.query.before)) : null;
-      const where: any = { groupId: req.params.id };
-      if (beforeDate && !isNaN(beforeDate.getTime())) where.createdAt = { lt: beforeDate };
+      const where: any = { groupId: req.params.id, ...olderMessagesCursor(req.query.before, req.query.beforeId) };
       const rows = await prisma.groupMessage.findMany({
         where,
         include: { sender: { select: SAFE_USER_SELECT }, reactions: true },
-        orderBy: { createdAt: 'desc' },
+        orderBy: MESSAGE_PAGE_ORDER,
         take: limit + 1,
       });
       const hasMore = rows.length > limit;
@@ -5146,7 +5143,10 @@ export async function createServerInstance() {
         include: { sender: { select: SAFE_USER_SELECT }, reactions: true },
       });
       await prisma.readingGroup.update({ where: { id: req.params.id }, data: { updatedAt: new Date() } });
-      const serialized = serializeGroupMessage(message);
+      // clientId : id temporaire de l'affichage optimiste, renvoye tel quel pour
+      // que les appareils de l'expediteur dedupliquent sans doublon.
+      const clientId = typeof req.body?.clientId === 'string' && /^[\w-]{1,64}$/.test(req.body.clientId) ? req.body.clientId : undefined;
+      const serialized = { ...serializeGroupMessage(message), ...(clientId ? { clientId } : {}) };
       group.members.forEach((m) => io.to(`user:${m.id}`).emit('new_group_message', serialized));
 
       // Notification + push aux AUTRES membres (l'app peut etre fermee).
@@ -5279,6 +5279,7 @@ export async function createServerInstance() {
       if (Date.now() - new Date(msg.createdAt).getTime() > 5 * 60 * 1000) {
         return res.status(403).json({ error: 'Delai depasse (5 min) pour modifier' });
       }
+      if (!isEditableChatText(msg.content) || !isEditableChatText(content)) return res.status(400).json({ error: 'Seuls les messages texte peuvent être modifiés.' });
       const shareError = await validateChatShare(prisma, content);
       if (shareError) return res.status(400).json({ error: shareError });
       if (parseChatShare(content)) {

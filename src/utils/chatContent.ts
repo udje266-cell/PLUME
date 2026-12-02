@@ -23,3 +23,14 @@ export const chatSharePreview = (content: string): string | null => {
   const share = parseChatShare(content);
   return !share ? 'Pièce jointe indisponible' : share.kind === 'book' ? '📖 Livre partagé' : share.kind === 'photo' ? '📷 Photo' : `📎 ${share.name}`;
 };
+
+const VOICE_NOTE_PREFIX = '[🎙️ Note Vocale';
+const POLL_PREFIX = '[poll]';
+const STICKER_PREFIX = '[sticker]';
+/**
+ * Seuls les messages TEXTE se modifient : une note vocale, un sticker, une
+ * piece jointe ou un sondage (votes deja exprimes) ne doivent jamais etre
+ * reecrits, ni un texte transforme en l'un d'eux.
+ */
+export const isEditableChatText = (content: string): boolean =>
+  !!content && ![CHAT_SHARE_PREFIX, VOICE_NOTE_PREFIX, POLL_PREFIX, STICKER_PREFIX].some(prefix => content.startsWith(prefix));

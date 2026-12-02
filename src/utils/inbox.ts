@@ -1,5 +1,5 @@
 import type { Conversation, Message } from '../types';
-import { chatSharePreview } from './chatContent';
+import { CHAT_SHARE_PREFIX, parseChatShare } from './chatContent';
 import i18n from '../i18n';
 import { formatDate } from '../i18n/format';
 
@@ -13,8 +13,14 @@ export const inboxTimestamp = (date?: string | null) => date && Number.isFinite(
 export function messagePreview(message?: Pick<Message, 'content' | 'deletedForEveryone'>): string {
   if (!message) return i18n.t('system:inbox.startConversation');
   if (message.deletedForEveryone) return i18n.t('system:inbox.deleted');
-  const shared = chatSharePreview(message.content);
-  if (shared) return shared;
+  // Apercu de piece jointe TRADUIT (chatSharePreview renvoie du francais fige).
+  if (message.content.startsWith(CHAT_SHARE_PREFIX)) {
+    const share = parseChatShare(message.content);
+    if (!share) return i18n.t('system:inbox.attachmentUnavailable');
+    if (share.kind === 'book') return i18n.t('system:inbox.sharedBook');
+    if (share.kind === 'photo') return i18n.t('system:inbox.photo');
+    return `📎 ${share.name}`;
+  }
   if (message.content.startsWith('[poll]')) return i18n.t('system:inbox.poll');
   if (message.content.startsWith('[sticker]')) return i18n.t('system:inbox.sticker');
   if (message.content.startsWith('[🎙️ Note Vocale')) return i18n.t('system:inbox.voiceNote');
@@ -56,4 +62,16 @@ export function formatInboxDate(value?: string | null, now = new Date()): string
   const yesterday = new Date(now); yesterday.setDate(yesterday.getDate() - 1);
   if (sameDay(date, yesterday)) return i18n.t('system:inbox.yesterday');
   return formatDate(date, { day: 'numeric', month: 'short', ...(date.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
+}
+
+/**
+ * Conversations dont TOUS les messages charges sont masques « pour moi » alors
+ * que des messages plus anciens existent peut-etre : il faut charger la page
+ * precedente pour afficher le dernier message reellement visible en apercu.
+ * `hasMore[id] === false` : historique complet, inutile d'insister.
+ */
+export function conversationsNeedingOlderPreview(conversations: Conversation[], hidden: ReadonlySet<string>, hasMore: Record<string, boolean> = {}): string[] {
+  return conversations
+    .filter(conversation => (conversation.messages || []).length > 0 && hasMore[conversation.id] !== false && !lastVisibleMessage(conversation, hidden))
+    .map(conversation => conversation.id);
 }

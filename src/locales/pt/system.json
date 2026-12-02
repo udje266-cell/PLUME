@@ -7,7 +7,11 @@
     "voiceNote": "🎙️ Mensagem de voz",
     "spoiler": "Spoiler",
     "deletedAccount": "Conta excluída",
-    "yesterday": "Ontem"
+    "yesterday": "Ontem",
+    "sharedBook": "📖 Livro partilhado",
+    "photo": "📷 Foto",
+    "attachmentUnavailable": "Anexo indisponível",
+    "newMessage": "Nova mensagem"
   },
   "levels": {
     "legend": "Lenda do Arquipélago",

@@ -45,3 +45,17 @@ export function registerChatRoutes(app: Express, prisma: PrismaClient, requireAu
     }
   });
 }
+
+/**
+ * Curseur STABLE (createdAt, id) pour la pagination des anciens messages :
+ * avec `createdAt < before` seul, des messages de meme horodatage que la
+ * limite etaient sautes. Renvoie le filtre Prisma a fusionner dans `where`.
+ */
+export function olderMessagesCursor(before: unknown, beforeId: unknown): Record<string, unknown> {
+  if (typeof before !== 'string' || !before) return {};
+  const date = new Date(before);
+  if (Number.isNaN(date.getTime())) return {};
+  if (typeof beforeId !== 'string' || !beforeId) return { createdAt: { lt: date } };
+  return { OR: [{ createdAt: { lt: date } }, { createdAt: date, id: { lt: beforeId } }] };
+}
+export const MESSAGE_PAGE_ORDER = [{ createdAt: 'desc' as const }, { id: 'desc' as const }];

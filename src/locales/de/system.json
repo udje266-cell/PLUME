@@ -7,7 +7,11 @@
     "voiceNote": "🎙️ Sprachnachricht",
     "spoiler": "Spoiler",
     "deletedAccount": "Gelöschtes Konto",
-    "yesterday": "Gestern"
+    "yesterday": "Gestern",
+    "sharedBook": "📖 Geteiltes Buch",
+    "photo": "📷 Foto",
+    "attachmentUnavailable": "Anhang nicht verfügbar",
+    "newMessage": "Neue Nachricht"
   },
   "levels": {
     "legend": "Legende des Archipels",

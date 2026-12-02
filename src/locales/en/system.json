@@ -7,7 +7,11 @@
     "voiceNote": "🎙️ Voice note",
     "spoiler": "Spoiler",
     "deletedAccount": "Deleted account",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "sharedBook": "📖 Shared book",
+    "photo": "📷 Photo",
+    "attachmentUnavailable": "Attachment unavailable",
+    "newMessage": "New message"
   },
   "levels": {
     "legend": "Legend of the Archipelago",

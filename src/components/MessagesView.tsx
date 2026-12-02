@@ -2,8 +2,8 @@ import LiveReadingProgress from './LiveReadingProgress';
 import MessagesInbox from './MessagesInbox';
 import SharedChatContent from './SharedChatContent';
 import ConversationMenu from './ConversationMenu';
-import { CHAT_SHARE_PREFIX, CHAT_REACTIONS, CHAT_DOCUMENT_TYPES, CHAT_FILE_LIMIT, encodeChatShare, parseChatShare, type ChatShare } from '../utils/chatContent';
-import { messagePreview } from '../utils/inbox';
+import { CHAT_SHARE_PREFIX, CHAT_REACTIONS, CHAT_DOCUMENT_TYPES, CHAT_FILE_LIMIT, encodeChatShare, parseChatShare, isEditableChatText, type ChatShare } from '../utils/chatContent';
+import { conversationsNeedingOlderPreview, messagePreview } from '../utils/inbox';
 import { useTranslation, Trans } from 'react-i18next';
 import i18n, { getCurrentLanguage } from '../i18n';
 import { formatDate, formatNumber } from '../i18n/format';
@@ -14,6 +14,7 @@ import { formatDate, formatNumber } from '../i18n/format';
 
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { Capacitor } from '@capacitor/core';
 import {
   Send,
   MessageSquare,
@@ -775,7 +776,7 @@ export default function MessagesView({
   const startLongPress = (msg: Message) => { longPressRef.current = setTimeout(() => setActionMsg(msg), 480); };
   const cancelLongPress = () => { if (longPressRef.current) { clearTimeout(longPressRef.current); longPressRef.current = null; } };
   // Un message peut être modifié s'il est à moi, en texte, et envoyé il y a < 5 min.
-  const canEdit = (m: Message) => m.senderId === currentUser.id && !m.deletedForEveryone && !parseSticker(m.content) && !m.content.startsWith(CHAT_SHARE_PREFIX) && !m.content.startsWith('[🎙️ Note Vocale') && (Date.now() - new Date(m.date || m.createdAt || 0).getTime() < 5 * 60 * 1000);
+  const canEdit = (m: Message) => m.senderId === currentUser.id && !m.deletedForEveryone && !parseSticker(m.content) && isEditableChatText(m.content) && (Date.now() - new Date(m.date || m.createdAt || 0).getTime() < 5 * 60 * 1000);
   // « Supprimer pour tout le monde » : possible uniquement sur ses propres
   // messages et dans les 6 minutes suivant l'envoi.
   const canDeleteForEveryone = (m: Message) => m.senderId === currentUser.id && !m.deletedForEveryone && (Date.now() - new Date(m.date || m.createdAt || 0).getTime() < 6 * 60 * 1000);
@@ -801,6 +802,19 @@ export default function MessagesView({
   useEffect(() => { autoSizeMessageInput(); }, [messageText]);
 
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
+
+  // Apercu de la liste : si le dernier message charge a ete supprime « pour
+  // moi », on charge la page precedente jusqu'a trouver un message visible.
+  const previewRequestedRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    for (const id of conversationsNeedingOlderPreview(conversations, deletedForMe, convHasMore)) {
+      const oldest = conversations.find(c => c.id === id)?.messages?.[0]?.id;
+      const key = `${id}:${oldest}`;
+      if (previewRequestedRef.current.has(key)) continue;
+      previewRequestedRef.current.add(key);
+      void onLoadOlderConversation?.(id);
+    }
+  }, [conversations, deletedForMe, convHasMore, onLoadOlderConversation]);
   const composingThread = activeGroupId ? `group:${activeGroupId}` : `dm:${activeConversationId}`;
   const composingThreadRef = useRef(composingThread); composingThreadRef.current = composingThread;
   useEffect(() => { setMessageText(''); setReplyTo(null); setEditingMsg(null); setPendingShare(null); setSpoilerMode(false); setThreadError(''); setShowAttachments(false); setAttachmentProgress(null); setShowConversationMenu(false); setShowBookPicker(false); setSendingMessage(false); }, [composingThread]);
@@ -1243,6 +1257,66 @@ export default function MessagesView({
       setMobileShowThread(true);
     }
   }, [activeConversationId]);
+
+  // Fermeture UNIQUE du fil (bouton retour de l'en-tete, retour Android,
+  // retour navigateur). Avant, le retour Android passait par App qui vidait
+  // activeConversationId SANS fermer le fil local (mobileShowThread restait
+  // vrai) : on retombait sur un fil vide « Ta conversation commence ici ».
+  const closeThread = React.useCallback(() => {
+    setMobileShowThread(false);
+    setActiveGroupId(null);
+    setActiveConversationId('');
+  }, [setActiveConversationId]);
+
+  // Fil ouvert mais plus rien a afficher (conversation supprimee / videe de
+  // l'exterieur) : on revient a la liste plutot que d'afficher un fil fantome.
+  useEffect(() => {
+    if (mobileShowThread && !activeConversationId && !activeGroupId) setMobileShowThread(false);
+  }, [mobileShowThread, activeConversationId, activeGroupId]);
+
+  // Retour physique Android (App emet `plume-back`, annulable) : la
+  // messagerie consomme le retour tant qu'un fil est ouvert sur mobile.
+  const threadOpenOnMobile = isMobile && mobileShowThread;
+  // Le retour ferme d'abord la surcouche ouverte dans le fil (reglages du club,
+  // menu, actions d'un message, panneaux), puis le fil lui-meme.
+  const backInThreadRef = useRef<() => void>(() => {});
+  backInThreadRef.current = () => {
+    if (showGroupSettings) { setShowGroupSettings(false); return; }
+    if (showConversationMenu) { setShowConversationMenu(false); return; }
+    if (actionMsg) { setActionMsg(null); return; }
+    if (showAttachments || showEmojiPicker || showStickers || showBookPicker || showBgPicker) {
+      setShowAttachments(false); setShowEmojiPicker(false); setShowStickers(false); setShowBookPicker(false); setShowBgPicker(false);
+      return;
+    }
+    closeThread();
+  };
+  useEffect(() => {
+    if (!threadOpenOnMobile) return;
+    const onBack = (e: Event) => { e.preventDefault(); backInThreadRef.current(); };
+    window.addEventListener('plume-back', onBack);
+    return () => window.removeEventListener('plume-back', onBack);
+  }, [threadOpenOnMobile, closeThread]);
+
+  // Retour NAVIGATEUR (web/PWA) : une entree d'historique est poussee a
+  // l'ouverture du fil ; « precedent » la retire et ramene a la liste.
+  const threadHistoryOpenRef = useRef(false);
+  useEffect(() => {
+    if (!threadOpenOnMobile || Capacitor.isNativePlatform()) return;
+    threadHistoryOpenRef.current = true;
+    const hasMarker = () => !!(window.history.state as { plumeChat?: boolean } | null)?.plumeChat;
+    if (!hasMarker()) window.history.pushState({ ...(window.history.state || {}), plumeChat: true }, '');
+    const onPop = () => { if (!hasMarker()) closeThread(); };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      threadHistoryOpenRef.current = false;
+      // Fermeture par l'app (bouton, retour Android, changement d'onglet) : on
+      // retire l'entree poussee. Differe pour ignorer le double montage StrictMode.
+      window.setTimeout(() => {
+        if (!threadHistoryOpenRef.current && hasMarker()) window.history.back();
+      }, 0);
+    };
+  }, [threadOpenOnMobile, closeThread]);
 
   const visibleConversation = !activeGroupId && (!isMobile || mobileShowThread) ? activeConversationId : '';
   useEffect(() => {
@@ -1788,11 +1862,7 @@ export default function MessagesView({
             <div className="flex items-center space-x-3 min-w-0">
               {/* Back mobile button */}
               <button 
-                onClick={() => {
-                  setMobileShowThread(false);
-                  setActiveGroupId(null);
-                  setActiveConversationId('');
-                }}
+                onClick={closeThread}
                 className="h-11 w-11 -ms-2 flex items-center justify-center md:hidden hover:bg-[#F5F2FD] dark:hover:bg-white/10 rounded-full text-[#241A14] dark:text-[#F1E8DA] me-1"
                 title={t('backToList')} aria-label={t('backToList')}
               >

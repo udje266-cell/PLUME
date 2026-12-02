@@ -7,7 +7,11 @@
     "voiceNote": "🎙️ Nota de voz",
     "spoiler": "Spoiler",
     "deletedAccount": "Cuenta eliminada",
-    "yesterday": "Ayer"
+    "yesterday": "Ayer",
+    "sharedBook": "📖 Libro compartido",
+    "photo": "📷 Foto",
+    "attachmentUnavailable": "Archivo adjunto no disponible",
+    "newMessage": "Nuevo mensaje"
   },
   "levels": {
     "legend": "Leyenda del Archipiélago",

@@ -41,7 +41,9 @@ import AchievementsView from './components/AchievementsView';
 import HomeView from './components/HomeView';
 import LibraryView from './components/LibraryView';
 import type { ReadingStatus } from './utils/library';
-import { messagePreview } from './utils/inbox';
+import { messagePreview, unreadMessages } from './utils/inbox';
+import { mergeIncomingGroupMessage } from './utils/groupMessages';
+import i18n from './i18n';
 import AuthView from './components/AuthView';
 import CallOverlay from './components/CallOverlay';
 import GroupCallOverlay from './components/GroupCallOverlay';
@@ -153,7 +155,7 @@ function mergeMessageLists(a: Message[], b: Message[]): Message[] {
     map.set(m.id, { ...(map.get(m.id) || {}), ...m } as Message);
   });
   const ts = (m: Message) => new Date(m.date || m.createdAt || 0).getTime();
-  return Array.from(map.values()).sort((x, y) => ts(x) - ts(y));
+  return Array.from(map.values()).sort((x, y) => ts(x) - ts(y) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
 }
 
 export default function App() {
@@ -421,7 +423,7 @@ export default function App() {
     if (!currentUser) return false;
     // Affichage OPTIMISTE : on montre le message tout de suite, puis on remplace
     // par la version serveur (ou on annule en cas d'echec).
-    const tempId = `gmsg_temp_${Date.now()}`;
+    const tempId = `gmsg_temp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const optimistic: GroupMessage = {
       id: tempId, groupId, senderId: currentUser.id,
       senderName: currentUser.username, senderAvatar: currentUser.avatar || '',
@@ -434,7 +436,7 @@ export default function App() {
       const res = await fetch(`/api/groups/${groupId}/messages`, {
         method: 'POST',
         headers: authHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ content, replyToId: replyToId || undefined, isAnnouncement: !!isAnnouncement }),
+        body: JSON.stringify({ content, replyToId: replyToId || undefined, isAnnouncement: !!isAnnouncement, clientId: tempId }),
       });
       if (!res.ok) {
         setGroupMessages((prev) => prev.filter((m) => m.id !== tempId));
@@ -443,10 +445,7 @@ export default function App() {
         return false;
       }
       const msg: GroupMessage = await res.json();
-      setGroupMessages((prev) => {
-        const withoutTemp = prev.filter((m) => m.id !== tempId);
-        return withoutTemp.some((m) => m.id === msg.id) ? withoutTemp : [...withoutTemp, msg];
-      });
+      setGroupMessages((prev) => mergeIncomingGroupMessage(prev, { ...msg, clientId: tempId }));
       setGroups((prev) => prev.map((g) => (g.id === groupId ? { ...g, lastMessage: msg.content, lastMessageDate: msg.date } : g)));
       return true;
     } catch (e) {
@@ -614,7 +613,7 @@ export default function App() {
     const oldest = conv?.messages?.[0];
     const before = oldest ? (oldest.createdAt || oldest.date) : '';
     try {
-      const res = await fetch(`/api/conversations/${conversationId}/messages?paged=1&limit=60${before ? `&before=${encodeURIComponent(before)}` : ''}`, { headers: authHeaders() });
+      const res = await fetch(`/api/conversations/${conversationId}/messages?paged=1&limit=60${before ? `&before=${encodeURIComponent(before)}&beforeId=${encodeURIComponent(oldest!.id)}` : ''}`, { headers: authHeaders() });
       if (!res.ok) return;
       const data = await res.json();
       const older = (data.messages || []).map((m: any) => ({ ...m, date: m.createdAt }));
@@ -627,10 +626,11 @@ export default function App() {
 
   const loadOlderGroupMessages = async (groupId: string) => {
     const list = groupMessages.filter(m => m.groupId === groupId)
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime() || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     const before = list[0]?.date || '';
+    const beforeId = list[0]?.id || '';
     try {
-      const res = await fetch(`/api/groups/${groupId}/messages?paged=1&limit=60${before ? `&before=${encodeURIComponent(before)}` : ''}`, { headers: authHeaders() });
+      const res = await fetch(`/api/groups/${groupId}/messages?paged=1&limit=60${before ? `&before=${encodeURIComponent(before)}&beforeId=${encodeURIComponent(beforeId)}` : ''}`, { headers: authHeaders() });
       if (!res.ok) return;
       const data = await res.json();
       const older: GroupMessage[] = data.messages || [];
@@ -953,7 +953,7 @@ export default function App() {
       // message reçu, sauf si on est déjà dans la conversation au premier plan.
       if (!(isCurrentActive && document.visibilityState === 'visible') && isNotifCategoryEnabled('dms')) {
         playNotificationSound('message');
-        const senderName = message.sender?.username || message.senderName || 'Nouveau message';
+        const senderName = message.sender?.username || message.senderName || i18n.t('system:inbox.newMessage');
         const preview = messagePreview(message);
         showAppNotification('message', { title: senderName, body: preview, conversationId: message.conversationId });
       }
@@ -1165,11 +1165,13 @@ export default function App() {
     socket.on('new_group_message', (msg: GroupMessage) => {
       // Notre propre message est deja affiche de facon optimiste (et remplace par
       // la reponse du POST) : on l'ignore ici pour eviter tout doublon transitoire.
+      // Notre propre message (cet appareil OU un autre du meme compte) : fusion
+      // par clientId avec le message optimiste -> visible partout, sans doublon.
+      setGroupMessages((prev) => mergeIncomingGroupMessage(prev, msg));
       if (msg.senderId === (currentUser?.id || '')) {
         setGroups((prev) => prev.map((g) => (g.id === msg.groupId ? { ...g, lastMessage: msg.content, lastMessageDate: msg.date } : g)));
         return;
       }
-      setGroupMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
       // Badge de non-lus : +1 sur le groupe (MessagesView le remet a zero des
       // que le groupe est ouvert, via onMarkGroupRead).
       setGroups((prev) => prev.map((g) => (g.id === msg.groupId ? { ...g, lastMessage: msg.content, lastMessageDate: msg.date, unreadCount: (g.unreadCount || 0) + 1 } : g)));
@@ -1424,9 +1426,14 @@ export default function App() {
     setLastReadProgress(readUserScopedValue<{ storyId: string; chapterId: string } | null>(getLastReadProgressStorageKey(currentUser.id), 'plume_last_read_progress', null));
   }, [currentUser?.id]);
 
+  const profileReturnTabRef = useRef<'messages' | null>(null);
   const handleOpenDiscussion = async (userId: string) => {
     if (!currentUser?.id || userId === currentUser.id) return;
     setSelectedStoryForReading(null); // Leave reading screen in order to view messages
+    // On quitte le profil consulte : sinon il restait « ouvert » en arriere-plan
+    // et le retour suivant y ramenait au lieu de quitter la messagerie.
+    setViewedUser(null);
+    profileReturnTabRef.current = null;
     setActiveTab('messages');
 
     // Look for an existing 1-to-1 conversation with this user
@@ -1492,12 +1499,21 @@ export default function App() {
     };
   }, [viewedUser?.id, currentUser?.id, activeTab]);
 
+  const closeViewedProfile = () => {
+    setViewedUser(null);
+    if (profileReturnTabRef.current) setActiveTab(profileReturnTabRef.current);
+    profileReturnTabRef.current = null;
+  };
+
   const handleViewUserProfile = (userId: string) => {
     const target = allUsers.find(u => u.id === userId) || (userId === currentUser?.id ? currentUser : null);
     if (target) {
       // Hydrate les stats serveur de cet utilisateur pour afficher ses VRAIS
       // succes (sinon getUserStats ne lit que le local et renvoie tout a zero).
       if ((target as any).stats) hydrateUserStats(target.id, (target as any).stats);
+      // Profil ouvert depuis la messagerie : « retour » doit y ramener (et
+      // rouvrir la conversation, toujours active), pas sur notre propre profil.
+      profileReturnTabRef.current = activeTab === 'messages' ? 'messages' : null;
       setViewedUser(target);
       setSelectedStoryForReading(null); // Leave reading mode when switching to a profile
       setActiveTab('profile');
@@ -1505,12 +1521,14 @@ export default function App() {
     }
     // Absent de l'annuaire local (liste bornee) : on le charge depuis le serveur.
     if (!userId || userId.startsWith('deleted_')) return;
+    const returnTab = activeTab === 'messages' ? 'messages' : null;
     fetch(`/api/users/${encodeURIComponent(userId)}`, { headers: authHeaders() })
       .then(res => (res.ok ? res.json() : null))
       .then((u: User | null) => {
         if (!u || !u.id) return;
         setAllUsers(prev => (prev.some(x => x.id === u.id) ? prev : [...prev, u]));
         if ((u as any).stats) hydrateUserStats(u.id, (u as any).stats);
+        profileReturnTabRef.current = returnTab;
         setViewedUser(u);
         setSelectedStoryForReading(null);
         setActiveTab('profile');
@@ -1621,7 +1639,7 @@ export default function App() {
       if (isSidebarOpen) { setIsSidebarOpen(false); return true; }
       if (selectedStoryForReading) { setSelectedStoryForReading(null); setStartChapterIndex(null); return true; }
       if (selectedStoryForDetail) { setSelectedStoryForDetail(null); return true; }
-      if (viewedUser) { setViewedUser(null); return true; }
+      if (viewedUser) { closeViewedProfile(); return true; }
       // Conversation ouverte en plein écran : on revient à la LISTE des
       // messages (comme WhatsApp), pas à l'accueil.
       if (chatFullscreen) { setChatFullscreen(false); setActiveConversationId(''); return true; }
@@ -1873,8 +1891,10 @@ export default function App() {
 
   // Badge de non-lus : titre d'onglet « (N) PLUME », pastille de favicon et
   // badge d'icône de la PWA installée — synchronisés en temps réel.
-  const unreadMessagesTotal = conversations.reduce((sum, c) => sum + (c.unreadCount || 0), 0)
-    + groups.reduce((sum, g) => sum + (g.unreadCount || 0), 0);
+  // Meme normalisation que la liste (unreadMessages) : badge du bas et filtre
+  // « Non lus » restent coherents meme si un compteur arrive mal forme.
+  const unreadMessagesTotal = conversations.reduce((sum, c) => sum + unreadMessages(c), 0)
+    + groups.reduce((sum, g) => sum + unreadMessages(g), 0);
   useEffect(() => { setUnreadBadge(unreadMessagesTotal); }, [unreadMessagesTotal]);
 
   // Tap sur une notification push → ouvre la messagerie ET la conversation
@@ -4257,7 +4277,7 @@ export default function App() {
                       currentUser={currentUser!}
                       authorCertification={authorCertification}
                       viewedUser={viewedUser}
-                      onBackToMyProfile={() => setViewedUser(null)}
+                      onBackToMyProfile={closeViewedProfile}
                       onStartWriting={() => { setViewedUser(null); setActiveTab('write'); window.scrollTo(0, 0); }}
                       onUpdateProfile={handleUpdateProfile}
                       onUpdateAndVerifyUserStats={handleUpdateAndVerifyUserStats}

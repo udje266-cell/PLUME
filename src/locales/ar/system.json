@@ -7,7 +7,11 @@
     "voiceNote": "🎙️ رسالة صوتية",
     "spoiler": "حرق أحداث",
     "deletedAccount": "حساب محذوف",
-    "yesterday": "أمس"
+    "yesterday": "أمس",
+    "sharedBook": "📖 كتاب مُشارَك",
+    "photo": "📷 صورة",
+    "attachmentUnavailable": "المرفق غير متاح",
+    "newMessage": "رسالة جديدة"
   },
   "levels": {
     "legend": "أسطورة الأرخبيل",
