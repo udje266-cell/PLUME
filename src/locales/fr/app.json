@@ -6,7 +6,7 @@
     "removeFailed": "Retrait impossible.",
     "callUnavailable": "L'appel audio n'est pas disponible (pas de connexion en temps réel).",
     "groupCallUnavailable": "L'appel de groupe n'est pas disponible.",
-    "startConversation": "Impossible de démarrer la conversation : {{reason}}",
+    "startConversation": "Impossible de démarrer la conversation : {{reason}}",
     "profileUpdate": "Impossible de mettre à jour le profil sur le serveur.",
     "profileSaveNetwork": "Erreur de connexion. Le profil n'a pas pu être enregistré.",
     "followNeedsLogin": "Session expirée ou non connectée. Reconnecte-toi pour t’abonner.",
@@ -14,9 +14,9 @@
     "followFailed": "Impossible de s'abonner à cet utilisateur.",
     "followNetwork": "Erreur de connexion. L'abonnement n'a pas pu être enregistré.",
     "blockFailed": "Le blocage n'a pas pu être enregistré. Réessaie.",
-    "commentFailed": "Ton commentaire n'a pas pu être publié (connexion ?). Réessaie.",
-    "replyFailed": "Ta réponse n'a pas pu être publiée (connexion ?). Réessaie.",
-    "commentDeleteFailed": "La suppression du commentaire a échoué (connexion ?). Réessaie.",
+    "commentFailed": "Ton commentaire n'a pas pu être publié (connexion ?). Réessaie.",
+    "replyFailed": "Ta réponse n'a pas pu être publiée (connexion ?). Réessaie.",
+    "commentDeleteFailed": "La suppression du commentaire a échoué (connexion ?). Réessaie.",
     "tomeFailed": "Impossible de créer le tome.",
     "tomeNetwork": "Erreur réseau lors de la création du tome.",
     "messageSend": "Erreur lors de l’envoi du message",
@@ -25,9 +25,9 @@
     "deleteFailed": "Suppression impossible.",
     "deleteFailedNetwork": "Suppression impossible (réseau).",
     "conversationDelete": "La conversation n’a pas pu être supprimée.",
-    "conversationDeleteNetwork": "Erreur de connexion : la conversation n’a pas pu être supprimée.",
+    "conversationDeleteNetwork": "Erreur de connexion : la conversation n’a pas pu être supprimée.",
     "requestFailed": "La demande n’a pas pu être traitée.",
-    "requestFailedNetwork": "Erreur de connexion : la demande n’a pas pu être traitée.",
+    "requestFailedNetwork": "Erreur de connexion : la demande n’a pas pu être traitée.",
     "conversationCreate": "Erreur de création de conversation",
     "storyDeleteFailed": "La suppression a échoué. Réessaie.",
     "ageRestricted": "Accès refusé. Cette œuvre est classée {{rating}} et tu as {{age}} ans.",
@@ -50,15 +50,15 @@
     "storyUnfeatured": "Récit retiré de la une.",
     "banFailed": "La suspension a échoué.",
     "banned": "Compte suspendu. La connexion est bloquée et ses œuvres ont été dépubliées.",
-    "banNetwork": "Erreur de connexion : la suspension n'a pas pu être appliquée.",
+    "banNetwork": "Erreur de connexion : la suspension n'a pas pu être appliquée.",
     "unbanFailed": "La réactivation a échoué.",
     "unbanned": "Compte réactivé. L'utilisateur peut de nouveau se connecter.",
-    "unbanNetwork": "Erreur de connexion : la réactivation n'a pas pu être appliquée."
+    "unbanNetwork": "Erreur de connexion : la réactivation n'a pas pu être appliquée."
   },
   "banner": {
     "offline": "Hors ligne — lecture des livres téléchargés disponible",
-    "pending": "actions en attente : {{count}}",
-    "syncing": "Synchronisation… actions en attente : {{count}}"
+    "pending": "actions en attente : {{count}}",
+    "syncing": "Synchronisation… actions en attente : {{count}}"
   },
   "waking": {
     "title": "PLUME s'étire…",
@@ -85,11 +85,11 @@
   "reconnect": "Se reconnecter",
   "crash": {
     "title": "Une erreur est survenue",
-    "body": "L'application a rencontré un problème d'affichage. Recharge la page ; si cela persiste, envoie-nous le message ci-dessous."
+    "body": "L'application a rencontré un problème d'affichage. Recharge la page ; si cela persiste, envoie-nous le message ci-dessous."
   },
   "fatal": {
     "title": "Démarrage impossible",
-    "body": "Recharge l'application ; si cela persiste, envoie-nous ce message.",
+    "body": "Recharge l'application ; si cela persiste, envoie-nous ce message.",
     "rejected": "Promesse rejetée"
   },
   "reader": {

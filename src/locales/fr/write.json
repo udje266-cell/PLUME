@@ -9,34 +9,34 @@
     "defaultTitle": "Tome {{n}}",
     "titleCount": "Tomes ({{count}})",
     "chapterCount": "{{count}} ch.",
-    "renamePrompt": "Renommer le tome :",
+    "renamePrompt": "Renommer le tome :",
     "rename": "Renommer",
-    "deleteConfirm": "Supprimer « {{title}} » ? Ses chapitres seront conservés (remis hors tome).",
+    "deleteConfirm": "Supprimer « {{title}} » ? Ses chapitres seront conservés (remis hors tome).",
     "none": "Hors tome",
-    "hint": "Optionnel : regroupe tes chapitres en volumes (Tome 1, Tome 2…).",
+    "hint": "Optionnel : regroupe tes chapitres en volumes (Tome 1, Tome 2…).",
     "add": "Ajouter un tome",
-    "titlePlaceholder": "Titre du tome (ex. Tome 1 : L'éveil)",
+    "titlePlaceholder": "Titre du tome (ex. Tome 1 : L'éveil)",
     "create": "Créer",
     "moveChapter": "Ranger ce chapitre dans un tome",
     "emptyTitle": "Crée ton premier tome",
     "emptyDesc": "Cette œuvre est organisée en tomes. Ajoute un tome ci-dessus, puis écris ses chapitres dedans.",
-    "writeIn": "Écrire un chapitre dans « {{title}} »",
+    "writeIn": "Écrire un chapitre dans « {{title}} »",
     "writeChapter": "Écrire un chapitre",
     "empty": "Ce tome est vide. Écris un chapitre pour commencer à le remplir."
   },
   "import": {
     "tooLarge": "Fichier trop lourd (15 Mo maximum).",
     "readFailed": "Impossible de lire ce fichier.",
-    "doneMany": "Chapitres importés en brouillon : {{count}}. Relis-les puis publie-les.",
+    "doneMany": "Chapitres importés en brouillon : {{count}}. Relis-les puis publie-les.",
     "doneOne": "Chapitre importé en brouillon. Relis-le puis publie-le.",
     "failed": "L'import a échoué (aucun chapitre créé).",
     "buttonTitle": "Importer un fichier Word (.docx) ou texte (.txt)",
     "reading": "Lecture…",
     "button": "Importer",
-    "previewTitle": "Importer « {{name}} »",
-    "previewDesc": "Les chapitres sont créés en <b>brouillon</b> : tu les relis et les publies quand tu veux.",
+    "previewTitle": "Importer « {{name}} »",
+    "previewDesc": "Les chapitres sont créés en <b>brouillon</b> : tu les relis et les publies quand tu veux.",
     "storeIn": "Ranger dans",
-    "sections": "📚 Sections détectées dans le document : {{count}}",
+    "sections": "📚 Sections détectées dans le document : {{count}}",
     "importing": "Import…",
     "split": "Découper en chapitres ({{count}})",
     "single": "Importer en 1 seul chapitre"
@@ -50,7 +50,7 @@
   },
   "form": {
     "missingTitle": "Ajoute un titre et un synopsis pour créer ton œuvre.",
-    "createFailed": "Impossible de créer l’œuvre : {{reason}}",
+    "createFailed": "Impossible de créer l’œuvre : {{reason}}",
     "missingGenre": "Choisis au moins un genre pour ton œuvre (il aide les lecteurs à la trouver).",
     "editTitle": "Modifier le projet littéraire",
     "createTitle": "Créer un nouveau projet littéraire",
@@ -63,7 +63,7 @@
     "cover": "Couverture de l'histoire",
     "coverPreview": "Aperçu de la couverture",
     "noImage": "Aucune image",
-    "coverHint": "Ajoute une vraie image de couverture : elle sera rognée au format livre puis envoyée. Sans image, PLUME génère une couverture automatique.",
+    "coverHint": "Ajoute une vraie image de couverture : elle sera rognée au format livre puis envoyée. Sans image, PLUME génère une couverture automatique.",
     "changeCover": "Changer la couverture",
     "importCover": "Importer une couverture",
     "remove": "Retirer",
@@ -79,7 +79,7 @@
     "ambiance": "Ambiance",
     "format": "Format",
     "language": "Langue d'écriture de l'œuvre",
-    "languageHint": "La langue dans laquelle tu écris : les lecteurs d'autres langues pourront demander une traduction.",
+    "languageHint": "La langue dans laquelle tu écris : les lecteurs d'autres langues pourront demander une traduction.",
     "age": "Tranche d'âge autorisée",
     "structure": "Structure de l'œuvre",
     "byChapters": "📖 Par chapitres",
@@ -112,19 +112,19 @@
     "emptyTitle": "Aucun chapitre encore rédigé",
     "emptyDesc": "Commence l'écriture du premier chapitre de ton œuvre.",
     "writeFirst": "Écrire le premier chapitre",
-    "chapterTitle": "Chapitre {{n}} : {{title}}",
+    "chapterTitle": "Chapitre {{n}} : {{title}}",
     "edit": "Modifier",
     "writtenChapters": "Chapitres rédigés ({{count}})"
   },
   "chapterStatus": {
-    "publishedOn": "Publié le {{date}} — vues : {{views}}",
-    "publishedToday": "Publié aujourd’hui — vues : {{views}}",
+    "publishedOn": "Publié le {{date}} — vues : {{views}}",
+    "publishedToday": "Publié aujourd’hui — vues : {{views}}",
     "ready": "Prêt — visible dès que l'œuvre sera mise en ligne",
     "draft": "Brouillon — non visible des lecteurs",
-    "publishConfirm": "Mettre ce chapitre en ligne ? Il deviendra visible des lecteurs et tes abonnés seront notifiés.",
-    "publishConfirmDraftStory": "Publier ce chapitre ? (L'œuvre elle-même n'est pas encore publiée : publie-la pour qu'elle apparaisse.)",
+    "publishConfirm": "Mettre ce chapitre en ligne ? Il deviendra visible des lecteurs et tes abonnés seront notifiés.",
+    "publishConfirmDraftStory": "Publier ce chapitre ? (L'œuvre elle-même n'est pas encore publiée : publie-la pour qu'elle apparaisse.)",
     "publish": "Mettre en ligne",
-    "unpublishConfirm": "Repasser ce chapitre en brouillon ? Il ne sera plus visible des lecteurs.",
+    "unpublishConfirm": "Repasser ce chapitre en brouillon ? Il ne sera plus visible des lecteurs.",
     "unpublish": "Repasser en brouillon",
     "online": "En ligne",
     "readyShort": "Prêt"
@@ -158,16 +158,16 @@
     "desc": "Lecteurs ayant lu chaque chapitre <b>en entier</b> — là où la barre chute, c'est là qu'on décroche.",
     "minutes": "{{n}} min",
     "seconds": "{{n}} s",
-    "summary": "Lecteurs : {{readers}} · complétion {{completion}} %",
+    "summary": "Lecteurs : {{readers}} · complétion {{completion}} %",
     "ch": "Ch. {{n}}",
-    "fullReads": "Lectures : {{count}}",
+    "fullReads": "Lectures : {{count}}",
     "drop": "décrochage",
-    "legend": "« démarrages → terminés » par chapitre + temps de lecture moyen (télémétrie récente). Le repère <b>décrochage</b> marque le chapitre où le plus de lecteurs s'arrêtent. Sans assez de données, on affiche les lectures complètes."
+    "legend": "« démarrages → terminés » par chapitre + temps de lecture moyen (télémétrie récente). Le repère <b>décrochage</b> marque le chapitre où le plus de lecteurs s'arrêtent. Sans assez de données, on affiche les lectures complètes."
   },
   "resonance": {
     "title": "Résonance par manuscrit",
     "empty": "Aucun manuscrit publié à analyser.",
-    "reads": "Lectures : {{count}}"
+    "reads": "Lectures : {{count}}"
   },
   "feedback": {
     "title": "Retours constructifs ({{count}})",
@@ -175,7 +175,7 @@
   },
   "empty": {
     "title": "Ta plume attend de s'exercer",
-    "desc": "Crée ton tout premier manuscrit et invite la communauté à te lire !",
+    "desc": "Crée ton tout premier manuscrit et invite la communauté à te lire !",
     "cta": "Créer mon premier manuscrit"
   },
   "menu": {
@@ -193,7 +193,7 @@
     "takeDown": "Retirer du site"
   },
   "deleteModal": {
-    "title": "Supprimer « {{title}} » ?",
+    "title": "Supprimer « {{title}} » ?",
     "desc": "Cette action est irréversible. L'œuvre, ses chapitres, ses brouillons, ses commentaires et ses statistiques de lecture seront définitivement effacés.",
     "confirm": "Confirmer"
   }

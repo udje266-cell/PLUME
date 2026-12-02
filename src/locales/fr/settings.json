@@ -4,7 +4,7 @@
   "closeSettings": "Fermer les paramètres",
   "searchLabel": "Rechercher dans les paramètres",
   "searchPlaceholder": "Rechercher un réglage",
-  "noResults": "Aucun réglage ne correspond à « {{query}} ».",
+  "noResults": "Aucun réglage ne correspond à « {{query}} ».",
   "groups": {
     "account": "Compte",
     "preferences": "Préférences",
@@ -103,7 +103,7 @@
   },
   "terms": {
     "summary": "Bienvenue sur Plume. En utilisant notre service de diffusion d'histoires, tu acceptes de ne pas publier de plagiat, de respecter le droit d'auteur des créateurs et d'agir avec respect et courtoisie dans les fils de commentaires. Toute œuvre enfreignant nos règles éditoriales sera modérée sans préavis.",
-    "fullVersion": "Version complète : <a>conditions d’utilisation</a>."
+    "fullVersion": "Version complète : <a>conditions d’utilisation</a>."
   },
   "privacyPolicy": {
     "meta": "Version {{version}} · en vigueur le {{date}}",
@@ -123,16 +123,16 @@
     "httpError": "Erreur {{status}}",
     "networkError": "erreur réseau",
     "serverError": "erreur serveur",
-    "exportReady": "Ton export est prêt : le fichier JSON a été téléchargé.",
-    "exportFailed": "L’export a échoué : {{reason}}.",
-    "deleteConfirm": "ATTENTION : veux-tu vraiment supprimer ton compte Plume pour toujours ? Cette opération est irréversible.",
-    "deleted": "Ton compte et tes données ont été supprimés. Au revoir !",
-    "deleteFailed": "La suppression a échoué : {{reason}}. Réessaie plus tard.",
+    "exportReady": "Ton export est prêt : le fichier JSON a été téléchargé.",
+    "exportFailed": "L’export a échoué : {{reason}}.",
+    "deleteConfirm": "ATTENTION : veux-tu vraiment supprimer ton compte Plume pour toujours ? Cette opération est irréversible.",
+    "deleted": "Ton compte et tes données ont été supprimés. Au revoir !",
+    "deleteFailed": "La suppression a échoué : {{reason}}. Réessaie plus tard.",
     "exportTitle": "Télécharger mes données",
     "exportDesc": "Reçois une copie de ton profil, de tes histoires, commentaires, messages envoyés, lectures et réglages, au format JSON. Les mots de passe et jetons de sécurité ne sont jamais inclus.",
     "preparing": "Préparation…",
     "deleteTitle": "Supprimer mon compte",
-    "deleteDesc": "Toutes tes données Plume seront effacées pour toujours : profil, histoires, commentaires, messages et progression.",
+    "deleteDesc": "Toutes tes données Plume seront effacées pour toujours : profil, histoires, commentaires, messages et progression.",
     "deleteAction": "Supprimer définitivement",
     "deletePasswordLabel": "Confirme avec ton mot de passe",
     "deleteCodeLabel": "Code reçu par e-mail",
@@ -146,24 +146,24 @@
     "intro": "Mentions légales, assistance et fiches d'aide de l'application Plume.",
     "reportTitle": "Signaler un problème technique",
     "reportPlaceholder": "Décris le problème rencontré…",
-    "reportSent": "Merci ! Ton rapport a été envoyé à l’équipe PLUME.",
-    "reportFailed": "Le rapport n'a pas pu être envoyé : {{reason}}. Réessaie.",
+    "reportSent": "Merci ! Ton rapport a été envoyé à l’équipe PLUME.",
+    "reportFailed": "Le rapport n'a pas pu être envoyé : {{reason}}. Réessaie.",
     "connection": "connexion",
     "reportEmpty": "Écris une explication avant d'envoyer.",
     "sendToSupport": "Envoyer au support",
     "faqTitle": "Foire aux questions (aide)",
     "hide": "Cacher",
     "show": "Consulter",
-    "faq1q": "Q : Comment ajouter un livre ?",
-    "faq1a": "R : Va dans l’onglet « Écrire » (si ton compte est Auteur) et touche l’icône de plume.",
-    "faq2q": "Q : Les lecteurs voient-ils qui je suis ?",
-    "faq2a": "R : Oui, mais tu peux rendre ton profil privé ou masquer tes abonnés dans « Confidentialité »."
+    "faq1q": "Q : Comment ajouter un livre ?",
+    "faq1a": "R : Va dans l’onglet « Écrire » (si ton compte est Auteur) et touche l’icône de plume.",
+    "faq2q": "Q : Les lecteurs voient-ils qui je suis ?",
+    "faq2a": "R : Oui, mais tu peux rendre ton profil privé ou masquer tes abonnés dans « Confidentialité »."
   },
   "writing": {
     "intro": "Réglages de ton atelier d'écriture.",
     "draftsTitle": "Brouillons",
     "draftsDesc": "Tes œuvres archivées ou non publiées.",
-    "draftsSaved": "Brouillons sauvegardés : {{count}}",
+    "draftsSaved": "Brouillons sauvegardés : {{count}}",
     "confirmDeleteTitle": "Confirmation avant suppression",
     "confirmDeleteDesc": "Demander une confirmation avant de supprimer tes chapitres ou histoires.",
     "overview": "Vue d’ensemble",
@@ -178,7 +178,7 @@
       "dark": "Sombre",
       "sepia": "Sépia"
     },
-    "themeSet": "Thème de la liseuse : {{theme}}",
+    "themeSet": "Thème de la liseuse : {{theme}}",
     "fontSize": "Taille de police",
     "sizes": {
       "small": "Petite (12px)",
@@ -194,18 +194,18 @@
     },
     "fullscreen": "Cacher la barre d'onglets (plein écran)",
     "history": "Historique de lecture",
-    "clearConfirm": "Effacer tout ton historique de lecture ? C'est définitif.",
-    "cleared": "Historique de lecture effacé !",
+    "clearConfirm": "Effacer tout ton historique de lecture ? C'est définitif.",
+    "cleared": "Historique de lecture effacé !",
     "clearFailed": "Échec de l'effacement. Réessaie.",
     "clearAll": "Effacer tout l’historique",
-    "historyPrivate": "Ton historique de lecture est privé : toi seul le vois."
+    "historyPrivate": "Ton historique de lecture est privé : toi seul le vois."
   },
   "notifications": {
     "intro": "Choisis les notifications que tu reçois.",
     "push": "Notifications push",
     "pushDesc": "Recevoir les alertes même app fermée (web / PWA installée).",
     "enabled": "Activées",
-    "blocked": "Bloquées : autorise-les dans le navigateur",
+    "blocked": "Bloquées : autorise-les dans le navigateur",
     "enable": "Activer",
     "sounds": "Sons de notification",
     "soundsDesc": "Active ou coupe les sons, et règle le volume.",
@@ -237,7 +237,7 @@
     "sessions": "Sessions actives",
     "thisDevice": "Cet appareil (session actuelle)",
     "active": "Actif",
-    "singleDevice": "Le suivi multi-appareils n'est pas activé : seule ta session actuelle est affichée.",
+    "singleDevice": "Le suivi multi-appareils n'est pas activé : seule ta session actuelle est affichée.",
     "changePassword": "Changer le mot de passe",
     "currentPassword": "Mot de passe actuel",
     "newPassword": "Nouveau mot de passe",
@@ -249,7 +249,7 @@
     "notVerified": "Non vérifié",
     "blocked": "Comptes bloqués",
     "logoutAll": "Me déconnecter de tous les appareils",
-    "logoutAllConfirm": "Te déconnecter de tous tes autres appareils ? Cet appareil restera connecté.",
+    "logoutAllConfirm": "Te déconnecter de tous tes autres appareils ? Cet appareil restera connecté.",
     "logoutAllSuccess": "Tous tes autres appareils ont été déconnectés.",
     "logoutAllError": "Impossible de déconnecter les autres appareils. Réessaie."
   },
@@ -258,81 +258,81 @@
     "privateProfile": {
       "label": "Profil privé",
       "desc": "Seuls les abonnés que tu acceptes verront tes commentaires et favoris.",
-      "on": "Profil passé en privé !",
-      "off": "Profil de nouveau public !"
+      "on": "Profil passé en privé !",
+      "off": "Profil de nouveau public !"
     },
     "showFollowers": {
       "label": "Afficher mes abonnés",
       "desc": "Permettre aux autres de voir la liste de mes abonnés.",
-      "on": "Abonnés visibles publiquement !",
-      "off": "Abonnés masqués !"
+      "on": "Abonnés visibles publiquement !",
+      "off": "Abonnés masqués !"
     },
     "showFollowing": {
       "label": "Afficher mes abonnements",
       "desc": "Permettre aux autres de parcourir les auteurs que je suis.",
-      "on": "Abonnements visibles publiquement !",
-      "off": "Abonnements masqués !"
+      "on": "Abonnements visibles publiquement !",
+      "off": "Abonnements masqués !"
     },
     "showFriends": {
       "label": "Afficher mes amis",
       "desc": "Permettre aux autres de voir la liste de mes amis.",
-      "on": "Amis visibles publiquement !",
-      "off": "Amis masqués !"
+      "on": "Amis visibles publiquement !",
+      "off": "Amis masqués !"
     },
     "showMentions": {
       "label": "Afficher mes mentions",
       "desc": "Permettre aux autres de voir les mentions que j’ai reçues.",
-      "on": "Mentions visibles publiquement !",
-      "off": "Mentions masquées !"
+      "on": "Mentions visibles publiquement !",
+      "off": "Mentions masquées !"
     },
     "showBooksRead": {
       "label": "Partager mes lectures",
       "desc": "Partager ta lecture en direct et ton nombre de livres terminés. Le partage reste désactivé sur un profil privé.",
-      "on": "Partage des lectures activé !",
-      "off": "Partage des lectures désactivé !"
+      "on": "Partage des lectures activé !",
+      "off": "Partage des lectures désactivé !"
     },
     "showBooksWritten": {
       "label": "Afficher le nombre de livres écrits",
       "desc": "Afficher sur ton profil le nombre de livres que tu as écrits.",
-      "on": "Nombre de livres écrits affiché !",
-      "off": "Nombre de livres écrits masqué !"
+      "on": "Nombre de livres écrits affiché !",
+      "off": "Nombre de livres écrits masqué !"
     },
     "showPalmares": {
       "label": "Afficher mon palmarès",
       "desc": "Afficher ton niveau et tes trophées sur ton profil public. (Visible par défaut)",
-      "on": "Palmarès rendu public !",
-      "off": "Palmarès masqué !"
+      "on": "Palmarès rendu public !",
+      "off": "Palmarès masqué !"
     },
     "showGender": {
       "label": "Afficher mon genre",
       "desc": "Afficher ton genre sur ton profil.",
-      "on": "Genre rendu public !",
-      "off": "Genre masqué !"
+      "on": "Genre rendu public !",
+      "off": "Genre masqué !"
     },
     "showPlumePopularity": {
       "label": "Afficher ma popularité Plume",
       "desc": "Afficher ton niveau de popularité sur ton profil (lectures, mentions, abonnés). (Visible par défaut)",
-      "on": "Popularité Plume rendue publique !",
-      "off": "Popularité Plume masquée !"
+      "on": "Popularité Plume rendue publique !",
+      "off": "Popularité Plume masquée !"
     },
     "showcase": {
       "label": "Afficher la vitrine de mes succès",
       "desc": "Afficher sur ton profil les 3 trophées que tu mets en avant. (Visible par défaut)",
-      "on": "Vitrine des succès activée !",
-      "off": "Vitrine des succès masquée !"
+      "on": "Vitrine des succès activée !",
+      "off": "Vitrine des succès masquée !"
     },
     "allowMessages": {
       "label": "Autoriser les messages privés",
       "desc": "Permettre aux visiteurs de démarrer une conversation privée avec toi.",
-      "on": "Messages privés activés !",
-      "off": "Messages privés restreints !"
+      "on": "Messages privés activés !",
+      "off": "Messages privés restreints !"
     },
     "whoCanFollow": "Qui peut me suivre",
-    "followSaved": "Préférences de suivi enregistrées !",
+    "followSaved": "Préférences de suivi enregistrées !",
     "everyone": "Tout le monde",
     "nobodyFollow": "Personne (bloquer les nouveaux abonnements)",
     "whoCanComment": "Qui peut commenter mes histoires",
-    "commentSaved": "Préférences de commentaires enregistrées !",
+    "commentSaved": "Préférences de commentaires enregistrées !",
     "everyoneLoggedIn": "Tout le monde (lecteurs connectés)",
     "followersOnly": "Mes abonnés uniquement",
     "nobodyComment": "Personne (désactiver les commentaires)"
@@ -348,17 +348,17 @@
     "email": "Adresse e-mail",
     "emailCode": "Code de confirmation reçu par e-mail",
     "emailCodeSent": "Un code à 6 chiffres a été envoyé à la nouvelle adresse pour prouver qu'elle t'appartient.",
-    "adminUnrestricted": "Administrateur : modification sans restriction.",
+    "adminUnrestricted": "Administrateur : modification sans restriction.",
     "emailLocked": "Modifiable à partir du {{date}} (1 fois / 90 jours).",
     "emailRule": "Modifiable une seule fois tous les 90 jours. Un code de confirmation sera envoyé à la nouvelle adresse.",
     "saving": "Enregistrement…",
     "saveChanges": "Enregistrer les modifications",
     "accountType": "Type de compte",
     "roleAlreadyChanged": "Tu as déjà utilisé ton unique changement.",
-    "roleLocked": "Chaque compte Plume est verrouillé sur son type définitif (actuellement : {{role}}).",
+    "roleLocked": "Chaque compte Plume est verrouillé sur son type définitif (actuellement : {{role}}).",
     "roleImposed": "Ce type de compte est imposé pour ce compte.",
     "chooseRole": "Choisis ton type de compte.",
-    "onlyOnce": "Tu ne peux le faire qu’une seule fois !",
+    "onlyOnce": "Tu ne peux le faire qu’une seule fois !",
     "readerDesc": "Découvrir des histoires et écrire des commentaires.",
     "authorDesc": "Écrire et publier tes propres récits.",
     "confirmRole": "Confirmer ce changement unique",
@@ -381,7 +381,7 @@
     "createPasswordAction": "Créer le mot de passe",
     "session": "Session",
     "sessionDesc": "Te déconnecter de cet appareil.",
-    "logoutConfirm": "Te déconnecter de PLUME sur cet appareil ?",
+    "logoutConfirm": "Te déconnecter de PLUME sur cet appareil ?",
     "dangerZone": "Zone dangereuse",
     "dangerDesc": "Toutes tes données Plume seront effacées pour toujours."
   }

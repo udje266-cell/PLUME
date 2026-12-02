@@ -1,17 +1,17 @@
 {
   "toast": {
-    "downloadFailed": "Le téléchargement a échoué (espace insuffisant ?).",
-    "audioFailed": "La lecture audio a échoué : aucune voix n'a pu lire ce passage. Vérifie la synthèse vocale de l'appareil.",
+    "downloadFailed": "Le téléchargement a échoué (espace insuffisant ?).",
+    "audioFailed": "La lecture audio a échoué : aucune voix n'a pu lire ce passage. Vérifie la synthèse vocale de l'appareil.",
     "ttsUnavailable": "La synthèse vocale n'est pas disponible sur cet appareil. Vérifie que la synthèse vocale (Google/Samsung TTS) est installée et activée dans les réglages Android.",
-    "quoteSaved": "Citation sauvegardée dans ton carnet personnel !",
+    "quoteSaved": "Citation sauvegardée dans ton carnet personnel !",
     "selectImage": "Sélectionne une image.",
     "imageTooLarge": "L'image ne doit pas dépasser 6 Mo.",
     "imageLoadFailed": "Impossible de charger cette image comme fond de PlumeCard.",
     "cardSavedGallery": "PlumeCard enregistrée dans ta galerie 🖼️",
     "cardSaveFailed": "Impossible d'enregistrer la PlumeCard. Réessaie dans un instant.",
-    "quoteCopied": "Citation copiée dans le presse-papiers !",
+    "quoteCopied": "Citation copiée dans le presse-papiers !",
     "copyFailed": "Impossible de copier la citation.",
-    "syncFailed": "Action non enregistrée (connexion ?). Réessaie."
+    "syncFailed": "Action non enregistrée (connexion ?). Réessaie."
   },
   "card": {
     "watermark": "PLUME • CITATION D'ARCHIPEL",
@@ -61,7 +61,7 @@
     "noChapterTitle": "Cette histoire n'a pas encore de chapitre publié.",
     "noChapterShort": "Aucun chapitre publié",
     "ownStory": "Cette œuvre n'a pas encore de chapitre publié. Ajoute et publie un chapitre depuis l'onglet Écriture.",
-    "comeBack": "Cette œuvre n'a pas encore de chapitre publié. Reviens bientôt !"
+    "comeBack": "Cette œuvre n'a pas encore de chapitre publié. Reviens bientôt !"
   },
   "header": {
     "displaySettings": "Réglages d’affichage",
@@ -108,8 +108,8 @@
     "tomeChapter": "Tome {{tome}} · Chapitre {{n}}",
     "chapterOf": "Chapitre {{n}} sur {{total}}",
     "readTime": "{{time}} de lecture",
-    "paragraphs": "Paragraphes : {{count}}",
-    "words": "Mots : {{count}}"
+    "paragraphs": "Paragraphes : {{count}}",
+    "words": "Mots : {{count}}"
   },
   "para": {
     "viewComments": "Voir les commentaires de ce paragraphe ({{count}})",
@@ -120,7 +120,7 @@
     "highlight": "Surligner ce passage (visible par toi seul)",
     "addNote": "Ajouter une note personnelle",
     "createCard": "Créer une PlumeCard",
-    "popular": "💬 Passage très apprécié · lecteurs : {{count}}"
+    "popular": "💬 Passage très apprécié · lecteurs : {{count}}"
   },
   "reactions": {
     "title": "S'exprimer sur la plume",
@@ -134,10 +134,10 @@
   "end": {
     "chapterEnd": "✓ Fin du chapitre {{n}} sur {{total}}",
     "nextChapter": "Chapitre suivant",
-    "nextChapterTitled": "Chapitre suivant : {{title}}",
+    "nextChapterTitled": "Chapitre suivant : {{title}}",
     "likedBook": "❤️ Tu aimes ce livre",
     "likeBook": "🤍 J'aime ce livre",
-    "finished": "Tu as terminé « {{title}} » !",
+    "finished": "Tu as terminé « {{title}} » !",
     "thanks": "Merci d'avoir lu jusqu'au bout. Un mot ou un cœur pour {{author}} — c'est ce qui fait écrire la suite.",
     "theAuthor": "l'auteur",
     "liked": "❤️ Aimé",
@@ -181,7 +181,7 @@
     "viewAll": "Voir tout le chapitre ({{count}})",
     "emptyTitle": "Aucun retour pour l'instant",
     "emptyDesc": "Sois le premier à partager tes impressions sur la plume de l'auteur.",
-    "likes": "J'aime : {{count}}",
+    "likes": "J'aime : {{count}}",
     "reply": "Répondre",
     "replyPlaceholder": "Écrire une réponse…",
     "post": "Poster",
@@ -241,7 +241,7 @@
     "immersive": "Mode immersion",
     "immersiveHint": "Plein écran, sans aucune barre. Touche le bouton en haut pour sortir.",
     "audioSection": "Livre audio & ambiance",
-    "audiobookHint": "Écoute le chapitre ; le texte se surligne au fil de la voix.",
+    "audiobookHint": "Écoute le chapitre ; le texte se surligne au fil de la voix.",
     "soundscape": "Ambiance sonore",
     "sounds": {
       "none": "Silence",

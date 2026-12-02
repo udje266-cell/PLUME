@@ -5,20 +5,20 @@
     "evening": "bonsoir {{name}},"
   },
   "header": {
-    "title": "Que veux-tu lire aujourd'hui ?"
+    "title": "Que veux-tu lire aujourd'hui ?"
   },
   "search": {
     "aria": "Rechercher un livre ou un auteur",
-    "placeholder": "Que cherches-tu ?",
+    "placeholder": "Que cherches-tu ?",
     "books": "Livres ({{count}})",
     "accounts": "Comptes ({{count}})",
     "byAuthorGenre": "Par {{author}} · {{genre}}",
     "communityMember": "Membre de la communauté",
-    "noResults": "Aucun résultat pour « {{query}} »."
+    "noResults": "Aucun résultat pour « {{query}} »."
   },
   "section": {
     "seeAll": "Tout voir",
-    "seeAllOf": "Tout voir : {{title}}"
+    "seeAllOf": "Tout voir : {{title}}"
   },
   "book": {
     "discover": "Découvrir {{title}}"
@@ -52,7 +52,7 @@
   },
   "share": {
     "title": "Partager le récit",
-    "text": "« {{title}} » de {{author}} sur PLUME",
+    "text": "« {{title}} » de {{author}} sur PLUME",
     "copy": "Copier",
     "copied": "Copié"
   }

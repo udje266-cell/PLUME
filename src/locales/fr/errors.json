@@ -25,6 +25,6 @@
     "emptyWord": "Le document Word semble vide.",
     "emptyText": "Le fichier texte semble vide.",
     "legacyDoc": "L'ancien format .doc n'est pas géré. Enregistre-le en .docx depuis Word puis réessaie.",
-    "unsupported": "Format non géré. Formats acceptés : .docx (Word) et .txt."
+    "unsupported": "Format non géré. Formats acceptés : .docx (Word) et .txt."
   }
 }

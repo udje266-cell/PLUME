@@ -1,12 +1,12 @@
 {
   "chapterN": "Chapitre {{n}}",
-  "chapterTemplate": "Chapitre {{n}} : ",
+  "chapterTemplate": "Chapitre {{n}} : ",
   "chapterFallback": "Chapitre",
   "placeholder": "Commence ton chapitre…",
-  "draftRestoreConfirm": "Un brouillon non enregistré a été retrouvé pour ce chapitre. Le restaurer ?",
-  "formattingLossConfirm": "Cette action réorganise le texte : la mise en forme (gras / italique / souligné) sera perdue. Continuer ?",
-  "rewriteConfirm": "Remplacer ton texte par la version réécrite ? (Il sera remis en forme en paragraphes.)",
-  "deleteConfirm": "Supprimer ce chapitre ?",
+  "draftRestoreConfirm": "Un brouillon non enregistré a été retrouvé pour ce chapitre. Le restaurer ?",
+  "formattingLossConfirm": "Cette action réorganise le texte : la mise en forme (gras / italique / souligné) sera perdue. Continuer ?",
+  "rewriteConfirm": "Remplacer ton texte par la version réécrite ? (Il sera remis en forme en paragraphes.)",
+  "deleteConfirm": "Supprimer ce chapitre ?",
   "status": {
     "published": "Publié",
     "draft": "Brouillon"
@@ -69,17 +69,17 @@
     "paragraphs": {
       "tooShort": "Écris ou colle d'abord un texte un peu plus long (au moins ~25 mots) pour que l'assistant puisse le découper.",
       "busy": "L’assistant découpe ton texte…",
-      "single": "Le texte forme déjà un seul bloc cohérent : aucun découpage supplémentaire trouvé.",
-      "proposedAi": "Paragraphes proposés par l’IA : {{count}} (à partir de {{words}} mots).",
-      "proposedLocal": "Paragraphes proposés : {{count}} (à partir de {{words}} mots).",
-      "proposed": "Paragraphes proposés : {{count}}."
+      "single": "Le texte forme déjà un seul bloc cohérent : aucun découpage supplémentaire trouvé.",
+      "proposedAi": "Paragraphes proposés par l’IA : {{count}} (à partir de {{words}} mots).",
+      "proposedLocal": "Paragraphes proposés : {{count}} (à partir de {{words}} mots).",
+      "proposed": "Paragraphes proposés : {{count}}."
     },
     "typo": {
       "empty": "Écris d'abord un peu de texte à nettoyer.",
       "busy": "L’assistant nettoie la typographie…",
       "ai": "Typographie corrigée par l’IA. Relis avant d’appliquer.",
-      "none": "Rien à corriger : ta typographie est impeccable.",
-      "changes": "Corrections (ponctuation, espaces, majuscules) : {{count}}.",
+      "none": "Rien à corriger : ta typographie est impeccable.",
+      "changes": "Corrections (ponctuation, espaces, majuscules) : {{count}}.",
       "local": "Typographie nettoyée localement."
     },
     "title": {
@@ -105,19 +105,19 @@
       "tooShort": "Écris au moins une vingtaine de mots à réécrire.",
       "busy": "L’assistant réécrit ton texte…",
       "ai": "Version réécrite par l’IA. Relis avant d’appliquer.",
-      "local": "Amélioration locale : typographie (règles françaises) et structure soignées. Relis avant d’appliquer.",
+      "local": "Amélioration locale : typographie (règles françaises) et structure soignées. Relis avant d’appliquer.",
       "localFallback": "Amélioration locale effectuée. Relis avant d’appliquer."
     }
   },
   "tips": {
-    "longAvg": "Phrases longues en moyenne ({{count}} mots) : coupes-en quelques-unes pour le rythme.",
-    "longSentences": "Phrases de plus de 30 mots : {{count}} — à vérifier.",
-    "repeated": "Mots répétés : {{words}}. Varie le vocabulaire.",
-    "adverbs": "Beaucoup d'adverbes en « -ment » ({{count}}) : préfère des verbes précis.",
-    "weakVerbs": "Verbes faibles fréquents (être/avoir/faire/dire) : cherche des verbes d'action.",
-    "startRepeats": "Plusieurs phrases commencent par « {{word}} » — varie tes ouvertures.",
-    "richness": "Richesse lexicale faible ({{pct}}) : diversifie ton vocabulaire.",
-    "balanced": "Texte équilibré — rien de majeur à signaler. Continue comme ça !"
+    "longAvg": "Phrases longues en moyenne ({{count}} mots) : coupes-en quelques-unes pour le rythme.",
+    "longSentences": "Phrases de plus de 30 mots : {{count}} — à vérifier.",
+    "repeated": "Mots répétés : {{words}}. Varie le vocabulaire.",
+    "adverbs": "Beaucoup d'adverbes en « -ment » ({{count}}) : préfère des verbes précis.",
+    "weakVerbs": "Verbes faibles fréquents (être/avoir/faire/dire) : cherche des verbes d'action.",
+    "startRepeats": "Plusieurs phrases commencent par « {{word}} » — varie tes ouvertures.",
+    "richness": "Richesse lexicale faible ({{pct}}) : diversifie ton vocabulaire.",
+    "balanced": "Texte équilibré — rien de majeur à signaler. Continue comme ça !"
   },
   "stats": {
     "words": "Mots",

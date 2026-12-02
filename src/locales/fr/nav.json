@@ -18,7 +18,7 @@
   },
   "notifications": {
     "title": "Notifications",
-    "unread": "Notifications, non lues : {{count}}",
+    "unread": "Notifications, non lues : {{count}}",
     "subtitle": "suivis, commentaires et likes",
     "markAllRead": "Tout lu",
     "empty": "Aucune notification ici.",
@@ -31,7 +31,7 @@
       "message": "Msg"
     }
   },
-  "writeReaderToast": "Pour publier tes propres récits, passe en compte « Auteur » : Profil → Paramètres → Compte → Type de compte.",
+  "writeReaderToast": "Pour publier tes propres récits, passe en compte « Auteur » : Profil → Paramètres → Compte → Type de compte.",
   "menu": {
     "label": "Menu principal",
     "close": "Fermer le menu",
@@ -51,10 +51,10 @@
     "settings": "Paramètres",
     "privacy": "Confidentialité",
     "help": "Aide & support",
-    "helpToast": "Besoin d’aide ? Écris à l’équipe depuis la Messagerie (compte vérifié de l’administrateur) ou consulte Paramètres › À propos.",
+    "helpToast": "Besoin d’aide ? Écris à l’équipe depuis la Messagerie (compte vérifié de l’administrateur) ou consulte Paramètres › À propos.",
     "darkTheme": "Thème sombre",
     "logoutConfirmLabel": "Confirmer la déconnexion",
-    "logoutQuestion": "Te déconnecter de PLUME ?",
+    "logoutQuestion": "Te déconnecter de PLUME ?",
     "logoutAction": "Se déconnecter",
     "logout": "Déconnexion"
   },

@@ -5,7 +5,7 @@
     "tabReader": "Lecteur",
     "tabAuthor": "Auteur",
     "progress": "{{unlocked}} / {{total}} débloqués",
-    "empty": "Aucun succès débloqué pour le moment. Lis et écris pour en obtenir !",
+    "empty": "Aucun succès débloqué pour le moment. Lis et écris pour en obtenir !",
     "notYet": "Pas encore débloqué. Continue pour l'obtenir.",
     "unlockedOn": "Débloqué le {{date}}",
     "close": "Fermer"
@@ -19,7 +19,7 @@
   "legend": {
     "title": "Légendes",
     "none": "Aucune légende obtenue pour le moment",
-    "count": "Légendes obtenues : {{count}}",
+    "count": "Légendes obtenues : {{count}}",
     "publicSubtitle": "Trophées légendaires obtenus",
     "rarity": {
       "legendaire": "Légendaire",
@@ -27,7 +27,7 @@
     },
     "notYet": "Pas encore obtenue. Son secret reste à découvrir.",
     "unlocked": "Légende débloquée",
-    "more": "Et encore {{count}} de plus !",
+    "more": "Et encore {{count}} de plus !",
     "magnificent": "Magnifique"
   },
   "reader": {
@@ -296,54 +296,54 @@
   },
   "enigma": {
     "favorites": {
-      "riddle": "« Ce que l’on chérit vraiment, on le garde toujours près de soi. »",
+      "riddle": "« Ce que l’on chérit vraiment, on le garde toujours près de soi. »",
       "hint": "Ajoute des œuvres à tes favoris."
     },
     "assiduity": {
-      "riddle": "« La constance, jour après jour, forge les légendes. »",
+      "riddle": "« La constance, jour après jour, forge les légendes. »",
       "hint": "Reviens régulièrement sur l’archipel, jour après jour."
     },
     "genres": {
-      "riddle": "« L’explorateur de mille horizons découvre les trésors cachés. »",
+      "riddle": "« L’explorateur de mille horizons découvre les trésors cachés. »",
       "hint": "Lis des œuvres de genres littéraires variés."
     },
     "words": {
-      "riddle": "« Mille mots après mille mots, la légende prend forme. »",
+      "riddle": "« Mille mots après mille mots, la légende prend forme. »",
       "hint": "Écris et accumule davantage de mots dans tes œuvres."
     },
     "comments": {
-      "riddle": "« La voix qui éclaire les récits d’autrui ouvre cette porte. »",
+      "riddle": "« La voix qui éclaire les récits d’autrui ouvre cette porte. »",
       "hint": "Publie des commentaires constructifs sous les chapitres."
     },
     "likes": {
-      "riddle": "« L’admiration partagée illumine ce qui était caché. »",
+      "riddle": "« L’admiration partagée illumine ce qui était caché. »",
       "hint": "Offre des cœurs aux œuvres que tu apprécies.",
       "hintAuthor": "Obtiens des j’aime sur tes chapitres."
     },
     "follows": {
-      "riddle": "« Une communauté se rassemble autour des grandes plumes. »",
+      "riddle": "« Une communauté se rassemble autour des grandes plumes. »",
       "hint": "Abonne-toi à davantage d’auteurs de l’archipel.",
       "hintAuthor": "Gagne des abonnés à ta page d’auteur."
     },
     "publish": {
-      "riddle": "« Ce que l’on couche sur le papier doit un jour rejoindre les lecteurs. »",
+      "riddle": "« Ce que l’on couche sur le papier doit un jour rejoindre les lecteurs. »",
       "hint": "Publie davantage de chapitres de tes récits."
     },
     "create": {
-      "riddle": "« Celui qui donne naissance à des mondes ne s’arrête jamais à un seul. »",
+      "riddle": "« Celui qui donne naissance à des mondes ne s’arrête jamais à un seul. »",
       "hint": "Crée et étoffe de nouvelles histoires (couverture, résumé, chapitres)."
     },
     "views": {
-      "riddle": "« Quand les regards affluent vers ta plume, le sceau s’éveille. »",
+      "riddle": "« Quand les regards affluent vers ta plume, le sceau s’éveille. »",
       "hint": "Explore et fais vivre les récits de l’archipel.",
       "hintAuthor": "Fais découvrir tes récits pour accumuler des vues."
     },
     "read": {
-      "riddle": "« Celui qui tourne sans relâche les pages verra ce sceau s’illuminer. »",
+      "riddle": "« Celui qui tourne sans relâche les pages verra ce sceau s’illuminer. »",
       "hint": "Continue de lire — et de terminer — des chapitres et des récits."
     },
     "default": {
-      "riddle": "« Un secret de l’archipel attend l’explorateur patient. »",
+      "riddle": "« Un secret de l’archipel attend l’explorateur patient. »",
       "hint": "Continue d’explorer, de lire et d’interagir sur PLUME.",
       "hintAuthor": "Continue de créer et de partager tes œuvres sur PLUME."
     }

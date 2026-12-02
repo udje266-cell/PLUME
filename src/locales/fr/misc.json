@@ -20,7 +20,7 @@
     "messages": "Messages",
     "achievements": "Succès",
     "admin": "Admin",
-    "becomeAuthorAlert": "Pour publier tes propres récits, passe en compte « Auteur » : Profil → Réglages → Compte → Type de compte.",
+    "becomeAuthorAlert": "Pour publier tes propres récits, passe en compte « Auteur » : Profil → Réglages → Compte → Type de compte.",
     "searchPlaceholder": "Rechercher une œuvre, un auteur…",
     "search": "Rechercher",
     "theme": "Thème",
@@ -56,7 +56,7 @@
     "birthDateHint": "Nécessaire pour t'afficher les œuvres adaptées à ton âge. Sans elle, certaines œuvres restent masquées.",
     "saving": "Enregistrement…",
     "start": "Commencer à lire",
-    "tip": "Astuce : tu pourras aussi créer un mot de passe depuis <b>Profil → Réglages</b> pour te connecter par e-mail.",
+    "tip": "Astuce : tu pourras aussi créer un mot de passe depuis <b>Profil → Réglages</b> pour te connecter par e-mail.",
     "errors": {
       "missing": "Indique ta date de naissance.",
       "invalid": "Date invalide.",
@@ -73,7 +73,7 @@
   },
   "install": {
     "title": "Installer PLUME",
-    "iosHint": "Touche <share></share> puis <b>« Sur l’écran d’accueil »</b> <plus></plus>",
+    "iosHint": "Touche <share></share> puis <b>« Sur l’écran d’accueil »</b> <plus></plus>",
     "benefits": "Accès rapide, notifications et plein écran, comme une vraie app.",
     "install": "Installer"
   },

@@ -40,7 +40,7 @@
     "create": "Créer",
     "createFirst": "Créer ma première collection",
     "favorites": "Favoris",
-    "bookCount": "Livres : {{count}}",
+    "bookCount": "Livres : {{count}}",
     "edit": "Modifier {{name}}"
   },
   "books": {
@@ -53,7 +53,7 @@
     "listView": "Vue en liste",
     "allShelves": "Toutes mes étagères",
     "open": "Ouvrir {{title}}",
-    "newChapters": "Nouveaux chapitres : {{count}}",
+    "newChapters": "Nouveaux chapitres : {{count}}",
     "options": "Options de {{title}}",
     "closeOptions": "Fermer les options du livre",
     "newCollectionWith": "Nouvelle collection avec ce livre"
@@ -61,7 +61,7 @@
   "empty": {
     "noMatch": "Aucun livre ne correspond à cette recherche.",
     "collection": "Cette collection attend ses premières histoires.",
-    "shelf": "Aucun livre dans « {{shelf}} » pour le moment.",
+    "shelf": "Aucun livre dans « {{shelf}} » pour le moment.",
     "clearSearch": "Effacer la recherche",
     "addBooks": "Ajouter des livres",
     "discover": "Découvrir des histoires"
@@ -79,7 +79,7 @@
     "searchBook": "Rechercher un livre pour ma collection",
     "searchPlaceholder": "Titre ou auteur…",
     "checkedHint": "Les livres cochés sont enregistrés dans ta collection.",
-    "deleteConfirm": "Supprimer cette collection ? Tes livres et ta progression sont conservés.",
+    "deleteConfirm": "Supprimer cette collection ? Tes livres et ta progression sont conservés.",
     "deleteAction": "Supprimer la collection",
     "delete": "Supprimer cette collection",
     "done": "Terminé"

@@ -35,10 +35,10 @@
     "followTitle": "Nouvel abonné",
     "followMessage": "{{name}} te suit.",
     "favoriteTitle": "Nouveau favori",
-    "favoriteMessage": "{{name}} a ajouté ton livre « {{title}} » à ses favoris.",
+    "favoriteMessage": "{{name}} a ajouté ton livre « {{title}} » à ses favoris.",
     "likeTitle": "Nouveau like",
-    "likeMessage": "{{name}} a aimé ton livre « {{title}} ».",
+    "likeMessage": "{{name}} a aimé ton livre « {{title}} ».",
     "commentTitle": "Nouveau commentaire",
-    "commentMessage": "{{name}} a commenté « {{title}} » : {{content}}"
+    "commentMessage": "{{name}} a commenté « {{title}} » : {{content}}"
   }
 }

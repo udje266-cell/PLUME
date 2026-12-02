@@ -29,7 +29,7 @@
     "chapters": "Plus de chapitres"
   },
   "results": {
-    "count": "Résultats : {{count}}",
+    "count": "Résultats : {{count}}",
     "clearAll": "Tout effacer",
     "profiles": "Profils ({{count}})"
   },
@@ -46,7 +46,7 @@
   },
   "authorModal": {
     "badge": "Auteur Plume",
-    "fallbackBio": "Auteur sur PLUME — écrit notamment : {{genre}}.",
+    "fallbackBio": "Auteur sur PLUME — écrit notamment : {{genre}}.",
     "profile": "Profil",
     "message": "Message"
   }
