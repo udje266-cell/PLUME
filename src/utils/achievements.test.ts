@@ -287,3 +287,29 @@ describe('dates d\'obtention et certification (audit)', () => {
     expect(res.unlockedReaderCount).toBe(generateReaderAchievements(INITIAL_STATS, 'u-x').length);
   });
 });
+
+describe('conditions alignees sur les descriptions', () => {
+  const author = (s: Partial<UserStats>) => generateAuthorAchievements({ ...INITIAL_STATS, ...s }, 'align-test');
+  const reader = (s: Partial<UserStats>) => generateReaderAchievements({ ...INITIAL_STATS, ...s }, 'align-test');
+  const get = (list: { id: string; isUnlocked: boolean }[], id: string) => list.find(a => a.id === id)!.isUnlocked;
+
+  it('nouveau compte : Genres Decouverts I et Auteurs Suivis I restent verrouilles', () => {
+    const list = reader({ chaptersRead: 100, likesGiven: 100 });
+    expect(get(list, 'reader_116')).toBe(false);
+    expect(get(list, 'reader_121')).toBe(false);
+    expect(get(reader({ genresReadCount: 1, authorsFollowedCount: 1 }), 'reader_116')).toBe(true);
+  });
+  it('Premier Brouillon exige des mots ecrits, pas seulement une histoire', () => {
+    expect(get(author({ storiesCreated: 1 }), 'author_5')).toBe(false);
+    expect(get(author({ wordsWritten: 1 }), 'author_5')).toBe(true);
+  });
+  it('Premier Abonne / Premiere Discussion / Presence : descriptions = seuils reels', () => {
+    const list = author({ viewsReceived: 40, activeDays: 2 });
+    const desc = (id: string) => list.find(a => a.id === id)!.realDesc;
+    expect(desc('author_15')).toContain('15 vues');
+    expect(desc('author_17')).toContain('40 vues');
+    expect(desc('author_18')).toContain('deux journées différentes');
+    expect(desc('author_41')).toContain('5 journées');
+    expect(get(list, 'author_18')).toBe(true);
+  });
+});

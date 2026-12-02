@@ -247,7 +247,11 @@
     "authStatus": "Statut d'authentification",
     "verified": "Compte vérifié",
     "notVerified": "Non vérifié",
-    "blocked": "Comptes bloqués"
+    "blocked": "Comptes bloqués",
+    "logoutAll": "Me déconnecter de tous les appareils",
+    "logoutAllConfirm": "Te déconnecter de tous tes autres appareils ? Cet appareil restera connecté.",
+    "logoutAllSuccess": "Tous tes autres appareils ont été déconnectés.",
+    "logoutAllError": "Impossible de déconnecter les autres appareils. Réessaie."
   },
   "privacy": {
     "intro": "Choisis ce que les autres voient de ton activité.",

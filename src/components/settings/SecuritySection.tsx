@@ -4,7 +4,9 @@
  * handlers restent dans ProfileView et arrivent via `ctx` (aucune logique perdue).
  */
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { logoutAllDevices } from '../../utils/logoutAll';
 import type { LegacySettingsCtx } from './types';
 
 export default function SecuritySection({ ctx }: { ctx: LegacySettingsCtx }) {
@@ -21,8 +23,22 @@ export default function SecuritySection({ ctx }: { ctx: LegacySettingsCtx }) {
     setCurrentPassword,
     setIsChangingPassword,
     setNewPassword,
+    setShowStatusToast,
   } = ctx;
   const { t } = useTranslation('settings');
+  const [loggingOutAll, setLoggingOutAll] = useState(false);
+  const handleLogoutAll = async () => {
+    if (loggingOutAll || !window.confirm(t('security.logoutAllConfirm'))) return;
+    setLoggingOutAll(true);
+    try {
+      await logoutAllDevices();
+      setShowStatusToast?.(t('security.logoutAllSuccess'));
+    } catch {
+      setShowStatusToast?.(t('security.logoutAllError'));
+    } finally {
+      setLoggingOutAll(false);
+    }
+  };
   return (
                   <div className="space-y-4 animate-scale-up">
                     <p className="text-[11px] text-[#8A7A6A] font-serif leading-relaxed">
@@ -40,6 +56,14 @@ export default function SecuritySection({ ctx }: { ctx: LegacySettingsCtx }) {
                             <span className="text-[#6A2FCF] font-bold uppercase text-[11px]">{t('security.active')}</span>
                           </div>
                           <p className="text-[11px] text-[#8A7A6A] italic font-sans px-0.5">{t('security.singleDevice')}</p>
+                          <button
+                            type="button"
+                            disabled={loggingOutAll}
+                            onClick={handleLogoutAll}
+                            className="w-full py-2 px-3 border border-red-300 text-red-700 dark:text-red-400 rounded-lg text-[11px] font-bold font-sans transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {loggingOutAll ? t('security.saving') : t('security.logoutAll')}
+                          </button>
                         </div>
                       </div>
 

@@ -14,6 +14,12 @@ vi.mock('./src/server/prisma', () => {
         findFirst: vi.fn(),
         create: vi.fn(),
         update: vi.fn(),
+        findMany: vi.fn(),
+      },
+      $transaction: vi.fn(),
+      friendship: {
+        findMany: vi.fn(),
+        deleteMany: vi.fn(),
       },
       story: {
         findMany: vi.fn(),
@@ -42,8 +48,11 @@ vi.mock('./src/server/prisma', () => {
       },
       blockedUser: {
         findFirst: vi.fn(),
+        findMany: vi.fn(),
+        upsert: vi.fn(),
       },
       follow: {
+        deleteMany: vi.fn(),
         findUnique: vi.fn(),
         upsert: vi.fn(),
       },
@@ -358,6 +367,56 @@ describe('API Integration Tests (Express routes)', () => {
   describe('Block & privacy enforcement (M2/M3)', () => {
     const me = { id: 'me', email: 'me@example.com', username: 'me', role: 'Lecteur', followers: [], following: [], blockedUsers: [] };
     const token = jwt.sign({ userId: 'me' }, JWT_SECRET, { expiresIn: '1h' });
+
+    it('POST /api/users/:id/block removes follows (both ways) and friendship in one transaction', async () => {
+      vi.mocked(prisma.user.findUnique).mockResolvedValue(me as any);
+      vi.mocked(prisma.$transaction).mockResolvedValue([{ id: 'blk' }, { count: 2 }, { count: 1 }] as any);
+
+      const res = await request(app).post('/api/users/target-1/block').set('Authorization', `Bearer ${token}`).expect(201);
+
+      expect(res.body.id).toBe('blk');
+      expect(vi.mocked(prisma.$transaction)).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(prisma.follow.deleteMany)).toHaveBeenCalledWith({ where: { OR: [
+        { followerId: 'me', followingId: 'target-1' }, { followerId: 'target-1', followingId: 'me' },
+      ] } });
+      expect(vi.mocked(prisma.friendship.deleteMany)).toHaveBeenCalledWith({ where: { OR: [
+        { requesterId: 'me', receiverId: 'target-1' }, { requesterId: 'target-1', receiverId: 'me' },
+      ] } });
+    });
+
+    it('POST /api/auth/logout-all bumps tokenVersion and returns a fresh valid token', async () => {
+      vi.mocked(prisma.user.findUnique).mockResolvedValue(me as any);
+      vi.mocked(prisma.user.update).mockResolvedValue({ tokenVersion: 3 } as any);
+
+      const res = await request(app).post('/api/auth/logout-all').set('Authorization', `Bearer ${token}`).expect(200);
+
+      expect(vi.mocked(prisma.user.update)).toHaveBeenCalledWith(expect.objectContaining({
+        where: { id: 'me' }, data: { tokenVersion: { increment: 1 } },
+      }));
+      expect(res.body.success).toBe(true);
+      const decoded = jwt.verify(res.body.token, JWT_SECRET) as any;
+      expect(decoded).toMatchObject({ userId: 'me', tv: 3 });
+    });
+
+    it('POST /api/auth/logout-all requires authentication', async () => {
+      await request(app).post('/api/auth/logout-all').expect(401);
+    });
+
+    it('POST /api/groups/:id/members refuses non-friends with a clear code', async () => {
+      vi.mocked(prisma.user.findUnique).mockResolvedValue(me as any);
+      vi.mocked(prisma.readingGroup.findUnique).mockResolvedValue({ id: 'g1', creatorId: 'me', members: [{ id: 'me' }] } as any);
+      vi.mocked(prisma.friendship.findMany).mockResolvedValue([{ requesterId: 'me', receiverId: 'friend' }] as any);
+      vi.mocked(prisma.blockedUser.findMany).mockResolvedValue([] as any);
+      vi.mocked(prisma.user.findMany).mockResolvedValue([] as any);
+
+      const res = await request(app).post('/api/groups/g1/members').set('Authorization', `Bearer ${token}`)
+        .send({ memberIds: ['friend', 'stranger'] });
+
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('CLUB_ADD_NOT_FRIEND');
+      expect(res.body.rejected).toEqual(['stranger']);
+      expect(vi.mocked(prisma.readingGroup.update)).not.toHaveBeenCalled();
+    });
 
     it('POST /api/users/:id/follow is refused when a block exists', async () => {
       vi.mocked(prisma.user.findUnique).mockResolvedValue(me as any); // requireAuth + target

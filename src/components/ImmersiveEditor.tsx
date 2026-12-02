@@ -536,7 +536,9 @@ function useKeyboardHeight() {
 export default function ImmersiveEditor({
   story, chapter, fontFamily, fontSize, onPersistNew, onPersistUpdate, onDelete, onClose, onSwitchChapter,
 }: ImmersiveEditorProps) {
-  const { t } = useTranslation('editor');
+  const { t, i18n: i18nInstance } = useTranslation('editor');
+  // Suggestions de titre générées en français uniquement : masquées sinon.
+  const titleSuggestionsAvailable = (i18nInstance.resolvedLanguage || i18nInstance.language || 'fr').startsWith('fr');
   const { aiAssist } = useFeatures();
   const isNew = !chapter;
   const [title, setTitle] = useState(chapter ? chapter.title : t('chapterTemplate', { n: story.chapters.length + 1 }));
@@ -1191,13 +1193,13 @@ export default function ImmersiveEditor({
                     <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.typoDesc')}</span>
                   </span>
                 </button>
-                <button onClick={runAITitle} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
+                {titleSuggestionsAvailable && <button onClick={runAITitle} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
                   <span className="w-10 h-10 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/30 text-[#7C3AED] dark:text-[#B9A2F1] flex items-center justify-center shrink-0"><Tag className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0">
                     <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.title')}</span>
                     <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.titleDesc')}</span>
                   </span>
-                </button>
+                </button>}
                 <button onClick={runAnalyze} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
                   <span className="w-10 h-10 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/30 text-[#7C3AED] dark:text-[#B9A2F1] flex items-center justify-center shrink-0"><Wand2 className="w-4.5 h-4.5" /></span>
                   <span className="min-w-0 flex-1">
@@ -1276,7 +1278,7 @@ export default function ImmersiveEditor({
             )}
 
             {/* TITRE */}
-            {aiMode === 'title' && (
+            {aiMode === 'title' && titleSuggestionsAvailable && (
               <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
                 {aiBusy && (
                   <div className="flex flex-col items-center justify-center py-8 gap-2 text-[#7C3AED] dark:text-[#B9A2F1]">

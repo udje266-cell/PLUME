@@ -35,6 +35,7 @@ import {
   ageInYears,
 } from './src/server/securityRules';
 import { ensureAdminAccount } from './src/server/adminAccount';
+import { partitionAddableMembers, otherPartyIds, type AddableContext } from './src/utils/clubMembers';
 import { parseDiscovery, normalizeEmailInput, boundedStringList, isApiPath, invalidPreferenceField } from './src/server/inputRules';
 
 // La logique de certification (src/utils/achievements) référence localStorage
@@ -596,6 +597,32 @@ async function areFriends(aId: string | undefined, bId: string | undefined): Pro
     select: { id: true },
   });
   return Boolean(found);
+}
+
+// Contexte d'ajout de membres à un club : amis ACCEPTED, blocages (2 sens) et
+// comptes bannis parmi les ids demandés. Un admin plateforme voit tous les ids
+// demandés comme « amis » (seuls bannis/blocages restent exclus).
+async function addableMemberContext(userId: string, requested: unknown[], bypassFriendship = false): Promise<AddableContext> {
+  const ids = requested.filter((v): v is string => typeof v === 'string');
+  const [friendships, blocks, banned] = await Promise.all([
+    bypassFriendship
+      ? Promise.resolve([] as { requesterId: string; receiverId: string }[])
+      : prisma.friendship.findMany({
+          where: { status: 'ACCEPTED', OR: [{ requesterId: userId }, { receiverId: userId }] },
+          select: { requesterId: true, receiverId: true },
+        }),
+    prisma.blockedUser.findMany({
+      where: { OR: [{ blockerId: userId }, { blockedId: userId }] },
+      select: { blockerId: true, blockedId: true },
+    }),
+    prisma.user.findMany({ where: { id: { in: ids }, isBanned: true }, select: { id: true } }),
+  ]);
+  return {
+    selfId: userId,
+    friendIds: bypassFriendship ? new Set(ids) : otherPartyIds(friendships, userId, 'requesterId', 'receiverId'),
+    blockedIds: otherPartyIds(blocks, userId, 'blockerId', 'blockedId'),
+    bannedIds: new Set(banned.map((u) => u.id)),
+  };
 }
 
 // Ensemble des AMIS d'un utilisateur = MEME definition que le client :
@@ -3055,6 +3082,26 @@ export async function createServerInstance() {
   app.post('/api/auth/logout', (_req, res) => {
     clearAuthCookie(res);
     res.json({ success: true });
+  });
+
+  // « Me déconnecter partout » : tokenVersion++ invalide tous les JWT existants
+  // (API + handshake socket), on coupe les sockets ouverts du compte, puis on
+  // renvoie un NOUVEAU token pour garder l'appareil courant connecté.
+  app.post('/api/auth/logout-all', requireAuth, async (req: any, res) => {
+    try {
+      const updated = await prisma.user.update({
+        where: { id: req.user.id },
+        data: { tokenVersion: { increment: 1 } },
+        select: { tokenVersion: true },
+      });
+      disconnectUserSockets(req.user.id);
+      const token = createToken(req.user.id, updated.tokenVersion);
+      setAuthCookie(res, token);
+      res.json({ success: true, token });
+    } catch (error) {
+      console.error('[AUTH] logout-all:', error);
+      res.status(500).json({ error: 'Erreur lors de la déconnexion des appareils.' });
+    }
   });
 
   // Users
@@ -5884,15 +5931,18 @@ export async function createServerInstance() {
       if (groupRoleRank(role || '') < GROUP_ROLE_RANK.admin) return res.status(403).json({ error: 'Seuls les administrateurs peuvent ajouter des membres.' });
       const requestedAdd: string[] = Array.isArray(req.body?.memberIds) ? req.body.memberIds : [];
       if (!requestedAdd.length) return res.status(400).json({ error: 'Aucun membre à ajouter.' });
-      // Même invariant qu'à la création du groupe : on ne peut ajouter que ses
-      // AMIS (abonnement mutuel ∪ amitiés acceptées), pas n'importe qui sur la
-      // plateforme. Sans ce filtre, cette route contournait la restriction de
-      // POST /api/groups. Un administrateur PLATEFORME en est exempté.
+      // On ne peut ajouter que ses AMIS (amitié ACCEPTED), jamais un compte
+      // banni ni quelqu'un avec qui un blocage existe (dans un sens ou l'autre).
+      // Un administrateur PLATEFORME est exempté de la condition d'amitié
+      // (pas des comptes bannis ni des blocages).
       const isPlatformAdmin = isAdminUser(req.user);
-      const addFriendSet = isPlatformAdmin ? null : await friendIdSetOf(req.user.id);
-      const ids: string[] = addFriendSet ? requestedAdd.filter((id) => addFriendSet.has(id)) : requestedAdd;
-      if (!ids.length) return res.status(400).json({ error: "Vous ne pouvez ajouter que des amis au groupe." });
-      const users = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true } });
+      const ctx = await addableMemberContext(req.user.id, requestedAdd, isPlatformAdmin);
+      const { allowed: ids, rejected } = partitionAddableMembers(requestedAdd, ctx);
+      if (rejected.length) {
+        return res.status(403).json({ error: 'Vous ne pouvez ajouter que des amis (ni bannis ni bloqués).', code: 'CLUB_ADD_NOT_FRIEND', rejected });
+      }
+      if (!ids.length) return res.status(400).json({ error: 'Aucun membre à ajouter.' });
+      const users = await prisma.user.findMany({ where: { id: { in: ids }, isBanned: false }, select: { id: true } });
       const validIds = users.map((u) => u.id);
       await prisma.readingGroup.update({
         where: { id: req.params.id },
@@ -7543,11 +7593,19 @@ export async function createServerInstance() {
       const blockedId = req.params.id;
       if (blockedId === req.user.id) return res.status(400).json({ error: 'Tu ne peux pas te bloquer toi-même' });
       if (!(await prisma.user.findUnique({ where: { id: blockedId }, select: { id: true } }))) return res.status(404).json({ error: 'Utilisateur introuvable' });
-      const block = await prisma.blockedUser.upsert({
-        where: { blockerId_blockedId: { blockerId: req.user.id, blockedId } },
-        update: {},
-        create: { blockerId: req.user.id, blockedId },
-      });
+      // Bloquer coupe aussi tout lien social : abonnements dans les deux sens,
+      // amitié et demandes d'ami en attente. Atomique (transaction). Pas de
+      // compteur dénormalisé : les nombres d'abonnés sont dérivés des relations.
+      const me = req.user.id as string;
+      const [block] = await prisma.$transaction([
+        prisma.blockedUser.upsert({
+          where: { blockerId_blockedId: { blockerId: me, blockedId } },
+          update: {},
+          create: { blockerId: me, blockedId },
+        }),
+        prisma.follow.deleteMany({ where: { OR: [{ followerId: me, followingId: blockedId }, { followerId: blockedId, followingId: me }] } }),
+        prisma.friendship.deleteMany({ where: { OR: [{ requesterId: me, receiverId: blockedId }, { requesterId: blockedId, receiverId: me }] } }),
+      ]);
       // Application immédiate aux relais temps réel (saisie/appels).
       blockPairCache.delete(req.user.id < blockedId ? `${req.user.id}:${blockedId}` : `${blockedId}:${req.user.id}`);
       // Le bloqué verrouille son composer en direct (message neutre côté client).

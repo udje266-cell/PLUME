@@ -23,6 +23,7 @@ import { uploadImageToCloudinary } from '../utils/uploadImage';
 import { groupInviteUrl } from '../utils/share';
 import { VerifiedBadge } from './VerifiedBadge';
 import { optimizedImage } from '../utils/imageUrl';
+import { isAddableMember } from '../utils/clubMembers';
 
 interface GroupSettingsViewProps {
   group: ReadingGroup;
@@ -88,7 +89,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
       });
       if (res.status === 204) return {};
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { showToast(t('toast.actionFailed')); return null; }
+      if (!res.ok) { showToast(data?.code === 'CLUB_ADD_NOT_FRIEND' ? t('toast.addNotFriend') : t('toast.actionFailed')); return null; }
       return data;
     } catch {
       showToast(t('toast.networkError'));
@@ -186,7 +187,27 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
 
   // Membres non encore dans le groupe (pour l'ajout direct).
   const activeIds = new Set(active.map((m) => m.userId));
-  const addableUsers = allUsers.filter((u) => u.id !== currentUser.id && !activeIds.has(u.id));
+  // Seuls les AMIS (amitié acceptée), ni bannis ni bloqués (dans un sens ou
+  // l'autre) — même règle que le serveur (src/utils/clubMembers).
+  const [friendIds, setFriendIds] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/friends', { headers: authHeaders() })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list: User[]) => { if (!cancelled && Array.isArray(list)) setFriendIds(new Set(list.map((u) => u.id))); })
+      .catch(() => { /* liste vide : aucun ajout proposé */ });
+    return () => { cancelled = true; };
+  }, [currentUser.id]);
+  const addCtx = {
+    selfId: currentUser.id,
+    friendIds,
+    blockedIds: new Set<string>([
+      ...(currentUser.blockedUsers || []).map(String),
+      ...allUsers.filter((u) => (u.blockedUsers || []).map(String).includes(currentUser.id)).map((u) => u.id),
+    ]),
+    bannedIds: new Set(allUsers.filter((u) => (u as User & { isBanned?: boolean }).isBanned).map((u) => u.id)),
+  };
+  const addableUsers = allUsers.filter((u) => !activeIds.has(u.id) && isAddableMember(u.id, addCtx));
 
   const fmtDate = (iso?: string) => iso ? formatDate(iso, { day: '2-digit', month: 'short', year: 'numeric' }) : '';
 

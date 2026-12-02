@@ -23,7 +23,8 @@
     "requestApproved": "تمت الموافقة على الطلب.",
     "requestRejected": "تم رفض الطلب.",
     "membersAdded": "تمت إضافة الأعضاء.",
-    "copyFailed": "تعذّر نسخ الرابط."
+    "copyFailed": "تعذّر نسخ الرابط.",
+    "addNotFriend": "يمكنك إضافة أصدقائك فقط (لا الحسابات المحظورة أو الممنوعة)."
   },
   "invite": {
     "shareText": "انضم إلى نادي القراءة الخاص بي «{{name}}» على PLUME 🪶",

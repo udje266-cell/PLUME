@@ -829,7 +829,7 @@ export default function WriteView({
                   <span className="ms-2 font-normal normal-case text-gray-400">{t('form.genresHint')}</span>
                 </label>
                 <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto p-1">
-                  {GENRES.map(g => {
+                  {[...GENRES, ...selectedGenres.filter(g => !GENRES.includes(g))].map(g => {
                     const active = selectedGenres.includes(g);
                     return (
                       <button

@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import type { SettingsSectionId } from './types';
 import { SettingsCard } from './ui';
 
-export const APP_VERSION = '1.4.0';
+import { APP_VERSION } from '../../appVersion';
+export { APP_VERSION };
 
 export default function AboutSection({ onOpenSection }: { onOpenSection: (id: SettingsSectionId) => void }) {
   const { t } = useTranslation('settings');

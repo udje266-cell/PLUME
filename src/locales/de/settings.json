@@ -247,7 +247,11 @@
     "authStatus": "Verifizierungsstatus",
     "verified": "Verifiziertes Konto",
     "notVerified": "Nicht verifiziert",
-    "blocked": "Blockierte Konten"
+    "blocked": "Blockierte Konten",
+    "logoutAll": "Von allen Geräten abmelden",
+    "logoutAllConfirm": "Von allen anderen Geräten abmelden? Dieses Gerät bleibt angemeldet.",
+    "logoutAllSuccess": "Du wurdest von allen anderen Geräten abgemeldet.",
+    "logoutAllError": "Abmelden der anderen Geräte fehlgeschlagen. Bitte versuche es erneut."
   },
   "privacy": {
     "intro": "Wähle, was andere von deiner Aktivität sehen.",

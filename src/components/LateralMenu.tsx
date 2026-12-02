@@ -17,6 +17,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { getCurrentLanguage, isRtl } from '../i18n';
 import DiscoverSection from './lateralMenu/DiscoverSection';
 import { MENU_EVENTS, emitMenuEvent, useMenuContext, type MenuTab } from './lateralMenu/menuBridge';
+import { APP_VERSION as DEFAULT_APP_VERSION } from '../appVersion';
 import { canUserWrite } from './MainNavigation';
 
 interface LateralMenuProps {
@@ -27,7 +28,7 @@ interface LateralMenuProps {
   onLogout: () => void;
 }
 
-const APP_VERSION: string = (import.meta.env.VITE_APP_VERSION as string | undefined) ?? '1.0';
+const APP_VERSION: string = (import.meta.env.VITE_APP_VERSION as string | undefined) ?? DEFAULT_APP_VERSION;
 const SWIPE_CLOSE_PX = 60;
 const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
 

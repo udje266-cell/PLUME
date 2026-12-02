@@ -23,7 +23,8 @@
     "requestApproved": "Anfrage angenommen.",
     "requestRejected": "Anfrage abgelehnt.",
     "membersAdded": "Mitglieder hinzugefügt.",
-    "copyFailed": "Link konnte nicht kopiert werden."
+    "copyFailed": "Link konnte nicht kopiert werden.",
+    "addNotFriend": "Du kannst nur deine Freunde hinzufügen (keine gesperrten oder blockierten Konten)."
   },
   "invite": {
     "shareText": "Tritt meinem Lesekreis „{{name}}“ auf PLUME bei 🪶",

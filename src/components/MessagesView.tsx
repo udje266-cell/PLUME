@@ -232,8 +232,9 @@ function maskSpoilers(text: string): string {
   return text.replace(/\|\|[\s\S]+?\|\|/g, `🚫 ${i18n.t('messages:spoiler.title')}`);
 }
 
-// Marqueur de spoiler : ||texte||. `allowSpoiler` n'est vrai que pour les
-// messages de GROUPE (jamais en messages privés). `opts` porte le contexte
+// Marqueur de spoiler : ||texte||. Autorisé dans les clubs ET dans les messages
+// privés (décision produit) ; `allowSpoiler` reste désactivable pour un rendu
+// brut. `opts` porte le contexte
 // (mentions/œuvres cliquables, ta mention mise en avant).
 function renderMessageText(text: string, allowSpoiler = false, opts: InlineOpts = {}): React.ReactNode {
   if (!text) return text;
@@ -517,7 +518,7 @@ export default function MessagesView({
   const [reactionBusy, setReactionBusy] = useState(false);
   const photoFileRef = useRef<HTMLInputElement>(null), documentFileRef = useRef<HTMLInputElement>(null);
 
-  // Mode « spoiler » (groupes uniquement) : le prochain message envoyé sera
+  // Mode « spoiler » (clubs et messages privés) : le prochain message envoyé sera
   // masqué derrière une pastille « Spoil · Afficher » (façon Discord).
   const [spoilerMode, setSpoilerMode] = useState(false);
   // Brouillon de SONDAGE (groupes) : question + options.
@@ -784,7 +785,7 @@ export default function MessagesView({
   const startReply = (m: Message) => { setReplyTo(m); setEditingMsg(null); setActionMsg(null); messageInputRef.current?.focus(); };
   const startEdit = (m: Message) => {
     setEditingMsg(m); setReplyTo(null);
-    // Édition d'un spoiler de groupe : on retire les ||…|| pour éditer le texte
+    // Édition d'un spoiler (club ou message privé) : on retire les ||…|| pour éditer le texte
     // nu, et on réactive le mode spoiler (il sera ré-encadré à l'envoi).
     const spoilerMatch = m.content.match(/^\|\|([\s\S]+)\|\|$/);
     if (spoilerMatch) { setMessageText(spoilerMatch[1]); setSpoilerMode(true); }

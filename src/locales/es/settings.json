@@ -247,7 +247,11 @@
     "authStatus": "Estado de verificación",
     "verified": "Cuenta verificada",
     "notVerified": "No verificada",
-    "blocked": "Cuentas bloqueadas"
+    "blocked": "Cuentas bloqueadas",
+    "logoutAll": "Cerrar sesión en todos los dispositivos",
+    "logoutAllConfirm": "¿Cerrar sesión en todos tus otros dispositivos? Este dispositivo seguirá conectado.",
+    "logoutAllSuccess": "Se ha cerrado la sesión en todos tus otros dispositivos.",
+    "logoutAllError": "No se pudo cerrar la sesión en los otros dispositivos. Inténtalo de nuevo."
   },
   "privacy": {
     "intro": "Elige qué ven los demás de tu actividad.",

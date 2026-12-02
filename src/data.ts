@@ -15,7 +15,6 @@ export const GENRES = [
   'Réaliste',
   'Contemporain',
   'Drame',
-  'Poésie',
   'Historique',
   'Action',
   'Aventure',
@@ -27,9 +26,12 @@ export const GENRES = [
   'Dystopie',
   'Comédie',
   'Jeunesse',
-  'Young Adult',
-  'Nouvelle'
+  'Young Adult'
 ];
+
+/** Anciens genres devenus uniquement des CATÉGORIES (« Nouvelle », « Poésie »).
+ *  Les œuvres existantes qui les portent restent affichées (labelGenre). */
+export const LEGACY_GENRES = ['Nouvelle', 'Poésie'];
 
 export const CATEGORIES = [
   'Roman',

@@ -247,7 +247,11 @@
     "authStatus": "Verification status",
     "verified": "Verified account",
     "notVerified": "Not verified",
-    "blocked": "Blocked accounts"
+    "blocked": "Blocked accounts",
+    "logoutAll": "Log me out of all devices",
+    "logoutAllConfirm": "Log out of all your other devices? This device will stay signed in.",
+    "logoutAllSuccess": "All your other devices have been logged out.",
+    "logoutAllError": "Couldn't log out the other devices. Please try again."
   },
   "privacy": {
     "intro": "Choose what others see of your activity.",

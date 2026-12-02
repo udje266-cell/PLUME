@@ -61,6 +61,7 @@ import PullToRefresh from './components/PullToRefresh';
 import InstallPrompt from './components/InstallPrompt';
 import { calculateAge, isUserAgeAllowed } from './utils/age';
 import { authHeaders as sharedAuthHeaders, setAuthToken, getAuthToken, restoreAuthToken } from './utils/auth';
+import { AUTH_TOKEN_RENEWED_EVENT } from './utils/logoutAll';
 import { API_BASE } from './utils/api';
 import { applyStatusBarTheme, TOAST_EVENT, TOAST_DURATION_MS } from './utils/native';
 import { getBookProgress } from './utils/readingProgress';
@@ -816,11 +817,16 @@ export default function App() {
       // Authentification via le token mémoire (handshake) et/ou le cookie
       // httpOnly envoyé automatiquement. Le serveur n'autorise que la room
       // correspondant à l'utilisateur authentifié.
-      auth: { token: getAuthToken() || '' },
+      // Fonction : relue à chaque (re)connexion → un token renouvelé
+      // (ex. « déconnecter tous les appareils ») est bien pris en compte.
+      auth: (cb) => cb({ token: getAuthToken() || '' }),
       withCredentials: true,
     });
 
     socketRef.current = socket;
+    // Token renouvelé : le serveur a coupé ce socket, on le rouvre avec le nouveau.
+    const onTokenRenewed = () => { socket.disconnect(); socket.connect(); };
+    window.addEventListener(AUTH_TOKEN_RENEWED_EVENT, onTokenRenewed);
     
     const joinRoom = () => {
       if (currentUser?.id) {
@@ -1209,6 +1215,7 @@ export default function App() {
       groupCallManagerRef.current?.dispose();
       groupCallManagerRef.current = null;
       callManagerRef.current = null;
+      window.removeEventListener(AUTH_TOKEN_RENEWED_EVENT, onTokenRenewed);
       socket.disconnect();
       socketRef.current = null;
       // Annule les timers « en train d'ecrire » / d'enregistrement encore en

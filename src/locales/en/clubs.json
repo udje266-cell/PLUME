@@ -23,7 +23,8 @@
     "requestApproved": "Request approved.",
     "requestRejected": "Request declined.",
     "membersAdded": "Members added.",
-    "copyFailed": "Couldn't copy the link."
+    "copyFailed": "Couldn't copy the link.",
+    "addNotFriend": "You can only add your friends (not banned or blocked accounts)."
   },
   "invite": {
     "shareText": "Join my reading club “{{name}}” on PLUME 🪶",

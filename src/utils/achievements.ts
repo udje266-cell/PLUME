@@ -238,7 +238,7 @@ export function generateReaderAchievements(stats: UserStats, userId: string = 'c
         const sub = lvlIndex - 15;
         const levels = [1, 2, 3, 4, 5];
         const target = levels[sub - 1];
-        const actualGenres = stats.genresReadCount || Math.min(5, Math.floor((stats.chaptersRead || 0) / 8));
+        const actualGenres = stats.genresReadCount ?? 0;
         isUnlocked = actualGenres >= target;
         title = `Genres Découverts ${"I".repeat(sub)}`;
         realDesc = `A exploré d'autres horizons avec au moins ${target} genres littéraires parcourus.`;
@@ -249,7 +249,7 @@ export function generateReaderAchievements(stats: UserStats, userId: string = 'c
         const sub = lvlIndex - 20;
         const levels = [1, 2, 4, 6, 10];
         const target = levels[sub - 1];
-        const actualAuthors = stats.authorsFollowedCount || Math.min(10, Math.floor((stats.likesGiven || 0) / 4));
+        const actualAuthors = stats.authorsFollowedCount ?? 0;
         isUnlocked = actualAuthors >= target;
         title = `Auteurs Suivis ${"I".repeat(sub)}`;
         realDesc = `A manifesté de la fidélité en suivant ${target} plumes distinctes de l'archipel.`;
@@ -408,12 +408,12 @@ export function generateAuthorAchievements(stats: UserStats, userId: string = 'c
       realDesc = "Créer sa toute première histoire créative.";
     } else if (i === 3) { // Le Commencement
       isUnlocked = stats.storiesCreated >= 1 && stats.wordsWritten >= 50;
-      realDesc = "Ajouter un résumé d'introduction captivant à votre œuvre.";
+      realDesc = "Créer une première histoire et y écrire vos 50 premiers mots.";
     } else if (i === 4) { // Première Couverture
       isUnlocked = stats.storiesCreated >= 1;
-      realDesc = "Parer votre roman d'une illustration de couverture soignée.";
+      realDesc = "Créer votre première histoire et lui donner un titre.";
     } else if (i === 5) { // Premier Brouillon
-      isUnlocked = stats.storiesCreated >= 1;
+      isUnlocked = stats.wordsWritten >= 1;
       realDesc = "Formuler les premières trames d'un chapitre de brouillon.";
     } else if (i === 6) { // Chapitre Deux
       isUnlocked = stats.chaptersPublished >= 2;
@@ -438,22 +438,22 @@ export function generateAuthorAchievements(stats: UserStats, userId: string = 'c
       realDesc = "Décrocher le premier j'aime de soutien sur l'un de vos chapitres.";
     } else if (i === 13) { // Première Réaction
       isUnlocked = stats.viewsReceived >= 5;
-      realDesc = "Faire naitre vos premières réactions auprès de 5 amateurs de lecture.";
+      realDesc = "Atteindre vos 5 premières vues de lecteurs.";
     } else if (i === 14) { // Première Bibliothèque
       isUnlocked = stats.viewsReceived >= 10;
       realDesc = "Être repéré et susciter plus de 10 visites sur votre catalogue.";
     } else if (i === 15) { // Premier Abonné
       isUnlocked = stats.viewsReceived >= 15;
-      realDesc = "Fidéliser vos tout premiers abonnés avec vos récits d'envergure.";
+      realDesc = "Atteindre 15 vues sur vos récits.";
     } else if (i === 16) { // Auteur Observé
       isUnlocked = stats.viewsReceived >= 30;
       realDesc = "Un intérêt naissant avec plus de 30 lectures enregistrées.";
     } else if (i === 17) { // Première Discussion
       isUnlocked = stats.viewsReceived >= 40;
-      realDesc = "Inaugurer les premiers débats constructifs autour de votre univers.";
+      realDesc = "Atteindre 40 vues sur vos récits.";
     } else if (i === 18) { // Présence
       isUnlocked = stats.activeDays >= 2;
-      realDesc = "Venir poser des mots sur deux journées consécutives.";
+      realDesc = "Venir écrire sur deux journées différentes.";
     } else if (i === 19) { // Retour de l'Auteur
       isUnlocked = stats.activeDays >= 3;
       realDesc = "Persister et retravailler son œuvre sur trois jours distincts.";
@@ -522,10 +522,10 @@ export function generateAuthorAchievements(stats: UserStats, userId: string = 'c
       realDesc = "Atteindre la barre émérite de 10 chapitres mis en page.";
     } else if (i === 41) { // Auteur du Matin
       isUnlocked = stats.activeDays >= 5;
-      realDesc = "Avoir posé son inspiration dès l'aurore bercée par la rosée.";
+      realDesc = "Écrire sur 5 journées différentes.";
     } else if (i === 42) { // Auteur de la Nuit
       isUnlocked = stats.activeDays >= 6;
-      realDesc = "Écrire sous la lueur mystérieuse d'une nuit de pleine lune.";
+      realDesc = "Écrire sur 6 journées différentes.";
     } else if (i === 43) { // Marathonien
       isUnlocked = stats.wordsWritten >= 15000;
       realDesc = "Franchir l'étape symbolique de 15 000 mots rédigés.";
@@ -537,7 +537,7 @@ export function generateAuthorAchievements(stats: UserStats, userId: string = 'c
       realDesc = "Ressentir l'écoulement naturel du verbe sur plus de 20 000 mots.";
     } else if (i === 46) { // Première Série
       isUnlocked = stats.storiesCreated >= 2;
-      realDesc = "Maîtriser durablement le format de saga complexe.";
+      realDesc = "Mener deux histoires de front.";
     } else if (i === 47) { // Série Active
       isUnlocked = stats.chaptersPublished >= 12;
       realDesc = "Maintenir le souffle de l'aventure sur 12 chapitres consécutifs.";
@@ -573,7 +573,7 @@ export function generateAuthorAchievements(stats: UserStats, userId: string = 'c
       realDesc = "Donner vie au monumental volume de 20 chapitres d'intrigue.";
     } else if (i === 58) { // Auteur Investi
       isUnlocked = stats.activeDays >= 30;
-      realDesc = "Un mois complet d'efforts couronné par une présence ininterrompue.";
+      realDesc = "Un mois d'efforts : 30 journées actives sur l'application.";
     } else if (i === 59) { // Plume Fidèle
       isUnlocked = stats.activeDays >= 40;
       realDesc = "Quarante jours de dévouement littéraire sous la bannière Plume.";

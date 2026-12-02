@@ -47,7 +47,7 @@ import {
 // module serveur autonome (ne pas importer les gros mocks de data.ts).
 const ALL_GENRES = [
   'Science-Fiction', 'Thriller & Policier', 'Romance', 'Fantasy', 'Réaliste',
-  'Drame', 'Poésie', 'Historique', 'Action', 'Mystère', 'Aventure', 'Surnaturel',
+  'Drame', 'Historique', 'Action', 'Mystère', 'Aventure', 'Surnaturel',
 ];
 
 export type LegendaryRarity = 'legendaire' | 'divin';
