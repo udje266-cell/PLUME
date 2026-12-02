@@ -30,6 +30,29 @@ export interface CallCallbacks {
   onError: (message: string) => void;
 }
 
+const MAX_PENDING_CANDIDATES = 50;
+
+/** Pure : un evenement d'appel n'est traite que s'il vient de l'interlocuteur courant. */
+export function isSignalFromPeer(currentPeerId: string | null, from: unknown): boolean {
+  return !!currentPeerId && typeof from === 'string' && from === currentPeerId;
+}
+
+/**
+ * Pure : identite de l'appelant. L'id vient TOUJOURS de `from` (fixe par le
+ * serveur). Le nom/avatar ne sont repris que du profil fourni par le SERVEUR
+ * (`callerProfile`) et seulement s'il correspond au meme id ; le champ `caller`
+ * envoye par le pair n'est jamais utilise (usurpation possible).
+ */
+export function incomingPeerFromServer(from: string, callerProfile: unknown): CallPeer {
+  const p = (callerProfile && typeof callerProfile === 'object') ? callerProfile as Record<string, unknown> : null;
+  if (!p || (p.id !== undefined && p.id !== from)) return { id: from };
+  return {
+    id: from,
+    name: typeof p.name === 'string' ? p.name : undefined,
+    avatar: typeof p.avatar === 'string' ? p.avatar : undefined,
+  };
+}
+
 export class CallManager {
   private socket: Socket;
   private cb: CallCallbacks;
@@ -47,17 +70,24 @@ export class CallManager {
   }
 
   private bind() {
-    this.socket.on('call:incoming', ({ from, caller, sdp }: any) => {
-      // Si déjà en appel, on refuse poliment (occupé).
-      if (this.pc) { this.socket.emit('call:reject', { to: from }); return; }
+    this.socket.on('call:incoming', ({ from, callerProfile, sdp }: any) => {
+      if (typeof from !== 'string' || !from) return;
+      // Deja en appel (ou appel entrant en attente) : on refuse « occupe » SANS
+      // ecraser l'etat de l'appel courant.
+      if (this.pc || this.peerId) {
+        if (from !== this.peerId) this.socket.emit('call:reject', { to: from, reason: 'busy' });
+        return;
+      }
       this.peerId = from;
       this.incomingSdp = sdp;
-      this.cb.onIncoming({ id: from, name: caller?.name, avatar: caller?.avatar });
+      this.cb.onIncoming(incomingPeerFromServer(from, callerProfile));
       this.cb.onStatus('incoming');
     });
 
-    this.socket.on('call:answered', async ({ sdp }: any) => {
-      if (!this.pc) return;
+    // Tous les evenements suivants ne concernent QUE l'interlocuteur courant
+    // (`from` est fixe par le serveur a partir de la session authentifiee).
+    this.socket.on('call:answered', async ({ from, sdp }: any) => {
+      if (!this.pc || !this.isCurrentPeer(from)) return;
       try {
         await this.pc.setRemoteDescription(new RTCSessionDescription(sdp));
         this.remoteReady = true;
@@ -65,14 +95,28 @@ export class CallManager {
       } catch { this.cb.onError("Échec de l'établissement de l'appel."); this.cleanup(); }
     });
 
-    this.socket.on('call:ice', async ({ candidate }: any) => {
-      if (!candidate) return;
-      if (!this.pc || !this.remoteReady) { this.pendingCandidates.push(candidate); return; }
+    this.socket.on('call:ice', async ({ from, candidate }: any) => {
+      if (!candidate || !this.isCurrentPeer(from)) return;
+      if (!this.pc || !this.remoteReady) {
+        if (this.pendingCandidates.length < MAX_PENDING_CANDIDATES) this.pendingCandidates = [...this.pendingCandidates, candidate];
+        return;
+      }
       try { await this.pc.addIceCandidate(new RTCIceCandidate(candidate)); } catch { /* ignore */ }
     });
 
-    this.socket.on('call:rejected', () => { this.cb.onError('Appel refusé ou occupé.'); this.cleanup(); });
-    this.socket.on('call:ended', () => { this.cleanup(); });
+    this.socket.on('call:rejected', ({ from }: any) => {
+      if (!this.isCurrentPeer(from)) return;
+      this.cb.onError('Appel refusé ou occupé.');
+      this.cleanup();
+    });
+    this.socket.on('call:ended', ({ from }: any) => {
+      if (!this.isCurrentPeer(from)) return;
+      this.cleanup();
+    });
+  }
+
+  private isCurrentPeer(from: unknown): boolean {
+    return isSignalFromPeer(this.peerId, from);
   }
 
   /** Crée la connexion P2P et branche le micro local + le flux distant. */

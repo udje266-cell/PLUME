@@ -64,6 +64,7 @@ import { uploadImageToCloudinary } from '../utils/uploadImage';
 import { authHeaders, setAuthToken } from '../utils/auth';
 import { getNotifSettings, saveNotifSettings, notificationPermission, requestNotificationPermission, playNotificationSound, getNotifCategories, saveNotifCategories, type NotifSettings, type NotifType, type NotifCategories, type NotifCategory } from '../utils/notify';
 import { ensureWebPush } from '../utils/pwa';
+import { plainFromHtml } from '../utils/chapterParagraphs';
 import SettingsView from './settings/SettingsView';
 import type { SettingsSectionId, ThemeMode } from './settings/types';
 import {
@@ -312,9 +313,7 @@ function htmlToPlainText(content: string): string {
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(div|p|h[1-6]|li)>/gi, '\n')
     .replace(/<[^>]+>/g, '');
-  const d = document.createElement('div');
-  d.innerHTML = s;
-  return (d.textContent || '').replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  return plainFromHtml(s).replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 /** Pseudo affichable sans espaces ni accents (« Inès Kouassi » → « ines_kouassi »). */

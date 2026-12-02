@@ -19,6 +19,19 @@ export interface GroupCallCallbacks {
   onError: (message: string) => void;
 }
 
+const MAX_PENDING_ICE = 50;
+
+/** Pure : un signal de groupe n'est accepte que pour l'appel en cours et d'un participant connu. */
+export function isAllowedGroupSignal(
+  currentGroupId: string | null,
+  allowed: ReadonlySet<string>,
+  groupId: unknown,
+  from: unknown,
+): boolean {
+  if (!currentGroupId || groupId !== currentGroupId) return false;
+  return typeof from === 'string' && from.length > 0 && allowed.has(from);
+}
+
 interface PeerEntry { pc: RTCPeerConnection; audio: HTMLAudioElement; }
 
 export class GroupCallManager {
@@ -28,6 +41,8 @@ export class GroupCallManager {
   private localStream: MediaStream | null = null;
   private peers = new Map<string, PeerEntry>();
   private pendingIce = new Map<string, RTCIceCandidateInit[]>();
+  /** Participants autorises de l'appel en cours (membres du groupe + liste serveur). */
+  private allowedPeers = new Set<string>();
 
   constructor(socket: Socket, callbacks: GroupCallCallbacks) {
     this.socket = socket;
@@ -41,14 +56,17 @@ export class GroupCallManager {
   private bind() {
     this.socket.on('group_call:participants', async ({ groupId, userIds }: any) => {
       if (groupId !== this.groupId) return;
-      for (const id of userIds || []) await this.createPeer(id, true); // je suis le nouvel arrivant
+      const ids = (Array.isArray(userIds) ? userIds : []).filter((id: unknown): id is string => typeof id === 'string' && id.length > 0);
+      ids.forEach((id) => this.allowedPeers.add(id));
+      for (const id of ids) await this.createPeer(id, true); // je suis le nouvel arrivant
     });
     this.socket.on('group_call:participant_left', ({ groupId, userId }: any) => {
       if (groupId !== this.groupId) return;
       this.closePeer(userId);
     });
     this.socket.on('group_call:offer', async ({ groupId, from, sdp }: any) => {
-      if (groupId !== this.groupId) return;
+      // SECURITE : offres acceptees uniquement de participants connus de l'appel.
+      if (!this.isKnownPeer(groupId, from)) return;
       const pc = await this.createPeer(from, false);
       try {
         await pc.setRemoteDescription(new RTCSessionDescription(sdp));
@@ -59,23 +77,27 @@ export class GroupCallManager {
       } catch { this.closePeer(from); }
     });
     this.socket.on('group_call:answer', async ({ groupId, from, sdp }: any) => {
-      if (groupId !== this.groupId) return;
+      if (!this.isKnownPeer(groupId, from)) return;
       const entry = this.peers.get(from);
       if (entry) {
         try { await entry.pc.setRemoteDescription(new RTCSessionDescription(sdp)); await this.flushIce(from); } catch { /* ignore */ }
       }
     });
     this.socket.on('group_call:ice', async ({ groupId, from, candidate }: any) => {
-      if (groupId !== this.groupId || !candidate) return;
+      if (!candidate || !this.isKnownPeer(groupId, from)) return;
       const entry = this.peers.get(from);
       if (entry && entry.pc.remoteDescription) {
         try { await entry.pc.addIceCandidate(new RTCIceCandidate(candidate)); } catch { /* ignore */ }
       } else {
         const arr = this.pendingIce.get(from) || [];
-        arr.push(candidate);
-        this.pendingIce.set(from, arr);
+        if (arr.length >= MAX_PENDING_ICE) return;
+        this.pendingIce.set(from, [...arr, candidate]);
       }
     });
+  }
+
+  private isKnownPeer(groupId: unknown, from: unknown): boolean {
+    return isAllowedGroupSignal(this.groupId, this.allowedPeers, groupId, from);
   }
 
   async join(groupId: string, memberIds: string[]) {
@@ -90,6 +112,7 @@ export class GroupCallManager {
       return;
     }
     this.groupId = groupId;
+    this.allowedPeers = new Set((memberIds || []).filter((id) => typeof id === 'string' && id.length > 0));
     this.cb.onActive(true);
     this.socket.emit('group_call:join', { groupId, memberIds });
   }
@@ -164,6 +187,7 @@ export class GroupCallManager {
     this.localStream?.getTracks().forEach((t) => t.stop());
     this.localStream = null;
     this.groupId = null;
+    this.allowedPeers = new Set();
     this.cb.onActive(false);
     this.cb.onParticipants([]);
   }

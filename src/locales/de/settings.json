@@ -133,7 +133,14 @@
     "preparing": "Wird vorbereitet …",
     "deleteTitle": "Mein Konto löschen",
     "deleteDesc": "Alle deine Plume-Daten werden für immer gelöscht: Profil, Geschichten, Kommentare, Nachrichten und Fortschritt.",
-    "deleteAction": "Endgültig löschen"
+    "deleteAction": "Endgültig löschen",
+    "deletePasswordLabel": "Mit deinem Passwort bestätigen",
+    "deleteCodeLabel": "Per E-Mail erhaltener Code",
+    "deleteSendCode": "Bestätigungscode senden",
+    "deleteCodeSent": "Ein Bestätigungscode wurde an deine E-Mail-Adresse gesendet.",
+    "deleteConfirmAction": "Endgültig löschen",
+    "deleteCancel": "Abbrechen",
+    "deleteCredentialMissing": "Gib dein Passwort oder den erhaltenen Code ein."
   },
   "help": {
     "intro": "Impressum, Support und Hilfeartikel der Plume-App.",

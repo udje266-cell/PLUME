@@ -10,7 +10,7 @@
  * abonnements, etc. (relations onDelete: Cascade du schéma).
  *
  * SÉCURITÉ :
- *   - Le compte ADMINISTRATEUR (ADMIN_EMAIL / udje266@gmail.com) est protégé
+ *   - Le compte ADMINISTRATEUR (variable ADMIN_EMAIL) est protégé
  *     explicitement : il ne peut jamais être supprimé par ce script.
  *   - Mode par défaut = DRY-RUN : on n'affiche QUE ce qui serait supprimé.
  *     Aucune donnée n'est touchée tant que `--apply` n'est pas passé.
@@ -38,7 +38,7 @@ const DEMO_EMAILS = [
 
 // Comptes à NE JAMAIS supprimer (propriétaire / admin).
 const PROTECTED = new Set(
-  [process.env.ADMIN_EMAIL || 'udje266@gmail.com'].map((e) => e.toLowerCase()),
+  [process.env.ADMIN_EMAIL || ''].map((e) => e.trim().toLowerCase()).filter(Boolean),
 );
 
 async function main() {

@@ -133,7 +133,14 @@
     "preparing": "Preparing…",
     "deleteTitle": "Delete my account",
     "deleteDesc": "All your Plume data will be erased forever: profile, stories, comments, messages and progress.",
-    "deleteAction": "Delete permanently"
+    "deleteAction": "Delete permanently",
+    "deletePasswordLabel": "Confirm with your password",
+    "deleteCodeLabel": "Code received by email",
+    "deleteSendCode": "Send confirmation code",
+    "deleteCodeSent": "A confirmation code has been sent to your email address.",
+    "deleteConfirmAction": "Delete permanently",
+    "deleteCancel": "Cancel",
+    "deleteCredentialMissing": "Enter your password or the code you received."
   },
   "help": {
     "intro": "Legal notices, support and help articles for the Plume app.",

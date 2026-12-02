@@ -70,6 +70,7 @@ import {
 } from '../../utils/achievements';
 import { useTranslation } from 'react-i18next';
 import type { LegacySettingsCtx } from './types';
+import DeleteAccountControls from './DeleteAccountControls';
 
 export default function AccountSection({ ctx }: { ctx: LegacySettingsCtx }) {
   const {
@@ -384,35 +385,16 @@ export default function AccountSection({ ctx }: { ctx: LegacySettingsCtx }) {
                     </div>
 
                     {/* Section: Supprimer le compte */}
-                    <div className="p-4 bg-red-500/5 border border-red-500/10 rounded-2xl flex items-center justify-between gap-3">
+                    <div className="p-4 bg-red-500/5 border border-red-500/10 rounded-2xl flex flex-wrap items-center justify-between gap-3">
                       <div className="space-y-0.5">
                         <span className="text-[11px] font-black uppercase text-red-500 tracking-wider block">{t('account.dangerZone')}</span>
                         <span className="text-[11px] text-[#6B5A48] block font-medium">{t('account.dangerDesc')}</span>
                       </div>
-                      <button
-                        onClick={async () => {
-                          const confirmDelete = window.confirm(t('data.deleteConfirm'));
-                          if (!confirmDelete) return;
-                          try {
-                            const res = await fetch(`/api/users/${currentUser.id}`, {
-                              method: 'DELETE',
-                              headers: authHeaders(),
-                            });
-                            if (!res.ok && res.status !== 204) {
-                              const data = await res.json().catch(() => ({}));
-                              throw new Error(data.error || t('data.httpError', { status: res.status }));
-                            }
-                            setIsSettingsOpen(false);
-                            onLogout?.();
-                            alert(t('data.deleted'));
-                          } catch (err: any) {
-                            alert(t('data.deleteFailed', { reason: err.message || t('data.serverError') }));
-                          }
-                        }}
-                        className="shrink-0 whitespace-nowrap py-2 px-3 bg-red-650 hover:bg-red-750 text-white rounded-xl text-[11px] font-black uppercase tracking-wider transition cursor-pointer"
-                      >
-                        {t('common:delete')}
-                      </button>
+                      <DeleteAccountControls
+                        ctx={ctx}
+                        triggerLabel={t('common:delete')}
+                        triggerClassName="shrink-0 whitespace-nowrap py-2 px-3 bg-red-650 hover:bg-red-750 text-white rounded-xl text-[11px] font-black uppercase tracking-wider transition cursor-pointer"
+                      />
                     </div>
 
                     {/* Liens légaux (requis stores) */}

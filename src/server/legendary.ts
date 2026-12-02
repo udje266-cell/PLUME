@@ -38,6 +38,8 @@ import {
   hasFlawlessWork,
   hasLivingUniverse,
   yearsBetween,
+  chapterPublishTime,
+  chapterEditGapMs,
 } from './legendaryLogic';
 
 // Genres canoniques de PLUME (miroir de src/data.ts GENRES). Sert de reference
@@ -197,7 +199,7 @@ async function buildAuthorAggregate(userId: string): Promise<AuthorAggregate> {
     select: {
       id: true, status: true, tags: true, views: true,
       _count: { select: { likes: true } },
-      chapters: { where: { isPublished: true }, select: { createdAt: true, updatedAt: true } },
+      chapters: { where: { isPublished: true }, select: { createdAt: true, publishedAt: true, contentUpdatedAt: true } },
     },
   });
 
@@ -216,8 +218,8 @@ async function buildAuthorAggregate(userId: string): Promise<AuthorAggregate> {
     let maxEditGapMs = 0;
     for (const c of s.chapters) {
       chaptersPublished += 1;
-      publishTimestamps.push(new Date(c.createdAt).getTime());
-      const gap = new Date(c.updatedAt).getTime() - new Date(c.createdAt).getTime();
+      publishTimestamps.push(chapterPublishTime(c));
+      const gap = chapterEditGapMs(c);
       if (gap > maxEditGapMs) maxEditGapMs = gap;
     }
     flawlessWorks.push({ publishedChapters: s.chapters.length, maxEditGapMs, complete: isComplete });

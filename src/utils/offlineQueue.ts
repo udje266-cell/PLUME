@@ -17,11 +17,42 @@ export interface QueuedAction {
   body?: any;
   /** Clé de dédoublonnage : les actions de même clé fusionnent (la dernière gagne). */
   key?: string;
+  /** Compte proprietaire : l'action n'est rejouee que pour CE compte. */
+  userId: string;
   ts: number;
 }
 
 const STORAGE_KEY = 'plume_offline_queue_v1';
 const MAX_ITEMS = 300;
+
+/** Compte courant (null = deconnecte : aucune action n'est mise en file ni rejouee). */
+let ownerId: string | null = null;
+
+/** Pure : actions appartenant a un compte (les anciennes sans proprietaire sont exclues). */
+export function actionsForUser(q: readonly QueuedAction[], userId: string | null): QueuedAction[] {
+  if (!userId) return [];
+  return q.filter((a) => a.userId === userId);
+}
+
+/**
+ * Definit le compte courant. Les actions d'autres comptes (ou sans proprietaire,
+ * format historique) sont PURGEES : elles ne doivent jamais etre rejouees avec
+ * le jeton d'un autre utilisateur.
+ */
+export function setQueueOwner(userId: string | null): void {
+  ownerId = userId;
+  const q = read();
+  const kept = actionsForUser(q, userId);
+  if (kept.length !== q.length) write(kept);
+  notify();
+}
+
+/** Vide entierement la file (deconnexion). */
+export function clearQueue(): void {
+  ownerId = null;
+  try { localStorage.removeItem(STORAGE_KEY); } catch { /* stockage indisponible */ }
+  notify();
+}
 
 function read(): QueuedAction[] {
   try {
@@ -42,19 +73,19 @@ function write(q: QueuedAction[]): void {
 }
 
 export function queueLength(): number {
-  return read().length;
+  return actionsForUser(read(), ownerId).length;
 }
 
 /** Ajoute une action à la file (fusion par `key` : la dernière intention gagne). */
-export function enqueueAction(a: Omit<QueuedAction, 'id' | 'ts'>): void {
+export function enqueueAction(a: Omit<QueuedAction, 'id' | 'ts' | 'userId'>): void {
+  const userId = ownerId;
+  if (!userId) return; // pas de compte : rien a rejouer plus tard
   const q = read();
-  const next = a.key ? q.filter((x) => x.key !== a.key) : q;
-  next.push({
-    ...a,
-    id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-    ts: Date.now(),
-  });
-  write(next);
+  const others = a.key ? q.filter((x) => !(x.key === a.key && x.userId === userId)) : q;
+  write([
+    ...others,
+    { ...a, userId, id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, ts: Date.now() },
+  ]);
   notify();
 }
 
@@ -78,13 +109,16 @@ let flushing = false;
 export async function flushQueue(): Promise<void> {
   if (flushing) return;
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-  if (read().length === 0) return;
+  const userId = ownerId;
+  if (!userId || actionsForUser(read(), userId).length === 0) return;
   flushing = true;
   try {
     // Boucle FIFO : on relit la file à chaque tour (elle peut changer).
     // eslint-disable-next-line no-constant-condition
     while (true) {
-      const q = read();
+      // Arret si le compte a change pendant le rejeu.
+      if (ownerId !== userId) break;
+      const q = actionsForUser(read(), userId);
       if (q.length === 0) break;
       const a = q[0];
       let done = false;

@@ -1,3 +1,5 @@
+import { sanitizeStoredHtml } from './htmlSanitize';
+
 export function escapeText(t: string): string {
   return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -8,13 +10,18 @@ export function sanitizeInlineHtml(html: string): string {
   });
 }
 export function plainFromHtml(html: string): string {
-  if (typeof document === 'undefined') return html.replace(/<[^>]+>/g, '');
-  const d = document.createElement('div');
-  d.innerHTML = html;
-  return d.textContent || '';
+  // SECURITE : on n'affecte JAMAIS innerHTML d'un element du document vivant
+  // (meme detache, <img onerror> s'y execute). DOMParser produit un document
+  // INERTE : aucun script ni gestionnaire d'evenement n'y est execute.
+  if (typeof DOMParser === 'undefined') return html.replace(/<[^>]+>/g, '');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return doc.body.textContent || '';
 }
-export function contentToParagraphs(content: string): { html: string; text: string }[] {
-  if (!content) return [];
+export function contentToParagraphs(rawContent: string): { html: string; text: string }[] {
+  if (!rawContent) return [];
+  // Defense en profondeur : contenu de chapitre ou de traduction assaini avant
+  // tout traitement (blocs dangereux supprimes, attributs retires).
+  const content = /[<>]/.test(rawContent) ? sanitizeStoredHtml(rawContent) : rawContent;
   const hasHtml = /<\/?(b|strong|i|em|u|div|p|br|span|hr|h[1-6]|li|ul|ol|blockquote|table)\b/i.test(content);
   if (!hasHtml) {
     return content.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean)

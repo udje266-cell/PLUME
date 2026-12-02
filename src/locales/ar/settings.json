@@ -133,7 +133,14 @@
     "preparing": "جارٍ التحضير…",
     "deleteTitle": "حذف حسابي",
     "deleteDesc": "سيتم مسح جميع بياناتك في Plume نهائيًا: الملف الشخصي والقصص والتعليقات والرسائل والتقدّم.",
-    "deleteAction": "حذف نهائي"
+    "deleteAction": "حذف نهائي",
+    "deletePasswordLabel": "أكّد بكلمة المرور",
+    "deleteCodeLabel": "الرمز المستلم عبر البريد الإلكتروني",
+    "deleteSendCode": "إرسال رمز التأكيد",
+    "deleteCodeSent": "تم إرسال رمز تأكيد إلى بريدك الإلكتروني.",
+    "deleteConfirmAction": "حذف نهائي",
+    "deleteCancel": "إلغاء",
+    "deleteCredentialMissing": "أدخل كلمة المرور أو الرمز المستلم."
   },
   "help": {
     "intro": "الإشعارات القانونية والدعم ومقالات المساعدة لتطبيق Plume.",

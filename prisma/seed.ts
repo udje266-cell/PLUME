@@ -35,18 +35,20 @@ const DAY = 86_400_000;
  * définie, l'étape est ignorée.
  */
 async function ensureAdmin() {
-  const email = (process.env.ADMIN_EMAIL || 'udje266@gmail.com').toLowerCase();
+  const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
-  if (!password) {
-    console.log('[seed] ADMIN_PASSWORD non défini → compte administrateur non créé/mis à jour.');
+  if (!email || !password) {
+    console.log('[seed] ADMIN_EMAIL ou ADMIN_PASSWORD non défini → compte administrateur non créé/mis à jour.');
     return;
   }
   const passwordHash = await bcrypt.hash(password, 10);
+  // Données personnelles du propriétaire : uniquement via l'environnement.
+  const birth = process.env.ADMIN_BIRTHDATE ? new Date(process.env.ADMIN_BIRTHDATE) : null;
   const profile = {
-    username: process.env.ADMIN_USERNAME || 'hyde.._',
+    username: process.env.ADMIN_USERNAME || 'admin',
     role: 'Administrateur',
-    gender: 'Homme',
-    birthDate: new Date('2002-09-18'),
+    ...(process.env.ADMIN_GENDER ? { gender: process.env.ADMIN_GENDER } : {}),
+    ...(birth && !Number.isNaN(birth.getTime()) ? { birthDate: birth } : {}),
     emailVerified: true, // pas d'OTP requis pour se connecter
     isVerified: true,     // badge certifié (compte propriétaire)
   };
@@ -55,7 +57,7 @@ async function ensureAdmin() {
     update: { ...profile, passwordHash },
     create: { ...profile, email, passwordHash, favoriteGenres: '[]', bio: '' },
   });
-  console.log(`[seed] ✅ Compte administrateur prêt : ${email} (${profile.username})`);
+  console.log(`[seed] ✅ Compte administrateur prêt (${profile.username})`);
 }
 
 async function main() {

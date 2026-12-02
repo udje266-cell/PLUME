@@ -10,6 +10,8 @@ import {
   hasWeeklyStreak,
   hasFlawlessWork,
   hasLivingUniverse,
+  chapterPublishTime,
+  chapterEditGapMs,
 } from './legendaryLogic';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -99,5 +101,30 @@ describe('hasLivingUniverse', () => {
   });
   it('faux quand aucun marqueur ne relie assez d\'œuvres', () => {
     expect(hasLivingUniverse([1, 2, 2], 3)).toBe(false);
+  });
+});
+
+describe('chapterPublishTime / chapterEditGapMs', () => {
+  it('utilise publishedAt plutot que la creation du brouillon', () => {
+    const c = { createdAt: new Date(NOW - 30 * DAY), publishedAt: new Date(NOW) };
+    expect(chapterPublishTime(c)).toBe(NOW);
+  });
+
+  it('retombe sur createdAt sans publishedAt', () => {
+    expect(chapterPublishTime({ createdAt: new Date(NOW) })).toBe(NOW);
+  });
+
+  it('ignore updatedAt : sans modification du texte, ecart nul', () => {
+    expect(chapterEditGapMs({ createdAt: new Date(NOW), publishedAt: new Date(NOW) })).toBe(0);
+  });
+
+  it('mesure l ecart entre publication et derniere edition du texte', () => {
+    const c = { createdAt: new Date(NOW - DAY), publishedAt: new Date(NOW), contentUpdatedAt: new Date(NOW + 3 * DAY) };
+    expect(chapterEditGapMs(c)).toBe(3 * DAY);
+  });
+
+  it('une edition avant publication ne compte pas', () => {
+    const c = { createdAt: new Date(NOW - DAY), publishedAt: new Date(NOW), contentUpdatedAt: new Date(NOW - DAY / 2) };
+    expect(chapterEditGapMs(c)).toBe(0);
   });
 });

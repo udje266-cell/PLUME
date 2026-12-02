@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="fr">
 <head>
+  <!-- A COMPLETER (voir aussi src/content/privacyPolicy.ts) : raison sociale et adresse,
+       e-mail de contact, DPO/representants UE-UK le cas echeant, duree de retention des
+       sauvegardes et des journaux, region d'hebergement Render et fournisseur/region PostgreSQL. -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PLUME — Politique de confidentialité</title>
@@ -39,9 +42,9 @@
       <li><a href="#contact">13. Nous contacter</a></li>
     </ol></nav>
     <h2 id="responsable">1. Qui est responsable de vos données ?</h2>
-    <p>Le responsable du traitement (ou « entreprise » au sens du droit californien, « agent de traitement » au sens du droit brésilien) est l'éditeur de PLUME : [raison sociale et adresse à compléter].</p>
-    <p>Pour toute question relative à vos données ou pour exercer vos droits : [adresse e-mail de contact à compléter], ou directement depuis l'application (Paramètres &gt; Données).</p>
-    <p>Lorsque la loi l'exige, nous désignerons un délégué à la protection des données (DPO), un représentant dans l'Union européenne et/ou au Royaume-Uni (art. 27 RGPD), un « Information Officer » (POPIA), un « Grievance Officer » (DPDP Act) ou un représentant local ; leurs coordonnées seront indiquées ici : [à compléter le cas échéant].</p>
+    <p>Le responsable du traitement (ou « entreprise » au sens du droit californien, « agent de traitement » au sens du droit brésilien) est l'éditeur de PLUME, joignable depuis l'application (Paramètres &gt; Données).</p>
+    <p>Pour toute question relative à vos données ou pour exercer vos droits : directement depuis l'application (Paramètres &gt; Données).</p>
+    <p>Lorsque la loi l'exige, nous désignerons un délégué à la protection des données (DPO), un représentant dans l'Union européenne et/ou au Royaume-Uni (art. 27 RGPD), un « Information Officer » (POPIA), un « Grievance Officer » (DPDP Act) ou un représentant local ; leurs coordonnées seront alors indiquées dans cette politique.</p>
 
     <h2 id="donnees">2. Données que nous collectons</h2>
     <h3>Données que vous nous fournissez</h3>
@@ -83,10 +86,10 @@
     <h2 id="conservation">4. Durées de conservation</h2>
     <ul>
       <li>Données de compte, profil, contenus et messages : tant que votre compte est actif.</li>
-      <li>À la suppression du compte : effacement immédiat des données liées dans la base de production ; les copies de sauvegarde sont écrasées selon le cycle de rotation de notre hébergeur (au maximum [durée à compléter, ex. 30 jours]).</li>
+      <li>À la suppression du compte : effacement immédiat des données liées dans la base de production ; les copies de sauvegarde sont écrasées selon le cycle de rotation de notre hébergeur.</li>
       <li>Codes de vérification à usage unique : quelques minutes, jusqu'à leur expiration ou utilisation.</li>
       <li>Jetons de notification : jusqu'à la déconnexion, la désinstallation ou leur invalidation par le fournisseur.</li>
-      <li>Journaux techniques et de sécurité : durée limitée fixée par notre hébergeur, [à compléter, ex. 30 jours].</li>
+      <li>Journaux techniques et de sécurité : durée limitée fixée par notre hébergeur.</li>
       <li>Signalements et décisions de modération : le temps nécessaire au traitement, puis jusqu'à 12 mois pour prévenir la récidive, sauf obligation légale contraire.</li>
     </ul>
 
@@ -94,8 +97,8 @@
     <p>Vos données publiques (pseudo, avatar, bannière, biographie, histoires publiées, commentaires, et les éléments que vos réglages rendent visibles) sont accessibles aux autres membres. Vos messages privés ne sont visibles que de leurs participants ; les administrateurs peuvent y accéder uniquement en cas de signalement ou d'obligation légale.</p>
     <p>Nous faisons appel aux prestataires suivants, liés par contrat et n'agissant que sur nos instructions :</p>
     <ul>
-      <li>Render (hébergement du serveur et de l'application web) — États-Unis / région [à compléter].</li>
-      <li>Fournisseur de base de données PostgreSQL managée [à compléter : Neon ou Render Postgres, région] — stockage de toutes les données de compte et de contenu.</li>
+      <li>Render (hébergement du serveur et de l'application web) — États-Unis.</li>
+      <li>Fournisseur de base de données PostgreSQL managée — stockage de toutes les données de compte et de contenu.</li>
       <li>Cloudinary — hébergement des images (avatars, bannières, couvertures, images partagées).</li>
       <li>Brevo — envoi des e-mails transactionnels (codes, réinitialisation).</li>
       <li>Google — connexion « Continuer avec Google » (Google Identity) et notifications push sur Android (Firebase Cloud Messaging).</li>
@@ -121,7 +124,7 @@
     <h3>Comment les exercer</h3>
     <ul>
       <li>Dans l'application : Paramètres &gt; Compte (rectification), Paramètres &gt; Confidentialité &amp; sécurité (visibilité, blocages), Paramètres &gt; Données (télécharger mes données au format JSON, supprimer mon compte).</li>
-      <li>Par e-mail : [adresse e-mail de contact à compléter]. Nous pouvons vous demander de prouver votre identité. Réponse sous 30 jours (1 mois RGPD, 45 jours CCPA, 15 jours LGPD, délais locaux applicables), prolongeable dans les cas prévus par la loi.</li>
+      <li>Depuis l'application (Paramètres &gt; Données). Nous pouvons vous demander de prouver votre identité. Réponse sous 30 jours (1 mois RGPD, 45 jours CCPA, 15 jours LGPD, délais locaux applicables), prolongeable dans les cas prévus par la loi.</li>
     </ul>
     <h3>Précisions par juridiction</h3>
     <ul>
@@ -147,7 +150,7 @@
       <li>Corée du Sud (moins de 14 ans), Chine (moins de 14 ans, données traitées comme sensibles), Brésil (moins de 18 ans : intérêt supérieur de l'enfant, consentement parental pour les moins de 12 ans), Inde (moins de 18 ans : consentement parental vérifiable), Afrique du Sud (moins de 18 ans), Nigeria, Québec (moins de 14 ans) : consentement parental requis selon les seuils locaux.</li>
       <li>Pour les mineurs, nous appliquons des protections renforcées : contenus réservés aux adultes masqués selon l'âge déclaré, possibilité de profil privé, restriction des messages privés et absence de publicité.</li>
     </ul>
-    <p>Si vous êtes parent et pensez que votre enfant nous a fourni des données sans autorisation, écrivez-nous à [adresse e-mail de contact à compléter].</p>
+    <p>Si vous êtes parent et pensez que votre enfant nous a fourni des données sans autorisation, contactez-nous depuis l'application (Paramètres &gt; Données).</p>
 
     <h2 id="stockage-local">9. Cookies et stockage local</h2>
     <p>PLUME n'utilise ni cookies publicitaires ni traceurs tiers de mesure d'audience. Nous utilisons uniquement :</p>
@@ -173,7 +176,7 @@
     <p>Nous pouvons mettre à jour cette politique pour refléter l'évolution du service ou de la loi. En cas de changement important, nous vous en informerons dans l'application avant son entrée en vigueur et, si nécessaire, recueillerons à nouveau votre consentement. La version et la date d'effet figurent en haut de ce document.</p>
 
     <h2 id="contact">13. Nous contacter</h2>
-    <p>Questions, demandes ou réclamations : [adresse e-mail de contact à compléter]. Vous pouvez aussi saisir à tout moment l'autorité de protection des données de votre pays.</p>
+    <p>Questions, demandes ou réclamations : depuis l'application (Paramètres &gt; Données). Vous pouvez aussi saisir à tout moment l'autorité de protection des données de votre pays.</p>
 
   </main>
 </body>

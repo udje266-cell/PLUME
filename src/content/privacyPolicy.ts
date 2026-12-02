@@ -6,7 +6,7 @@
  * cadres légaux connus (RGPD/UK GDPR, CCPA/CPRA, LGPD, PIPEDA/Loi 25, PIPL,
  * APPI, PIPA, DPDP Act 2023, POPIA, NDPA 2023, loi ivoirienne 2013-450, loi
  * sénégalaise 2008-12, Privacy Act australien, COPPA). Il DOIT être relu par
- * un juriste avant publication, et les champs marqués [à compléter] remplis
+ * un juriste avant publication, et les champs listés plus bas (A COMPLETER) remplis
  * (raison sociale, adresse, e-mail de contact, représentant UE/UK si requis,
  * région d'hébergement exacte de la base de données).
  * Toute modification des sous-traitants dans le code doit être reportée ici.
@@ -29,7 +29,13 @@ export interface PolicySection {
 
 export const PRIVACY_POLICY_VERSION = '2.0';
 export const PRIVACY_POLICY_EFFECTIVE_DATE = '1er décembre 2026';
-export const PRIVACY_CONTACT_EMAIL = '[adresse e-mail de contact à compléter]';
+// A COMPLETER avant publication (formulations neutres affichees en attendant) :
+//  - raison sociale et adresse de l'editeur (section 1) ;
+//  - e-mail de contact (PRIVACY_CONTACT_EMAIL : remplacer la formulation neutre) ;
+//  - DPO / representants UE-UK, Information Officer, Grievance Officer si requis ;
+//  - duree max de retention des sauvegardes et des journaux techniques ;
+//  - region d'hebergement Render et fournisseur/region de la base PostgreSQL.
+export const PRIVACY_CONTACT_EMAIL = "depuis l'application (Paramètres > Données)";
 
 export const PRIVACY_POLICY_INTRO =
   "PLUME est une application sociale de lecture et d'écriture. Cette politique explique quelles données personnelles nous traitons, pourquoi, combien de temps, avec qui nous les partageons et comment vous pouvez exercer vos droits, où que vous soyez dans le monde.";
@@ -39,9 +45,9 @@ export const PRIVACY_POLICY: PolicySection[] = [
     id: 'responsable',
     title: '1. Qui est responsable de vos données ?',
     blocks: [
-      { p: "Le responsable du traitement (ou « entreprise » au sens du droit californien, « agent de traitement » au sens du droit brésilien) est l'éditeur de PLUME : [raison sociale et adresse à compléter]." },
-      { p: `Pour toute question relative à vos données ou pour exercer vos droits : ${PRIVACY_CONTACT_EMAIL}, ou directement depuis l'application (Paramètres > Données).` },
-      { p: "Lorsque la loi l'exige, nous désignerons un délégué à la protection des données (DPO), un représentant dans l'Union européenne et/ou au Royaume-Uni (art. 27 RGPD), un « Information Officer » (POPIA), un « Grievance Officer » (DPDP Act) ou un représentant local ; leurs coordonnées seront indiquées ici : [à compléter le cas échéant]." },
+      { p: "Le responsable du traitement (ou « entreprise » au sens du droit californien, « agent de traitement » au sens du droit brésilien) est l'éditeur de PLUME, joignable depuis l'application (Paramètres > Données)." },
+      { p: `Pour toute question relative à vos données ou pour exercer vos droits : ${PRIVACY_CONTACT_EMAIL}.` },
+      { p: "Lorsque la loi l'exige, nous désignerons un délégué à la protection des données (DPO), un représentant dans l'Union européenne et/ou au Royaume-Uni (art. 27 RGPD), un « Information Officer » (POPIA), un « Grievance Officer » (DPDP Act) ou un représentant local ; leurs coordonnées seront alors indiquées dans cette politique." },
     ],
   },
   {
@@ -95,10 +101,10 @@ export const PRIVACY_POLICY: PolicySection[] = [
     blocks: [
       { list: [
         "Données de compte, profil, contenus et messages : tant que votre compte est actif.",
-        "À la suppression du compte : effacement immédiat des données liées dans la base de production ; les copies de sauvegarde sont écrasées selon le cycle de rotation de notre hébergeur (au maximum [durée à compléter, ex. 30 jours]).",
+        "À la suppression du compte : effacement immédiat des données liées dans la base de production ; les copies de sauvegarde sont écrasées selon le cycle de rotation de notre hébergeur.",
         "Codes de vérification à usage unique : quelques minutes, jusqu'à leur expiration ou utilisation.",
         "Jetons de notification : jusqu'à la déconnexion, la désinstallation ou leur invalidation par le fournisseur.",
-        "Journaux techniques et de sécurité : durée limitée fixée par notre hébergeur, [à compléter, ex. 30 jours].",
+        "Journaux techniques et de sécurité : durée limitée fixée par notre hébergeur.",
         "Signalements et décisions de modération : le temps nécessaire au traitement, puis jusqu'à 12 mois pour prévenir la récidive, sauf obligation légale contraire.",
       ] },
     ],
@@ -110,8 +116,8 @@ export const PRIVACY_POLICY: PolicySection[] = [
       { p: "Vos données publiques (pseudo, avatar, bannière, biographie, histoires publiées, commentaires, et les éléments que vos réglages rendent visibles) sont accessibles aux autres membres. Vos messages privés ne sont visibles que de leurs participants ; les administrateurs peuvent y accéder uniquement en cas de signalement ou d'obligation légale." },
       { p: "Nous faisons appel aux prestataires suivants, liés par contrat et n'agissant que sur nos instructions :" },
       { list: [
-        "Render (hébergement du serveur et de l'application web) — États-Unis / région [à compléter].",
-        "Fournisseur de base de données PostgreSQL managée [à compléter : Neon ou Render Postgres, région] — stockage de toutes les données de compte et de contenu.",
+        "Render (hébergement du serveur et de l'application web) — États-Unis.",
+        "Fournisseur de base de données PostgreSQL managée — stockage de toutes les données de compte et de contenu.",
         "Cloudinary — hébergement des images (avatars, bannières, couvertures, images partagées).",
         "Brevo — envoi des e-mails transactionnels (codes, réinitialisation).",
         "Google — connexion « Continuer avec Google » (Google Identity) et notifications push sur Android (Firebase Cloud Messaging).",
@@ -145,7 +151,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
       { h: 'Comment les exercer' },
       { list: [
         "Dans l'application : Paramètres > Compte (rectification), Paramètres > Confidentialité & sécurité (visibilité, blocages), Paramètres > Données (télécharger mes données au format JSON, supprimer mon compte).",
-        `Par e-mail : ${PRIVACY_CONTACT_EMAIL}. Nous pouvons vous demander de prouver votre identité. Réponse sous 30 jours (1 mois RGPD, 45 jours CCPA, 15 jours LGPD, délais locaux applicables), prolongeable dans les cas prévus par la loi.`,
+        `Contact : ${PRIVACY_CONTACT_EMAIL}. Nous pouvons vous demander de prouver votre identité. Réponse sous 30 jours (1 mois RGPD, 45 jours CCPA, 15 jours LGPD, délais locaux applicables), prolongeable dans les cas prévus par la loi.`,
       ] },
       { h: 'Précisions par juridiction' },
       { list: [
@@ -175,7 +181,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
         "Corée du Sud (moins de 14 ans), Chine (moins de 14 ans, données traitées comme sensibles), Brésil (moins de 18 ans : intérêt supérieur de l'enfant, consentement parental pour les moins de 12 ans), Inde (moins de 18 ans : consentement parental vérifiable), Afrique du Sud (moins de 18 ans), Nigeria, Québec (moins de 14 ans) : consentement parental requis selon les seuils locaux.",
         "Pour les mineurs, nous appliquons des protections renforcées : contenus réservés aux adultes masqués selon l'âge déclaré, possibilité de profil privé, restriction des messages privés et absence de publicité.",
       ] },
-      { p: `Si vous êtes parent et pensez que votre enfant nous a fourni des données sans autorisation, écrivez-nous à ${PRIVACY_CONTACT_EMAIL}.` },
+      { p: `Si vous êtes parent et pensez que votre enfant nous a fourni des données sans autorisation, contactez-nous ${PRIVACY_CONTACT_EMAIL}.` },
     ],
   },
   {

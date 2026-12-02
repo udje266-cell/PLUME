@@ -50,7 +50,7 @@ import GroupCallOverlay from './components/GroupCallOverlay';
 import { CallManager, type CallStatus, type CallPeer } from './utils/webrtcCall';
 import { GroupCallManager } from './utils/groupCall';
 import { startRingtone, stopRingtone } from './utils/ringtone';
-import { enqueueAction, flushQueue, queueLength, onQueueChange } from './utils/offlineQueue';
+import { enqueueAction, flushQueue, queueLength, onQueueChange, setQueueOwner, clearQueue } from './utils/offlineQueue';
 import { mergeServerStickers } from './utils/stickers';
 import { initPushNotifications, unregisterPushNotifications } from './utils/push';
 import { Capacitor } from '@capacitor/core';
@@ -256,6 +256,9 @@ export default function App() {
 
   // Database collection states populated strictly from Express backend APIs
   const [allUsers, setAllUsers] = useState<User[]>([]);
+  // Ref lue par les gestionnaires socket (identite d'un appelant entrant).
+  const allUsersRef = useRef<User[]>([]);
+  allUsersRef.current = allUsers;
   const [stories, setStories] = useState<Story[]>([]);
   const [comments, setComments] = useState<Comment[]>([]);
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -1180,7 +1183,11 @@ export default function App() {
     // Gestionnaire d'appels audio : relié au même socket (signalisation).
     callManagerRef.current = new CallManager(socket, {
       onStatus: (s) => { setCallStatus(s); if (s === 'idle') { setCallPeer(null); setCallRemoteStream(null); } },
-      onIncoming: (peer) => setCallPeer(peer),
+      // Nom/avatar completes depuis nos donnees locales (jamais depuis le pair).
+      onIncoming: (peer) => {
+        const known = allUsersRef.current.find((u) => u.id === peer.id);
+        setCallPeer(known ? { id: peer.id, name: peer.name ?? known.username, avatar: peer.avatar ?? known.avatar } : peer);
+      },
       onRemoteStream: (stream) => setCallRemoteStream(stream),
       onError: (msg) => { setCallStatus('idle'); setCallPeer(null); setCallRemoteStream(null); alert(msg); },
     });
@@ -1336,8 +1343,11 @@ export default function App() {
   }, []);
 
   // Rejeu de la file dès que la session est prête (token disponible).
+  // La file est liee au compte : seules ses actions sont conservees/rejouees.
   useEffect(() => {
-    if (isAuthenticated && currentUser?.id) flushQueue();
+    const ownerUserId = isAuthenticated && currentUser?.id ? currentUser.id : null;
+    setQueueOwner(ownerUserId);
+    if (ownerUserId) flushQueue();
   }, [isAuthenticated, currentUser?.id]);
 
   const [favorites, setFavorites] = useState<string[]>(() => {
@@ -3674,6 +3684,8 @@ export default function App() {
     // d'auth est capté de façon synchrone) : sinon l'appareil continuerait de
     // recevoir les notifications push de l'ancien compte.
     unregisterPushNotifications().catch(() => {});
+    // Actions hors ligne en attente : propres a ce compte, jamais rejouees pour le suivant.
+    clearQueue();
     // Demande au serveur d'effacer le cookie httpOnly d'authentification.
     fetch('/api/auth/logout', { method: 'POST', headers: authHeaders() }).catch(() => {});
     setAuthToken(null);

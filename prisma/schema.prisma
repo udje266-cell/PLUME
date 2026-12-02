@@ -125,6 +125,13 @@ model User {
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+  readingEvents       ReadingEvent[]
+  passageNotes        PassageNote[]
+  passageLikes        PassageLike[]
+  groupPollVotes      GroupPollVote[]
+  storyReportsFiled   StoryReport[] @relation("StoryReportReporter")
+  trustScore          TrustScore?
+  hiddenConversations ConversationHidden[]
 }
 
 model Story {
@@ -174,6 +181,12 @@ model Story {
   publishedAt    DateTime?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
+  readingEvents  ReadingEvent[]
+  passageNotes   PassageNote[]
+  passageLikes   PassageLike[]
+  storyReports   StoryReport[]
+  stats          StoryStats?
+  contentAI      StoryContentAI?
 
   @@index([authorId])
   @@index([status])
@@ -198,6 +211,9 @@ model Chapter {
   views       Int      @default(0)
   reads       Int      @default(0)
   publishedAt DateTime?
+  // Derniere modification du TEXTE (titre/contenu), distincte de updatedAt
+  // qui bouge a chaque compteur de vues/lectures.
+  contentUpdatedAt DateTime?
   comments    Comment[]
   readingProgress ReadingProgress[]
   readingHistory ReadingHistory[]
@@ -205,6 +221,9 @@ model Chapter {
   translations ChapterTranslation[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  readingEvents  ReadingEvent[]
+  passageNotes   PassageNote[]
+  passageLikes   PassageLike[]
 
   @@unique([storyId, order])
   @@index([storyId])
@@ -271,6 +290,20 @@ model Conversation {
   requesterId   String?  // l'initiateur soumis a la limite tant que PENDING
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+  hiddenBy     ConversationHidden[]
+}
+
+// Suppression « pour moi » d'une conversation : masque l'historique anterieur a
+// hiddenAt pour ce seul participant. Suppression physique quand tous l'ont masquee.
+model ConversationHidden {
+  userId         String
+  conversationId String
+  hiddenAt       DateTime @default(now())
+  user           User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, conversationId])
+  @@index([conversationId])
 }
 
 // An inbox pin belongs to one participant; it never changes the other inbox.
@@ -632,6 +665,7 @@ model GroupMessage {
   sender    User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
   reactions GroupMessageReaction[]
   createdAt DateTime     @default(now())
+  pollVotes   GroupPollVote[]
 
   @@index([groupId])
   @@index([createdAt])
@@ -687,6 +721,9 @@ model ReadingEvent {
   sessionId   String?
   trustAtTime Float    @default(1)
   createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story       Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  chapter     Chapter? @relation(fields: [chapterId], references: [id], onDelete: SetNull)
 
   @@index([storyId, createdAt])
   @@index([userId, createdAt])
@@ -710,6 +747,7 @@ model StoryStats {
   engagementScore Float   @default(0)   // votes/favoris/commentaires ponderes, 0..1
   storyScore     Float    @default(0)   // score de qualite de lecture final, 0..1
   updatedAt      DateTime @updatedAt
+  story          Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -727,6 +765,7 @@ model StoryContentAI {
   narration  String?  // 1re personne / 3e personne / multiple
   model      String?  // tracabilite (quel modele a produit l'analyse)
   updatedAt  DateTime @updatedAt
+  story      Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -740,6 +779,7 @@ model TrustScore {
   score     Float    @default(1)
   signals   Json?    // detail des penalites appliquees
   updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -758,6 +798,9 @@ model PassageNote {
   note           String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story          Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  chapter        Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
 
   @@unique([userId, chapterId, paragraphIndex])
   @@index([userId, storyId])
@@ -775,6 +818,8 @@ model GroupPollVote {
   userId      String
   optionIndex Int
   createdAt   DateTime @default(now())
+  message     GroupMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([messageId, userId])
   @@index([messageId])
@@ -788,6 +833,9 @@ model PassageLike {
   chapterId      String
   paragraphIndex Int
   createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story          Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  chapter        Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
 
   @@unique([userId, chapterId, paragraphIndex])
   @@index([chapterId])
@@ -824,6 +872,8 @@ model StoryReport {
   storyId    String
   reason     String?
   createdAt  DateTime @default(now())
+  reporter   User     @relation("StoryReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  story      Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
 
   @@unique([reporterId, storyId])
   @@index([storyId])

@@ -20,6 +20,8 @@ import { formatNumber } from '../i18n/format';
 import { useAndroidBack } from '../utils/backButton';
 import { authHeaders } from '../utils/auth';
 import { loadFeatures, useFeatures } from '../utils/features';
+import { plainFromHtml } from '../utils/chapterParagraphs';
+import { sanitizeStoredHtml } from '../utils/htmlSanitize';
 
 // Assistant d'ecriture en priorite LOCAL. On tente le serveur (DeepSeek) avec un
 // TIMEOUT court ; a la moindre indisponibilite (quota/429, erreur, lenteur,
@@ -70,9 +72,7 @@ type SaveState = 'idle' | 'dirty' | 'saving' | 'saved';
 const DRAFT_KEY = (storyId: string, chId: string) => `plume_chapter_draft_${storyId}_${chId}`;
 
 function plainTextOf(html: string): string {
-  const d = document.createElement('div');
-  d.innerHTML = html || '';
-  return (d.textContent || '').trim();
+  return plainFromHtml(html || '').trim();
 }
 
 /* ===========================================================================
@@ -117,9 +117,7 @@ function htmlToTextWithBreaks(html: string): string {
     .replace(/<\/(div|p|h[1-6]|li)>/gi, '\n')
     .replace(/<br\s*\/?>(?!$)/gi, '\n')
     .replace(/<[^>]+>/g, '');
-  const d = document.createElement('div');
-  d.innerHTML = s;
-  return (d.textContent || '').replace(/ /g, ' ');
+  return plainFromHtml(s).replace(/\u00a0/g, ' ');
 }
 
 function isDialogueLine(s: string): boolean {
@@ -585,7 +583,7 @@ export default function ImmersiveEditor({
 
   // Initialise la zone editable une seule fois (au montage / changement chapitre).
   useEffect(() => {
-    if (editorRef.current) editorRef.current.innerHTML = chapter?.content || '';
+    if (editorRef.current) editorRef.current.innerHTML = sanitizeStoredHtml(chapter?.content || '');
     contentRef.current = chapter?.content || '';
     // FILET ANTI-PERTE : un brouillon local (ecrit a chaque frappe) qui differe
     // du contenu enregistre signifie qu'une fermeture/crash a eu lieu pendant la
@@ -603,8 +601,9 @@ export default function ImmersiveEditor({
           if (window.confirm(t('draftRestoreConfirm'))) {
             if (typeof draft.title === 'string' && draft.title.trim()) { setTitle(draft.title); titleRef.current = draft.title; }
             if (typeof draft.content === 'string') {
-              contentRef.current = draft.content;
-              if (editorRef.current) editorRef.current.innerHTML = draft.content;
+              const safeDraft = sanitizeStoredHtml(draft.content);
+              contentRef.current = safeDraft;
+              if (editorRef.current) editorRef.current.innerHTML = safeDraft;
               setWordCount(countWords(plainTextOf(draft.content)));
             }
             setSaveState('dirty');

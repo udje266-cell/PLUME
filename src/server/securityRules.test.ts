@@ -1,0 +1,90 @@
+import { describe, it, expect } from 'vitest';
+import {
+  otpCodesEqual,
+  isValidElevenVoiceId,
+  resolveSelfRoleChange,
+  applyPrivacyToPublicProfile,
+  filterPresence,
+  canRelayGroupSignal,
+  ageInYears,
+} from './securityRules';
+
+describe('otpCodesEqual', () => {
+  it('accepts the exact code', () => expect(otpCodesEqual('123456', '123456')).toBe(true));
+  it('rejects a different code, length or type', () => {
+    expect(otpCodesEqual('123456', '123457')).toBe(false);
+    expect(otpCodesEqual('123456', '12345')).toBe(false);
+    expect(otpCodesEqual('123456', 123456)).toBe(false);
+  });
+});
+
+describe('isValidElevenVoiceId', () => {
+  it('accepts alphanumeric ids', () => expect(isValidElevenVoiceId('21m00Tcm4TlvDq8ikWAM')).toBe(true));
+  it('rejects path injection and short ids', () => {
+    expect(isValidElevenVoiceId('../../v1/user')).toBe(false);
+    expect(isValidElevenVoiceId('abc')).toBe(false);
+    expect(isValidElevenVoiceId(undefined)).toBe(false);
+  });
+});
+
+describe('resolveSelfRoleChange', () => {
+  it('allows a first Lecteur -> Auteur change', () => {
+    expect(resolveSelfRoleChange('Lecteur', 'Auteur', false)).toEqual({ allowed: true, changed: true });
+  });
+  it('refuses a second change', () => {
+    expect(resolveSelfRoleChange('Auteur', 'Lecteur', true).allowed).toBe(false);
+  });
+  it('refuses any Administrateur transition', () => {
+    expect(resolveSelfRoleChange('Lecteur', 'Administrateur', false).allowed).toBe(false);
+    expect(resolveSelfRoleChange('Administrateur', 'Lecteur', false).allowed).toBe(false);
+  });
+  it('treats an unchanged role as a no-op even after a change', () => {
+    expect(resolveSelfRoleChange('Auteur', 'Auteur', true)).toEqual({ allowed: true, changed: false });
+  });
+});
+
+describe('applyPrivacyToPublicProfile', () => {
+  const profile = { id: 'u', followers: ['a', 'v'], following: ['b', 'v'], stats: { x: 1 }, showcase: [] };
+  it('keeps lists when visible', () => {
+    const out = applyPrivacyToPublicProfile(profile, {}, 'v');
+    expect(out.followers).toEqual(['a', 'v']);
+    expect(out.stats).toEqual({ x: 1 });
+  });
+  it('hides lists but keeps the viewer relation', () => {
+    const out = applyPrivacyToPublicProfile(profile, { showFollowers: false, showFollowing: false }, 'v');
+    expect(out.followers).toEqual(['v']);
+    expect(out.following).toEqual(['v']);
+  });
+  it('hides everything for a private profile and anonymous viewer', () => {
+    const out = applyPrivacyToPublicProfile(profile, { privateProfile: true }, null) as Record<string, unknown>;
+    expect(out.followers).toEqual([]);
+    expect(out.following).toEqual([]);
+    expect(out.stats).toBeUndefined();
+    expect(out.showcase).toBeUndefined();
+  });
+  it('hiding friends hides both lists', () => {
+    const out = applyPrivacyToPublicProfile(profile, { showFriends: false }, null);
+    expect(out.followers).toEqual([]);
+    expect(out.following).toEqual([]);
+  });
+});
+
+describe('presence and group relays', () => {
+  it('filters presence to contacts only', () => {
+    expect(filterPresence(['a', 'b', 'c'], new Set(['b']))).toEqual(['b']);
+  });
+  it('relays group signals only between two members', () => {
+    expect(canRelayGroupSignal(['a', 'b'], 'a', 'b')).toBe(true);
+    expect(canRelayGroupSignal(['a', 'b'], 'a', 'x')).toBe(false);
+    expect(canRelayGroupSignal(['a', 'b'], 'x', 'a')).toBe(false);
+    expect(canRelayGroupSignal(['a'], 'a', 'a')).toBe(false);
+  });
+});
+
+describe('ageInYears', () => {
+  it('computes completed years', () => {
+    const now = new Date('2026-06-15T00:00:00Z');
+    expect(ageInYears(new Date('2013-06-15T00:00:00Z'), now)).toBe(13);
+    expect(ageInYears(new Date('2013-06-16T00:00:00Z'), now)).toBe(12);
+  });
+});

@@ -133,7 +133,14 @@
     "preparing": "Preparando…",
     "deleteTitle": "Excluir minha conta",
     "deleteDesc": "Todos os seus dados do Plume serão apagados para sempre: perfil, histórias, comentários, mensagens e progresso.",
-    "deleteAction": "Excluir definitivamente"
+    "deleteAction": "Excluir definitivamente",
+    "deletePasswordLabel": "Confirme com sua senha",
+    "deleteCodeLabel": "Código recebido por e-mail",
+    "deleteSendCode": "Enviar código de confirmação",
+    "deleteCodeSent": "Um código de confirmação foi enviado para o seu e-mail.",
+    "deleteConfirmAction": "Excluir definitivamente",
+    "deleteCancel": "Cancelar",
+    "deleteCredentialMissing": "Digite sua senha ou o código recebido."
   },
   "help": {
     "intro": "Avisos legais, suporte e artigos de ajuda do app Plume.",

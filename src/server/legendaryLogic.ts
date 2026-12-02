@@ -100,3 +100,23 @@ export function hasFlawlessWork(
 export function hasLivingUniverse(worksPerMarker: number[], minWorks: number): boolean {
   return worksPerMarker.some((n) => n >= minWorks);
 }
+
+export interface ChapterDates {
+  createdAt: Date | string;
+  publishedAt?: Date | string | null;
+  contentUpdatedAt?: Date | string | null;
+}
+
+/** Date de publication réelle d'un chapitre (création du brouillon à défaut). */
+export function chapterPublishTime(c: ChapterDates): number {
+  return new Date(c.publishedAt ?? c.createdAt).getTime();
+}
+
+/**
+ * Écart entre la publication et la dernière modification du TEXTE (et non
+ * `updatedAt`, qui bouge à chaque incrément de vues/lectures).
+ */
+export function chapterEditGapMs(c: ChapterDates): number {
+  if (!c.contentUpdatedAt) return 0;
+  return Math.max(0, new Date(c.contentUpdatedAt).getTime() - chapterPublishTime(c));
+}

@@ -283,7 +283,8 @@ describe('API Integration Tests (Express routes)', () => {
 
       await request(app).get('/api/stories').expect(200);
       const noPage = vi.mocked(prisma.story.findMany).mock.calls[0][0] as any;
-      expect(noPage.take).toBeUndefined();
+      // Sans limite explicite, le serveur borne la liste (STORIES_LIST_MAX, 300 par defaut).
+      expect(noPage.take).toBe(300);
       expect(noPage.skip).toBeUndefined();
 
       vi.mocked(prisma.story.findMany).mockClear();
@@ -323,6 +324,8 @@ describe('API Integration Tests (Express routes)', () => {
         attempts: 4, // next wrong attempt reaches the limit
         expiresAt: new Date(Date.now() + 60_000),
       } as any);
+      // Incrément atomique : la base renvoie le compteur APRÈS incrément.
+      vi.mocked(prisma.otp.update).mockResolvedValue({ attempts: 5 } as any);
 
       const res = await request(app)
         .post('/api/auth/verify-otp')
@@ -340,6 +343,7 @@ describe('API Integration Tests (Express routes)', () => {
         attempts: 0,
         expiresAt: new Date(Date.now() + 60_000),
       } as any);
+      vi.mocked(prisma.otp.update).mockResolvedValue({ attempts: 1 } as any);
 
       const res = await request(app)
         .post('/api/auth/verify-otp')
@@ -422,6 +426,8 @@ describe('API Integration Tests (Express routes)', () => {
     it('does not increment counters for a recent repeated read', async () => {
       vi.mocked(prisma.user.findUnique).mockResolvedValue({ id: 'me', role: 'Lecteur' } as any);
       vi.mocked(prisma.readingHistory.findFirst).mockResolvedValue({ id: 'recent' } as any);
+      // La route n'enregistre une lecture que sur un recit publie.
+      vi.mocked(prisma.story.findUnique).mockResolvedValue({ id: 'story-1', authorId: 'other', status: 'PUBLIE' } as any);
       vi.mocked(prisma.readingHistory.create).mockResolvedValue({ id: 'h1' } as any);
 
       await request(app)
@@ -480,7 +486,7 @@ describe('API Integration Tests (Express routes)', () => {
     });
 
     it('upserts the rating and returns the recomputed average', async () => {
-      vi.mocked(prisma.story.findUnique).mockResolvedValue({ id: 's1' } as any);
+      vi.mocked(prisma.story.findUnique).mockResolvedValue({ id: 's1', status: 'PUBLIE', authorId: 'un-autre-auteur' } as any);
       vi.mocked(prisma.storyRating.upsert).mockResolvedValue({} as any);
       vi.mocked(prisma.storyRating.aggregate).mockResolvedValue({ _avg: { value: 4.5 }, _count: 2 } as any);
       vi.mocked(prisma.story.update).mockResolvedValue({} as any);

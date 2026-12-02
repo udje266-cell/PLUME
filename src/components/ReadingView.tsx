@@ -1,3 +1,4 @@
+import { loadScopedQuotes, quotesKeyFor } from '../utils/savedQuotesStorage';
 import { escapeText, sanitizeInlineHtml, plainFromHtml, contentToParagraphs } from '../utils/chapterParagraphs';
 import LiveReadingProgress from './LiveReadingProgress';
 import ReaderToast, { useReaderToast } from './ReaderToast';
@@ -589,17 +590,10 @@ export default function ReadingView({
   // Citations : clé SCOPÉE PAR UTILISATEUR (l'ancienne clé globale faisait fuir
   // le carnet d'un compte vers l'autre sur le même appareil) + persistance
   // serveur (survit au changement d'appareil, identique app/PWA).
-  const quotesStorageKey = `plume_saved_quotes_${currentUser.id}`;
+  const quotesStorageKey = quotesKeyFor(currentUser.id);
   const [savedQuotes, setSavedQuotes] = useState<string[]>(() => {
-    try {
-      const scoped = localStorage.getItem(quotesStorageKey);
-      if (scoped !== null) return JSON.parse(scoped);
-      // Migration douce depuis l'ancienne clé globale.
-      const legacy = localStorage.getItem('plume_saved_quotes');
-      return legacy ? JSON.parse(legacy) : [];
-    } catch {
-      return [];
-    }
+    // Migration UNIQUE de l'ancienne cle globale vers ce compte, puis suppression.
+    try { return loadScopedQuotes(localStorage, currentUser.id); } catch { return []; }
   });
   // content → id serveur, pour pouvoir supprimer une citation côté serveur.
   const quoteIdsRef = useRef<Record<string, string>>({});
@@ -617,7 +611,7 @@ export default function ReadingView({
         for (const q of list) map[q.content] = q.id;
         quoteIdsRef.current = map;
         let local: string[] = [];
-        try { local = JSON.parse(localStorage.getItem(quotesStorageKey) || localStorage.getItem('plume_saved_quotes') || '[]'); } catch { local = []; }
+        try { local = JSON.parse(localStorage.getItem(quotesStorageKey) || '[]'); } catch { local = []; }
         // SÉQUENTIEL : une rafale de 100 POST simultanés saturait le réseau
         // (et multipliait les doublons si deux appareils migraient en même temps).
         for (const c of local.filter((content) => !map[content]).slice(0, 100)) {
