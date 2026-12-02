@@ -8,7 +8,7 @@ Déduites de `prisma/schema.prisma`, `server.ts`, `src/utils/` et `src/content/p
 |---|---|
 | L'application collecte-t-elle ou partage-t-elle des données utilisateur des types requis ? | **Oui** |
 | Toutes les données collectées sont-elles chiffrées en transit ? | **Oui** (HTTPS/TLS vers le serveur Render, WSS pour Socket.io, HTTPS vers Cloudinary, Brevo, Google, ElevenLabs) |
-| Fournissez-vous un moyen de demander la suppression des données ? | **Oui** : dans l'app (Paramètres > Compte > Supprimer mon compte, avec ré-authentification). Prévoir aussi une **URL web** de demande de suppression (exigée par Google, voir checklist). |
+| Fournissez-vous un moyen de demander la suppression des données ? | **Oui** : dans l'app (Paramètres > Données > Supprimer mon compte, aussi dans Paramètres > Compte). URL web : https://plume-app-fudd.onrender.com/delete-account.html |
 | Comptes : l'app permet-elle de créer un compte ? | Oui (e-mail + mot de passe avec code de vérification, ou « Continuer avec Google ») |
 | Export des données | Oui, dans l'app (Paramètres > Données > Exporter, endpoint `/api/me/export`, fichier JSON) — à mentionner dans la politique, pas une question du formulaire. |
 | Engagement Families Policy | Non applicable (public 13 ans et +, voir content-rating.md) |
@@ -16,7 +16,7 @@ Déduites de `prisma/schema.prisma`, `server.ts`, `src/utils/` et `src/content/p
 
 ## 2. Données collectées
 
-« Collectée » = transmise hors de l'appareil. « Partagée » = transmise à un **tiers** autre qu'un sous-traitant agissant pour nous (Google considère que les sous-traitants — Render, Cloudinary, Brevo, FCM — ne constituent **pas** un partage). Aucune donnée n'est vendue ni utilisée pour de la publicité.
+« Collectée » = transmise hors de l'appareil. « Partagée » = transmise à un **tiers** autre qu'un sous-traitant agissant pour nous (Google considère que les sous-traitants — Render, Neon, Cloudinary, Brevo, FCM, ElevenLabs, GitHub — ne constituent **pas** un partage). Aucune donnée n'est vendue ni utilisée pour de la publicité.
 
 | Catégorie Google | Type | Collectée | Partagée | Facultative ? | Finalités |
 |---|---|---|---|---|---|
@@ -40,7 +40,7 @@ Déduites de `prisma/schema.prisma`, `server.ts`, `src/utils/` et `src/content/p
 
 **Appels vocaux** : audio transmis en WebRTC entre participants (pair-à-pair, chiffré DTLS-SRTP), non enregistré par le serveur → pas une collecte au sens de Google ; le flux peut transiter par un relais TURN sans stockage.
 
-**Synthèse vocale** : sur Android, la lecture audio utilise le moteur TTS **de l'appareil** (rien n'est envoyé). Si `ELEVENLABS_API_KEY` est configurée en production, le texte du passage écouté est envoyé à ElevenLabs : c'est du contenu public de l'histoire, pas une donnée personnelle de l'utilisateur ; aucune déclaration supplémentaire n'est nécessaire, mais la politique de confidentialité le mentionne déjà.
+**Synthèse vocale (ElevenLabs : ACTIVE en production)** : avec la voix de l'appareil, rien n'est envoyé. Quand l'utilisateur choisit la **voix naturelle**, le texte du chapitre écouté est envoyé par notre serveur à ElevenLabs (sous-traitant, États-Unis) pour générer l'audio ; aucune donnée de compte n'est transmise. Il s'agit du contenu de l'histoire (publié par l'auteur), traité par un sous-traitant → pas un « partage » au sens de Google. Si le chapitre lu est un brouillon de l'utilisateur lui-même, cocher par prudence « Autre contenu généré par l'utilisateur » : collecté, **non partagé** (sous-traitant), finalité Fonctionnalité — déjà le cas dans le tableau. La politique de confidentialité le décrit (section 5).
 
 **Fonctions IA** (assistant d'écriture, traduction automatique, analyse de recommandations) : **désactivées** (`AI_*_ENABLED` absentes). Si elles sont réactivées un jour, le texte soumis partira chez DeepSeek/Google → mettre à jour ce formulaire (« Autre contenu généré par l'utilisateur » : **partagé**).
 
@@ -50,7 +50,15 @@ Déduites de `prisma/schema.prisma`, `server.ts`, `src/utils/` et `src/content/p
 - Suppression du compte possible par l'utilisateur : **Oui** (in-app + URL web à fournir).
 - Public : 13 ans et plus (vérification de la date de naissance à l'inscription).
 
-## 4. À vérifier par toi avant d'envoyer
-- [ ] URL publique de la politique de confidentialité (ex. `https://<ton-domaine>/privacy.html`, fichier `public/privacy.html`) et URL de **demande de suppression** de compte.
-- [ ] Remplir les champs « A COMPLETER » de `src/content/privacyPolicy.ts` (éditeur, adresse, e-mail de contact).
-- [ ] Confirmer que ElevenLabs est (ou non) activé en production, et que les variables `AI_*_ENABLED` sont bien absentes.
+## 4. URL à renseigner
+- Politique de confidentialité : https://plume-app-fudd.onrender.com/privacy.html
+- Suppression de compte : https://plume-app-fudd.onrender.com/delete-account.html
+- Conditions d'utilisation : https://plume-app-fudd.onrender.com/terms.html
+- Normes de sécurité des enfants : https://plume-app-fudd.onrender.com/child-safety.html
+
+## 5. À vérifier avant d'envoyer
+- [x] Éditeur (D. Group, Abidjan, Côte d'Ivoire) et contact (udje266@gmail.com) renseignés dans la politique.
+- [x] ElevenLabs actif en production : déclaré ci-dessus et dans la politique.
+- [ ] Confirmer que les variables `AI_*_ENABLED` sont bien absentes en production.
+- [ ] Confirmer la région de la base Neon (la politique dit « Union européenne »).
+- [ ] Faire relire la politique et les CGU par un juriste.

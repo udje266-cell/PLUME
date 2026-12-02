@@ -34,4 +34,4 @@ Classification de base faible (type PEGI 3 / ESRB Everyone) **avec les descripte
 - Signalement in-app : oui (histoires, comptes, messages).
 - Blocage d'utilisateurs : oui.
 - Modération active des signalements : oui (tableau de bord administrateur) — **s'engager à traiter les signalements rapidement**.
-- Exigences Google sur la sécurité des enfants (CSAE) : publier une page de « normes de sécurité des enfants » et un contact dédié (voir checklist).
+- Exigences Google sur la sécurité des enfants (CSAE) : publier une page de « normes de sécurité des enfants » et un contact dédié : https://plume-app-fudd.onrender.com/child-safety.html, contact udje266@gmail.com.

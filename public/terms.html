@@ -3,63 +3,107 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PLUME — Conditions générales d'utilisation</title>
+  <title>PLUME — Conditions d'utilisation</title>
   <meta name="robots" content="index, follow" />
+  <!-- A faire relire par un juriste. -->
   <style>
-    :root { color-scheme: light dark; }
-    body { margin:0; background:#0E0E14; color:#E7E7EC; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height:1.65; }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 40px 22px 80px; }
-    h1 { color:#fff; font-size: 1.7rem; margin-bottom: .2rem; }
-    h2 { color:#A78BFA; font-size: 1.05rem; margin-top: 2rem; }
-    a { color:#A78BFA; }
-    .muted { color:#9A9AA6; font-size:.85rem; }
-    ul { padding-left: 1.2rem; }
-    li { margin:.3rem 0; }
-    .badge { display:inline-block; background:#7C3AED; color:#fff; font-weight:800; padding:2px 10px; border-radius:999px; font-size:.7rem; letter-spacing:.05em; }
-    .callout { background:#1a1226; border:1px solid #7C3AED55; border-radius:14px; padding:14px 16px; margin-top:1rem; }
+    :root { color-scheme: light dark; --bg:#FAF8FD; --card:#F5F2FD; --line:#ECE7F3; --text:#241A14; --muted:#6B5A48; --accent:#7C3AED; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#14100D; --card:#1E1814; --line:#3A2F27; --text:#F1E8DA; --muted:#B8A992; --accent:#B9A2F1; } }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    .wrap { max-width:760px; margin:0 auto; padding:40px 16px 80px; }
+    h1,h2 { font-family: Fraunces, Georgia, serif; color:var(--accent); }
+    h1 { font-size:1.9rem; margin-bottom:.2rem; } h2 { font-size:1.2rem; margin-top:2.2rem; } h3 { font-size:1rem; }
+    a { color:var(--accent); } .muted { color:var(--muted); font-size:.9rem; }
+    nav { background:var(--card); border-radius:18px; padding:12px 20px; margin-top:1.5rem; }
+    ul,ol { padding-left:1.2rem; } li { margin:.35rem 0; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <span class="badge">PLUME</span>
-    <h1>Conditions générales d'utilisation</h1>
-    <p class="muted">Dernière mise à jour : 10 juin 2026</p>
+  <main class="wrap">
+    <h1>Conditions d'utilisation</h1>
+    <p class="muted">En vigueur le 2 décembre 2026 · <a href="#en">English version</a></p>
+    <p>Les présentes conditions régissent l'utilisation de l'application et du site <strong>PLUME</strong>, plateforme de lecture et d'écriture éditée par <strong>D. Group</strong>, Abidjan, Côte d'Ivoire (contact : <a href="mailto:udje266@gmail.com">udje266@gmail.com</a>). En créant un compte ou en utilisant PLUME, vous les acceptez.</p>
+    <nav aria-label="Sommaire"><ol>
+      <li><a href="#compte">1. Âge minimum et compte</a></li>
+      <li><a href="#contenus">2. Vos contenus et propriété des œuvres</a></li>
+      <li><a href="#licence">3. Licence accordée à PLUME</a></li>
+      <li><a href="#conduite">4. Règles de conduite</a></li>
+      <li><a href="#moderation">5. Signalement et modération</a></li>
+      <li><a href="#resiliation">6. Suspension et résiliation</a></li>
+      <li><a href="#service">7. Service et responsabilité</a></li>
+      <li><a href="#donnees">8. Données personnelles</a></li>
+      <li><a href="#droit">9. Droit applicable et litiges</a></li>
+      <li><a href="#modifications">10. Modifications</a></li>
+      <li><a href="#contact">11. Contact</a></li>
+    </ol></nav>
 
-    <p>En utilisant l'application <strong>PLUME</strong>, vous acceptez les présentes conditions. PLUME est une plateforme de lecture et d'écriture qui héberge du contenu généré par les utilisateurs.</p>
-
-    <h2>1. Votre compte</h2>
+    <h2 id="compte">1. Âge minimum et compte</h2>
     <ul>
-      <li>Vous devez avoir au moins 13 ans pour créer un compte.</li>
-      <li>Vous êtes responsable de la confidentialité de vos identifiants et de l'activité de votre compte.</li>
-      <li>Vous pouvez supprimer votre compte à tout moment depuis les paramètres de l'application.</li>
+      <li>Vous devez avoir au moins <strong>13 ans</strong> (ou l'âge minimum fixé par la loi de votre pays, s'il est plus élevé) pour créer un compte. Votre date de naissance est demandée à l'inscription. Les mineurs doivent avoir l'accord d'un parent lorsque leur loi l'exige.</li>
+      <li>Les informations fournies doivent être exactes. Un compte est personnel : vous êtes responsable de vos identifiants et de l'activité de votre compte.</li>
+      <li>Vous pouvez supprimer votre compte à tout moment (Paramètres &gt; Données &gt; Supprimer mon compte, voir <a href="/delete-account.html">cette page</a>).</li>
     </ul>
 
-    <h2>2. Contenu des utilisateurs</h2>
-    <p>Vous conservez vos droits sur le contenu que vous publiez (récits, commentaires, messages). Vous nous accordez une licence non exclusive pour l'héberger et l'afficher dans le cadre du service.</p>
+    <h2 id="contenus">2. Vos contenus et propriété des œuvres</h2>
+    <p>Les histoires, chapitres, couvertures, commentaires et messages que vous publiez restent <strong>votre propriété</strong> : les auteurs conservent l'intégralité de leurs droits sur leurs œuvres. Vous garantissez détenir les droits nécessaires sur ce que vous publiez (pas de plagiat, pas de contenu protégé sans autorisation). Vous êtes responsable de vos contenus.</p>
 
-    <h2>3. Règles de conduite — tolérance zéro pour les contenus répréhensibles</h2>
-    <div class="callout">
-      <p style="margin:0;">Il est <strong>strictement interdit</strong> de publier des contenus répréhensibles : harcèlement, haine, menaces, contenus illégaux, sexuellement explicites impliquant des mineurs, atteinte aux droits d'autrui ou spam.</p>
+    <h2 id="licence">3. Licence accordée à PLUME</h2>
+    <p>Pour faire fonctionner le service, vous accordez à D. Group une licence <strong>non exclusive, gratuite, mondiale</strong> pour héberger, reproduire techniquement, adapter au format d'affichage (y compris en audio par synthèse vocale à la demande d'un lecteur) et afficher vos contenus dans PLUME, selon la visibilité que vous choisissez. Cette licence prend fin lorsque vous supprimez le contenu ou votre compte, sous réserve des sauvegardes techniques (90 jours au plus) et des copies conservées pour obligation légale. Elle ne nous autorise ni à vendre vos œuvres ni à les publier hors de PLUME.</p>
+
+    <h2 id="conduite">4. Règles de conduite</h2>
+    <p>Tolérance zéro pour les contenus répréhensibles. Il est notamment interdit de publier :</p>
+    <ul>
+      <li>tout contenu sexualisant des mineurs ou les mettant en danger (voir nos <a href="/child-safety.html">normes de sécurité des enfants</a>) ;</li>
+      <li>du harcèlement, des menaces, des discours de haine, de l'incitation à la violence ;</li>
+      <li>des contenus illégaux, frauduleux, du spam, des logiciels malveillants ;</li>
+      <li>des contenus portant atteinte aux droits d'autrui (droit d'auteur, vie privée, image) ;</li>
+      <li>des contenus pour adultes non marqués comme tels.</li>
+    </ul>
+
+    <h2 id="moderation">5. Signalement et modération</h2>
+    <ul>
+      <li>Chacun peut <strong>signaler</strong> un contenu ou un compte (bouton « Signaler ») et <strong>bloquer</strong> un utilisateur.</li>
+      <li>Les signalements sont examinés par notre équipe de modération, en principe sous 24 heures. Nous pouvons retirer un contenu, restreindre ou suspendre un compte.</li>
+      <li>Les contenus illégaux peuvent être signalés aux autorités compétentes.</li>
+    </ul>
+
+    <h2 id="resiliation">6. Suspension et résiliation</h2>
+    <p>Vous pouvez cesser d'utiliser PLUME et supprimer votre compte à tout moment. Nous pouvons suspendre ou supprimer un compte en cas de violation de ces conditions, sans préavis en cas d'infraction grave (notamment toute atteinte aux mineurs) ; dans les autres cas, nous vous en informons lorsque c'est possible.</p>
+
+    <h2 id="service">7. Service et responsabilité</h2>
+    <p>PLUME est fourni gratuitement, « en l'état ». Nous nous efforçons d'en assurer la disponibilité sans pouvoir garantir l'absence d'interruption. Nous ne sommes pas responsables des contenus publiés par les utilisateurs, mais agissons promptement lorsqu'un contenu illicite nous est signalé. Rien dans ces conditions ne limite les droits que la loi impérative de votre pays vous accorde en tant que consommateur.</p>
+
+    <h2 id="donnees">8. Données personnelles</h2>
+    <p>Le traitement de vos données est décrit dans notre <a href="/privacy.html">politique de confidentialité</a>.</p>
+
+    <h2 id="droit">9. Droit applicable et litiges</h2>
+    <p>Ces conditions sont régies par le <strong>droit ivoirien</strong>. En cas de litige, nous privilégions une solution amiable (écrivez-nous). À défaut, les tribunaux d'Abidjan sont compétents, sous réserve des règles protectrices du pays de résidence du consommateur.</p>
+
+    <h2 id="modifications">10. Modifications</h2>
+    <p>Nous pouvons modifier ces conditions ; tout changement important sera annoncé dans l'application avant son entrée en vigueur.</p>
+
+    <h2 id="contact">11. Contact</h2>
+    <p>D. Group — Abidjan, Côte d'Ivoire — <a href="mailto:udje266@gmail.com">udje266@gmail.com</a></p>
+
+    <h2 id="en" lang="en">Terms of Use (English)</h2>
+    <div lang="en">
+    <p class="muted">Effective December 2, 2026. In case of discrepancy, the French version prevails.</p>
+    <ul>
+      <li><strong>Publisher:</strong> PLUME is published by D. Group, Abidjan, Côte d'Ivoire (<a href="mailto:udje266@gmail.com">udje266@gmail.com</a>). By using PLUME you accept these terms.</li>
+      <li><strong>Age and account:</strong> you must be at least 13 (or older if your country requires it). Provide accurate information; you are responsible for your credentials. You can delete your account at any time (Settings &gt; Data &gt; Delete my account, see <a href="/delete-account.html#en">this page</a>).</li>
+      <li><strong>Ownership:</strong> authors keep all rights to their works and content. You must hold the rights to what you publish.</li>
+      <li><strong>License to PLUME:</strong> you grant D. Group a non-exclusive, royalty-free, worldwide license to host, technically reproduce, format (including on-demand text-to-speech) and display your content within PLUME, according to the visibility you choose. It ends when you delete the content or your account (subject to backups kept up to 90 days and legal retention). We never sell your works or publish them outside PLUME.</li>
+      <li><strong>Conduct:</strong> zero tolerance for child sexual abuse material or any sexualization of minors (see our <a href="/child-safety.html#en">child safety standards</a>), harassment, hate speech, threats, illegal content, spam, infringement, and unlabeled adult content.</li>
+      <li><strong>Moderation:</strong> anyone can report content or accounts and block users. Reports are reviewed, generally within 24 hours; we may remove content and restrict, suspend or delete accounts. Illegal content may be reported to authorities.</li>
+      <li><strong>Termination:</strong> you may stop using PLUME at any time. We may suspend or delete accounts that breach these terms, without notice for serious violations.</li>
+      <li><strong>Service:</strong> provided free of charge, "as is", without guarantee of uninterrupted availability. Mandatory consumer rights in your country are not affected.</li>
+      <li><strong>Privacy:</strong> see our <a href="/privacy.html#en">privacy policy</a>.</li>
+      <li><strong>Governing law:</strong> the laws of Côte d'Ivoire; courts of Abidjan, subject to mandatory consumer protection rules of your country of residence.</li>
+      <li><strong>Contact:</strong> <a href="mailto:udje266@gmail.com">udje266@gmail.com</a></li>
+    </ul>
     </div>
-    <ul>
-      <li>Tout utilisateur peut <strong>signaler</strong> un contenu ou un compte abusif (bouton de signalement intégré).</li>
-      <li>Tout utilisateur peut <strong>bloquer</strong> un autre utilisateur.</li>
-      <li>Nous nous engageons à examiner les signalements et à retirer les contenus répréhensibles, ainsi qu'à exclure les utilisateurs fautifs, <strong>dans les 24 heures</strong>.</li>
-    </ul>
 
-    <h2>4. Modération &amp; sanctions</h2>
-    <p>Nous pouvons retirer tout contenu ou suspendre/supprimer tout compte ne respectant pas ces règles, sans préavis en cas d'infraction grave.</p>
-
-    <h2>5. Disponibilité du service</h2>
-    <p>Le service est fourni « en l'état ». Nous nous efforçons d'assurer sa disponibilité mais ne garantissons pas une absence totale d'interruptions.</p>
-
-    <h2>6. Modifications</h2>
-    <p>Ces conditions peuvent évoluer. Les changements importants seront signalés dans l'application.</p>
-
-    <h2>7. Contact</h2>
-    <p>Pour toute question : <a href="mailto:udje266@gmail.com">udje266@gmail.com</a>.</p>
-
-    <p class="muted" style="margin-top:2.5rem;"><a href="/privacy.html">Politique de confidentialité</a> · <a href="/">Retour à l'application</a></p>
-  </div>
+    <p class="muted" style="margin-top:2.5rem;"><a href="/privacy.html">Confidentialité / Privacy</a> · <a href="/terms.html">Conditions / Terms</a> · <a href="/delete-account.html">Supprimer son compte / Delete account</a> · <a href="/child-safety.html">Sécurité des enfants / Child safety</a> · <a href="/">PLUME</a></p>
+  </main>
 </body>
 </html>

@@ -6,9 +6,11 @@
  * cadres légaux connus (RGPD/UK GDPR, CCPA/CPRA, LGPD, PIPEDA/Loi 25, PIPL,
  * APPI, PIPA, DPDP Act 2023, POPIA, NDPA 2023, loi ivoirienne 2013-450, loi
  * sénégalaise 2008-12, Privacy Act australien, COPPA). Il DOIT être relu par
- * un juriste avant publication, et les champs listés plus bas (A COMPLETER) remplis
- * (raison sociale, adresse, e-mail de contact, représentant UE/UK si requis,
- * région d'hébergement exacte de la base de données).
+ * un juriste avant publication (À FAIRE RELIRE PAR UN JURISTE). Informations
+ * éditeur fournies par le propriétaire : D. Group, Abidjan (Côte d'Ivoire),
+ * contact udje266@gmail.com ; serveur Render (Francfort) ; base PostgreSQL Neon
+ * (région UE, non vérifiable dans le code : formulation volontairement prudente).
+ * public/privacy.html reprend ce texte à l'identique : le mettre à jour en même temps.
  * Toute modification des sous-traitants dans le code doit être reportée ici.
  */
 
@@ -27,15 +29,13 @@ export interface PolicySection {
   blocks: PolicyBlock[];
 }
 
-export const PRIVACY_POLICY_VERSION = '2.0';
-export const PRIVACY_POLICY_EFFECTIVE_DATE = '1er décembre 2026';
-// A COMPLETER avant publication (formulations neutres affichees en attendant) :
-//  - raison sociale et adresse de l'editeur (section 1) ;
-//  - e-mail de contact (PRIVACY_CONTACT_EMAIL : remplacer la formulation neutre) ;
-//  - DPO / representants UE-UK, Information Officer, Grievance Officer si requis ;
-//  - duree max de retention des sauvegardes et des journaux techniques ;
-//  - region d'hebergement Render et fournisseur/region de la base PostgreSQL.
-export const PRIVACY_CONTACT_EMAIL = "depuis l'application (Paramètres > Données)";
+export const PRIVACY_POLICY_VERSION = '2.1';
+export const PRIVACY_POLICY_EFFECTIVE_DATE = '2 décembre 2026';
+// Reste a valider par un juriste : DPO / representants UE-UK, Information
+// Officer (POPIA), Grievance Officer (DPDP) si requis ; formalites ARTCI.
+export const PRIVACY_PUBLISHER = 'D. Group';
+export const PRIVACY_PUBLISHER_LOCATION = "Abidjan, Côte d'Ivoire";
+export const PRIVACY_CONTACT_EMAIL = 'udje266@gmail.com';
 
 export const PRIVACY_POLICY_INTRO =
   "PLUME est une application sociale de lecture et d'écriture. Cette politique explique quelles données personnelles nous traitons, pourquoi, combien de temps, avec qui nous les partageons et comment vous pouvez exercer vos droits, où que vous soyez dans le monde.";
@@ -45,8 +45,9 @@ export const PRIVACY_POLICY: PolicySection[] = [
     id: 'responsable',
     title: '1. Qui est responsable de vos données ?',
     blocks: [
-      { p: "Le responsable du traitement (ou « entreprise » au sens du droit californien, « agent de traitement » au sens du droit brésilien) est l'éditeur de PLUME, joignable depuis l'application (Paramètres > Données)." },
+      { p: `Le responsable du traitement (ou « entreprise » au sens du droit californien, « agent de traitement » au sens du droit brésilien) est ${PRIVACY_PUBLISHER}, éditeur de PLUME, établi à ${PRIVACY_PUBLISHER_LOCATION}, joignable à l'adresse ${PRIVACY_CONTACT_EMAIL}.` },
       { p: `Pour toute question relative à vos données ou pour exercer vos droits : ${PRIVACY_CONTACT_EMAIL}.` },
+      { p: "Le traitement est soumis à la loi ivoirienne n° 2013-450 du 19 juin 2013 relative à la protection des données à caractère personnel, sous le contrôle de l'Autorité de Régulation des Télécommunications/TIC de Côte d'Ivoire (ARTCI), ainsi qu'aux lois de protection des données des pays où se trouvent nos utilisateurs lorsqu'elles s'appliquent (RGPD, etc., voir section 7)." },
       { p: "Lorsque la loi l'exige, nous désignerons un délégué à la protection des données (DPO), un représentant dans l'Union européenne et/ou au Royaume-Uni (art. 27 RGPD), un « Information Officer » (POPIA), un « Grievance Officer » (DPDP Act) ou un représentant local ; leurs coordonnées seront alors indiquées dans cette politique." },
     ],
   },
@@ -102,7 +103,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
     blocks: [
       { list: [
         "Données de compte, profil, contenus et messages : tant que votre compte est actif.",
-        "À la suppression du compte : effacement immédiat des données liées dans la base de production ; les copies de sauvegarde sont écrasées selon le cycle de rotation de notre hébergeur.",
+        "À la suppression du compte : effacement immédiat des données liées dans la base de production ; les sauvegardes chiffrées de la base (hebdomadaires) sont conservées au plus 90 jours, puis supprimées automatiquement.",
         "Codes de vérification à usage unique : quelques minutes, jusqu'à leur expiration ou utilisation.",
         "Jetons de notification : jusqu'à la déconnexion, la désinstallation ou leur invalidation par le fournisseur.",
         "Journaux techniques et de sécurité : durée limitée fixée par notre hébergeur.",
@@ -117,14 +118,15 @@ export const PRIVACY_POLICY: PolicySection[] = [
       { p: "Vos données publiques (pseudo, avatar, bannière, biographie, histoires publiées, commentaires, et les éléments que vos réglages rendent visibles) sont accessibles aux autres membres. Vos messages privés ne sont visibles que de leurs participants ; les administrateurs peuvent y accéder uniquement en cas de signalement ou d'obligation légale." },
       { p: "Nous faisons appel aux prestataires suivants, liés par contrat et n'agissant que sur nos instructions :" },
       { list: [
-        "Render (hébergement du serveur et de l'application web) — États-Unis.",
-        "Fournisseur de base de données PostgreSQL managée — stockage de toutes les données de compte et de contenu.",
+        "Render (Render Services, Inc., États-Unis) — hébergement du serveur et de l'application web, dans sa région Europe (Francfort, Allemagne).",
+        "Neon (États-Unis) — base de données PostgreSQL managée hébergée dans l'Union européenne : stockage de toutes les données de compte et de contenu.",
+        "GitHub (États-Unis) — stockage des sauvegardes chiffrées de la base de données, conservées au plus 90 jours.",
         "Cloudinary — hébergement des images (avatars, bannières, couvertures, images partagées).",
         "Brevo — envoi des e-mails transactionnels (codes, réinitialisation).",
         "Google — connexion « Continuer avec Google » (Google Identity) et notifications push sur Android (Firebase Cloud Messaging).",
         "Services Web Push des navigateurs (Google, Mozilla, Apple, Microsoft) — notifications sur le web.",
         "DeepSeek (Chine) ou, à défaut, Google Gemini — fonctions d'assistance IA, uniquement pour les textes que vous soumettez à ces fonctions.",
-        "ElevenLabs — synthèse vocale (lecture audio), uniquement pour les passages que vous écoutez.",
+        "ElevenLabs (États-Unis) — synthèse vocale : lorsque vous choisissez la voix naturelle pour écouter un chapitre, le texte de ce chapitre est envoyé à ElevenLabs pour générer l'audio. Aucune donnée de compte (e-mail, pseudo) n'est transmise ; si vous utilisez la voix de l'appareil, rien n'est envoyé.",
         "Le cas échéant, un service de cache Redis hébergé — compteurs techniques temporaires.",
       ] },
       { p: "Nous pouvons aussi communiquer des données aux autorités lorsque la loi l'impose, ou à un acquéreur en cas de fusion ou de cession, avec information préalable." },
@@ -134,10 +136,11 @@ export const PRIVACY_POLICY: PolicySection[] = [
     id: 'transferts',
     title: '6. Transferts internationaux',
     blocks: [
-      { p: "Nos prestataires sont situés principalement aux États-Unis et, pour certains services d'IA, en Chine. Vos données peuvent donc être traitées hors de votre pays." },
+      { p: "PLUME est édité depuis la Côte d'Ivoire ; le serveur et la base de données sont hébergés dans l'Union européenne (Render à Francfort, Neon dans l'UE). Certains sous-traitants sont établis aux États-Unis (Render, Neon, Cloudinary, Google, ElevenLabs, GitHub) ou, pour certains services d'IA, en Chine, et peuvent traiter des données hors de l'UE. Vos données circulent donc entre la Côte d'Ivoire, l'Union européenne et les États-Unis." },
       { list: [
         "Depuis l'UE/EEE, le Royaume-Uni et la Suisse : clauses contractuelles types de la Commission européenne (et addendum britannique), ou certification au Data Privacy Framework UE-États-Unis lorsque le prestataire y adhère, complétées par des mesures techniques (chiffrement en transit).",
-        "Depuis le Brésil (LGPD), l'Afrique du Sud (POPIA), le Nigeria (NDPA), la Côte d'Ivoire, le Sénégal et le Canada : garanties contractuelles équivalentes et, lorsque requis, autorisation ou déclaration auprès de l'autorité compétente (ARTCI, CDP…). Au Québec, une évaluation des facteurs relatifs à la vie privée précède tout transfert hors province.",
+        "Côte d'Ivoire (loi n° 2013-450) : les transferts vers l'UE et les États-Unis sont encadrés par des garanties contractuelles et effectués dans le respect des formalités prévues auprès de l'ARTCI.",
+        "Depuis le Brésil (LGPD), l'Afrique du Sud (POPIA), le Nigeria (NDPA), le Sénégal et le Canada : garanties contractuelles équivalentes et, lorsque requis, autorisation ou déclaration auprès de l'autorité compétente (ARTCI, CDP…). Au Québec, une évaluation des facteurs relatifs à la vie privée précède tout transfert hors province.",
         "Depuis la Chine (PIPL) : nous recueillons votre consentement distinct avant tout transfert transfrontalier et appliquons le contrat type de la CAC lorsque requis.",
         "Depuis l'Inde (DPDP Act) : transferts autorisés sauf vers les pays faisant l'objet d'une restriction gouvernementale.",
         "Fonctions IA : le texte que vous soumettez peut être transmis à DeepSeek (Chine) ou Google (États-Unis). N'y incluez pas d'informations personnelles sensibles.",
@@ -151,8 +154,8 @@ export const PRIVACY_POLICY: PolicySection[] = [
       { p: "Quel que soit votre pays, vous pouvez : accéder à vos données, les rectifier, les supprimer, en obtenir une copie portable, retirer votre consentement et vous opposer à certains traitements." },
       { h: 'Comment les exercer' },
       { list: [
-        "Dans l'application : Paramètres > Compte (rectification), Paramètres > Confidentialité & sécurité (visibilité, blocages), Paramètres > Données (télécharger mes données au format JSON, supprimer mon compte).",
-        `Contact : ${PRIVACY_CONTACT_EMAIL}. Nous pouvons vous demander de prouver votre identité. Réponse sous 30 jours (1 mois RGPD, 45 jours CCPA, 15 jours LGPD, délais locaux applicables), prolongeable dans les cas prévus par la loi.`,
+        "Dans l'application : Paramètres > Compte (rectification), Paramètres > Confidentialité & sécurité (visibilité, blocages), Paramètres > Données (télécharger mes données au format JSON, supprimer mon compte). Procédure détaillée : https://plume-app-fudd.onrender.com/delete-account.html.",
+        `Contact : ${PRIVACY_CONTACT_EMAIL} (objet : « Données personnelles »). Nous pouvons vous demander de prouver votre identité. Réponse sous 30 jours (1 mois RGPD, 45 jours CCPA, 15 jours LGPD, délais locaux applicables), prolongeable dans les cas prévus par la loi.`,
       ] },
       { h: 'Précisions par juridiction' },
       { list: [
@@ -166,7 +169,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
         "Inde (DPDP Act 2023) : accès, correction, effacement, réclamation auprès de notre Grievance Officer puis du Data Protection Board, et désignation d'une personne pour exercer vos droits en cas de décès ou d'incapacité.",
         "Afrique du Sud (POPIA) : accès, correction, suppression, opposition ; plainte auprès de l'Information Regulator.",
         "Nigeria (NDPA 2023) : accès, rectification, effacement, portabilité, opposition ; plainte auprès de la Nigeria Data Protection Commission.",
-        "Côte d'Ivoire (loi 2013-450) et Sénégal (loi 2008-12) : droits d'information, d'accès, d'opposition, de rectification et de suppression ; recours auprès de l'ARTCI ou de la Commission de protection des données personnelles (CDP).",
+        "Côte d'Ivoire (loi n° 2013-450, droit applicable à l'éditeur) et Sénégal (loi 2008-12) : droits d'information, d'accès, d'opposition, de rectification et de suppression ; recours auprès de l'ARTCI ou de la Commission de protection des données personnelles (CDP).",
         "Australie (Privacy Act 1988, APP) : accès et correction ; plainte auprès de l'OAIC si notre réponse ne vous satisfait pas.",
       ] },
     ],
@@ -182,7 +185,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
         "Corée du Sud (moins de 14 ans), Chine (moins de 14 ans, données traitées comme sensibles), Brésil (moins de 18 ans : intérêt supérieur de l'enfant, consentement parental pour les moins de 12 ans), Inde (moins de 18 ans : consentement parental vérifiable), Afrique du Sud (moins de 18 ans), Nigeria, Québec (moins de 14 ans) : consentement parental requis selon les seuils locaux.",
         "Pour les mineurs, nous appliquons des protections renforcées : contenus réservés aux adultes masqués selon l'âge déclaré, possibilité de profil privé, restriction des messages privés et absence de publicité.",
       ] },
-      { p: `Si vous êtes parent et pensez que votre enfant nous a fourni des données sans autorisation, contactez-nous ${PRIVACY_CONTACT_EMAIL}.` },
+      { p: `Si vous êtes parent et pensez que votre enfant nous a fourni des données sans autorisation, contactez-nous à ${PRIVACY_CONTACT_EMAIL}.` },
     ],
   },
   {
@@ -228,7 +231,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
     id: 'contact',
     title: '13. Nous contacter',
     blocks: [
-      { p: `Questions, demandes ou réclamations : ${PRIVACY_CONTACT_EMAIL}. Vous pouvez aussi saisir à tout moment l'autorité de protection des données de votre pays.` },
+      { p: `${PRIVACY_PUBLISHER}, ${PRIVACY_PUBLISHER_LOCATION} — ${PRIVACY_CONTACT_EMAIL}. Vous pouvez aussi saisir à tout moment l'ARTCI (Côte d'Ivoire) ou l'autorité de protection des données de votre pays.` },
     ],
   },
 ];

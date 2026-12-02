@@ -108,7 +108,7 @@
   "privacyPolicy": {
     "meta": "Version {{version}} · gültig ab {{date}}",
     "toc": "Inhalt",
-    "frenchOnly": "Diese Erklärung ist derzeit nur auf Französisch verfügbar."
+    "frenchOnly": "Diese Erklärung ist derzeit nur auf Französisch verfügbar. Eine englische Zusammenfassung finden Sie unter plume-app-fudd.onrender.com/privacy.html#en."
   },
   "publicProfile": {
     "editName": "Benutzername und Bio bearbeiten",

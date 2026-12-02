@@ -1,9 +1,6 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <!-- A COMPLETER (voir aussi src/content/privacyPolicy.ts) : raison sociale et adresse,
-       e-mail de contact, DPO/representants UE-UK le cas echeant, duree de retention des
-       sauvegardes et des journaux, region d'hebergement Render et fournisseur/region PostgreSQL. -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PLUME — Politique de confidentialité</title>
@@ -24,7 +21,7 @@
 <body>
   <main class="wrap">
     <h1>Politique de confidentialité</h1>
-    <p class="muted">Version 2.0 · en vigueur le 1er décembre 2026</p>
+    <p class="muted">Version 2.1 · en vigueur le 2 décembre 2026 · <a href="#en">English summary</a></p>
     <p>PLUME est une application sociale de lecture et d'écriture. Cette politique explique quelles données personnelles nous traitons, pourquoi, combien de temps, avec qui nous les partageons et comment vous pouvez exercer vos droits, où que vous soyez dans le monde.</p>
     <nav aria-label="Sommaire"><ol>
       <li><a href="#responsable">1. Qui est responsable de vos données ?</a></li>
@@ -41,9 +38,11 @@
       <li><a href="#modifications">12. Modifications</a></li>
       <li><a href="#contact">13. Nous contacter</a></li>
     </ol></nav>
+
     <h2 id="responsable">1. Qui est responsable de vos données ?</h2>
-    <p>Le responsable du traitement (ou « entreprise » au sens du droit californien, « agent de traitement » au sens du droit brésilien) est l'éditeur de PLUME, joignable depuis l'application (Paramètres &gt; Données).</p>
-    <p>Pour toute question relative à vos données ou pour exercer vos droits : directement depuis l'application (Paramètres &gt; Données).</p>
+    <p>Le responsable du traitement (ou « entreprise » au sens du droit californien, « agent de traitement » au sens du droit brésilien) est D. Group, éditeur de PLUME, établi à Abidjan, Côte d'Ivoire, joignable à l'adresse <a href="mailto:udje266@gmail.com">udje266@gmail.com</a>.</p>
+    <p>Pour toute question relative à vos données ou pour exercer vos droits : <a href="mailto:udje266@gmail.com">udje266@gmail.com</a>.</p>
+    <p>Le traitement est soumis à la loi ivoirienne n° 2013-450 du 19 juin 2013 relative à la protection des données à caractère personnel, sous le contrôle de l'Autorité de Régulation des Télécommunications/TIC de Côte d'Ivoire (ARTCI), ainsi qu'aux lois de protection des données des pays où se trouvent nos utilisateurs lorsqu'elles s'appliquent (RGPD, etc., voir section 7).</p>
     <p>Lorsque la loi l'exige, nous désignerons un délégué à la protection des données (DPO), un représentant dans l'Union européenne et/ou au Royaume-Uni (art. 27 RGPD), un « Information Officer » (POPIA), un « Grievance Officer » (DPDP Act) ou un représentant local ; leurs coordonnées seront alors indiquées dans cette politique.</p>
 
     <h2 id="donnees">2. Données que nous collectons</h2>
@@ -87,7 +86,7 @@
     <h2 id="conservation">4. Durées de conservation</h2>
     <ul>
       <li>Données de compte, profil, contenus et messages : tant que votre compte est actif.</li>
-      <li>À la suppression du compte : effacement immédiat des données liées dans la base de production ; les copies de sauvegarde sont écrasées selon le cycle de rotation de notre hébergeur.</li>
+      <li>À la suppression du compte : effacement immédiat des données liées dans la base de production ; les sauvegardes chiffrées de la base (hebdomadaires) sont conservées au plus 90 jours, puis supprimées automatiquement.</li>
       <li>Codes de vérification à usage unique : quelques minutes, jusqu'à leur expiration ou utilisation.</li>
       <li>Jetons de notification : jusqu'à la déconnexion, la désinstallation ou leur invalidation par le fournisseur.</li>
       <li>Journaux techniques et de sécurité : durée limitée fixée par notre hébergeur.</li>
@@ -98,23 +97,25 @@
     <p>Vos données publiques (pseudo, avatar, bannière, biographie, histoires publiées, commentaires, et les éléments que vos réglages rendent visibles) sont accessibles aux autres membres. Vos messages privés ne sont visibles que de leurs participants ; les administrateurs peuvent y accéder uniquement en cas de signalement ou d'obligation légale.</p>
     <p>Nous faisons appel aux prestataires suivants, liés par contrat et n'agissant que sur nos instructions :</p>
     <ul>
-      <li>Render (hébergement du serveur et de l'application web) — États-Unis.</li>
-      <li>Fournisseur de base de données PostgreSQL managée — stockage de toutes les données de compte et de contenu.</li>
+      <li>Render (Render Services, Inc., États-Unis) — hébergement du serveur et de l'application web, dans sa région Europe (Francfort, Allemagne).</li>
+      <li>Neon (États-Unis) — base de données PostgreSQL managée hébergée dans l'Union européenne : stockage de toutes les données de compte et de contenu.</li>
+      <li>GitHub (États-Unis) — stockage des sauvegardes chiffrées de la base de données, conservées au plus 90 jours.</li>
       <li>Cloudinary — hébergement des images (avatars, bannières, couvertures, images partagées).</li>
       <li>Brevo — envoi des e-mails transactionnels (codes, réinitialisation).</li>
       <li>Google — connexion « Continuer avec Google » (Google Identity) et notifications push sur Android (Firebase Cloud Messaging).</li>
       <li>Services Web Push des navigateurs (Google, Mozilla, Apple, Microsoft) — notifications sur le web.</li>
       <li>DeepSeek (Chine) ou, à défaut, Google Gemini — fonctions d'assistance IA, uniquement pour les textes que vous soumettez à ces fonctions.</li>
-      <li>ElevenLabs — synthèse vocale (lecture audio), uniquement pour les passages que vous écoutez.</li>
+      <li>ElevenLabs (États-Unis) — synthèse vocale : lorsque vous choisissez la voix naturelle pour écouter un chapitre, le texte de ce chapitre est envoyé à ElevenLabs pour générer l'audio. Aucune donnée de compte (e-mail, pseudo) n'est transmise ; si vous utilisez la voix de l'appareil, rien n'est envoyé.</li>
       <li>Le cas échéant, un service de cache Redis hébergé — compteurs techniques temporaires.</li>
     </ul>
     <p>Nous pouvons aussi communiquer des données aux autorités lorsque la loi l'impose, ou à un acquéreur en cas de fusion ou de cession, avec information préalable.</p>
 
     <h2 id="transferts">6. Transferts internationaux</h2>
-    <p>Nos prestataires sont situés principalement aux États-Unis et, pour certains services d'IA, en Chine. Vos données peuvent donc être traitées hors de votre pays.</p>
+    <p>PLUME est édité depuis la Côte d'Ivoire ; le serveur et la base de données sont hébergés dans l'Union européenne (Render à Francfort, Neon dans l'UE). Certains sous-traitants sont établis aux États-Unis (Render, Neon, Cloudinary, Google, ElevenLabs, GitHub) ou, pour certains services d'IA, en Chine, et peuvent traiter des données hors de l'UE. Vos données circulent donc entre la Côte d'Ivoire, l'Union européenne et les États-Unis.</p>
     <ul>
       <li>Depuis l'UE/EEE, le Royaume-Uni et la Suisse : clauses contractuelles types de la Commission européenne (et addendum britannique), ou certification au Data Privacy Framework UE-États-Unis lorsque le prestataire y adhère, complétées par des mesures techniques (chiffrement en transit).</li>
-      <li>Depuis le Brésil (LGPD), l'Afrique du Sud (POPIA), le Nigeria (NDPA), la Côte d'Ivoire, le Sénégal et le Canada : garanties contractuelles équivalentes et, lorsque requis, autorisation ou déclaration auprès de l'autorité compétente (ARTCI, CDP…). Au Québec, une évaluation des facteurs relatifs à la vie privée précède tout transfert hors province.</li>
+      <li>Côte d'Ivoire (loi n° 2013-450) : les transferts vers l'UE et les États-Unis sont encadrés par des garanties contractuelles et effectués dans le respect des formalités prévues auprès de l'ARTCI.</li>
+      <li>Depuis le Brésil (LGPD), l'Afrique du Sud (POPIA), le Nigeria (NDPA), le Sénégal et le Canada : garanties contractuelles équivalentes et, lorsque requis, autorisation ou déclaration auprès de l'autorité compétente (ARTCI, CDP…). Au Québec, une évaluation des facteurs relatifs à la vie privée précède tout transfert hors province.</li>
       <li>Depuis la Chine (PIPL) : nous recueillons votre consentement distinct avant tout transfert transfrontalier et appliquons le contrat type de la CAC lorsque requis.</li>
       <li>Depuis l'Inde (DPDP Act) : transferts autorisés sauf vers les pays faisant l'objet d'une restriction gouvernementale.</li>
       <li>Fonctions IA : le texte que vous soumettez peut être transmis à DeepSeek (Chine) ou Google (États-Unis). N'y incluez pas d'informations personnelles sensibles.</li>
@@ -124,8 +125,8 @@
     <p>Quel que soit votre pays, vous pouvez : accéder à vos données, les rectifier, les supprimer, en obtenir une copie portable, retirer votre consentement et vous opposer à certains traitements.</p>
     <h3>Comment les exercer</h3>
     <ul>
-      <li>Dans l'application : Paramètres &gt; Compte (rectification), Paramètres &gt; Confidentialité &amp; sécurité (visibilité, blocages), Paramètres &gt; Données (télécharger mes données au format JSON, supprimer mon compte).</li>
-      <li>Depuis l'application (Paramètres &gt; Données). Nous pouvons vous demander de prouver votre identité. Réponse sous 30 jours (1 mois RGPD, 45 jours CCPA, 15 jours LGPD, délais locaux applicables), prolongeable dans les cas prévus par la loi.</li>
+      <li>Dans l'application : Paramètres &gt; Compte (rectification), Paramètres &gt; Confidentialité &amp; sécurité (visibilité, blocages), Paramètres &gt; Données (télécharger mes données au format JSON, supprimer mon compte). Procédure détaillée : <a href="https://plume-app-fudd.onrender.com/delete-account.html">https://plume-app-fudd.onrender.com/delete-account.html</a>.</li>
+      <li>Contact : <a href="mailto:udje266@gmail.com">udje266@gmail.com</a> (objet : « Données personnelles »). Nous pouvons vous demander de prouver votre identité. Réponse sous 30 jours (1 mois RGPD, 45 jours CCPA, 15 jours LGPD, délais locaux applicables), prolongeable dans les cas prévus par la loi.</li>
     </ul>
     <h3>Précisions par juridiction</h3>
     <ul>
@@ -139,7 +140,7 @@
       <li>Inde (DPDP Act 2023) : accès, correction, effacement, réclamation auprès de notre Grievance Officer puis du Data Protection Board, et désignation d'une personne pour exercer vos droits en cas de décès ou d'incapacité.</li>
       <li>Afrique du Sud (POPIA) : accès, correction, suppression, opposition ; plainte auprès de l'Information Regulator.</li>
       <li>Nigeria (NDPA 2023) : accès, rectification, effacement, portabilité, opposition ; plainte auprès de la Nigeria Data Protection Commission.</li>
-      <li>Côte d'Ivoire (loi 2013-450) et Sénégal (loi 2008-12) : droits d'information, d'accès, d'opposition, de rectification et de suppression ; recours auprès de l'ARTCI ou de la Commission de protection des données personnelles (CDP).</li>
+      <li>Côte d'Ivoire (loi n° 2013-450, droit applicable à l'éditeur) et Sénégal (loi 2008-12) : droits d'information, d'accès, d'opposition, de rectification et de suppression ; recours auprès de l'ARTCI ou de la Commission de protection des données personnelles (CDP).</li>
       <li>Australie (Privacy Act 1988, APP) : accès et correction ; plainte auprès de l'OAIC si notre réponse ne vous satisfait pas.</li>
     </ul>
 
@@ -151,7 +152,7 @@
       <li>Corée du Sud (moins de 14 ans), Chine (moins de 14 ans, données traitées comme sensibles), Brésil (moins de 18 ans : intérêt supérieur de l'enfant, consentement parental pour les moins de 12 ans), Inde (moins de 18 ans : consentement parental vérifiable), Afrique du Sud (moins de 18 ans), Nigeria, Québec (moins de 14 ans) : consentement parental requis selon les seuils locaux.</li>
       <li>Pour les mineurs, nous appliquons des protections renforcées : contenus réservés aux adultes masqués selon l'âge déclaré, possibilité de profil privé, restriction des messages privés et absence de publicité.</li>
     </ul>
-    <p>Si vous êtes parent et pensez que votre enfant nous a fourni des données sans autorisation, contactez-nous depuis l'application (Paramètres &gt; Données).</p>
+    <p>Si vous êtes parent et pensez que votre enfant nous a fourni des données sans autorisation, contactez-nous à <a href="mailto:udje266@gmail.com">udje266@gmail.com</a>.</p>
 
     <h2 id="stockage-local">9. Cookies et stockage local</h2>
     <p>PLUME n'utilise ni cookies publicitaires ni traceurs tiers de mesure d'audience. Nous utilisons uniquement :</p>
@@ -177,8 +178,23 @@
     <p>Nous pouvons mettre à jour cette politique pour refléter l'évolution du service ou de la loi. En cas de changement important, nous vous en informerons dans l'application avant son entrée en vigueur et, si nécessaire, recueillerons à nouveau votre consentement. La version et la date d'effet figurent en haut de ce document.</p>
 
     <h2 id="contact">13. Nous contacter</h2>
-    <p>Questions, demandes ou réclamations : depuis l'application (Paramètres &gt; Données). Vous pouvez aussi saisir à tout moment l'autorité de protection des données de votre pays.</p>
+    <p>D. Group, Abidjan, Côte d'Ivoire — <a href="mailto:udje266@gmail.com">udje266@gmail.com</a>. Vous pouvez aussi saisir à tout moment l'ARTCI (Côte d'Ivoire) ou l'autorité de protection des données de votre pays.</p>
 
+    <h2 id="en" lang="en">English summary</h2>
+    <div lang="en">
+    <p>This summary is provided for convenience; the French version above prevails.</p>
+    <ul>
+      <li><strong>Controller:</strong> D. Group, publisher of PLUME, Abidjan, Côte d'Ivoire — <a href="mailto:udje266@gmail.com">udje266@gmail.com</a>. Governing law: Ivorian Law No. 2013-450 on personal data protection (supervisory authority: ARTCI), together with the data protection laws of our users' countries where applicable (GDPR, UK GDPR, CCPA/CPRA, LGPD, etc.).</li>
+      <li><strong>Data collected:</strong> account data (email, username, hashed password, date of birth, optional gender), Google sign-in data, public profile, stories, comments, private and group messages, reading and writing activity, notification tokens, IP addresses in server logs, reports. No location, contacts, advertising ID or biometric data. We do not sell data or show targeted ads.</li>
+      <li><strong>Processors:</strong> Render (server hosting, Frankfurt, Germany), Neon (managed PostgreSQL database, hosted in the European Union), GitHub (encrypted database backups, kept up to 90 days), Cloudinary (images), Brevo (transactional emails), Google (Google Sign-In, Firebase Cloud Messaging), browser Web Push services, ElevenLabs (text-to-speech: when you choose the natural voice, the chapter text is sent to ElevenLabs to generate audio; no account data is sent), and, only if enabled, DeepSeek or Google Gemini for AI features.</li>
+      <li><strong>International transfers:</strong> data flows between Côte d'Ivoire, the European Union and the United States (some processors are US companies), under contractual safeguards (EU Standard Contractual Clauses or the EU-US Data Privacy Framework where applicable) and the formalities required by the ARTCI.</li>
+      <li><strong>Retention:</strong> while your account is active; deleted immediately from the production database when you delete your account; encrypted backups purged within 90 days.</li>
+      <li><strong>Your rights:</strong> access, rectification, erasure, portability, objection and consent withdrawal. In the app: Settings &gt; Data (export your data, delete your account) — see <a href="/delete-account.html#en">how to delete your account</a>. Or email <a href="mailto:udje266@gmail.com">udje266@gmail.com</a>. You may complain to the ARTCI or your local data protection authority.</li>
+      <li><strong>Children:</strong> PLUME is not intended for children under 13. See our <a href="/child-safety.html#en">child safety standards</a>.</li>
+    </ul>
+    </div>
+
+    <p class="muted" style="margin-top:2.5rem;"><a href="/terms.html">Conditions d'utilisation / Terms</a> · <a href="/delete-account.html">Supprimer son compte / Delete account</a> · <a href="/child-safety.html">Sécurité des enfants / Child safety</a> · <a href="/">PLUME</a></p>
   </main>
 </body>
 </html>

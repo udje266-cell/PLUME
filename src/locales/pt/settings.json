@@ -108,7 +108,7 @@
   "privacyPolicy": {
     "meta": "Versão {{version}} · em vigor desde {{date}}",
     "toc": "Sumário",
-    "frenchOnly": "Por enquanto, esta política está disponível apenas em francês."
+    "frenchOnly": "Por enquanto, esta política está disponível apenas em francês. Um resumo em inglês está disponível em plume-app-fudd.onrender.com/privacy.html#en."
   },
   "publicProfile": {
     "editName": "Editar meu nome de usuário e biografia",

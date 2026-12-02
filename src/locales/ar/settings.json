@@ -108,7 +108,7 @@
   "privacyPolicy": {
     "meta": "الإصدار {{version}} · ساري المفعول منذ {{date}}",
     "toc": "المحتويات",
-    "frenchOnly": "هذه السياسة متاحة حاليًا باللغة الفرنسية فقط."
+    "frenchOnly": "هذه السياسة متاحة حاليًا باللغة الفرنسية فقط. يتوفر ملخص باللغة الإنجليزية على plume-app-fudd.onrender.com/privacy.html#en."
   },
   "publicProfile": {
     "editName": "تعديل اسم المستخدم والسيرة",
