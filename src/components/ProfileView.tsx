@@ -5,7 +5,7 @@ import ProfileReadingSharing from './ProfileReadingSharing';
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import i18n from '../i18n';
 import { formatDate, formatNumber } from '../i18n/format';
@@ -54,6 +54,7 @@ import {
   Tag
 } from 'lucide-react';
 import { VerifiedBadge } from './VerifiedBadge';
+import { chapterWordCount } from '../utils/storyContent';
 import { levelProgress } from '../utils/leveling';
 import { User, UserRole, Story, Chapter } from '../types';
 import LegendaryTrophies from './LegendaryTrophies';
@@ -751,26 +752,47 @@ const user = freshViewedUser || freshCurrentUser;
   });
   const [pickerSlot, setPickerSlot] = useState<number | null>(null);
   // Vitrine des succes : activable / desactivable depuis la confidentialite.
-  const showcaseEnabledKey = `plume_showcase_enabled_${currentUser.id}`;
+  // Source de verite : le champ serveur currentUser.showcaseEnabled (le serveur
+  // ne sert pas la vitrine aux tiers quand il vaut false). La selection de
+  // trophees reste intacte quand la vitrine est masquee.
+  const legacyShowcaseEnabledKey = `plume_showcase_enabled_${currentUser.id}`;
   const [showcaseEnabled, setShowcaseEnabled] = useState<boolean>(() => {
-    try { return localStorage.getItem(showcaseEnabledKey) !== '0'; } catch { return true; }
+    if (typeof currentUser.showcaseEnabled === 'boolean') {
+      // Ancien reglage local '0' pas encore migre : il prime jusqu'a la migration.
+      try { if (localStorage.getItem(legacyShowcaseEnabledKey) === '0') return false; } catch { /* ignore */ }
+      return currentUser.showcaseEnabled;
+    }
+    return true;
   });
-  // Pas de champ serveur dédié : désactiver la vitrine vide la vitrine publique
-  // (serveur) tout en gardant les choix en local pour une réactivation.
+  useEffect(() => {
+    if (typeof currentUser.showcaseEnabled === 'boolean') setShowcaseEnabled(currentUser.showcaseEnabled);
+  }, [currentUser.showcaseEnabled]);
   const showcaseSnapshots = (ids: (string | null)[]) => ids
     .filter((id): id is string => !!id)
     .map((id) => ({ id, title: resolveAchTitle(id) }));
+  // Migration douce (une seule fois) de l'ancienne cle locale vers le serveur.
+  useEffect(() => {
+    let legacy: string | null = null;
+    try { legacy = localStorage.getItem(legacyShowcaseEnabledKey); } catch { return; }
+    if (legacy === null) return;
+    try { localStorage.removeItem(legacyShowcaseEnabledKey); } catch { /* ignore */ }
+    if (legacy !== '0') return;
+    // L'ancien contournement avait vide la vitrine serveur : on restaure la
+    // selection locale, masquee aux tiers par showcaseEnabled=false.
+    setShowcaseEnabled(false);
+    onUpdateProfile({ showcaseEnabled: false, showcase: showcaseSnapshots(showcase) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [legacyShowcaseEnabledKey]);
   const toggleShowcaseEnabled = (on: boolean) => {
     setShowcaseEnabled(on);
-    try { localStorage.setItem(showcaseEnabledKey, on ? '1' : '0'); } catch { /* ignore */ }
-    onUpdateProfile({ showcase: on ? showcaseSnapshots(showcase) : [] });
+    onUpdateProfile({ showcaseEnabled: on });
   };
   const setShowcaseSlot = (slot: number, achId: string | null) => {
     const next = showcase.map((id, i) => (i === slot ? achId : id));
     setShowcase(next);
     try { localStorage.setItem(showcaseKey, JSON.stringify(next)); } catch { /* ignore */ }
     // Persistance serveur (snapshots {id,title}) → visible par les visiteurs.
-    if (showcaseEnabled) onUpdateProfile({ showcase: showcaseSnapshots(next) });
+    onUpdateProfile({ showcase: showcaseSnapshots(next) });
     setPickerSlot(null);
   };
 
@@ -1403,6 +1425,17 @@ const user = freshViewedUser || freshCurrentUser;
     setEditingChapterInStory({ story, chapter: chapterToEdit });
     setChapterTitle(chapterToEdit ? chapterToEdit.title : tp('chapter.defaultTitle', { n: story.chapters.length + 1 }));
     setChapterContent(chapterToEdit ? htmlToPlainText(chapterToEdit.content) : '');
+    // Les listes arrivent sans le texte des chapitres : on le charge si besoin,
+    // pour ne jamais ouvrir (puis enregistrer) un chapitre vide par erreur.
+    if (chapterToEdit && !chapterToEdit.content && (chapterToEdit.wordCount ?? 0) > 0) {
+      fetch(`/api/stories/${story.id}/chapters`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((list: Array<{ id: string; content?: string }> | null) => {
+          const full = list?.find((c) => c.id === chapterToEdit.id);
+          if (full?.content) setChapterContent(htmlToPlainText(full.content));
+        })
+        .catch(() => { /* le texte reste vide ; l'enregistrement est bloque si vide */ });
+    }
   };
 
   const handleSaveChapter = () => {
@@ -2889,7 +2922,7 @@ const user = freshViewedUser || freshCurrentUser;
                           </span>
                           <div>
                             <p className="text-xs font-bold text-[#1E1814] dark:text-[#F5F2FD] line-clamp-1">{ch.title}</p>
-                            <p className="text-[9px] text-[#8A7A6A] mt-0.5">{(() => { const d = ch.publishDate ? new Date(ch.publishDate) : null; return d && !isNaN(d.getTime()) ? tp('manage.publishedOn', { date: formatDate(d) }) : ''; })()}{tp('manage.words', { count: formatNumber(Math.round(ch.content.length / 5)) })}</p>
+                            <p className="text-[9px] text-[#8A7A6A] mt-0.5">{(() => { const d = ch.publishDate ? new Date(ch.publishDate) : null; return d && !isNaN(d.getTime()) ? tp('manage.publishedOn', { date: formatDate(d) }) : ''; })()}{tp('manage.words', { count: formatNumber(chapterWordCount(ch)) })}</p>
                           </div>
                         </div>
 

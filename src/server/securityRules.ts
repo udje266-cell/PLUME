@@ -49,6 +49,7 @@ export interface PrivacyFlags {
   showFriends?: boolean | null;
   showPalmares?: boolean | null;
   privateProfile?: boolean | null;
+  showcaseEnabled?: boolean | null;
 }
 
 /**
@@ -76,6 +77,8 @@ export function applyPrivacyToPublicProfile<T extends Record<string, unknown>>(
     delete out.stats;
     delete out.showcase;
   }
+  // Vitrine desactivee par son proprietaire : jamais servie aux tiers.
+  if (prefs.showcaseEnabled === false) delete out.showcase;
   return out as T;
 }
 

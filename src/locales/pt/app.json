@@ -90,5 +90,11 @@
     "title": "Não foi possível iniciar",
     "body": "Recarregue o app; se continuar, envie-nos esta mensagem.",
     "rejected": "Promessa rejeitada"
+  },
+  "reader": {
+    "contentLoadFailed": "Não foi possível carregar o texto desta história.",
+    "retry": "Tentar novamente",
+    "back": "Voltar",
+    "loadingContent": "Carregando a história"
   }
 }

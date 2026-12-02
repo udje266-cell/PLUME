@@ -74,7 +74,7 @@ export interface ServerBookProgress {
   lastReadAt: string;
 }
 
-interface ProgressChapter { id: string; isPublished: boolean; content?: string }
+interface ProgressChapter { id: string; isPublished: boolean; content?: string; paragraphCount?: number }
 interface ProgressStory { id: string; chapters: ProgressChapter[] }
 
 export interface ResolvedBookProgress {
@@ -91,7 +91,7 @@ const stampOf = (v?: string) => (v ? new Date(v).getTime() || 0 : 0);
 
 /** Poids de chaque chapitre publié = son nombre de paragraphes (même calcul que la liseuse). */
 function chapterWeights(chapters: ProgressChapter[]): number[] {
-  const counts = chapters.map((c) => contentToParagraphs(c.content || '').length);
+  const counts = chapters.map((c) => (c.content ? contentToParagraphs(c.content).length : (c.paragraphCount ?? 0)));
   // Sans contenu chargé, chaque chapitre pèse 1 (repli stable).
   return counts.some((n) => n > 0) ? counts.map((n) => Math.max(1, n)) : chapters.map(() => 1);
 }

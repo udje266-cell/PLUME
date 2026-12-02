@@ -30,7 +30,8 @@ export function isDownloaded(storyId: string): boolean {
 /** Télécharge (stocke) un récit complet pour la lecture hors ligne. */
 export function downloadBook(story: Story): boolean {
   try {
-    if (!story?.id) return false;
+    // Texte non chargé (liste résumé) : on refuse plutôt que stocker un livre vide.
+    if (!story?.id || story.contentLoaded === false) return false;
     const books = getDownloadedBooks().filter((b) => b.id !== story.id);
     // On marque la date de téléchargement pour l'affichage de la section.
     const toStore = { ...story, _downloadedAt: new Date().toISOString() } as Story;

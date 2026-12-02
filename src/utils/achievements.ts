@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import { chapterWordCount } from './storyContent';
 import { formatDate } from '../i18n/format';
 
 /**
@@ -827,12 +828,12 @@ export function getAchievementEnigma(ach: Achievement): AchievementEnigma {
 
 /** Stats AUTEUR mesurées sur les œuvres réelles (source de vérité). */
 export function realAuthorStats(
-  stories: { authorId: string; likes: number; views?: number; reads?: number; chapters: { isPublished: boolean; content?: string; views?: number }[] }[],
+  stories: { authorId: string; likes: number; views?: number; reads?: number; chapters: { isPublished: boolean; content?: string; wordCount?: number; views?: number }[] }[],
   userId: string,
 ): Pick<UserStats, 'storiesCreated' | 'chaptersPublished' | 'likesReceived' | 'viewsReceived' | 'wordsWritten'> {
   const mine = stories.filter((s) => s.authorId === userId);
   const chapters = mine.flatMap((s) => s.chapters.filter((c) => c.isPublished));
-  const words = chapters.reduce((sum, c) => sum + (c.content || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length, 0);
+  const words = chapters.reduce((sum, c) => sum + chapterWordCount(c), 0);
   return {
     storiesCreated: mine.length,
     chaptersPublished: chapters.length,

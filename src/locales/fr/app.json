@@ -90,5 +90,11 @@
     "title": "Démarrage impossible",
     "body": "Recharge l'application ; si cela persiste, envoie-nous ce message.",
     "rejected": "Promesse rejetée"
+  },
+  "reader": {
+    "contentLoadFailed": "Impossible de charger le texte de ce récit.",
+    "retry": "Réessayer",
+    "back": "Retour",
+    "loadingContent": "Chargement du récit"
   }
 }

@@ -52,6 +52,9 @@ import { levelFromXp } from './src/utils/leveling';
 // Assainissement du HTML STOCKE (corps des chapitres) a l'ecriture — defense en
 // profondeur cote serveur, pour ne pas dependre du seul rendu client.
 import { sanitizeStoredHtml } from './src/utils/htmlSanitize';
+import { ChapterStatsCache, chapterStamp, chapterTextStats } from './src/server/chapterStats';
+
+const chapterStatsCache = new ChapterStatsCache();
 import { sendPushToUser } from './src/server/push';
 // Trophees LEGENDAIRES & SECRETS : logique 100 % serveur (conditions jamais
 // exposees au client). Voir src/server/legendary.ts.
@@ -3276,6 +3279,7 @@ export async function createServerInstance() {
         autoSaveEnabled: user.autoSaveEnabled,
         confirmDeleteStory: user.confirmDeleteStory,
         showcase: user.showcase === undefined ? undefined : (Array.isArray(user.showcase) ? user.showcase.slice(0, 3) : null),
+        showcaseEnabled: typeof user.showcaseEnabled === 'boolean' ? user.showcaseEnabled : undefined,
         // Statistiques de succes : objet de compteurs (UserStats). On n'ecrase
         // que si un objet est fourni (jamais avec autre chose).
         // Schéma borné (compteurs numériques finis, nombre de clés limité) ;
@@ -3959,13 +3963,31 @@ export async function createServerInstance() {
       // le texte des chapitres depuis cette liste : le contenu reste inclus,
       // sauf `?fields=summary` qui l'omet pour les usages « liste »).
       const pagination = parsePagination(req);
-      const take = pagination.take ?? STORIES_LIST_DEFAULT_MAX;
-      const summaryOnly = req.query.fields === 'summary';
+      // `?mine=1` : uniquement les récits du demandeur, texte intégral (éditeurs).
+      const mineOnly = req.query.mine === '1';
+      if (mineOnly && !requester) return res.status(401).json({ error: 'Authentification requise' });
+      const take = mineOnly ? undefined : (pagination.take ?? STORIES_LIST_DEFAULT_MAX);
+      const summaryOnly = !mineOnly && req.query.fields === 'summary';
       const chaptersInclude = summaryOnly
         ? { orderBy: { order: 'asc' as const }, omit: { content: true } }
         : { orderBy: { order: 'asc' as const } };
-      const stories = await prisma.story.findMany({ where, include: { author: true, chapters: chaptersInclude, tomes: { orderBy: { order: 'asc' } }, likes: true, favorites: true }, orderBy: { createdAt: 'desc' }, take, skip: pagination.skip });
-      res.json(stories.map((s) => serializeStory(filterDraftChapters(s, requester?.id, isAdmin))));
+      const stories = await prisma.story.findMany({ where: mineOnly ? { authorId: requester!.id } : where, include: { author: true, chapters: chaptersInclude, tomes: { orderBy: { order: 'asc' } }, likes: true, favorites: true }, orderBy: { createdAt: 'desc' }, take, skip: mineOnly ? undefined : pagination.skip });
+      const visible = stories.map((s) => filterDraftChapters(s, requester?.id, isAdmin));
+      if (summaryOnly) {
+        // Résumé : mots/paragraphes calculés côté serveur (cache par updatedAt),
+        // seul le texte des chapitres nouveaux ou modifiés est relu en base.
+        const allChapters = visible.flatMap((s: any) => s.chapters || []);
+        const stale = allChapters.filter((c: any) => !chapterStatsCache.get(c.id, chapterStamp(c)));
+        if (stale.length) {
+          const rows = await prisma.chapter.findMany({ where: { id: { in: stale.map((c: any) => c.id) } }, select: { id: true, content: true, updatedAt: true } });
+          rows.forEach((r) => chapterStatsCache.set(r.id, chapterStamp(r), chapterTextStats(r.content)));
+        }
+        return res.json(visible.map((s: any) => serializeStory({
+          ...s,
+          chapters: (s.chapters || []).map((c: any) => ({ ...c, ...(chapterStatsCache.get(c.id, chapterStamp(c)) || {}) })),
+        })));
+      }
+      res.json(visible.map((s) => serializeStory(s)));
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Erreur lors du chargement des histoires' });
@@ -5441,27 +5463,52 @@ export async function createServerInstance() {
       });
       // Non-lus par groupe : messages des autres posterieurs a mon dernier
       // marquage de lecture (GroupRead) — aucun marquage = tout est non lu.
-      const reads = await prisma.groupRead.findMany({
-        where: { userId: req.user.id, groupId: { in: groups.map((g) => g.id) } },
-        select: { groupId: true, lastRead: true },
-      });
-      const lastReadByGroup = new Map(reads.map((r) => [r.groupId, r.lastRead]));
-      const withUnread = await Promise.all(groups.map(async (g) => {
-        const lastRead = lastReadByGroup.get(g.id);
-        const unreadCount = await prisma.groupMessage.count({
-          where: {
-            groupId: g.id,
-            senderId: { not: req.user.id },
-            deletedForEveryone: false,
-            ...(lastRead ? { createdAt: { gt: lastRead } } : {}),
-          },
-        });
-        return { ...serializeGroup(g), unreadCount };
-      }));
-      res.json(withUnread);
+      // Une seule requete agregee (au lieu d'un COUNT par groupe : N+1).
+      const ids = groups.map((g) => g.id);
+      const counts = ids.length ? await prisma.$queryRaw<Array<{ groupId: string; n: number }>>`
+        SELECT m."groupId" AS "groupId", COUNT(*)::int AS n
+        FROM "GroupMessage" m
+        LEFT JOIN "GroupRead" r ON r."groupId" = m."groupId" AND r."userId" = ${req.user.id}
+        WHERE m."groupId" = ANY(${ids}::text[])
+          AND m."senderId" <> ${req.user.id}
+          AND m."deletedForEveryone" = false
+          AND (r."lastRead" IS NULL OR m."createdAt" > r."lastRead")
+        GROUP BY m."groupId"` : [];
+      const unreadByGroup = new Map(counts.map((c) => [c.groupId, Number(c.n) || 0]));
+      res.json(groups.map((g) => ({ ...serializeGroup(g), unreadCount: unreadByGroup.get(g.id) || 0 })));
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Erreur lors du chargement des groupes.' });
+    }
+  });
+
+  // Derniers messages de TOUS les groupes de l'utilisateur en une requete HTTP
+  // (le client faisait un appel par groupe). Declaree AVANT `/api/groups/:id`.
+  app.get('/api/groups/recent-messages', requireAuth, async (req: any, res) => {
+    try {
+      const limit = Math.min(200, Math.max(1, parseInt(String(req.query.limit || 100), 10) || 100));
+      const groups = await prisma.readingGroup.findMany({
+        where: { members: { some: { id: req.user.id } } },
+        select: { id: true },
+        take: 200,
+      });
+      const pages = await Promise.all(groups.map(async (g) => {
+        const rows = await prisma.groupMessage.findMany({
+          where: { groupId: g.id },
+          include: { sender: { select: SAFE_USER_SELECT }, reactions: true },
+          orderBy: MESSAGE_PAGE_ORDER,
+          take: limit + 1,
+        });
+        return {
+          groupId: g.id,
+          hasMore: rows.length > limit,
+          messages: rows.slice(0, limit).reverse().map((m: any) => serializeGroupMessage(m, req.user.id)),
+        };
+      }));
+      res.json(pages);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: 'Erreur lors du chargement des messages des groupes.' });
     }
   });
 

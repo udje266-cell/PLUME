@@ -57,6 +57,8 @@ export interface User {
   emailVerified?: boolean;
   // Vitrine de trophees mis en avant (snapshots), visible par tous les visiteurs.
   showcase?: { id: string; title: string }[];
+  // Vitrine affichee aux autres (false : le serveur ne sert pas showcase aux tiers).
+  showcaseEnabled?: boolean;
   // Statistiques de progression des succes (UserStats), persistees serveur.
   stats?: Record<string, number>;
   // Le compte possède-t-il un mot de passe ? (faux pour les comptes Google tant
@@ -77,6 +79,10 @@ export interface Chapter {
   reads: number;
   // Tome OPTIONNEL auquel appartient le chapitre (null/absent = hors tome).
   tomeId?: string | null;
+  // Liste « résumé » (sans texte) : statistiques fournies par le serveur.
+  wordCount?: number;
+  paragraphCount?: number;
+  contentUpdatedAt?: string | null;
 }
 
 // Tome / volume : regroupement optionnel de chapitres dans une œuvre.
@@ -115,6 +121,9 @@ export interface Comment {
 
 export interface Story {
   id: string;
+  // false = récit issu de la liste résumé : le texte des chapitres n'est pas
+  // chargé (content vide). Absent/true = contenu complet.
+  contentLoaded?: boolean;
   title: string;
   description: string;
   authorId: string;

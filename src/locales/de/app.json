@@ -90,5 +90,11 @@
     "title": "Start nicht möglich",
     "body": "Lade die App neu; wenn es weiter passiert, schick uns diese Meldung.",
     "rejected": "Abgelehntes Promise"
+  },
+  "reader": {
+    "contentLoadFailed": "Der Text dieser Geschichte konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "back": "Zurück",
+    "loadingContent": "Geschichte wird geladen"
   }
 }

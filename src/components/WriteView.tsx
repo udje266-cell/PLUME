@@ -129,6 +129,8 @@ interface WriteViewProps {
   onCreateTome: (storyId: string, title: string) => void;
   onRenameTome: (storyId: string, tomeId: string, title: string) => void;
   onDeleteTome: (storyId: string, tomeId: string) => void;
+  // Charge le texte des chapitres si le récit vient de la liste résumé.
+  onEnsureStoryContent?: (storyId: string) => Promise<Story | null>;
   onImportChapters: (storyId: string, chapters: { title: string; content: string }[], tomeId?: string | null) => Promise<number>;
   comments: Comment[];
 }
@@ -148,6 +150,7 @@ export default function WriteView({
   onRenameTome,
   onDeleteTome,
   onImportChapters,
+  onEnsureStoryContent,
   comments
 }: WriteViewProps) {
   const { t } = useTranslation('write');
@@ -511,7 +514,14 @@ export default function WriteView({
   };
 
   // Ouvre l'éditeur immersif (qui gère lui-même titre/contenu + auto-sauvegarde).
-  const handleOpenChapterEditor = (story: Story, chapterToEdit: Chapter | null, tomeId?: string | null) => {
+  const handleOpenChapterEditor = async (story: Story, chapterToEdit: Chapter | null, tomeId?: string | null) => {
+    // L'éditeur s'initialise avec le texte : on le charge d'abord s'il manque.
+    if (chapterToEdit && story.contentLoaded === false && onEnsureStoryContent) {
+      const full = await onEnsureStoryContent(story.id);
+      if (!full) return;
+      story = full;
+      chapterToEdit = full.chapters.find((c) => c.id === chapterToEdit!.id) || chapterToEdit;
+    }
     setEditingChapterInStory({ story, chapter: chapterToEdit, tomeId: tomeId ?? chapterToEdit?.tomeId ?? null, nonce: Date.now() });
   };
 

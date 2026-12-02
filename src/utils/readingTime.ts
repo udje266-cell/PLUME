@@ -8,6 +8,7 @@
  */
 
 import type { Story, Chapter } from '../types';
+import { chapterWordCount } from './storyContent';
 
 const WORDS_PER_MINUTE = 220;
 
@@ -18,13 +19,13 @@ export function wordsOf(html: string | null | undefined): number {
 }
 
 /** Minutes estimées pour un chapitre (minimum 1). */
-export function chapterMinutes(chapter: Pick<Chapter, 'content'>): number {
-  return Math.max(1, Math.round(wordsOf(chapter.content) / WORDS_PER_MINUTE));
+export function chapterMinutes(chapter: Pick<Chapter, 'content' | 'wordCount'>): number {
+  return Math.max(1, Math.round(chapterWordCount(chapter) / WORDS_PER_MINUTE));
 }
 
 /** Minutes estimées pour une œuvre entière (chapitres publiés fournis). */
 export function storyMinutes(story: Pick<Story, 'chapters'>): number {
-  const words = (story.chapters || []).reduce((sum, c) => sum + wordsOf(c.content), 0);
+  const words = (story.chapters || []).reduce((sum, c) => sum + chapterWordCount(c), 0);
   return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
 }
 

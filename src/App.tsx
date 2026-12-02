@@ -50,6 +50,9 @@ import GroupCallOverlay from './components/GroupCallOverlay';
 import { CallManager, type CallStatus, type CallPeer } from './utils/webrtcCall';
 import { GroupCallManager } from './utils/groupCall';
 import { startRingtone, stopRingtone } from './utils/ringtone';
+import { normalizeSummaryStory, mergeStoriesKeepingContent, mergeFullStories, applyChapterContent, hasStoryContent } from './utils/storyContent';
+import { getDownloadedBook } from './utils/offline';
+import { ALL_RESOURCES, dueResources, resourcesForTab, type RefreshResource } from './utils/refreshPlan';
 import { enqueueAction, flushQueue, queueLength, onQueueChange, setQueueOwner, clearQueue } from './utils/offlineQueue';
 import { mergeServerStickers } from './utils/stickers';
 import { initPushNotifications, unregisterPushNotifications } from './utils/push';
@@ -260,6 +263,8 @@ export default function App() {
   const allUsersRef = useRef<User[]>([]);
   allUsersRef.current = allUsers;
   const [stories, setStories] = useState<Story[]>([]);
+  const storiesRef = useRef<Story[]>(stories);
+  storiesRef.current = stories;
   const [comments, setComments] = useState<Comment[]>([]);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string>('');
@@ -366,14 +371,15 @@ export default function App() {
       const data: ReadingGroup[] = await res.json();
       setGroups(data);
       // Messages des groupes chargés EN PARALLELE (au lieu d'une boucle séquentielle).
-      const pages = await Promise.all(data.map(async (g) => {
-        try {
-          const mres = await fetch(`/api/groups/${g.id}/messages?paged=1&limit=100`, { headers: authHeaders() });
-          if (!mres.ok) return { id: g.id, messages: [] as GroupMessage[], hasMore: false };
-          const body = await mres.json();
-          return { id: g.id, messages: (body.messages || []) as GroupMessage[], hasMore: !!body.hasMore };
-        } catch { return { id: g.id, messages: [] as GroupMessage[], hasMore: false }; }
-      }));
+      // Derniers messages de TOUS les groupes en une seule requete (plus de N+1).
+      let pages: { id: string; messages: GroupMessage[]; hasMore: boolean }[] = [];
+      try {
+        const mres = await fetch('/api/groups/recent-messages?limit=100', { headers: authHeaders() });
+        if (mres.ok) {
+          const body: { groupId: string; messages?: GroupMessage[]; hasMore?: boolean }[] = await mres.json();
+          pages = body.map((p) => ({ id: p.groupId, messages: p.messages || [], hasMore: !!p.hasMore }));
+        }
+      } catch { /* garde l'historique deja charge */ }
       // On CONSERVE les pages plus anciennes deja chargees (et les envois en
       // cours) au lieu d'ecraser tout l'historique a chaque rafraichissement.
       setGroupMessages((prev) => pages.flatMap((p) => {
@@ -1810,9 +1816,84 @@ export default function App() {
     ]);
   };
 
+  // ── Chargement des récits : listes au format RÉSUMÉ, texte à la demande ──
+  const lastRefreshRef = React.useRef<Partial<Record<RefreshResource, number>>>({});
+  const initLoadedLoggedInRef = React.useRef(false);
+  const refreshUserRef = React.useRef<string | null>(null);
+  useEffect(() => { if (!currentUser?.id) refreshUserRef.current = null; }, [currentUser?.id]);
+
+  const normalizeFetchedStory = (story: Story) => normalizeStoryViewsFromStorage(normalizeStoryFavoritesFromStorage(normalizeStoryLikesFromStorage(story)));
+
+  const loadStoriesSummary = async () => {
+    const res = await fetch('/api/stories?fields=summary', { headers: authHeaders() });
+    if (!res.ok) return;
+    const fetched: Story[] = await res.json();
+    const next = fetched.map((st) => normalizeFetchedStory(normalizeSummaryStory(st)));
+    setStories((prev) => mergeStoriesKeepingContent(prev, next));
+  };
+
+  // Récits de l'auteur connecté, texte complet (éditeurs, gestion d'œuvres).
+  const loadMyStoriesFull = async () => {
+    if (localStorage.getItem('plume_is_logged_in') !== 'true') return;
+    const res = await fetch('/api/stories?mine=1', { headers: authHeaders() });
+    if (!res.ok) return;
+    const fetched: Story[] = await res.json();
+    setStories((prev) => mergeFullStories(prev, fetched.map(normalizeFetchedStory)));
+  };
+
+  const loadComments = async () => {
+    const res = await fetch('/api/comments', { headers: authHeaders() });
+    if (!res.ok) return;
+    const fetched: Comment[] = await res.json();
+    setComments(fetched.map((comment) => normalizeCommentLikesFromStorage(comment)));
+  };
+
+  // Charge le texte des chapitres d'un récit (lecteur/éditeur). Hors ligne :
+  // repli sur la copie téléchargée. Renvoie le récit complet, ou null.
+  const ensureStoryContent = async (storyId: string): Promise<Story | null> => {
+    const base = storiesRef.current.find((st) => st.id === storyId);
+    if (base && hasStoryContent(base)) return base;
+    try {
+      const res = await fetch(`/api/stories/${encodeURIComponent(storyId)}/chapters`, { headers: authHeaders() });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const chapters: Chapter[] = await res.json();
+      setStories((prev) => prev.map((st) => (st.id === storyId && !hasStoryContent(st) ? applyChapterContent(st, chapters) : st)));
+      const result = base ? applyChapterContent(base, chapters) : null;
+      setSelectedStoryForReading((cur) => (cur?.id === storyId && !hasStoryContent(cur) ? applyChapterContent(cur, chapters) : cur));
+      return result;
+    } catch (e) {
+      const offline = getDownloadedBook(storyId);
+      if (offline) {
+        setSelectedStoryForReading((cur) => (cur?.id === storyId && !hasStoryContent(cur) ? offline : cur));
+        return offline;
+      }
+      console.error('[PLUME] Erreur de chargement du texte du récit :', e);
+      return null;
+    }
+  };
+
+  // Lecteur : le texte du récit ouvert est chargé à la demande.
+  const [storyContentError, setStoryContentError] = useState<string | null>(null);
+  const readingNeedsContent = !!selectedStoryForReading && !hasStoryContent(selectedStoryForReading);
+  useEffect(() => {
+    if (!selectedStoryForReading || hasStoryContent(selectedStoryForReading)) return;
+    const id = selectedStoryForReading.id;
+    setStoryContentError(null);
+    ensureStoryContent(id).then((full) => { if (!full) setStoryContentError(id); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedStoryForReading?.id, readingNeedsContent]);
+
   // Fetch initial data from Express API on first load
   useEffect(() => {
     const fetchApiData = async () => {
+      // Ressources chargées ici : le rafraîchissement par onglet ne les
+      // redemandera pas avant l'intervalle minimal.
+      const startedLoggedIn = localStorage.getItem('plume_is_logged_in') === 'true';
+      const t0 = Date.now();
+      lastRefreshRef.current = startedLoggedIn
+        ? { users: t0, account: t0, stories: t0, comments: t0, conversations: t0, groups: t0 }
+        : { stories: t0 };
+      initLoadedLoggedInRef.current = startedLoggedIn;
       try {
         // 0. Natif : réhydrate le token persistant avant tout appel authentifié
         //    (le cookie httpOnly n'existe pas hors web same-origin).
@@ -1834,23 +1915,16 @@ export default function App() {
           await hydrateAccountData(me);
         }
 
-        // 2. Fetch Stories
-        const storiesRes = await fetch('/api/stories');
-        if (storiesRes.ok) {
-          const fetchedStories = await storiesRes.json();
-          setStories(fetchedStories.map((story: Story) => normalizeStoryViewsFromStorage(normalizeStoryFavoritesFromStorage(normalizeStoryLikesFromStorage(story)))));
-        }
+        // 2. Fetch Stories (format résumé : le texte est chargé à la demande)
+        await loadStoriesSummary();
 
         if (!loggedIn) return;
         // 3. Fetch Comments
-        const commentsRes = await fetch('/api/comments', { headers: authHeaders() });
-        if (commentsRes.ok) {
-          const fetchedComments = await commentsRes.json();
-          setComments(fetchedComments.map((comment: Comment) => normalizeCommentLikesFromStorage(comment)));
-        }
+        await loadComments();
 
-        // 4. Fetch Conversations
+        // 4. Fetch Conversations & groupes
         fetchConversationsList();
+        fetchGroups();
       } catch (err) {
         console.error('[PLUME] Erreur de chargement des données depuis l\'API backend, secours local activé.', err);
       }
@@ -2959,20 +3033,9 @@ export default function App() {
       await Promise.all([
         refreshUsersData(),
         fetchConversationsList(),
-        (async () => {
-          const r = await fetch('/api/stories');
-          if (r.ok) {
-            const s = await r.json();
-            setStories(s.map((story: Story) => normalizeStoryViewsFromStorage(normalizeStoryFavoritesFromStorage(normalizeStoryLikesFromStorage(story)))));
-          }
-        })(),
-        (async () => {
-          const r = await fetch('/api/comments', { headers: authHeaders() });
-          if (r.ok) {
-            const c = await r.json();
-            setComments(c.map((comment: Comment) => normalizeCommentLikesFromStorage(comment)));
-          }
-        })(),
+        fetchGroups(),
+        loadStoriesSummary().then(() => loadMyStoriesFull()),
+        loadComments(),
         // Données personnelles du compte (notifications, favoris, listes de
         // lecture, progression, amis) : même hydratation qu'au démarrage.
         (async () => {
@@ -2986,37 +3049,72 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser?.id]);
 
-  // Rafraichissement AUTOMATIQUE : a chaque ouverture d'un onglet (messages,
-  // accueil, succes, profil...) on recharge les donnees, sans avoir a tirer
-  // pour rafraichir. Anti-rebond pour ne pas marteler le serveur.
-  const lastAutoRefreshRef = React.useRef(0);
-  const autoRefresh = React.useCallback((force = false) => {
-    if (!isAuthenticated || !currentUser?.id) return;
+  // Rafraichissement CIBLE : chaque onglet ne recharge que SES donnees, avec
+  // un delai minimal par ressource (RESOURCE_MIN_INTERVAL_MS). Le temps reel
+  // (Socket.io) met l'etat a jour entre deux rafraichissements.
+  const refreshersRef = React.useRef<Record<RefreshResource, () => unknown>>({} as Record<RefreshResource, () => unknown>);
+  refreshersRef.current = {
+    users: () => refreshUsersData(),
+    account: () => (currentUser ? hydrateAccountData(currentUser) : undefined),
+    stories: () => loadStoriesSummary(),
+    mine: () => loadMyStoriesFull(),
+    comments: () => loadComments(),
+    conversations: () => fetchConversationsList(),
+    groups: () => fetchGroups(),
+  };
+  const runRefresh = React.useCallback((wanted: RefreshResource[]) => {
     const now = Date.now();
-    // Anti-rebond : evite de re-fetcher tout a chaque micro-changement d'onglet,
-    // tout en gardant les donnees fraiches (8 s). Le retour au 1er plan force.
-    if (!force && now - lastAutoRefreshRef.current < 8000) return;
-    lastAutoRefreshRef.current = now;
-    handleGlobalRefresh();
-    fetchGroups();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, currentUser?.id, handleGlobalRefresh]);
+    const due = dueResources(wanted, lastRefreshRef.current, now);
+    if (!due.length) return;
+    lastRefreshRef.current = { ...lastRefreshRef.current, ...Object.fromEntries(due.map((r) => [r, now])) };
+    // `mine` apres `stories` : la liste resume ne doit pas ecraser le texte complet.
+    const ordered = due.includes('mine') && due.includes('stories') ? due.filter((r) => r !== 'mine') : due;
+    ordered.forEach((r) => {
+      const p = Promise.resolve(refreshersRef.current[r]?.());
+      if (r === 'stories' && due.includes('mine')) p.then(() => refreshersRef.current.mine());
+      p.catch((e) => console.error(`[PLUME] Erreur de rafraichissement (${r}) :`, e));
+    });
+  }, []);
 
   useEffect(() => {
-    autoRefresh();
+    if (!isAuthenticated || !currentUser?.id) return;
+    if (refreshUserRef.current !== currentUser.id) {
+      // Nouvel utilisateur (connexion) : tout recharger, sauf ce que le
+      // chargement initial vient de faire pour CE compte.
+      const keep = refreshUserRef.current === null && initLoadedLoggedInRef.current;
+      if (!keep) lastRefreshRef.current = {};
+      initLoadedLoggedInRef.current = false;
+      refreshUserRef.current = currentUser.id;
+      runRefresh(ALL_RESOURCES);
+      return;
+    }
+    runRefresh(resourcesForTab(activeTab));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, isAuthenticated, currentUser?.id]);
 
-  // Retour de l'app au premier plan (ou onglet redevenu visible) -> on actualise.
+  // Retour au premier plan (web : visibilitychange ; natif : appStateChange).
+  const activeTabRef = React.useRef(activeTab);
+  activeTabRef.current = activeTab;
   useEffect(() => {
-    const onVisible = () => { if (document.visibilityState === 'visible') autoRefresh(true); };
-    document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('focus', onVisible);
-    return () => {
-      document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener('focus', onVisible);
+    const onForeground = () => {
+      if (!isAuthenticatedRef.current || !refreshUserRef.current) return;
+      runRefresh([...resourcesForTab(activeTabRef.current), 'conversations', 'groups', 'account']);
     };
-  }, [autoRefresh]);
+    const onVisible = () => { if (document.visibilityState === 'visible') onForeground(); };
+    document.addEventListener('visibilitychange', onVisible);
+    let removeNative: (() => void) | undefined;
+    let cancelled = false;
+    if (Capacitor.isNativePlatform()) {
+      import('@capacitor/app').then(({ App: CapApp }) => CapApp.addListener('appStateChange', ({ isActive }) => { if (isActive) onForeground(); }))
+        .then((sub) => { if (cancelled) sub.remove(); else removeNative = () => { sub.remove(); }; })
+        .catch(() => { /* plugin indisponible */ });
+    }
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', onVisible);
+      removeNative?.();
+    };
+  }, [runRefresh]);
 
   // Écritures auteur : une réponse HTTP en erreur (400/403/500) doit être
   // traitée comme un échec — on annule l'état optimiste et on prévient.
@@ -3178,6 +3276,9 @@ export default function App() {
       ? { ...updatedChapter, publishDate: new Date().toISOString().split('T')[0] }
       : updatedChapter;
     const matchChapter = { ...prevCh, ...patch };
+    // Texte non chargé (liste résumé) : ne JAMAIS renvoyer le contenu vide au
+    // serveur (il effacerait le chapitre) ; seul le patch fourni part.
+    const body = hasStoryContent(story) || typeof patch.content === 'string' ? matchChapter : { ...matchChapter, content: undefined };
     const replaceChapter = (ch: Chapter) => setStories(prev => prev.map(s => (s.id === storyId
       ? { ...s, chapters: s.chapters.map(c => (c.id === chapterId ? ch : c)) }
       : s)));
@@ -3185,7 +3286,7 @@ export default function App() {
     fetchOrThrow(`/api/stories/${storyId}/chapters/${chapterId}`, {
       method: 'PUT',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify(matchChapter)
+      body: JSON.stringify(body)
     }).then(() => refreshCurrentUser()).catch(e => reportAuthorWriteFailure(
       'Erreur édition chapitre', e, () => replaceChapter(prevCh),
     ));
@@ -4127,7 +4228,21 @@ export default function App() {
               )}>
 
               {/* SPECIAL SCREEN: Reading pane overlay taking precedence */}
-              {selectedStoryForReading ? (
+              {selectedStoryForReading && readingNeedsContent ? (
+                <div className="flex flex-col items-center justify-center gap-4 py-24 text-center" role="status" aria-live="polite">
+                  {storyContentError === selectedStoryForReading.id ? (
+                    <>
+                      <p className="text-[15px] text-[#6B5A48] dark:text-[#B8A992]">{t('reader.contentLoadFailed')}</p>
+                      <div className="flex gap-3">
+                        <button type="button" onClick={() => { setStoryContentError(null); ensureStoryContent(selectedStoryForReading.id).then((full) => { if (!full) setStoryContentError(selectedStoryForReading.id); }); }} className="rounded-full bg-[#7C3AED] px-4 py-2 text-[14px] font-semibold text-white">{t('reader.retry')}</button>
+                        <button type="button" onClick={() => { setSelectedStoryForReading(null); setStartChapterIndex(null); }} className="rounded-full border border-[#7C3AED] px-4 py-2 text-[14px] font-semibold text-[#7C3AED] dark:text-[#B9A2F1]">{t('reader.back')}</button>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="text-3xl animate-pulse" aria-label={t('reader.loadingContent')}>🪶</div>
+                  )}
+                </div>
+              ) : selectedStoryForReading ? (
                 <ReadingView
                   key={selectedStoryForReading.id}
                   story={selectedStoryForReading}
@@ -4239,6 +4354,7 @@ export default function App() {
                       onRenameTome={handleRenameTome}
                       onDeleteTome={handleDeleteTome}
                       onImportChapters={handleImportChapters}
+                      onEnsureStoryContent={ensureStoryContent}
                       comments={comments}
                     />
                   )}

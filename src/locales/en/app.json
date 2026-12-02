@@ -90,5 +90,11 @@
     "title": "Couldn’t start",
     "body": "Reload the app; if it keeps happening, send us this message.",
     "rejected": "Unhandled promise rejection"
+  },
+  "reader": {
+    "contentLoadFailed": "Couldn't load this story's text.",
+    "retry": "Try again",
+    "back": "Back",
+    "loadingContent": "Loading the story"
   }
 }

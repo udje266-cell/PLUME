@@ -62,6 +62,17 @@ describe('applyPrivacyToPublicProfile', () => {
     expect(out.stats).toBeUndefined();
     expect(out.showcase).toBeUndefined();
   });
+  it('hides the showcase when the owner disabled it but keeps stats', () => {
+    const withShowcase = { ...profile, showcase: [{ id: 'a1', title: 'T' }] };
+    const out = applyPrivacyToPublicProfile(withShowcase, { showcaseEnabled: false }, 'v') as Record<string, unknown>;
+    expect(out.showcase).toBeUndefined();
+    expect(out.stats).toEqual({ x: 1 });
+  });
+  it('keeps the showcase when enabled or unset', () => {
+    const withShowcase = { ...profile, showcase: [{ id: 'a1', title: 'T' }] };
+    expect(applyPrivacyToPublicProfile(withShowcase, { showcaseEnabled: true }, 'v').showcase).toEqual([{ id: 'a1', title: 'T' }]);
+    expect(applyPrivacyToPublicProfile(withShowcase, {}, 'v').showcase).toEqual([{ id: 'a1', title: 'T' }]);
+  });
   it('hiding friends hides both lists', () => {
     const out = applyPrivacyToPublicProfile(profile, { showFriends: false }, null);
     expect(out.followers).toEqual([]);
