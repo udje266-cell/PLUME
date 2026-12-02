@@ -77,6 +77,7 @@ import {
   countAndEvaluateCertification,
   realAuthorStats,
   statsWithRealAuthorData,
+  type AuthorActivityStats,
   getAchievementEnigma,
   localizeAchievement,
   achievementTitleById,
@@ -88,6 +89,8 @@ import {
 interface ProfileViewProps {
   currentUser: User;
   authorCertification?: { authorPercent: number; authorUnlocked: number } | null;
+  /** Stats auteur reelles du compte courant (GET /api/me/achievement-stats). */
+  authorActivity?: AuthorActivityStats | null;
   viewedUser?: User | null;
   onBackToMyProfile?: () => void;
   onStartWriting?: () => void;
@@ -333,6 +336,7 @@ export function toHandle(name: string): string {
 export default function ProfileView({
   currentUser,
   authorCertification,
+  authorActivity,
   viewedUser,
   onBackToMyProfile,
   onUpdateProfile,
@@ -745,13 +749,13 @@ const user = freshViewedUser || freshCurrentUser;
   // les titres des trophées mis en vitrine et alimenter le sélecteur).
   // Calculé une seule fois par changement d'entrée (et non à chaque rendu).
   const myAchievementsByKind = useMemo(() => {
-    const uStats = statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id));
+    const uStats = statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id), authorActivity);
     const ownerAllUnlocked = currentUser.role === 'Administrateur';
     return {
       reader: generateReaderAchievements(uStats, currentUser.id, ownerAllUnlocked),
       author: generateAuthorAchievements(uStats, currentUser.id, ownerAllUnlocked),
     };
-  }, [currentUser.id, currentUser.role, currentUser.username, stories]);
+  }, [currentUser.id, currentUser.role, currentUser.username, stories, authorActivity]);
   const myAchievementsList = useMemo(
     () => [...myAchievementsByKind.reader, ...myAchievementsByKind.author],
     [myAchievementsByKind],

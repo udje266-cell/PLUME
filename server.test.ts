@@ -17,6 +17,7 @@ vi.mock('./src/server/prisma', () => {
         findMany: vi.fn(),
       },
       $transaction: vi.fn(),
+      $queryRaw: vi.fn(),
       friendship: {
         findMany: vi.fn(),
         deleteMany: vi.fn(),
@@ -685,6 +686,26 @@ describe('API Integration Tests (Express routes)', () => {
         .post('/api/auth/login')
         .send({ password: 'some-password' })
         .expect(400);
+    });
+  });
+
+  describe('GET /api/me/achievement-stats', () => {
+    it('refuse les visiteurs anonymes', async () => {
+      await request(app).get('/api/me/achievement-stats').expect(401);
+    });
+    it('renvoie les stats reelles agregees de l utilisateur connecte', async () => {
+      const mockUser = { id: 'user-stats', username: 'stats', email: 's@example.com', role: 'AUTEUR', createdAt: new Date('2026-01-01') };
+      vi.mocked(prisma.user.findUnique).mockResolvedValue(mockUser as any);
+      vi.mocked((prisma as any).$queryRaw)
+        .mockResolvedValueOnce([{ followersCount: 3n, commentsReceived: 1n, reactorsCount: 0n, storiesWithCover: 0n, storiesWithSummary: 1n }])
+        .mockResolvedValueOnce([{ morningSessions: 1n, nightSessions: 0n, concurrentStories: 1n }])
+        .mockResolvedValueOnce([{ d: '2026-03-01' }, { d: '2026-03-02' }]);
+      const token = jwt.sign({ userId: mockUser.id }, JWT_SECRET, { expiresIn: '1h' });
+      const res = await request(app).get('/api/me/achievement-stats?tz=Europe/Paris').set('Authorization', `Bearer ${token}`).expect(200);
+      expect(res.body).toMatchObject({ followersCount: 3, commentsReceived: 1, storiesWithSummary: 1, morningSessions: 1, writingDays: 2, longestWritingStreak: 2 });
+      const call = vi.mocked((prisma as any).$queryRaw).mock.calls[1][0];
+      expect(call.values).toContain('Europe/Paris');
+      expect(call.values).toContain('user-stats');
     });
   });
 

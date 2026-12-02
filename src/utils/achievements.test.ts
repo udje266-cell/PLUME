@@ -5,6 +5,8 @@ import {
   generateReaderAchievements,
   generateAuthorAchievements,
   countAndEvaluateCertification,
+  statsWithRealAuthorData,
+  realAuthorStats,
   INITIAL_STATS,
   getUnlockDates,
   type UserStats
@@ -303,13 +305,26 @@ describe('conditions alignees sur les descriptions', () => {
     expect(get(author({ storiesCreated: 1 }), 'author_5')).toBe(false);
     expect(get(author({ wordsWritten: 1 }), 'author_5')).toBe(true);
   });
-  it('Premier Abonne / Premiere Discussion / Presence : descriptions = seuils reels', () => {
-    const list = author({ viewsReceived: 40, activeDays: 2 });
+  it('succes auteur bases sur les vraies donnees (abonnes, commentaires, series, horaires)', () => {
+    const vues = author({ viewsReceived: 10000, activeDays: 365, storiesCreated: 5, wordsWritten: 1000 });
+    for (const id of ['author_3', 'author_4', 'author_13', 'author_15', 'author_17', 'author_18', 'author_41', 'author_42', 'author_46', 'author_58']) {
+      expect(get(vues, id)).toBe(false);
+    }
+    const list = author({
+      storiesWithSummary: 1, storiesWithCover: 1, reactorsCount: 5, followersCount: 1, commentsReceived: 1,
+      longestWritingStreak: 30, morningSessions: 1, nightSessions: 1, concurrentStories: 2,
+    });
+    for (const id of ['author_3', 'author_4', 'author_13', 'author_15', 'author_17', 'author_18', 'author_41', 'author_42', 'author_46', 'author_58']) {
+      expect(get(list, id)).toBe(true);
+    }
     const desc = (id: string) => list.find(a => a.id === id)!.realDesc;
-    expect(desc('author_15')).toContain('15 vues');
-    expect(desc('author_17')).toContain('40 vues');
-    expect(desc('author_18')).toContain('deux journées différentes');
-    expect(desc('author_41')).toContain('5 journées');
-    expect(get(list, 'author_18')).toBe(true);
+    expect(desc('author_15')).toContain('abonnés');
+    expect(desc('author_18')).toContain('consécutives');
+    expect(get(author({ longestWritingStreak: 29 }), 'author_58')).toBe(false);
+    expect(get(author({ reactorsCount: 4 }), 'author_13')).toBe(false);
+  });
+  it('statsWithRealAuthorData integre les stats d activite serveur', () => {
+    const s = statsWithRealAuthorData(INITIAL_STATS, realAuthorStats([], 'u'), { followersCount: 3 });
+    expect(s.followersCount).toBe(3);
   });
 });

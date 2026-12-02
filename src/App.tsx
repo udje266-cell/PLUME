@@ -73,6 +73,7 @@ import {
   getUserStats,
   saveUserStats,
   hydrateUserStats,
+  type AuthorActivityStats,
   UserStats,
   generateReaderAchievements,
   generateAuthorAchievements
@@ -554,9 +555,17 @@ export default function App() {
   // Progression de certification d'auteur calculée par le serveur (source de
   // vérité du badge), pour que ProfileView affiche un pourcentage cohérent.
   const [authorCertification, setAuthorCertification] = useState<{ authorPercent: number; authorUnlocked: number } | null>(null);
+  // Stats auteur REELLES (abonnes, commentaires recus, horaires d'ecriture...)
+  // calculees par le serveur dans le fuseau local de l'appareil.
+  const [authorActivity, setAuthorActivity] = useState<AuthorActivityStats | null>(null);
   useEffect(() => {
-    if (!isAuthenticated) { setAuthorCertification(null); return; }
-    fetch('/api/me/certification', { headers: authHeaders() })
+    if (!isAuthenticated) { setAuthorCertification(null); setAuthorActivity(null); return; }
+    const tz = encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+    fetch(`/api/me/achievement-stats?tz=${tz}`, { headers: authHeaders() })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => { if (data) setAuthorActivity(data as AuthorActivityStats); })
+      .catch(() => {});
+    fetch(`/api/me/certification?tz=${tz}`, { headers: authHeaders() })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => { if (data) setAuthorCertification({ authorPercent: data.authorPercent, authorUnlocked: data.authorUnlocked }); })
       .catch(() => {});
@@ -4324,7 +4333,7 @@ export default function App() {
                   )}
 
                   {activeTab === 'achievements' && (
-                    <AchievementsView currentUser={currentUser} />
+                    <AchievementsView currentUser={currentUser} authorActivity={authorActivity} />
                   )}
 
                   {activeTab === 'write' && currentUser?.role !== 'Lecteur' && (
@@ -4403,6 +4412,7 @@ export default function App() {
                     <ProfileView
                       currentUser={currentUser!}
                       authorCertification={authorCertification}
+                      authorActivity={authorActivity}
                       viewedUser={viewedUser}
                       onBackToMyProfile={closeViewedProfile}
                       onStartWriting={() => { setViewedUser(null); setActiveTab('write'); window.scrollTo(0, 0); }}

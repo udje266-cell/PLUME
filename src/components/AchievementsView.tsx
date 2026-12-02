@@ -17,6 +17,7 @@ import {
   generateAuthorAchievements,
   realAuthorStats,
   statsWithRealAuthorData,
+  type AuthorActivityStats,
   localizeAchievement,
   formatUnlockDate,
   type Achievement,
@@ -67,9 +68,11 @@ interface AchievementsViewProps {
   currentUser: User;
   /** Œuvres connues : les trophées auteur se calculent sur ces vraies stats. */
   stories?: Story[];
+  /** Stats auteur reelles calculees par le serveur (abonnes, horaires...). */
+  authorActivity?: AuthorActivityStats | null;
 }
 
-export default function AchievementsView({ currentUser, stories }: AchievementsViewProps) {
+export default function AchievementsView({ currentUser, stories, authorActivity }: AchievementsViewProps) {
   const { t, i18n } = useTranslation('achievements');
   const [tab, setTab] = useState<'reader' | 'author'>(
     currentUser.role === 'Auteur' ? 'author' : 'reader',
@@ -79,13 +82,14 @@ export default function AchievementsView({ currentUser, stories }: AchievementsV
   const allUnlocked = currentUser.role === 'Administrateur';
   const { reader, author } = useMemo(() => {
     const local = getUserStats(currentUser.id, currentUser.role, currentUser.username);
-    const stats = stories ? statsWithRealAuthorData(local, realAuthorStats(stories, currentUser.id)) : local;
+    const withActivity = authorActivity ? { ...local, ...authorActivity } : local;
+    const stats = stories ? statsWithRealAuthorData(local, realAuthorStats(stories, currentUser.id), authorActivity) : withActivity;
     return {
       reader: generateReaderAchievements(stats, currentUser.id, allUnlocked).map(localizeAchievement),
       author: generateAuthorAchievements(stats, currentUser.id, allUnlocked).map(localizeAchievement),
     };
     // i18n.language : retraduit les titres au changement de langue.
-  }, [currentUser.id, currentUser.role, currentUser.username, allUnlocked, stories, i18n.language]);
+  }, [currentUser.id, currentUser.role, currentUser.username, allUnlocked, stories, authorActivity, i18n.language]);
 
   useEffect(() => {
     if (!selected) return;

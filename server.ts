@@ -52,6 +52,7 @@ if (typeof (globalThis as any).localStorage === 'undefined') {
   };
 }
 import { countAndEvaluateCertification, type UserStats } from './src/utils/achievements';
+import { computeAuthorActivityStats, normalizeTimeZone } from './src/server/achievementStats';
 import { levelFromXp } from './src/utils/leveling';
 // Assainissement du HTML STOCKE (corps des chapitres) a l'ecriture — defense en
 // profondeur cote serveur, pour ne pas dependre du seul rendu client.
@@ -846,7 +847,7 @@ function countWords(text: string | null | undefined): number {
 // Calcule les statistiques d'auteur d'un utilisateur À PARTIR DE LA BASE
 // (sources de vérité), pour évaluer la certification sans faire confiance au
 // client. Les champs lecteur ne sont pas pertinents pour la certification auteur.
-async function computeAuthorStats(userId: string): Promise<UserStats> {
+async function computeAuthorStats(userId: string, timeZone: string = 'UTC'): Promise<UserStats> {
   const stories = await prisma.story.findMany({
     where: { authorId: userId },
     select: { views: true, createdAt: true, _count: { select: { likes: true } } },
@@ -886,6 +887,7 @@ async function computeAuthorStats(userId: string): Promise<UserStats> {
     decorChanges: 0,
     genresReadCount: 0,
     authorsFollowedCount: 0,
+    ...(await computeAuthorActivityStats(prisma, userId, timeZone)),
   };
 }
 
@@ -3055,6 +3057,20 @@ export async function createServerInstance() {
     }
   });
 
+  // Statistiques REELLES des succes auteur de l'utilisateur connecte (abonnes,
+  // commentaires/reactions recus, couvertures, resumes, series de jours,
+  // horaires d'ecriture). ?tz=<fuseau IANA> : heures calculees en heure locale.
+  app.get('/api/me/achievement-stats', requireAuth, async (req: any, res) => {
+    try {
+      const stats = await computeAuthorActivityStats(prisma, req.user.id, normalizeTimeZone(req.query.tz));
+      res.set('Cache-Control', 'private, no-store');
+      res.json(stats);
+    } catch (error) {
+      console.error('[ACHIEVEMENTS] stats:', error);
+      res.status(500).json({ error: 'Erreur lors du calcul des statistiques.' });
+    }
+  });
+
   // Progression de certification calculée à partir des données réelles (même
   // source que le badge serveur), pour que l'UI n'affiche pas un pourcentage
   // localStorage divergent du badge.
@@ -3063,7 +3079,7 @@ export async function createServerInstance() {
       const role = roleFromPrisma(req.user.role);
       // Administrateur = propriétaire : tous les accomplissements débloqués + certifié.
       const ownerAllUnlocked = role === 'Administrateur';
-      const stats = await computeAuthorStats(req.user.id);
+      const stats = await computeAuthorStats(req.user.id, normalizeTimeZone(req.query.tz));
       const evalRes = countAndEvaluateCertification('Auteur', stats, req.user.id, ownerAllUnlocked);
       res.json({
         role,
