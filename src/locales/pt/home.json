@@ -33,7 +33,11 @@
     "closeOptions": "Fechar opções",
     "addFavorite": "Adicionar aos favoritos",
     "removeFavorite": "Remover dos favoritos",
-    "share": "Compartilhar esta história"
+    "share": "Compartilhar esta história",
+    "download": "Baixar para ler offline",
+    "removeDownload": "Remover cópia offline",
+    "downloaded": "História disponível offline",
+    "downloadFailed": "Não foi possível baixar. Tente de novo com conexão."
   },
   "forYou": {
     "title": "Seleção para você",

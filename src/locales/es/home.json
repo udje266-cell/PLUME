@@ -33,7 +33,11 @@
     "closeOptions": "Cerrar opciones",
     "addFavorite": "Añadir a favoritos",
     "removeFavorite": "Quitar de favoritos",
-    "share": "Compartir esta historia"
+    "share": "Compartir esta historia",
+    "download": "Descargar sin conexión",
+    "removeDownload": "Quitar la copia sin conexión",
+    "downloaded": "Historia disponible sin conexión",
+    "downloadFailed": "No se pudo descargar. Inténtalo de nuevo con conexión."
   },
   "forYou": {
     "title": "Selección para ti",

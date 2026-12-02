@@ -33,7 +33,11 @@
     "closeOptions": "Close options",
     "addFavorite": "Add to favorites",
     "removeFavorite": "Remove from favorites",
-    "share": "Share this story"
+    "share": "Share this story",
+    "download": "Download for offline",
+    "removeDownload": "Remove offline copy",
+    "downloaded": "Story available offline",
+    "downloadFailed": "Download failed. Try again with a connection."
   },
   "forYou": {
     "title": "Picked for you",

@@ -6,7 +6,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { BookOpen, Download, Trash2, Heart, Star, Clock, Users, Eye, Compass, Copy, Search, X as CloseIcon, Check, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { User, Story } from '../types';
-import { getDownloadedBooks, removeDownload } from '../utils/offline';
+import { getDownloadedBooks, removeDownload, downloadBook, isDownloaded } from '../utils/offline';
+import { applyChapterContent, hasStoryContent } from '../utils/storyContent';
+import { showToast } from '../utils/native';
 import { optimizedImage } from '../utils/imageUrl';
 import { VerifiedBadge } from './VerifiedBadge';
 import { recommendStories, hotScore, weightsForDiscovery, explorationRatioForDiscovery, ScoredStory, seededRandom } from '../utils/recommendation';
@@ -67,6 +69,22 @@ export default function HomeView({
 
   // Livres téléchargés (disponibles hors ligne). Se met à jour quand on
   // télécharge / retire un livre ailleurs dans l'app.
+  // Téléchargement hors ligne depuis le menu « ⋯ » : les listes arrivent sans le
+  // texte des chapitres, on le charge avant de stocker le livre complet.
+  const handleToggleOffline = async (story: Story) => {
+    if (isDownloaded(story.id)) { removeDownload(story.id); return; }
+    try {
+      let full = story;
+      if (!hasStoryContent(story)) {
+        const res = await fetch(`/api/stories/${encodeURIComponent(story.id)}/chapters`);
+        if (!res.ok) throw new Error(String(res.status));
+        full = applyChapterContent(story, await res.json());
+      }
+      showToast(downloadBook(full) ? t('resume.downloaded') : t('resume.downloadFailed'));
+    } catch {
+      showToast(t('resume.downloadFailed'));
+    }
+  };
   const [offlineBooks, setOfflineBooks] = useState<Story[]>(() => getDownloadedBooks());
   useEffect(() => {
     const refresh = () => setOfflineBooks(getDownloadedBooks());
@@ -388,6 +406,7 @@ export default function HomeView({
           {resumeMenu && <><button aria-label={t('resume.closeOptions')} className="fixed inset-0 z-10 cursor-default" onClick={() => setResumeMenu(false)} /><div className="relative z-20 -mt-1 ms-auto w-fit rounded-[16px] bg-white p-1.5 text-[13px] shadow-[0_8px_24px_rgba(36,26,20,.12)] dark:bg-[#1E1814]">
             <button className="block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { onToggleFavorite(resumeInfo.story.id); setResumeMenu(false); }}>{favorites.includes(resumeInfo.story.id) ? t('resume.removeFavorite') : t('resume.addFavorite')}</button>
             <button className="block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { void handleShareStory(resumeInfo.story); setResumeMenu(false); }}>{t('resume.share')}</button>
+            <button className="block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { void handleToggleOffline(resumeInfo.story); setResumeMenu(false); }}>{offlineBooks.some((b) => b.id === resumeInfo.story.id) ? t('resume.removeDownload') : t('resume.download')}</button>
           </div></>}
         </section>}
 

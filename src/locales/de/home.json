@@ -33,7 +33,11 @@
     "closeOptions": "Optionen schließen",
     "addFavorite": "Zu Favoriten hinzufügen",
     "removeFavorite": "Aus Favoriten entfernen",
-    "share": "Geschichte teilen"
+    "share": "Geschichte teilen",
+    "download": "Offline herunterladen",
+    "removeDownload": "Offline-Kopie entfernen",
+    "downloaded": "Geschichte offline verfügbar",
+    "downloadFailed": "Download fehlgeschlagen. Versuch es mit Verbindung erneut."
   },
   "forYou": {
     "title": "Für dich ausgewählt",

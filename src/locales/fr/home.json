@@ -33,7 +33,11 @@
     "closeOptions": "Fermer les options",
     "addFavorite": "Ajouter aux favoris",
     "removeFavorite": "Retirer des favoris",
-    "share": "Partager ce récit"
+    "share": "Partager ce récit",
+    "download": "Télécharger hors ligne",
+    "removeDownload": "Retirer du hors ligne",
+    "downloaded": "Récit disponible hors ligne",
+    "downloadFailed": "Téléchargement impossible. Réessaie avec une connexion."
   },
   "forYou": {
     "title": "Sélection pour toi",
