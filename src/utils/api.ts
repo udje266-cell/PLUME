@@ -73,6 +73,14 @@ export async function apiPost<T = any>(path: string, body: unknown, timeoutMs = 
   return data as T;
 }
 
+function currentTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch {
+    return '';
+  }
+}
+
 function isApiPath(url: string): boolean {
   return url.startsWith('/api') || (!!API_BASE && url.startsWith(`${API_BASE}/api`));
 }
@@ -97,6 +105,10 @@ if (typeof window !== 'undefined' && !(window as any).__plumeFetchPatched) {
         if (token && !headers.has('Authorization')) {
           headers.set('Authorization', `Bearer ${token}`);
         }
+
+        // Fuseau de l'appareil : heure locale des sessions d'ecriture (succes).
+        const timeZone = currentTimeZone();
+        if (timeZone && !headers.has('X-Timezone')) headers.set('X-Timezone', timeZone);
 
         const nextInit: RequestInit = { credentials: 'include', ...init, headers };
 

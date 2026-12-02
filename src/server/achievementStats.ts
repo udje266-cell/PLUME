@@ -8,9 +8,9 @@ import { Prisma } from '@prisma/client';
  *
  * Une « session d'ecriture » est approximee par un horodatage d'ecriture
  * connu : creation d'histoire, creation / publication / derniere modification
- * du texte d'un chapitre (contentUpdatedAt). Il n'existe pas de journal des
- * sessions d'ecriture : seule la DERNIERE modification d'un chapitre est
- * conservee, les valeurs sont donc des minorants honnetes.
+ * du texte d'un chapitre (contentUpdatedAt), UNION le journal WritingActivity
+ * (alimente depuis son introduction) : les comptes anciens gardent ainsi leur
+ * historique approxime, les nouvelles sessions sont toutes comptees.
  */
 export interface AuthorActivityStats {
   followersCount: number;
@@ -95,7 +95,19 @@ function writingEventsCte(userId: string, tz: string): Prisma.Sql {
       SELECT c."publishedAt", c."storyId" FROM "Chapter" c JOIN "Story" s ON s."id" = c."storyId"
         WHERE s."authorId" = ${userId} AND c."publishedAt" IS NOT NULL
     ),
-    loc AS (SELECT ((t AT TIME ZONE 'UTC') AT TIME ZONE ${tz}) AS lt, sid FROM ev)`;
+    loc AS (
+      SELECT ((t AT TIME ZONE 'UTC') AT TIME ZONE ${tz})::date AS d,
+             EXTRACT(HOUR FROM ((t AT TIME ZONE 'UTC') AT TIME ZONE ${tz}))::int AS h, sid FROM ev
+      UNION ALL
+      -- Journal d'activite : heure/jour locaux figes a l'ecriture (fuseau de
+      -- l'appareil) ; repli sur le fuseau demande pour les valeurs absentes.
+      SELECT COALESCE(
+               CASE WHEN w."localDay" ~ '^\d{4}-\d{2}-\d{2}$' THEN w."localDay"::date END,
+               ((w."at" AT TIME ZONE 'UTC') AT TIME ZONE ${tz})::date),
+             COALESCE(w."localHour", EXTRACT(HOUR FROM ((w."at" AT TIME ZONE 'UTC') AT TIME ZONE ${tz}))::int),
+             w."storyId"
+        FROM "WritingActivity" w WHERE w."userId" = ${userId}
+    )`;
 }
 
 export async function computeAuthorActivityStats(
@@ -122,15 +134,15 @@ export async function computeAuthorActivityStats(
   const [timing] = await db.$queryRaw<Array<Record<string, unknown>>>(Prisma.sql`
     ${writingEventsCte(userId, tz)}
     SELECT
-      (SELECT COUNT(DISTINCT lt::date) FROM loc WHERE EXTRACT(HOUR FROM lt) < ${MORNING_END_HOUR}) AS "morningSessions",
-      (SELECT COUNT(DISTINCT lt::date) FROM loc WHERE EXTRACT(HOUR FROM lt) >= ${NIGHT_START_HOUR}) AS "nightSessions",
+      (SELECT COUNT(DISTINCT d) FROM loc WHERE h < ${MORNING_END_HOUR}) AS "morningSessions",
+      (SELECT COUNT(DISTINCT d) FROM loc WHERE h >= ${NIGHT_START_HOUR}) AS "nightSessions",
       (SELECT COALESCE(MAX(n), 0) FROM (
-        SELECT COUNT(DISTINCT sid) AS n FROM loc GROUP BY date_trunc('month', lt)
+        SELECT COUNT(DISTINCT sid) AS n FROM loc GROUP BY date_trunc('month', d)
       ) m) AS "concurrentStories"`);
 
   const dayRows = await db.$queryRaw<Array<{ d: string }>>(Prisma.sql`
     ${writingEventsCte(userId, tz)}
-    SELECT DISTINCT to_char(lt::date, 'YYYY-MM-DD') AS d FROM loc`);
+    SELECT DISTINCT to_char(d, 'YYYY-MM-DD') AS d FROM loc`);
   const days = (dayRows || []).map((r) => String(r.d));
 
   return {

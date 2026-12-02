@@ -40,3 +40,15 @@ describe('computeAuthorActivityStats', () => {
     expect(db.$queryRaw.mock.calls[1][0].values).toContain('Europe/Paris');
   });
 });
+
+describe('computeAuthorActivityStats with WritingActivity', () => {
+  it('unions the WritingActivity journal with legacy timestamps', async () => {
+    const db = { $queryRaw: vi.fn().mockResolvedValueOnce([{}]).mockResolvedValueOnce([{}]).mockResolvedValueOnce([{ d: '2026-01-01' }, { d: '2026-01-02' }]) };
+    const stats = await computeAuthorActivityStats(db, 'u1');
+    const sql = db.$queryRaw.mock.calls[1][0].strings.join('?');
+    expect(sql).toContain('"WritingActivity"');
+    expect(sql).toContain('"contentUpdatedAt"');
+    expect(stats.writingDays).toBe(2);
+    expect(stats.longestWritingStreak).toBe(2);
+  });
+});

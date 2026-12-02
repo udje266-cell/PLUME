@@ -69,6 +69,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
         "Activité de lecture : progression par chapitre, historique, listes de lecture, favoris, « j'aime », notes, événements de lecture servant aux statistiques des auteurs.",
         "Relations sociales : abonnements, amitiés, comptes bloqués.",
         "Gamification : points d'expérience, niveaux, accomplissements.",
+        "Activité d'écriture : dates et heures (et fuseau horaire de l'appareil) de vos sessions d'écriture, avec le nombre de mots, enregistrées pour calculer vos succès d'auteur ; supprimées avec votre compte et incluses dans l'export de vos données.",
         "Données techniques : jetons de notification de l'appareil (Firebase Cloud Messaging / Web Push), adresse IP et horodatages traités dans les journaux du serveur et pour la limitation anti-abus, type d'appareil.",
         "Sécurité et modération : indicateurs de confiance, signalements, codes de vérification à usage unique envoyés par e-mail.",
       ] },

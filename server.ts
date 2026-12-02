@@ -53,6 +53,7 @@ if (typeof (globalThis as any).localStorage === 'undefined') {
 }
 import { countAndEvaluateCertification, type UserStats } from './src/utils/achievements';
 import { computeAuthorActivityStats, normalizeTimeZone } from './src/server/achievementStats';
+import { recordWritingActivity, countWords as countActivityWords, timeZoneFromRequest } from './src/server/writingActivity';
 import { levelFromXp } from './src/utils/leveling';
 // Assainissement du HTML STOCKE (corps des chapitres) a l'ecriture — defense en
 // profondeur cote serveur, pour ne pas dependre du seul rendu client.
@@ -1507,7 +1508,7 @@ export async function createServerInstance() {
       res.header('Vary', 'Origin');
       res.header('Access-Control-Allow-Credentials', 'true');
       res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
-      res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Timezone');
     }
     if (req.method === 'OPTIONS') return res.sendStatus(204);
     next();
@@ -4174,6 +4175,8 @@ export async function createServerInstance() {
         },
         include: { author: true, chapters: { orderBy: { order: 'asc' } }, tomes: { orderBy: { order: 'asc' } }, likes: true, favorites: true },
       });
+      // Journal d'ecriture (non bloquant : recordWritingActivity ne leve pas).
+      void recordWritingActivity(prisma, { userId: req.user.id, storyId: newStory.id, timeZone: timeZoneFromRequest(req) });
       await recomputeCertification(req.user.id);
       res.status(201).json(serializeStory(newStory));
     } catch (error) {
@@ -4321,6 +4324,12 @@ export async function createServerInstance() {
           if (e?.code !== 'P2002' || attempt === 2) throw e;
         }
       }
+      if (story.authorId === req.user.id) {
+        void recordWritingActivity(prisma, {
+          userId: req.user.id, storyId: story.id, chapterId: newChapter.id,
+          words: countActivityWords(newChapter.content), timeZone: timeZoneFromRequest(req),
+        });
+      }
       await recomputeCertification(story.authorId);
       // XP auteur : +30 si le chapitre est créé directement publié.
       if (newChapter.isPublished) awardXp(story.authorId, 'author', XP.publishChapter).catch(() => {});
@@ -4371,6 +4380,13 @@ export async function createServerInstance() {
           publishedAt: chapter.isPublished && !existingChapter.isPublished ? new Date() : undefined,
         },
       });
+      // Journal d'ecriture : seulement si le CONTENU change vraiment, et par l'auteur.
+      if (existingChapter.story.authorId === req.user.id && updatedChapter.content !== existingChapter.content) {
+        void recordWritingActivity(prisma, {
+          userId: req.user.id, storyId: existingChapter.storyId, chapterId: updatedChapter.id,
+          words: countActivityWords(updatedChapter.content), timeZone: timeZoneFromRequest(req),
+        });
+      }
       await recomputeCertification(existingChapter.story.authorId);
       // XP auteur : +30 à la PREMIÈRE publication SEULEMENT (publishedAt encore
       // vide avant) — sinon dépublier/republier en boucle = XP infini. Même
@@ -7099,7 +7115,7 @@ export async function createServerInstance() {
       const p: any = prisma;
       const safe = (fn: () => Promise<unknown>) => fn().catch(() => []);
       const [user, stories, comments, replies, messages, groupMessages, follows, followers, friendships,
-        favorites, likes, ratings, progress, readingList, history, quotes, notes, blocked, notifications, collections] = await Promise.all([
+        favorites, likes, ratings, progress, readingList, history, quotes, notes, blocked, notifications, collections, writingActivity] = await Promise.all([
         prisma.user.findUnique({ where: { id: uid } }),
         safe(() => p.story.findMany({ where: { authorId: uid }, include: { chapters: true } })),
         safe(() => p.comment.findMany({ where: { userId: uid }, take: EXPORT_CAP })),
@@ -7120,6 +7136,7 @@ export async function createServerInstance() {
         safe(() => p.blockedUser.findMany({ where: { blockerId: uid } })),
         safe(() => p.notification.findMany({ where: { userId: uid }, take: EXPORT_CAP, orderBy: { createdAt: 'desc' } })),
         safe(() => p.bookCollection.findMany({ where: { userId: uid }, include: { books: true } })),
+        safe(() => p.writingActivity.findMany({ where: { userId: uid }, take: EXPORT_CAP, orderBy: { at: 'desc' } })),
       ]);
       if (!user) return res.status(404).json({ error: 'Utilisateur introuvable' });
       const { passwordHash, tokenVersion, googleId, xpMeta, isFlagged, flagReason, ...profile } = user as any;
@@ -7132,7 +7149,7 @@ export async function createServerInstance() {
         stories, comments, commentReplies: replies, messagesSent: messages, groupMessagesSent: groupMessages,
         following: follows, followers, friendships, favorites, likes, ratings,
         readingProgress: progress, readingList, readingHistory: history, savedQuotes: quotes,
-        passageNotes: notes, blockedUsers: blocked, notifications, collections,
+        passageNotes: notes, blockedUsers: blocked, notifications, collections, writingActivity,
       });
     } catch (error) {
       console.error('[EXPORT]', error);

@@ -92,6 +92,7 @@ model User {
   legendaryUnlocks  Json?
 
   stories           Story[]
+  writingActivities WritingActivity[]
   comments          Comment[]
   commentReplies    CommentReply[]
   conversations     Conversation[] @relation("UserConversations")
@@ -170,6 +171,7 @@ model Story {
   authorId       String
   author         User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
   chapters       Chapter[]
+  writingActivities WritingActivity[]
   tomes          Tome[]
   comments       Comment[]
   likes          StoryLike[]
@@ -226,6 +228,7 @@ model Chapter {
   readingEvents  ReadingEvent[]
   passageNotes   PassageNote[]
   passageLikes   PassageLike[]
+  writingActivities WritingActivity[]
 
   @@unique([storyId, order])
   @@index([storyId])
@@ -895,5 +898,26 @@ model ChapterTranslation {
   createdAt   DateTime @default(now())
 
   @@unique([chapterId, lang])
+  @@index([chapterId])
+}
+
+// Journal d'activite d'ecriture (succes : series, horaires, oeuvres en
+// parallele). Une ligne max par (auteur, chapitre ou oeuvre) par tranche de
+// 10 minutes. localHour/localDay : fuseau de l'auteur au moment de l'ecriture.
+model WritingActivity {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storyId   String
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  chapterId String?
+  chapter   Chapter? @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  at        DateTime @default(now())
+  localHour Int?
+  localDay  String?
+  words     Int      @default(0)
+
+  @@index([userId, at])
+  @@index([storyId])
   @@index([chapterId])
 }
