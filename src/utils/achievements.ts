@@ -133,20 +133,45 @@ export function getUnlockDates(userId: string): Record<string, string> {
   return {};
 }
 
+/** Date du jour au format STOCKE fixe JJ/MM/AAAA (indépendant de la langue) ;
+ *  l'affichage passe par formatUnlockDate(). */
+function todayUnlockStamp(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
+function persistUnlockDates(userId: string, dates: Record<string, string>): void {
+  try {
+    localStorage.setItem(`plume_ach_dates_v1_${userId}`, JSON.stringify(dates));
+  } catch { /* stockage indisponible : dates non persistées */ }
+}
+
 export function saveUnlockDate(userId: string, achievementId: string): string {
-  const key = `plume_ach_dates_v1_${userId}`;
   const dates = getUnlockDates(userId);
   if (!dates[achievementId]) {
-    // Valeur STOCKEE au format fixe JJ/MM/AAAA (independant de la langue) ;
-    // l'affichage passe par formatUnlockDate().
-    const d = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const now = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
-    dates[achievementId] = now;
-    localStorage.setItem(key, JSON.stringify(dates));
+    const now = todayUnlockStamp();
+    persistUnlockDates(userId, { ...dates, [achievementId]: now });
     return now;
   }
   return dates[achievementId];
+}
+
+/**
+ * Prépare l'enregistrement groupé des dates d'obtention pour un générateur :
+ * une seule lecture et au plus UNE écriture du localStorage (au lieu d'une
+ * relecture + réécriture par succès débloqué).
+ */
+function unlockDateRecorder(userId: string) {
+  const dates = { ...getUnlockDates(userId) };
+  let dirty = false;
+  return {
+    dateFor(id: string): string {
+      if (!dates[id]) { dates[id] = todayUnlockStamp(); dirty = true; }
+      return dates[id];
+    },
+    flush(): void { if (dirty) persistUnlockDates(userId, dates); },
+  };
 }
 
 /**
@@ -157,7 +182,7 @@ export function generateReaderAchievements(stats: UserStats, userId: string = 'c
   const list: Achievement[] = [];
   const TOTAL_READER = 125;
   const SIMPLE_COUNT = 75; // 60% simple, 40% difficult/complex
-  const unlockDates = getUnlockDates(userId);
+  const unlockDates = unlockDateRecorder(userId);
 
   for (let i = 1; i <= TOTAL_READER; i++) {
     // We mark the last 25 as the level-based ones, which are difficult/progress tracking
@@ -282,7 +307,7 @@ export function generateReaderAchievements(stats: UserStats, userId: string = 'c
     // Capture acquisition date dynamically
     let actualUnlockedDate = undefined;
     if (isUnlocked) {
-      actualUnlockedDate = unlockDates[`reader_${i}`] || saveUnlockDate(userId, `reader_${i}`);
+      actualUnlockedDate = unlockDates.dateFor(`reader_${i}`);
     }
 
     list.push({
@@ -299,6 +324,7 @@ export function generateReaderAchievements(stats: UserStats, userId: string = 'c
     });
   }
 
+  unlockDates.flush();
   return list;
 }
 
@@ -308,7 +334,7 @@ export function generateReaderAchievements(stats: UserStats, userId: string = 'c
  */
 export function generateAuthorAchievements(stats: UserStats, userId: string = 'current_user', allUnlocked: boolean = false): Achievement[] {
   const list: Achievement[] = [];
-  const unlockDates = getUnlockDates(userId);
+  const unlockDates = unlockDateRecorder(userId);
 
   // Define names exactly as requested
   const commonTitles = [
@@ -691,7 +717,7 @@ export function generateAuthorAchievements(stats: UserStats, userId: string = 'c
     // Capture acquisition date dynamically
     let actualUnlockedDate = undefined;
     if (isUnlocked) {
-      actualUnlockedDate = unlockDates[`author_${i}`] || saveUnlockDate(userId, `author_${i}`);
+      actualUnlockedDate = unlockDates.dateFor(`author_${i}`);
     }
 
     list.push({
@@ -708,6 +734,7 @@ export function generateAuthorAchievements(stats: UserStats, userId: string = 'c
     });
   }
 
+  unlockDates.flush();
   return list;
 }
 
@@ -733,8 +760,8 @@ export function countAndEvaluateCertification(
   const rUnlocked = readers.filter(a => a.isUnlocked).length;
   const aUnlocked = authors.filter(a => a.isUnlocked).length;
 
-  const readerPercent = Math.round((rUnlocked / 125) * 100);
-  const authorPercent = Math.round((aUnlocked / 100) * 100);
+  const readerPercent = readers.length ? Math.round((rUnlocked / readers.length) * 100) : 0;
+  const authorPercent = authors.length ? Math.round((aUnlocked / authors.length) * 100) : 0;
 
   // Seule la spécialité Auteur peut être certifiée, en débloquant au moins 80 %
   // de ses accomplissements. Les lecteurs conservent leurs accomplissements mais

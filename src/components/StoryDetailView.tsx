@@ -7,6 +7,7 @@ import { getBookProgress } from '../utils/readingProgress';
 import { generateCoverDataUri } from '../utils/coverImage';
 import { authHeaders } from '../utils/auth';
 import { useTranslation } from 'react-i18next';
+import ReaderToast, { useReaderToast } from './ReaderToast';
 import { formatNumber } from '../i18n/format';
 import { labelGenre, labelStatus } from '../i18n/taxonomy';
 
@@ -38,6 +39,7 @@ export default function StoryDetailView({
   readChapters?: string[];
 }) {
   const { t } = useTranslation('detail');
+  const { toast, showToast, dismiss } = useReaderToast();
   const [synopsisOpen, setSynopsisOpen] = useState(false);
 
   const chapters = (story.chapters || []).filter((c) => c.isPublished !== false);
@@ -48,7 +50,7 @@ export default function StoryDetailView({
   useEffect(() => {
     if (progress) return;
     let cancelled = false;
-    fetch(`/api/me/progress/${story.id}`, { headers: authHeaders() })
+    fetch(`/api/me/progress/${encodeURIComponent(story.id)}`, { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : null))
       .then((sp) => { if (!cancelled && sp?.chapterId) setServerChapterId(sp.chapterId); })
       .catch(() => {});
@@ -58,7 +60,7 @@ export default function StoryDetailView({
   // Les index de progression portent sur story.chapters ; le sommaire n'affiche
   // que les chapitres publiés -> on raisonne par identifiant de chapitre.
   const startedChapterId = progress
-    ? (progress.chapterIndex > 0 || (progress.percent || 0) > 0 ? story.chapters[progress.chapterIndex]?.id : undefined)
+    ? (progress.chapterIndex > 0 || (progress.percent || 0) > 0 ? (story.chapters || [])[progress.chapterIndex]?.id : undefined)
     : serverChapterId || undefined;
   const startedIndex = Math.max(0, chapters.findIndex((c) => c.id === startedChapterId));
   const hasStarted = !!startedChapterId && chapters.some((c) => c.id === startedChapterId);
@@ -79,13 +81,19 @@ export default function StoryDetailView({
   const coverSrc = story.cover || generateCoverDataUri(story.title);
   const year = story.publishDate ? new Date(story.publishDate).getFullYear() : NaN;
   const readCount = chapters.filter((c) => readChapters.includes(c.id)).length;
-  const firstIndex = story.chapters.findIndex((c) => c.id === chapters[0]?.id);
+  const firstIndex = (story.chapters || []).findIndex((c) => c.id === chapters[0]?.id);
   const handleShare = async () => {
     const data = { title: story.title, text: t('shareText', { title: story.title, author: story.authorName }) };
     try {
       if (navigator.share) await navigator.share(data);
-      else await navigator.clipboard?.writeText(data.text);
-    } catch { /* partage annulé */ }
+      else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(data.text);
+        showToast(t('shareCopied'));
+      } else showToast(t('shareFailed'), 'error');
+    } catch (err) {
+      // Partage annule par l'utilisateur : silencieux ; sinon on previent.
+      if (!(err instanceof DOMException && err.name === 'AbortError')) showToast(t('shareFailed'), 'error');
+    }
   };
   const pill = 'flex min-h-[44px] items-center gap-1.5 rounded-full bg-white dark:bg-[#1E1814] px-4 text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] shadow-[0_1px_6px_rgba(124,58,237,0.08)] transition hover:bg-[#F5F2FD] dark:hover:bg-[#2A221C]';
   const roundBtn = 'flex h-11 w-11 items-center justify-center rounded-full bg-[#14100D]/45 text-white backdrop-blur-md transition hover:bg-[#14100D]/60';
@@ -186,7 +194,7 @@ export default function StoryDetailView({
             <h2 className="font-serif text-[20px] font-semibold text-[#7C3AED] dark:text-[#B9A2F1]">
               {useTomes ? t('tomesAndChapters') : t('chapterList')}
             </h2>
-            {chapters.length > 0 && <span className="text-[12px] text-[#9A8F86]">{t('readCount', { read: readCount, total: chapters.length })}</span>}
+            {chapters.length > 0 && <span className="text-[12px] text-[#9A8F86]">{t('readCount', { read: formatNumber(readCount), total: formatNumber(chapters.length) })}</span>}
           </div>
           {chapters.length === 0 ? (
             <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992] py-6 text-center">{t('noChapters')}</p>
@@ -203,15 +211,15 @@ export default function StoryDetailView({
                       return (
                         <button
                           key={ch.id}
-                          onClick={() => onStartReading(isCurrent ? null : story.chapters.findIndex((c) => c.id === ch.id))}
-                          aria-label={isRead ? t('chapterAriaRead', { n: idx + 1, title: ch.title }) : t('chapterAria', { n: idx + 1, title: ch.title })}
+                          onClick={() => onStartReading(isCurrent ? null : (story.chapters || []).findIndex((c) => c.id === ch.id))}
+                          aria-label={isRead ? t('chapterAriaRead', { n: formatNumber(idx + 1), title: ch.title }) : t('chapterAria', { n: formatNumber(idx + 1), title: ch.title })}
                           className="w-full min-h-[56px] text-start py-3 flex items-center gap-3 rounded-[10px] transition hover:bg-[#EBE4FB]/60 dark:hover:bg-[#2A221C]"
                         >
                           <span className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isRead ? 'bg-[#7C3AED] text-white dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'bg-[#D7C9F7]/60 text-[#B9A2F1] dark:bg-[#3A2F27] dark:text-[#6B5A48]'}`}>
                             <Check className="w-3.5 h-3.5" strokeWidth={3} />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className={`block text-[14px] font-semibold truncate ${isCurrent ? 'text-[#7C3AED] dark:text-[#B9A2F1]' : ''}`}>{t('chapterTitle', { n: idx + 1, title: ch.title })}</span>
+                            <span className={`block text-[14px] font-semibold truncate ${isCurrent ? 'text-[#7C3AED] dark:text-[#B9A2F1]' : ''}`}>{t('chapterTitle', { n: formatNumber(idx + 1), title: ch.title })}</span>
                             <span className="block text-[12px] text-[#9A8F86]">{isCurrent ? t('inProgressTime', { time: formatMinutes(chapterMinutes(ch)) }) : t('readTime', { time: formatMinutes(chapterMinutes(ch)) })}</span>
                           </span>
                           <ChevronRight className="rtl:rotate-180 w-5 h-5 shrink-0 text-[#B9A2F1]" />
@@ -236,11 +244,12 @@ export default function StoryDetailView({
               style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
             >
               <Play className="w-4 h-4" fill="currentColor" />
-              {hasStarted ? t('continue', { n: startedIndex + 1, total: chapters.length }) : t('start')}
+              {hasStarted ? t('continue', { n: formatNumber(startedIndex + 1), total: formatNumber(chapters.length) }) : t('start')}
             </button>
           </div>
         </div>
       )}
+      <ReaderToast toast={toast} onDismiss={dismiss} />
     </div>
   );
 }

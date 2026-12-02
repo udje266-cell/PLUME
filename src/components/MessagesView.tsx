@@ -339,7 +339,7 @@ interface MessagesViewProps {
   onGroupVoiceRecording?: (groupId: string, memberIds: string[], isRecording: boolean) => void;
   onViewProfile?: (userId: string) => void;
   onSyncStickers?: (stickers: string[]) => void;
-  onEditMessage?: (messageId: string, content: string) => void;
+  onEditMessage?: (messageId: string, content: string) => void | Promise<boolean>;
   onDeleteMessageForEveryone?: (messageId: string) => void;
   onDeleteConversation: (conversationId: string) => Promise<boolean>;
   onBlockUser?: (id: string, block: boolean) => Promise<boolean>;
@@ -353,7 +353,7 @@ interface MessagesViewProps {
   setGroupMessages: React.Dispatch<React.SetStateAction<GroupMessage[]>>;
   onCreateGroup: (payload: { name: string; description?: string; storyId?: string; memberIds?: string[] }) => Promise<ReadingGroup | null>;
   onSendGroupMessage: (groupId: string, content: string, replyToId?: string | null, isAnnouncement?: boolean) => Promise<boolean>;
-  onEditGroupMessage?: (messageId: string, content: string) => void;
+  onEditGroupMessage?: (messageId: string, content: string) => void | Promise<boolean>;
   onDeleteGroupMessageForEveryone?: (messageId: string) => void;
   groupReads?: Record<string, Record<string, string>>;
   onMarkGroupRead?: (groupId: string) => void;
@@ -527,8 +527,10 @@ export default function MessagesView({
     const q = pollDraft.q.trim();
     const o = pollDraft.options.map((x) => x.trim()).filter(Boolean);
     if (!q || o.length < 2) { alert(t('poll.needsOptions')); return; }
-    onSendGroupMessage(activeGroupId, `[poll]${JSON.stringify({ q: q.slice(0, 200), o: o.slice(0, 6).map((x) => x.slice(0, 80)) })}`);
-    setPollDraft(null);
+    const groupId = activeGroupId;
+    void onSendGroupMessage(groupId, `[poll]${JSON.stringify({ q: q.slice(0, 200), o: o.slice(0, 6).map((x) => x.slice(0, 80)) })}`)
+      .then((ok) => { if (ok) setPollDraft(null); else alert(t('errors.sendFailed')); })
+      .catch(() => alert(t('errors.sendFailed')));
   };
   // Autocomplétion des mentions @ (groupes).
   const [mentionActive, setMentionActive] = useState(false);
@@ -609,11 +611,10 @@ export default function MessagesView({
   const sendSticker = (value: string) => {
     if (composerLocked) { setShowStickers(false); return; }
     const content = encodeSticker(value);
-    if (activeGroupId) {
-      onSendGroupMessage(activeGroupId, content);
-    } else if (activeConversationId) {
-      onSendMessage(activeConversationId, content);
-    }
+    const sending = activeGroupId
+      ? onSendGroupMessage(activeGroupId, content)
+      : activeConversationId ? onSendMessage(activeConversationId, content) : null;
+    sending?.then((ok) => { if (!ok) setThreadError(t('errors.sendFailed')); }).catch(() => setThreadError(t('errors.sendFailed')));
     setShowStickers(false);
   };
 
@@ -637,7 +638,7 @@ export default function MessagesView({
     if (!stickerCropSrc || !stickerCroppedPixels) return;
     setUploadingSticker(true);
     try {
-      const cropped = await getCroppedImageFile(stickerCropSrc, stickerCroppedPixels, 'sticker.jpg');
+      const cropped = await getCroppedImageFile(stickerCropSrc, stickerCroppedPixels, 'sticker.png', 'image/png');
       const url = await uploadImageToCloudinary(cropped);
       addCustomSticker(url);
       setCustomStickers(getCustomStickers()); onSyncStickers?.(getCustomStickers());
@@ -900,7 +901,7 @@ export default function MessagesView({
   const [isNewGroupOpen, setIsNewGroupOpen] = useState(false);
   // Découverte des groupes PUBLICS (visible & ouvert).
   const [discoverOpen, setDiscoverOpen] = useState(false);
-  const [publicGroups, setPublicGroups] = useState<Array<{ id: string; name: string; description: string; avatar?: string; memberCount: number; requireApproval: boolean; isMember: boolean }>>([]);
+  const [publicGroups, setPublicGroups] = useState<Array<{ id: string; name: string; description: string; avatar?: string; memberCount: number; requireApproval: boolean; isMember: boolean; isPending?: boolean }>>([]);
   const [discoverBusy, setDiscoverBusy] = useState(false);
   const [joiningGroupId, setJoiningGroupId] = useState<string | null>(null);
   const [discoverSearch, setDiscoverSearch] = useState('');
@@ -970,10 +971,11 @@ export default function MessagesView({
         body: JSON.stringify({ groupId: gid }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { alert(data.error || t('discover.joinFailed')); return; }
+      // Message serveur brut non affiche (non traduit) : libelle localise.
+      if (!res.ok) { alert(t('discover.joinFailed')); return; }
       if (data.status === 'pending') {
         alert(t('discover.requestSent'));
-        setPublicGroups((prev) => prev.map((g) => g.id === gid ? { ...g, isMember: true } : g));
+        setPublicGroups((prev) => prev.map((g) => g.id === gid ? { ...g, isPending: true } : g));
       } else {
         // Le serveur emet `group_created` -> l'app ajoute le groupe a la liste.
         setPublicGroups((prev) => prev.map((g) => g.id === gid ? { ...g, isMember: true } : g));
@@ -1117,6 +1119,8 @@ export default function MessagesView({
   // « En train d'écrire » : on prévient l'interlocuteur quand on tape, et on
   // arrête après une courte pause. (Conversations privées uniquement.)
   const typingStopRef = useRef<any>(null);
+  // Timers d'appui long et de fin de saisie annules au demontage.
+  useEffect(() => () => { clearTimeout(typingStopRef.current); clearTimeout(longPressRef.current); }, []);
   // Autocomplétion des MENTIONS @ (groupes) : on détecte un jeton « @partiel »
   // juste avant le curseur et on propose les membres correspondants.
   const detectMention = (value: string) => {
@@ -1546,8 +1550,9 @@ export default function MessagesView({
     try {
       let saved = true;
       if (editingMsg) {
-        if (activeGroupId) onEditGroupMessage?.(editingMsg.id, content);
-        else onEditMessage?.(editingMsg.id, content);
+        // Le serveur peut refuser (fenetre de 5 min expiree) : on garde le brouillon.
+        const edited = activeGroupId ? await onEditGroupMessage?.(editingMsg.id, content) : await onEditMessage?.(editingMsg.id, content);
+        saved = edited !== false;
       } else if (activeGroupId) saved = await onSendGroupMessage(activeGroupId, content, replyTo?.id || null, announceNext && isGroupAdminPlus);
       else saved = await onSendMessage(activeConversationId, content, replyTo?.id || null);
       if (composingThreadRef.current !== target) return;
@@ -1641,8 +1646,9 @@ export default function MessagesView({
         const url = await uploadVoiceToCloudinary(blob);
         // Format rétro-compatible : « [🎙️ Note Vocale - mm:ss|URL] ».
         const voiceTag = `[🎙️ Note Vocale - ${durationStr}|${url}]`;
-        if (voiceTarget.groupId) onSendGroupMessage(voiceTarget.groupId, voiceTag);
-        else if (voiceTarget.conversationId) onSendMessage(voiceTarget.conversationId, voiceTag);
+        const ok = voiceTarget.groupId ? await onSendGroupMessage(voiceTarget.groupId, voiceTag)
+          : voiceTarget.conversationId ? await onSendMessage(voiceTarget.conversationId, voiceTag) : true;
+        if (!ok) alert(t('errors.sendFailed'));
       } catch (e: any) {
         alert(e?.message || t('voice.uploadFailed'));
       } finally {
@@ -1693,7 +1699,7 @@ export default function MessagesView({
     try {
       group = await onCreateGroup({
         name: newGroupName.trim(),
-        description: newGroupDesc.trim() || 'Club de lecture et de critiques narratives',
+        description: newGroupDesc.trim(),
         storyId: newGroupStoryId || undefined,
         memberIds: groupSelectedMembers,
       });
@@ -1797,7 +1803,7 @@ export default function MessagesView({
                 {pollDraft.options.length < 6 && (
                   <button onClick={() => setPollDraft({ ...pollDraft, options: [...pollDraft.options, ''] })} className="mt-2 text-[11px] font-bold text-[#7C3AED] hover:text-[#6A2FCF]">{t('poll.addOption')}</button>
                 )}
-                <button onClick={submitPoll} className="mt-4 w-full px-4 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#6A2FCF] text-white text-xs font-boldr transition">{t('poll.create')}</button>
+                <button onClick={submitPoll} className="mt-4 w-full px-4 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#6A2FCF] text-white text-xs font-bold transition">{t('poll.create')}</button>
               </div>
             </div>,
             document.body,
@@ -1834,7 +1840,7 @@ export default function MessagesView({
                   ) : discoverError ? (
                     <div className="text-center py-12 px-6 space-y-3">
                       <p className="text-xs text-red-500 leading-relaxed">{discoverError}</p>
-                      <button onClick={openDiscover} className="px-4 py-2 rounded-lg text-[11px] font-boldr bg-[#7C3AED] text-white hover:bg-[#6A2FCF]">{t('common:retry')}</button>
+                      <button onClick={openDiscover} className="px-4 py-2 rounded-lg text-[11px] font-bold bg-[#7C3AED] text-white hover:bg-[#6A2FCF]">{t('common:retry')}</button>
                     </div>
                   ) : publicGroups.length === 0 ? (
                     <p className="text-center text-xs text-[#8A7A68] py-12 px-6 leading-relaxed">{t('discover.none')}</p>
@@ -1852,11 +1858,11 @@ export default function MessagesView({
                         </div>
                         <button
                           type="button"
-                          disabled={g.isMember || joiningGroupId === g.id}
+                          disabled={g.isMember || g.isPending || joiningGroupId === g.id}
                           onClick={() => joinPublicGroup(g.id)}
-                          className="shrink-0 px-3 py-1.5 rounded-lg text-[10px] font-boldr transition disabled:opacity-50 bg-[#7C3AED] text-white hover:bg-[#6A2FCF] flex items-center gap-1"
+                          className="shrink-0 px-3 py-1.5 rounded-lg text-[10px] font-bold transition disabled:opacity-50 bg-[#7C3AED] text-white hover:bg-[#6A2FCF] flex items-center gap-1"
                         >
-                          {joiningGroupId === g.id ? <Loader2 className="w-3 h-3 animate-spin" /> : g.isMember ? t('discover.joined') : (g.requireApproval ? t('discover.request') : t('discover.join'))}
+                          {joiningGroupId === g.id ? <Loader2 className="w-3 h-3 animate-spin" /> : g.isMember ? t('discover.joined') : g.isPending ? t('discover.pending') : (g.requireApproval ? t('discover.request') : t('discover.join'))}
                         </button>
                       </div>
                     ))
@@ -2038,7 +2044,7 @@ export default function MessagesView({
                 <button
                   type="button"
                   onClick={() => openStory(story)}
-                  className="px-3 py-1.5 bg-[#7C3AED] hover:bg-[#6A2FCF] text-white rounded-lg text-[10px] font-boldr transition-all duration-300 transform active:scale-95 flex items-center space-x-1 cursor-pointer shrink-0"
+                  className="px-3 py-1.5 bg-[#7C3AED] hover:bg-[#6A2FCF] text-white rounded-lg text-[10px] font-bold transition-all duration-300 transform active:scale-95 flex items-center space-x-1 cursor-pointer shrink-0"
                 >
                   <BookOpen className="w-3.5 h-3.5 shrink-0" />
                   <span>{t('club.read')}</span>
@@ -2373,7 +2379,7 @@ export default function MessagesView({
                   <div className="bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-[20px] rounded-ss-md px-3 py-2 flex items-center gap-1.5 shadow-sm">
                     <Mic className="w-4 h-4 text-red-500 animate-pulse" />
                     <span className="text-[10px] text-[#241A14] dark:text-[#B8A992] italic">
-                      {activeGroupId ? `${groupRecordingName} enregistre un audio…` : `${interlocutor.username} enregistre un audio…`}
+                      {t('voice.partnerRecording', { name: activeGroupId ? groupRecordingName : interlocutor.username })}
                     </span>
                   </div>
                 </div>
@@ -2449,7 +2455,14 @@ export default function MessagesView({
                     <button
                       key={emo}
                       type="button"
-                      onClick={() => setMessageText((prev) => prev + emo)}
+                      onClick={() => {
+                        // Insertion a la position du curseur (repli : fin du texte).
+                        const el = messageInputRef.current;
+                        const start = el?.selectionStart ?? messageText.length;
+                        const end = el?.selectionEnd ?? start;
+                        setMessageText((prev) => prev.slice(0, start) + emo + prev.slice(end));
+                        requestAnimationFrame(() => { try { el?.setSelectionRange(start + emo.length, start + emo.length); } catch { /* ignore */ } });
+                      }}
                       className="text-xl leading-none p-1 rounded-lg hover:bg-[#F5F2FD] dark:hover:bg-white/5 active:scale-90 transition"
                     >
                       {emo}
@@ -2477,7 +2490,7 @@ export default function MessagesView({
                     onChange={(e) => handleCreateVideoSticker(e.target.files?.[0] || null)}
                   />
                   <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-boldr text-[#8A7A68]">{t('sticker.title')}</span>
+                    <span className="text-[9px] font-bold text-[#8A7A68]">{t('sticker.title')}</span>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
@@ -2527,12 +2540,12 @@ export default function MessagesView({
               {(replyTo || editingMsg) && (
                 <div className="flex items-center gap-2 mb-1.5 px-3 py-2 rounded-xl bg-[#8656E6]/10 border-s-2 border-[#8656E6]">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[9px] font-boldr text-[#7C3AED] dark:text-[#9B78EA]">{editingMsg ? t('composer.editing') : t('composer.replyingTo')}</p>
+                    <p className="text-[9px] font-bold text-[#7C3AED] dark:text-[#9B78EA]">{editingMsg ? t('composer.editing') : t('composer.replyingTo')}</p>
                     <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] truncate">
                       {messagePreview((editingMsg || replyTo)!)}
                     </p>
                   </div>
-                  <button type="button" onClick={() => { setReplyTo(null); setEditingMsg(null); setMessageText(''); }} className="text-[#8A7A68] hover:text-[#6B5A48] shrink-0" aria-label={t('common:cancel')}><X className="w-4 h-4" /></button>
+                  <button type="button" onClick={() => { if (editingMsg) setMessageText(''); setReplyTo(null); setEditingMsg(null); }} className="text-[#8A7A68] hover:text-[#6B5A48] shrink-0" aria-label={t('common:cancel')}><X className="w-4 h-4" /></button>
                 </div>
               )}
 
@@ -2586,7 +2599,7 @@ export default function MessagesView({
                       onClick={() => applyStoryTag(s)}
                       className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[#F5F2FD] dark:hover:bg-white/5 transition text-start"
                     >
-                      <img src={s.cover} alt={s.title} className="w-6 h-8 rounded object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0" referrerPolicy="no-referrer" />
+                      <img src={s.cover || generateCoverDataUri(s.title)} alt={s.title} className="w-6 h-8 rounded object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0" referrerPolicy="no-referrer" />
                       <span className="min-w-0">
                         <span className="block text-xs font-bold text-[#241A14] dark:text-[#F1E8DA] truncate">📖 {s.title}</span>
                         <span className="block text-[10px] text-[#8A7A68] truncate">{s.authorName}</span>
@@ -2681,7 +2694,7 @@ export default function MessagesView({
         {infoPaneOpen && (activeGroupId || activeConversationId) && (
           <aside className="hidden xl:flex xl:col-span-3 flex-col bg-[#FAF8FD] dark:bg-[#14100D] border-s border-[#ECE7F3] dark:border-[#3A2F27] overflow-y-auto">
             <div className="px-4 py-3 border-b border-[#ECE7F3] dark:border-[#3A2F27] flex items-center justify-between shrink-0">
-              <span className="text-xs font-boldr text-[#6B5A48] dark:text-[#8A7A68]">{t('info.title')}</span>
+              <span className="text-xs font-bold text-[#6B5A48] dark:text-[#8A7A68]">{t('info.title')}</span>
               <button onClick={() => setInfoPaneOpen(false)} className="p-1 text-[#8A7A68] hover:text-[#241A14] dark:hover:text-[#F1E8DA]" title={t('common:close')} aria-label={t('common:close')}><X className="w-4 h-4" /></button>
             </div>
 
@@ -2703,7 +2716,7 @@ export default function MessagesView({
                   {t('info.clubSettings')}
                 </button>
                 <div className="text-start pt-2 border-t border-[#ECE7F3] dark:border-[#3A2F27]">
-                  <h4 className="text-[10px] font-boldr text-[#8A7A68] mb-2">{t('info.members', { count: formatNumber(activeGroup?.members.length || 0) })}</h4>
+                  <h4 className="text-[10px] font-bold text-[#8A7A68] mb-2">{t('info.members', { count: formatNumber(activeGroup?.members.length || 0) })}</h4>
                   <div className="space-y-1.5">
                     {(activeGroup?.members || []).map((mid) => {
                       // Annuaire, sinon fiche membre du groupe (roster) : un membre
@@ -2771,7 +2784,7 @@ export default function MessagesView({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-5 border-b border-[#ECE7F3] dark:border-[#3A2F27] flex items-center justify-between">
-              <h3 className="text-sm font-serif font-bold text-[#241A14] dark:text-[#F1E8DA]r flex items-center space-x-1.5">
+              <h3 className="text-sm font-serif font-bold text-[#241A14] dark:text-[#F1E8DA] flex items-center space-x-1.5">
                 <PlusCircle className="w-5 h-5 text-[#7C3AED]" />
                 <span>{t('newChat.title')}</span>
               </h3>
@@ -2862,7 +2875,7 @@ export default function MessagesView({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-5 border-b border-[#ECE7F3] dark:border-[#3A2F27] flex items-center justify-between">
-              <h3 className="text-sm font-serif font-bold text-[#241A14] dark:text-[#F1E8DA]r flex items-center space-x-1.5 select-none">
+              <h3 className="text-sm font-serif font-bold text-[#241A14] dark:text-[#F1E8DA] flex items-center space-x-1.5 select-none">
                 <Users className="w-5 h-5 text-[#7C3AED]" />
                 <span>{t('newGroup.title')}</span>
               </h3>
@@ -2910,7 +2923,7 @@ export default function MessagesView({
                   <option value="">{t('newGroup.noStory')}</option>
                   {stories.filter((story, index, all) => story.status === 'Publié' && all.findIndex(other => other.id === story.id) === index).map((story) => (
                     <option key={story.id} value={story.id}>
-                      {story.title} (par {story.authorName})
+                      {story.title} ({t('club.by', { author: story.authorName })})
                     </option>
                   ))}
                 </select>
@@ -2970,7 +2983,7 @@ export default function MessagesView({
               <button
                 type="submit"
                 disabled={!newGroupName.trim() || creatingGroup}
-                className="w-full bg-[#7C3AED] hover:bg-[#6A2FCF] disabled:opacity-40 text-white font-bold text-xsr py-3 rounded-xl transition duration-150 shadow-[0_2px_10px_rgba(124,58,237,0.10)] shadow-[#8656E6]/10"
+                className="w-full bg-[#7C3AED] hover:bg-[#6A2FCF] disabled:opacity-40 text-white font-bold text-xs py-3 rounded-xl transition duration-150 shadow-[0_2px_10px_rgba(124,58,237,0.10)] shadow-[#8656E6]/10"
               >
                 {creatingGroup ? t('newGroup.creating') : t('newGroup.create')}
               </button>
@@ -3019,12 +3032,12 @@ export default function MessagesView({
               </button>
             )}
             {/* Moderation de groupe (moderateur / admin / proprietaire) */}
-            {activeGroupId && isGroupModPlus && !(actionMsg as any).deletedForEveryone && (
+            {activeGroupId && isGroupModPlus && !actionMsg.deletedForEveryone && (
               <button onClick={() => pinGroupMsg(actionMsg)} className="w-full flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-2xl hover:bg-[#F5F2FD] dark:hover:bg-white/5 text-start">
-                <span className="w-4 text-center text-sm">📌</span><span className="text-sm font-bold">{(actionMsg as any).pinned ? t('actions.unpin') : t('actions.pin')}</span>
+                <span className="w-4 text-center text-sm">📌</span><span className="text-sm font-bold">{(actionMsg as Message & { pinned?: boolean }).pinned ? t('actions.unpin') : t('actions.pin')}</span>
               </button>
             )}
-            {activeGroupId && isGroupModPlus && !(actionMsg as any).deletedForEveryone && actionMsg.senderId !== currentUser.id && (
+            {activeGroupId && isGroupModPlus && !actionMsg.deletedForEveryone && actionMsg.senderId !== currentUser.id && (
               <button onClick={() => { if (confirm(t('actions.modDeleteConfirm'))) adminDeleteGroupMsg(actionMsg.id); }} className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-red-500/10 text-start">
                 <Trash2 className="w-4 h-4 text-red-500" /><span className="text-sm font-bold text-red-500">{t('actions.modDelete')}</span>
               </button>
@@ -3052,7 +3065,7 @@ export default function MessagesView({
                 <ImageIcon className="w-4 h-4 mb-0.5" />{uploadingBg ? t('sending') : t('bg.myImage')}
               </button>
             </div>
-            <button onClick={() => setShowBgPicker(false)} className="mt-4 w-full py-2.5 rounded-xl bg-[#7C3AED] text-white text-xs font-boldr">{t('common:close')}</button>
+            <button onClick={() => setShowBgPicker(false)} className="mt-4 w-full py-2.5 rounded-xl bg-[#7C3AED] text-white text-xs font-bold">{t('common:close')}</button>
           </div>
         </div>,
         document.body,
@@ -3087,7 +3100,7 @@ export default function MessagesView({
               <button
                 type="button"
                 onClick={() => setStickerCropSrc(null)}
-                className="flex-1 py-3 rounded-xl bg-[#3A2F27] text-white font-bold text-xsr"
+                className="flex-1 py-3 rounded-xl bg-[#3A2F27] text-white font-bold text-xs"
               >
                 {t('common:cancel')}
               </button>
@@ -3110,7 +3123,7 @@ export default function MessagesView({
         <div className="fixed inset-0 bg-black/85 z-[2147483000] flex flex-col p-4 animate-fade-in" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))', paddingTop: 'calc(1rem + env(safe-area-inset-top))' }}>
           <div className="max-w-md w-full mx-auto flex-1 min-h-0 flex flex-col gap-3">
             <div className="flex items-center justify-between shrink-0">
-              <span className="text-white font-bold text-xsr">{t('sticker.videoTitle')}</span>
+              <span className="text-white font-bold text-xs">{t('sticker.videoTitle')}</span>
               <span className="text-[10px] text-[#8A7A68]">{t('sticker.videoHint', { max: MAX_STICKER_CLIP })}</span>
             </div>
 
@@ -3179,7 +3192,7 @@ export default function MessagesView({
                 type="button"
                 onClick={cancelVideoSticker}
                 disabled={processingVideoSticker}
-                className="flex-1 py-3 rounded-xl bg-[#3A2F27] text-white font-bold text-xsr disabled:opacity-50"
+                className="flex-1 py-3 rounded-xl bg-[#3A2F27] text-white font-bold text-xs disabled:opacity-50"
               >
                 {t('common:cancel')}
               </button>

@@ -9,7 +9,9 @@
     "imageLoadFailed": "Dieses Bild konnte nicht als PlumeCard-Hintergrund geladen werden.",
     "cardSavedGallery": "PlumeCard in deiner Galerie gespeichert 🖼️",
     "cardSaveFailed": "Die PlumeCard konnte nicht gespeichert werden. Versuch es gleich noch einmal.",
-    "quoteCopied": "Zitat in die Zwischenablage kopiert!"
+    "quoteCopied": "Zitat in die Zwischenablage kopiert!",
+    "copyFailed": "Zitat konnte nicht kopiert werden.",
+    "syncFailed": "Aktion nicht gespeichert (Verbindung?). Versuch es erneut."
   },
   "card": {
     "watermark": "PLUME • ZITAT AUS DEM ARCHIPEL",
@@ -252,6 +254,8 @@
     },
     "spatial": "Immersiver 3D-Sound",
     "spatialHint": "Für Kopfhörer und Ohrhörer.",
-    "localNote": "Deine Einstellungen bleiben auf diesem Gerät – online wie offline."
+    "localNote": "Deine Einstellungen bleiben auf diesem Gerät – online wie offline.",
+    "fontSmaller": "Text verkleinern",
+    "fontLarger": "Text vergrößern"
   }
 }

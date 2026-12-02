@@ -13,51 +13,28 @@
  *
  *   DATABASE_URL="<url_prod>" npm run db:seed
  *
- * Les comptes de démonstration partagent le mot de passe « Plume!Demo2026 ».
+ * Mot de passe des comptes de démonstration : SEED_DEMO_PASSWORD (sinon aléatoire,
+ * donc comptes non connectables).
  * Pense à retirer/éditer ce contenu de démo avant l'ouverture publique réelle.
  */
 
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
+import { ensureAdminAccount } from '../src/server/adminAccount';
 
 const prisma = new PrismaClient();
 
-const DEMO_PASSWORD = 'Plume!Demo2026';
+const DEMO_PASSWORD = process.env.SEED_DEMO_PASSWORD || crypto.randomBytes(24).toString('hex');
 const avatar = (id: string) => `https://images.unsplash.com/${id}?w=240&h=240&fit=crop&crop=faces&q=80`;
 const cover = (id: string) => `https://images.unsplash.com/${id}?w=600&h=900&fit=crop&q=80`;
 
 const DAY = 86_400_000;
 
-/**
- * Crée (ou met à jour) le compte ADMINISTRATEUR du propriétaire. Idempotent
- * (upsert par e-mail). Le mot de passe vient de `ADMIN_PASSWORD` — on ne stocke
- * jamais de mot de passe en clair dans le dépôt. Si la variable n'est pas
- * définie, l'étape est ignorée.
- */
 async function ensureAdmin() {
-  const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-  const password = process.env.ADMIN_PASSWORD;
-  if (!email || !password) {
-    console.log('[seed] ADMIN_EMAIL ou ADMIN_PASSWORD non défini → compte administrateur non créé/mis à jour.');
-    return;
-  }
-  const passwordHash = await bcrypt.hash(password, 10);
-  // Données personnelles du propriétaire : uniquement via l'environnement.
-  const birth = process.env.ADMIN_BIRTHDATE ? new Date(process.env.ADMIN_BIRTHDATE) : null;
-  const profile = {
-    username: process.env.ADMIN_USERNAME || 'admin',
-    role: 'Administrateur',
-    ...(process.env.ADMIN_GENDER ? { gender: process.env.ADMIN_GENDER } : {}),
-    ...(birth && !Number.isNaN(birth.getTime()) ? { birthDate: birth } : {}),
-    emailVerified: true, // pas d'OTP requis pour se connecter
-    isVerified: true,     // badge certifié (compte propriétaire)
-  };
-  await prisma.user.upsert({
-    where: { email },
-    update: { ...profile, passwordHash },
-    create: { ...profile, email, passwordHash, favoriteGenres: '[]', bio: '' },
-  });
-  console.log(`[seed] ✅ Compte administrateur prêt (${profile.username})`);
+  const status = await ensureAdminAccount(prisma);
+  if (status === 'skipped') console.log('[seed] ADMIN_EMAIL ou ADMIN_PASSWORD non défini → compte administrateur non créé/mis à jour.');
+  else console.log('[seed] ✅ Compte administrateur prêt');
 }
 
 async function main() {
@@ -146,10 +123,16 @@ async function main() {
 
   // Engagement (likes / favoris / notes) pour des tendances crédibles.
   const everyone = [...lecteurs, elena, marcus, aria];
-  async function engage(story: { id: string; rating: number }, likers: { id: string }[], favers: { id: string }[]) {
+  async function engage(story: { id: string; rating: number; authorId: string }, likers: { id: string }[], favers: { id: string }[]) {
     for (const u of likers) await prisma.storyLike.create({ data: { userId: u.id, storyId: story.id } }).catch(() => {});
     for (const u of favers) await prisma.favorite.create({ data: { userId: u.id, storyId: story.id } }).catch(() => {});
-    for (const u of everyone) await prisma.storyRating.create({ data: { userId: u.id, storyId: story.id, value: Math.round(story.rating) } }).catch(() => {});
+    // Les auteurs ne notent pas leurs propres œuvres ; Story.rating = moyenne réelle.
+    for (const u of everyone) {
+      if (u.id === story.authorId) continue;
+      await prisma.storyRating.create({ data: { userId: u.id, storyId: story.id, value: Math.round(story.rating) } }).catch(() => {});
+    }
+    const agg = await prisma.storyRating.aggregate({ where: { storyId: story.id }, _avg: { value: true } });
+    await prisma.story.update({ where: { id: story.id }, data: { rating: agg._avg.value ?? 0 } });
   }
   await engage(stories[0], lecteurs, [lecteurs[0]]);
   await engage(stories[3], [...lecteurs, elena], [lecteurs[1]]);

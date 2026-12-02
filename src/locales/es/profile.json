@@ -210,6 +210,8 @@
     "emptyText": "Añade libros a favoritos o a tu lista de lectura para encontrarlos aquí.",
     "tapHint": "Toca un libro para cambiar su estado de lectura.",
     "favorite": "Favorito",
+    "badgeReading": "Leyendo",
+    "badgeRead": "Leído",
     "by": "Por {{name}}",
     "markInProgress": "Leyendo",
     "markCompleted": "Terminada",
@@ -229,6 +231,7 @@
   },
   "manage": {
     "title": "Gestión del manuscrito",
+    "chaptersCount": "Capítulos publicados ({{count}})",
     "toDraft": "Borrador",
     "publish": "Publicar",
     "publishAnother": "Publicar otro capítulo",
@@ -297,6 +300,7 @@
     "genre": "Género",
     "ageRating": "Clasificación por edad",
     "ageAll": "Todos los públicos",
+    "age12": "Mayores de 12",
     "age16": "Adolescentes (16+)",
     "age18": "Solo adultos (18+)",
     "tags": "Palabras clave / etiquetas (separadas por comas)",
@@ -318,6 +322,7 @@
     "noLikes": "Aún no hay me gusta recibidos.",
     "likesOn": "Me gusta recibidos en las obras de {{name}}.",
     "likesNote": "Este total suma los me gusta de todas las obras publicadas.",
-    "noUser": "No se encontraron usuarios"
+    "noUser": "No se encontraron usuarios",
+    "notLoaded": "+ {{count}} cuentas más no mostradas"
   }
 }

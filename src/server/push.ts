@@ -103,7 +103,8 @@ export async function sendPushToUser(userId: string, payload: PushPayload): Prom
           try {
             await wp.sendNotification(JSON.parse(d.token), body, { TTL: 600 });
           } catch (err: any) {
-            if (err?.statusCode === 404 || err?.statusCode === 410) stale.push(d.token);
+            // Abonnement expiré (404/410) ou jeton malformé (JSON invalide) : purgé.
+            if (err instanceof SyntaxError || err?.statusCode === 404 || err?.statusCode === 410) stale.push(d.token);
           }
         }));
         if (stale.length) await prisma.deviceToken.deleteMany({ where: { token: { in: stale } } }).catch(() => {});

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
+import { DEV_JWT_SECRET } from './devJwtSecret.mjs';
 import { io } from 'socket.io-client';
 
 const database = new URL(process.env.DATABASE_URL);
@@ -14,7 +15,7 @@ const db = new PrismaClient();
 const prefix = `live-test-${randomUUID()}`;
 const ids = ['reader', 'viewer', 'outsider'].map(x => `${prefix}-${x}`);
 const [reader, viewer, outsider] = ids;
-const secret = process.env.JWT_SECRET || 'plume_secret_dev_change_later';
+const secret = DEV_JWT_SECRET;
 const token = id => jwt.sign({ userId: id }, secret, { expiresIn: '5m' });
 const call = async (id, path, body) => {
   const response = await fetch(base + path, { method: body ? 'POST' : 'GET',

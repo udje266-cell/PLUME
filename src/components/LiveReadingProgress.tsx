@@ -29,7 +29,8 @@ export default function LiveReadingProgress({ userId, storyId, groupId, embedded
     let loading = false;
     let again = false;
     setRows([]);
-    const query = new URLSearchParams(userId ? { userId } : groupId ? { groupId } : { storyId: storyId! });
+    if (!userId && !groupId && !storyId) return () => controller.abort();
+    const query = new URLSearchParams(userId ? { userId } : groupId ? { groupId } : { storyId: storyId as string });
     const load = async () => {
       if (loading) { again = true; return; }
       loading = true;
@@ -37,7 +38,7 @@ export default function LiveReadingProgress({ userId, storyId, groupId, embedded
         const response = await fetch(`/api/live-reading?${query}`, { headers: authHeaders(), signal: controller.signal });
         if (!response.ok) throw new Error('Unavailable');
         const data = await response.json();
-        if (!controller.signal.aborted) { setRows(data); setFailed(false); }
+        if (!controller.signal.aborted) { setRows(Array.isArray(data) ? data.filter((r: Row) => r && r.user && r.story && r.chapter) : []); setFailed(false); }
       } catch {
         if (!controller.signal.aborted) { setRows([]); setFailed(true); }
       } finally {

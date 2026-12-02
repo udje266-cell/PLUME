@@ -1,0 +1,30 @@
+{
+  "api": {
+    "theServer": "le serveur",
+    "timeout": "Le serveur ({{target}}) met trop de temps à répondre. Il est peut-être en cours de démarrage — patientez ~30 s puis réessayez.",
+    "unreachable": "Impossible de joindre le serveur ({{target}}). Vérifiez votre connexion internet, puis réessayez.",
+    "server": "Erreur serveur ({{status}})."
+  },
+  "upload": {
+    "unavailable": "L'envoi de fichiers est momentanément indisponible. Réessaie un peu plus tard.",
+    "failed": "L'envoi a échoué. Réessaie dans un instant.",
+    "network": "Erreur réseau pendant l’envoi.",
+    "timeout": "Délai dépassé pendant l’envoi.",
+    "invalidImage": "Fichier image invalide.",
+    "notImage": "Le fichier doit être une image.",
+    "imageTooLarge": "L’image ne doit pas dépasser 10 Mo.",
+    "invalidVideo": "Fichier vidéo invalide.",
+    "notVideo": "Le fichier doit être une vidéo.",
+    "videoTooLarge": "La vidéo ne doit pas dépasser 30 Mo.",
+    "invalidVoice": "Note vocale invalide.",
+    "voiceTooLarge": "Note vocale trop longue (12 Mo max).",
+    "documentType": "Choisissez un document PDF, EPUB, TXT, DOCX, ODT, RTF, MD ou CSV.",
+    "documentSize": "Le fichier doit contenir entre 1 octet et 10 Mo."
+  },
+  "import": {
+    "emptyWord": "Le document Word semble vide.",
+    "emptyText": "Le fichier texte semble vide.",
+    "legacyDoc": "L'ancien format .doc n'est pas géré. Enregistre-le en .docx depuis Word puis réessaie.",
+    "unsupported": "Format non géré. Formats acceptés : .docx (Word) et .txt."
+  }
+}

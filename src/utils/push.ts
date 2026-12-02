@@ -24,7 +24,14 @@ let lastFcmToken: string | null = null;
 // d'appareil du compte côté serveur, pour STOPPER les notifications push de ce
 // compte sur cet appareil.
 export async function unregisterPushNotifications(): Promise<void> {
-  if (!Capacitor.isNativePlatform() || !lastFcmToken) { registered = false; return; }
+  if (!Capacitor.isNativePlatform()) { registered = false; return; }
+  // Retire les écouteurs FCM : sinon un nouveau login en ajoute un second
+  // (POST /devices/register en double).
+  try {
+    const { PushNotifications } = await import('@capacitor/push-notifications');
+    await PushNotifications.removeAllListeners();
+  } catch { /* plugin indisponible : rien à retirer */ }
+  if (!lastFcmToken) { registered = false; return; }
   try {
     await fetch('/api/devices/unregister', {
       method: 'POST',
@@ -50,7 +57,6 @@ export async function initPushNotifications(): Promise<void> {
       perm = await PushNotifications.requestPermissions();
     }
     if (perm.receive !== 'granted') {
-      console.log('[PUSH] Permission refusée — pas de notifications push.');
       return;
     }
 
@@ -63,7 +69,6 @@ export async function initPushNotifications(): Promise<void> {
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ token: token.value, platform: Capacitor.getPlatform() }),
         });
-        console.log('[PUSH] Appareil enregistré pour les notifications.');
       } catch (e) {
         console.error('[PUSH] Échec de l’envoi du jeton au serveur :', e);
       }

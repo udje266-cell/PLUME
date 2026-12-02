@@ -24,10 +24,10 @@ export function useReaderToast() {
 export default function ReaderToast({ toast, onDismiss }: { toast: ToastState; onDismiss: () => void }) {
   if (!toast) return null;
   const isError = toast.tone === 'error';
+  // Region live stable (pas de key par toast) : seul le texte change.
   return createPortal(
     <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+24px)] z-[2147483200] flex justify-center px-4 pointer-events-none">
       <div
-        key={toast.id}
         role={isError ? 'alert' : 'status'}
         aria-live={isError ? 'assertive' : 'polite'}
         onClick={onDismiss}

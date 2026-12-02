@@ -45,7 +45,8 @@
     "sending": "Sprachnachricht wird gesendet…",
     "recording": "Aufnahme… {{time}}",
     "send": "Sprachnachricht senden",
-    "record": "Sprachnachricht aufnehmen"
+    "record": "Sprachnachricht aufnehmen",
+    "partnerRecording": "{{name}} nimmt eine Sprachnachricht auf…"
   },
   "bg": {
     "title": "Chat-Hintergrund",
@@ -89,7 +90,8 @@
     "noMatch": "Kein öffentlicher Club passt zu „{{query}}“.",
     "joined": "Beigetreten",
     "request": "Anfragen",
-    "join": "Beitreten"
+    "join": "Beitreten",
+    "pending": "Angefragt"
   },
   "errors": {
     "network": "Netzwerkfehler.",

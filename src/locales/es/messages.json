@@ -45,7 +45,8 @@
     "sending": "Enviando nota de voz…",
     "recording": "Grabando… {{time}}",
     "send": "Enviar nota de voz",
-    "record": "Grabar una nota de voz"
+    "record": "Grabar una nota de voz",
+    "partnerRecording": "{{name}} está grabando un audio…"
   },
   "bg": {
     "title": "Fondo del chat",
@@ -89,7 +90,8 @@
     "noMatch": "Ningún club público coincide con «{{query}}».",
     "joined": "Unido",
     "request": "Solicitar",
-    "join": "Unirse"
+    "join": "Unirse",
+    "pending": "Solicitado"
   },
   "errors": {
     "network": "Error de red.",

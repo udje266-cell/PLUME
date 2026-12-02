@@ -47,11 +47,18 @@ const GoogleGlyph = () => (
   </svg>
 );
 
+const GIS_POLL_MS = 150;
+const GIS_MAX_ATTEMPTS = 100;
+
 export default function GoogleSignInButton({ onSuccess, onError, onLoadingChange, text = 'continue_with' }: Props) {
   const { t } = useTranslation('misc');
   const divRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const isNative = Capacitor.isNativePlatform();
+
+  // Ref vers le `run` le plus récent : le callback GIS est enregistré une seule
+  // fois et ne doit pas capturer l'onSuccess du premier rendu.
+  const runRef = useRef<(p: Promise<{ user: any; token: string }>) => void>(() => {});
 
   const run = (promise: Promise<{ user: any; token: string }>) => {
     setBusy(true);
@@ -62,18 +69,26 @@ export default function GoogleSignInButton({ onSuccess, onError, onLoadingChange
       .finally(() => { setBusy(false); onLoadingChange?.(false); });
   };
 
+  runRef.current = run;
+
   // ── WEB : rendu du bouton officiel Google Identity Services ──
   useEffect(() => {
     if (isNative || !CLIENT_ID) return;
     let cancelled = false;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const render = () => {
       if (cancelled) return;
       const g = window.google;
-      if (!g?.accounts?.id || !divRef.current) { setTimeout(render, 150); return; }
+      if (!g?.accounts?.id || !divRef.current) {
+        // Script GIS bloqué ou hors ligne : on abandonne après ~15 s.
+        if (++attempts < GIS_MAX_ATTEMPTS) timer = setTimeout(render, GIS_POLL_MS);
+        return;
+      }
       try {
         g.accounts.id.initialize({
           client_id: CLIENT_ID,
-          callback: (resp: any) => { if (resp?.credential) run(exchangeGoogleToken(resp.credential)); },
+          callback: (resp: any) => { if (resp?.credential) runRef.current(exchangeGoogleToken(resp.credential)); },
         });
         divRef.current.innerHTML = '';
         g.accounts.id.renderButton(divRef.current, {
@@ -82,7 +97,7 @@ export default function GoogleSignInButton({ onSuccess, onError, onLoadingChange
       } catch { /* GIS indisponible : le bouton reste vide */ }
     };
     render();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; if (timer) clearTimeout(timer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isNative]);
 

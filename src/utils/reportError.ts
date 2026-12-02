@@ -29,7 +29,8 @@ export function reportClientError(error: unknown, info?: string): void {
       message,
       stack: String(err?.stack ?? '').slice(0, 2000),
       info: String(info ?? '').slice(0, 1500),
-      url: typeof location !== 'undefined' ? location.href : '',
+      // origin + chemin seulement : la query peut porter des codes d'invitation.
+      url: typeof location !== 'undefined' ? `${location.origin}${location.pathname}` : '',
       userId,
       ua: typeof navigator !== 'undefined' ? navigator.userAgent : '',
     });

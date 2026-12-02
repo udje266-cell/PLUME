@@ -18,11 +18,6 @@ export function parseChatShare(content: string): ChatShare | null {
   } catch { return null; }
 }
 export const encodeChatShare = (share: ChatShare) => CHAT_SHARE_PREFIX + JSON.stringify(share);
-export const chatSharePreview = (content: string): string | null => {
-  if (!content.startsWith(CHAT_SHARE_PREFIX)) return null;
-  const share = parseChatShare(content);
-  return !share ? 'Pièce jointe indisponible' : share.kind === 'book' ? '📖 Livre partagé' : share.kind === 'photo' ? '📷 Photo' : `📎 ${share.name}`;
-};
 
 const VOICE_NOTE_PREFIX = '[🎙️ Note Vocale';
 const POLL_PREFIX = '[poll]';

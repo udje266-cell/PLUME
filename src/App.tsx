@@ -51,10 +51,10 @@ import { CallManager, type CallStatus, type CallPeer } from './utils/webrtcCall'
 import { GroupCallManager } from './utils/groupCall';
 import { startRingtone, stopRingtone } from './utils/ringtone';
 import { normalizeSummaryStory, mergeStoriesKeepingContent, mergeFullStories, applyChapterContent, hasStoryContent } from './utils/storyContent';
-import { getDownloadedBook } from './utils/offline';
+import { getDownloadedBook, clearDownloadedBooks } from './utils/offline';
 import { ALL_RESOURCES, dueResources, resourcesForTab, type RefreshResource } from './utils/refreshPlan';
 import { enqueueAction, flushQueue, queueLength, onQueueChange, setQueueOwner, clearQueue } from './utils/offlineQueue';
-import { mergeServerStickers } from './utils/stickers';
+import { mergeServerStickers, clearCustomStickers } from './utils/stickers';
 import { initPushNotifications, unregisterPushNotifications } from './utils/push';
 import { Capacitor } from '@capacitor/core';
 import PullToRefresh from './components/PullToRefresh';
@@ -115,7 +115,7 @@ function mapServerNotification(n: any): AppNotification {
     actorId: data.actorId || '',
     actorName: data.actorName || n.title || 'PLUME',
     actorAvatar: data.actorAvatar || '',
-    title: n.title || 'Notification',
+    title: n.title || i18n.t('app:notification.default'),
     message: n.message || '',
     createdAt: n.createdAt ? new Date(n.createdAt).toISOString() : new Date().toISOString(),
     read: Boolean(n.isRead),
@@ -298,27 +298,8 @@ export default function App() {
     } catch (e) {
       console.error(e);
     }
-    if (localStorage.getItem('plume_is_logged_in') === 'true') {
-      return [];
-    }
-    return [
-      {
-        id: 'group_fantasy',
-        name: 'Alliance Littéraire Gothique',
-        description: 'Pour débattre de romans gothiques, polar fantastique et de la poésie d’outre-tombe.',
-        members: ['user_author', 'user_critic', 'user_rookie'],
-        lastMessage: 'Avez-vous lu le chapitre 3 recommandé ?',
-        lastMessageDate: new Date(Date.now() - 7200000).toISOString()
-      },
-      {
-        id: 'group_cyber',
-        name: 'Cyber & Dystopies Narratives',
-        description: 'Prospective cyberpunk, IA et récits de science-fiction dystopiques.',
-        members: ['user_author', 'user_scholar'],
-        lastMessage: 'Atelier d’écriture SF programmé à demain !',
-        lastMessageDate: new Date(Date.now() - 15000000).toISOString()
-      }
-    ];
+    // Plus de groupes de démonstration : liste vide hors connexion.
+    return [];
   });
 
   const [groupMessages, setGroupMessages] = useState<GroupMessage[]>(() => {
@@ -328,38 +309,8 @@ export default function App() {
     } catch (e) {
       console.error(e);
     }
-    if (localStorage.getItem('plume_is_logged_in') === 'true') {
-      return [];
-    }
-    return [
-      {
-        id: 'group_init_1',
-        groupId: 'group_fantasy',
-        senderId: 'user_critic',
-        senderName: 'Marie de France',
-        senderAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150',
-        content: 'Bienvenue à tous dans notre salon de lecture gothique !',
-        date: new Date(Date.now() - 14400000).toISOString()
-      },
-      {
-        id: 'group_init_2',
-        groupId: 'group_fantasy',
-        senderId: 'user_rookie',
-        senderName: 'Arthur Rimbaud',
-        senderAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150',
-        content: 'Enchanté ! Hâte de confronter ma plume à vos avis éclairés.',
-        date: new Date(Date.now() - 10800000).toISOString()
-      },
-      {
-        id: 'group_init_3',
-        groupId: 'group_fantasy',
-        senderId: 'user_author',
-        senderName: 'Molière',
-        senderAvatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=150',
-        content: 'Avez-vous lu le chapitre 3 recommandé ?',
-        date: new Date(Date.now() - 7200000).toISOString()
-      }
-    ];
+    // Plus de messages de démonstration : liste vide hors connexion.
+    return [];
   });
 
 
@@ -590,7 +541,13 @@ export default function App() {
       method,
       headers: authHeaders(body ? { 'Content-Type': 'application/json' } : {}),
       body: body ? JSON.stringify(body) : undefined,
-    }).catch(() => enqueueAction({ method, path, body, key }));
+    })
+      .then((res) => {
+        // Erreur serveur passagère (5xx, 408, 429) : mise en file pour rejeu,
+        // comme une coupure réseau, au lieu de perdre l'action optimiste.
+        if (res.status >= 500 || res.status === 408 || res.status === 429) enqueueAction({ method, path, body, key });
+      })
+      .catch(() => enqueueAction({ method, path, body, key }));
   };
 
   // Progression de certification d'auteur calculée par le serveur (source de
@@ -914,8 +871,8 @@ export default function App() {
       const toastId = mapped.id;
       const nextToast: RealtimeNotificationToast = {
         id: toastId,
-        title: mapped.title || 'Nouvelle notification',
-        message: mapped.message || 'Vous avez une nouvelle activité sur PLUME.',
+        title: mapped.title || i18n.t('app:notification.newTitle'),
+        message: mapped.message || i18n.t('app:notification.newMessage'),
         type: mapped.type,
       };
 
@@ -1159,14 +1116,14 @@ export default function App() {
     socket.on('group_typing', ({ groupId, senderName, kind }: { groupId: string; senderName?: string; kind?: string }) => {
       if (!groupId) return;
       if (kind === 'voice') {
-        setGroupRecording((prev) => ({ ...prev, [groupId]: senderName || 'Quelqu’un' }));
+        setGroupRecording((prev) => ({ ...prev, [groupId]: senderName || i18n.t('app:notification.someone') }));
         clearTimeout(groupRecordingTimeoutsRef.current[groupId]);
         groupRecordingTimeoutsRef.current[groupId] = setTimeout(() => {
           setGroupRecording((prev) => { const n = { ...prev }; delete n[groupId]; return n; });
         }, 6000);
         return;
       }
-      setGroupTyping((prev) => ({ ...prev, [groupId]: senderName || 'Quelqu’un' }));
+      setGroupTyping((prev) => ({ ...prev, [groupId]: senderName || i18n.t('app:notification.someone') }));
       clearTimeout(groupTypingTimeoutsRef.current[groupId]);
       groupTypingTimeoutsRef.current[groupId] = setTimeout(() => {
         setGroupTyping((prev) => { const n = { ...prev }; delete n[groupId]; return n; });
@@ -1247,6 +1204,7 @@ export default function App() {
       socket.off('new_group_message');
       socket.off('group_message_updated');
       socket.off('group_read');
+      socket.off('group_poll_updated');
       callManagerRef.current?.dispose();
       groupCallManagerRef.current?.dispose();
       groupCallManagerRef.current = null;
@@ -1426,7 +1384,7 @@ export default function App() {
   // l'en-tete + la barre du bas de l'app (comme WhatsApp).
   const [chatFullscreen, setChatFullscreen] = useState(false);
   const [activeInterlocutorId, setActiveInterlocutorId] = useState<string>(() => {
-    if (!currentUser?.id) return 'user_author';
+    if (!currentUser?.id) return '';
     const scopedKey = getActiveInterlocutorStorageKey(currentUser.id);
     const scoped = localStorage.getItem(scopedKey);
     if (scoped !== null) return scoped;
@@ -1436,7 +1394,7 @@ export default function App() {
       localStorage.removeItem('plume_active_interlocutor_id');
       return legacy;
     }
-    return 'user_author';
+    return '';
   });
 
   // Recharge les listes de lecture propres à l'utilisateur lors d'un changement
@@ -1701,7 +1659,7 @@ export default function App() {
             const cached = mergedUsers.find((u: User) => u.id === currentUser?.id);
             if (cached) setCurrentUser(cached);
           } else if (meRes.status === 401) {
-            localStorage.removeItem('plume_auth_token');
+            setAuthToken(null);
             setIsAuthenticated(false);
           }
         } else {
@@ -2045,6 +2003,16 @@ export default function App() {
     if (target) {
       setActiveTab('home');
       handleSelectStoryForReading(target);
+    } else {
+      // Récit absent des listes chargées : chargement unitaire, sinon message.
+      fetch(`/api/stories/${encodeURIComponent(recitId)}`, { headers: authHeaders() })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((story: Story | null) => {
+          if (!story?.id) { alert(t('errors.storyNotFound')); return; }
+          setActiveTab('home');
+          handleSelectStoryForReading(normalizeFetchedStory(story));
+        })
+        .catch(() => alert(t('errors.storyNotFound')));
     }
     // Retire le paramètre de l'URL (évite de rouvrir au prochain rendu/refresh).
     try {
@@ -2145,7 +2113,7 @@ export default function App() {
     setProfileRecoveryFailed(false);
 
     const logout = () => {
-      localStorage.removeItem('plume_auth_token');
+      setAuthToken(null);
       localStorage.removeItem('plume_is_logged_in');
       localStorage.removeItem('plume_current_user');
       setIsAuthenticated(false);
@@ -2245,7 +2213,7 @@ export default function App() {
     // Apply body and html classes for clean background coloring matching light/dark modes
     if (darkMode) {
       document.documentElement.classList.add('dark');
-      document.body.className = 'bg-black text-white transition-colors duration-300';
+      document.body.className = 'bg-[#14100D] text-white transition-colors duration-300';
     } else {
       document.documentElement.classList.remove('dark');
       document.body.className = 'bg-[#FFFFFF] text-[#1F2937] transition-colors duration-300';
@@ -2957,7 +2925,7 @@ export default function App() {
       date: new Date().toISOString()
     };
 
-    setComments(comments.map(c => {
+    setComments(prev => prev.map(c => {
       if (c.id === commentId) {
         return {
           ...c,
@@ -2996,7 +2964,7 @@ export default function App() {
     // commentaire ne disparaît plus « pour de faux » (il serait revenu au
     // prochain rechargement).
     const removed = comments.find(c => c.id === commentId);
-    setComments(comments.filter(c => c.id !== commentId));
+    setComments(prev => prev.filter(c => c.id !== commentId));
 
     fetch(`/api/comments/${commentId}`, { method: 'DELETE', headers: authHeaders() })
       .then((res) => {
@@ -3744,8 +3712,8 @@ export default function App() {
     // « supprimé » alors que rien n'avait ete supprime cote serveur).
     const prevStories = stories;
     const prevComments = comments;
-    setStories(stories.filter(s => s.id !== storyId));
-    setComments(comments.filter(c => c.storyId !== storyId));
+    setStories(prev => prev.filter(s => s.id !== storyId));
+    setComments(prev => prev.filter(c => c.storyId !== storyId));
 
     fetch(`/api/stories/${storyId}`, { method: 'DELETE', headers: authHeaders() })
       .then(async (res) => {
@@ -3805,7 +3773,6 @@ export default function App() {
     setIsAuthenticated(false);
     setCurrentUser(null);
     localStorage.removeItem('plume_is_logged_in');
-    localStorage.removeItem('plume_auth_token');
     localStorage.removeItem('plume_current_user');
     // Purge les caches encore stockés sous des clés GLOBALES (non scopées par
     // utilisateur) pour éviter qu'ils ne fuitent vers le compte suivant connecté
@@ -3816,6 +3783,9 @@ export default function App() {
       'plume_reading_groups',
       'plume_group_messages',
     ].forEach((key) => localStorage.removeItem(key));
+    // Stickers et livres téléchargés : clés globales, propres au compte sortant.
+    clearCustomStickers();
+    clearDownloadedBooks();
 
     // Purge de l'ETAT EN MEMOIRE : sinon l'utilisateur suivant connecte sur le
     // meme appareil voit brievement les conversations / groupes / indicateurs
@@ -3958,13 +3928,23 @@ export default function App() {
   const [myRatings, setMyRatings] = useState<Record<string, number>>({});
 
   const handleRateStory = (storyId: string, value: number) => {
+    const previousRating = myRatings[storyId];
+    const rollback = () => setMyRatings(prev => {
+      const next = { ...prev };
+      if (previousRating === undefined) delete next[storyId];
+      else next[storyId] = previousRating;
+      return next;
+    });
     setMyRatings(prev => ({ ...prev, [storyId]: value })); // retour visuel immédiat
     fetch(`/api/stories/${storyId}/rate`, {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ value }),
     })
-      .then(res => (res.ok ? res.json() : null))
+      .then(res => {
+        if (!res.ok) { rollback(); return null; }
+        return res.json();
+      })
       .then(data => {
         if (data && typeof data.rating === 'number') {
           setStories(prev => prev.map(s => (s.id === storyId ? { ...s, rating: data.rating } : s)));
@@ -3972,7 +3952,7 @@ export default function App() {
           setMyRatings(prev => ({ ...prev, [storyId]: data.myRating }));
         }
       })
-      .catch(e => console.error('[PLUME] Erreur de notation :', e));
+      .catch(e => { rollback(); console.error('[PLUME] Erreur de notation :', e); });
   };
 
   // Ouvre un récit. Par défaut on présente d'abord la FICHE (synopsis +
@@ -4016,7 +3996,7 @@ export default function App() {
   return (
     <div className={`min-h-screen w-full flex flex-col items-center justify-start font-sans transition-colors duration-300 select-none ${
       darkMode 
-        ? 'dark text-white bg-black' 
+        ? 'dark text-white bg-[#14100D]' 
         : 'text-[#1F2937] bg-[#F3F4F6]'
     }`}>
       
@@ -4132,7 +4112,7 @@ export default function App() {
                     onClick={() => {
                       localStorage.removeItem('plume_is_logged_in');
                       localStorage.removeItem('plume_current_user');
-                      localStorage.removeItem('plume_auth_token');
+                      setAuthToken(null);
                       setIsAuthenticated(false);
                     }}
                     className="text-xs font-black uppercase tracking-wider text-[#6A2FCF] bg-[#EBE4FB] px-4 py-3 rounded-xl hover:bg-[#D7C9F7]"
@@ -4148,7 +4128,7 @@ export default function App() {
                   onClick={() => {
                     localStorage.removeItem('plume_is_logged_in');
                     localStorage.removeItem('plume_current_user');
-                    localStorage.removeItem('plume_auth_token');
+                    setAuthToken(null);
                     setIsAuthenticated(false);
                   }}
                   className="text-xs font-black uppercase tracking-wider text-[#6A2FCF] bg-[#EBE4FB] px-4 py-2.5 rounded-xl hover:bg-[#D7C9F7]"
@@ -4224,7 +4204,7 @@ export default function App() {
 
               {/* Frontière de chargement pour les vues découpées (lazy). */}
               <Suspense fallback={(
-                <div className="flex items-center justify-center py-24 text-3xl animate-pulse" aria-label="Chargement">🪶</div>
+                <div className="flex items-center justify-center py-24 text-3xl animate-pulse" aria-label={t('common:loading')}>🪶</div>
               )}>
 
               {/* SPECIAL SCREEN: Reading pane overlay taking precedence */}
@@ -4539,7 +4519,7 @@ export default function App() {
               </div>
               <div className="flex-1 min-w-0">
                 <span className="text-[11px] uppercase tracking-wider font-extrabold text-[#6A2FCF] dark:text-[#B9A2F1] block">
-                  Notification PLUME
+                  {t('notification.toastHeading')}
                 </span>
                 <h4 className="text-[14px] font-serif font-black leading-tight mt-0.5 break-words">{toast.title}</h4>
                 <p className="text-[12px] text-[#5C4F44] dark:text-[#B8A992] leading-normal mt-1 break-words">{toast.message}</p>
@@ -4547,7 +4527,7 @@ export default function App() {
               <button
                 onClick={() => setRealtimeToasts((prev) => prev.filter((item) => item.id !== toast.id))}
                 className="-m-2 h-11 w-11 flex items-center justify-center text-[#6B5A48] dark:text-[#B8A992] text-sm font-black shrink-0"
-                aria-label="Fermer"
+                aria-label={t('common:close')}
               >
                 ✕
               </button>

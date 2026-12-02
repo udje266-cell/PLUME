@@ -2,13 +2,14 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
+import { DEV_JWT_SECRET } from './devJwtSecret.mjs';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { io } from 'socket.io-client';
 const base=process.env.TEST_BASE_URL||'http://127.0.0.1:3000';
 for(const url of [base,process.env.DATABASE_URL]) assert(['localhost','127.0.0.1'].includes(new URL(url).hostname),'Local fixtures only');
 const db=new PrismaClient(),id='chat-'+randomUUID(),peer=id+'-peer',outside=id+'-outside',book=id+'-book',hidden=id+'-draft';
-const token=userId=>jwt.sign({userId},process.env.JWT_SECRET||'plume_secret_dev_change_later',{expiresIn:'15m'});
+const token=userId=>jwt.sign({userId},DEV_JWT_SECRET,{expiresIn:'15m'});
 const call=async(userId,method,path,body)=>{if(method==='POST')await new Promise(resolve=>setTimeout(resolve,180));const r=await fetch(base+path,{method,headers:{Authorization:'Bearer '+token(userId),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});return{status:r.status,body:await r.json()};};
 const share=data=>'[plume-share]'+JSON.stringify(data);
 const sockets=[];

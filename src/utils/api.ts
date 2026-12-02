@@ -22,6 +22,7 @@
 
 import { getAuthToken } from './auth';
 import { Capacitor } from '@capacitor/core';
+import i18n from '../i18n';
 
 // URL du backend de production (publique, déjà dans .env.example). Elle sert de
 // REPLI pour l'application native lorsque VITE_API_URL n'a pas été injecté au
@@ -46,7 +47,7 @@ export function apiUrl(path: string): string {
  * « erreur de connexion ». Lève une Error dont le `message` est affichable.
  */
 export async function apiPost<T = any>(path: string, body: unknown, timeoutMs = 20000): Promise<T> {
-  const target = API_BASE || 'le serveur';
+  const target = API_BASE || i18n.t('errors:api.theServer');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let res: Response;
@@ -59,15 +60,15 @@ export async function apiPost<T = any>(path: string, body: unknown, timeoutMs = 
     });
   } catch (e: any) {
     if (e?.name === 'AbortError') {
-      throw new Error(`Le serveur (${target}) met trop de temps à répondre. Il est peut-être en cours de démarrage — patientez ~30 s puis réessayez.`);
+      throw new Error(i18n.t('errors:api.timeout', { target }));
     }
-    throw new Error(`Impossible de joindre le serveur (${target}). Vérifiez votre connexion internet, puis réessayez.`);
+    throw new Error(i18n.t('errors:api.unreachable', { target }));
   } finally {
     clearTimeout(timer);
   }
   const data: any = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error((data && data.error) || `Erreur serveur (${res.status}).`);
+    throw new Error((data && data.error) || i18n.t('errors:api.server', { status: res.status }));
   }
   return data as T;
 }
@@ -88,10 +89,10 @@ if (typeof window !== 'undefined' && !(window as any).__plumeFetchPatched) {
         // Réécriture de l'URL vers le backend absolu (no-op si API_BASE vide).
         const absolute = apiUrl(url);
 
-        // Fusion des en-têtes + injection du token d'auth si présent.
-        const headers = new Headers(
-          input instanceof Request ? input.headers : init?.headers || {},
-        );
+        // Fusion des en-têtes (ceux de la Request, puis ceux de `init` qui
+        // priment) + injection du token d'auth si présent.
+        const headers = new Headers(input instanceof Request ? input.headers : undefined);
+        new Headers(init?.headers || {}).forEach((value, key) => headers.set(key, value));
         const token = getAuthToken();
         if (token && !headers.has('Authorization')) {
           headers.set('Authorization', `Bearer ${token}`);

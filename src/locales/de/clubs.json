@@ -22,7 +22,8 @@
     "banLifted": "Sperre aufgehoben.",
     "requestApproved": "Anfrage angenommen.",
     "requestRejected": "Anfrage abgelehnt.",
-    "membersAdded": "Mitglieder hinzugefügt."
+    "membersAdded": "Mitglieder hinzugefügt.",
+    "copyFailed": "Link konnte nicht kopiert werden."
   },
   "invite": {
     "shareText": "Tritt meinem Lesekreis „{{name}}“ auf PLUME bei 🪶",

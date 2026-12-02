@@ -34,7 +34,8 @@
     "allAges": "for all ages",
     "agePlus": "{{age}}+",
     "server": "server error",
-    "authorWriteFailed": "Saving to the server failed. Your changes were not applied."
+    "authorWriteFailed": "Saving to the server failed. Your changes were not applied.",
+    "storyNotFound": "This story can't be found or is no longer available."
   },
   "groups": {
     "invalidInvite": "Invalid invitation link.",
@@ -96,5 +97,12 @@
     "retry": "Try again",
     "back": "Back",
     "loadingContent": "Loading the story"
+  },
+  "notification": {
+    "default": "Notification",
+    "newTitle": "New notification",
+    "newMessage": "You have new activity on PLUME.",
+    "toastHeading": "PLUME notification",
+    "someone": "Someone"
   }
 }

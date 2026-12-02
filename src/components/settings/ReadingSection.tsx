@@ -1,73 +1,11 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * Paramètres > section « ReadingSection ».
  * JSX repris tel quel de l'ancienne modale de ProfileView : l'état et les
  * handlers restent dans ProfileView et arrivent via `ctx` (aucune logique perdue).
  */
-import React from 'react';
-import { 
-  User as UserIcon, 
-  Settings, 
-  Mail, 
-  Calendar, 
-  Sparkles, 
-  PenTool, 
-  BookOpen, 
-  CheckCircle, 
-  Plus, 
-  Users, 
-  Trash2,
-  BookmarkCheck,
-  ShieldAlert,
-  Grid,
-  Heart,
-  Power,
-  Save,
-  Check,
-  Star,
-  Eye,
-  ChevronLeft,
-  BookMarked,
-  Sliders,
-  Edit,
-  Trash,
-  Trophy,
-  Award,
-  Zap,
-  Image as ImageIcon,
-  MoreVertical,
-  ChevronRight,
-  FileText,
-  Lock,
-  KeyRound,
-  X,
-  LogOut,
-  BarChart3,
-  Tag
-} from 'lucide-react';
-import { VerifiedBadge } from '../VerifiedBadge';
-import { levelProgress } from '../../utils/leveling';
-import { User, UserRole, Story, Chapter } from '../../types';
-import LegendaryTrophies from '../LegendaryTrophies';
-import { computePlumePopularity } from '../../utils/plumePopularity';
-import { displayRole } from '../../utils/role';
-import { GENRES } from '../../data';
-import { uploadImageToCloudinary } from '../../utils/uploadImage';
-import { authHeaders, setAuthToken } from '../../utils/auth';
-import { getNotifSettings, saveNotifSettings, notificationPermission, requestNotificationPermission, playNotificationSound, getNotifCategories, saveNotifCategories, type NotifSettings, type NotifType, type NotifCategories, type NotifCategory } from '../../utils/notify';
-import { ensureWebPush } from '../../utils/pwa';
-import {
 
-  getUserStats,
-  generateReaderAchievements,
-  generateAuthorAchievements,
-  countAndEvaluateCertification,
-  realAuthorStats,
-  statsWithRealAuthorData,
-  getAchievementEnigma,
-  UserStats,
-  Achievement
-} from '../../utils/achievements';
+import { authHeaders } from '../../utils/auth';
+
 import { useTranslation } from 'react-i18next';
 import type { LegacySettingsCtx } from './types';
 
@@ -100,7 +38,6 @@ export default function ReadingSection({ ctx }: { ctx: LegacySettingsCtx }) {
                                 onClick={() => {
                                   onUpdateProfile({ readingTheme: themeName });
                                   setShowStatusToast(t('reading.themeSet', { theme: themeLabel(themeName) }));
-                                  setTimeout(() => setShowStatusToast(null), 2500);
                                 }}
                                 className={`py-1.5 px-3 rounded-xl text-[11px] uppercase tracking-wide font-black border transition cursor-pointer ${
                                   isSel 
@@ -150,8 +87,8 @@ export default function ReadingSection({ ctx }: { ctx: LegacySettingsCtx }) {
 
                       {/* Mode Plein Écran */}
                       <div className="flex items-center justify-between pt-1.5 pb-2 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
-                        <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('reading.fullscreen')}</label>
-                        <input 
+                        <label htmlFor="reading-switch-1" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('reading.fullscreen')}</label>
+                        <input id="reading-switch-1"  
                           type="checkbox" role="switch"
                           checked={currentUser.readingFullscreen ?? false}
                           onChange={(e) => {
@@ -177,7 +114,6 @@ export default function ReadingSection({ ctx }: { ctx: LegacySettingsCtx }) {
                                 console.error('[PLUME] Effacement historique :', e);
                                 setShowStatusToast(t('reading.clearFailed'));
                               }
-                              setTimeout(() => setShowStatusToast(null), 2500);
                             }}
                             className="text-[11px] uppercase font-black text-[#7C3AED] hover:text-[#5626A8] font-serif cursor-pointer"
                           >

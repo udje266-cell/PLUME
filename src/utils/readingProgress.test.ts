@@ -111,4 +111,10 @@ describe('resolveBookProgress (valeur unique)', () => {
   it('donne le même pourcentage pour la même position', () => {
     expect(bookPercent([2, 2], 1, 1)).toBe(75);
   });
+  it('borne le paragraphe local quand le chapitre a raccourci', () => {
+    const local = { chapterIndex: 1, scrollRatio: 0.5, paragraphIndex: 9, percent: 60, updatedAt: '2026-10-22T00:00:00Z' };
+    const r = resolveBookProgress(story, local, null);
+    expect(r.source).toBe('local');
+    expect(r.paragraphIndex).toBe(1);
+  });
 });

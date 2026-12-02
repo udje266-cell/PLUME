@@ -66,10 +66,13 @@ export default function LibraryView({ currentUser, stories, favorites, currently
     let timer: ReturnType<typeof setTimeout>;
     const refresh = () => { clearTimeout(timer); timer = setTimeout(() => { void load(controller.signal); }, 300); };
     void load(controller.signal);
-    const interval = setInterval(refresh, 20_000);
+    // Pas d'interrogation quand l'onglet est masqué ; rattrapage au retour.
+    const interval = setInterval(() => { if (!document.hidden) refresh(); }, 20_000);
+    const onVisible = () => { if (!document.hidden) refresh(); };
+    document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('plume:reading-progress', refresh);
     window.addEventListener('online', refresh);
-    return () => { controller.abort(); clearTimeout(timer); clearInterval(interval); window.removeEventListener('plume:reading-progress', refresh); window.removeEventListener('online', refresh); };
+    return () => { controller.abort(); clearTimeout(timer); clearInterval(interval); window.removeEventListener('plume:reading-progress', refresh); window.removeEventListener('online', refresh); document.removeEventListener('visibilitychange', onVisible); };
   }, [load]);
   useEffect(() => {
     const refresh = () => updateProgress(value => value + 1);
@@ -159,6 +162,9 @@ export default function LibraryView({ currentUser, stories, favorites, currently
     setBusy(true); setDialogError('');
     try {
       const collection = await request(dialog.id ? 'PATCH' : 'POST', `/api/me/collections${dialog.id ? `/${encodeURIComponent(dialog.id)}` : ''}`, { name: dialog.name.trim() });
+      // Collection créée : on passe tout de suite en mode édition, pour qu'un
+      // nouvel envoi après un échec de l'ajout du livre ne crée pas de doublon.
+      if (!dialog.id && collection?.id) setDialog({ id: collection.id, name: collection.name });
       await load();
       if (!dialog.id && pendingBookId && collection?.id) {
         await request('PUT', `/api/me/collections/${encodeURIComponent(collection.id)}/books/${encodeURIComponent(pendingBookId)}`);

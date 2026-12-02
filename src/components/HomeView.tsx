@@ -9,7 +9,7 @@ import { User, Story } from '../types';
 import { getDownloadedBooks, removeDownload } from '../utils/offline';
 import { optimizedImage } from '../utils/imageUrl';
 import { VerifiedBadge } from './VerifiedBadge';
-import { recommendStories, hotScore, weightsForDiscovery, explorationRatioForDiscovery, ScoredStory } from '../utils/recommendation';
+import { recommendStories, hotScore, weightsForDiscovery, explorationRatioForDiscovery, ScoredStory, seededRandom } from '../utils/recommendation';
 import { authHeaders } from '../utils/auth';
 import { storyShareUrl, shareStoryNative, openShareIntent, ShareNetwork } from '../utils/share';
 import { WhatsAppIcon, FacebookIcon, XTwitterIcon, TelegramIcon } from './BrandIcons';
@@ -91,7 +91,7 @@ export default function HomeView({
   };
 
   // Filter out published and safe stories
-  const publishedStories = stories.filter(s => s.status === 'Publié' && !s.isFlagged);
+  const publishedStories = useMemo(() => stories.filter(s => s.status === 'Publié' && !s.isFlagged), [stories]);
 
   // Keep the card current when progress changes in this window or another tab.
   const [, refreshProgress] = useState(0);
@@ -134,9 +134,11 @@ export default function HomeView({
     const ids = new Set<string>(favorites);
     for (const story of stories) {
       if (story.chapters.some((ch) => readChapterSet.has(ch.id))) ids.add(story.id);
+      // Même règle que le fil serveur : les récits aimés sont exclus aussi.
+      if (story.likedBy?.includes(currentUser.id)) ids.add(story.id);
     }
     return Array.from(ids);
-  }, [stories, favorites, readChapters]);
+  }, [stories, favorites, readChapters, currentUser.id]);
 
   // Fil « Pour toi » calculé localement (instantané, fonctionne hors-ligne).
   const localForYou = useMemo(
@@ -145,6 +147,9 @@ export default function HomeView({
       explorationRatio: explorationRatioForDiscovery(discovery),
       excludeStoryIds,
       limit: 12,
+      // Hasard stable (graine = compte + jour) : le fil local ne se remélange
+      // pas à chaque mise à jour temps réel du catalogue.
+      random: seededRandom(`${currentUser.id}:${new Date().toDateString()}`),
     }),
     [stories, currentUser, discovery, excludeStoryIds],
   );
@@ -184,9 +189,12 @@ export default function HomeView({
 
   // Copie le VRAI lien profond du récit (atteignable, ouvre le récit dans l'app).
   const handleCopyLink = (story: Story) => {
-    navigator.clipboard.writeText(storyShareUrl(story.id)).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    navigator.clipboard.writeText(storyShareUrl(story.id))
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      })
+      .catch(() => { /* copie refusée : pas de faux « Copié » */ });
   };
 
   // Point d'entrée du partage : feuille système native si disponible (mobile/PWA),

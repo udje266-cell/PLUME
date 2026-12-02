@@ -10,7 +10,6 @@ import logoPlumeDark from '../../assets/logo-plume-dark.png';
 interface LogoProps {
   className?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
-  showText?: boolean;
   // Forcer la variante au wordmark CLAIR (pour un fond sombre/coloré, ex. le
   // panneau violet de la page de connexion) quel que soit le thème courant.
   onDark?: boolean;

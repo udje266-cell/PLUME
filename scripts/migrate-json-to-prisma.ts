@@ -81,6 +81,9 @@ async function main() {
         language: story.language ?? 'fr',
         tags: JSON.stringify(story.tags ?? []),
         status: storyStatusToPrisma(story.status),
+        publishedAt: storyStatusToPrisma(story.status) === 'PUBLIE'
+          ? new Date(story.publishedAt ?? story.createdAt ?? Date.now())
+          : null,
         ageRating: ageRatingToPrisma(story.ageRating),
         views: story.views ?? 0,
         reads: story.reads ?? 0,
@@ -106,6 +109,9 @@ async function main() {
           content: chapter.content ?? '',
           order: typeof chapter.order === 'number' ? chapter.order : chapterIndex,
           isPublished: Boolean(chapter.isPublished || chapter.status === 'Publié'),
+          publishedAt: chapter.isPublished || chapter.status === 'Publié'
+            ? new Date(chapter.publishedAt ?? chapter.createdAt ?? Date.now())
+            : null,
           views: chapter.views ?? 0,
           reads: chapter.reads ?? 0,
         },
@@ -137,7 +143,9 @@ async function main() {
       where: {
         AND: [
           { participants: { some: { id: message.senderId } } },
-          { participants: { some: { id: message.receiverId } } }
+          { participants: { some: { id: message.receiverId } } },
+          // Conversation 1-a-1 uniquement (pas un groupe contenant les deux).
+          { participants: { every: { id: { in: [message.senderId, message.receiverId] } } } }
         ]
       }
     });
@@ -172,7 +180,10 @@ async function main() {
 }
 
 main()
-  .catch((error) => console.error(error))
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
   .finally(async () => {
     await prisma.$disconnect();
   });

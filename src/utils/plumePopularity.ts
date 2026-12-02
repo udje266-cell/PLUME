@@ -20,7 +20,6 @@ import i18n from '../i18n';
 export interface PlumeLevelDef {
   level: number;
   icon: string;
-  name: string;
   reads: number;
   mentions: number;
   subscribers: number;
@@ -28,14 +27,14 @@ export interface PlumeLevelDef {
 
 // Paliers officiels. L'ordre est croissant sur les trois metriques.
 export const PLUME_LEVELS: PlumeLevelDef[] = [
-  { level: 0, icon: '🪶', name: 'Nouvelle Page',      reads: 0,         mentions: 0,       subscribers: 0 },
-  { level: 1, icon: '📃', name: 'Nouvelle Histoire',  reads: 500,       mentions: 20,      subscribers: 10 },
-  { level: 2, icon: '📖', name: 'Auteur en Devenir',  reads: 5_000,     mentions: 200,     subscribers: 100 },
-  { level: 3, icon: '✒️', name: 'Conteur',            reads: 25_000,    mentions: 1_000,   subscribers: 500 },
-  { level: 4, icon: '🔥', name: 'Belle Signature',    reads: 100_000,   mentions: 5_000,   subscribers: 2_000 },
-  { level: 5, icon: '⭐', name: 'Maître Plume',       reads: 500_000,   mentions: 25_000,  subscribers: 10_000 },
-  { level: 6, icon: '👑', name: 'Grand Auteur',       reads: 1_000_000, mentions: 50_000,  subscribers: 50_000 },
-  { level: 7, icon: '🏆', name: 'Plume Légendaire',   reads: 10_000_000, mentions: 500_000, subscribers: 100_000 },
+  { level: 0, icon: '🪶', reads: 0,         mentions: 0,       subscribers: 0 },
+  { level: 1, icon: '📃', reads: 500,       mentions: 20,      subscribers: 10 },
+  { level: 2, icon: '📖', reads: 5_000,     mentions: 200,     subscribers: 100 },
+  { level: 3, icon: '✒️', reads: 25_000,    mentions: 1_000,   subscribers: 500 },
+  { level: 4, icon: '🔥', reads: 100_000,   mentions: 5_000,   subscribers: 2_000 },
+  { level: 5, icon: '⭐', reads: 500_000,   mentions: 25_000,  subscribers: 10_000 },
+  { level: 6, icon: '👑', reads: 1_000_000, mentions: 50_000,  subscribers: 50_000 },
+  { level: 7, icon: '🏆', reads: 10_000_000, mentions: 500_000, subscribers: 100_000 },
 ];
 
 // Ponderation du CALCUL de popularite (barre de progression). Somme = 1.
@@ -46,9 +45,14 @@ export interface PlumePopularity {
   icon: string;
   name: string;
   /** Palier suivant (null si niveau maximal atteint). */
-  next: PlumeLevelDef | null;
+  next: (PlumeLevelDef & { name: string }) | null;
   /** Progression PONDEREE vers le palier suivant (0..100 ; 100 au max). */
   percentToNext: number;
+}
+
+/** Nom localise d'un palier (affichage seulement). */
+export function popularityLevelName(level: number): string {
+  return i18n.t(`system:popularity.level${level}`);
 }
 
 /**
@@ -56,10 +60,6 @@ export interface PlumePopularity {
  * les TROIS seuils sont satisfaits ; la progression affichee vers le suivant est
  * la moyenne ponderee (40/25/35) des trois fractions plafonnees a 100 %.
  */
-/** Nom localise d'un palier (affichage seulement). */
-export function popularityLevelName(level: number): string {
-  return i18n.t(`system:popularity.level${level}`);
-}
 
 export function computePlumePopularity(reads: number, mentions: number, subscribers: number): PlumePopularity {
   const r = Math.max(0, Number(reads) || 0);

@@ -21,5 +21,7 @@
   "readTime": "{{time}} de lecture",
   "inProgressTime": "En cours · {{time}} de lecture",
   "continue": "Continuer la lecture ({{n}}/{{total}})",
-  "start": "Commencer la lecture"
+  "start": "Commencer la lecture",
+  "shareCopied": "Texte copié dans le presse-papiers",
+  "shareFailed": "Impossible de partager"
 }

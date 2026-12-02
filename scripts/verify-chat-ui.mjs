@@ -2,12 +2,13 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
+import { DEV_JWT_SECRET } from './devJwtSecret.mjs';
 import assert from 'node:assert/strict';
 const { chromium }=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=process.env.TEST_BASE_URL||'http://127.0.0.1:3000';
 for(const url of [base,process.env.DATABASE_URL])assert(['localhost','127.0.0.1'].includes(new URL(url).hostname),'Local fixtures only');
 const db=new PrismaClient(),id='chat-ui-'+Date.now(),peer=id+'-peer',book=id+'-book',names=['LéaLectrice','Chlo03'];
-const token=userId=>jwt.sign({userId},process.env.JWT_SECRET||'plume_secret_dev_change_later',{expiresIn:'20m'});
+const token=userId=>jwt.sign({userId},DEV_JWT_SECRET,{expiresIn:'20m'});
 const api=async(userId,method,path,body)=>{const r=await fetch(base+path,{method,headers:{Authorization:'Bearer '+token(userId),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});assert(r.ok,`${method} ${path} ${r.status}`);return r.json();};
 const share=data=>'[plume-share]'+JSON.stringify(data);
 let browser;
@@ -52,6 +53,6 @@ try{
  await p.setViewportSize({width:390,height:844});await p.reload();await p.locator('#nav-tab-messages').click();await p.getByRole('button',{name:`Ouvrir la discussion avec ${names[1]+id.slice(-4)}`,exact:true}).click();
  assert.equal(await p.getByText('Le capitaine est sa sœur',{exact:true}).count(),0);
  await p.getByRole('button',{name:'Options de la conversation',exact:true}).click();const menu=p.getByRole('dialog',{name:'Options de la conversation'});for(const name of ['Bloquer cette personne','Signaler cette personne','Supprimer la conversation'])await menu.getByRole('button',{name,exact:true}).waitFor();await menu.getByRole('button',{name:'Fermer les options',exact:true}).click();
- await p.screenshot({path:process.env.CHAT_SCREENSHOT_PATH||'/workspace/artifacts/conversation-mobile.png',fullPage:true});
+ await p.screenshot({path:process.env.CHAT_SCREENSHOT_PATH||'/tmp/plume-conversation-mobile.png',fullPage:true});
  assert.deepEqual(errors,[]);console.log('PASS: real two-user mobile chat, independent spoiler reveal, live reactions, replies, book sharing, failed-send draft retention, invalid attachments, menu and responsive widths.');
 }finally{await browser?.close();await db.conversation.deleteMany({where:{id}});await db.story.deleteMany({where:{id:book}});await db.user.deleteMany({where:{id:{in:[id,peer]}}});await db.$disconnect();}

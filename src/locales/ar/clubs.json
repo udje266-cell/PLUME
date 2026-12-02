@@ -22,7 +22,8 @@
     "banLifted": "تم رفع الحظر.",
     "requestApproved": "تمت الموافقة على الطلب.",
     "requestRejected": "تم رفض الطلب.",
-    "membersAdded": "تمت إضافة الأعضاء."
+    "membersAdded": "تمت إضافة الأعضاء.",
+    "copyFailed": "تعذّر نسخ الرابط."
   },
   "invite": {
     "shareText": "انضم إلى نادي القراءة الخاص بي «{{name}}» على PLUME 🪶",

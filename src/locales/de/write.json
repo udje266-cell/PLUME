@@ -1,10 +1,12 @@
 {
   "location": {
     "chapter": "Kapitel {{n}}",
-    "chapterTitled": "Kapitel {{n}} · {{title}}"
+    "chapterTitled": "Kapitel {{n}} · {{title}}",
+    "work": "Werk"
   },
   "tomes": {
     "title": "Bände",
+    "defaultTitle": "Band {{n}}",
     "titleCount": "Bände ({{count}})",
     "chapterCount": "{{count}} Kap.",
     "renamePrompt": "Band umbenennen:",
@@ -48,6 +50,7 @@
   },
   "form": {
     "missingTitle": "Füge einen Titel und eine Inhaltsangabe hinzu, um dein Werk zu erstellen.",
+    "createFailed": "Werk konnte nicht erstellt werden: {{reason}}",
     "missingGenre": "Wähle mindestens ein Genre für dein Werk (so finden Leser es leichter).",
     "editTitle": "Literarisches Projekt bearbeiten",
     "createTitle": "Neues literarisches Projekt erstellen",

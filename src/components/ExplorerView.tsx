@@ -60,6 +60,13 @@ interface SavedFilter {
   sortBy: SortOption;
 }
 
+function isSavedFilter(v: unknown): v is SavedFilter {
+  if (!v || typeof v !== 'object') return false;
+  const f = v as Record<string, unknown>;
+  return typeof f.id === 'string' && typeof f.name === 'string' && typeof f.query === 'string'
+    && typeof f.genre === 'string' && typeof f.sortBy === 'string';
+}
+
 // Même liste que la création d'œuvre et le menu latéral (src/data.ts).
 const ALL_SPEC_GENRES = GENRES;
 
@@ -86,7 +93,8 @@ export default function ExplorerView({
   const [savedFilters, setSavedFilters] = useState<SavedFilter[]>(() => {
     try {
       const saved = localStorage.getItem('plume_saved_explorer_filters');
-      return saved ? JSON.parse(saved) : defaultSavedFilters;
+      const parsed: unknown = saved ? JSON.parse(saved) : null;
+      return Array.isArray(parsed) ? parsed.filter(isSavedFilter) : defaultSavedFilters;
     } catch {
       return defaultSavedFilters;
     }
@@ -100,7 +108,9 @@ export default function ExplorerView({
 
   // Syncer saved filters to storage
   useEffect(() => {
-    localStorage.setItem('plume_saved_explorer_filters', JSON.stringify(savedFilters));
+    try {
+      localStorage.setItem('plume_saved_explorer_filters', JSON.stringify(savedFilters));
+    } catch { /* stockage bloqué ou plein : filtres gardés en mémoire */ }
   }, [savedFilters]);
 
   // Hook preset filter selection
@@ -189,18 +199,20 @@ export default function ExplorerView({
 
     // Genre selector check
     if (selectedGenre !== 'Tous') {
-      const gNorm = selectedGenre.toLowerCase();
-      const match = storyGenres.some(g => {
-        const stNorm = g.toLowerCase();
-        return stNorm.includes(gNorm) || gNorm.includes(stNorm);
-      });
+      // Correspondance EXACTE : « Thriller » ne doit pas ramener
+      // « Thriller psychologique » ni « Thriller & Policier ».
+      const gNorm = selectedGenre.trim().toLowerCase();
+      const match = storyGenres.some(g => (g || '').trim().toLowerCase() === gNorm);
       if (!match) return false;
     }
 
     // Lateral parent filter sync
-    if (activeFilter && selectedGenre === 'Tous') {
+    // Les filtres catégorie / ambiance / format / langue venus du volet restent
+    // actifs même quand un genre est choisi dans la liste.
+    if (activeFilter) {
       const { type, value } = activeFilter;
-      if (type === 'genre' && !storyGenres.some(g => g.toLowerCase().includes(value.toLowerCase()))) return false;
+      if (type === 'genre' && selectedGenre === 'Tous' && !storyGenres.some(g => (g || '').trim().toLowerCase() === value.trim().toLowerCase())) return false;
+      if (type === 'language' && story.language !== value) return false;
       if (type === 'category' && story.category !== value) return false;
       if (type === 'ambiance' && story.ambiance !== value) return false;
       if (type === 'format' && story.format !== value) return false;

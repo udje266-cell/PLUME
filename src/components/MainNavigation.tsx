@@ -47,6 +47,11 @@ interface MainNavigationProps {
   unreadMessagesCount?: number;
 }
 
+/** Règle unique « peut écrire » (barres du haut/bas et volet latéral). */
+export function canUserWrite(user?: { role?: string } | null): boolean {
+  return user?.role === 'Auteur' || user?.role === 'Administrateur';
+}
+
 export default function MainNavigation({
   activeTab,
   onChangeTab,
@@ -61,7 +66,7 @@ export default function MainNavigation({
 }: MainNavigationProps) {
 
   const { t } = useTranslation('nav');
-  const canWrite = currentUser.role === 'Auteur';
+  const canWrite = canUserWrite(currentUser);
   const isAdmin = currentUser.role === 'Administrateur';
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [activeNotificationTab, setActiveNotificationTab] = useState<string>('all');
@@ -132,7 +137,7 @@ export default function MainNavigation({
     });
   };
 
-  // Barre du bas : Accueil · Succès · [Écrire centré] · Message · Profil.
+  // Barre du bas : Accueil · Bibliothèque · [Écrire centré] · Message · Profil.
   // L'« Explorer » est devenu la « Bibliothèque », ouverte depuis la barre de
   // recherche de l'accueil (plus dans la barre du bas). Le bouton central
   // « Écrire » est mis en avant (rond surélevé).
@@ -355,8 +360,8 @@ export default function MainNavigation({
             className="relative -mt-7 flex flex-1 max-w-[76px] flex-col items-center focus:outline-none cursor-pointer"
             aria-label={t('tabs.write')}
           >
-            <span className={`w-14 h-14 rounded-full flex items-center justify-center bg-[#9B78EA] shadow-[0_6px_18px_rgba(124,58,237,0.28)] ring-4 ring-[#FAF8FD] dark:ring-[#14100D] transition-transform active:scale-95 ${
-              activeTab === 'write' ? 'bg-[#7C3AED]' : ''
+            <span className={`w-14 h-14 rounded-full flex items-center justify-center shadow-[0_6px_18px_rgba(124,58,237,0.28)] ring-4 ring-[#FAF8FD] dark:ring-[#14100D] transition-transform active:scale-95 ${
+              activeTab === 'write' ? 'bg-[#7C3AED]' : 'bg-[#9B78EA]'
             }`}>
               <img src="/feather-white.png" alt="" className="w-8 h-8 object-contain" draggable={false} />
             </span>

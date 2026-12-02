@@ -137,8 +137,18 @@ export class GroupCallManager {
         this.socket.emit('group_call:ice', { groupId: this.groupId, to: peerId, candidate: e.candidate.toJSON() });
       }
     };
+    let graceTimer: ReturnType<typeof setTimeout> | null = null;
     pc.onconnectionstatechange = () => {
-      if (['failed', 'closed', 'disconnected'].includes(pc.connectionState)) this.closePeer(peerId);
+      const st = pc.connectionState;
+      if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
+      if (st === 'failed' || st === 'closed') { this.closePeer(peerId); return; }
+      // `disconnected` est souvent transitoire : delai de grace avant de fermer.
+      if (st === 'disconnected') {
+        graceTimer = setTimeout(() => {
+          graceTimer = null;
+          if (pc.connectionState === 'disconnected' && this.peers.get(peerId)?.pc === pc) this.closePeer(peerId);
+        }, 10_000);
+      }
     };
 
     this.peers.set(peerId, { pc, audio });

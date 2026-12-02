@@ -21,5 +21,7 @@
   "readTime": "{{time}} للقراءة",
   "inProgressTime": "قيد القراءة · {{time}} للقراءة",
   "continue": "متابعة القراءة ({{n}}/{{total}})",
-  "start": "ابدأ القراءة"
+  "start": "ابدأ القراءة",
+  "shareCopied": "تم نسخ النص",
+  "shareFailed": "تعذّرت المشاركة"
 }

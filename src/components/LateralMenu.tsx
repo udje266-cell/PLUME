@@ -17,6 +17,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { getCurrentLanguage, isRtl } from '../i18n';
 import DiscoverSection from './lateralMenu/DiscoverSection';
 import { MENU_EVENTS, emitMenuEvent, useMenuContext, type MenuTab } from './lateralMenu/menuBridge';
+import { canUserWrite } from './MainNavigation';
 
 interface LateralMenuProps {
   isOpen: boolean;
@@ -77,7 +78,7 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
 
   const user = ctx.user;
   const isAdmin = user?.role === 'Administrateur';
-  const canWrite = user ? user.role !== 'Lecteur' : false;
+  const canWrite = canUserWrite(user);
 
   const mainItems: { tab: MenuTab; label: string; Icon: typeof Home; badge?: number }[] = [
     { tab: 'home', label: t('menu.home'), Icon: Home },
@@ -144,7 +145,7 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
               )}
               <div className="min-w-0 flex-1">
                 <p className="font-serif text-[17px] font-semibold leading-tight truncate">{user?.username ?? t('menu.guest')}</p>
-                {user && <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992] truncate">@{user.username}</p>}
+                {user && <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992] truncate">@{user.username.replace(/^@+/, '')}</p>}
                 {user && (
                   <p className="mt-1 text-[12px] text-[#6B5A48] dark:text-[#B8A992]">
                     <Trans t={t} i18nKey="menu.stats" values={{ followers: user.followersCount, following: user.followingCount }} components={{ b: <strong className="text-[#241A14] dark:text-[#F1E8DA]" /> }} />

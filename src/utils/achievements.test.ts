@@ -6,6 +6,7 @@ import {
   generateAuthorAchievements,
   countAndEvaluateCertification,
   INITIAL_STATS,
+  getUnlockDates,
   type UserStats
 } from './achievements';
 
@@ -244,5 +245,45 @@ describe('fresh account achievements', () => {
     localStorage.clear();
     const list = generateReaderAchievements({ ...INITIAL_STATS }, 'blank_user');
     expect(list.filter((a) => a.isUnlocked)).toEqual([]);
+  });
+});
+
+describe('dates d\'obtention et certification (audit)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('écrit les dates d\'obtention en une seule fois par générateur', () => {
+    // Arrange
+    const writes: string[] = [];
+    const original = localStorage.setItem;
+    localStorage.setItem = (k: string, v: string) => { writes.push(k); original(k, v); };
+
+    // Act
+    const list = generateReaderAchievements(INITIAL_STATS, 'u-dates', true);
+    localStorage.setItem = original;
+
+    // Assert
+    expect(writes).toHaveLength(1);
+    const dates = getUnlockDates('u-dates');
+    expect(Object.keys(dates)).toHaveLength(list.length);
+    expect(list.every((a) => a.unlockedDate === dates[a.id])).toBe(true);
+  });
+
+  it('n\'écrit rien quand aucune nouvelle date n\'est à enregistrer', () => {
+    generateAuthorAchievements(INITIAL_STATS, 'u-dates2', true);
+    let writes = 0;
+    const original = localStorage.setItem;
+    localStorage.setItem = (k: string, v: string) => { writes++; original(k, v); };
+    generateAuthorAchievements(INITIAL_STATS, 'u-dates2', true);
+    localStorage.setItem = original;
+    expect(writes).toBe(0);
+  });
+
+  it('calcule les pourcentages sur la taille réelle du catalogue', () => {
+    const res = countAndEvaluateCertification('Auteur', INITIAL_STATS, 'u-cert', true);
+    expect(res.readerPercent).toBe(100);
+    expect(res.authorPercent).toBe(100);
+    expect(res.unlockedReaderCount).toBe(generateReaderAchievements(INITIAL_STATS, 'u-x').length);
   });
 });

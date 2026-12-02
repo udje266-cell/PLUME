@@ -18,11 +18,15 @@ export const createImage = (url: string): Promise<HTMLImageElement> =>
     image.src = url;
   });
 
-/** Rogne `imageSrc` à la zone `pixelCrop` et renvoie un File JPEG. */
+/**
+ * Rogne `imageSrc` à la zone `pixelCrop` et renvoie un File (JPEG par défaut ;
+ * passer 'image/png' ou 'image/webp' pour conserver la transparence, ex. stickers).
+ */
 export async function getCroppedImageFile(
   imageSrc: string,
   pixelCrop: Area,
-  fileName = 'image.jpg'
+  fileName = 'image.jpg',
+  mimeType: 'image/jpeg' | 'image/png' | 'image/webp' = 'image/jpeg',
 ): Promise<File> {
   const image = await createImage(imageSrc);
   const canvas = document.createElement('canvas');
@@ -40,7 +44,7 @@ export async function getCroppedImageFile(
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (!blob) { reject(new Error("Impossible de rogner l'image.")); return; }
-      resolve(new File([blob], fileName, { type: 'image/jpeg' }));
-    }, 'image/jpeg', 0.92);
+      resolve(new File([blob], fileName, { type: mimeType }));
+    }, mimeType, 0.92);
   });
 }

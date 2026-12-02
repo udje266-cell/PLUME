@@ -1,0 +1,30 @@
+{
+  "api": {
+    "theServer": "der Server",
+    "timeout": "Der Server ({{target}}) antwortet zu langsam. Er startet vielleicht gerade — warte etwa 30 s und versuche es erneut.",
+    "unreachable": "Der Server ({{target}}) ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
+    "server": "Serverfehler ({{status}})."
+  },
+  "upload": {
+    "unavailable": "Das Hochladen von Dateien ist vorübergehend nicht verfügbar. Versuche es später erneut.",
+    "failed": "Hochladen fehlgeschlagen. Versuche es gleich noch einmal.",
+    "network": "Netzwerkfehler beim Hochladen.",
+    "timeout": "Zeitüberschreitung beim Hochladen.",
+    "invalidImage": "Ungültige Bilddatei.",
+    "notImage": "Die Datei muss ein Bild sein.",
+    "imageTooLarge": "Das Bild darf 10 MB nicht überschreiten.",
+    "invalidVideo": "Ungültige Videodatei.",
+    "notVideo": "Die Datei muss ein Video sein.",
+    "videoTooLarge": "Das Video darf 30 MB nicht überschreiten.",
+    "invalidVoice": "Ungültige Sprachnachricht.",
+    "voiceTooLarge": "Sprachnachricht zu lang (max. 12 MB).",
+    "documentType": "Wähle ein PDF-, EPUB-, TXT-, DOCX-, ODT-, RTF-, MD- oder CSV-Dokument.",
+    "documentSize": "Die Datei muss zwischen 1 Byte und 10 MB groß sein."
+  },
+  "import": {
+    "emptyWord": "Das Word-Dokument scheint leer zu sein.",
+    "emptyText": "Die Textdatei scheint leer zu sein.",
+    "legacyDoc": "Das alte .doc-Format wird nicht unterstützt. Speichere es in Word als .docx und versuche es erneut.",
+    "unsupported": "Nicht unterstütztes Format. Akzeptierte Formate: .docx (Word) und .txt."
+  }
+}

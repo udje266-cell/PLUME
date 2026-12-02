@@ -22,7 +22,8 @@
     "banLifted": "Banimento removido.",
     "requestApproved": "Pedido aprovado.",
     "requestRejected": "Pedido recusado.",
-    "membersAdded": "Membros adicionados."
+    "membersAdded": "Membros adicionados.",
+    "copyFailed": "Não foi possível copiar a ligação."
   },
   "invite": {
     "shareText": "Entre no meu clube de leitura “{{name}}” no PLUME 🪶",

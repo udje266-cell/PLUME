@@ -571,6 +571,8 @@ export default function ImmersiveEditor({
   const debounceRef = useRef<any>(null);
   const idleRef = useRef<any>(null);
   const createdIdRef = useRef<string | null>(chapter?.id || null);
+  // Chapitre supprimé depuis l'éditeur : plus aucune sauvegarde (ni au démontage).
+  const deletedRef = useRef(false);
   const lastSavedRef = useRef<string>(`${chapter?.title || ''} ${chapter?.content || ''}`);
 
   const keyboardH = useKeyboardHeight();
@@ -618,6 +620,7 @@ export default function ImmersiveEditor({
   }, []);
 
   const persist = useCallback((opts?: { force?: boolean }) => {
+    if (deletedRef.current) return;
     const nextTitle = titleRef.current;
     const nextContent = contentRef.current;
     const sig = `${nextTitle} ${nextContent}`;
@@ -630,7 +633,11 @@ export default function ImmersiveEditor({
     // titre réellement saisi SUFFIT à persister : avant, taper un titre puis
     // fermer sans corps le perdait silencieusement.
     const defaultTitle = i18n.t('editor:chapterN', { n: story.chapters.length + 1 });
-    const titleIsMeaningful = !!cleanTitle && !/^Chapitre\s+\d+$/i.test(cleanTitle) && cleanTitle !== defaultTitle;
+    // Gabarit « Chapitre N » reconnu dans la langue courante (et en français,
+    // format historique), quel que soit N.
+    const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const localizedTemplate = new RegExp(`^${escapeRe(i18n.t('editor:chapterN', { n: '__N__' })).replace('__N__', '\\d+')}$`, 'i');
+    const titleIsMeaningful = !!cleanTitle && !/^Chapitre\s+\d+$/i.test(cleanTitle) && !localizedTemplate.test(cleanTitle) && cleanTitle !== defaultTitle;
     if (!createdIdRef.current && !plainTextOf(nextContent) && !titleIsMeaningful) return;
 
     setSaveState('saving');
@@ -1413,8 +1420,19 @@ export default function ImmersiveEditor({
           <div className="w-full max-w-xl mx-auto bg-[#FAF8FD] dark:bg-[#1E1814] rounded-t-[22px] border-[1.5px] border-b-0 border-[#ECE7F3] dark:border-[#3A2F27] p-4 max-h-[70vh] overflow-y-auto" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-serif font-bold text-xl tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('toc.title', { count: formatNumber(wordCount) })}</h3>
-              {!isNew && onDelete && createdIdRef.current && (
-                <button onClick={() => { if (confirm(t('deleteConfirm'))) { onDelete(createdIdRef.current!); onClose(); } }} className="min-h-[44px] text-[#C2412A] dark:text-[#FF8A6E] text-[13px] font-bold underline underline-offset-4 flex items-center gap-1"><Trash2 className="w-3.5 h-3.5" />{t('common:delete')}</button>
+              {onDelete && createdIdRef.current && (
+                <button onClick={() => {
+                  if (!confirm(t('deleteConfirm'))) return;
+                  const id = createdIdRef.current!;
+                  deletedRef.current = true;
+                  if (debounceRef.current) clearTimeout(debounceRef.current);
+                  try {
+                    localStorage.removeItem(DRAFT_KEY(story.id, id));
+                    localStorage.removeItem(DRAFT_KEY(story.id, 'new'));
+                  } catch { /* ignore */ }
+                  onDelete(id);
+                  onClose();
+                }} className="min-h-[44px] text-[#C2412A] dark:text-[#FF8A6E] text-[13px] font-bold underline underline-offset-4 flex items-center gap-1"><Trash2 className="w-3.5 h-3.5" />{t('common:delete')}</button>
               )}
             </div>
             {story.chapters.map((c, i) => (

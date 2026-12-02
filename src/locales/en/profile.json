@@ -210,6 +210,8 @@
     "emptyText": "Add books to your favorites or reading list to find them here.",
     "tapHint": "Tap a book to change its reading status.",
     "favorite": "Favorite",
+    "badgeReading": "Reading",
+    "badgeRead": "Read",
     "by": "By {{name}}",
     "markInProgress": "Reading",
     "markCompleted": "Finished",
@@ -229,6 +231,7 @@
   },
   "manage": {
     "title": "Manuscript desk",
+    "chaptersCount": "Published chapters ({{count}})",
     "toDraft": "Draft",
     "publish": "Publish",
     "publishAnother": "Publish another chapter",
@@ -297,6 +300,7 @@
     "genre": "Genre",
     "ageRating": "Age rating",
     "ageAll": "All ages",
+    "age12": "Ages 12+",
     "age16": "Mature teens (16+)",
     "age18": "Adults only (18+)",
     "tags": "Keywords / tags (comma-separated)",
@@ -318,6 +322,7 @@
     "noLikes": "No likes received yet.",
     "likesOn": "Likes received on {{name}}’s works.",
     "likesNote": "This total adds up likes on all published works.",
-    "noUser": "No users found"
+    "noUser": "No users found",
+    "notLoaded": "+ {{count}} more accounts not shown"
   }
 }

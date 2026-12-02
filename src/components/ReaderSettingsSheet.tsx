@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '../i18n/format';
@@ -86,6 +86,14 @@ function Toggle({ T, on, onClick, icon, label, hint }: { T: ReaderTheme; on: boo
 export default function ReaderSettingsSheet(p: Props) {
   const { t } = useTranslation('reader');
   const { open, onClose } = p;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    // Focus dans la feuille a l'ouverture, restitue a la fermeture.
+    const previous = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus();
+    return () => { previous?.focus?.(); };
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -100,14 +108,19 @@ export default function ReaderSettingsSheet(p: Props) {
     <div className="fixed inset-0 z-[2147483100] flex items-end justify-center" onClick={p.onClose}>
       <div className="absolute inset-0 bg-[#241A14]/50" />
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reader-settings-title"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-xl rounded-t-[28px] animate-slide-up"
+        className="relative w-full max-w-xl rounded-t-[28px] animate-slide-up outline-none"
         style={{ background: T.bg, color: T.fg, borderTop: `1px solid ${T.line}`, borderLeft: `1px solid ${T.line}`, borderRight: `1px solid ${T.line}`, borderBottom: 'none', boxShadow: '0 -8px 30px rgba(36,26,20,0.08)', maxHeight: '86vh', display: 'flex', flexDirection: 'column', paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div className="mx-auto mt-3 mb-1 w-12 h-1.5 rounded-full" style={{ background: T.fg, opacity: 0.35 }} />
         <div className="flex items-center gap-3 px-5 pt-2 pb-3">
           <div className="flex-1">
-            <h3 className="font-serif text-[26px] font-bold tracking-[-0.03em] leading-none">{t('settings.title')}</h3>
+            <h3 id="reader-settings-title" className="font-serif text-[26px] font-bold tracking-[-0.03em] leading-none">{t('settings.title')}</h3>
             <p className="plume-hand text-[18px] mt-1 -rotate-1" style={{ color: T.muted }}>{t('settings.live')}</p>
           </div>
           <button type="button" onClick={p.onReset} className="flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-full text-[13px] font-bold" style={{ background: T.surface, color: T.fg, border: `1px solid ${T.line}` }}>
@@ -120,9 +133,9 @@ export default function ReaderSettingsSheet(p: Props) {
           {/* Taille */}
           <Section T={T} title={t('settings.fontSize')} value={`${formatNumber(prefs.fontSize)} px`}>
             <div className="flex items-center gap-3">
-              <button type="button" onClick={() => p.setPrefs({ fontSize: Math.max(14, prefs.fontSize - 1) })} className="w-11 h-11 rounded-full font-serif text-sm font-bold" style={{ background: T.surface, border: `1px solid ${T.line}` }}>A</button>
+              <button type="button" onClick={() => p.setPrefs({ fontSize: Math.max(14, prefs.fontSize - 1) })} aria-label={t('settings.fontSmaller')} className="w-11 h-11 rounded-full font-serif text-sm font-bold" style={{ background: T.surface, border: `1px solid ${T.line}` }}>A</button>
               <input type="range" min={14} max={32} value={prefs.fontSize} onChange={(e) => p.setPrefs({ fontSize: Number(e.target.value) })} className="flex-1" style={{ accentColor: T.accent }} />
-              <button type="button" onClick={() => p.setPrefs({ fontSize: Math.min(32, prefs.fontSize + 1) })} className="w-11 h-11 rounded-full font-serif text-xl font-bold" style={{ background: T.surface, border: `1px solid ${T.line}` }}>A</button>
+              <button type="button" onClick={() => p.setPrefs({ fontSize: Math.min(32, prefs.fontSize + 1) })} aria-label={t('settings.fontLarger')} className="w-11 h-11 rounded-full font-serif text-xl font-bold" style={{ background: T.surface, border: `1px solid ${T.line}` }}>A</button>
             </div>
           </Section>
 
@@ -178,7 +191,7 @@ export default function ReaderSettingsSheet(p: Props) {
             <input type="range" min={100} max={600} step={10} value={prefs.autoScrollWpm} onChange={(e) => p.setPrefs({ autoScrollWpm: Number(e.target.value) })} className="w-full mb-3" style={{ accentColor: T.accent }} />
             <p className="text-[12px] mb-2" style={{ color: T.muted }}>{t('settings.atChapterEnd')}</p>
             <Seg T={T} options={[['next', t('end.nextChapter')], ['stop', t('settings.stop')]]} value={prefs.autoScrollEnd} onChange={(v) => p.setPrefs({ autoScrollEnd: v })} />
-            <button type="button" onClick={() => { p.onToggleAutoScroll(); p.onClose(); }} className="mt-4 w-full min-h-[48px] rounded-full text-[14px] font-extrabold flex items-center justify-center gap-2 text-[#241A14] active:translate-x-[2px] active:translate-y-[2px] transition" style={{ background: '#9B78EA', border: `1px solid ${T.line}`, boxShadow: `3px 3px 0 ${T.fg}` }}>
+            <button type="button" onClick={() => { p.onToggleAutoScroll(); p.onClose(); }} className="mt-4 w-full min-h-[48px] rounded-full text-[14px] font-extrabold flex items-center justify-center gap-2 text-[#241A14] active:translate-x-[2px] active:translate-y-[2px] transition" style={{ background: T.accent, border: `1px solid ${T.line}`, boxShadow: `3px 3px 0 ${T.fg}` }}>
               {p.autoScrolling ? <><Pause className="w-4 h-4" /> {t('settings.stopScroll')}</> : <><Play className="w-4 h-4" /> {t('settings.startScroll')}</>}
             </button>
           </Section>

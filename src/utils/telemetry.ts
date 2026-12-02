@@ -25,6 +25,7 @@ interface QueuedEvent {
 
 const MAX_QUEUE = 40;         // au-delà, on force un envoi
 const FLUSH_INTERVAL = 15000; // envoi périodique (ms)
+const MAX_PENDING = 400;      // plafond hors ligne : on garde les plus récents
 
 let queue: QueuedEvent[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -75,10 +76,19 @@ export function flushEvents(): void {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ events: batch }),
       keepalive: true,
-    }).catch(() => { queue = batch.concat(queue); });
+    }).then((res) => {
+      // 5xx : erreur passagère, on ré-essaiera ; 4xx : lot refusé, on l'abandonne.
+      if (res.status >= 500) requeue(batch);
+    }).catch(() => requeue(batch));
   } catch {
-    queue = batch.concat(queue);
+    requeue(batch);
   }
+}
+
+/** Ré-empile un lot non envoyé (plafonné) et reprogramme un envoi. */
+function requeue(batch: QueuedEvent[]): void {
+  queue = batch.concat(queue).slice(-MAX_PENDING);
+  schedule();
 }
 
 // Envoi de sécurité quand l'utilisateur quitte / met l'app en arrière-plan.

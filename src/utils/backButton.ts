@@ -12,6 +12,18 @@
 
 import { useEffect, useRef } from 'react';
 
+// Pile LIFO des gestionnaires : le DERNIER monté (l'overlay le plus haut) est
+// consulté en premier — `dispatchEvent` appellerait sinon les écouteurs dans
+// l'ordre d'abonnement, donc l'overlay le plus BAS d'abord.
+const backStack: Array<{ current: () => boolean }> = [];
+
+function onBack(e: Event): void {
+  if (e.defaultPrevented) return;
+  for (let i = backStack.length - 1; i >= 0; i--) {
+    if (backStack[i].current()) { e.preventDefault(); return; }
+  }
+}
+
 /**
  * Intercepte le retour Android tant que le composant est monté.
  * `handler()` doit retourner true si le retour a été consommé (un overlay
@@ -19,16 +31,18 @@ import { useEffect, useRef } from 'react';
  */
 export function useAndroidBack(handler: () => boolean): void {
   // Réf pour toujours exécuter la DERNIÈRE version du handler sans se
-  // réabonner à chaque rendu (l'ordre d'abonnement resterait sinon instable).
+  // réabonner à chaque rendu (la position dans la pile resterait sinon instable).
   const handlerRef = useRef(handler);
   handlerRef.current = handler;
 
   useEffect(() => {
-    const onBack = (e: Event) => {
-      if (e.defaultPrevented) return; // déjà consommé par un overlay plus haut
-      if (handlerRef.current()) e.preventDefault();
+    const entry = handlerRef;
+    backStack.push(entry);
+    if (backStack.length === 1) window.addEventListener('plume-back', onBack);
+    return () => {
+      const idx = backStack.lastIndexOf(entry);
+      if (idx >= 0) backStack.splice(idx, 1);
+      if (backStack.length === 0) window.removeEventListener('plume-back', onBack);
     };
-    window.addEventListener('plume-back', onBack);
-    return () => window.removeEventListener('plume-back', onBack);
   }, []);
 }

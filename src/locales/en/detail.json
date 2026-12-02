@@ -21,5 +21,7 @@
   "readTime": "{{time}} read",
   "inProgressTime": "In progress · {{time}} read",
   "continue": "Continue reading ({{n}}/{{total}})",
-  "start": "Start reading"
+  "start": "Start reading",
+  "shareCopied": "Text copied to clipboard",
+  "shareFailed": "Unable to share"
 }

@@ -55,7 +55,13 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
 
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const showToast = (m: string) => { setToast(m); setTimeout(() => setToast(null), 2600); };
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const showToast = (m: string) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast(m);
+    toastTimerRef.current = setTimeout(() => setToast(null), 2600);
+  };
+  useEffect(() => () => { if (toastTimerRef.current) clearTimeout(toastTimerRef.current); }, []);
 
   // Edition des infos.
   const [editingInfo, setEditingInfo] = useState(false);
@@ -82,7 +88,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
       });
       if (res.status === 204) return {};
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { showToast(data.error || t('toast.actionFailed')); return null; }
+      if (!res.ok) { showToast(t('toast.actionFailed')); return null; }
       return data;
     } catch {
       showToast(t('toast.networkError'));
@@ -127,7 +133,14 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [group.id]);
   const inviteLink = invite ? groupInviteUrl(invite.code) : '';
-  const copyInvite = () => { if (inviteLink) { navigator.clipboard?.writeText(inviteLink).catch(() => {}); showToast(t('toast.linkCopied')); } };
+  const copyInvite = async () => {
+    if (!inviteLink) return;
+    try {
+      if (!navigator.clipboard) throw new Error('clipboard unavailable');
+      await navigator.clipboard.writeText(inviteLink);
+      showToast(t('toast.linkCopied'));
+    } catch { showToast(t('toast.copyFailed')); }
+  };
   // Partage NATIF du lien d'invitation (facon WhatsApp) : feuille de partage du
   // telephone -> WhatsApp, SMS, etc. Repli sur navigator.share (web) puis copie.
   const shareInvite = async () => {
@@ -190,7 +203,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
       onClick={() => { if (canActOn(m) || m.userId === currentUser.id) setMemberSheet(m); }}
       className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-[#F5F2FD] dark:hover:bg-white/5 transition text-start"
     >
-      <img src={m.avatar ? optimizedImage(m.avatar, 80) : ''} alt={m.username} className="w-10 h-10 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0" referrerPolicy="no-referrer" />
+      <img src={m.avatar ? optimizedImage(m.avatar, 80) : undefined} alt={m.username} className="w-10 h-10 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0" referrerPolicy="no-referrer" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1">
           <span className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] truncate">{m.userId === currentUser.id ? t('member.you', { name: m.username }) : m.username}</span>
@@ -250,7 +263,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
         {/* Bandeau identite */}
         <div className="flex flex-col items-center text-center px-4 pt-6 pb-4">
           <div className="relative">
-            <img src={group.avatar ? optimizedImage(group.avatar, 200) : ''} alt={group.name} className="w-24 h-24 rounded-full object-cover bg-[#D7C9F7] shrink-0" referrerPolicy="no-referrer" />
+            <img src={group.avatar ? optimizedImage(group.avatar, 200) : undefined} alt={group.name} className="w-24 h-24 rounded-full object-cover bg-[#D7C9F7] shrink-0" referrerPolicy="no-referrer" />
             {canEditInfo && (
               <button onClick={() => avatarInputRef.current?.click()} className="absolute bottom-0 end-0 w-8 h-8 rounded-full bg-[#7C3AED] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.12)] border-2 border-[#FAF8FD] dark:border-black" aria-label={t('changePhoto')}>
                 <Camera className="w-4 h-4" />
@@ -343,7 +356,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
             <SectionTitle icon={<Clock className="w-4 h-4" />} count={pending.length}>{t('sections.pending')}</SectionTitle>
             {pending.map((m) => (
               <div key={m.userId} className="flex items-center gap-3 px-4 py-2.5">
-                <img src={m.avatar ? optimizedImage(m.avatar, 80) : ''} alt={m.username} className="w-10 h-10 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0" referrerPolicy="no-referrer" />
+                <img src={m.avatar ? optimizedImage(m.avatar, 80) : undefined} alt={m.username} className="w-10 h-10 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0" referrerPolicy="no-referrer" />
                 <span className="flex-1 min-w-0 text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] truncate">{m.username}</span>
                 <button onClick={() => reject(m.userId)} className="px-3 py-1.5 rounded-xl bg-[#EBE4FB] dark:bg-[#14100D] text-[#6B5A48] text-[11px] font-bold">{t('reject')}</button>
                 <button onClick={() => approve(m.userId)} className="px-3 py-1.5 rounded-xl bg-[#7C3AED] text-white text-[11px] font-bold">{t('approve')}</button>
@@ -372,7 +385,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
             <SectionTitle icon={<Ban className="w-4 h-4" />} count={banned.length}>{t('sections.banned')}</SectionTitle>
             {banned.map((m) => (
               <div key={m.userId} className="flex items-center gap-3 px-4 py-2.5">
-                <img src={m.avatar ? optimizedImage(m.avatar, 80) : ''} alt={m.username} className="w-10 h-10 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0 grayscale" referrerPolicy="no-referrer" />
+                <img src={m.avatar ? optimizedImage(m.avatar, 80) : undefined} alt={m.username} className="w-10 h-10 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0 grayscale" referrerPolicy="no-referrer" />
                 <span className="flex-1 min-w-0 text-sm font-bold text-[#6B5A48] truncate">{m.username}</span>
                 <button onClick={() => unbanMember(m.userId)} className="px-3 py-1.5 rounded-xl bg-[#EBE4FB] dark:bg-[#14100D] text-[#7C3AED] text-[11px] font-bold">{t('unban')}</button>
               </div>
@@ -384,7 +397,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
             <SectionTitle icon={<LogOut className="w-4 h-4" />} count={removed.length}>{t('sections.removed')}</SectionTitle>
             {removed.map((m) => (
               <div key={m.userId} className="flex items-center gap-3 px-4 py-2.5 opacity-70">
-                <img src={m.avatar ? optimizedImage(m.avatar, 80) : ''} alt={m.username} className="w-10 h-10 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0" referrerPolicy="no-referrer" />
+                <img src={m.avatar ? optimizedImage(m.avatar, 80) : undefined} alt={m.username} className="w-10 h-10 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0" referrerPolicy="no-referrer" />
                 <span className="flex-1 min-w-0 text-sm font-bold text-[#6B5A48] truncate">{m.username}</span>
                 {isAdminPlus && <button onClick={() => addMembers([m.userId])} className="px-3 py-1.5 rounded-xl bg-[#EBE4FB] dark:bg-[#14100D] text-[#7C3AED] text-[11px] font-bold">{t('reAdd')}</button>}
               </div>
@@ -407,7 +420,7 @@ export default function GroupSettingsView({ group, currentUser, allUsers, onClos
         <div className="fixed inset-0 z-[10] bg-black/50 flex items-end" onClick={() => setMemberSheet(null)}>
           <div className="w-full bg-[#FAF8FD] dark:bg-[#1E1814] rounded-t-3xl p-4 animate-slide-up" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
             <div className="flex items-center gap-3 pb-3 mb-2 border-b border-[#ECE7F3] dark:border-[#3A2F27]">
-              <img src={memberSheet.avatar ? optimizedImage(memberSheet.avatar, 80) : ''} alt="" className="w-11 h-11 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27]" referrerPolicy="no-referrer" />
+              <img src={memberSheet.avatar ? optimizedImage(memberSheet.avatar, 80) : undefined} alt="" className="w-11 h-11 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27]" referrerPolicy="no-referrer" />
               <div className="min-w-0">
                 <div className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] truncate">{memberSheet.username}</div>
                 <div className="text-[11px] text-[#8A7A68]">{t(`roles.${memberSheet.role}`)}</div>
@@ -491,7 +504,7 @@ function AddMembersSheet({ users, onCancel, onConfirm }: { users: User[]; onCanc
         <div className="flex-1 overflow-y-auto px-2">
           {filtered.map((u) => (
             <button key={u.id} onClick={() => toggle(u.id)} className="w-full flex items-center gap-3 px-2 py-2.5 rounded-xl hover:bg-[#F5F2FD] dark:hover:bg-white/5 text-start">
-              <img src={u.avatar ? optimizedImage(u.avatar, 80) : ''} alt={u.username} className="w-9 h-9 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0" referrerPolicy="no-referrer" />
+              <img src={u.avatar ? optimizedImage(u.avatar, 80) : undefined} alt={u.username} className="w-9 h-9 rounded-full object-cover bg-[#EBE4FB] dark:bg-[#3A2F27] shrink-0" referrerPolicy="no-referrer" />
               <span className="flex-1 text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] truncate">{u.username}</span>
               <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${selected.has(u.id) ? 'bg-[#7C3AED] border-[#7C3AED]' : 'border-[#D7C9F7] dark:border-[#3A2F27]'}`}>{selected.has(u.id) && <Check className="w-3 h-3 text-white" />}</span>
             </button>

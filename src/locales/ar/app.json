@@ -34,7 +34,8 @@
     "allAges": "لجميع الأعمار",
     "agePlus": "{{age}}+ عامًا",
     "server": "خطأ في الخادم",
-    "authorWriteFailed": "تعذّر الحفظ على الخادم. لم يتم تطبيق تعديلاتك."
+    "authorWriteFailed": "تعذّر الحفظ على الخادم. لم يتم تطبيق تعديلاتك.",
+    "storyNotFound": "تعذّر العثور على هذه القصة أو لم تعد متاحة."
   },
   "groups": {
     "invalidInvite": "رابط الدعوة غير صالح.",
@@ -96,5 +97,12 @@
     "retry": "إعادة المحاولة",
     "back": "رجوع",
     "loadingContent": "جارٍ تحميل القصة"
+  },
+  "notification": {
+    "default": "إشعار",
+    "newTitle": "إشعار جديد",
+    "newMessage": "لديك نشاط جديد على PLUME.",
+    "toastHeading": "إشعار PLUME",
+    "someone": "شخص ما"
   }
 }

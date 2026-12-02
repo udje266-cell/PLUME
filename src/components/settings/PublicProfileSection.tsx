@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { User } from '../../types';
 import type { SettingsSectionId } from './types';
 import { SettingsCard, SettingsNote } from './ui';
+import { toHandle } from '../ProfileView';
 
 interface Props {
   currentUser: User;
@@ -27,7 +28,7 @@ export default function PublicProfileSection({ currentUser, onOpenSection, onClo
             : currentUser.username.slice(0, 1).toUpperCase()}
         </div>
         <div className="min-w-0">
-          <p className="font-serif text-lg font-semibold text-[#241A14] dark:text-[#F1E8DA] truncate">@{currentUser.username}</p>
+          <p className="font-serif text-lg font-semibold text-[#241A14] dark:text-[#F1E8DA] truncate">@{toHandle(currentUser.username)}</p>
           <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992] line-clamp-3">{currentUser.bio || t('publicProfile.noBio')}</p>
           <p className="text-[12px] mt-1 text-[#7C3AED] dark:text-[#B9A2F1] font-semibold">
             {currentUser.privateProfile ? t('publicProfile.private') : t('publicProfile.public')}

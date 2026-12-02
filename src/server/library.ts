@@ -76,7 +76,8 @@ export function registerLibraryRoutes(app: Express, prisma: PrismaClient, requir
   app.put('/api/me/library/books/:storyId/status', requireAuth, route(async (req, res) => {
     const list = req.body?.status;
     if (!['currently', 'later', 'completed'].includes(list)) return res.status(400).json({ error: 'État de lecture invalide.' });
-    const story = await prisma.story.findUnique({ where: { id: req.params.storyId }, select: { id: true } });
+    // Comme pour l'ajout en collection : uniquement un récit publié et non signalé.
+    const story = await prisma.story.findFirst({ where: { id: req.params.storyId, status: 'PUBLIE', isFlagged: false }, select: { id: true } });
     if (!story) return res.sendStatus(404);
     await prisma.$transaction([
       prisma.readingListEntry.deleteMany({ where: { userId: req.user.id, storyId: story.id, list: { in: ['currently', 'later', 'completed'].filter(value => value !== list) } } }),

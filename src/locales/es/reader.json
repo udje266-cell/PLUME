@@ -9,7 +9,9 @@
     "imageLoadFailed": "No se pudo cargar esta imagen como fondo de la PlumeCard.",
     "cardSavedGallery": "PlumeCard guardada en tu galería 🖼️",
     "cardSaveFailed": "No se pudo guardar la PlumeCard. Inténtalo de nuevo en un momento.",
-    "quoteCopied": "¡Cita copiada al portapapeles!"
+    "quoteCopied": "¡Cita copiada al portapapeles!",
+    "copyFailed": "No se pudo copiar la cita.",
+    "syncFailed": "Acción no guardada (¿conexión?). Inténtalo de nuevo."
   },
   "card": {
     "watermark": "PLUME • CITA DEL ARCHIPIÉLAGO",
@@ -252,6 +254,8 @@
     },
     "spatial": "Sonido envolvente 3D",
     "spatialHint": "Para cascos y auriculares.",
-    "localNote": "Tus ajustes se quedan en este dispositivo, con o sin conexión."
+    "localNote": "Tus ajustes se quedan en este dispositivo, con o sin conexión.",
+    "fontSmaller": "Reducir el tamaño del texto",
+    "fontLarger": "Aumentar el tamaño del texto"
   }
 }

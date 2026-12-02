@@ -3,6 +3,7 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
+import { DEV_JWT_SECRET } from './devJwtSecret.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 import assert from 'node:assert/strict';
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
@@ -10,7 +11,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(base).hostname), 'Local serve
 assert(['localhost', '127.0.0.1'].includes(new URL(process.env.DATABASE_URL).hostname), 'Local database required');
 const db=new PrismaClient(),id='profile-ui-'+Date.now(),peer=id+'-reader',writer=id+'-writer';
 let browser;
-const tokenFor=userId=>jwt.sign({userId},process.env.JWT_SECRET||'plume_secret_dev_change_later');
+const tokenFor=userId=>jwt.sign({userId},DEV_JWT_SECRET);
 const api=async(userId,path,body,method='GET')=>{const response=await fetch(base+path,{method,headers:{Authorization:'Bearer '+tokenFor(userId),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})}); assert(response.ok,`${path}: ${response.status}`);return response.json();};
 try {
  for(const [userId,username,role] of [[id,'aboywholovesreading','Auteur'],[peer,'LecteurEnDirect','Lecteur'],[writer,'AuteurExemple','Auteur']]) {

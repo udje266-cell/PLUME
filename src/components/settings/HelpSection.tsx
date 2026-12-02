@@ -1,73 +1,12 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * Paramètres > section « HelpSection ».
  * JSX repris tel quel de l'ancienne modale de ProfileView : l'état et les
  * handlers restent dans ProfileView et arrivent via `ctx` (aucune logique perdue).
  */
-import React from 'react';
-import { 
-  User as UserIcon, 
-  Settings, 
-  Mail, 
-  Calendar, 
-  Sparkles, 
-  PenTool, 
-  BookOpen, 
-  CheckCircle, 
-  Plus, 
-  Users, 
-  Trash2,
-  BookmarkCheck,
-  ShieldAlert,
-  Grid,
-  Heart,
-  Power,
-  Save,
-  Check,
-  Star,
-  Eye,
-  ChevronLeft,
-  BookMarked,
-  Sliders,
-  Edit,
-  Trash,
-  Trophy,
-  Award,
-  Zap,
-  Image as ImageIcon,
-  MoreVertical,
-  ChevronRight,
-  FileText,
-  Lock,
-  KeyRound,
-  X,
-  LogOut,
-  BarChart3,
-  Tag
-} from 'lucide-react';
-import { VerifiedBadge } from '../VerifiedBadge';
-import { levelProgress } from '../../utils/leveling';
-import { User, UserRole, Story, Chapter } from '../../types';
-import LegendaryTrophies from '../LegendaryTrophies';
-import { computePlumePopularity } from '../../utils/plumePopularity';
-import { displayRole } from '../../utils/role';
-import { GENRES } from '../../data';
-import { uploadImageToCloudinary } from '../../utils/uploadImage';
-import { authHeaders, setAuthToken } from '../../utils/auth';
-import { getNotifSettings, saveNotifSettings, notificationPermission, requestNotificationPermission, playNotificationSound, getNotifCategories, saveNotifCategories, type NotifSettings, type NotifType, type NotifCategories, type NotifCategory } from '../../utils/notify';
-import { ensureWebPush } from '../../utils/pwa';
-import {
 
-  getUserStats,
-  generateReaderAchievements,
-  generateAuthorAchievements,
-  countAndEvaluateCertification,
-  realAuthorStats,
-  statsWithRealAuthorData,
-  getAchievementEnigma,
-  UserStats,
-  Achievement
-} from '../../utils/achievements';
+import { authHeaders } from '../../utils/auth';
+
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LegacySettingsCtx } from './types';
 
@@ -80,6 +19,7 @@ export default function HelpSection({ ctx }: { ctx: LegacySettingsCtx }) {
     setShowStatusToast,
   } = ctx;
   const { t } = useTranslation('settings');
+  const [sending, setSending] = useState(false);
   return (
                   <div className="space-y-4 animate-scale-up">
                     <p className="text-[11px] text-[#8A7A6A] font-serif leading-relaxed">
@@ -100,8 +40,10 @@ export default function HelpSection({ ctx }: { ctx: LegacySettingsCtx }) {
                         />
                         <button
                           onClick={() => {
+                            if (sending) return;
                             if (helpProblemText.trim()) {
                               const text = helpProblemText.trim();
+                              setSending(true);
                               fetch('/api/support/report', {
                                 method: 'POST',
                                 headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -111,14 +53,15 @@ export default function HelpSection({ ctx }: { ctx: LegacySettingsCtx }) {
                                   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `HTTP ${r.status}`);
                                   setHelpProblemText('');
                                   setShowStatusToast(t('help.reportSent'));
-                                  setTimeout(() => setShowStatusToast(null), 3500);
                                 })
-                                .catch((err) => alert(t('help.reportFailed', { reason: err.message || t('help.connection') })));
+                                .catch((err) => setShowStatusToast(t('help.reportFailed', { reason: err.message || t('help.connection') })))
+                                .finally(() => setSending(false));
                             } else {
-                              alert(t('help.reportEmpty'));
+                              setShowStatusToast(t('help.reportEmpty'));
                             }
                           }}
-                          className="py-1 px-3 bg-[#7C3AED] hover:bg-[#5626A8] text-white rounded-lg text-[11px] font-black uppercase transition cursor-pointer"
+                          disabled={sending}
+                          className="py-1 px-3 disabled:opacity-60 bg-[#7C3AED] hover:bg-[#5626A8] text-white rounded-lg text-[11px] font-black uppercase transition cursor-pointer"
                         >
                           {t('help.sendToSupport')}
                         </button>

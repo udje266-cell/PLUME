@@ -56,6 +56,15 @@ export function mergeServerStickers(serverList: string[] | undefined): void {
   }
 }
 
+/** Efface les stickers locaux (à la déconnexion : clé globale, non liée au compte). */
+export function clearCustomStickers(): void {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 export function removeCustomSticker(url: string): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(getCustomStickers().filter((u) => u !== url)));

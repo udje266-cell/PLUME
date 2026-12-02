@@ -1,73 +1,9 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * Paramètres > section « WritingSection ».
  * JSX repris tel quel de l'ancienne modale de ProfileView : l'état et les
  * handlers restent dans ProfileView et arrivent via `ctx` (aucune logique perdue).
  */
-import React from 'react';
-import { 
-  User as UserIcon, 
-  Settings, 
-  Mail, 
-  Calendar, 
-  Sparkles, 
-  PenTool, 
-  BookOpen, 
-  CheckCircle, 
-  Plus, 
-  Users, 
-  Trash2,
-  BookmarkCheck,
-  ShieldAlert,
-  Grid,
-  Heart,
-  Power,
-  Save,
-  Check,
-  Star,
-  Eye,
-  ChevronLeft,
-  BookMarked,
-  Sliders,
-  Edit,
-  Trash,
-  Trophy,
-  Award,
-  Zap,
-  Image as ImageIcon,
-  MoreVertical,
-  ChevronRight,
-  FileText,
-  Lock,
-  KeyRound,
-  X,
-  LogOut,
-  BarChart3,
-  Tag
-} from 'lucide-react';
-import { VerifiedBadge } from '../VerifiedBadge';
-import { levelProgress } from '../../utils/leveling';
-import { User, UserRole, Story, Chapter } from '../../types';
-import LegendaryTrophies from '../LegendaryTrophies';
-import { computePlumePopularity } from '../../utils/plumePopularity';
-import { displayRole } from '../../utils/role';
-import { GENRES } from '../../data';
-import { uploadImageToCloudinary } from '../../utils/uploadImage';
-import { authHeaders, setAuthToken } from '../../utils/auth';
-import { getNotifSettings, saveNotifSettings, notificationPermission, requestNotificationPermission, playNotificationSound, getNotifCategories, saveNotifCategories, type NotifSettings, type NotifType, type NotifCategories, type NotifCategory } from '../../utils/notify';
-import { ensureWebPush } from '../../utils/pwa';
-import {
 
-  getUserStats,
-  generateReaderAchievements,
-  generateAuthorAchievements,
-  countAndEvaluateCertification,
-  realAuthorStats,
-  statsWithRealAuthorData,
-  getAchievementEnigma,
-  UserStats,
-  Achievement
-} from '../../utils/achievements';
 import { useTranslation } from 'react-i18next';
 import type { LegacySettingsCtx } from './types';
 
@@ -105,10 +41,10 @@ export default function WritingSection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* Confirmation suppression */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5">
-                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('writing.confirmDeleteTitle')}</label>
+                          <label htmlFor="writing-switch-1" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('writing.confirmDeleteTitle')}</label>
                           <span className="text-[11px] text-[#6B5A48] block font-medium">{t('writing.confirmDeleteDesc')}</span>
                         </div>
-                        <input 
+                        <input id="writing-switch-1"  
                           type="checkbox" role="switch"
                           checked={currentUser.confirmDeleteStory ?? true}
                           onChange={(e) => {

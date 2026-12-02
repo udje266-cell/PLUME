@@ -25,6 +25,7 @@ import { useTranslation } from 'react-i18next';
 import { Crown, Lock, Sparkles } from 'lucide-react';
 import type { LegendaryTrophy } from '../types';
 import { formatUnlockDate } from '../utils/achievements';
+import { authHeaders } from '../utils/auth';
 
 const RARITY_STYLE: Record<LegendaryTrophy['rarity'], string> = {
   legendaire: 'bg-[#EBE4FB] border-[#9B78EA] dark:bg-[#1E1814] dark:border-[#8656E6]',
@@ -77,7 +78,7 @@ export default function LegendaryTrophies({ mode, userId, compact }: Props) {
     const url = mode === 'owner' ? '/api/me/legendary' : `/api/users/${userId}/legendary`;
     (async () => {
       try {
-        const res = await fetch(url);
+        const res = await fetch(url, { headers: authHeaders() });
         if (!res.ok || cancelled) return;
         const data = await res.json();
         const list: LegendaryTrophy[] = Array.isArray(data?.legendaries) ? data.legendaries : [];

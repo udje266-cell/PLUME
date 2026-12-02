@@ -4,12 +4,13 @@ import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
+import { DEV_JWT_SECRET } from './devJwtSecret.mjs';
 assert(['localhost', '127.0.0.1'].includes(new URL(process.env.DATABASE_URL).hostname), 'Local database required');
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 assert(['localhost', '127.0.0.1'].includes(new URL(base).hostname), 'Local server required');
 const db = new PrismaClient(), id = 'inbox-test-' + randomUUID(), other = id + '-other', stranger = id + '-stranger';
 const call = async (userId, method, path, body) => {
-  const token = jwt.sign({ userId }, process.env.JWT_SECRET || 'plume_secret_dev_change_later', { expiresIn: '5m' });
+  const token = jwt.sign({ userId }, DEV_JWT_SECRET, { expiresIn: '5m' });
   const response = await fetch(base + path, { method, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
   return { status: response.status, body: await response.json(), cache: response.headers.get('cache-control') };
 };

@@ -26,6 +26,7 @@ import { displayRole } from '../utils/role';
 import { VerifiedBadge } from './VerifiedBadge';
 import { showToast } from '../utils/native';
 import { formatNumber } from '../i18n/format';
+import { labelGenre } from '../i18n/taxonomy';
 
 interface AdminDashboardProps {
   currentUser: User;
@@ -135,7 +136,7 @@ export default function AdminDashboard({
           }`}
         >
           <ShieldAlert className="w-4 h-4" />
-          <span>{t('tabs.reports', { count: formatNumber(flaggedStories.length) })}</span>
+          <span>{t('tabs.reports', { count: formatNumber(flaggedStories.length + flaggedUsers.length) })}</span>
         </button>
 
         <button
@@ -203,7 +204,7 @@ export default function AdminDashboard({
                       <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#6B5A48] dark:text-[#B8A992]">
                         <span><Trans t={t} i18nKey="stories.author" values={{ name: story.authorName }} components={{ b: <strong /> }} /></span>
                         <span>•</span>
-                        <span><Trans t={t} i18nKey="stories.genre" values={{ genre: story.genre }} components={{ b: <strong /> }} /></span>
+                        <span><Trans t={t} i18nKey="stories.genre" values={{ genre: labelGenre(story.genre) }} components={{ b: <strong /> }} /></span>
                       </div>
                     </div>
 
@@ -310,7 +311,7 @@ export default function AdminDashboard({
                         <span>{t('users.restore')}</span>
                       </button>
 
-                      <button
+                      {user.id !== currentUser.id && user.role !== 'Administrateur' && !user.isBanned && <button
                         id={`ban-user-admin-btn-${user.id}`}
                         onClick={() => {
                           if (confirm(t('users.banConfirm', { username: user.username }))) {
@@ -322,7 +323,7 @@ export default function AdminDashboard({
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>{t('users.ban')}</span>
-                      </button>
+                      </button>}
                     </div>
 
                   </div>

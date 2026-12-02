@@ -6,7 +6,7 @@
  * appel en cours (participants, micro, raccrocher).
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Phone, PhoneOff, Mic, MicOff, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '../i18n/format';
@@ -30,6 +30,8 @@ export default function GroupCallOverlay({
 }: GroupCallOverlayProps) {
   const { t } = useTranslation('calls');
   const [muted, setMuted] = useState(false);
+  // Nouvel appel (ou appel quitte) : le flux micro repart actif.
+  useEffect(() => { setMuted(false); }, [activeGroupId]);
 
   // Invitation entrante (et pas déjà dans cet appel)
   if (invite && invite.groupId !== activeGroupId) {
@@ -61,7 +63,8 @@ export default function GroupCallOverlay({
   const group = groups.find((g) => g.id === activeGroupId);
   // Participants visibles : moi + les pairs connectés.
   const ids = [currentUser.id, ...participantIds];
-  const people = ids.map((id) => allUsers.find((u) => u.id === id)).filter(Boolean) as User[];
+  // Participant inconnu de allUsers : affiche quand meme (coherent avec le compteur).
+  const people = ids.map((id) => allUsers.find((u) => u.id === id) || ({ id, username: t('group.aMember') } as User));
 
   return (
     <div className="fixed inset-0 z-[100] bg-[#0E0E14]/95 backdrop-blur-sm flex flex-col items-center justify-between py-14 animate-fade-in select-none" style={{ paddingTop: 'max(3.5rem, env(safe-area-inset-top))', paddingBottom: 'max(3.5rem, env(safe-area-inset-bottom))' }}>
@@ -78,7 +81,7 @@ export default function GroupCallOverlay({
           <div key={u.id} className="flex flex-col items-center gap-1">
             {u.avatar
               ? <img src={u.avatar} alt={u.username} className="w-16 h-16 rounded-full object-cover ring-2 ring-purple-600/40" referrerPolicy="no-referrer" />
-              : <div className="w-16 h-16 rounded-full bg-purple-700 flex items-center justify-center text-2xl text-white font-bold">{u.username.charAt(0).toUpperCase()}</div>}
+              : <div className="w-16 h-16 rounded-full bg-purple-700 flex items-center justify-center text-2xl text-white font-bold">{(u.username || '?').charAt(0).toUpperCase()}</div>}
             <span className="text-[11px] text-zinc-300 truncate max-w-[70px]">{u.id === currentUser.id ? t('group.you') : u.username}</span>
           </div>
         ))}

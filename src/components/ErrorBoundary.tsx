@@ -51,7 +51,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
         style={{
           position: 'fixed',
           inset: 0,
-          background: '#0E0E14',
+          background: '#14100D',
           color: '#fff',
           display: 'flex',
           flexDirection: 'column',
@@ -84,10 +84,12 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
         >
           {i18n.t('common:reload')}
         </button>
-        <pre
+        {/* Détails techniques réservés au développement (pas de fuite en prod). */}
+        {import.meta.env.DEV && <pre
+          dir="ltr"
           style={{
             fontSize: 11,
-            textAlign: 'left',
+            textAlign: 'start',
             background: 'rgba(255,255,255,0.06)',
             border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: 10,
@@ -101,7 +103,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
         >
           {String(error?.message || error)}
           {info ? `\n${info.split('\n').slice(0, 6).join('\n')}` : ''}
-        </pre>
+        </pre>}
       </div>
     );
   }

@@ -1,4 +1,3 @@
-import { CHAT_DOCUMENT_TYPES, CHAT_FILE_LIMIT } from './chatContent';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -11,6 +10,9 @@ import { CHAT_DOCUMENT_TYPES, CHAT_FILE_LIMIT } from './chatContent';
  * de build peuvent manquer. Gère la progression, un timeout, un réessai
  * automatique et des messages d'erreur explicites.
  */
+
+import i18n from '../i18n';
+import { CHAT_DOCUMENT_TYPES, CHAT_FILE_LIMIT } from './chatContent';
 
 const MAX_BYTES = 10 * 1024 * 1024; // 10 Mo
 const UPLOAD_TIMEOUT_MS = 60_000;
@@ -38,17 +40,22 @@ async function getCloudinaryConfig(): Promise<{ cloudName: string; uploadPreset:
   } catch {
     /* on tombe sur l'erreur ci-dessous */
   }
-  throw new Error(
-    "L'envoi d'images est momentanément indisponible. Réessaie un peu plus tard.",
-  );
+  throw new Error(i18n.t('errors:upload.unavailable'));
 }
+
+/** Erreur passagère (réseau / délai) : un réessai automatique est tenté. */
+class TransientUploadError extends Error {}
+
+type CloudinaryResource = 'image' | 'raw' | 'video';
+
+const VIDEO_TIMEOUT_MS = 120_000;
 
 function postToCloudinary(
   file: File,
   cloudName: string,
   uploadPreset: string,
   onProgress?: (pct: number) => void,
-  resource: 'image' | 'raw' = 'image',
+  resource: CloudinaryResource = 'image',
 ): Promise<string> {
   return new Promise<string>((resolve, reject) => {
     const form = new FormData();
@@ -58,7 +65,7 @@ function postToCloudinary(
 
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/${resource}/upload`);
-    xhr.timeout = UPLOAD_TIMEOUT_MS;
+    xhr.timeout = resource === 'video' ? VIDEO_TIMEOUT_MS : UPLOAD_TIMEOUT_MS;
 
     if (onProgress) {
       xhr.upload.onprogress = (e) => {
@@ -70,58 +77,34 @@ function postToCloudinary(
       try {
         data = JSON.parse(xhr.responseText || '{}');
       } catch {
-        return reject(new Error("L'envoi a échoué. Réessaie dans un instant."));
+        return reject(new Error(i18n.t('errors:upload.failed')));
       }
       if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) {
         resolve(data.secure_url as string);
       } else {
-        reject(new Error("L'envoi a échoué. Réessaie dans un instant."));
+        reject(new Error(i18n.t('errors:upload.failed')));
       }
     };
-    xhr.onerror = () => reject(new Error('Erreur réseau pendant l’envoi de l’image.'));
-    xhr.ontimeout = () => reject(new Error('Délai dépassé pendant l’envoi de l’image.'));
+    xhr.onerror = () => reject(new TransientUploadError(i18n.t('errors:upload.network')));
+    xhr.ontimeout = () => reject(new TransientUploadError(i18n.t('errors:upload.timeout')));
     xhr.send(form);
   });
 }
 
-function postVideoToCloudinary(
+/** Envoi avec un réessai automatique unique en cas d'erreur réseau / délai. */
+async function postWithRetry(
   file: File,
-  cloudName: string,
-  uploadPreset: string,
-  onProgress?: (pct: number) => void,
+  onProgress: ((pct: number) => void) | undefined,
+  resource: CloudinaryResource,
 ): Promise<string> {
-  return new Promise<string>((resolve, reject) => {
-    const form = new FormData();
-    form.append('file', file);
-    form.append('upload_preset', uploadPreset);
-    form.append('folder', 'plume');
-
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/video/upload`);
-    xhr.timeout = 120_000;
-
-    if (onProgress) {
-      xhr.upload.onprogress = (e) => {
-        if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
-      };
-    }
-    xhr.onload = () => {
-      let data: any = {};
-      try {
-        data = JSON.parse(xhr.responseText || '{}');
-      } catch {
-        return reject(new Error("L'envoi a échoué. Réessaie dans un instant."));
-      }
-      if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) {
-        resolve(data.secure_url as string);
-      } else {
-        reject(new Error("L'envoi a échoué. Réessaie dans un instant."));
-      }
-    };
-    xhr.onerror = () => reject(new Error('Erreur réseau pendant l’envoi de la vidéo.'));
-    xhr.ontimeout = () => reject(new Error('Délai dépassé pendant l’envoi de la vidéo.'));
-    xhr.send(form);
-  });
+  const { cloudName, uploadPreset } = await getCloudinaryConfig();
+  try {
+    return await postToCloudinary(file, cloudName, uploadPreset, onProgress, resource);
+  } catch (e) {
+    if (!(e instanceof TransientUploadError)) throw e;
+    onProgress?.(0);
+    return await postToCloudinary(file, cloudName, uploadPreset, onProgress, resource);
+  }
 }
 
 /**
@@ -131,25 +114,15 @@ function postVideoToCloudinary(
  */
 export async function uploadVideoToCloudinary(file: File, onProgress?: (pct: number) => void): Promise<string> {
   if (!file || !(file instanceof Blob)) {
-    throw new Error('Fichier vidéo invalide.');
+    throw new Error(i18n.t('errors:upload.invalidVideo'));
   }
   if (file.type && !file.type.startsWith('video/')) {
-    throw new Error('Le fichier doit être une vidéo.');
+    throw new Error(i18n.t('errors:upload.notVideo'));
   }
   if (file.size > 30 * 1024 * 1024) {
-    throw new Error('La vidéo ne doit pas dépasser 30 Mo.');
+    throw new Error(i18n.t('errors:upload.videoTooLarge'));
   }
-  const { cloudName, uploadPreset } = await getCloudinaryConfig();
-  try {
-    return await postVideoToCloudinary(file, cloudName, uploadPreset, onProgress);
-  } catch (e: any) {
-    const msg = String(e?.message || '');
-    if (/réseau|délai/i.test(msg)) {
-      onProgress?.(0);
-      return await postVideoToCloudinary(file, cloudName, uploadPreset, onProgress);
-    }
-    throw e;
-  }
+  return postWithRetry(file, onProgress, 'video');
 }
 
 /**
@@ -158,23 +131,13 @@ export async function uploadVideoToCloudinary(file: File, onProgress?: (pct: num
  */
 export async function uploadVoiceToCloudinary(blob: Blob, onProgress?: (pct: number) => void): Promise<string> {
   if (!blob || !(blob instanceof Blob)) {
-    throw new Error('Note vocale invalide.');
+    throw new Error(i18n.t('errors:upload.invalidVoice'));
   }
   if (blob.size > 12 * 1024 * 1024) {
-    throw new Error('Note vocale trop longue (12 Mo max).');
+    throw new Error(i18n.t('errors:upload.voiceTooLarge'));
   }
   const file = blob instanceof File ? blob : new File([blob], 'voice.webm', { type: blob.type || 'audio/webm' });
-  const { cloudName, uploadPreset } = await getCloudinaryConfig();
-  try {
-    return await postVideoToCloudinary(file, cloudName, uploadPreset, onProgress);
-  } catch (e: any) {
-    const msg = String(e?.message || '');
-    if (/réseau|délai/i.test(msg)) {
-      onProgress?.(0);
-      return await postVideoToCloudinary(file, cloudName, uploadPreset, onProgress);
-    }
-    throw e;
-  }
+  return postWithRetry(file, onProgress, 'video');
 }
 
 /**
@@ -183,34 +146,22 @@ export async function uploadVoiceToCloudinary(blob: Blob, onProgress?: (pct: num
  */
 export async function uploadImageToCloudinary(file: File, onProgress?: (pct: number) => void): Promise<string> {
   if (!file || !(file instanceof Blob)) {
-    throw new Error('Fichier image invalide.');
+    throw new Error(i18n.t('errors:upload.invalidImage'));
   }
   if (file.type && !file.type.startsWith('image/')) {
-    throw new Error('Le fichier doit être une image.');
+    throw new Error(i18n.t('errors:upload.notImage'));
   }
   if (file.size > MAX_BYTES) {
-    throw new Error('L’image ne doit pas dépasser 10 Mo.');
+    throw new Error(i18n.t('errors:upload.imageTooLarge'));
   }
 
-  const { cloudName, uploadPreset } = await getCloudinaryConfig();
-
-  try {
-    return await postToCloudinary(file, cloudName, uploadPreset, onProgress);
-  } catch (e: any) {
-    // Réessai automatique unique en cas d'erreur réseau / timeout.
-    const msg = String(e?.message || '');
-    if (/réseau|délai/i.test(msg)) {
-      onProgress?.(0);
-      return await postToCloudinary(file, cloudName, uploadPreset, onProgress);
-    }
-    throw e;
-  }
+  return postWithRetry(file, onProgress, 'image');
 }
 
 /** Documents keep their original bytes; the message contains only a validated URL. */
 export async function uploadChatDocument(file: File, onProgress?: (pct: number) => void): Promise<string> {
-  if (!file || !CHAT_DOCUMENT_TYPES.test(file.name)) throw new Error('Choisissez un document PDF, EPUB, TXT, DOCX, ODT, RTF, MD ou CSV.');
-  if (!file.size || file.size > CHAT_FILE_LIMIT) throw new Error('Le fichier doit contenir entre 1 octet et 10 Mo.');
+  if (!file || !CHAT_DOCUMENT_TYPES.test(file.name)) throw new Error(i18n.t('errors:upload.documentType'));
+  if (!file.size || file.size > CHAT_FILE_LIMIT) throw new Error(i18n.t('errors:upload.documentSize'));
   const { cloudName, uploadPreset } = await getCloudinaryConfig();
   return postToCloudinary(file, cloudName, uploadPreset, onProgress, 'raw');
 }

@@ -261,8 +261,8 @@ img, video, canvas, svg {
 .plume-editor:focus { outline: none; }
 
 /* Police adaptée à la dyslexie (lecteur). */
-@font-face { font-family: "OpenDyslexic"; src: url("https://cdn.jsdelivr.net/fontsource/fonts/opendyslexic@latest/latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "OpenDyslexic"; src: url("https://cdn.jsdelivr.net/fontsource/fonts/opendyslexic@latest/latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "OpenDyslexic"; src: url("https://cdn.jsdelivr.net/fontsource/fonts/opendyslexic@5.3.0/latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "OpenDyslexic"; src: url("https://cdn.jsdelivr.net/fontsource/fonts/opendyslexic@5.3.0/latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 
 /* Carnet × Atelier : fond papier en mode clair, titres serif, ombres d'encre. */
 html:not(.dark) body { background: #FAF8FD; color: #241A14; }

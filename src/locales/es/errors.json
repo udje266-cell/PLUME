@@ -1,0 +1,30 @@
+{
+  "api": {
+    "theServer": "el servidor",
+    "timeout": "El servidor ({{target}}) tarda demasiado en responder. Puede que esté arrancando: espera unos 30 s y vuelve a intentarlo.",
+    "unreachable": "No se puede contactar con el servidor ({{target}}). Comprueba tu conexión a internet y vuelve a intentarlo.",
+    "server": "Error del servidor ({{status}})."
+  },
+  "upload": {
+    "unavailable": "El envío de archivos no está disponible por el momento. Inténtalo más tarde.",
+    "failed": "El envío ha fallado. Inténtalo de nuevo en un momento.",
+    "network": "Error de red durante el envío.",
+    "timeout": "Se agotó el tiempo durante el envío.",
+    "invalidImage": "Archivo de imagen no válido.",
+    "notImage": "El archivo debe ser una imagen.",
+    "imageTooLarge": "La imagen no debe superar 10 MB.",
+    "invalidVideo": "Archivo de vídeo no válido.",
+    "notVideo": "El archivo debe ser un vídeo.",
+    "videoTooLarge": "El vídeo no debe superar 30 MB.",
+    "invalidVoice": "Nota de voz no válida.",
+    "voiceTooLarge": "Nota de voz demasiado larga (12 MB máx.).",
+    "documentType": "Elige un documento PDF, EPUB, TXT, DOCX, ODT, RTF, MD o CSV.",
+    "documentSize": "El archivo debe tener entre 1 byte y 10 MB."
+  },
+  "import": {
+    "emptyWord": "El documento de Word parece vacío.",
+    "emptyText": "El archivo de texto parece vacío.",
+    "legacyDoc": "El antiguo formato .doc no es compatible. Guárdalo como .docx desde Word y vuelve a intentarlo.",
+    "unsupported": "Formato no compatible. Formatos aceptados: .docx (Word) y .txt."
+  }
+}

@@ -1,73 +1,9 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * Paramètres > section « PrivacySection ».
  * JSX repris tel quel de l'ancienne modale de ProfileView : l'état et les
  * handlers restent dans ProfileView et arrivent via `ctx` (aucune logique perdue).
  */
-import React from 'react';
-import { 
-  User as UserIcon, 
-  Settings, 
-  Mail, 
-  Calendar, 
-  Sparkles, 
-  PenTool, 
-  BookOpen, 
-  CheckCircle, 
-  Plus, 
-  Users, 
-  Trash2,
-  BookmarkCheck,
-  ShieldAlert,
-  Grid,
-  Heart,
-  Power,
-  Save,
-  Check,
-  Star,
-  Eye,
-  ChevronLeft,
-  BookMarked,
-  Sliders,
-  Edit,
-  Trash,
-  Trophy,
-  Award,
-  Zap,
-  Image as ImageIcon,
-  MoreVertical,
-  ChevronRight,
-  FileText,
-  Lock,
-  KeyRound,
-  X,
-  LogOut,
-  BarChart3,
-  Tag
-} from 'lucide-react';
-import { VerifiedBadge } from '../VerifiedBadge';
-import { levelProgress } from '../../utils/leveling';
-import { User, UserRole, Story, Chapter } from '../../types';
-import LegendaryTrophies from '../LegendaryTrophies';
-import { computePlumePopularity } from '../../utils/plumePopularity';
-import { displayRole } from '../../utils/role';
-import { GENRES } from '../../data';
-import { uploadImageToCloudinary } from '../../utils/uploadImage';
-import { authHeaders, setAuthToken } from '../../utils/auth';
-import { getNotifSettings, saveNotifSettings, notificationPermission, requestNotificationPermission, playNotificationSound, getNotifCategories, saveNotifCategories, type NotifSettings, type NotifType, type NotifCategories, type NotifCategory } from '../../utils/notify';
-import { ensureWebPush } from '../../utils/pwa';
-import {
 
-  getUserStats,
-  generateReaderAchievements,
-  generateAuthorAchievements,
-  countAndEvaluateCertification,
-  realAuthorStats,
-  statsWithRealAuthorData,
-  getAchievementEnigma,
-  UserStats,
-  Achievement
-} from '../../utils/achievements';
 import { useTranslation } from 'react-i18next';
 import type { LegacySettingsCtx } from './types';
 
@@ -92,16 +28,15 @@ export default function PrivacySection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* Profil Privé */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pe-4">
-                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.privateProfile.label')}</label>
+                          <label htmlFor="privacy-switch-1" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.privateProfile.label')}</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">{t('privacy.privateProfile.desc')}</span>
                         </div>
-                        <input 
+                        <input id="privacy-switch-1"  
                           type="checkbox" role="switch"
                           checked={currentUser.privateProfile ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ privateProfile: e.target.checked });
                             setShowStatusToast(e.target.checked ? t('privacy.privateProfile.on') : t('privacy.privateProfile.off'));
-                            setTimeout(() => setShowStatusToast(null), 2550);
                           }}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
                         />
@@ -110,16 +45,15 @@ export default function PrivacySection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* Afficher mes abonnés */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pe-4">
-                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showFollowers.label')}</label>
+                          <label htmlFor="privacy-switch-2" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showFollowers.label')}</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">{t('privacy.showFollowers.desc')}</span>
                         </div>
-                        <input 
+                        <input id="privacy-switch-2"  
                           type="checkbox" role="switch"
                           checked={currentUser.showFollowers ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ showFollowers: e.target.checked });
                             setShowStatusToast(e.target.checked ? t('privacy.showFollowers.on') : t('privacy.showFollowers.off'));
-                            setTimeout(() => setShowStatusToast(null), 2550);
                           }}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
                         />
@@ -128,16 +62,15 @@ export default function PrivacySection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* Afficher mes suivis */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pe-4">
-                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showFollowing.label')}</label>
+                          <label htmlFor="privacy-switch-3" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showFollowing.label')}</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">{t('privacy.showFollowing.desc')}</span>
                         </div>
-                        <input 
+                        <input id="privacy-switch-3"  
                           type="checkbox" role="switch"
                           checked={currentUser.showFollowing ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ showFollowing: e.target.checked });
                             setShowStatusToast(e.target.checked ? t('privacy.showFollowing.on') : t('privacy.showFollowing.off'));
-                            setTimeout(() => setShowStatusToast(null), 2550);
                           }}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
                         />
@@ -146,16 +79,15 @@ export default function PrivacySection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* Afficher mes amis */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pe-4">
-                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showFriends.label')}</label>
+                          <label htmlFor="privacy-switch-4" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showFriends.label')}</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">{t('privacy.showFriends.desc')}</span>
                         </div>
-                        <input 
+                        <input id="privacy-switch-4"  
                           type="checkbox" role="switch"
                           checked={currentUser.showFriends ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ showFriends: e.target.checked });
                             setShowStatusToast(e.target.checked ? t('privacy.showFriends.on') : t('privacy.showFriends.off'));
-                            setTimeout(() => setShowStatusToast(null), 2550);
                           }}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
                         />
@@ -164,16 +96,15 @@ export default function PrivacySection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* Afficher mes mentions */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pe-4">
-                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showMentions.label')}</label>
+                          <label htmlFor="privacy-switch-5" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showMentions.label')}</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">{t('privacy.showMentions.desc')}</span>
                         </div>
-                        <input 
+                        <input id="privacy-switch-5"  
                           type="checkbox" role="switch"
                           checked={currentUser.showMentions ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ showMentions: e.target.checked });
                             setShowStatusToast(e.target.checked ? t('privacy.showMentions.on') : t('privacy.showMentions.off'));
-                            setTimeout(() => setShowStatusToast(null), 2550);
                           }}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
                         />
@@ -182,16 +113,15 @@ export default function PrivacySection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* Afficher le nombre de livres lus */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pe-4">
-                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showBooksRead.label')}</label>
+                          <label htmlFor="privacy-switch-6" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showBooksRead.label')}</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">{t('privacy.showBooksRead.desc')}</span>
                         </div>
-                        <input 
+                        <input id="privacy-switch-6"  
                           type="checkbox" role="switch"
                           checked={currentUser.showBooksRead ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ showBooksRead: e.target.checked });
                             setShowStatusToast(e.target.checked ? t('privacy.showBooksRead.on') : t('privacy.showBooksRead.off'));
-                            setTimeout(() => setShowStatusToast(null), 2550);
                           }}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
                         />
@@ -200,16 +130,15 @@ export default function PrivacySection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* Afficher le nombre de livres écrits */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pe-4">
-                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showBooksWritten.label')}</label>
+                          <label htmlFor="privacy-switch-7" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showBooksWritten.label')}</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">{t('privacy.showBooksWritten.desc')}</span>
                         </div>
-                        <input 
+                        <input id="privacy-switch-7"  
                           type="checkbox" role="switch"
                           checked={currentUser.showBooksWritten ?? false}
                           onChange={(e) => {
                             onUpdateProfile({ showBooksWritten: e.target.checked });
                             setShowStatusToast(e.target.checked ? t('privacy.showBooksWritten.on') : t('privacy.showBooksWritten.off'));
-                            setTimeout(() => setShowStatusToast(null), 2550);
                           }}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
                         />
@@ -218,16 +147,15 @@ export default function PrivacySection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* Afficher le palmarès / les niveaux */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pe-4">
-                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showPalmares.label')}</label>
+                          <label htmlFor="privacy-switch-8" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showPalmares.label')}</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">{t('privacy.showPalmares.desc')}</span>
                         </div>
-                        <input
+                        <input id="privacy-switch-8" 
                           type="checkbox" role="switch"
                           checked={currentUser.showPalmares ?? true}
                           onChange={(e) => {
                             onUpdateProfile({ showPalmares: e.target.checked });
                             setShowStatusToast(e.target.checked ? t('privacy.showPalmares.on') : t('privacy.showPalmares.off'));
-                            setTimeout(() => setShowStatusToast(null), 2550);
                           }}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
                         />
@@ -236,16 +164,15 @@ export default function PrivacySection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* Afficher mon sexe */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pe-4">
-                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showGender.label')}</label>
+                          <label htmlFor="privacy-switch-9" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showGender.label')}</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">{t('privacy.showGender.desc')}</span>
                         </div>
-                        <input
+                        <input id="privacy-switch-9" 
                           type="checkbox" role="switch"
                           checked={currentUser.showGender ?? true}
                           onChange={(e) => {
                             onUpdateProfile({ showGender: e.target.checked });
                             setShowStatusToast(e.target.checked ? t('privacy.showGender.on') : t('privacy.showGender.off'));
-                            setTimeout(() => setShowStatusToast(null), 2550);
                           }}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
                         />
@@ -255,16 +182,15 @@ export default function PrivacySection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {(currentUser.role === 'Auteur' || currentUser.role === 'Administrateur') && (
                         <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                           <div className="space-y-0.5 pe-4">
-                            <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showPlumePopularity.label')}</label>
+                            <label htmlFor="privacy-switch-10" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showPlumePopularity.label')}</label>
                             <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">{t('privacy.showPlumePopularity.desc')}</span>
                           </div>
-                          <input
+                          <input id="privacy-switch-10" 
                             type="checkbox" role="switch"
                             checked={currentUser.showPlumePopularity ?? true}
                             onChange={(e) => {
                               onUpdateProfile({ showPlumePopularity: e.target.checked });
                               setShowStatusToast(e.target.checked ? t('privacy.showPlumePopularity.on') : t('privacy.showPlumePopularity.off'));
-                              setTimeout(() => setShowStatusToast(null), 2550);
                             }}
                             className="appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
                           />
@@ -274,16 +200,15 @@ export default function PrivacySection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* Vitrine des succès (étagère à trophées) */}
                       <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#CDBFAE] dark:border-[#3A2F27]">
                         <div className="space-y-0.5 pe-4">
-                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showcase.label')}</label>
+                          <label htmlFor="privacy-switch-11" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.showcase.label')}</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">{t('privacy.showcase.desc')}</span>
                         </div>
-                        <input
+                        <input id="privacy-switch-11" 
                           type="checkbox" role="switch"
                           checked={showcaseEnabled}
                           onChange={(e) => {
                             toggleShowcaseEnabled(e.target.checked);
                             setShowStatusToast(e.target.checked ? t('privacy.showcase.on') : t('privacy.showcase.off'));
-                            setTimeout(() => setShowStatusToast(null), 2550);
                           }}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
                         />
@@ -292,16 +217,15 @@ export default function PrivacySection({ ctx }: { ctx: LegacySettingsCtx }) {
                       {/* Messages Privés */}
                       <div className="flex items-center justify-between pb-3 border-b border-[#F5F2FD] dark:border-[#14100D]">
                         <div className="space-y-0.5 pe-4">
-                          <label className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.allowMessages.label')}</label>
+                          <label htmlFor="privacy-switch-12" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('privacy.allowMessages.label')}</label>
                           <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">{t('privacy.allowMessages.desc')}</span>
                         </div>
-                        <input 
+                        <input id="privacy-switch-12"  
                           type="checkbox" role="switch"
                           checked={currentUser.allowMessages ?? true}
                           onChange={(e) => {
                             onUpdateProfile({ allowMessages: e.target.checked });
                             setShowStatusToast(e.target.checked ? t('privacy.allowMessages.on') : t('privacy.allowMessages.off'));
-                            setTimeout(() => setShowStatusToast(null), 2550);
                           }}
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
                         />
@@ -315,7 +239,6 @@ export default function PrivacySection({ ctx }: { ctx: LegacySettingsCtx }) {
                           onChange={(e) => {
                             onUpdateProfile({ whoCanFollow: e.target.value });
                             setShowStatusToast(t('privacy.followSaved'));
-                            setTimeout(() => setShowStatusToast(null), 2550);
                           }}
                           className="w-full bg-white dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] text-xs px-3 py-2 rounded-xl text-[#14100D] dark:text-[#ECE7F3] focus:outline-none focus:border-[#7C3AED]"
                         >
@@ -332,7 +255,6 @@ export default function PrivacySection({ ctx }: { ctx: LegacySettingsCtx }) {
                           onChange={(e) => {
                             onUpdateProfile({ whoCanComment: e.target.value });
                             setShowStatusToast(t('privacy.commentSaved'));
-                            setTimeout(() => setShowStatusToast(null), 2550);
                           }}
                           className="w-full bg-white dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] text-xs px-3 py-2 rounded-xl text-[#14100D] dark:text-[#ECE7F3] focus:outline-none focus:border-[#7C3AED]"
                         >

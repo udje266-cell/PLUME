@@ -45,7 +45,8 @@
     "sending": "Envoi de la note vocale…",
     "recording": "Enregistrement… {{time}}",
     "send": "Envoyer la note vocale",
-    "record": "Enregistrer une note vocale"
+    "record": "Enregistrer une note vocale",
+    "partnerRecording": "{{name}} enregistre un audio…"
   },
   "bg": {
     "title": "Fond de la discussion",
@@ -89,7 +90,8 @@
     "noMatch": "Aucun club public ne correspond à « {{query}} ».",
     "joined": "Rejoint",
     "request": "Demander",
-    "join": "Rejoindre"
+    "join": "Rejoindre",
+    "pending": "Demande envoyée"
   },
   "errors": {
     "network": "Erreur réseau.",

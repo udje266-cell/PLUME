@@ -136,7 +136,7 @@ const REAL_SOUND_URLS: Partial<Record<SoundscapeType, string>> = {
   forest: 'https://assets.mixkit.co/active_storage/sfx/2472/2472-preview.mp3',   // Morning birds
   ocean: 'https://assets.mixkit.co/active_storage/sfx/3126/3126-preview.mp3',    // Water flowing ambience loop
   breeze: 'https://assets.mixkit.co/active_storage/sfx/2658/2658-preview.mp3',   // Wind blowing ambience
-  library: 'https://assets.mixkit.co/active_storage/sfx/2414/2414-preview.mp3',  // Night forest with insects (ambiance feutrée)
+  library: 'https://assets.mixkit.co/active_storage/sfx/2414/2414-preview.mp3',  // Ambiance nocturne feutree (pas de vrai son de bibliotheque chez Mixkit)
 };
 type FontStyleType = 'sans' | 'serif' | 'classic' | 'mono';
 type LineSpacingType = 'tight' | 'normal' | 'loose';
@@ -488,7 +488,8 @@ export default function ReadingView({
   // en cours de lecture (taille, thème, interligne, police) était PERDU en
   // fermant le livre — il fallait tout re-régler à chaque session.
   const readingPrefsKey = `plume_reading_prefs_${currentUser.id}`;
-  const rawSaved = ((): any => { try { return JSON.parse(localStorage.getItem(readingPrefsKey) || '{}') || {}; } catch { return {}; } })();
+  // Lu une seule fois (au montage) : n'est utile qu'aux initialiseurs d'etat.
+  const [rawSaved] = useState<any>(() => { try { return JSON.parse(localStorage.getItem(readingPrefsKey) || '{}') || {}; } catch { return {}; } });
   // Préférences d'affichage (thème, police, mise en page, défilement…),
   // validées et migrées depuis l'ancien format (fontStyle/lineSpacing/readingTheme).
   const [prefs, setPrefsState] = useState<ReaderPrefs>(() => sanitizeReaderPrefs(rawSaved, {
@@ -542,6 +543,9 @@ export default function ReadingView({
   // Clé = `${chapterId}:${paragraphIndex}`. Chargées une fois pour le récit.
   type Annotation = { id?: string; color?: string | null; note?: string | null };
   const [annotations, setAnnotations] = useState<Record<string, Annotation>>({});
+  // Miroir synchrone (lu par saveAnnotation pour eviter les closures perimees).
+  const annotationsRef = useRef(annotations);
+  annotationsRef.current = annotations;
   const [noteEditor, setNoteEditor] = useState<{ idx: number; value: string } | null>(null);
   const HIGHLIGHT_COLOR = '#fbbf24'; // ambre doux
   const annKey = (chapterId: string, idx: number) => `${chapterId}:${idx}`;
@@ -565,23 +569,35 @@ export default function ReadingView({
   const saveAnnotation = (idx: number, next: { color?: string | null; note?: string | null }) => {
     const chapterId = activeChapter.id;
     const key = annKey(chapterId, idx);
-    const cur = annotations[key] || {};
+    // Lecture via ref : deux clics rapides (surlignage + note) ne s'ecrasent plus.
+    const previous = annotationsRef.current[key];
+    const cur = previous || {};
     const color = next.color !== undefined ? next.color : (cur.color ?? null);
     const note = next.note !== undefined ? next.note : (cur.note ?? null);
     setAnnotations((prev) => {
       const n = { ...prev };
       if (!color && !note) delete n[key];
       else n[key] = { ...cur, color, note };
+      annotationsRef.current = n;
       return n;
     });
+    const rollback = () => {
+      setAnnotations((prev) => {
+        const n = { ...prev };
+        if (previous) n[key] = previous; else delete n[key];
+        annotationsRef.current = n;
+        return n;
+      });
+      showToast(t('toast.syncFailed'), 'error');
+    };
     fetch('/api/me/annotations', {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ storyId: story.id, chapterId, paragraphIndex: idx, color, note }),
     })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => { if (!r.ok) throw new Error(`annotation ${r.status}`); return r.json(); })
       .then((row) => { if (row && row.id) setAnnotations((prev) => (prev[key] ? { ...prev, [key]: { ...prev[key], id: row.id } } : prev)); })
-      .catch(() => {});
+      .catch(rollback);
   };
   const toggleHighlight = (idx: number) => {
     const cur = annotations[annKey(activeChapter.id, idx)];
@@ -597,6 +613,8 @@ export default function ReadingView({
   });
   // content → id serveur, pour pouvoir supprimer une citation côté serveur.
   const quoteIdsRef = useRef<Record<string, string>>({});
+  // Citations retirees avant le retour de leur POST : supprimees des que l'id arrive.
+  const pendingQuoteDeletesRef = useRef<Set<string>>(new Set());
 
   // Hydratation serveur (une fois) : fusionne les citations du compte et pousse
   // celles que le serveur ne connaît pas encore (migration douce).
@@ -759,7 +777,14 @@ export default function ReadingView({
     soundSynthRef.current?.stop();
     spatialRef.current?.stop();
     spatialRef.current = null;
-    if (audioElRef.current) { audioElRef.current.pause(); audioElRef.current = null; }
+    if (audioElRef.current) {
+      const old = audioElRef.current;
+      // Detache l'ancienne source : un onerror tardif ne doit plus relancer son ambiance.
+      old.onerror = null;
+      old.pause();
+      old.src = '';
+      audioElRef.current = null;
+    }
 
     if (activeSoundscape === 'none') return;
 
@@ -772,9 +797,11 @@ export default function ReadingView({
       a.loop = true;
       a.src = url;
       const fallbackToSynth = () => {
+        // Ambiance deja quittee : ne rien toucher (spatialRef appartient a la nouvelle source).
+        if (audioElRef.current !== a) return;
         spatialRef.current?.stop();
         spatialRef.current = null;
-        if (audioElRef.current === a) audioElRef.current = null;
+        audioElRef.current = null;
         soundSynthRef.current?.start(activeSoundscape, soundVolume);
       };
       a.onerror = fallbackToSynth;
@@ -1177,7 +1204,7 @@ export default function ReadingView({
     const timers: any[] = [];
     (async () => {
       try {
-        const res = await fetch(`/api/me/progress/${story.id}`, { headers: authHeaders() });
+        const res = await fetch(`/api/me/progress/${encodeURIComponent(story.id)}`, { headers: authHeaders() });
         if (!res.ok || cancelled) return;
         const sp = await res.json();
         if (!sp || !sp.chapterId) return;
@@ -1250,12 +1277,12 @@ export default function ReadingView({
     if (el) {
       const rect = el.getBoundingClientRect();
       const targetY = window.innerHeight * 0.35; // Position cible à 35% de la hauteur de l'écran
-      const targetScrollTop = window.scrollY + rect.top - targetY;
-      
-      window.scrollTo({
-        top: targetScrollTop,
-        behavior: 'smooth'
-      });
+      const scroller = getScrollParent(readerRootRef.current);
+      if (scroller) {
+        scroller.scrollTo({ top: scroller.scrollTop + rect.top - targetY, behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: window.scrollY + rect.top - targetY, behavior: 'smooth' });
+      }
     }
 
     clickScrollTimeoutRef.current = setTimeout(() => {
@@ -1669,7 +1696,9 @@ export default function ReadingView({
       const serverId = quoteIdsRef.current[stripped];
       if (serverId) {
         delete quoteIdsRef.current[stripped];
-        fetch(`/api/me/quotes/${serverId}`, { method: 'DELETE', headers: authHeaders() }).catch(() => {});
+        fetch(`/api/me/quotes/${encodeURIComponent(serverId)}`, { method: 'DELETE', headers: authHeaders() }).catch(() => {});
+      } else {
+        pendingQuoteDeletesRef.current.add(stripped);
       }
     } else {
       setSavedQuotes(prev => [...prev, stripped]);
@@ -1679,8 +1708,16 @@ export default function ReadingView({
         body: JSON.stringify({ content: stripped, storyId: story.id, chapterId: activeChapter?.id, storyTitle: story.title, author: story.authorName }),
       })
         .then((res) => (res.ok ? res.json() : null))
-        .then((q) => { if (q) quoteIdsRef.current[stripped] = q.id; })
+        .then((q) => {
+          if (!q) return;
+          if (pendingQuoteDeletesRef.current.delete(stripped)) {
+            fetch(`/api/me/quotes/${encodeURIComponent(q.id)}`, { method: 'DELETE', headers: authHeaders() }).catch(() => {});
+            return;
+          }
+          quoteIdsRef.current[stripped] = q.id;
+        })
         .catch(() => {});
+      pendingQuoteDeletesRef.current.delete(stripped);
       showToast(t('toast.quoteSaved'));
     }
   };
@@ -1699,13 +1736,18 @@ export default function ReadingView({
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ storyId: story.id, chapterId: activeChapter.id, paragraphIndex: index }),
     })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => { if (!r.ok) throw new Error(`passage-like ${r.status}`); return r.json(); })
       .then((d) => {
         if (!d) return;
         setLikedPassagesMe(prev => ({ ...prev, [key]: !!d.liked }));
         setPassageLikes(prev => ({ ...prev, [key]: d.count }));
       })
-      .catch(() => {});
+      .catch(() => {
+        // Retour arriere de la mise a jour optimiste.
+        setLikedPassagesMe(prev => ({ ...prev, [key]: !!wasLiked }));
+        setPassageLikes(prev => ({ ...prev, [key]: Math.max(0, (prev[key] || 0) + (wasLiked ? 1 : -1)) }));
+        showToast(t('toast.syncFailed'), 'error');
+      });
   };
 
 
@@ -2028,7 +2070,7 @@ export default function ReadingView({
     try {
       drawPlumeCard(previewCanvas);
 
-      const fileName = `plume_citation_${story.title.toLowerCase().replace(/[^a-z0-9]/g, '_')}.png`;
+      const fileName = `plume_citation_${story.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_')}.png`;
 
       // ── APPLICATION NATIVE (Android/iOS via Capacitor) ────────────────────
       // On ECRIT le PNG sur l'appareil (Filesystem) puis on l'ENREGISTRE
@@ -2290,7 +2332,7 @@ export default function ReadingView({
               <StickyNote className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
               <h3 className="font-serif text-[20px] font-bold tracking-[-0.02em]">{t('note.title')}</h3>
               <span className="plume-hand text-[18px] text-[#9B78EA] -rotate-2">{t('note.private')}</span>
-              <button onClick={() => setNoteEditor(null)} className="ms-auto p-1 text-gray-400 hover:text-gray-700 dark:hover:text-white"><X className="w-4 h-4" /></button>
+              <button onClick={() => setNoteEditor(null)} aria-label={t('common:close')} className="ms-auto p-1 text-[#9A8F86] hover:text-[#241A14] dark:hover:text-[#F1E8DA]"><X className="w-4 h-4" /></button>
             </div>
             <textarea
               value={noteEditor.value}
@@ -2437,14 +2479,14 @@ export default function ReadingView({
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setCommentParagraph(pIdx); setIsCommentsOpen(true); }}
-                        aria-label={n ? t('para.viewComments', { count: n }) : t('para.comment')}
+                        aria-label={n ? t('para.viewComments', { count: formatNumber(n) }) : t('para.comment')}
                         className="absolute end-0 top-1 flex flex-col items-center gap-0.5"
                         style={{ opacity: n ? 1 : (isPFocus ? 0.7 : 0.22) }}
                       >
                         <span className="w-6 h-6 rounded-full flex items-center justify-center" style={{ background: n ? T.accent : T.surface, color: n ? '#fff' : T.muted }}>
                           <MessageCircle className="w-3.5 h-3.5" />
                         </span>
-                        {n > 0 && <span className="text-[10px] font-bold leading-none" style={{ color: T.muted }}>{n}</span>}
+                        {n > 0 && <span className="text-[10px] font-bold leading-none" style={{ color: T.muted }}>{formatNumber(n)}</span>}
                       </button>
                     );
                   })()}
@@ -2718,7 +2760,7 @@ export default function ReadingView({
                       {story.authorName}
                     </span>
                     {story.authorVerified && (
-                      <span className="bg-blue-500 text-white rounded-full p-0.5 text-[8px] font-bold">✓</span>
+                      <span className="bg-[#7C3AED] text-white rounded-full p-0.5 text-[8px] font-bold">✓</span>
                     )}
                   </div>
                   <p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] font-sans font-medium mt-0.5">{t('author.genre', { genre: labelGenre(story.genre) })}</p>
@@ -2759,7 +2801,7 @@ export default function ReadingView({
                   title={isLiked ? t('actions.unlike') : t('actions.like')}
                 >
                   <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-[#7C3AED] text-[#7C3AED]' : ''}`} />
-                  <span>{story.likes || 0}</span>
+                  <span>{formatNumber(story.likes || 0)}</span>
                 </button>
 
                 <button
@@ -2773,7 +2815,7 @@ export default function ReadingView({
                   title={isFavorited ? t('actions.unfavorite') : t('actions.favorite')}
                 >
                   <Star className={`w-3.5 h-3.5 ${isFavorited ? 'fill-[#7C3AED] text-[#7C3AED]' : ''}`} />
-                  <span>{story.favoritesCount || 0}</span>
+                  <span>{formatNumber(story.favoritesCount || 0)}</span>
                 </button>
 
                 {/* Notation 1 à 5 (moyenne réelle recalculée côté serveur) */}
@@ -2786,7 +2828,7 @@ export default function ReadingView({
                       className="cursor-pointer leading-none"
                       title={t('actions.rateN', { n })}
                     >
-                      <Star className={`w-3.5 h-3.5 ${n <= userRating ? 'fill-[#EBE4FB] text-[#241A14] dark:text-[#EBE4FB]' : 'text-[#8A7A68] hover:text-[#EBE4FB]'}`} />
+                      <Star className={`w-3.5 h-3.5 ${n <= userRating ? 'fill-[#F5B941] text-[#F5B941]' : 'text-[#8A7A68] hover:text-[#EBE4FB]'}`} />
                     </button>
                   ))}
                   <span className="text-[12px] font-extrabold text-[#6B5A48] dark:text-[#B8A992] ms-1 whitespace-nowrap">{formatNumber(story.rating || 0, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
@@ -2853,7 +2895,7 @@ export default function ReadingView({
                 className="flex items-center justify-center space-x-2 min-h-[48px] px-4 bg-[#FBF7EF] dark:bg-[#1E1814] hover:bg-[#EFE6D6] dark:hover:bg-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-full text-[13px] font-extrabold transition-all cursor-pointer"
               >
                 <BookOpen className="w-4 h-4" />
-                <span>{t('bottom.index', { count: story.chapters.length })}</span>
+                <span>{t('bottom.index', { count: formatNumber(story.chapters.length) })}</span>
               </button>
               
               <button
@@ -2862,7 +2904,7 @@ export default function ReadingView({
                 className="flex items-center justify-center space-x-2 min-h-[48px] px-4 bg-[#9B78EA] text-[#241A14] border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] rounded-full text-[13px] font-extrabold transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>{t('bottom.comments', { count: chapterComments.length })}</span>
+                <span>{t('bottom.comments', { count: formatNumber(chapterComments.length) })}</span>
               </button>
             </div>
           )}
@@ -2887,12 +2929,12 @@ export default function ReadingView({
               <div className="min-w-0 flex-1 text-start">
                 <span className="plume-hand text-[18px] text-[#6A2FCF] dark:text-[#9B78EA] -rotate-1 inline-block leading-none">{commentParagraph === null ? t('comments.aboutChapter') : t('comments.paragraphN', { n: commentParagraph + 1 })}</span>
                 <h3 className="font-serif font-bold text-[22px] tracking-[-0.03em] mt-0.5">
-                  {t('comments.title', { count: drawerComments.length })}
+                  {t('comments.title', { count: formatNumber(drawerComments.length) })}
                 </h3>
                 {commentParagraph !== null && (
                   <>
                     <p className="text-[13px] font-serif text-[#6B5A48] dark:text-[#B8A992] mt-1 line-clamp-2 italic max-w-xs">« {plainFromHtml(paragraphs[commentParagraph]?.html || '').slice(0, 140)} »</p>
-                    <button onClick={() => { setCommentParagraph(null); setActiveReplyBox(null); }} className="text-[13px] font-bold text-[#7C3AED] dark:text-[#B9A2F1] underline underline-offset-4 mt-1">{t('comments.viewAll', { count: chapterComments.length })}</button>
+                    <button onClick={() => { setCommentParagraph(null); setActiveReplyBox(null); }} className="text-[13px] font-bold text-[#7C3AED] dark:text-[#B9A2F1] underline underline-offset-4 mt-1">{t('comments.viewAll', { count: formatNumber(chapterComments.length) })}</button>
                   </>
                 )}
               </div>
@@ -3066,7 +3108,7 @@ export default function ReadingView({
               <div className="text-start">
                 <span className="plume-hand text-[18px] text-[#6A2FCF] dark:text-[#9B78EA] -rotate-1 inline-block leading-none">{t('toc.subtitle')}</span>
                 <h3 className="font-serif font-bold text-[22px] tracking-[-0.03em] mt-0.5">
-                  {t('toc.title', { count: story.chapters.length })}
+                  {t('toc.title', { count: formatNumber(story.chapters.length) })}
                 </h3>
               </div>
               
@@ -3320,9 +3362,14 @@ export default function ReadingView({
                   </button>
 
                   <button
-                    onClick={() => {
-                      navigator.clipboard.writeText(`« ${lyricText} »\n— ${story.title.toUpperCase()} (${t('card.byAuthor', { author: story.authorName })})`);
-                      showToast(t('toast.quoteCopied'));
+                    onClick={async () => {
+                      try {
+                        if (!navigator.clipboard) throw new Error('clipboard unavailable');
+                        await navigator.clipboard.writeText(`« ${lyricText} »\n— ${story.title.toUpperCase()} (${t('card.byAuthor', { author: story.authorName })})`);
+                        showToast(t('toast.quoteCopied'));
+                      } catch {
+                        showToast(t('toast.copyFailed'), 'error');
+                      }
                     }}
                     className="w-11 h-11 shrink-0 flex items-center justify-center bg-[#EBE4FB] hover:bg-[#D7C9F7] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA] rounded-full transition cursor-pointer"
                     title={t('card.copy')}

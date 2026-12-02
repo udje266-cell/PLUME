@@ -206,7 +206,7 @@ export default function WriteView({
   // lieu de renvoyer brutalement à l'accueil (voire de quitter l'app).
   useAndroidBack(() => {
     if (editingChapterInStory) return false; // l'éditeur immersif gère son propre retour
-    if (coverImageSrc) { setCoverImageSrc(null); return true; } // modal de rognage
+    if (coverImageSrc) { URL.revokeObjectURL(coverImageSrc); setCoverImageSrc(null); return true; } // modal de rognage
     if (storyToDelete) { setStoryToDelete(null); return true; } // modal de suppression
     if (expandedMenuStoryId) { setExpandedMenuStoryId(null); return true; }
     if (managingStoryChapters) { setManagingStoryChapters(null); return true; }
@@ -479,6 +479,10 @@ export default function WriteView({
         } else {
           onCreateStory(newStory);
         }
+      } catch (err: unknown) {
+        // Échec serveur : le formulaire reste ouvert, on explique pourquoi.
+        alert(t('form.createFailed', { reason: (err as Error)?.message || '' }));
+        return;
       } finally {
         setCreatingBusy(false);
       }
@@ -547,7 +551,7 @@ export default function WriteView({
   // l'ID brut du chapitre).
   const commentLocationLabel = (c: Comment): string => {
     const story = userStories.find(s => s.id === c.storyId);
-    if (!story) return 'Œuvre';
+    if (!story) return t('location.work');
     const idx = story.chapters.findIndex(ch => ch.id === c.chapterId);
     if (idx >= 0) {
       const chTitle = story.chapters[idx].title?.trim();
@@ -1083,7 +1087,7 @@ export default function WriteView({
                           <ul className="mt-1.5 space-y-0.5 max-h-28 overflow-y-auto">
                             {importPreview.split.slice(0, 8).map((c, i) => (
                               <li key={i} className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
-                                {i + 1}. {c.title || `Chapitre ${i + 1}`}
+                                {i + 1}. {c.title || t('location.chapter', { n: i + 1 })}
                               </li>
                             ))}
                             {importPreview.split.length > 8 && <li className="text-[10px] text-gray-400">…</li>}
@@ -1142,7 +1146,7 @@ export default function WriteView({
                       </div>
                       {!showTomeInput && (
                         <button
-                          onClick={() => { setShowTomeInput(true); setTomeTitleInput(`Tome ${tomes.length + 1}`); }}
+                          onClick={() => { setShowTomeInput(true); setTomeTitleInput(t('tomes.defaultTitle', { n: tomes.length + 1 })); }}
                           className="min-h-[44px] px-3 rounded-full bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] dark:bg-[#B9A2F1] dark:text-[#14100D] text-[12px] font-extrabold flex items-center gap-1.5 shrink-0"
                         >
                           <Plus className="w-3.5 h-3.5" /> {t('tomes.add')}
@@ -1411,7 +1415,7 @@ export default function WriteView({
                         <Eye className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
                       </div>
                       <div>
-                        <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">{totalReads}</p>
+                        <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">{formatNumber(totalReads)}</p>
                         <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5">{t('stats.readsDesc')}</p>
                       </div>
                     </div>
@@ -1423,7 +1427,7 @@ export default function WriteView({
                         <Compass className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
                       </div>
                       <div>
-                        <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">{totalViews}</p>
+                        <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">{formatNumber(totalViews)}</p>
                         <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5">{t('stats.viewsDesc')}</p>
                       </div>
                     </div>
@@ -1447,7 +1451,7 @@ export default function WriteView({
                       </div>
                       <div>
                         <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">
-                          {userStories.reduce((acc, st) => acc + (st.favoritesCount || 0), 0)}
+                          {formatNumber(userStories.reduce((acc, st) => acc + (st.favoritesCount || 0), 0))}
                         </p>
                         <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5">{t('stats.favoritesDesc')}</p>
                       </div>
@@ -1553,7 +1557,7 @@ export default function WriteView({
                         );
                       })}
                       <p className="text-[9px] text-gray-400 italic">
-                        <Trans t={t} i18nKey="funnel.legend" components={{ b: <span className="text-[#C2412A] font-bold" /> }} />
+                        <Trans t={t} i18nKey="funnel.legend" components={{ b: <span className="text-[#9B78EA] font-bold" /> }} />
                       </p>
                     </div>
                   )}
@@ -1776,7 +1780,7 @@ export default function WriteView({
                                 
                                 <div className="flex items-center gap-1.5 text-[12px] text-[#6B5A48] dark:text-[#B8A992] pt-1">
                                   <Eye className="w-3.5 h-3.5 flex-shrink-0" />
-                                  <span>{story.reads} lectures</span>
+                                  <span>{t('resonance.reads', { count: formatNumber(story.reads || 0) })}</span>
                                 </div>
                               </div>
 

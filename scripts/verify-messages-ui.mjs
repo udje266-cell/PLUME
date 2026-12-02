@@ -3,6 +3,7 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
+import { DEV_JWT_SECRET } from './devJwtSecret.mjs';
 import assert from 'node:assert/strict';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
@@ -11,7 +12,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(process.env.DATABASE_URL).hos
 const db=new PrismaClient(),prefix='messages-ui-'+Date.now(),suffix=prefix.slice(-5);
 const ids=Object.fromEntries(['me','hyde','chlo','request','request2','outgoing','read','friend'].map(name=>[name,prefix+'-'+name]));
 const names={me:'Lucie'+suffix,hyde:'hyde'+suffix,chlo:'Chlo03'+suffix,request:'Éla'+suffix,request2:'Noé'+suffix,outgoing:'Clara'+suffix,read:'Sacha'+suffix,friend:'Amie'+suffix};
-const tokenFor=userId=>jwt.sign({userId},process.env.JWT_SECRET||'plume_secret_dev_change_later',{expiresIn:'15m'});
+const tokenFor=userId=>jwt.sign({userId},DEV_JWT_SECRET,{expiresIn:'15m'});
 const api=async(userId,method,path,body)=>{const response=await fetch(base+path,{method,headers:{Authorization:'Bearer '+tokenFor(userId),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});assert(response.ok,`${method} ${path}: ${response.status} ${await response.clone().text()}`);return response.status===204?null:response.json();};
 let browser;
 try {

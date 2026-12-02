@@ -59,3 +59,13 @@ export function removeDownload(storyId: string): void {
 export function getDownloadedBook(storyId: string): Story | null {
   return getDownloadedBooks().find((b) => b.id === storyId) || null;
 }
+
+/** Efface tous les téléchargements (à la déconnexion : clé globale, non liée au compte). */
+export function clearDownloadedBooks(): void {
+  try {
+    localStorage.removeItem(KEY);
+    window.dispatchEvent(new Event('plume-offline-changed'));
+  } catch {
+    /* ignore */
+  }
+}

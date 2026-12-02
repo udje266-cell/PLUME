@@ -148,7 +148,8 @@ export function resolveBookProgress(
       percent,
       chapterIndex: ci,
       chapterFraction: clamp01(read / count),
-      paragraphIndex: local.paragraphIndex ?? Math.min(count - 1, Math.round(read)),
+      // Borné : le chapitre a pu raccourcir depuis la sauvegarde locale.
+      paragraphIndex: Math.max(0, Math.min(count - 1, local.paragraphIndex ?? Math.round(read))),
       updatedAt: local.updatedAt,
       source: 'local',
     };

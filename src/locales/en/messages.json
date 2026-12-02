@@ -45,7 +45,8 @@
     "sending": "Sending voice note…",
     "recording": "Recording… {{time}}",
     "send": "Send voice note",
-    "record": "Record a voice note"
+    "record": "Record a voice note",
+    "partnerRecording": "{{name}} is recording audio…"
   },
   "bg": {
     "title": "Chat background",
@@ -89,7 +90,8 @@
     "noMatch": "No public club matches “{{query}}”.",
     "joined": "Joined",
     "request": "Request",
-    "join": "Join"
+    "join": "Join",
+    "pending": "Requested"
   },
   "errors": {
     "network": "Network error.",

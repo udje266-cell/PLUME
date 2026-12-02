@@ -9,7 +9,9 @@
     "imageLoadFailed": "Não foi possível carregar esta imagem como fundo do PlumeCard.",
     "cardSavedGallery": "PlumeCard salvo na sua galeria 🖼️",
     "cardSaveFailed": "Não foi possível salvar o PlumeCard. Tente novamente em instantes.",
-    "quoteCopied": "Citação copiada para a área de transferência!"
+    "quoteCopied": "Citação copiada para a área de transferência!",
+    "copyFailed": "Não foi possível copiar a citação.",
+    "syncFailed": "Ação não guardada (ligação?). Tenta novamente."
   },
   "card": {
     "watermark": "PLUME • CITAÇÃO DO ARQUIPÉLAGO",
@@ -252,6 +254,8 @@
     },
     "spatial": "Som imersivo 3D",
     "spatialHint": "Para fones de ouvido.",
-    "localNote": "Seus ajustes ficam neste aparelho, online ou offline."
+    "localNote": "Seus ajustes ficam neste aparelho, online ou offline.",
+    "fontSmaller": "Diminuir o tamanho do texto",
+    "fontLarger": "Aumentar o tamanho do texto"
   }
 }

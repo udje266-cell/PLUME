@@ -11,6 +11,7 @@
 
 import { Capacitor } from '@capacitor/core';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
+import { authHeaders } from './auth';
 
 function isNative(): boolean {
   try { return Capacitor.isNativePlatform(); } catch { return false; }
@@ -70,7 +71,12 @@ export function loadVoices(): Promise<SpeechSynthesisVoice[]> {
   if (immediate && immediate.length) return Promise.resolve(immediate);
   return new Promise((resolve) => {
     let done = false;
-    const finish = () => { if (done) return; done = true; resolve(synth.getVoices()); };
+    const finish = () => {
+      if (done) return;
+      done = true;
+      try { synth.removeEventListener('voiceschanged', finish); } catch { /* vieux WebView */ }
+      resolve(synth.getVoices());
+    };
     try { synth.addEventListener('voiceschanged', finish); } catch { /* vieux WebView */ }
     setTimeout(finish, 1200);
   });
@@ -174,7 +180,9 @@ export function unlockNeuralAudio(): void {
     const p = sharedAudio.play();
     if (p && typeof (p as any).then === 'function') {
       (p as Promise<void>).then(() => {
-        try { sharedAudio!.pause(); sharedAudio!.currentTime = 0; sharedAudio!.muted = false; } catch { /* ignore */ }
+        // Ne pas couper un vrai paragraphe deja affecte entre-temps.
+        if (!sharedAudio || sharedAudio.src !== SILENT_MP3) return;
+        try { sharedAudio.pause(); sharedAudio.currentTime = 0; sharedAudio.muted = false; } catch { /* ignore */ }
       }).catch(() => { try { sharedAudio!.muted = false; } catch { /* ignore */ } });
     }
   } catch { /* ignore */ }
@@ -222,7 +230,7 @@ export function speakNeural(text: string, opts: SpeakOpts): void {
 
   fetch('/api/tts', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+    headers: { ...authHeaders(), 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
     body: JSON.stringify({ text }),
     signal: controller?.signal,
   })

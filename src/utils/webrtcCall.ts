@@ -53,6 +53,11 @@ export function incomingPeerFromServer(from: string, callerProfile: unknown): Ca
   };
 }
 
+/** Duree max de sonnerie d'un appel entrant sans reponse. */
+const RING_TIMEOUT_MS = 45_000;
+/** Delai de grace avant de couper un appel `disconnected`. */
+const DISCONNECT_GRACE_MS = 10_000;
+
 export class CallManager {
   private socket: Socket;
   private cb: CallCallbacks;
@@ -62,6 +67,8 @@ export class CallManager {
   private incomingSdp: RTCSessionDescriptionInit | null = null;
   private pendingCandidates: RTCIceCandidateInit[] = [];
   private remoteReady = false;
+  private disconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private ringTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(socket: Socket, callbacks: CallCallbacks) {
     this.socket = socket;
@@ -82,6 +89,12 @@ export class CallManager {
       this.incomingSdp = sdp;
       this.cb.onIncoming(incomingPeerFromServer(from, callerProfile));
       this.cb.onStatus('incoming');
+      // Appelant parti sans `call:end` : la sonnerie s'arrete d'elle-meme.
+      this.clearRingTimer();
+      this.ringTimer = setTimeout(() => {
+        this.ringTimer = null;
+        if (!this.pc && this.peerId === from) this.cleanup();
+      }, RING_TIMEOUT_MS);
     });
 
     // Tous les evenements suivants ne concernent QUE l'interlocuteur courant
@@ -124,10 +137,16 @@ export class CallManager {
     const pc = new RTCPeerConnection({ iceServers: await getIceServers() });
 
     // Réducteur de bruit parasite intégré (activé par défaut, ajustable en appel).
+    // Micro refuse : `pc` n'est pas encore dans this.pc, on la ferme ici (sinon fuite).
+    try {
     this.localStream = await navigator.mediaDevices.getUserMedia({
       audio: { noiseSuppression: this.noiseReduction, echoCancellation: this.noiseReduction, autoGainControl: this.noiseReduction } as MediaTrackConstraints,
       video: false,
     });
+    } catch (e) {
+      try { pc.close(); } catch { /* ignore */ }
+      throw e;
+    }
     this.localStream.getTracks().forEach((t) => pc.addTrack(t, this.localStream!));
 
     const remote = new MediaStream();
@@ -144,8 +163,15 @@ export class CallManager {
 
     pc.onconnectionstatechange = () => {
       const st = pc.connectionState;
-      if (st === 'connected') this.cb.onStatus('connected');
-      else if (st === 'failed' || st === 'disconnected' || st === 'closed') {
+      if (st === 'connected') { this.clearDisconnectTimer(); this.cb.onStatus('connected'); }
+      else if (st === 'disconnected') {
+        // Souvent transitoire (wifi <-> 4G) : delai de grace avant de couper.
+        this.clearDisconnectTimer();
+        this.disconnectTimer = setTimeout(() => {
+          this.disconnectTimer = null;
+          if (this.pc === pc && pc.connectionState !== 'connected') { this.cb.onError('Connexion perdue.'); this.cleanup(); }
+        }, DISCONNECT_GRACE_MS);
+      } else if (st === 'failed' || st === 'closed') {
         if (this.pc) { this.cb.onError('Connexion perdue.'); this.cleanup(); }
       }
     };
@@ -241,7 +267,17 @@ export class CallManager {
     return "Impossible de démarrer l'appel audio.";
   }
 
+  private clearDisconnectTimer() {
+    if (this.disconnectTimer) { clearTimeout(this.disconnectTimer); this.disconnectTimer = null; }
+  }
+
+  private clearRingTimer() {
+    if (this.ringTimer) { clearTimeout(this.ringTimer); this.ringTimer = null; }
+  }
+
   private cleanup() {
+    this.clearDisconnectTimer();
+    this.clearRingTimer();
     try { this.pc?.getSenders().forEach((s) => s.track?.stop()); } catch { /* ignore */ }
     try { this.localStream?.getTracks().forEach((t) => t.stop()); } catch { /* ignore */ }
     try { this.pc?.close(); } catch { /* ignore */ }

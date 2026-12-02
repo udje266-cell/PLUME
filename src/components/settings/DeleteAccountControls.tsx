@@ -25,7 +25,6 @@ export default function DeleteAccountControls({ ctx, triggerClassName, triggerLa
 
   const toast = (msg: string) => {
     setShowStatusToast(msg);
-    setTimeout(() => setShowStatusToast(null), 4000);
   };
 
   const handleStart = () => {

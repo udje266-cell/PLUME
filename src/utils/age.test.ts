@@ -9,6 +9,13 @@ describe('calculateAge', () => {
     expect(calculateAge(dateString)).toBe(20);
   });
 
+  it('counts the birthday itself in local time (not UTC)', () => {
+    const today = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const iso = `${today.getFullYear() - 12}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+    expect(calculateAge(iso)).toBe(12);
+  });
+
   it('should return 0 (fail-safe) if birthDateString is undefined or invalid', () => {
     // Âge inconnu => 0 : l'accès au contenu restreint reste bloqué tant que la
     // date de naissance n'est pas connue.

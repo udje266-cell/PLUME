@@ -1,10 +1,12 @@
 {
   "location": {
     "chapter": "الفصل {{n}}",
-    "chapterTitled": "الفصل {{n}} · {{title}}"
+    "chapterTitled": "الفصل {{n}} · {{title}}",
+    "work": "العمل"
   },
   "tomes": {
     "title": "الأجزاء",
+    "defaultTitle": "الجزء {{n}}",
     "titleCount": "الأجزاء ({{count}})",
     "chapterCount": "{{count}} ف.",
     "renamePrompt": "إعادة تسمية الجزء:",
@@ -48,6 +50,7 @@
   },
   "form": {
     "missingTitle": "أضف عنوانًا وملخصًا لإنشاء عملك.",
+    "createFailed": "تعذّر إنشاء العمل: {{reason}}",
     "missingGenre": "اختر نوعًا واحدًا على الأقل لعملك (يساعد القرّاء على إيجاده).",
     "editTitle": "تعديل المشروع الأدبي",
     "createTitle": "إنشاء مشروع أدبي جديد",

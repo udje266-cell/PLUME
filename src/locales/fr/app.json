@@ -34,7 +34,8 @@
     "allAges": "tout public",
     "agePlus": "{{age}} ans et plus",
     "server": "erreur serveur",
-    "authorWriteFailed": "L'enregistrement sur le serveur a échoué. Tes modifications n'ont pas été prises en compte."
+    "authorWriteFailed": "L'enregistrement sur le serveur a échoué. Tes modifications n'ont pas été prises en compte.",
+    "storyNotFound": "Ce récit est introuvable ou n'est plus disponible."
   },
   "groups": {
     "invalidInvite": "Lien d'invitation invalide.",
@@ -96,5 +97,12 @@
     "retry": "Réessayer",
     "back": "Retour",
     "loadingContent": "Chargement du récit"
+  },
+  "notification": {
+    "default": "Notification",
+    "newTitle": "Nouvelle notification",
+    "newMessage": "Vous avez une nouvelle activité sur PLUME.",
+    "toastHeading": "Notification PLUME",
+    "someone": "Quelqu’un"
   }
 }

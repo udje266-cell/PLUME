@@ -9,7 +9,9 @@
     "imageLoadFailed": "Couldn't load this image as a PlumeCard background.",
     "cardSavedGallery": "PlumeCard saved to your gallery 🖼️",
     "cardSaveFailed": "Couldn't save the PlumeCard. Try again in a moment.",
-    "quoteCopied": "Quote copied to clipboard!"
+    "quoteCopied": "Quote copied to clipboard!",
+    "copyFailed": "Couldn't copy the quote.",
+    "syncFailed": "Action not saved (connection?). Try again."
   },
   "card": {
     "watermark": "PLUME • ARCHIPELAGO QUOTE",
@@ -252,6 +254,8 @@
     },
     "spatial": "3D immersive sound",
     "spatialHint": "For headphones and earbuds.",
-    "localNote": "Your settings stay on this device, online or offline."
+    "localNote": "Your settings stay on this device, online or offline.",
+    "fontSmaller": "Decrease text size",
+    "fontLarger": "Increase text size"
   }
 }

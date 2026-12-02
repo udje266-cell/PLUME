@@ -12,6 +12,8 @@
  * démarrage de l'application.
  */
 
+import i18n from '../i18n';
+
 export interface ImportedChapter {
   title: string;
   content: string; // HTML
@@ -29,7 +31,7 @@ function escapeHtml(s: string): string {
 function textToHtml(text: string): string {
   return text
     .replace(/\r\n/g, '\n')
-    .split(/\n{2,}|\n/)
+    .split('\n')
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line) => `<p>${escapeHtml(line)}</p>`)
@@ -50,19 +52,19 @@ export async function fileToHtml(file: File): Promise<string> {
     const mammoth = (await import('mammoth')).default;
     const result = await mammoth.convertToHtml({ arrayBuffer });
     const html = (result.value || '').trim();
-    if (!html) throw new Error('Le document Word semble vide.');
+    if (!html) throw new Error(i18n.t('errors:import.emptyWord'));
     return html;
   }
   if (name.endsWith('.txt') || file.type.startsWith('text/')) {
     const text = await file.text();
     const html = textToHtml(text);
-    if (!html) throw new Error('Le fichier texte semble vide.');
+    if (!html) throw new Error(i18n.t('errors:import.emptyText'));
     return html;
   }
   if (name.endsWith('.doc')) {
-    throw new Error("L'ancien format .doc n'est pas géré. Enregistre-le en .docx depuis Word puis réessaie.");
+    throw new Error(i18n.t('errors:import.legacyDoc'));
   }
-  throw new Error('Format non géré. Formats acceptés : .docx (Word) et .txt.');
+  throw new Error(i18n.t('errors:import.unsupported'));
 }
 
 // Marqueur de début de chapitre dans le texte d'un titre/paragraphe :

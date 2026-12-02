@@ -14,7 +14,6 @@ export default function DataSection({ ctx }: { ctx: LegacySettingsCtx }) {
 
   const toast = (msg: string) => {
     setShowStatusToast(msg);
-    setTimeout(() => setShowStatusToast(null), 4000);
   };
 
   const handleExport = async () => {

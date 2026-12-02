@@ -14,13 +14,14 @@ import { Server } from 'socket.io';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { prisma } from './src/server/prisma';
+import { Prisma } from '@prisma/client';
 import { normalizeStoryLanguage, isTranslationLanguage, type TranslationLanguage } from './src/utils/storyLanguage';
 import { chapterContentHash, splitIntoChunks, preserveEdgeWhitespace, translationSystemPrompt, cleanModelOutput } from './src/server/translation';
 import { registerLibraryRoutes } from './src/server/library';
 import { wrapAsyncRoutes } from './src/server/asyncHandler';
 import { registerChatRoutes, hydrateDirectMessages, validateChatShare, olderMessagesCursor, MESSAGE_PAGE_ORDER } from './src/server/chat';
 import { messagePreview } from './src/utils/inbox';
-import { isEditableChatText, parseChatShare } from './src/utils/chatContent';
+import { isEditableChatText, parseChatShare, CHAT_REACTIONS } from './src/utils/chatContent';
 import { redis } from './src/server/redis';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { recommendStories, weightsForDiscovery, explorationRatioForDiscovery } from './src/utils/recommendation';
@@ -33,6 +34,8 @@ import {
   canRelayGroupSignal,
   ageInYears,
 } from './src/server/securityRules';
+import { ensureAdminAccount } from './src/server/adminAccount';
+import { parseDiscovery, normalizeEmailInput, boundedStringList, isApiPath, invalidPreferenceField } from './src/server/inputRules';
 
 // La logique de certification (src/utils/achievements) référence localStorage
 // pour les dates de déblocage. Côté serveur, seul le COMPTAGE des accomplissements
@@ -93,6 +96,11 @@ function roleToPrisma(role: string | undefined | null) {
   return 'Lecteur';
 }
 
+/** Source de vérité unique pour le test « administrateur ». */
+function isAdminUser(user: { role?: string | null } | null | undefined): boolean {
+  return roleFromPrisma(user?.role) === 'Administrateur';
+}
+
 function roleFromPrisma(role: string | undefined | null) {
   if (!role) return 'Lecteur';
   const r = role.toUpperCase();
@@ -150,6 +158,10 @@ function validatePassword(password: string): boolean {
 // minimum (classification de contenu). Renvoie un message d'erreur si invalide,
 // sinon null. Centralisé pour appliquer la MEME règle à l'inscription ET aux
 // mises à jour de profil (PUT), qui l'omettait auparavant.
+const FAVORITE_GENRES_MAX = 30;
+const GENRE_NAME_MAX = 60;
+const CUSTOM_STICKERS_MAX = 100;
+
 function validateBirthDate(birthDate: unknown): string | null {
   if (typeof birthDate !== 'string' || !birthDate) {
     return 'La date de naissance est requise.';
@@ -359,6 +371,10 @@ function serializeGroupMessage(m: any, meId?: string) {
 }
 
 // Hierarchie des roles de groupe.
+// Contenu « média » d'un message de club (contrôle identique envoi / édition).
+function isGroupMediaContent(content: string): boolean {
+  return /^\[(img|🎙️|sticker|video|file)/i.test(content) || content.startsWith('[Image]') || !!parseChatShare(content);
+}
 const GROUP_ROLE_RANK: Record<string, number> = { owner: 3, admin: 2, moderator: 1, member: 0 };
 function groupRoleRank(role?: string): number { return GROUP_ROLE_RANK[role || 'member'] ?? 0; }
 
@@ -786,6 +802,13 @@ function parsePagination(req: any): { take?: number; skip?: number } {
   return { take: limit, skip: (page - 1) * limit };
 }
 
+// Listes sociales (abonnés, suivis, likes) : paginées si ?limit, sinon bornées.
+const SOCIAL_LIST_MAX = 500;
+function socialListPage(req: any): { take: number; skip?: number } {
+  const p = parsePagination(req);
+  return { take: p.take ?? SOCIAL_LIST_MAX, skip: p.skip };
+}
+
 function countWords(text: string | null | undefined): number {
   if (!text) return 0;
   const t = String(text).trim();
@@ -1164,7 +1187,11 @@ export async function createServerInstance() {
       const used = meta.counters[key] || 0;
       if (used >= dailyMax) return; // plafond atteint pour aujourd'hui
       meta.counters[key] = used + 1;
-      await prisma.user.update({ where: { id: userId }, data: { xpMeta: meta } });
+      // Écriture conditionnelle (verrou optimiste) : si une requête parallèle a
+      // modifié xpMeta entre-temps, on n'attribue rien (plafond respecté).
+      const guard = u?.xpMeta == null ? { equals: Prisma.AnyNull } : { equals: u.xpMeta as Prisma.InputJsonValue };
+      const { count } = await prisma.user.updateMany({ where: { id: userId, xpMeta: guard }, data: { xpMeta: meta } });
+      if (count === 0) return;
       await awardXp(userId, pool, amount);
     } catch { /* best-effort */ }
   }
@@ -1459,7 +1486,7 @@ export async function createServerInstance() {
 
   // ── En-têtes de sécurité (durcissement, sans dépendance type helmet) ────────
   // Protège contre le MIME-sniffing, le clickjacking et les fuites de referrer.
-  // HSTS en prod. CSP posée en mode REPORT-ONLY (voir ci-dessous).
+  // HSTS en prod. CSP posée en mode bloquant (voir ci-dessous).
   //
   // CSP en mode BLOQUANT. Elle a d'abord ete deployee en report-only : les
   // rapports collectes (/api/csp-report) n'ont revele que des ressources
@@ -1549,8 +1576,9 @@ export async function createServerInstance() {
       if (redis) {
         try {
           const key = `${namespace}:${ip}`;
-          const count = await redis.incr(key);
-          if (count === 1) await redis.pexpire(key, opts.windowMs);
+          // SET NX + INCR atomiques (MULTI) : la clé a toujours un TTL.
+          const results = await redis.multi().set(key, '0', 'PX', opts.windowMs, 'NX').incr(key).exec();
+          const count = Number(results?.[1]?.[1] ?? 0);
           if (count > opts.max) {
             const ttl = await redis.pttl(key);
             return tooMany(res, Math.ceil((ttl > 0 ? ttl : opts.windowMs) / 1000));
@@ -1585,6 +1613,13 @@ export async function createServerInstance() {
     windowMs: 15 * 60 * 1000,
     max: 5,
     message: "Trop de demandes de code. Réessayez dans quelques minutes.",
+  });
+  // Vérification de code : compteur distinct de la demande (sinon redemander
+  // un code puis le vérifier épuise vite le même quota).
+  const otpVerifyLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    message: 'Trop de tentatives de vérification. Réessayez dans quelques minutes.',
   });
   // Télémétrie d'erreurs : on borne le débit pour éviter le spam de logs.
   const clientErrorLimiter = createRateLimiter({
@@ -1687,7 +1722,7 @@ export async function createServerInstance() {
   // Déclenchement MANUEL de l'agrégation StoryStats (admin). Utile pour tester
   // sans attendre le cron horaire.
   app.post('/api/admin/reco/aggregate', requireAuth, async (req: any, res) => {
-    if (roleFromPrisma(req.user.role) !== 'Administrateur') return res.status(403).json({ error: 'Action interdite.' });
+    if (!isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite.' });
     try {
       const n = await aggregateStoryStats();
       res.json({ ok: true, updated: n });
@@ -1698,12 +1733,12 @@ export async function createServerInstance() {
 
   // Déclenchements manuels (admin) : anti-fraude + analyse IA de contenu.
   app.post('/api/admin/reco/trust', requireAuth, async (req: any, res) => {
-    if (roleFromPrisma(req.user.role) !== 'Administrateur') return res.status(403).json({ error: 'Action interdite.' });
+    if (!isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite.' });
     try { res.json({ ok: true, updated: await computeTrustScores() }); }
     catch (e: any) { res.status(500).json({ error: String(e?.message || e).slice(0, 200) }); }
   });
   app.post('/api/admin/reco/analyze', requireAuth, async (req: any, res) => {
-    if (roleFromPrisma(req.user.role) !== 'Administrateur') return res.status(403).json({ error: 'Action interdite.' });
+    if (!isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite.' });
     if (!AI_RECO_ENABLED) return res.status(503).json(AI_DISABLED_BODY('Analyse IA du contenu désactivée.'));
     try { res.json({ ok: true, analyzed: await analyzePendingContent(10) }); }
     catch (e: any) { res.status(500).json({ error: String(e?.message || e).slice(0, 200) }); }
@@ -1713,7 +1748,7 @@ export async function createServerInstance() {
   // AUTEUR. 0 = parfaitement égalitaire, 1 = un seul auteur capte tout. Sert à
   // surveiller l'effet « les riches deviennent plus riches ».
   app.get('/api/admin/reco/equity', requireAuth, async (req: any, res) => {
-    if (roleFromPrisma(req.user.role) !== 'Administrateur') return res.status(403).json({ error: 'Action interdite.' });
+    if (!isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite.' });
     try {
       const stories = await prisma.story.findMany({ where: { status: 'PUBLIE' }, select: { authorId: true, reads: true } });
       const byAuthor = new Map<string, number>();
@@ -1827,7 +1862,7 @@ export async function createServerInstance() {
   const ttsProbeGuard = (req: any, res: any, next: any) => {
     if (String(req.query?.probe || '') !== '1' || !ELEVEN_KEY) return next();
     ttsProbeLimiter(req, res, () => requireAuth(req, res, () => {
-      if (roleFromPrisma(req.user?.role) !== 'Administrateur') return res.status(403).json({ error: 'Accès refusé.' });
+      if (!isAdminUser(req.user)) return res.status(403).json({ error: 'Accès refusé.' });
       next();
     }));
   };
@@ -1982,7 +2017,7 @@ export async function createServerInstance() {
 
   const MIN_USER_AGE = 13;
   function birthDateGateOpen(user: any, req: any): boolean {
-    if (roleFromPrisma(user.role) === 'Administrateur') return true;
+    if (isAdminUser(user)) return true;
     // Seuls les comptes Google (créés sans date de naissance) sont concernés :
     // l'inscription classique exige déjà la date (13 ans minimum).
     if (!user.googleId && !user.birthDate) return true;
@@ -2391,8 +2426,11 @@ export async function createServerInstance() {
       console.log(`[SOCKET] utilisateur déconnecté - socketId: ${socket.id}`);
       if (authUserId) {
         if ((socket.data as any).presenceCounted) markOffline(authUserId);
-        // Retire l'utilisateur de tous les appels de groupe en cours.
-        Array.from(groupCallParticipants.keys()).forEach((gid) => leaveGroupCall(gid, authUserId));
+        // Retire l'utilisateur des appels de groupe seulement s'il n'a plus
+        // aucun autre socket ouvert (autre onglet / appareil encore en appel).
+        if (!onlineUsers.has(authUserId)) {
+          Array.from(groupCallParticipants.keys()).forEach((gid) => leaveGroupCall(gid, authUserId));
+        }
       }
     });
   });
@@ -2491,7 +2529,8 @@ export async function createServerInstance() {
         return res.status(400).json({ error: 'Email et raison requis' });
       }
 
-      const normalizedEmail = email.trim().toLowerCase();
+      const normalizedEmail = normalizeEmailInput(email);
+      if (!normalizedEmail) return res.status(400).json({ error: 'E-mail invalide.' });
 
       if (reason === 'register' || reason === 'email_change') {
         // Dans les deux cas, l'adresse visée ne doit appartenir à personne :
@@ -2603,26 +2642,18 @@ export async function createServerInstance() {
       }
 
       // Âge minimum (13 ans) : garde-fou requis vu les classifications de contenu.
-      if (!birthDate) {
-        return res.status(400).json({ error: 'La date de naissance est requise.' });
-      }
-      const birth = new Date(birthDate);
-      if (isNaN(birth.getTime()) || birth >= new Date()) {
-        return res.status(400).json({ error: 'Date de naissance invalide.' });
-      }
-      const ageMs = Date.now() - birth.getTime();
-      const ageYears = ageMs / (365.25 * 24 * 60 * 60 * 1000);
-      if (ageYears < 13) {
-        return res.status(400).json({ error: 'Vous devez avoir au moins 13 ans pour créer un compte.' });
-      }
+      const birthErr = validateBirthDate(birthDate);
+      if (birthErr) return res.status(400).json({ error: birthErr });
+      const cleanUsername = String(username).trim();
 
-      const normalizedEmail = email.trim().toLowerCase();
+      const normalizedEmail = normalizeEmailInput(email);
+      if (!normalizedEmail) return res.status(400).json({ error: 'E-mail invalide.' });
 
       const existingUser = await prisma.user.findFirst({
         where: {
           OR: [
             { email: normalizedEmail },
-            { username: { equals: username, mode: 'insensitive' } }
+            { username: { equals: cleanUsername, mode: 'insensitive' } }
           ]
         }
       });
@@ -2647,7 +2678,7 @@ export async function createServerInstance() {
       const finalGender = genderToPrisma(gender);
 
       console.log('[REGISTRATION] Tentative de création utilisateur avec les données normalisées :', {
-        username,
+        username: cleanUsername,
         email: normalizedEmail,
         role: finalRole,
         gender: finalGender,
@@ -2655,7 +2686,7 @@ export async function createServerInstance() {
 
       const user = await prisma.user.create({
         data: {
-          username,
+          username: cleanUsername,
           email: normalizedEmail,
           passwordHash,
           role: finalRole,
@@ -2663,7 +2694,7 @@ export async function createServerInstance() {
           birthDate: birthDate ? new Date(birthDate) : null,
           avatar: avatar || null,
           bio: bio || '',
-          favoriteGenres: JSON.stringify(favoriteGenres || []),
+          favoriteGenres: JSON.stringify(boundedStringList(favoriteGenres, FAVORITE_GENRES_MAX, GENRE_NAME_MAX)),
         },
         include: { followers: true, following: true, blockedUsers: true },
       });
@@ -2854,7 +2885,8 @@ export async function createServerInstance() {
         return res.status(400).json({ error: 'Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre.' });
       }
 
-      const normalizedEmail = email.trim().toLowerCase();
+      const normalizedEmail = normalizeEmailInput(email);
+      if (!normalizedEmail) return res.status(400).json({ error: 'E-mail invalide.' });
 
       // La réinitialisation exige TOUJOURS un code OTP prouvant la possession de
       // la boîte mail — même pour une session déjà authentifiée. Sans cela, le
@@ -2958,14 +2990,15 @@ export async function createServerInstance() {
     }
   });
 
-  app.post('/api/auth/verify-otp', otpLimiter, async (req, res) => {
+  app.post('/api/auth/verify-otp', otpVerifyLimiter, async (req, res) => {
     try {
       const { email, code } = req.body;
       if (!email || !code) {
         return res.status(400).json({ error: 'Email et code OTP requis.' });
       }
 
-      const normalizedEmail = email.trim().toLowerCase();
+      const normalizedEmail = normalizeEmailInput(email);
+      if (!normalizedEmail) return res.status(400).json({ error: 'E-mail invalide.' });
       // Pré-vérification sans consommer le code (consume=false) : il reste
       // utilisable pour l'inscription/réinitialisation finale.
       const otpCheck = await checkOtp(normalizedEmail, code, false);
@@ -2982,11 +3015,17 @@ export async function createServerInstance() {
   });
 
   app.get('/api/auth/me', requireAuth, async (req: any, res) => {
-    const user = await prisma.user.findUnique({
-      where: { id: req.user.id },
-      include: { followers: true, following: true, blockedUsers: true },
-    });
-    res.json(serializeUser(user, true));
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id: req.user.id },
+        include: { followers: true, following: true, blockedUsers: true },
+      });
+      if (!user) return res.status(404).json({ error: 'Utilisateur introuvable' });
+      res.json(serializeUser(user, true));
+    } catch (error) {
+      console.error('[AUTH] /me:', error);
+      res.status(500).json({ error: 'Erreur serveur.' });
+    }
   });
 
   // Progression de certification calculée à partir des données réelles (même
@@ -3025,7 +3064,7 @@ export async function createServerInstance() {
   app.get('/api/users', requireAuth, async (req: any, res) => {
     try {
       // Les emails ne sont exposés qu'aux administrateurs.
-      const isAdmin = req.user.role === 'Administrateur';
+      const isAdmin = isAdminUser(req.user);
       const pagination = parsePagination(req);
       if (pagination.take === undefined) pagination.take = 500;
       const users = await prisma.user.findMany({ include: { followers: true, following: true, blockedUsers: true }, orderBy: { createdAt: 'desc' }, ...pagination });
@@ -3086,7 +3125,7 @@ export async function createServerInstance() {
       if (!user) return res.status(404).json({ error: 'Utilisateur non trouvé' });
       // L'email n'est renvoyé que pour soi-même ou un administrateur.
       const requester = await getUserFromAuthorizationHeader(req);
-      const includePrivate = requester?.id === user.id || requester?.role === 'Administrateur';
+      const includePrivate = requester?.id === user.id || isAdminUser(requester);
       res.json(serializeUser(user, includePrivate, requester?.id));
     } catch (error) {
       console.error(error);
@@ -3098,7 +3137,7 @@ export async function createServerInstance() {
   // publique passe par /api/auth/otp/request + /api/auth/register (avec OTP).
   app.post('/api/users', requireAuth, async (req: any, res) => {
     try {
-      if (req.user.role !== 'Administrateur') {
+      if (!isAdminUser(req.user)) {
         return res.status(403).json({ error: 'Action interdite' });
       }
       const user = req.body;
@@ -3108,13 +3147,18 @@ export async function createServerInstance() {
       if (user.password && !validatePassword(user.password)) {
         return res.status(400).json({ error: 'Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre.' });
       }
-      const normalizedEmail = String(user.email).toLowerCase();
-      const existingUser = await prisma.user.findFirst({ where: { OR: [{ email: normalizedEmail }, { username: user.username }] } });
+      if (!validateUsername(user.username)) {
+        return res.status(400).json({ error: "Le nom d'utilisateur doit contenir entre 3 et 30 caractères." });
+      }
+      const adminUsername = String(user.username).trim();
+      const normalizedEmail = normalizeEmailInput(user.email);
+      if (!normalizedEmail) return res.status(400).json({ error: 'E-mail invalide.' });
+      const existingUser = await prisma.user.findFirst({ where: { OR: [{ email: normalizedEmail }, { username: { equals: adminUsername, mode: 'insensitive' } }] } });
       if (existingUser) return res.status(400).json({ error: 'Cet utilisateur existe déjà.' });
       const newUser = await prisma.user.create({
         data: {
           // L'id est généré par la base : on n'accepte pas d'id arbitraire.
-          username: user.username,
+          username: adminUsername,
           email: normalizedEmail,
           passwordHash: user.password ? await bcrypt.hash(user.password, 12) : null,
           role: roleToPrisma(user.role),
@@ -3151,7 +3195,7 @@ export async function createServerInstance() {
     try {
       const authUser = req.user;
       const isSelf = authUser.id === req.params.id;
-      const isAdmin = authUser.role === 'Administrateur';
+      const isAdmin = isAdminUser(authUser);
 
       // Un utilisateur ne peut modifier que son propre profil (sauf admin).
       if (!isSelf && !isAdmin) {
@@ -3249,6 +3293,9 @@ export async function createServerInstance() {
         if (birthErr) return res.status(400).json({ error: birthErr, field: 'birthDate' });
       }
 
+      const badPref = invalidPreferenceField(user);
+      if (badPref) return res.status(400).json({ error: 'Préférence invalide.', field: badPref });
+
       // Champs librement modifiables par le propriétaire du compte.
       // (pseudo/e-mail ajoutés conditionnellement plus bas, avec horodatage.)
       const data: any = {
@@ -3257,8 +3304,8 @@ export async function createServerInstance() {
         banner: user.banner ?? undefined,
         gender: user.gender ? genderToPrisma(user.gender) : undefined,
         birthDate: user.birthDate ? new Date(user.birthDate) : undefined,
-        favoriteGenres: Array.isArray(user.favoriteGenres) ? JSON.stringify(user.favoriteGenres) : undefined,
-        customStickers: Array.isArray(user.customStickers) ? JSON.stringify(user.customStickers) : undefined,
+        favoriteGenres: Array.isArray(user.favoriteGenres) ? JSON.stringify(boundedStringList(user.favoriteGenres, FAVORITE_GENRES_MAX, GENRE_NAME_MAX)) : undefined,
+        customStickers: Array.isArray(user.customStickers) ? JSON.stringify(boundedStringList(user.customStickers, CUSTOM_STICKERS_MAX, IMAGE_FIELD_MAX)) : undefined,
         showFollowers: user.showFollowers,
         showFollowing: user.showFollowing,
         showFriends: user.showFriends,
@@ -3366,7 +3413,7 @@ export async function createServerInstance() {
       res.json(serializeUser(updatedUser, true));
     } catch (error) {
       console.error(error);
-      res.status(404).json({ error: 'Utilisateur non trouvé ou erreur de modification' });
+      res.status(500).json({ error: 'Erreur lors de la modification du profil.' });
     }
   });
 
@@ -3379,7 +3426,7 @@ export async function createServerInstance() {
     try {
       const authUser = req.user;
       const isSelf = authUser.id === req.params.id;
-      const isAdmin = authUser.role === 'Administrateur';
+      const isAdmin = isAdminUser(authUser);
       if (!isSelf && !isAdmin) return res.status(403).json({ error: 'Action interdite' });
 
       const existing = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true, email: true, passwordHash: true } });
@@ -3480,7 +3527,7 @@ export async function createServerInstance() {
   // donc réversible). `{ banned: false }` réactive le compte.
   app.post('/api/users/:id/ban', requireAuth, async (req: any, res) => {
     try {
-      if (req.user.role !== 'Administrateur') {
+      if (!isAdminUser(req.user)) {
         return res.status(403).json({ error: 'Action réservée aux administrateurs.' });
       }
       if (req.user.id === req.params.id) {
@@ -3488,7 +3535,7 @@ export async function createServerInstance() {
       }
       const target = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true, role: true } });
       if (!target) return res.status(404).json({ error: 'Utilisateur introuvable.' });
-      if (target.role === 'Administrateur') {
+      if (isAdminUser(target)) {
         return res.status(403).json({ error: 'Impossible de suspendre un autre administrateur.' });
       }
 
@@ -3717,7 +3764,7 @@ export async function createServerInstance() {
   // avec pagination par curseur. ?discovery=0..1 règle découverte↔pertinence.
   app.get('/api/feed', requireAuth, async (req: any, res) => {
     try {
-      const discovery = Math.max(0, Math.min(1, parseFloat(String(req.query.discovery ?? '0.5')) || 0.5));
+      const discovery = Math.max(0, Math.min(1, parseDiscovery(req.query.discovery)));
       const limit = Math.max(1, Math.min(50, parseInt(String(req.query.limit ?? '20'), 10) || 20));
       const cursor = Math.max(0, parseInt(String(req.query.cursor ?? '0'), 10) || 0);
 
@@ -3953,7 +4000,7 @@ export async function createServerInstance() {
       // brouillons du demandeur lui-même (identifié via le cookie/token) et
       // tout pour un administrateur.
       const requester = await getUserFromAuthorizationHeader(req);
-      const isAdmin = requester?.role === 'Administrateur';
+      const isAdmin = isAdminUser(requester);
       const where = isAdmin
         ? {}
         : requester
@@ -4002,7 +4049,7 @@ export async function createServerInstance() {
       });
       if (!story) return res.status(404).json({ error: 'Récit non trouvé' });
       const requester = await getUserFromAuthorizationHeader(req);
-      const isAdmin = requester?.role === 'Administrateur';
+      const isAdmin = isAdminUser(requester);
       const isOwner = requester?.id === story.authorId;
       // Un brouillon n'est visible que par son auteur ou un administrateur.
       if (story.status !== 'PUBLIE' && !isOwner && !isAdmin) {
@@ -4076,7 +4123,7 @@ export async function createServerInstance() {
     try {
       const existing = await prisma.story.findUnique({ where: { id: req.params.id } });
       if (!existing) return res.status(404).json({ error: 'Récit non trouvé' });
-      const isAdmin = req.user.role === 'Administrateur';
+      const isAdmin = isAdminUser(req.user);
       if (existing.authorId !== req.user.id && !isAdmin) return res.status(403).json({ error: 'Action interdite' });
       const story = req.body;
       if (tooLong(story.title, LIMITS.title) || tooLong(story.description, LIMITS.description)) {
@@ -4140,7 +4187,7 @@ export async function createServerInstance() {
     try {
       const story = await prisma.story.findUnique({ where: { id: req.params.id } });
       if (!story) return res.status(404).json({ error: 'Récit non trouvé' });
-      if (story.authorId !== req.user.id && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
+      if (story.authorId !== req.user.id && !isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite' });
       await prisma.story.delete({ where: { id: req.params.id } });
       await recomputeCertification(story.authorId);
       res.status(204).end();
@@ -4155,7 +4202,7 @@ export async function createServerInstance() {
     const story = await prisma.story.findUnique({ where: { id: req.params.storyId }, select: { authorId: true, status: true } });
     if (!story) return res.json([]);
     const requester = await getUserFromAuthorizationHeader(req);
-    const isAdmin = requester?.role === 'Administrateur';
+    const isAdmin = isAdminUser(requester);
     const isOwner = requester?.id === story.authorId;
     // Brouillon non visible aux tiers ; pour un récit publié, on masque les
     // chapitres encore non publiés à quiconque n'en est pas l'auteur/admin.
@@ -4170,7 +4217,7 @@ export async function createServerInstance() {
     try {
       const story = await prisma.story.findUnique({ where: { id: req.params.storyId } });
       if (!story) return res.status(404).json({ error: 'Récit non trouvé' });
-      if (story.authorId !== req.user.id && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
+      if (story.authorId !== req.user.id && !isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite' });
       const chapter = req.body;
       if (tooLong(chapter.title, LIMITS.title) || tooLong(chapter.content, LIMITS.chapterContent)) {
         return res.status(400).json({ error: 'Titre (max 300) ou contenu (max 200000) du chapitre trop long.' });
@@ -4223,11 +4270,14 @@ export async function createServerInstance() {
     }
   });
 
-  app.put('/api/chapters/:id', requireAuth, async (req: any, res) => {
+  // Handler UNIQUE de mise à jour de chapitre (deux routes, même logique :
+  // l'XP de première publication n'était accordée que sur l'une d'elles).
+  const updateChapterHandler = async (req: any, res: any) => {
+    const chapterId: string = req.params.chapterId ?? req.params.id;
     try {
-      const existingChapter = await prisma.chapter.findUnique({ where: { id: req.params.id }, include: { story: true } });
+      const existingChapter = await prisma.chapter.findUnique({ where: { id: chapterId }, include: { story: true } });
       if (!existingChapter) return res.status(404).json({ error: 'Chapitre non trouvé' });
-      if (existingChapter.story.authorId !== req.user.id && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
+      if (existingChapter.story.authorId !== req.user.id && !isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite' });
       const chapter = req.body;
       // Mêmes plafonds qu'à la création : sans quoi la limite était contournable
       // en mise à jour (jusqu'aux 10 Mo du body).
@@ -4240,7 +4290,7 @@ export async function createServerInstance() {
         ? { tomeId: await resolveTomeId(chapter.tomeId, existingChapter.storyId) }
         : {};
       const updatedChapter = await prisma.chapter.update({
-        where: { id: req.params.id },
+        where: { id: chapterId },
         data: {
           title: chapter.title,
           // Mise à jour partielle : contenu absent => inchangé (sinon effacé).
@@ -4271,13 +4321,14 @@ export async function createServerInstance() {
       console.error(error);
       res.status(404).json({ error: 'Chapitre non trouvé ou erreur de modification' });
     }
-  });
+  };
+  app.put('/api/chapters/:id', requireAuth, updateChapterHandler);
 
   app.delete('/api/chapters/:id', requireAuth, async (req: any, res) => {
     try {
       const existingChapter = await prisma.chapter.findUnique({ where: { id: req.params.id }, include: { story: true } });
       if (!existingChapter) return res.status(404).json({ error: 'Chapitre non trouvé' });
-      if (existingChapter.story.authorId !== req.user.id && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
+      if (existingChapter.story.authorId !== req.user.id && !isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite' });
       await prisma.chapter.delete({ where: { id: req.params.id } });
       await recomputeCertification(existingChapter.story.authorId);
       res.status(204).end();
@@ -4288,56 +4339,13 @@ export async function createServerInstance() {
   });
 
 
-  app.put('/api/stories/:storyId/chapters/:chapterId', requireAuth, async (req: any, res) => {
-    req.params.id = req.params.chapterId;
-    try {
-      const existingChapter = await prisma.chapter.findUnique({ where: { id: req.params.chapterId }, include: { story: true } });
-      if (!existingChapter) return res.status(404).json({ error: 'Chapitre non trouvé' });
-      if (existingChapter.story.authorId !== req.user.id && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
-      const chapter = req.body;
-      // Mêmes plafonds qu'à la création (limite non contournable en mise à jour).
-      if (tooLong(chapter.title, LIMITS.title) || tooLong(chapter.content, LIMITS.chapterContent)) {
-        return res.status(400).json({ error: 'Titre (max 300) ou contenu (max 200000) du chapitre trop long.' });
-      }
-      const tomeUpdate2 = chapter.tomeId !== undefined
-        ? { tomeId: await resolveTomeId(chapter.tomeId, existingChapter.storyId) }
-        : {};
-      const updatedChapter = await prisma.chapter.update({
-        where: { id: req.params.chapterId },
-        data: {
-          title: chapter.title,
-          // Mise à jour partielle : contenu absent => inchangé (sinon effacé).
-          content: typeof chapter.content === 'string' ? sanitizeStoredHtml(chapter.content) : undefined,
-          // Date de dernière modification du texte (trophée « Le Sans Faute »).
-          contentUpdatedAt: textChanged(existingChapter, chapter) ? new Date() : undefined,
-          // 'order' n'est PAS modifiable ici : ecrire l'order fourni par le client
-          // pouvait violer @@unique([storyId, order]) (P2002) et faire echouer la
-          // sauvegarde silencieusement. L'ordre est fixe a la creation.
-          // views/reads volontairement omis : non modifiables par le client.
-          ...tomeUpdate2,
-          isPublished: typeof chapter.isPublished === 'boolean' ? chapter.isPublished : undefined,
-          // Date de publication figée à la PREMIÈRE publication (pas de dérive).
-          publishedAt: chapter.isPublished && !existingChapter.isPublished ? new Date() : undefined,
-        },
-      });
-      await recomputeCertification(existingChapter.story.authorId);
-      // PREMIÈRE publication uniquement : un dépublier/republier ne re-notifie
-      // pas les abonnés (anti-spam).
-      if (!existingChapter.isPublished && updatedChapter.isPublished && !existingChapter.publishedAt) {
-        notifyFollowersNewChapter(existingChapter.story, updatedChapter).catch(() => {});
-      }
-      res.json(serializeChapter(updatedChapter));
-    } catch (error) {
-      console.error(error);
-      res.status(404).json({ error: 'Chapitre non trouvé ou erreur de modification' });
-    }
-  });
+  app.put('/api/stories/:storyId/chapters/:chapterId', requireAuth, updateChapterHandler);
 
   app.delete('/api/stories/:storyId/chapters/:chapterId', requireAuth, async (req: any, res) => {
     try {
       const existingChapter = await prisma.chapter.findUnique({ where: { id: req.params.chapterId }, include: { story: true } });
       if (!existingChapter) return res.status(404).json({ error: 'Chapitre non trouvé' });
-      if (existingChapter.story.authorId !== req.user.id && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
+      if (existingChapter.story.authorId !== req.user.id && !isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite' });
       await prisma.chapter.delete({ where: { id: req.params.chapterId } });
       await recomputeCertification(existingChapter.story.authorId);
       res.status(204).end();
@@ -4354,7 +4362,7 @@ export async function createServerInstance() {
     try {
       const story = await prisma.story.findUnique({ where: { id: req.params.storyId }, select: { authorId: true } });
       if (!story) return res.status(404).json({ error: 'Récit non trouvé' });
-      if (story.authorId !== req.user.id && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
+      if (story.authorId !== req.user.id && !isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite' });
       const title = typeof req.body.title === 'string' ? req.body.title.trim() : '';
       if (!title) return res.status(400).json({ error: 'Titre du tome requis.' });
       if (title.length > 200) return res.status(400).json({ error: 'Titre du tome trop long (200 caractères maximum).' });
@@ -4383,7 +4391,7 @@ export async function createServerInstance() {
     try {
       const existing = await prisma.tome.findUnique({ where: { id: req.params.id }, include: { story: { select: { authorId: true } } } });
       if (!existing) return res.status(404).json({ error: 'Tome non trouvé' });
-      if (existing.story.authorId !== req.user.id && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
+      if (existing.story.authorId !== req.user.id && !isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite' });
       const data: any = {};
       if (typeof req.body.title === 'string') {
         const t = req.body.title.trim();
@@ -4404,7 +4412,7 @@ export async function createServerInstance() {
     try {
       const existing = await prisma.tome.findUnique({ where: { id: req.params.id }, include: { story: { select: { authorId: true } } } });
       if (!existing) return res.status(404).json({ error: 'Tome non trouvé' });
-      if (existing.story.authorId !== req.user.id && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
+      if (existing.story.authorId !== req.user.id && !isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite' });
       // Les chapitres du tome ne sont PAS supprimés : la FK SetNull les remet
       // simplement « hors tome » (jamais de perte de contenu).
       await prisma.tome.delete({ where: { id: req.params.id } });
@@ -4435,7 +4443,7 @@ export async function createServerInstance() {
   async function canAccessStory(storyId: string, user: any): Promise<boolean> {
     const story = await prisma.story.findUnique({ where: { id: String(storyId) }, select: { authorId: true, status: true } });
     if (!story) return false;
-    return story.status === 'PUBLIE' || story.authorId === user?.id || user?.role === 'Administrateur';
+    return story.status === 'PUBLIE' || story.authorId === user?.id || isAdminUser(user);
   }
 
   // Récit et chapitre ciblés par un nouveau commentaire : le chapitre doit
@@ -4443,7 +4451,7 @@ export async function createServerInstance() {
   async function resolveCommentTarget(storyId: string, chapterId: string, user: any) {
     const story = await prisma.story.findUnique({ where: { id: String(storyId) }, select: { authorId: true, title: true, status: true, author: { select: { whoCanComment: true } } } });
     if (!story) return { status: 404, error: 'Récit non trouvé' } as const;
-    const privileged = story.authorId === user.id || user.role === 'Administrateur';
+    const privileged = story.authorId === user.id || isAdminUser(user);
     if (!privileged && story.status !== 'PUBLIE') return { status: 404, error: 'Récit non trouvé' } as const;
     const chapter = await prisma.chapter.findFirst({
       where: { id: String(chapterId), storyId: String(storyId), ...(privileged ? {} : { isPublished: true }) },
@@ -4457,7 +4465,7 @@ export async function createServerInstance() {
     // Auth requise + plafond : evite le dump anonyme de TOUS les commentaires et
     // le DoS quand leur nombre explose. Hors admin : seulement les commentaires
     // des récits publiés, de mes récits, ou les miens.
-    const visibility = req.user.role === 'Administrateur'
+    const visibility = isAdminUser(req.user)
       ? {}
       : { OR: [{ story: { status: 'PUBLIE' as const } }, { story: { authorId: req.user.id } }, { userId: req.user.id }] };
     const comments = await prisma.comment.findMany({ where: visibility, include: { user: { select: SAFE_USER_SELECT }, commentLikes: { select: { userId: true } }, replies: { include: { user: { select: SAFE_USER_SELECT } } } }, orderBy: { createdAt: 'desc' }, take: 2000 });
@@ -4469,15 +4477,18 @@ export async function createServerInstance() {
     if (!story) return res.json([]);
     if (story.status !== 'PUBLIE') {
       const requester = await getUserFromAuthorizationHeader(req);
-      if (!requester || (requester.id !== story.authorId && requester.role !== 'Administrateur')) return res.json([]);
+      if (!requester || (requester.id !== story.authorId && !isAdminUser(requester))) return res.json([]);
     }
     const comments = await prisma.comment.findMany({ where: { storyId: req.params.storyId }, include: { user: { select: SAFE_USER_SELECT }, commentLikes: { select: { userId: true } }, replies: { include: { user: { select: SAFE_USER_SELECT } }, orderBy: { createdAt: 'asc' } } }, orderBy: { createdAt: 'desc' }, ...(parsePagination(req).take ? parsePagination(req) : { take: 500 }) });
     res.json(comments.map(serializeComment));
   });
 
-  app.post('/api/comments', requireAuth, contentLimiter, async (req: any, res) => {
+  // Handler UNIQUE de création de commentaire (deux routes : paragraphIndex et
+  // XP étaient ignorés par la route imbriquée).
+  const createCommentHandler = async (req: any, res: any) => {
     try {
-      const { storyId, chapterId, content } = req.body;
+      const { chapterId, content } = req.body;
+      const storyId = req.params.storyId ?? req.body.storyId;
       const pi = Number(req.body?.paragraphIndex);
       const paragraphIndex = Number.isInteger(pi) && pi >= 0 && pi < 100000 ? pi : null;
       if (!storyId || !chapterId || !content) return res.status(400).json({ error: 'storyId, chapterId et content sont requis' });
@@ -4519,49 +4530,10 @@ export async function createServerInstance() {
       console.error(error);
       res.status(500).json({ error: 'Erreur lors de la création du commentaire' });
     }
-  });
+  };
+  app.post('/api/comments', requireAuth, contentLimiter, createCommentHandler);
 
-  app.post('/api/stories/:storyId/comments', requireAuth, contentLimiter, async (req: any, res) => {
-    try {
-      const { chapterId, content } = req.body;
-      if (!chapterId || !content) return res.status(400).json({ error: 'chapterId et content sont requis' });
-      if (tooLong(content, LIMITS.comment)) return res.status(400).json({ error: 'Commentaire trop long (max 8000 caractères).' });
-      const target = await resolveCommentTarget(req.params.storyId, chapterId, req.user);
-      if (!('story' in target)) return res.status(target.status).json({ error: target.error });
-      const { story } = target;
-      const permission = await ensureCanComment(req.user.id, story.authorId, story.author?.whoCanComment);
-      if (!permission.ok) return res.status(403).json({ error: permission.error });
-      const comment = await prisma.comment.create({
-        data: { storyId: req.params.storyId, chapterId, userId: req.user.id, content },
-        include: { user: { select: SAFE_USER_SELECT }, replies: true },
-      });
-      if (story.authorId !== req.user.id) {
-        const notification = await prisma.notification.create({
-          data: {
-            userId: story.authorId,
-            type: 'COMMENT' as any,
-            title: 'Nouveau commentaire',
-            message: `Quelqu’un a commenté ton histoire « ${story.title} ».`,
-            data: {
-              actorId: req.user.id,
-              actorName: req.user.username,
-              actorAvatar: req.user.avatar || '',
-              storyId: req.params.storyId,
-              storyTitle: story.title,
-              chapterId,
-              commentId: comment.id,
-              excerpt: content.length > 60 ? content.slice(0, 57) + '...' : content,
-            } as any
-          }
-        });
-        notifyUser(story.authorId, notification);
-      }
-      res.status(201).json(serializeComment(comment));
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: 'Erreur lors de la création du commentaire' });
-    }
-  });
+  app.post('/api/stories/:storyId/comments', requireAuth, contentLimiter, createCommentHandler);
 
   app.put('/api/comments/:id', requireAuth, async (req: any, res) => {
     try {
@@ -4573,7 +4545,7 @@ export async function createServerInstance() {
       // Seul l'AUTEUR du commentaire (ou un admin) peut en MODIFIER le contenu.
       // L'auteur du récit peut modérer en SUPPRIMANT (cf. DELETE), mais pas
       // réécrire les propos d'un lecteur.
-      if (existing.userId !== req.user.id && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
+      if (existing.userId !== req.user.id && !isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite' });
       const comment = await prisma.comment.update({ where: { id: req.params.id }, data: { content }, include: { user: { select: SAFE_USER_SELECT }, replies: { include: { user: { select: SAFE_USER_SELECT } } } } });
       res.json(serializeComment(comment));
     } catch (error) {
@@ -4621,7 +4593,7 @@ export async function createServerInstance() {
     try {
       const existing = await prisma.comment.findUnique({ where: { id: req.params.id }, include: { story: true } });
       if (!existing) return res.status(404).json({ error: 'Commentaire non trouvé' });
-      if (existing.userId !== req.user.id && existing.story.authorId !== req.user.id && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
+      if (existing.userId !== req.user.id && existing.story.authorId !== req.user.id && !isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite' });
       await prisma.comment.delete({ where: { id: req.params.id } });
       res.status(204).end();
     } catch (error) {
@@ -4707,7 +4679,7 @@ export async function createServerInstance() {
   });
 
   app.get('/api/notifications/:userId', requireAuth, async (req: any, res) => {
-    if (req.user.id !== req.params.userId && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
+    if (req.user.id !== req.params.userId && !isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite' });
     // Borné : le client n'affiche que les ~120 dernières de toute façon.
     const notifications = await prisma.notification.findMany({ where: { userId: req.params.userId }, orderBy: { createdAt: 'desc' }, take: 200 });
     res.json(notifications);
@@ -4719,7 +4691,7 @@ export async function createServerInstance() {
       // marquerait comme lue la notification d'autrui).
       const existing = await prisma.notification.findUnique({ where: { id: req.params.id } });
       if (!existing) return res.status(404).json({ error: 'Notification introuvable' });
-      if (existing.userId !== req.user.id && req.user.role !== 'Administrateur') {
+      if (existing.userId !== req.user.id && !isAdminUser(req.user)) {
         return res.status(403).json({ error: 'Action interdite' });
       }
       const notification = await prisma.notification.update({ where: { id: req.params.id }, data: { isRead: true } });
@@ -4731,7 +4703,7 @@ export async function createServerInstance() {
   });
 
   app.put('/api/notifications/:userId/read-all', requireAuth, async (req: any, res) => {
-    if (req.user.id !== req.params.userId && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
+    if (req.user.id !== req.params.userId && !isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite' });
     // `ids` (optionnel) : ne marquer que ces notifications (ex. « marquer
     // comme lu » d'une seule catégorie). Absent → toutes.
     const rawIds = req.body?.ids;
@@ -4755,7 +4727,8 @@ export async function createServerInstance() {
   // -> conversations vides en double. On serialise donc les creations d'une
   // meme paire (la 2e retrouve alors la conversation creee par la 1re).
   const conversationCreateLocks = new Map<string, Promise<void>>();
-  app.post('/api/conversations', requireAuth, async (req: any, res) => {
+  const CONVERSATION_PARTICIPANTS_MAX = 50;
+  app.post('/api/conversations', requireAuth, contentLimiter, async (req: any, res) => {
     let releaseLock: () => void = () => {};
     let lockKey = '';
     try {
@@ -4763,6 +4736,9 @@ export async function createServerInstance() {
 
       if (!participantIds || !Array.isArray(participantIds) || participantIds.length === 0) {
         return res.status(400).json({ error: 'participantIds (tableau non vide) est requis' });
+      }
+      if (participantIds.length > CONVERSATION_PARTICIPANTS_MAX) {
+        return res.status(400).json({ error: `Trop de participants (${CONVERSATION_PARTICIPANTS_MAX} maximum).` });
       }
 
       // Ensure current user is in participants
@@ -4870,7 +4846,7 @@ export async function createServerInstance() {
       res.status(201).json(conversation);
     } catch (error: any) {
       console.error(`[CONVERSATION] erreur création :`, error);
-      res.status(500).json({ error: `Erreur lors de la création de la conversation : ${error.message || 'erreur serveur'}` });
+      res.status(500).json({ error: 'Erreur lors de la création de la conversation.' });
     } finally {
       releaseLock();
       if (lockKey && conversationCreateLocks.get(lockKey)) {
@@ -4948,18 +4924,21 @@ export async function createServerInstance() {
         const last = conv.messages[0]?.createdAt;
         return !!last && last > hiddenAt;
       });
+      // Non-lus : UNE requête groupée pour les conversations non masquées
+      // (au lieu d'un count par conversation) ; les rares conversations
+      // masquées-puis-réapparues gardent un count borné par hiddenAt.
+      const unreadWhere = { senderId: { not: req.user.id }, isRead: false, deletedForEveryone: false };
+      const plainIds = notHidden.filter((c) => !c.hiddenBy[0]?.hiddenAt).map((c) => c.id);
+      const unreadRows = plainIds.length
+        ? await prisma.message.groupBy({ by: ['conversationId'], where: { conversationId: { in: plainIds }, ...unreadWhere }, _count: { _all: true } })
+        : [];
+      const unreadByConv = new Map(unreadRows.map((r) => [r.conversationId, r._count._all]));
       const conversationsWithUnread = await Promise.all(
         notHidden.map(async ({ hiddenBy, ...conv }) => {
           const hiddenAt = hiddenBy[0]?.hiddenAt;
-          const unreadCount = await prisma.message.count({
-            where: {
-              conversationId: conv.id,
-              ...(hiddenAt ? { createdAt: { gt: hiddenAt } } : {}),
-              senderId: { not: req.user.id },
-              isRead: false,
-              deletedForEveryone: false
-            }
-          });
+          const unreadCount = hiddenAt
+            ? await prisma.message.count({ where: { conversationId: conv.id, createdAt: { gt: hiddenAt }, ...unreadWhere } })
+            : (unreadByConv.get(conv.id) || 0);
           // Demande de message : si JE suis l'initiateur d'une demande encore
           // PENDING, on renvoie combien de messages il me reste.
           let requestMessagesLeft: number | undefined;
@@ -5033,7 +5012,7 @@ export async function createServerInstance() {
       if (!conv) return res.status(404).json({ error: 'Conversation introuvable.' });
 
       const isParticipant = conv.participants.some((p) => p.id === req.user.id);
-      if (!isParticipant && req.user.role !== 'Administrateur') {
+      if (!isParticipant && !isAdminUser(req.user)) {
         return res.status(403).json({ error: 'Action interdite.' });
       }
 
@@ -5079,7 +5058,7 @@ export async function createServerInstance() {
       }
 
       const isParticipant = conversation.participants.some(p => p.id === req.user.id);
-      if (!isParticipant && req.user.role !== 'Administrateur') {
+      if (!isParticipant && !isAdminUser(req.user)) {
         console.warn(`[CONVERSATION] erreur accès - conversationId: ${req.params.id}, action interdite pour userId: ${req.user.id}`);
         return res.status(403).json({ error: 'Action interdite' });
       }
@@ -5370,7 +5349,7 @@ export async function createServerInstance() {
       if (msg.senderId !== req.user.id) return res.status(403).json({ error: 'Action interdite' });
       // « Supprimer pour tout le monde » limite a 6 minutes apres l'envoi.
       if (Date.now() - new Date(msg.createdAt).getTime() > 6 * 60 * 1000) {
-        return res.status(403).json({ error: 'Delai depasse (6 min) pour supprimer pour tout le monde' });
+        return res.status(403).json({ error: 'Délai dépassé (6 min) pour supprimer pour tout le monde' });
       }
       const updated = await prisma.message.update({ where: { id: req.params.id }, data: { deletedForEveryone: true, content: '' }, include: { sender: { select: SAFE_USER_SELECT }, reactions: true } });
       const [serialized] = await hydrateDirectMessages(prisma, [updated]);
@@ -5420,7 +5399,7 @@ export async function createServerInstance() {
       const requested = Array.isArray(memberIds) ? memberIds : [];
       // On ne peut inviter que ses AMIS (abonnement mutuel ∪ amitiés acceptées) —
       // pas n'importe qui sur la plateforme. Un administrateur en est exempté.
-      const isAdmin = roleFromPrisma(req.user.role) === 'Administrateur';
+      const isAdmin = isAdminUser(req.user);
       const friendSet = isAdmin ? null : await friendIdSetOf(req.user.id);
       const allowedRequested = friendSet ? requested.filter((id: string) => friendSet.has(id)) : requested;
       const ids = Array.from(new Set([req.user.id, ...allowedRequested]));
@@ -5557,7 +5536,7 @@ export async function createServerInstance() {
       if (shareError) return res.status(400).json({ error: shareError });
       if (replyToId && !await prisma.groupMessage.findFirst({ where: { id: replyToId, groupId: group.id }, select: { id: true } })) return res.status(400).json({ error: 'Le message cité n’appartient pas à ce club.' });
       // Partage de medias desactive.
-      const isMedia = /^\[(img|🎙️|sticker|video|file)/i.test(content) || content.startsWith('[Image]') || !!parseChatShare(content);
+      const isMedia = isGroupMediaContent(content);
       if (!group.allowMedia && isMedia) {
         return res.status(403).json({ error: 'Le partage de médias est désactivé dans ce groupe.' });
       }
@@ -5702,12 +5681,12 @@ export async function createServerInstance() {
       if (msg.senderId !== req.user.id) return res.status(403).json({ error: 'Action interdite' });
       if (msg.deletedForEveryone) return res.status(400).json({ error: 'Message supprimé' });
       if (Date.now() - new Date(msg.createdAt).getTime() > 5 * 60 * 1000) {
-        return res.status(403).json({ error: 'Delai depasse (5 min) pour modifier' });
+        return res.status(403).json({ error: 'Délai dépassé (5 min) pour modifier' });
       }
       if (!isEditableChatText(msg.content) || !isEditableChatText(content)) return res.status(400).json({ error: 'Seuls les messages texte peuvent être modifiés.' });
       const shareError = await validateChatShare(prisma, content);
       if (shareError) return res.status(400).json({ error: shareError });
-      if (parseChatShare(content)) {
+      if (isGroupMediaContent(content)) {
         const group = await prisma.readingGroup.findUnique({ where: { id: msg.groupId }, select: { allowMedia: true } });
         if (group?.allowMedia === false) return res.status(403).json({ error: 'Le partage de médias est désactivé dans ce club.' });
       }
@@ -5729,7 +5708,7 @@ export async function createServerInstance() {
       if (!msg) return res.status(404).json({ error: 'Message introuvable' });
       if (msg.senderId !== req.user.id) return res.status(403).json({ error: 'Action interdite' });
       if (Date.now() - new Date(msg.createdAt).getTime() > 6 * 60 * 1000) {
-        return res.status(403).json({ error: 'Delai depasse (6 min) pour supprimer pour tout le monde' });
+        return res.status(403).json({ error: 'Délai dépassé (6 min) pour supprimer pour tout le monde' });
       }
       const updated = await prisma.groupMessage.update({ where: { id: req.params.id }, data: { deletedForEveryone: true, content: '' }, include: { sender: { select: SAFE_USER_SELECT } } });
       const serialized = serializeGroupMessage(updated);
@@ -5909,7 +5888,7 @@ export async function createServerInstance() {
       // AMIS (abonnement mutuel ∪ amitiés acceptées), pas n'importe qui sur la
       // plateforme. Sans ce filtre, cette route contournait la restriction de
       // POST /api/groups. Un administrateur PLATEFORME en est exempté.
-      const isPlatformAdmin = roleFromPrisma(req.user.role) === 'Administrateur';
+      const isPlatformAdmin = isAdminUser(req.user);
       const addFriendSet = isPlatformAdmin ? null : await friendIdSetOf(req.user.id);
       const ids: string[] = addFriendSet ? requestedAdd.filter((id) => addFriendSet.has(id)) : requestedAdd;
       if (!ids.length) return res.status(400).json({ error: "Vous ne pouvez ajouter que des amis au groupe." });
@@ -6128,6 +6107,8 @@ export async function createServerInstance() {
         return res.status(403).json({ error: 'Ce groupe est privé : seul un administrateur peut vous y ajouter.' });
       }
       if (group.requireApproval) {
+        // Demande déjà en attente : no-op (pas de nouvelle notification aux admins).
+        if (existing?.status === 'pending') return res.json({ status: 'pending' });
         await ensureMembership(group.id, req.user.id, 'member', 'pending');
         await broadcastGroupUpdate(group.id);
         // ALERTER les administrateurs : sans ca, la demande d'adhesion etait une
@@ -6256,7 +6237,14 @@ export async function createServerInstance() {
       if (!msg) return res.status(404).json({ error: 'Message introuvable' });
       const { role, error } = await loadGroupForActor(msg.groupId, req.user.id);
       if (error) return res.status(404).json({ error: 'Groupe introuvable' });
-      if (groupRoleRank(role || '') < GROUP_ROLE_RANK.moderator) return res.status(403).json({ error: 'Action interdite.' });
+      const actorRank = groupRoleRank(role || '');
+      if (actorRank < GROUP_ROLE_RANK.moderator) return res.status(403).json({ error: 'Action interdite.' });
+      // Comme pour l'exclusion : on ne modère pas un rang égal ou supérieur.
+      if (msg.senderId && msg.senderId !== req.user.id) {
+        const g = await prisma.readingGroup.findUnique({ where: { id: msg.groupId }, select: { creatorId: true } });
+        const authorRole = g ? await effectiveRole(g, msg.senderId) : null;
+        if (authorRole && groupRoleRank(authorRole) >= actorRank) return res.status(403).json({ error: 'Action interdite.' });
+      }
       await prisma.groupMessage.update({ where: { id: req.params.id }, data: { deletedForEveryone: true, deletedByAdmin: true, content: '', pinned: false } });
       res.json(await relayMessageUpdate(req.params.id));
     } catch (error) {
@@ -6283,6 +6271,7 @@ export async function createServerInstance() {
     }
   });
 
+  const GROUP_REACTIONS = new Set<string>(['👍', '❤️', '😂', '😮', '😢', '🙏', ...CHAT_REACTIONS]);
   app.post('/api/groups/messages/:id/react', requireAuth, async (req: any, res) => {
     try {
       const emoji = String(req.body?.emoji || '').slice(0, 8);
@@ -6293,6 +6282,8 @@ export async function createServerInstance() {
       if (!members.includes(req.user.id)) return res.status(403).json({ error: 'Action interdite' });
       if (msg.group.allowReactions === false) return res.status(403).json({ error: 'Les réactions sont désactivées dans ce groupe.' });
       const existing = await prisma.groupMessageReaction.findUnique({ where: { messageId_userId_emoji: { messageId: req.params.id, userId: req.user.id, emoji } } });
+      // Ajout : liste blanche et message non supprimé (le retrait reste toujours possible).
+      if (!existing && (!GROUP_REACTIONS.has(emoji) || msg.deletedForEveryone)) return res.status(400).json({ error: 'Réaction invalide.' });
       if (existing) {
         await prisma.groupMessageReaction.delete({ where: { id: existing.id } });
       } else {
@@ -6423,7 +6414,7 @@ export async function createServerInstance() {
     const target = await prisma.user.findUnique({ where: { id: req.params.id } });
     if (!target) return res.status(404).json({ error: 'Utilisateur non trouvé' });
     if (!target.showFollowers) return res.status(403).json({ error: 'La liste des abonnés est privée' });
-    const followers = await prisma.follow.findMany({ where: { followingId: req.params.id }, include: { follower: true }, orderBy: { createdAt: 'desc' } });
+    const followers = await prisma.follow.findMany({ where: { followingId: req.params.id }, include: { follower: { select: SAFE_USER_SELECT } }, orderBy: { createdAt: 'desc' }, ...socialListPage(req) });
     res.json(followers.map((f: any) => serializeUser(f.follower)));
   });
 
@@ -6431,7 +6422,7 @@ export async function createServerInstance() {
     const target = await prisma.user.findUnique({ where: { id: req.params.id } });
     if (!target) return res.status(404).json({ error: 'Utilisateur non trouvé' });
     if (!target.showFollowing) return res.status(403).json({ error: 'La liste des suivis est privée' });
-    const following = await prisma.follow.findMany({ where: { followerId: req.params.id }, include: { following: true }, orderBy: { createdAt: 'desc' } });
+    const following = await prisma.follow.findMany({ where: { followerId: req.params.id }, include: { following: { select: SAFE_USER_SELECT } }, orderBy: { createdAt: 'desc' }, ...socialListPage(req) });
     res.json(following.map((f: any) => serializeUser(f.following)));
   });
 
@@ -6502,7 +6493,7 @@ export async function createServerInstance() {
       // accepter une demande d'ami dont on n'est pas le destinataire).
       const existing = await prisma.friendship.findUnique({ where: { id: req.params.id } });
       if (!existing) return res.status(404).json({ error: 'Demande introuvable' });
-      if (existing.receiverId !== req.user.id && req.user.role !== 'Administrateur') {
+      if (existing.receiverId !== req.user.id && !isAdminUser(req.user)) {
         return res.status(403).json({ error: 'Action interdite' });
       }
       const friendship = await prisma.friendship.update({ where: { id: req.params.id }, data: { status: 'ACCEPTED' as any } });
@@ -6531,7 +6522,7 @@ export async function createServerInstance() {
     try {
       const existing = await prisma.friendship.findUnique({ where: { id: req.params.id } });
       if (!existing) return res.status(404).json({ error: 'Demande introuvable' });
-      if (existing.receiverId !== req.user.id && req.user.role !== 'Administrateur') {
+      if (existing.receiverId !== req.user.id && !isAdminUser(req.user)) {
         return res.status(403).json({ error: 'Action interdite' });
       }
       const friendship = await prisma.friendship.update({ where: { id: req.params.id }, data: { status: 'REJECTED' as any } });
@@ -6554,7 +6545,7 @@ export async function createServerInstance() {
   app.delete('/api/friends/:id', requireAuth, async (req: any, res) => {
     const friendship = await prisma.friendship.findUnique({ where: { id: req.params.id } });
     if (!friendship) return res.status(404).json({ error: 'Relation non trouvée' });
-    if (friendship.requesterId !== req.user.id && friendship.receiverId !== req.user.id && req.user.role !== 'Administrateur') return res.status(403).json({ error: 'Action interdite' });
+    if (friendship.requesterId !== req.user.id && friendship.receiverId !== req.user.id && !isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite' });
     await prisma.friendship.delete({ where: { id: req.params.id } });
     res.status(204).end();
   });
@@ -6562,6 +6553,7 @@ export async function createServerInstance() {
   // Likes and Favorites
   app.post('/api/stories/:id/like', requireAuth, async (req: any, res) => {
     try {
+      if (!(await canAccessStory(req.params.id, req.user))) return res.status(404).json({ error: 'Récit non trouvé' });
       const alreadyLiked = await prisma.storyLike.findUnique({ where: { userId_storyId: { userId: req.user.id, storyId: req.params.id } }, select: { id: true } });
       const like = await prisma.storyLike.upsert({ where: { userId_storyId: { userId: req.user.id, storyId: req.params.id } }, update: {}, create: { userId: req.user.id, storyId: req.params.id } });
       const story = await prisma.story.findUnique({ where: { id: req.params.id } });
@@ -6609,7 +6601,7 @@ export async function createServerInstance() {
   });
 
   app.get('/api/stories/:id/likes', async (req, res) => {
-    const likes = await prisma.storyLike.findMany({ where: { storyId: req.params.id }, include: { user: { select: SAFE_USER_SELECT } } });
+    const likes = await prisma.storyLike.findMany({ where: { storyId: req.params.id }, include: { user: { select: SAFE_USER_SELECT } }, orderBy: { createdAt: 'desc' }, ...socialListPage(req) });
     res.json(likes.map((l: any) => serializeUser(l.user)));
   });
 
@@ -6697,7 +6689,7 @@ export async function createServerInstance() {
   app.get('/api/me/favorites', requireAuth, async (req: any, res) => {
     const favorites = await prisma.favorite.findMany({ where: { userId: req.user.id }, include: { story: { include: { author: true, chapters: { orderBy: { order: 'asc' } }, tomes: { orderBy: { order: 'asc' } }, likes: true, favorites: true } } }, orderBy: { createdAt: 'desc' } });
     // Brouillons (récit ou chapitres) masqués comme partout ailleurs.
-    const isAdmin = req.user.role === 'Administrateur';
+    const isAdmin = isAdminUser(req.user);
     res.json(favorites
       .filter((f: any) => isAdmin || f.story.status === 'PUBLIE' || f.story.authorId === req.user.id)
       .map((f: any) => serializeStory(filterDraftChapters(f.story, req.user.id, isAdmin))));
@@ -6712,7 +6704,7 @@ export async function createServerInstance() {
       // arbitraire) ; et l'auteur ne gonfle pas ses propres compteurs.
       const story = await prisma.story.findUnique({ where: { id: req.params.id }, select: { authorId: true, status: true } });
       if (!story) return res.status(404).json({ error: 'Récit non trouvé' });
-      const privileged = story.authorId === req.user.id || req.user.role === 'Administrateur';
+      const privileged = story.authorId === req.user.id || isAdminUser(req.user);
       if (!privileged && story.status !== 'PUBLIE') return res.status(404).json({ error: 'Récit non trouvé' });
       if (chapterId) {
         const ch = await prisma.chapter.findUnique({ where: { id: chapterId }, select: { storyId: true, isPublished: true } });
@@ -6886,7 +6878,7 @@ export async function createServerInstance() {
       });
       if (!me) return res.status(404).json({ error: 'Utilisateur introuvable.' });
       const existing = readUnlockMap(me.legendaryUnlocks);
-      const isAdmin = roleFromPrisma(me.role) === 'Administrateur';
+      const isAdmin = isAdminUser(me);
       const nowIso = new Date().toISOString();
       const { unlocks, newlyUnlocked } = await evaluateAndMerge(req.user.id, existing, nowIso, isAdmin);
       if (newlyUnlocked.length) {
@@ -6927,7 +6919,7 @@ export async function createServerInstance() {
   // est vrai si tous les points CRITIQUES sont au vert.
   app.get('/api/admin/diagnostic', requireAuth, async (req: any, res) => {
     try {
-      if (roleFromPrisma(req.user.role) !== 'Administrateur') {
+      if (!isAdminUser(req.user)) {
         return res.status(403).json({ error: 'Action reservee aux administrateurs.' });
       }
       const env = process.env;
@@ -6986,7 +6978,7 @@ export async function createServerInstance() {
 
   app.get('/api/admin/legendary', requireAuth, async (req: any, res) => {
     try {
-      if (roleFromPrisma(req.user.role) !== 'Administrateur') {
+      if (!isAdminUser(req.user)) {
         return res.status(403).json({ error: 'Action reservee aux administrateurs.' });
       }
       let unlocks: UnlockMap | undefined;
@@ -7009,7 +7001,7 @@ export async function createServerInstance() {
     // chapitre, il grossit vite (le client n'en affiche qu'une fraction).
     const history = await prisma.readingHistory.findMany({ where: { userId: req.user.id }, include: { story: { include: { author: true, chapters: { orderBy: { order: 'asc' } }, tomes: { orderBy: { order: 'asc' } }, likes: true, favorites: true } }, chapter: true }, orderBy: { createdAt: 'desc' }, take: 300 });
     // Brouillons (récit ou chapitre) d'autrui masqués : pas de fuite de texte.
-    const isAdmin = req.user.role === 'Administrateur';
+    const isAdmin = isAdminUser(req.user);
     const canSee = (h: any) => isAdmin || h.story?.authorId === req.user.id;
     res.json(history
       .filter((h: any) => h.story && (h.story.status === 'PUBLIE' || canSee(h)))
@@ -7253,6 +7245,15 @@ export async function createServerInstance() {
     }
   });
 
+  const findReadableChapter = (chapterId: string, storyId: string, user: any) =>
+    prisma.chapter.findFirst({
+      where: {
+        id: chapterId,
+        storyId,
+        ...(isAdminUser(user) ? {} : { OR: [{ isPublished: true, story: { status: 'PUBLIE' } }, { story: { authorId: user.id } }] }),
+      },
+      select: { id: true },
+    });
   app.post('/api/passage-likes/toggle', requireAuth, async (req: any, res) => {
     try {
       const storyId = String(req.body?.storyId || '');
@@ -7262,7 +7263,8 @@ export async function createServerInstance() {
         return res.status(400).json({ error: 'Paramètres invalides.' });
       }
       // Le chapitre doit appartenir au récit (cohérence + clés étrangères).
-      if (!(await prisma.chapter.findFirst({ where: { id: chapterId, storyId }, select: { id: true } }))) {
+      // Chapitre du récit ET lisible (publié, ou récit de l'utilisateur / admin).
+      if (!(await findReadableChapter(chapterId, storyId, req.user))) {
         return res.status(404).json({ error: 'Chapitre non trouvé' });
       }
       const key = { userId_chapterId_paragraphIndex: { userId: req.user.id, chapterId, paragraphIndex } };
@@ -7309,7 +7311,8 @@ export async function createServerInstance() {
         await prisma.passageNote.deleteMany({ where: { userId: req.user.id, chapterId, paragraphIndex } });
         return res.json({ deleted: true });
       }
-      if (!(await prisma.chapter.findFirst({ where: { id: chapterId, storyId }, select: { id: true } }))) {
+      // Chapitre du récit ET lisible (publié, ou récit de l'utilisateur / admin).
+      if (!(await findReadableChapter(chapterId, storyId, req.user))) {
         return res.status(404).json({ error: 'Chapitre non trouvé' });
       }
       const row = await prisma.passageNote.upsert({
@@ -7373,7 +7376,7 @@ export async function createServerInstance() {
       if (!chapter) return res.status(404).json({ error: 'Chapitre non trouvé' });
       // Un chapitre non publié (ou d'un récit non publié) ne doit pas être
       // lisible/traçable par autrui : 404 sauf à l'auteur/admin.
-      const privileged = chapter.story?.authorId === req.user.id || req.user.role === 'Administrateur';
+      const privileged = chapter.story?.authorId === req.user.id || isAdminUser(req.user);
       if (!privileged && (!chapter.isPublished || chapter.story?.status !== 'PUBLIE')) {
         return res.status(404).json({ error: 'Chapitre non trouvé' });
       }
@@ -7414,7 +7417,9 @@ export async function createServerInstance() {
   // configuree ET si un vrai ping vers l'API reussit. N'expose JAMAIS la cle.
   // Resultat mis en cache 60 s pour eviter tout abus (1 vrai appel/minute max).
   let aiHealthCache: { at: number; body: any } | null = null;
-  app.get('/api/ai/health', async (_req, res) => {
+  // Diagnostic réservé aux administrateurs : déclenche un vrai appel (payant).
+  app.get('/api/ai/health', requireAuth, async (req: any, res) => {
+    if (!isAdminUser(req.user)) return res.status(403).json({ error: 'Accès refusé.' });
     const features = { aiAssist: AI_ASSIST_ENABLED, aiTranslation: AI_TRANSLATION_ENABLED, aiReco: AI_RECO_ENABLED };
     if (!AI_CONFIGURED) return res.json({ configured: false, ok: false, provider: AI_PROVIDER, model: AI_MODEL, features });
     if (!AI_ASSIST_ENABLED && !AI_TRANSLATION_ENABLED && !AI_RECO_ENABLED) {
@@ -7478,7 +7483,7 @@ export async function createServerInstance() {
         include: { story: { select: { authorId: true, language: true, allowTranslation: true, status: true } } },
       });
       if (!chapter) return res.status(404).json({ error: 'Chapitre introuvable.' });
-      const isAuthor = chapter.story.authorId === req.user.id || req.user.role === 'Administrateur';
+      const isAuthor = chapter.story.authorId === req.user.id || isAdminUser(req.user);
       if ((!chapter.isPublished || chapter.story.status !== 'PUBLIE') && !isAuthor) return res.status(404).json({ error: 'Chapitre introuvable.' });
       if (!chapter.story.allowTranslation) return res.status(403).json({ error: "L'auteur n'autorise pas la traduction de cette œuvre." });
       const source = normalizeStoryLanguage(chapter.story.language);
@@ -7518,13 +7523,17 @@ export async function createServerInstance() {
       return res.status(429).json({ error: 'Patiente un instant avant une nouvelle requete IA.' });
     }
     lastAiTimes.set(req.user.id, now);
+    // Purge des entrées périmées (la Map ne grossit plus indéfiniment).
+    if (lastAiTimes.size > 1000) {
+      for (const [uid, t] of lastAiTimes) if (now - t >= 2000) lastAiTimes.delete(uid);
+    }
     try {
       const result = await callGemini(conf.sys, text, conf.max);
       if (!result) return res.status(502).json({ error: 'Réponse vide de l’assistant IA.' });
       res.json({ result });
     } catch (e: any) {
-      console.error('[AI] ', e?.message || e);
-      res.status(502).json({ error: 'Échec de l’assistant IA.', detail: String(e?.message || '').slice(0, 200) });
+      console.error('[AI] assist:', e?.message || e);
+      res.status(502).json({ error: 'Échec de l’assistant IA.' });
     }
   });
 
@@ -7533,6 +7542,7 @@ export async function createServerInstance() {
     try {
       const blockedId = req.params.id;
       if (blockedId === req.user.id) return res.status(400).json({ error: 'Tu ne peux pas te bloquer toi-même' });
+      if (!(await prisma.user.findUnique({ where: { id: blockedId }, select: { id: true } }))) return res.status(404).json({ error: 'Utilisateur introuvable' });
       const block = await prisma.blockedUser.upsert({
         where: { blockerId_blockedId: { blockerId: req.user.id, blockedId } },
         update: {},
@@ -7574,7 +7584,11 @@ export async function createServerInstance() {
       console.log('Mode production : Service des fichiers statiques depuis "dist"...');
       const distPath = process.cwd().endsWith('dist') ? process.cwd() : path.resolve(process.cwd(), 'dist');
       app.use(express.static(distPath));
-      app.get('*', (_req, res) => res.sendFile(path.join(distPath, 'index.html')));
+      app.get('*', (req, res) => {
+        // Route API inconnue : 404 JSON (pas index.html en 200).
+        if (isApiPath(req.path)) return res.status(404).json({ error: 'Route introuvable.' });
+        res.sendFile(path.join(distPath, 'index.html'));
+      });
     }
   }
 
@@ -7585,45 +7599,16 @@ if (process.env.NODE_ENV !== 'test') {
   // Garantit le compte ADMINISTRATEUR du propriétaire (gated par ADMIN_PASSWORD).
   // Exécuté DANS le process serveur au démarrage → fiable quelles que soient les
   // commandes de build / start de l'hébergeur (ne dépend ni du seed ni de tsx).
-  const ensureAdminAccount = async () => {
-    const password = process.env.ADMIN_PASSWORD;
-    const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-    if (!password || !email) return;
-    const passwordHash = await bcrypt.hash(password, 10);
-    // Données personnelles du propriétaire : uniquement via l'environnement.
-    const birth = process.env.ADMIN_BIRTHDATE ? new Date(process.env.ADMIN_BIRTHDATE) : null;
-    const profile = {
-      username: process.env.ADMIN_USERNAME || 'admin',
-      role: 'Administrateur',
-      ...(process.env.ADMIN_GENDER ? { gender: process.env.ADMIN_GENDER } : {}),
-      ...(birth && !Number.isNaN(birth.getTime()) ? { birthDate: birth } : {}),
-      emailVerified: true,
-      isVerified: true,
-    };
-    try {
-      await prisma.user.upsert({
-        where: { email },
-        update: { ...profile, passwordHash },
-        create: { ...profile, email, passwordHash, favoriteGenres: '[]', bio: '' },
-      });
-      console.log('[ADMIN] ✅ Compte administrateur garanti');
-    } catch (e: any) {
-      // Collision (ex. username déjà pris) : on garantit au moins l'accès (mot de
-      // passe + rôle Administrateur) par e-mail pour que la connexion fonctionne.
-      try {
-        await prisma.user.updateMany({ where: { email }, data: { passwordHash, role: 'Administrateur', emailVerified: true } });
-        console.log('[ADMIN] ✅ Accès administrateur garanti (fallback)');
-      } catch (e2: any) {
-        console.error('[ADMIN] échec de la garantie du compte admin :', e2?.message || e?.message || e);
-      }
-    }
+  const ensureAdmin = async () => {
+    const status = await ensureAdminAccount(prisma);
+    if (status === 'ok') console.log('[ADMIN] ✅ Compte administrateur garanti');
   };
 
   createServerInstance().then(({ httpServer }) => {
     const PORT = Number(process.env.PORT || 3000);
     httpServer.listen(PORT, '0.0.0.0', () => {
       console.log(`[PLUME App] Backend + Socket.io en écoute sur http://0.0.0.0:${PORT}`);
-      ensureAdminAccount().catch((e) => console.error('[ADMIN] erreur :', e));
+      ensureAdmin().catch((e) => console.error('[ADMIN] erreur :', e?.message || e));
     });
 
     // Anti-veille (plan gratuit Render) : tant que le service est ÉVEILLÉ, il se
@@ -7712,6 +7697,8 @@ if (process.env.NODE_ENV !== 'test') {
     process.on('SIGINT', () => shutdown('SIGINT'));
   }).catch((err) => {
     console.error('Erreur au démarrage du serveur principal :', err);
+    // Sortie en échec : l'hébergeur (Render) redémarre l'instance.
+    process.exit(1);
   });
 }
 

@@ -1,10 +1,12 @@
 {
   "location": {
     "chapter": "Chapitre {{n}}",
-    "chapterTitled": "Chapitre {{n}} · {{title}}"
+    "chapterTitled": "Chapitre {{n}} · {{title}}",
+    "work": "Œuvre"
   },
   "tomes": {
     "title": "Tomes",
+    "defaultTitle": "Tome {{n}}",
     "titleCount": "Tomes ({{count}})",
     "chapterCount": "{{count}} ch.",
     "renamePrompt": "Renommer le tome :",
@@ -48,6 +50,7 @@
   },
   "form": {
     "missingTitle": "Ajoute un titre et un synopsis pour créer ton œuvre.",
+    "createFailed": "Impossible de créer l’œuvre : {{reason}}",
     "missingGenre": "Choisis au moins un genre pour ton œuvre (il aide les lecteurs à la trouver).",
     "editTitle": "Modifier le projet littéraire",
     "createTitle": "Créer un nouveau projet littéraire",

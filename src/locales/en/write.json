@@ -1,10 +1,12 @@
 {
   "location": {
     "chapter": "Chapter {{n}}",
-    "chapterTitled": "Chapter {{n}} · {{title}}"
+    "chapterTitled": "Chapter {{n}} · {{title}}",
+    "work": "Work"
   },
   "tomes": {
     "title": "Volumes",
+    "defaultTitle": "Volume {{n}}",
     "titleCount": "Volumes ({{count}})",
     "chapterCount": "{{count}} ch.",
     "renamePrompt": "Rename volume:",
@@ -48,6 +50,7 @@
   },
   "form": {
     "missingTitle": "Add a title and a synopsis to create your work.",
+    "createFailed": "Couldn’t create the work: {{reason}}",
     "missingGenre": "Pick at least one genre for your work (it helps readers find it).",
     "editTitle": "Edit literary project",
     "createTitle": "Create a new literary project",

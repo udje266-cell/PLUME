@@ -13,7 +13,7 @@ export const inboxTimestamp = (date?: string | null) => date && Number.isFinite(
 export function messagePreview(message?: Pick<Message, 'content' | 'deletedForEveryone'>): string {
   if (!message) return i18n.t('system:inbox.startConversation');
   if (message.deletedForEveryone) return i18n.t('system:inbox.deleted');
-  // Apercu de piece jointe TRADUIT (chatSharePreview renvoie du francais fige).
+  // Apercu de piece jointe TRADUIT.
   if (message.content.startsWith(CHAT_SHARE_PREFIX)) {
     const share = parseChatShare(message.content);
     if (!share) return i18n.t('system:inbox.attachmentUnavailable');

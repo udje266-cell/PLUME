@@ -72,3 +72,9 @@ describe('computePlumePopularity', () => {
     }
   });
 });
+
+describe('PLUME_LEVELS (audit)', () => {
+  it('ne porte plus de nom brut : l\'affichage passe par la traduction', () => {
+    expect(PLUME_LEVELS.every((l) => !('name' in l))).toBe(true);
+  });
+});

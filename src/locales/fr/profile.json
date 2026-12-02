@@ -210,6 +210,8 @@
     "emptyText": "Ajoute des livres en favoris ou à ta liste de lecture pour les retrouver ici.",
     "tapHint": "Touche un livre pour changer son statut de lecture.",
     "favorite": "Favori",
+    "badgeReading": "Lecture",
+    "badgeRead": "Lu",
     "by": "Par {{name}}",
     "markInProgress": "En cours",
     "markCompleted": "Terminée",
@@ -229,6 +231,7 @@
   },
   "manage": {
     "title": "Régie de manuscrit",
+    "chaptersCount": "Chapitres parus ({{count}})",
     "toDraft": "Brouillon",
     "publish": "Publier",
     "publishAnother": "Publier un autre chapitre",
@@ -297,6 +300,7 @@
     "genre": "Genre",
     "ageRating": "Classification d'âge",
     "ageAll": "Tout public",
+    "age12": "12 ans et plus",
     "age16": "Ado averti (16+)",
     "age18": "Strict (+18)",
     "tags": "Mots-clés / tags (séparés par une virgule)",
@@ -318,6 +322,7 @@
     "noLikes": "Aucun j'aime reçu pour le moment.",
     "likesOn": "J'aime reçus sur les œuvres de {{name}}.",
     "likesNote": "Ce total cumule les j'aime de toutes les œuvres publiées.",
-    "noUser": "Aucun utilisateur trouvé"
+    "noUser": "Aucun utilisateur trouvé",
+    "notLoaded": "+ {{count}} autres comptes non affichés"
   }
 }

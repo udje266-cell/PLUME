@@ -34,7 +34,8 @@
     "allAges": "für alle Altersgruppen",
     "agePlus": "ab {{age}}",
     "server": "Serverfehler",
-    "authorWriteFailed": "Speichern auf dem Server fehlgeschlagen. Deine Änderungen wurden nicht übernommen."
+    "authorWriteFailed": "Speichern auf dem Server fehlgeschlagen. Deine Änderungen wurden nicht übernommen.",
+    "storyNotFound": "Diese Geschichte wurde nicht gefunden oder ist nicht mehr verfügbar."
   },
   "groups": {
     "invalidInvite": "Ungültiger Einladungslink.",
@@ -96,5 +97,12 @@
     "retry": "Erneut versuchen",
     "back": "Zurück",
     "loadingContent": "Geschichte wird geladen"
+  },
+  "notification": {
+    "default": "Benachrichtigung",
+    "newTitle": "Neue Benachrichtigung",
+    "newMessage": "Du hast neue Aktivität auf PLUME.",
+    "toastHeading": "PLUME-Benachrichtigung",
+    "someone": "Jemand"
   }
 }

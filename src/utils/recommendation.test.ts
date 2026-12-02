@@ -14,6 +14,7 @@ import {
   DEFAULT_WEIGHTS,
   weightsForDiscovery,
   explorationRatioForDiscovery,
+  seededRandom,
 } from './recommendation';
 import { Story, User } from '../types';
 
@@ -163,7 +164,7 @@ describe('recommendStories', () => {
     ];
     const result = recommendStories(stories, user, det);
     expect(result[0].story.id).toBe('fantasy');
-    expect(result[0].reasons).toContain('Dans tes genres favoris');
+    expect(result[0].reasons).toContain('favoriteGenres');
   });
 
   it('met en avant un récit écrit par un auteur suivi', () => {
@@ -174,7 +175,7 @@ describe('recommendStories', () => {
     ];
     const result = recommendStories(stories, user, det);
     expect(result[0].story.id).toBe('followed');
-    expect(result[0].reasons).toContain('Par un auteur que tu suis');
+    expect(result[0].reasons).toContain('followedAuthor');
   });
 
   it('donne sa chance à une nouveauté sous-exposée face à un vieux hit', () => {
@@ -197,7 +198,7 @@ describe('recommendStories', () => {
     const freshScored = result.find((r) => r.story.id === 'fresh')!;
     // La nouveauté est diffusée et signalée comme découverte.
     expect(freshScored).toBeTruthy();
-    expect(freshScored.reasons.some((r) => r === 'Pépite à découvrir' || r === 'Tendance en ce moment')).toBe(true);
+    expect(freshScored.reasons.some((r) => r === 'hiddenGem' || r === 'trending')).toBe(true);
   });
 
   it('exclut explicitement les récits listés dans excludeStoryIds', () => {
@@ -266,7 +267,7 @@ describe('recommendStories', () => {
     const nearPos = result.findIndex((r) => r.story.id === 'near');
     const farPos = result.findIndex((r) => r.story.id === 'far');
     expect(nearPos).toBeLessThan(farPos);
-    expect(result[nearPos].reasons).toContain('Aimé par des lecteurs comme toi');
+    expect(result[nearPos].reasons).toContain('similarReaders');
   });
 });
 
@@ -288,5 +289,28 @@ describe('weightsForDiscovery', () => {
     expect(explorationRatioForDiscovery(0)).toBeCloseTo(0.05, 5);
     expect(explorationRatioForDiscovery(1)).toBeCloseTo(0.3, 5);
     expect(explorationRatioForDiscovery(0.5)).toBeGreaterThan(explorationRatioForDiscovery(0));
+  });
+});
+
+describe('audit : multi-genres et hasard déterministe', () => {
+  it('seededRandom renvoie la même suite pour la même graine', () => {
+    const a = seededRandom('u1-2026-12-02');
+    const b = seededRandom('u1-2026-12-02');
+    const seqA = [a(), a(), a()];
+    expect([b(), b(), b()]).toEqual(seqA);
+    expect(seqA.every((x) => x >= 0 && x < 1)).toBe(true);
+    expect(seededRandom('autre')()).not.toBe(seqA[0]);
+  });
+
+  it('tient compte des genres secondaires d\'un récit multi-genres', () => {
+    const det = { now: NOW, explorationRatio: 0, random: () => 0 };
+    const user = makeUser({ favoriteGenres: ['Fantasy'] });
+    const stories = [
+      makeStory({ id: 'sf', genre: 'Science-Fiction', reads: 10 }),
+      makeStory({ id: 'mixte', genre: 'Science-Fiction', genres: ['Science-Fiction', 'Fantasy'], reads: 10 } as Partial<Story>),
+    ];
+    const result = recommendStories(stories, user, det);
+    expect(result[0].story.id).toBe('mixte');
+    expect(result[0].reasons).toContain('favoriteGenres');
   });
 });

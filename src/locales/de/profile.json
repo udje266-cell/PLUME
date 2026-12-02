@@ -210,6 +210,8 @@
     "emptyText": "Füge Bücher zu deinen Favoriten oder deiner Leseliste hinzu, um sie hier zu finden.",
     "tapHint": "Tippe auf ein Buch, um seinen Lesestatus zu ändern.",
     "favorite": "Favorit",
+    "badgeReading": "Lese ich",
+    "badgeRead": "Gelesen",
     "by": "Von {{name}}",
     "markInProgress": "Am Lesen",
     "markCompleted": "Beendet",
@@ -229,6 +231,7 @@
   },
   "manage": {
     "title": "Manuskriptverwaltung",
+    "chaptersCount": "Veröffentlichte Kapitel ({{count}})",
     "toDraft": "Entwurf",
     "publish": "Veröffentlichen",
     "publishAnother": "Weiteres Kapitel veröffentlichen",
@@ -297,6 +300,7 @@
     "genre": "Genre",
     "ageRating": "Altersfreigabe",
     "ageAll": "Alle Altersgruppen",
+    "age12": "Ab 12 Jahren",
     "age16": "Ab 16 (16+)",
     "age18": "Nur Erwachsene (18+)",
     "tags": "Schlagwörter / Tags (durch Komma getrennt)",
@@ -318,6 +322,7 @@
     "noLikes": "Noch keine Likes erhalten.",
     "likesOn": "Likes für die Werke von {{name}}.",
     "likesNote": "Diese Summe umfasst die Likes aller veröffentlichten Werke.",
-    "noUser": "Keine Nutzer gefunden"
+    "noUser": "Keine Nutzer gefunden",
+    "notLoaded": "+ {{count}} weitere Konten nicht angezeigt"
   }
 }

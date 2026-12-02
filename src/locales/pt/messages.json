@@ -45,7 +45,8 @@
     "sending": "Enviando mensagem de voz…",
     "recording": "Gravando… {{time}}",
     "send": "Enviar mensagem de voz",
-    "record": "Gravar mensagem de voz"
+    "record": "Gravar mensagem de voz",
+    "partnerRecording": "{{name}} está a gravar um áudio…"
   },
   "bg": {
     "title": "Fundo da conversa",
@@ -89,7 +90,8 @@
     "noMatch": "Nenhum clube público corresponde a “{{query}}”.",
     "joined": "Membro",
     "request": "Pedir",
-    "join": "Entrar"
+    "join": "Entrar",
+    "pending": "Pedido enviado"
   },
   "errors": {
     "network": "Erro de rede.",

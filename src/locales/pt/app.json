@@ -34,7 +34,8 @@
     "allAges": "livre para todos",
     "agePlus": "{{age}}+ anos",
     "server": "erro do servidor",
-    "authorWriteFailed": "Não foi possível guardar no servidor. As tuas alterações não foram aplicadas."
+    "authorWriteFailed": "Não foi possível guardar no servidor. As tuas alterações não foram aplicadas.",
+    "storyNotFound": "Esta história não foi encontrada ou não está mais disponível."
   },
   "groups": {
     "invalidInvite": "Link de convite inválido.",
@@ -96,5 +97,12 @@
     "retry": "Tentar novamente",
     "back": "Voltar",
     "loadingContent": "Carregando a história"
+  },
+  "notification": {
+    "default": "Notificação",
+    "newTitle": "Nova notificação",
+    "newMessage": "Você tem uma nova atividade no PLUME.",
+    "toastHeading": "Notificação PLUME",
+    "someone": "Alguém"
   }
 }

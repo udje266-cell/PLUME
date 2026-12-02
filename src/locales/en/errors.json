@@ -1,0 +1,30 @@
+{
+  "api": {
+    "theServer": "the server",
+    "timeout": "The server ({{target}}) is taking too long to respond. It may be starting up — wait about 30 s and try again.",
+    "unreachable": "Can't reach the server ({{target}}). Check your internet connection and try again.",
+    "server": "Server error ({{status}})."
+  },
+  "upload": {
+    "unavailable": "File upload is temporarily unavailable. Please try again later.",
+    "failed": "Upload failed. Please try again in a moment.",
+    "network": "Network error during upload.",
+    "timeout": "Upload timed out.",
+    "invalidImage": "Invalid image file.",
+    "notImage": "The file must be an image.",
+    "imageTooLarge": "The image must not exceed 10 MB.",
+    "invalidVideo": "Invalid video file.",
+    "notVideo": "The file must be a video.",
+    "videoTooLarge": "The video must not exceed 30 MB.",
+    "invalidVoice": "Invalid voice note.",
+    "voiceTooLarge": "Voice note too long (12 MB max).",
+    "documentType": "Choose a PDF, EPUB, TXT, DOCX, ODT, RTF, MD or CSV document.",
+    "documentSize": "The file must be between 1 byte and 10 MB."
+  },
+  "import": {
+    "emptyWord": "The Word document seems empty.",
+    "emptyText": "The text file seems empty.",
+    "legacyDoc": "The old .doc format isn't supported. Save it as .docx from Word and try again.",
+    "unsupported": "Unsupported format. Accepted formats: .docx (Word) and .txt."
+  }
+}

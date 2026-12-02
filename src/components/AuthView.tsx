@@ -3,11 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Mail, Lock, User as UserIcon, ArrowRight, Eye, EyeOff, Sparkles, Check, KeyRound, ArrowLeft, Feather, BookOpen, PenTool, Users } from 'lucide-react';
 import { User } from '../types';
 import { setAuthToken } from '../utils/auth';
 import { apiPost } from '../utils/api';
+import { calculateAge } from '../utils/age';
 import Logo from './Logo';
 import GoogleSignInButton from './GoogleSignInButton';
 import LanguagePicker from './LanguagePicker';
@@ -22,6 +23,7 @@ const GENDER_CHOICES: { value: GenderChoice; labelKey: string }[] = [
   { value: 'NonPrecise', labelKey: 'gender.unspecified' },
 ];
 
+const RESEND_COOLDOWN_S = 30;
 const GOOGLE_ENABLED = !!(import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined);
 
 interface AuthViewProps {
@@ -67,6 +69,13 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  // Délai avant de pouvoir redemander un code (évite les renvois en rafale).
+  const [resendCooldown, setResendCooldown] = useState(0);
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const id = setTimeout(() => setResendCooldown((n) => n - 1), 1000);
+    return () => clearTimeout(id);
+  }, [resendCooldown]);
 
   // Genre Options
   // Valeurs stockees (francais) -> libelles traduits.
@@ -90,6 +99,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
   // 1. Connection (Login) Action
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     setErrorMsg('');
     setSuccessMsg('');
 
@@ -119,6 +129,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
   // 2. Pre-Registration to trigger OTP
   const handlePreRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     setErrorMsg('');
     setSuccessMsg('');
 
@@ -136,8 +147,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
     }
 
     // Âge minimum : 13 ans (garde-fou cohérent avec les classifications de contenu).
-    const ageYears = (today.getTime() - selectedDate.getTime()) / (365.25 * 24 * 60 * 60 * 1000);
-    if (ageYears < 13) {
+    if (calculateAge(birthDate) < 13) {
       setErrorMsg(t('errors.tooYoung'));
       return;
     }
@@ -166,7 +176,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
         role,
         // Avatar par défaut LOCAL (toujours affichable). L'id est généré par le serveur.
         avatar: defaultAvatarFor(username),
-        bio: `Nouvelle plume littéraire. Explorant les archipels de la pensée.`,
+        bio: '',
         followers: [],
         following: [],
         isVerified: false,
@@ -200,6 +210,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
   // 3. Password Reset Trigger to OTP
   const handleRequestPasswordReset = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     setErrorMsg('');
     setSuccessMsg('');
 
@@ -225,6 +236,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
   // 3b. Save the new password after OTP validation
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     setErrorMsg('');
     setSuccessMsg('');
 
@@ -252,6 +264,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
   // 4. OTP Verification Handling
   const handleVerifyOtp = async (codeOverride?: string) => {
+    if (isLoading) return;
     const codeEntered = codeOverride ?? otpCode.join('');
     setErrorMsg('');
 
@@ -290,12 +303,14 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
   };
 
   const handleResendOtp = async () => {
+    if (isLoading || resendCooldown > 0) return;
     setErrorMsg('');
     setSuccessMsg('');
     setIsLoading(true);
     try {
       const data = await apiPost('/api/auth/otp/request', { email: email.trim().toLowerCase(), reason: otpReason }, 45000);
       setSuccessMsg(data.message || t('success.codeResent'));
+      setResendCooldown(RESEND_COOLDOWN_S);
       setTimeout(() => setSuccessMsg(''), 5000);
     } catch (error: any) {
       setErrorMsg(error?.message || t('errors.resendFailed'));
@@ -401,7 +416,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
       <div className="text-center mb-7 lg:hidden">
         <div className="flex justify-center items-center mb-2">
-          <Logo size="2xl" showText={true} />
+          <Logo size="2xl" />
         </div>
         <p className="plume-hand -rotate-1 text-[22px] leading-tight text-[#9B78EA]">
           {t('brand.mobileTagline')}
@@ -506,6 +521,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
               <button
                 type="submit"
+                disabled={isLoading}
                 className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-white text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <span>{t('login.submit')}</span>
@@ -628,7 +644,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
                   aria-label={t('register.birthDate')}
                   required
                   value={birthDate}
-                  max={new Date().toISOString().split('T')[0]}
+                  max={new Date().toLocaleDateString('sv')}
                   onChange={(e) => setBirthDate(e.target.value)}
                   className="w-full px-3 h-12 bg-[#FAF8FD] dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] rounded-[14px] text-[15px] placeholder:text-[#6B5A48] dark:placeholder:text-[#B8A992] focus:ring-2 focus:ring-[#7C3AED]/50 focus:outline-hidden text-[#241A14] dark:text-[#F1E8DA]"
                 />
@@ -708,6 +724,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
               <button
                 type="submit"
+                disabled={isLoading}
                 className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-white text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <span>{t('register.submit')}</span>
@@ -771,6 +788,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
               <button
                 type="submit"
+                disabled={isLoading}
                 className="w-full min-h-[48px] rounded-full border-[1.5px] border-[#ECE7F3] bg-[#9B78EA] text-white text-[15px] font-extrabold shadow-[0_2px_12px_rgba(124,58,237,0.08)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <span>{t('forgot.submit')}</span>
@@ -930,9 +948,10 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
               <button
                 onClick={handleResendOtp}
-                className="w-full min-h-[44px] text-center text-[14px] font-bold text-[#7C3AED] dark:text-[#B9A2F1] underline underline-offset-4"
+                disabled={isLoading || resendCooldown > 0}
+                className="w-full min-h-[44px] disabled:opacity-60 text-center text-[14px] font-bold text-[#7C3AED] dark:text-[#B9A2F1] underline underline-offset-4"
               >
-                {t('otp.resend')}
+                {resendCooldown > 0 ? t('otp.resendIn', { count: resendCooldown }) : t('otp.resend')}
               </button>
 
               <button
@@ -960,8 +979,8 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
           t={t}
           i18nKey="legal"
           components={{
-            terms: <a href="/terms.html" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#7C3AED] dark:hover:text-[#B9A2F1]" />,
-            privacy: <a href="/privacy.html" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#7C3AED] dark:hover:text-[#B9A2F1]" />,
+            terms: <a href="/terms.html" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#7C3AED] dark:hover:text-[#B9A2F1]" />,
+            privacy: <a href="/privacy.html" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#7C3AED] dark:hover:text-[#B9A2F1]" />,
           }}
         />
       </p>

@@ -5,7 +5,7 @@ import ProfileReadingSharing from './ProfileReadingSharing';
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import i18n from '../i18n';
 import { formatDate, formatNumber } from '../i18n/format';
@@ -235,12 +235,19 @@ const REPORT_REASON_KEYS: Record<'account' | 'story', Array<[string, string]>> =
   ],
 };
 
+/** Durée d’affichage des toasts de statut (profil et Paramètres). */
+const STATUS_TOAST_MS = 4000;
+/** Nombre maximal de comptes suggérés dans le carrousel du profil. */
+const MAX_PROFILE_SUGGESTIONS = 20;
+
 const BANNER_PRESETS = [
   createVisualBannerPreset('library'),
   createVisualBannerPreset('forest'),
   createVisualBannerPreset('city'),
   createVisualBannerPreset('cosmos'),
 ];
+
+const DEFAULT_BANNER = BANNER_PRESETS[1];
 
 const getProfileBannerStorageKey = (userId: string) => `plume_banner_${userId}`;
 
@@ -250,7 +257,7 @@ const getSafeProfileBanner = (userId: string) => {
   // Les anciens presets Unsplash peuvent ne rien afficher selon le réseau/CORS.
   // On les remplace automatiquement par un preset interne qui fonctionne hors ligne.
   if (!savedBanner || savedBanner.includes('images.unsplash.com')) {
-    return BANNER_PRESETS[1];
+    return DEFAULT_BANNER;
   }
 
   return savedBanner;
@@ -379,7 +386,6 @@ const user = freshViewedUser || freshCurrentUser;
   };
 
   const [activeSubTab, setActiveSubTab] = useState<'writings' | 'favorites'>('writings');
-  React.useEffect(() => { setActiveSubTab('writings'); setIsEditingBio(false); }, [user.id]);
   const [isEditingBio, setIsEditingBio] = useState(false);
   const [bioText, setBioText] = useState(user.bio);
   const [selectedGenre, setSelectedGenre] = useState(GENRES[0]);
@@ -423,6 +429,17 @@ const user = freshViewedUser || freshCurrentUser;
   const [localEmail, setLocalEmail] = useState(currentUser.email);
   const [localUsername, setLocalUsername] = useState(currentUser.username);
   const [localBio, setLocalBio] = useState(currentUser.bio || '');
+  // Resynchronise les champs NON modifiés quand le profil change ailleurs
+  // (autre appareil, rechargement) : un champ en cours d'édition est conservé.
+  const syncedProfileRef = useRef({ email: currentUser.email, username: currentUser.username, bio: currentUser.bio || '' });
+  useEffect(() => {
+    const prev = syncedProfileRef.current;
+    const next = { email: currentUser.email, username: currentUser.username, bio: currentUser.bio || '' };
+    setLocalEmail((v) => (v === prev.email ? next.email : v));
+    setLocalUsername((v) => (v === prev.username ? next.username : v));
+    setLocalBio((v) => (v === prev.bio ? next.bio : v));
+    syncedProfileRef.current = next;
+  }, [currentUser.email, currentUser.username, currentUser.bio]);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   // Changement d'e-mail : le serveur exige un code OTP envoyé à la NOUVELLE
   // adresse (preuve de propriété). Étape 1 : envoi du code ; étape 2 : saisie.
@@ -452,12 +469,10 @@ const user = freshViewedUser || freshCurrentUser;
     // Pré-vérification des délais (le serveur revalide de toute façon).
     if (usernameChanged && usernameLockedUntil) {
       setShowStatusToast(tp('toast.usernameLocked', { date: fmtDate(usernameLockedUntil) }));
-      setTimeout(() => setShowStatusToast(null), 4000);
       return;
     }
     if (emailChanged && emailLockedUntil) {
       setShowStatusToast(tp('toast.emailLocked', { date: fmtDate(emailLockedUntil) }));
-      setTimeout(() => setShowStatusToast(null), 4000);
       return;
     }
     const fields: Partial<User> = {};
@@ -467,7 +482,6 @@ const user = freshViewedUser || freshCurrentUser;
       const cleanEmail = localEmail.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
         setShowStatusToast(tp('toast.invalidEmail'));
-        setTimeout(() => setShowStatusToast(null), 3000);
         return;
       }
       // Étape 1 : envoyer le code de confirmation à la NOUVELLE adresse.
@@ -483,15 +497,12 @@ const user = freshViewedUser || freshCurrentUser;
           const payload = await res.json().catch(() => ({}));
           if (!res.ok) {
             setShowStatusToast(payload.error || tp('toast.codeSendFailed'));
-            setTimeout(() => setShowStatusToast(null), 5000);
             return;
           }
           setEmailOtpSent(true);
           setShowStatusToast(tp('toast.codeSent', { email: cleanEmail }));
-          setTimeout(() => setShowStatusToast(null), 5000);
         } catch {
           setShowStatusToast(tp('toast.codeNetwork'));
-          setTimeout(() => setShowStatusToast(null), 4000);
         } finally {
           setIsSavingProfile(false);
         }
@@ -501,7 +512,6 @@ const user = freshViewedUser || freshCurrentUser;
       if (!isAdmin) {
         if (emailOtpCode.trim().length < 4) {
           setShowStatusToast(tp('toast.enterCode'));
-          setTimeout(() => setShowStatusToast(null), 4000);
           return;
         }
         (fields as any).emailOtp = emailOtpCode.trim();
@@ -516,14 +526,12 @@ const user = freshViewedUser || freshCurrentUser;
         setEmailOtpSent(false);
         setEmailOtpCode('');
         setShowStatusToast(tp('toast.saved'));
-        setTimeout(() => setShowStatusToast(null), 3000);
       }
     } finally {
       setIsSavingProfile(false);
     }
   };
 
-  const [localPassword, setLocalPassword] = useState('********');
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -564,7 +572,6 @@ const user = freshViewedUser || freshCurrentUser;
       setConfirmNewPassword('');
       setIsChangingPassword(false);
       setShowStatusToast(tp('toast.passwordSecured'));
-      setTimeout(() => setShowStatusToast(null), 3000);
     } catch (e) {
       console.error('[PLUME] Erreur changement de mot de passe :', e);
       alert(tp('password.network'));
@@ -572,7 +579,17 @@ const user = freshViewedUser || freshCurrentUser;
       setIsSavingPassword(false);
     }
   };
-  const [showStatusToast, setShowStatusToast] = useState<string | null>(null);
+  const [showStatusToast, setStatusToastState] = useState<string | null>(null);
+  // Un seul minuteur de toast : un nouveau message annule l'effacement prévu
+  // pour le précédent, et le minuteur est nettoyé au démontage.
+  const statusToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const setShowStatusToast = useCallback((msg: string | null) => {
+    if (statusToastTimerRef.current) clearTimeout(statusToastTimerRef.current);
+    statusToastTimerRef.current = null;
+    setStatusToastState(msg);
+    if (msg) statusToastTimerRef.current = setTimeout(() => setStatusToastState(null), STATUS_TOAST_MS);
+  }, []);
+  useEffect(() => () => { if (statusToastTimerRef.current) clearTimeout(statusToastTimerRef.current); }, []);
 
   // Préférences de notification PAR CATÉGORIE (persistées + réellement appliquées
   // dans App : coupe son + bannière + toast pour la catégorie désactivée).
@@ -603,7 +620,6 @@ const user = freshViewedUser || freshCurrentUser;
         const d = await r.json().catch(() => ({}));
         if (!d?.key) {
           setShowStatusToast(tp('toast.pushNoServer'));
-          setTimeout(() => setShowStatusToast(null), 5000);
         }
       } catch { /* hors-ligne : on ne dit rien */ }
     }
@@ -613,7 +629,9 @@ const user = freshViewedUser || freshCurrentUser;
   const [helpProblemText, setHelpProblemText] = useState('');
   const [expandedLegalSection, setExpandedLegalSection] = useState<'terms' | 'policy' | 'help' | null>(null);
 
+  const [isSendingReport, setIsSendingReport] = useState(false);
   const handleSendReport = () => {
+    if (isSendingReport) return;
     // Valeur envoyee a la moderation : reste en francais (donnee stockee).
     const finalReason = selectedReportReason + (customReportDetails.trim() ? ` - Précisions: ${customReportDetails.trim()}` : '');
     const reasonLabel = (() => {
@@ -622,6 +640,7 @@ const user = freshViewedUser || freshCurrentUser;
     })();
     
     if (reportTarget === 'account') {
+      setIsSendingReport(true);
       fetch(`/api/users/${user.id}/report`, {
         method: 'POST',
         // Auth via token mémoire (en-tête) et/ou cookie httpOnly.
@@ -637,9 +656,11 @@ const user = freshViewedUser || freshCurrentUser;
       .catch(e => {
         console.error('[PLUME] Erreur lors de l\'envoi du signalement de compte:', e);
         alert(tp('report.accountNetwork'));
-      });
+      })
+      .finally(() => setIsSendingReport(false));
     } else if (reportTarget === 'story' && reportedStory) {
       const st = reportedStory;
+      setIsSendingReport(true);
       fetch(`/api/stories/${st.id}/report`, {
         method: 'POST',
         headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -652,20 +673,22 @@ const user = freshViewedUser || freshCurrentUser;
           setReportedStory(null);
           setCustomReportDetails('');
         })
-        .catch((e) => alert(tp('report.storyFailed', { error: e.message || tp('report.networkError') })));
+        .catch((e) => alert(tp('report.storyFailed', { error: e.message || tp('report.networkError') })))
+        .finally(() => setIsSendingReport(false));
     }
   };
   
   const [profileBanner, setProfileBanner] = useState(() => {
     // La bannière est persistée côté serveur (visible par tous) ; le localStorage
     // ne sert que de cache d'affichage immédiat.
-    return user.banner || getSafeProfileBanner(user.id);
+    return user.banner || (isOwnProfile ? getSafeProfileBanner(user.id) : DEFAULT_BANNER);
   });
 
   // Keep state updated, when viewed user or bio changes
   React.useEffect(() => {
     setBioText(user.bio);
-    setProfileBanner(user.banner || getSafeProfileBanner(user.id));
+    setProfileBanner(user.banner || (isOwnProfile ? getSafeProfileBanner(user.id) : DEFAULT_BANNER));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user.id, user.bio, user.banner]);
 
   // Changement de profil affiché : on referme l'édition de bio et les
@@ -720,14 +743,19 @@ const user = freshViewedUser || freshCurrentUser;
 
   // Liste complète des accomplissements de l'utilisateur courant (pour résoudre
   // les titres des trophées mis en vitrine et alimenter le sélecteur).
-  const myAchievementsList = useMemo(() => {
+  // Calculé une seule fois par changement d'entrée (et non à chaque rendu).
+  const myAchievementsByKind = useMemo(() => {
     const uStats = statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id));
     const ownerAllUnlocked = currentUser.role === 'Administrateur';
-    return [
-      ...generateReaderAchievements(uStats, currentUser.id, ownerAllUnlocked),
-      ...generateAuthorAchievements(uStats, currentUser.id, ownerAllUnlocked),
-    ];
+    return {
+      reader: generateReaderAchievements(uStats, currentUser.id, ownerAllUnlocked),
+      author: generateAuthorAchievements(uStats, currentUser.id, ownerAllUnlocked),
+    };
   }, [currentUser.id, currentUser.role, currentUser.username, stories]);
+  const myAchievementsList = useMemo(
+    () => [...myAchievementsByKind.reader, ...myAchievementsByKind.author],
+    [myAchievementsByKind],
+  );
   // Dénominateurs des onglets dérivés du catalogue (et non codés en dur).
   const readerAchievementCount = useMemo(() => generateReaderAchievements(INITIAL_STATS).length, []);
   const authorAchievementCount = useMemo(() => generateAuthorAchievements(INITIAL_STATS).length, []);
@@ -819,12 +847,14 @@ const user = freshViewedUser || freshCurrentUser;
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [selectedAchievement, activeUserListModal, showAllAchievements, isSettingsOpen]);
+  }, [selectedAchievement, activeUserListModal, showAllAchievements]);
   // Création d'un mot de passe (comptes créés via Google, sans mot de passe).
   const [newPwd, setNewPwd] = useState('');
   const [newPwdConfirm, setNewPwdConfirm] = useState('');
   const [pwdMsg, setPwdMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [pwdBusy, setPwdBusy] = useState(false);
+  const createPwdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (createPwdTimerRef.current) clearTimeout(createPwdTimerRef.current); }, []);
   const handleCreatePassword = async () => {
     setPwdMsg(null);
     if (newPwd.length < 8 || !/[a-zA-Z]/.test(newPwd) || !/\d/.test(newPwd)) {
@@ -850,7 +880,8 @@ const user = freshViewedUser || freshCurrentUser;
       // DIFFERE le passage `hasPassword:true` de ~2,2 s, sinon la section (gatée
       // sur `hasPassword === false`) se démonte instantanément et le message de
       // succès n'est jamais visible par l'utilisateur.
-      setTimeout(() => onUpdateProfile({ hasPassword: true } as any), 2200);
+      if (createPwdTimerRef.current) clearTimeout(createPwdTimerRef.current);
+      createPwdTimerRef.current = setTimeout(() => onUpdateProfile({ hasPassword: true } as any), 2200);
     } catch (e: any) {
       setPwdMsg({ type: 'err', text: e?.message || tp('password.createFailed') });
     } finally {
@@ -1010,7 +1041,6 @@ const user = freshViewedUser || freshCurrentUser;
       onUpdateProfile({ banner: imageUrl });
 
       setShowStatusToast(tp('toast.bannerUpdated'));
-      setTimeout(() => setShowStatusToast(null), 3000);
       handleCancelBannerCrop();
     } catch (error: any) {
       console.error('[PLUME] Erreur upload bannière Cloudinary:', error);
@@ -1076,7 +1106,6 @@ const user = freshViewedUser || freshCurrentUser;
       });
 
       setShowStatusToast(tp('toast.avatarUpdated'));
-      setTimeout(() => setShowStatusToast(null), 3000);
       handleCancelAvatarCrop();
     } catch (error: any) {
       console.error('[PLUME] Erreur upload avatar Cloudinary:', error);
@@ -1301,7 +1330,7 @@ const user = freshViewedUser || freshCurrentUser;
   };
 
   const renderStoriesGrid = (filteredStories: Story[], isDraft: boolean) => {
-    const showBookshelf = writtenStories.length > 7;
+    const showBookshelf = filteredStories.length > 7;
 
     if (showBookshelf) {
       // Chunk filtered stories into rows of 3 to render physical library shelves
@@ -1636,7 +1665,7 @@ const user = freshViewedUser || freshCurrentUser;
           src={profileBanner} 
           alt={tp('banner.alt')}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-102"
-          onError={() => setProfileBanner(BANNER_PRESETS[0])}
+          onError={() => setProfileBanner(DEFAULT_BANNER)}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#241A14]/60 via-[#241A14]/10 to-transparent" />
         
@@ -1776,7 +1805,7 @@ const user = freshViewedUser || freshCurrentUser;
               </>
             )}
             {user.gender && (isOwnProfile || (user.showGender ?? true)) && (
-              <span className="font-sans font-bold text-[#3A2F27] dark:text-[#D7C9F7] bg-[#F5F2FD] dark:bg-[#14100D] px-2 py-0.5 rounded-md inline-block uppercase text-[8px]">{user.gender}</span>
+              <span className="font-sans font-bold text-[#3A2F27] dark:text-[#D7C9F7] bg-[#F5F2FD] dark:bg-[#14100D] px-2 py-0.5 rounded-md inline-block uppercase text-[8px]">{user.gender === 'Homme' ? tp('auth:gender.male') : user.gender === 'Femme' ? tp('auth:gender.female') : user.gender}</span>
             )}
           </p>
 
@@ -1849,7 +1878,6 @@ const user = freshViewedUser || freshCurrentUser;
                       onBlockUser?.(user.id, true);
                       setShowStatusToast(tp('toast.blocked', { name: user.username }));
                     }
-                    setTimeout(() => setShowStatusToast(null), 2500);
                   }}
                   className={`py-2.5 px-3 rounded-xl text-xs font-black transition duration-200 cursor-pointer flex items-center justify-center border ${
                     isBlocked
@@ -2022,7 +2050,7 @@ const user = freshViewedUser || freshCurrentUser;
             <div className="flex flex-wrap gap-1.5 font-sans">
               {(user.favoriteGenres || []).map(g => (
                 <span key={g} className="inline-flex items-center gap-1.5 text-[11px] bg-[#8656E6]/10 text-[#6A2FCF] dark:text-[#B9A2F1] border border-[#8656E6]/15 px-2.5 py-1 rounded-full">
-                  <Tag className="w-3 h-3" />{g}
+                  <Tag className="w-3 h-3" />{labelGenre(g)}
                 </span>
               ))}
             </div>
@@ -2038,7 +2066,7 @@ const user = freshViewedUser || freshCurrentUser;
         <h2 className="flex items-center gap-2 font-serif text-2xl font-bold tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]"><BarChart3 className="w-5 h-5 text-[#9B78EA]" />{isOwnProfile ? tp('journey.mine') : tp('journey.theirs')}</h2>
 
       {/* NIVEAUX (XP) — deux jauges séparées Lecteur / Auteur, selon le rôle */}
-      {canSeePalmares && (() => {
+      {(() => {
         const showReaderLvl = user.role !== 'Auteur';
         const showAuthorLvl = user.role !== 'Lecteur';
         const rp = levelProgress(user.readerXp || 0);
@@ -2090,7 +2118,7 @@ const user = freshViewedUser || freshCurrentUser;
       {/* LÉGENDES : trophées légendaires/secrets débloqués. En mode `owner` (mon
           profil) l'évaluation serveur se déclenche et célèbre les nouveautés ;
           en mode `public` on n'affiche que les légendes déjà obtenues. */}
-      {canSeePalmares && (
+      {(
         <div className="text-start">
           <LegendaryTrophies
             mode={isOwnProfile ? 'owner' : 'public'}
@@ -2102,12 +2130,7 @@ const user = freshViewedUser || freshCurrentUser;
 
       {/* ÉTAGÈRE À TROPHÉES : 3 succès mis en avant, choisis par l'utilisateur. */}
       {isOwnProfile && showcaseEnabled && (() => {
-        const uStats = statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id));
-        const ownerAllUnlocked = currentUser.role === 'Administrateur';
-        const allAch = [
-          ...generateReaderAchievements(uStats, currentUser.id, ownerAllUnlocked),
-          ...generateAuthorAchievements(uStats, currentUser.id, ownerAllUnlocked),
-        ];
+        const allAch = myAchievementsList;
         const unlocked = allAch.filter((a) => a.isUnlocked);
         const byId = (id: string | null) => (id ? allAch.find((a) => a.id === id) || null : null);
 
@@ -2455,8 +2478,8 @@ const user = freshViewedUser || freshCurrentUser;
                                   <Star className="w-1.5 h-1.5 fill-white text-white" />
                                 </span>
                               )}
-                              {isInProgress && <span className="bg-[#6A2FCF]/90 text-white rounded px-1 py-0.5 text-[6px] font-bold uppercase leading-none tracking-wider shrink-0 shadow">LECTURE</span>}
-                              {isCompleted && <span className="bg-[#7C3AED]/90 text-white rounded px-1 py-0.5 text-[6px] font-bold uppercase leading-none tracking-wider shrink-0 shadow">VU</span>}
+                              {isInProgress && <span className="bg-[#6A2FCF]/90 text-white rounded px-1 py-0.5 text-[6px] font-bold uppercase leading-none tracking-wider shrink-0 shadow">{tp('library.badgeReading')}</span>}
+                              {isCompleted && <span className="bg-[#7C3AED]/90 text-white rounded px-1 py-0.5 text-[6px] font-bold uppercase leading-none tracking-wider shrink-0 shadow">{tp('library.badgeRead')}</span>}
                             </div>
                           </div>
 
@@ -2545,7 +2568,13 @@ const user = freshViewedUser || freshCurrentUser;
 
         {/* 8. CAROUSEL DES PROFILS SUGGÉRÉS DE DÉCOUVERTE */}
         {(() => {
-          const suggestedUsers = allUsers.filter(u => u.id !== currentUser.id && u.id !== user.id && !(currentUser.following || []).includes(u.id));
+          const myFollowing = currentUser.following || [];
+          const myBlocked = currentUser.blockedUsers || [];
+          const suggestedUsers = allUsers
+            .filter(u => u.id !== currentUser.id && u.id !== user.id
+              && !myFollowing.includes(u.id) && !myBlocked.includes(u.id)
+              && u.whoCanFollow !== 'none' && !u.isBanned)
+            .slice(0, MAX_PROFILE_SUGGESTIONS);
           if (suggestedUsers.length === 0) return null;
 
           return (
@@ -2584,7 +2613,6 @@ const user = freshViewedUser || freshCurrentUser;
                 className="flex items-center space-x-3.5 rtl:space-x-reverse overflow-x-auto scrollbar-none scroll-smooth pb-1"
               >
                 {suggestedUsers.map(su => {
-                  const followsSu = currentUser.following.includes(su.id);
                   return (
                     <div
                       key={su.id}
@@ -2598,9 +2626,9 @@ const user = freshViewedUser || freshCurrentUser;
                         <p className="text-[11px] font-sans font-black text-[#1E1814] dark:text-[#F5F2FD] truncate leading-tight group-hover:text-[#8656E6] transition">
                           {su.username}
                         </p>
-                        {su.showFollowers !== false && (
+                        {!!su.showFollowers && (
                           <p className="text-[9px] text-[#8A7A6A] truncate leading-tight mt-0.5">
-                            {tp('stats.followerCount', { count: su.followers.length })}
+                            {tp('stats.followerCount', { count: su.followers?.length ?? 0 })}
                           </p>
                         )}
                       </div>
@@ -2615,13 +2643,9 @@ const user = freshViewedUser || freshCurrentUser;
                           e.stopPropagation();
                           onFollowAuthor?.(su.id);
                         }}
-                        className={`col-span-2 w-full py-2 px-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition cursor-pointer flex items-center justify-center space-x-1 rtl:space-x-reverse ${
-                          followsSu
-                            ? 'bg-[#ECE7F3] dark:bg-[#14100D] text-[#3A2F27] dark:text-[#D7C9F7] hover:bg-[#D7C9F7]'
-                            : 'bg-[#7C3AED] hover:bg-[#5626A8] text-white hover:scale-105'
-                        }`}
+                        className="col-span-2 w-full py-2 px-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition cursor-pointer flex items-center justify-center space-x-1 rtl:space-x-reverse bg-[#7C3AED] hover:bg-[#5626A8] text-white hover:scale-105"
                       >
-                        <span>{followsSu ? tp('follow.following') : tp('follow.follow')}</span>
+                        <span>{tp('follow.follow')}</span>
                       </button>
                     </div>
                   );
@@ -2696,7 +2720,8 @@ const user = freshViewedUser || freshCurrentUser;
                 <button
                   id="report-submit-btn"
                   onClick={handleSendReport}
-                  className="flex-1 py-2.5 bg-red-650 hover:bg-red-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer text-center"
+                  disabled={isSendingReport}
+                  className="flex-1 disabled:opacity-60 py-2.5 bg-red-650 hover:bg-red-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer text-center"
                 >
                   {tp('report.submit')}
                 </button>
@@ -2884,7 +2909,7 @@ const user = freshViewedUser || freshCurrentUser;
               <div className="space-y-3">
                 <div className="flex justify-between items-center pb-2 border-b border-[#F5F2FD] dark:border-[#14100D]">
                   <h4 className="font-extrabold text-[10px] uppercase tracking-widest text-[#7C3AED] dark:text-[#9B78EA]">
-                    Chapitres Parus ({selectedStoryToManage.chapters.length})
+                    {tp('manage.chaptersCount', { count: selectedStoryToManage.chapters.length })}
                   </h4>
 
                   {/* HIGH VISIBILITY EXCLUSIVE BUTTON TO ADD A NEW CHAPTER */}
@@ -3156,10 +3181,7 @@ const user = freshViewedUser || freshCurrentUser;
 
               {(() => {
                 const isReaderMode = achievementsTab === 'reader';
-                const ownerAllUnlocked = currentUser.role === 'Administrateur';
-                const list = isReaderMode
-                  ? generateReaderAchievements(statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id)), currentUser.id, ownerAllUnlocked).map(localizeAchievement)
-                  : generateAuthorAchievements(statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id)), currentUser.id, ownerAllUnlocked).map(localizeAchievement);
+                const list = (isReaderMode ? myAchievementsByKind.reader : myAchievementsByKind.author).map(localizeAchievement);
                 
                 const unlockedList = list.filter(a => a.isUnlocked);
                 const pct = list.length ? Math.round((unlockedList.length / list.length) * 100) : 0;
@@ -3659,7 +3681,7 @@ const user = freshViewedUser || freshCurrentUser;
                       className="w-full bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#D7C9F7] dark:border-[#3A2F27] rounded-xl px-2 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#7C3AED] text-[#14100D] dark:text-[#F5F2FD]"
                     >
                       {GENRES.map(g => (
-                        <option key={g} value={g}>{g}</option>
+                        <option key={g} value={g}>{labelGenre(g)}</option>
                       ))}
                     </select>
                   </div>
@@ -3672,7 +3694,7 @@ const user = freshViewedUser || freshCurrentUser;
                       className="w-full bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#D7C9F7] dark:border-[#3A2F27] rounded-xl px-2 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#7C3AED] text-[#14100D] dark:text-[#F5F2FD]"
                     >
                       <option value="all">{tp('meta.ageAll')}</option>
-                      <option value="12">12 Ans & Plus</option>
+                      <option value="12">{tp('meta.age12')}</option>
                       <option value="16">{tp('meta.age16')}</option>
                       <option value="18">{tp('meta.age18')}</option>
                     </select>
@@ -3882,6 +3904,8 @@ const user = freshViewedUser || freshCurrentUser;
                   );
                 }
 
+                // Comptes absents de allUsers : signalés plutôt qu'ignorés en silence.
+                const missingCount = listIds.filter(id => id !== currentUser.id && !allUsers.some(u => u.id === id)).length;
                 return (
                   <div className="space-y-2">
                     {listIds.map(id => {
@@ -3897,12 +3921,7 @@ const user = freshViewedUser || freshCurrentUser;
                           className="flex items-center justify-between p-2 rounded-xl bg-[#FAF8FD] hover:bg-[#8656E6]/5 dark:bg-[#1E1814]/35 dark:hover:bg-[#5626A8]/15 border border-transparent hover:border-[#8656E6]/10 cursor-pointer transition"
                         >
                           <div className="flex items-center space-x-2.5 rtl:space-x-reverse min-w-0">
-                            <img 
-                              src={foundUser.avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100"} 
-                              alt={foundUser.username}
-                              referrerPolicy="no-referrer"
-                              className="w-8 h-8 rounded-full object-cover border border-[#8656E6]/15 shrink-0"
-                            />
+                            <ProfileAvatar user={foundUser} className="w-8 h-8 rounded-full border border-[#8656E6]/15 shrink-0" />
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
                                 <span className="text-[11px] font-bold text-[#14100D] dark:text-white truncate">
@@ -3919,6 +3938,9 @@ const user = freshViewedUser || freshCurrentUser;
                         </div>
                       );
                     })}
+                    {missingCount > 0 && (
+                      <p className="text-center text-[10px] text-[#6B5A48] dark:text-[#B8A992] pt-1">{tp('list.notLoaded', { count: missingCount })}</p>
+                    )}
                   </div>
                 );
               })()}

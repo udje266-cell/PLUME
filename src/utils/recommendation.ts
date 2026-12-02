@@ -98,10 +98,15 @@ export interface RecommendationOptions {
   limit?: number;
 }
 
+/** Raison d'une recommandation (code neutre, traduit à l'affichage). */
+export type RecommendationReason =
+  | 'followedAuthor' | 'network' | 'similarReaders' | 'favoriteGenres'
+  | 'trending' | 'hiddenGem' | 'exploration';
+
 export interface ScoredStory {
   story: Story;
   score: number;
-  reasons: string[];
+  reasons: RecommendationReason[];
   isExploration: boolean;
 }
 
@@ -190,6 +195,33 @@ function normalizeLabel(value: string): string {
     .trim();
 }
 
+/** Tous les genres d'un récit (multi-genres, repli sur le genre principal). */
+function storyGenreList(story: Story): string[] {
+  const list = Array.isArray(story.genres) && story.genres.length ? story.genres : [];
+  return story.genre && !list.includes(story.genre) ? [story.genre, ...list] : list.length ? list : [story.genre];
+}
+
+/**
+ * Générateur pseudo-aléatoire déterministe (mulberry32) dérivé d'une graine
+ * texte : même graine = même suite, pour un fil « Pour toi » stable entre deux
+ * recalculs (au lieu de se remélanger à chaque mise à jour du catalogue).
+ */
+export function seededRandom(seed: string): () => number {
+  let h = 1779033703 ^ seed.length;
+  for (let i = 0; i < seed.length; i++) {
+    h = Math.imul(h ^ seed.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 function buildTasteProfile(user: User, storiesById: Map<string, Story>): TasteProfile {
   const genres = new Set<string>((user.favoriteGenres || []).map(normalizeLabel).filter(Boolean));
   const tagWeights = new Map<string, number>();
@@ -197,7 +229,7 @@ function buildTasteProfile(user: User, storiesById: Map<string, Story>): TastePr
   for (const storyId of user.readingHistory || []) {
     const s = storiesById.get(storyId);
     if (!s) continue;
-    genres.add(normalizeLabel(s.genre));
+    for (const g of storyGenreList(s)) genres.add(normalizeLabel(g));
     for (const tag of s.tags || []) {
       const key = normalizeLabel(tag);
       if (!key) continue;
@@ -210,9 +242,15 @@ function buildTasteProfile(user: User, storiesById: Map<string, Story>): TastePr
 /** Affinité de goût (brute) : match de genre + recoupement de tags + ambiance. */
 function affinityRaw(story: Story, taste: TasteProfile): number {
   let score = 0;
-  const genre = normalizeLabel(story.genre);
-  if (taste.genres.has(genre)) score += 2;
-  else if ([...taste.genres].some((g) => g && (genre.includes(g) || g.includes(genre)))) score += 1;
+  // Multi-genres : on retient le meilleur appariement parmi tous les genres du récit.
+  let genreScore = 0;
+  for (const raw of storyGenreList(story)) {
+    const genre = normalizeLabel(raw);
+    if (!genre) continue;
+    if (taste.genres.has(genre)) { genreScore = 2; break; }
+    if ([...taste.genres].some((g) => g && (genre.includes(g) || g.includes(genre)))) genreScore = 1;
+  }
+  score += genreScore;
   for (const tag of story.tags || []) {
     const w = taste.tagWeights.get(normalizeLabel(tag));
     if (w) score += Math.min(2, w); // un tag très présent dans l'historique compte plus
@@ -363,13 +401,14 @@ export function recommendStories(
       weights.coldStart * nColdStart +
       weights.collaborative * nCollaborative;
 
-    const reasons: string[] = [];
-    if (r.followsAuthor) reasons.push('Par un auteur que tu suis');
-    if (r.networkProof) reasons.push('Apprécié dans ton réseau');
-    if (nCollaborative >= 0.5) reasons.push('Aimé par des lecteurs comme toi');
-    if (nAffinity >= 0.5) reasons.push('Dans tes genres favoris');
-    if (nPopularity >= 0.6) reasons.push('Tendance en ce moment');
-    if (nColdStart >= 0.8 && (r.story.reads || 0) < coldStartScale) reasons.push('Pépite à découvrir');
+    // Codes neutres (indépendants de la langue) : la traduction se fait à l'affichage.
+    const reasons: RecommendationReason[] = [];
+    if (r.followsAuthor) reasons.push('followedAuthor');
+    if (r.networkProof) reasons.push('network');
+    if (nCollaborative >= 0.5) reasons.push('similarReaders');
+    if (nAffinity >= 0.5) reasons.push('favoriteGenres');
+    if (nPopularity >= 0.6) reasons.push('trending');
+    if (nColdStart >= 0.8 && (r.story.reads || 0) < coldStartScale) reasons.push('hiddenGem');
 
     return { story: r.story, score, reasons, isExploration: false };
   });
@@ -425,8 +464,7 @@ function injectExploration(
   const slots = Math.floor(ranked.length * ratio);
   if (slots <= 0) return ranked;
 
-  // Candidats à l'exploration : moitié basse du classement, triés par cold-start
-  // (nouveautés sous-exposées en tête).
+  // Candidats à l'exploration : moitié basse du classement, tirés au hasard.
   const cut = Math.ceil(ranked.length / 2);
   const head = ranked.slice(0, cut);
   const tail = ranked.slice(cut);
@@ -437,7 +475,7 @@ function injectExploration(
   for (let i = 0; i < slots && remaining.length > 0; i++) {
     const idx = Math.floor(random() * remaining.length);
     const [pick] = remaining.splice(idx, 1);
-    picks.push({ ...pick, isExploration: true, reasons: ['Découverte'] });
+    picks.push({ ...pick, isExploration: true, reasons: ['exploration'] });
   }
 
   // On insère les découvertes à intervalles réguliers dans la tête de liste.

@@ -1,73 +1,13 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * Paramètres > section « AccountSection ».
  * JSX repris tel quel de l'ancienne modale de ProfileView : l'état et les
  * handlers restent dans ProfileView et arrivent via `ctx` (aucune logique perdue).
  */
-import React from 'react';
-import { 
-  User as UserIcon, 
-  Settings, 
-  Mail, 
-  Calendar, 
-  Sparkles, 
-  PenTool, 
-  BookOpen, 
-  CheckCircle, 
-  Plus, 
-  Users, 
-  Trash2,
-  BookmarkCheck,
-  ShieldAlert,
-  Grid,
-  Heart,
-  Power,
-  Save,
-  Check,
-  Star,
-  Eye,
-  ChevronLeft,
-  BookMarked,
-  Sliders,
-  Edit,
-  Trash,
-  Trophy,
-  Award,
-  Zap,
-  Image as ImageIcon,
-  MoreVertical,
-  ChevronRight,
-  FileText,
-  Lock,
-  KeyRound,
-  X,
-  LogOut,
-  BarChart3,
-  Tag
-} from 'lucide-react';
-import { VerifiedBadge } from '../VerifiedBadge';
-import { levelProgress } from '../../utils/leveling';
-import { User, UserRole, Story, Chapter } from '../../types';
-import LegendaryTrophies from '../LegendaryTrophies';
-import { computePlumePopularity } from '../../utils/plumePopularity';
-import { displayRole } from '../../utils/role';
-import { GENRES } from '../../data';
-import { uploadImageToCloudinary } from '../../utils/uploadImage';
-import { authHeaders, setAuthToken } from '../../utils/auth';
-import { getNotifSettings, saveNotifSettings, notificationPermission, requestNotificationPermission, playNotificationSound, getNotifCategories, saveNotifCategories, type NotifSettings, type NotifType, type NotifCategories, type NotifCategory } from '../../utils/notify';
-import { ensureWebPush } from '../../utils/pwa';
-import {
 
-  getUserStats,
-  generateReaderAchievements,
-  generateAuthorAchievements,
-  countAndEvaluateCertification,
-  realAuthorStats,
-  statsWithRealAuthorData,
-  getAchievementEnigma,
-  UserStats,
-  Achievement
-} from '../../utils/achievements';
+import { Save, Check, Sliders, KeyRound, LogOut } from 'lucide-react';
+
+import { UserRole } from '../../types';
+
 import { useTranslation } from 'react-i18next';
 import type { LegacySettingsCtx } from './types';
 import DeleteAccountControls from './DeleteAccountControls';
