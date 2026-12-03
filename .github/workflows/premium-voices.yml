@@ -1,5 +1,6 @@
 # Lance chaque jour le lot de generation des voix premium sur Kaggle (GPU gratuit).
-# Secrets GitHub requis : KAGGLE_USERNAME, KAGGLE_KEY (jamais dans le code).
+# Secret GitHub requis : KAGGLE_API_TOKEN (nouveau jeton « KGAT_… »), ou a defaut
+# l'ancien couple KAGGLE_USERNAME + KAGGLE_KEY (jamais dans le code).
 # Variable GitHub optionnelle : KAGGLE_USERNAME (sinon « urieldj »).
 name: Voix premium (Kaggle)
 
@@ -22,6 +23,7 @@ jobs:
     env:
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
       KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       KAGGLE_OWNER: ${{ vars.KAGGLE_USERNAME || 'urieldj' }}
     steps:
       - uses: actions/checkout@v4
@@ -30,12 +32,12 @@ jobs:
           python-version: '3.11'
       - name: Verifier les secrets
         run: |
-          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
-            echo "::error::Ajoute les secrets KAGGLE_USERNAME et KAGGLE_KEY (Settings > Secrets and variables > Actions)."
+          if [ -z "$KAGGLE_API_TOKEN" ] && { [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; }; then
+            echo "::error::Ajoute le secret KAGGLE_API_TOKEN (Settings > Secrets and variables > Actions)."
             exit 1
           fi
       - name: Installer la CLI Kaggle
-        run: pip install kaggle==1.7.4.5
+        run: pip install --upgrade kaggle
       - name: Pousser et lancer le kernel
         working-directory: kaggle/premium-voices
         run: |
