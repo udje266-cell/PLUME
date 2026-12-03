@@ -63,7 +63,8 @@
   "waking": {
     "title": "PLUME is stretching…",
     "body": "The server is waking up, just a few more seconds.",
-    "thanks": "Thanks for your patience 🪶"
+    "thanks": "Thanks for your patience 🪶",
+    "banner": "Connecting to the server…"
   },
   "session": {
     "expired": "Session expired — your actions are no longer saved"

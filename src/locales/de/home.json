@@ -44,7 +44,8 @@
     "filterByGenre": "Nach Genre filtern",
     "all": "Alle",
     "emptyGenre": "Noch keine Geschichten in diesem Genre.",
-    "emptyAll": "Die ersten Geschichten kommen bald. Dein nächster Lieblingsroman wartet hier."
+    "emptyAll": "Die ersten Geschichten kommen bald. Dein nächster Lieblingsroman wartet hier.",
+    "loading": "Geschichten werden geladen…"
   },
   "trending": {
     "title": "Im Trend"

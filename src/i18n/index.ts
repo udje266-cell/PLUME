@@ -5,7 +5,7 @@
  */
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { buildResources, NAMESPACES } from './resources';
+import { buildResources, NAMESPACES, isBundledLanguage, lazyLocaleBackend } from './resources';
 import {
   DEFAULT_LANGUAGE, applyDocumentLanguage, detectInitialLanguage, matchLanguage, persistLanguage,
   type AppLanguage,
@@ -15,8 +15,14 @@ export * from './languages';
 
 const initial = detectInitialLanguage();
 
-void i18n.use(initReactI18next).init({
+// Langues hors bundle initial : chargées à la demande par le backend local
+// (changeLanguage attend leur chargement). Côté serveur tout est déjà là.
+if (!isBundledLanguage('en')) i18n.use(lazyLocaleBackend);
+
+/** Résolu quand la langue active est prête (fr immédiat, autres : morceau local). */
+export const i18nReady: Promise<unknown> = i18n.use(initReactI18next).init({
   resources: buildResources(),
+  partialBundledLanguages: true,
   lng: initial,
   fallbackLng: DEFAULT_LANGUAGE,
   ns: NAMESPACES,

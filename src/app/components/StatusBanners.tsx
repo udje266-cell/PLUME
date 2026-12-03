@@ -25,28 +25,12 @@ export default function StatusBanners({ isOffline, pendingActions, serverWaking,
           {t('banner.syncing', { count: pendingActions })}
         </div>
       )}
-      {/* Réveil du serveur (démarrage à froid du plan gratuit) : écran de marque
-          plutôt qu'une page qui semble morte pendant 30-60 s. */}
-      {serverWaking && (
-        <div className="fixed inset-0 z-[2147482500] bg-[#0E0E14] flex flex-col items-center justify-center gap-6 px-8 text-center animate-fade-in select-none">
-          <img
-            src="/plume-icon.png"
-            alt="PLUME"
-            className="w-20 h-20 animate-bounce drop-shadow-[0_0_24px_rgba(124,58,237,0.45)]"
-            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
-          />
-          <div className="space-y-2">
-            <h2 className="text-xl font-black text-white tracking-wide">{t('waking.title')}</h2>
-            <p className="text-sm text-[#D7C9F7] leading-relaxed max-w-xs mx-auto">
-              {t('waking.body')}
-              <br />{t('waking.thanks')}
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#9B78EA] animate-pulse" />
-            <span className="w-2 h-2 rounded-full bg-[#9B78EA] animate-pulse" style={{ animationDelay: '200ms' }} />
-            <span className="w-2 h-2 rounded-full bg-[#9B78EA] animate-pulse" style={{ animationDelay: '400ms' }} />
-          </div>
+      {/* Serveur en cours de réveil / injoignable : bandeau DISCRET, le contenu
+          en cache reste affiché et utilisable (jamais d'écran bloquant). */}
+      {serverWaking && !isOffline && pendingActions === 0 && (
+        <div role="status" aria-live="polite" className="fixed bottom-[calc(env(safe-area-inset-bottom)+76px)] left-1/2 -translate-x-1/2 z-[2147482000] flex items-center gap-2 rounded-full bg-[#241A14]/90 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-lg backdrop-blur-sm animate-fade-in">
+          <span className="h-2 w-2 rounded-full bg-[#9B78EA] animate-pulse" aria-hidden="true" />
+          {t('waking.banner')}
         </div>
       )}
 

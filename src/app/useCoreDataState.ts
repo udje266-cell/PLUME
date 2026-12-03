@@ -1,16 +1,22 @@
 import React, { useState, useRef } from 'react';
 import { User, Story, Comment, Conversation, ReadingGroup, GroupMessage } from '../types';
+import { readBootCache } from '../utils/bootCache';
 
 export function useCoreDataState() {
   // Database collection states populated strictly from Express backend APIs
-  const [allUsers, setAllUsers] = useState<User[]>([]);
+  // Démarrage instantané : dernières listes connues (cache local), remplacées
+  // silencieusement par la réponse du serveur (stale-while-revalidate).
+  const [allUsers, setAllUsers] = useState<User[]>(() => readBootCache<User[]>('users') || []);
   // Ref lue par les gestionnaires socket (identite d'un appelant entrant).
   const allUsersRef = useRef<User[]>([]);
   allUsersRef.current = allUsers;
-  const [stories, setStories] = useState<Story[]>([]);
+  const [stories, setStories] = useState<Story[]>(() => readBootCache<Story[]>('stories') || []);
+  // Vrai dès qu'une liste de récits est connue (cache ou serveur) : sinon
+  // l'accueil affiche des squelettes, jamais un faux « aucune histoire ».
+  const [storiesKnown, setStoriesKnown] = useState<boolean>(() => readBootCache<Story[]>('stories') !== null);
   const storiesRef = useRef<Story[]>(stories);
   storiesRef.current = stories;
-  const [comments, setComments] = useState<Comment[]>([]);
+  const [comments, setComments] = useState<Comment[]>(() => readBootCache<Comment[]>('comments') || []);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string>('');
   // Messages plus anciens disponibles cote serveur, par conversation / groupe.
@@ -42,5 +48,5 @@ export function useCoreDataState() {
     return [];
   });
 
-  return { allUsers, setAllUsers, allUsersRef, stories, setStories, storiesRef, comments, setComments, conversations, setConversations, activeConversationId, setActiveConversationId, convHasMore, setConvHasMore, groupHasMore, setGroupHasMore, visibleConversationIdRef, handleVisibleConversationChange, serverFriendIds, setServerFriendIds, groups, setGroups, groupMessages, setGroupMessages };
+  return { allUsers, setAllUsers, allUsersRef, stories, setStories, storiesKnown, setStoriesKnown, storiesRef, comments, setComments, conversations, setConversations, activeConversationId, setActiveConversationId, convHasMore, setConvHasMore, groupHasMore, setGroupHasMore, visibleConversationIdRef, handleVisibleConversationChange, serverFriendIds, setServerFriendIds, groups, setGroups, groupMessages, setGroupMessages };
 }

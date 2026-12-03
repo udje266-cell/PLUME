@@ -3,6 +3,7 @@
 // pre-generation du paragraphe suivant.
 
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { markPiperUsed } from './preloadPolicy';
 import { deleteVoice, downloadFiles, isEngineCached, isVoiceCached, listCachedVoices, type DownloadProgress } from './cache';
 import {
   ENGINE_FILES, configUrl, defaultPiperQuality, downloadAllowed, findVoice, otherVariant, hasRoomFor, modelUrl, pickPiperVoice, rateToLengthScale, toConnectionKind,
@@ -186,6 +187,7 @@ let preloadedKey: string | null = null;
 /** Memorise la derniere voix Piper utilisee (prechargee au prochain lancement). */
 export function rememberPiperVoice(v: PiperVoice): void {
   try { localStorage.setItem(LAST_VOICE_KEY, v.key); } catch { /* stockage indisponible */ }
+  markPiperUsed();
 }
 
 /** Charge le modele dans le worker (sans synthese) ; sans effet s'il l'est deja. */
@@ -209,11 +211,12 @@ export function preloadLastPiperVoice(audioEnabled: () => boolean): void {
     if (!audioEnabled()) return;
     isPiperReady(v).then((ok) => { if (ok) preloadPiperModel(v); }).catch(() => { /* pas de prechargement */ });
   };
-  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-  if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: PRELOAD_IDLE_TIMEOUT_MS });
-  else setTimeout(run, PRELOAD_IDLE_TIMEOUT_MS);
+  // Appelé par main.tsx DÉJÀ en tâche de fond (après l'accueil) : on attend
+  // encore un vrai moment d'inactivité, sans délai forcé.
+  const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(run);
+  else setTimeout(run, 0);
 }
-const PRELOAD_IDLE_TIMEOUT_MS = 4000;
 
 interface SynthJob { id: number; promise: Promise<Blob | null> }
 // Pre-generation : cle = voix|vitesse|texte.

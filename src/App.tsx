@@ -4,26 +4,27 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { useState, Suspense } from 'react';
+import { useState, Suspense, useEffect } from 'react';
+import { lazyWithRetry, preloadLazyScreens } from './utils/lazyWithRetry';
 import { User, Story, Comment } from './types';
 import MainNavigation from './components/MainNavigation';
 import TopNav from './components/TopNav';
 import SiteFooter from './components/SiteFooter';
 import WelcomeBirthdateModal from './components/WelcomeBirthdateModal';
 import LateralMenu from './components/LateralMenu';
-// NB : vues importées en STATIQUE (un seul bundle). Le code-splitting (React.lazy
-// + import dynamique) s'est révélé incompatible avec certaines WebView Android de
-// l'APK (chunks non chargés → écran de lecture qui ne s'ouvre pas). La fiabilité
-// de la lecture prime sur le gain de démarrage.
-import ExplorerView from './components/ExplorerView';
-import ReadingView from './components/ReadingView';
-import WriteView from './components/WriteView';
-import MessagesView from './components/MessagesView';
-import ProfileView from './components/ProfileView';
-import AdminDashboard from './components/AdminDashboard';
-import AchievementsView from './components/AchievementsView';
+// Écrans lourds chargés À LA DEMANDE (morceaux séparés, embarqués dans l'APK) :
+// l'accueil démarre sans attendre le lecteur, l'éditeur, la messagerie… Les
+// imports sont relancés en cas d'échec (WebView Android) et préchargés en
+// tâche de fond après l'affichage de l'accueil (voir lazyWithRetry).
 import HomeView from './components/HomeView';
-import LibraryView from './components/LibraryView';
+const ExplorerView = lazyWithRetry(() => import('./components/ExplorerView'));
+const ReadingView = lazyWithRetry(() => import('./components/ReadingView'));
+const WriteView = lazyWithRetry(() => import('./components/WriteView'));
+const MessagesView = lazyWithRetry(() => import('./components/MessagesView'));
+const ProfileView = lazyWithRetry(() => import('./components/ProfileView'));
+const AdminDashboard = lazyWithRetry(() => import('./components/AdminDashboard'));
+const AchievementsView = lazyWithRetry(() => import('./components/AchievementsView'));
+const LibraryView = lazyWithRetry(() => import('./components/LibraryView'));
 import AuthView from './components/AuthView';
 import CallOverlay from './components/CallOverlay';
 import GroupCallOverlay from './components/GroupCallOverlay';
@@ -31,7 +32,7 @@ import PullToRefresh from './components/PullToRefresh';
 import InstallPrompt from './components/InstallPrompt';
 import { calculateAge, isUserAgeAllowed } from './utils/age';
 import { setAuthToken } from './utils/auth';
-import StoryDetailView from './components/StoryDetailView';
+const StoryDetailView = lazyWithRetry(() => import('./components/StoryDetailView'));
 import { getActiveInterlocutorStorageKey } from './app/userStorage';
 import { useLikeNormalizers } from './app/useLikeNormalizers';
 import { useSocketEvents } from './app/useSocketEvents';
@@ -106,11 +107,10 @@ export default function App() {
 
   const { notifications, setNotifications, saveNotifications, createLocalNotification, handleMarkNotificationsRead } = useNotifications({ currentUser, isAuthenticated, authHeaders });
 
-  const { allUsers, setAllUsers, allUsersRef, stories, setStories, storiesRef, comments, setComments, conversations, setConversations, activeConversationId, setActiveConversationId, convHasMore, setConvHasMore, groupHasMore, setGroupHasMore, visibleConversationIdRef, handleVisibleConversationChange, serverFriendIds, setServerFriendIds, groups, setGroups, groupMessages, setGroupMessages } = useCoreDataState();
+  const { allUsers, setAllUsers, allUsersRef, stories, setStories, storiesKnown, setStoriesKnown, storiesRef, comments, setComments, conversations, setConversations, activeConversationId, setActiveConversationId, convHasMore, setConvHasMore, groupHasMore, setGroupHasMore, visibleConversationIdRef, handleVisibleConversationChange, serverFriendIds, setServerFriendIds, groups, setGroups, groupMessages, setGroupMessages } = useCoreDataState();
 
   const { fetchGroups, handleCreateGroup, handleSendGroupMessage, handleEditGroupMessage, handleDeleteGroupMessageForEveryone, handleMarkGroupRead, handleUpdateGroup, handleAddGroupMembers, handleRemoveGroupMember } = useGroupActions({ isAuthenticated, authHeaders, setGroups, setGroupMessages, setGroupHasMore, setGroupReads, currentUser, t });
 
-  const { authorCertification, authorActivity } = useAuthorStats({ isAuthenticated, currentUser });
 
   const { fetchConversationsList, loadOlderConversationMessages, loadOlderGroupMessages } = useConversationLoaders({ setConversations, isAuthenticated, currentUser, conversations, setConvHasMore, groupMessages, setGroupMessages, setGroupHasMore });
 
@@ -120,10 +120,13 @@ export default function App() {
 
   const { handleStartCall, handleStartGroupCall, acceptGroupCall, leaveGroupCall } = useCallControls({ callManagerRef, currentUser, t, callStatus, setCallPeer, groupCallManagerRef, groupCallInvite, groups, setGroupCallInvite, setGroupCallId, setGroupCallParticipants });
 
-  const { isOffline, sessionExpired, setSessionExpired, sessionProbeAtRef, serverWaking, waitForServerAwake, pendingActions } = useNetworkStatus({ isAuthenticated, currentUser });
+  const { isOffline, sessionExpired, setSessionExpired, sessionProbeAtRef, serverWaking, setServerWaking, pendingActions } = useNetworkStatus({ isAuthenticated, currentUser });
 
   // UI state variables
   const [activeTab, setActiveTab] = useState<AppTab>('home');
+  // Écrans différés préchargés en tâche de fond, après le démarrage.
+  useEffect(() => { preloadLazyScreens(); }, []);
+  const { authorCertification, authorActivity } = useAuthorStats({ isAuthenticated, currentUser, activeTab });
   // Vrai quand une discussion est ouverte en plein ecran (mobile) → on masque
   // l'en-tete + la barre du bas de l'app (comme WhatsApp).
   const [chatFullscreen, setChatFullscreen] = useState(false);
@@ -162,9 +165,9 @@ export default function App() {
 
   const { refreshUsersData, hydrateAccountData } = useAccountLoaders({ authHeaders, setAllUsers, setCurrentUser, setIsAuthenticated, currentUser, setNotifications, setFavorites, setLastReadProgress, mutateServer, setCurrentlyReading, setCompletedStories, setReadLater, setReadChapters, setServerFriendIds });
 
-  const { lastRefreshRef, initLoadedLoggedInRef, refreshUserRef, normalizeFetchedStory, loadStoriesSummary, loadMyStoriesFull, loadComments, ensureStoryContent, storyContentError, setStoryContentError, readingNeedsContent } = useStoriesData({ currentUser, normalizeStoryViewsFromStorage, normalizeStoryFavoritesFromStorage, normalizeStoryLikesFromStorage, authHeaders, setStories, setComments, normalizeCommentLikesFromStorage, storiesRef, setSelectedStoryForReading, selectedStoryForReading });
+  const { lastRefreshRef, initLoadedLoggedInRef, refreshUserRef, normalizeFetchedStory, loadStoriesSummary, loadMyStoriesFull, loadComments, ensureStoryContent, storyContentError, setStoryContentError, readingNeedsContent } = useStoriesData({ currentUser, normalizeStoryViewsFromStorage, normalizeStoryFavoritesFromStorage, normalizeStoryLikesFromStorage, authHeaders, setStories, setStoriesKnown, setComments, normalizeCommentLikesFromStorage, storiesRef, setSelectedStoryForReading, selectedStoryForReading });
 
-  useInitialDataLoad({ lastRefreshRef, initLoadedLoggedInRef, setTokenRestored, waitForServerAwake, refreshUsersData, hydrateAccountData, loadStoriesSummary, loadComments, fetchConversationsList, fetchGroups });
+  useInitialDataLoad({ lastRefreshRef, initLoadedLoggedInRef, setTokenRestored, setServerWaking, refreshUsersData, hydrateAccountData, loadStoriesSummary, loadComments, fetchConversationsList });
 
   useActiveConversationMessages({ conversations, activeConversationId, authHeaders, setConversations, setConvHasMore });
 
@@ -442,6 +445,7 @@ export default function App() {
                       currentUser={currentUser!}
                       allUsers={allUsers}
                       stories={allowedStories}
+                      isLoading={!storiesKnown}
                       favorites={favorites}
                       readChapters={readChapterIds}
                       lastReadProgress={lastReadProgress}

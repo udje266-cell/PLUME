@@ -44,7 +44,8 @@
     "filterByGenre": "Filtrer par genre",
     "all": "Tout",
     "emptyGenre": "Aucun récit dans ce genre pour le moment.",
-    "emptyAll": "Les premières histoires arrivent bientôt. Ton prochain coup de cœur t’attend ici."
+    "emptyAll": "Les premières histoires arrivent bientôt. Ton prochain coup de cœur t’attend ici.",
+    "loading": "Chargement des histoires…"
   },
   "trending": {
     "title": "Tendances"

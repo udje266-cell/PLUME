@@ -44,7 +44,8 @@
     "filterByGenre": "Filtrar por gênero",
     "all": "Tudo",
     "emptyGenre": "Ainda não há histórias deste gênero.",
-    "emptyAll": "As primeiras histórias chegam em breve. Seu próximo favorito espera por você aqui."
+    "emptyAll": "As primeiras histórias chegam em breve. Seu próximo favorito espera por você aqui.",
+    "loading": "A carregar histórias…"
   },
   "trending": {
     "title": "Em alta"

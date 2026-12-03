@@ -22,6 +22,29 @@ import { useTranslation } from 'react-i18next';
 import { formatNumber } from '../i18n/format';
 import { labelGenre } from '../i18n/taxonomy';
 
+/** Squelette de grille pendant le premier chargement (jamais un faux « vide »). */
+function BookGridSkeleton({ label }: { label: string }) {
+  return (
+    <div role="status" aria-busy="true" aria-label={label} className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+      {Array.from({ length: 6 }, (_, i) => (
+        <div key={i} className="animate-pulse">
+          <div className="aspect-[2/3] w-full rounded-[12px] bg-[#EBE4FB] dark:bg-[#2A2140]" />
+          <div className="mt-2 h-3 w-4/5 rounded bg-[#EBE4FB] dark:bg-[#2A2140]" />
+          <div className="mt-1.5 h-2.5 w-1/2 rounded bg-[#F3EFF9] dark:bg-[#1E1814]" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Flux « Pour toi » gardé en mémoire entre deux visites de l'onglet Accueil. */
+const FEED_TTL_MS = 60_000;
+const feedCache = new Map<string, { at: number; items: ScoredStory[] }>();
+function readFeedCache(key: string): ScoredStory[] | null {
+  const hit = feedCache.get(key);
+  return hit && Date.now() - hit.at < FEED_TTL_MS ? hit.items : null;
+}
+
 const GREETING_KEYS: Record<string, string> = { 'Bonjour': 'morning', 'Bon après-midi': 'afternoon', 'Bonsoir': 'evening' };
 const ALL_GENRES = 'Tout'; // valeur interne du filtre (non affichée telle quelle)
 
@@ -35,6 +58,8 @@ interface HomeViewProps {
   currentUser: User;
   allUsers: User[];
   stories: Story[];
+  /** Vrai tant qu'aucune liste de récits n'est connue (ni cache, ni serveur). */
+  isLoading?: boolean;
   favorites: string[];
   readChapters: string[];
   lastReadProgress: { storyId: string; chapterId: string } | null;
@@ -52,6 +77,7 @@ export default function HomeView({
   currentUser,
   allUsers,
   stories,
+  isLoading = false,
   favorites,
   readChapters,
   lastReadProgress,
@@ -175,9 +201,13 @@ export default function HomeView({
   // Le serveur expose le MÊME algorithme sur tout le catalogue (incl. signaux
   // sociaux/collaboratifs complets) via /api/feed. On l'utilise s'il répond,
   // avec repli transparent sur le calcul local en cas d'échec/chargement.
-  const [serverForYou, setServerForYou] = useState<ScoredStory[] | null>(null);
+  const feedKey = `${currentUser.id}:${discovery}`;
+  const [serverForYou, setServerForYou] = useState<ScoredStory[] | null>(() => readFeedCache(feedKey));
   useEffect(() => {
     let cancelled = false;
+    // Retour sur l'accueil : pas de nouvel appel si le flux est récent.
+    const fresh = readFeedCache(feedKey);
+    if (fresh) { setServerForYou(fresh); return; }
     (async () => {
       try {
         const res = await fetch(`/api/feed?discovery=${discovery}&limit=12`, { headers: authHeaders() });
@@ -185,6 +215,7 @@ export default function HomeView({
         const data = await res.json();
         if (!cancelled && Array.isArray(data.items)) {
           setServerForYou(data.items as ScoredStory[]);
+          feedCache.set(feedKey, { at: Date.now(), items: data.items as ScoredStory[] });
         }
       } catch {
         if (!cancelled) setServerForYou(null); // repli sur le local
@@ -432,7 +463,7 @@ export default function HomeView({
           <div aria-label={t('forYou.filterByGenre')} className="-mx-[18px] mb-3 flex gap-2 overflow-x-auto px-[18px] pb-1 scrollbar-none sm:mx-0 sm:px-0">
             {genres.map(genre => <button key={genre} aria-pressed={genreFilter === genre} onClick={() => setGenreFilter(genre)} className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold transition ${genreFilter === genre ? 'bg-[#7C3AED] text-white dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'bg-[#F3EFF9] text-[#6B5A48] hover:bg-[#EBE4FB] dark:bg-[#1E1814] dark:text-[#B8A992]'}`}>{genre === ALL_GENRES ? t('forYou.all') : labelGenre(genre)}</button>)}
           </div>
-          {visibleBooks.length ? bookGrid(visibleBooks) : <div className="rounded-[20px] bg-[#F3EFF9] p-6 text-center text-[14px] text-[#6B5A48] dark:bg-[#1E1814] dark:text-[#B8A992]">{publishedStories.length ? t('forYou.emptyGenre') : t('forYou.emptyAll')}</div>}
+          {visibleBooks.length ? bookGrid(visibleBooks) : isLoading ? <BookGridSkeleton label={t('forYou.loading')} /> : <div className="rounded-[20px] bg-[#F3EFF9] p-6 text-center text-[14px] text-[#6B5A48] dark:bg-[#1E1814] dark:text-[#B8A992]">{publishedStories.length ? t('forYou.emptyGenre') : t('forYou.emptyAll')}</div>}
         </section>
 
         {featuredStory && trendingStories.length > 0 && <section aria-label={t('trending.title')}>

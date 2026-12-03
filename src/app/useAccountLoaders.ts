@@ -2,6 +2,7 @@ import { ensureSimulatorAccounts, mergeLocalUserEdit, getFavoritesStorageKey, re
 import { User, Story, type AppNotification } from '../types';
 import { setAuthToken } from '../utils/auth';
 import { mapServerNotification } from './notificationMapping';
+import { saveUsersCache } from '../utils/bootCache';
 import React from 'react';
 
 export interface UseAccountLoadersDeps {
@@ -25,16 +26,21 @@ export function useAccountLoaders({ authHeaders, setAllUsers, setCurrentUser, se
   const refreshUsersData = async () => {
     try {
       // Envoi du token : le backend n'inclut les emails que pour un administrateur.
+      // /api/users et /api/auth/me EN PARALLÈLE (une seule attente réseau).
+      const loggedInAtStart = localStorage.getItem('plume_is_logged_in') === 'true';
+      const mePromise = loggedInAtStart ? fetch('/api/auth/me', { headers: authHeaders() }) : null;
+      mePromise?.catch(() => { /* traité plus bas */ });
       const usersRes = await fetch('/api/users', { headers: authHeaders() });
       if (usersRes.ok) {
         const fetchedUsers = await usersRes.json();
         const mergedUsers = ensureSimulatorAccounts(fetchedUsers as User[]);
         setAllUsers(mergedUsers);
+        saveUsersCache(mergedUsers);
         
         const loggedIn = localStorage.getItem('plume_is_logged_in') === 'true';
         if (loggedIn) {
           // Le cookie httpOnly est envoyé automatiquement ; /auth/me confirme la session.
-          const meRes = await fetch('/api/auth/me', { headers: authHeaders() });
+          const meRes = await (mePromise ?? fetch('/api/auth/me', { headers: authHeaders() }));
           if (meRes.ok) {
             const me = mergeLocalUserEdit(await meRes.json(), true);
             if (me && me.id) {
@@ -95,7 +101,7 @@ export function useAccountLoaders({ authHeaders, setAllUsers, setCurrentUser, se
         // Position de reprise (dernier chapitre OUVERT). NB : on ne marque PLUS
         // les chapitres « lus » depuis cet historique d'ouverture — c'était la
         // cause du « 100 % » qui réapparaissait après re-synchronisation.
-        const histRes = await fetch('/api/me/history', { headers });
+        const histRes = await fetch('/api/me/history?latest=1', { headers });
         if (!histRes.ok) return;
         const history = await histRes.json();
         const latest = history[0];

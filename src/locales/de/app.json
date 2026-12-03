@@ -63,7 +63,8 @@
   "waking": {
     "title": "PLUME reckt sich …",
     "body": "Der Server wacht auf, nur noch ein paar Sekunden.",
-    "thanks": "Danke für deine Geduld 🪶"
+    "thanks": "Danke für deine Geduld 🪶",
+    "banner": "Verbindung zum Server…"
   },
   "session": {
     "expired": "Sitzung abgelaufen – deine Aktionen werden nicht mehr gespeichert"

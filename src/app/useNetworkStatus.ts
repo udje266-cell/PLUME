@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from 'react';
-import { API_BASE } from '../utils/api';
 import { queueLength, flushQueue, onQueueChange, setQueueOwner } from '../utils/offlineQueue';
 import { type User } from '../types';
 
@@ -17,38 +16,10 @@ export function useNetworkStatus({ isAuthenticated, currentUser }: UseNetworkSta
   const [sessionExpired, setSessionExpired] = useState(false);
   const sessionProbeAtRef = useRef(0);
 
-  // Réveil du serveur (plan gratuit Render : ~30-60 s de démarrage à froid).
-  // Sans cet écran, la première visite semblait MORTE : rien ne se chargeait,
-  // sans aucun message. On sonde /healthz ; s'il ne répond pas vite alors que
-  // le réseau est là, on affiche un écran d'attente animé jusqu'au réveil.
+  // Serveur injoignable / en cours de réveil (plan gratuit Render : 30-60 s).
+  // Piloté par le chargement initial (relances) : petit bandeau discret, le
+  // contenu en cache reste affiché et utilisable.
   const [serverWaking, setServerWaking] = useState(false);
-  const waitForServerAwake = async (): Promise<void> => {
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return; // hors-ligne : autre bandeau
-    // URL ABSOLUE en natif : /healthz n'est pas réécrit par l'intercepteur
-    // (qui ne préfixe que /api) — sinon l'APK sonderait sa propre WebView.
-    const healthUrl = `${API_BASE || ''}/healthz`;
-    const probe = async (timeoutMs: number): Promise<boolean> => {
-      try {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), timeoutMs);
-        const res = await fetch(healthUrl, { signal: ctrl.signal, cache: 'no-store' });
-        clearTimeout(t);
-        return res.ok;
-      } catch {
-        return false;
-      }
-    };
-    // Réponse rapide → serveur déjà éveillé, aucun écran.
-    if (await probe(2500)) return;
-    setServerWaking(true);
-    // On re-sonde ~80 s max (réveil Render typique : 30-60 s). Au-delà, on rend
-    // la main : l'app fonctionne avec ses données locales (livres téléchargés).
-    for (let i = 0; i < 15; i++) {
-      if (await probe(4000)) break;
-      await new Promise((r) => setTimeout(r, 1500));
-    }
-    setServerWaking(false);
-  };
   const [pendingActions, setPendingActions] = useState<number>(() => queueLength());
   useEffect(() => {
     const goOnline = () => { setIsOffline(false); flushQueue(); };
@@ -73,5 +44,5 @@ export function useNetworkStatus({ isAuthenticated, currentUser }: UseNetworkSta
     if (ownerUserId) flushQueue();
   }, [isAuthenticated, currentUser?.id]);
 
-  return { isOffline, sessionExpired, setSessionExpired, sessionProbeAtRef, serverWaking, waitForServerAwake, pendingActions };
+  return { isOffline, sessionExpired, setSessionExpired, sessionProbeAtRef, serverWaking, setServerWaking, pendingActions };
 }

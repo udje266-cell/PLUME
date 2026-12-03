@@ -3,11 +3,11 @@ import {createRoot} from 'react-dom/client';
 // Patche window.fetch (base URL du backend + token d'auth) AVANT tout appel API.
 import './utils/api';
 // i18n (langue, <html lang/dir>) initialisé avant le premier rendu.
-import i18n from './i18n';
+import i18n, { i18nReady } from './i18n';
 import { initNative } from './utils/native';
 import { initPWA } from './utils/pwa';
 import { primeAudio } from './utils/notify';
-import { preloadLastPiperVoice } from './utils/piper/engine';
+import { PIPER_PRELOAD_DELAY_MS, readPiperLastUsed, shouldPreloadPiper } from './utils/piper/preloadPolicy';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { reportClientError } from './utils/reportError';
@@ -19,8 +19,15 @@ initNative();
 initPWA();
 // Débloque l'audio des notifications au 1er geste utilisateur.
 primeAudio();
-// Voix Piper deja utilisee : son modele est charge une fois, en tache de fond.
-preloadLastPiperVoice(() => { try { return localStorage.getItem('plume.audio.enabled') !== '0'; } catch { return true; } });
+// Voix Piper : moteur (ONNX Runtime) et modèle chargés SEULEMENT en tâche de
+// fond, plusieurs secondes après le démarrage, si l'audio a servi récemment
+// (24 h sur un appareil lent, 7 jours sinon). Jamais pendant le démarrage.
+const audioEnabled = () => { try { return localStorage.getItem('plume.audio.enabled') !== '0'; } catch { return true; } };
+setTimeout(() => {
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  if (!shouldPreloadPiper({ lastUsedAt: readPiperLastUsed(), now: Date.now(), cores: nav.hardwareConcurrency, memoryGb: nav.deviceMemory, audioEnabled: audioEnabled() })) return;
+  import('./utils/piper/engine').then((m) => m.preloadLastPiperVoice(audioEnabled)).catch(() => { /* préchargement facultatif */ });
+}, PIPER_PRELOAD_DELAY_MS);
 
 // Filet de sécurité GLOBAL : une erreur d'init de module ou une promesse rejetée
 // (hors rendu React) laisserait sinon le WebView sur l'écran noir du splash. Si
@@ -60,14 +67,21 @@ window.addEventListener('unhandledrejection', (e) => {
   showFatal(String((e as any)?.reason?.stack || (e as any)?.reason || i18n.t('app:fatal.rejected')));
 });
 
-try {
-  createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <ErrorBoundary>
-        <App />
-      </ErrorBoundary>
-    </StrictMode>,
-  );
-} catch (e: any) {
-  showFatal(String(e?.stack || e?.message || e));
+// Langue active prête avant le 1er rendu (fr : immédiat ; autre langue : morceau
+// local, quelques ms). Plafonné pour ne jamais bloquer l'ouverture.
+const I18N_WAIT_MAX_MS = 1500;
+Promise.race([i18nReady.catch(() => undefined), new Promise((r) => setTimeout(r, I18N_WAIT_MAX_MS))]).then(renderApp);
+
+function renderApp() {
+  try {
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
+      </StrictMode>,
+    );
+  } catch (e: any) {
+    showFatal(String(e?.stack || e?.message || e));
+  }
 }

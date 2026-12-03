@@ -3,6 +3,7 @@ import { type RefreshResource } from '../utils/refreshPlan';
 import { Story, Comment, Chapter, type User } from '../types';
 import { normalizeSummaryStory, mergeStoriesKeepingContent, mergeFullStories, hasStoryContent, applyChapterContent } from '../utils/storyContent';
 import { getDownloadedBook } from '../utils/offline';
+import { saveStoriesCache, saveCommentsCache } from '../utils/bootCache';
 
 export interface UseStoriesDataDeps {
   currentUser: User | null;
@@ -11,6 +12,7 @@ export interface UseStoriesDataDeps {
   normalizeStoryLikesFromStorage: (story: Story) => Story;
   authHeaders: (extra?: Record<string, string>) => Record<string, string>;
   setStories: React.Dispatch<React.SetStateAction<Story[]>>;
+  setStoriesKnown: (known: boolean) => void;
   setComments: React.Dispatch<React.SetStateAction<Comment[]>>;
   normalizeCommentLikesFromStorage: (comment: Comment) => Comment;
   storiesRef: React.RefObject<Story[]>;
@@ -18,7 +20,7 @@ export interface UseStoriesDataDeps {
   selectedStoryForReading: Story | null;
 }
 
-export function useStoriesData({ currentUser, normalizeStoryViewsFromStorage, normalizeStoryFavoritesFromStorage, normalizeStoryLikesFromStorage, authHeaders, setStories, setComments, normalizeCommentLikesFromStorage, storiesRef, setSelectedStoryForReading, selectedStoryForReading }: UseStoriesDataDeps) {
+export function useStoriesData({ currentUser, normalizeStoryViewsFromStorage, normalizeStoryFavoritesFromStorage, normalizeStoryLikesFromStorage, authHeaders, setStories, setStoriesKnown, setComments, normalizeCommentLikesFromStorage, storiesRef, setSelectedStoryForReading, selectedStoryForReading }: UseStoriesDataDeps) {
   // ── Chargement des récits : listes au format RÉSUMÉ, texte à la demande ──
   const lastRefreshRef = React.useRef<Partial<Record<RefreshResource, number>>>({});
   const initLoadedLoggedInRef = React.useRef(false);
@@ -27,12 +29,16 @@ export function useStoriesData({ currentUser, normalizeStoryViewsFromStorage, no
 
   const normalizeFetchedStory = (story: Story) => normalizeStoryViewsFromStorage(normalizeStoryFavoritesFromStorage(normalizeStoryLikesFromStorage(story)));
 
+  // Lève une erreur si le serveur ne répond pas correctement : l'appelant
+  // relance (jamais d'échec silencieux qui laisserait l'accueil vide).
   const loadStoriesSummary = async () => {
     const res = await fetch('/api/stories?fields=summary', { headers: authHeaders() });
-    if (!res.ok) return;
+    if (!res.ok) throw new Error(`stories HTTP ${res.status}`);
     const fetched: Story[] = await res.json();
     const next = fetched.map((st) => normalizeFetchedStory(normalizeSummaryStory(st)));
     setStories((prev) => mergeStoriesKeepingContent(prev, next));
+    setStoriesKnown(true);
+    saveStoriesCache(next);
   };
 
   // Récits de l'auteur connecté, texte complet (éditeurs, gestion d'œuvres).
@@ -48,7 +54,9 @@ export function useStoriesData({ currentUser, normalizeStoryViewsFromStorage, no
     const res = await fetch('/api/comments', { headers: authHeaders() });
     if (!res.ok) return;
     const fetched: Comment[] = await res.json();
-    setComments(fetched.map((comment) => normalizeCommentLikesFromStorage(comment)));
+    const next = fetched.map((comment) => normalizeCommentLikesFromStorage(comment));
+    setComments(next);
+    saveCommentsCache(next);
   };
 
   // Charge le texte des chapitres d'un récit (lecteur/éditeur). Hors ligne :

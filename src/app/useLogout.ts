@@ -5,6 +5,7 @@ import { authHeaders } from './serverSync';
 import { setAuthToken } from '../utils/auth';
 import { clearCustomStickers } from '../utils/stickers';
 import { clearDownloadedBooks } from '../utils/offline';
+import { clearBootCache } from '../utils/bootCache';
 import { type User, type AppNotification, type ReadingGroup, type GroupMessage, type Conversation } from '../types';
 import { type RealtimeNotificationToast } from './notificationMapping';
 
@@ -56,6 +57,7 @@ export function useLogout({ setIsAuthenticated, setCurrentUser, setConversations
     // Stickers et livres téléchargés : clés globales, propres au compte sortant.
     clearCustomStickers();
     clearDownloadedBooks();
+    clearBootCache();
 
     // Purge de l'ETAT EN MEMOIRE : sinon l'utilisateur suivant connecte sur le
     // meme appareil voit brievement les conversations / groupes / indicateurs

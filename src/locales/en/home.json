@@ -44,7 +44,8 @@
     "filterByGenre": "Filter by genre",
     "all": "All",
     "emptyGenre": "No stories in this genre yet.",
-    "emptyAll": "The first stories are coming soon. Your next favorite is waiting here."
+    "emptyAll": "The first stories are coming soon. Your next favorite is waiting here.",
+    "loading": "Loading stories…"
   },
   "trending": {
     "title": "Trending"

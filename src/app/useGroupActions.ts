@@ -4,6 +4,8 @@ import type { TFunction } from 'i18next';
 import { ReadingGroup, GroupMessage, type User } from '../types';
 import { mergeIncomingGroupMessage } from '../utils/groupMessages';
 
+const GROUPS_STARTUP_DELAY_MS = 2000;
+
 export interface UseGroupActionsDeps {
   isAuthenticated: boolean;
   authHeaders: (extra?: Record<string, string>) => Record<string, string>;
@@ -181,8 +183,12 @@ export function useGroupActions({ isAuthenticated, authHeaders, setGroups, setGr
   };
 
   // Charge les groupes de lecture (persistés côté serveur) à l'authentification.
+  // Différé : les groupes ne servent pas à l'accueil, on laisse passer d'abord
+  // les requêtes essentielles du démarrage.
   useEffect(() => {
-    if (isAuthenticated) fetchGroups();
+    if (!isAuthenticated) return;
+    const timer = setTimeout(() => { fetchGroups(); }, GROUPS_STARTUP_DELAY_MS);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated]);
 
