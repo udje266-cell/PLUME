@@ -74,6 +74,9 @@ Prérequis : compte **Google Play Console** (25 $, une fois).
 5. **Data safety** : déclarer les données collectées (e-mail, contenu créé,
    éventuellement notifications). L'app **permet la suppression de compte**
    (obligatoire) → l'indiquer.
+   Contenu créé partagé avec des sous-traitants : Kaggle (Google) et Cloudinary
+   reçoivent le texte des chapitres **publiés** pour générer les voix premium
+   (pas de données de compte) — voir `docs/VOIX-PREMIUM.md`.
 6. **Content rating** : remplir le questionnaire IARC.
 7. **Public cible** : 13 ans et + (cohérent avec le gating d'âge de l'app).
 8. Choisir un canal : **test fermé** (recommandé d'abord) puis **production**.

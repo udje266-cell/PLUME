@@ -20,6 +20,7 @@ import { Prisma } from '@prisma/client';
 import { normalizeStoryLanguage, isTranslationLanguage, type TranslationLanguage } from './src/utils/storyLanguage';
 import { chapterContentHash, splitIntoChunks, preserveEdgeWhitespace, translationSystemPrompt, cleanModelOutput } from './src/server/translation';
 import { registerLibraryRoutes } from './src/server/library';
+import { registerPremiumAudioRoutes, LOCAL_AUDIO_ROUTE } from './src/server/premiumAudio';
 import { wrapAsyncRoutes } from './src/server/asyncHandler';
 import { registerChatRoutes, hydrateDirectMessages, validateChatShare, olderMessagesCursor, MESSAGE_PAGE_ORDER } from './src/server/chat';
 import { messagePreview } from './src/utils/inbox';
@@ -7261,6 +7262,12 @@ export async function createServerInstance() {
   // Listes de lecture + chapitres réellement lus, en une seule requête au
   // démarrage. Le client FUSIONNE (union) avec son état local.
   registerLibraryRoutes(app, prisma, requireAuth, io);
+  registerPremiumAudioRoutes(app, { prisma, requireAuth, isAdminUser, createRateLimiter });
+  // Voix premium : en DEVELOPPEMENT uniquement, fichiers MP3 deposes par
+  // kaggle/premium-voices/generate.py --upload=local (test de bout en bout).
+  if (process.env.NODE_ENV !== 'production' && process.env.PREMIUM_AUDIO_ALLOW_LOCAL === '1') {
+    app.use(LOCAL_AUDIO_ROUTE, express.static(path.resolve(process.env.PREMIUM_AUDIO_LOCAL_DIR || '.data/premium-audio-local')));
+  }
   registerChatRoutes(app, prisma, requireAuth, io);
 
   app.get('/api/me/reading-state', requireAuth, async (req: any, res) => {

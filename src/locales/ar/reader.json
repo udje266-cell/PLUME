@@ -12,7 +12,8 @@
     "quoteCopied": "نُسخ الاقتباس إلى الحافظة!",
     "copyFailed": "تعذّر نسخ الاقتباس.",
     "syncFailed": "لم يُحفظ الإجراء (الاتصال؟). أعد المحاولة.",
-    "piperFailed": "صوت PLUME غير متاح ({{reason}})، يُستخدم صوت الهاتف."
+    "piperFailed": "صوت PLUME غير متاح ({{reason}})، يُستخدم صوت الهاتف.",
+    "premiumPending": "الصوت المميز قيد التحضير: الصوت المعتاد لهذا الفصل."
   },
   "card": {
     "watermark": "PLUME • اقتباس من الأرخبيل",
@@ -265,6 +266,15 @@
     "fontLarger": "تكبير حجم النص",
     "voiceGender": "الصوت",
     "voiceFemale": "أنثوي",
-    "voiceMale": "ذكوري"
+    "voiceMale": "ذكوري",
+    "premiumVoice": "صوت مميز",
+    "premiumVoiceHint": "تُجهَّز الأصوات المميزة مسبقًا للأعمال بالفرنسية والإنجليزية؛ وإلا يُستخدم الصوت المعتاد.",
+    "premiumVoices": {
+      "auto": "تلقائي",
+      "ryan": "Ryan",
+      "aiden": "Aiden",
+      "serena": "Serena",
+      "chatterbox_f": "Clara (Chatterbox)"
+    }
   }
 }

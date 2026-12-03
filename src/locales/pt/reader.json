@@ -12,7 +12,8 @@
     "quoteCopied": "Citação copiada para a área de transferência!",
     "copyFailed": "Não foi possível copiar a citação.",
     "syncFailed": "Ação não guardada (ligação?). Tenta novamente.",
-    "piperFailed": "Voz PLUME indisponível ({{reason}}): usando a voz do telefone."
+    "piperFailed": "Voz PLUME indisponível ({{reason}}): usando a voz do telefone.",
+    "premiumPending": "Voz premium em preparação: voz habitual para este capítulo."
   },
   "card": {
     "watermark": "PLUME • CITAÇÃO DO ARQUIPÉLAGO",
@@ -265,6 +266,15 @@
     "fontLarger": "Aumentar o tamanho do texto",
     "voiceGender": "Voz",
     "voiceFemale": "Feminina",
-    "voiceMale": "Masculina"
+    "voiceMale": "Masculina",
+    "premiumVoice": "Voz premium",
+    "premiumVoiceHint": "As vozes premium são preparadas antecipadamente para obras em francês e inglês; caso contrário, usa-se a voz habitual.",
+    "premiumVoices": {
+      "auto": "Automática",
+      "ryan": "Ryan",
+      "aiden": "Aiden",
+      "serena": "Serena",
+      "chatterbox_f": "Clara (Chatterbox)"
+    }
   }
 }

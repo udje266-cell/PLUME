@@ -55,6 +55,8 @@ import { getBookProgress, saveBookProgress, getScrollParent, buildParaMeta, book
 import { authHeaders } from '../utils/auth';
 import { ReaderPrefs, DEFAULT_READER_PREFS, sanitizeReaderPrefs, resolveTheme, fontCss, MARGIN_PX, PARA_GAP_EM } from '../utils/readerPrefs';
 import ReaderSettingsSheet from './ReaderSettingsSheet';
+import { sanitizePremiumVoice, shouldTryPremium, choosePlaybackMode, type PremiumVoiceChoice } from '../utils/premiumVoice';
+import { fetchPremiumAudio, playPremium, stopPremium, setPremiumRate } from './reader/premiumPlayer';
 import { chapterMinutes, formatMinutes } from '../utils/readingTime';
 import { spatializeElement, makeOrbitPanner, type SpatialHandle } from '../utils/spatialAudio';
 import { loadFeatures } from '../utils/features';
@@ -511,9 +513,10 @@ export default function ReadingView({
   const [audioMini, setAudioMini] = useState<boolean>(typeof rawSaved.audioMini === 'boolean' ? rawSaved.audioMini : true);
   const [speechRate, setSpeechRate] = useState<number>(Number.isFinite(Number(rawSaved.speechRate)) ? Math.min(2, Math.max(0.5, Number(rawSaved.speechRate))) : 1);
   const [voiceGender, setVoiceGender] = useState<VoiceGender>(rawSaved.voiceGender === 'male' ? 'male' : 'female');
+  const [premiumVoice, setPremiumVoice] = useState<PremiumVoiceChoice>(sanitizePremiumVoice(rawSaved.premiumVoice));
   useEffect(() => {
-    try { localStorage.setItem(readingPrefsKey, JSON.stringify({ ...prefs, audiobookEnabled, audioMini, speechRate, voiceGender })); } catch { /* plein */ }
-  }, [prefs, audiobookEnabled, audioMini, speechRate, voiceGender, readingPrefsKey]);
+    try { localStorage.setItem(readingPrefsKey, JSON.stringify({ ...prefs, audiobookEnabled, audioMini, speechRate, voiceGender, premiumVoice })); } catch { /* plein */ }
+  }, [prefs, audiobookEnabled, audioMini, speechRate, voiceGender, premiumVoice, readingPrefsKey]);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   
   // Interactive Custom controls
@@ -1308,7 +1311,12 @@ export default function ReadingView({
   const speakSessionRef = useRef<number>(0);      // invalide les rappels d'une lecture précédente
   const frVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
   const speechRateRef = useRef<number>(speechRate);
-  useEffect(() => { speechRateRef.current = speechRate; }, [speechRate]);
+  useEffect(() => { speechRateRef.current = speechRate; setPremiumRate(speechRate); }, [speechRate]);
+  const premiumVoiceRef = useRef<PremiumVoiceChoice>(premiumVoice);
+  useEffect(() => { premiumVoiceRef.current = premiumVoice; }, [premiumVoice]);
+  const premiumPendingToastRef = useRef<string>('');
+  // Coupe TOUTE lecture vocale : synthese paragraphe par paragraphe ET audio premium.
+  const cancelSpeech = () => { stopPremium(); ttsCancel(); };
   const voiceGenderRef = useRef<VoiceGender>(voiceGender);
   useEffect(() => { voiceGenderRef.current = voiceGender; }, [voiceGender]);
   // Voix neuronale « premium » (ElevenLabs) disponible cote serveur ?
@@ -1328,7 +1336,7 @@ export default function ReadingView({
 
   const stopAudiobook = () => {
     speakingRef.current = false;
-    ttsCancel();
+    cancelSpeech();
     setIsSpeaking(false);
   };
 
@@ -1340,13 +1348,62 @@ export default function ReadingView({
 
   const speakFrom = (startIdx: number) => {
     if (!ttsSupported() && !neuralReadyRef.current) return;
-    ttsCancel();
+    cancelSpeech();
     speakingRef.current = true;
     setIsSpeaking(true);
     // Jeton de session : les rappels d'une lecture annulée (ttsCancel émet
     // « interrupted ») ne doivent ni avancer ni déclencher d'erreur.
     const session = ++speakSessionRef.current;
     const alive = () => speakingRef.current && speakSessionRef.current === session;
+    // Fin de chapitre : on enchaîne sur le suivant s'il existe, sinon on s'arrête.
+    const nextChapter = () => {
+      const nextCh = chapterIdxRef.current + 1;
+      if (nextCh < (story.chapters?.length || 0)) {
+        setActiveChapterIndex(nextCh);
+        setTimeout(() => {
+          if (!alive()) return;
+          speakIdxRef.current = 0;
+          setActiveParagraphIndex(0);
+          scrollToParagraph(0);
+          startChapter(0);
+        }, 450); // laisser le nouveau chapitre se monter
+      } else {
+        stopAudiobook();
+      }
+    };
+    // Audio premium pre-genere s'il existe pour la voix choisie, sinon chaine habituelle.
+    const startChapter = (i: number) => {
+      if (!alive()) return;
+      const curCh = story.chapters?.[chapterIdxRef.current];
+      const voice = premiumVoiceRef.current;
+      const translated = Boolean(curCh && getCachedTranslationRef.current(curCh.id));
+      if (!curCh || !shouldTryPremium(voice, normalizeStoryLanguage(story.language), translated)) { speakOne(i); return; }
+      const paraCount = contentToParagraphs(curCh.content || '').length;
+      fetchPremiumAudio(curCh.id, voice).then((info) => {
+        if (!alive()) return;
+        if (choosePlaybackMode(voice, info, paraCount) !== 'premium' || !info?.url || !info.paragraphOffsets) {
+          const tag = `${curCh.id}:${voice}`;
+          if (premiumPendingToastRef.current !== tag) { premiumPendingToastRef.current = tag; showToast(t('toast.premiumPending')); }
+          speakOne(i);
+          return;
+        }
+        playPremium({
+          url: info.url,
+          offsets: info.paragraphOffsets,
+          startIdx: i,
+          rate: speechRateRef.current,
+          onParagraph: (idx) => {
+            if (!alive()) return;
+            speakIdxRef.current = idx;
+            setActiveParagraphIndex(idx);
+            scrollToParagraph(idx);
+          },
+          onEnd: () => { if (alive()) nextChapter(); },
+          // Fichier injoignable : on retombe sur la synthese habituelle.
+          onError: () => { if (alive()) speakOne(speakIdxRef.current || i); },
+        });
+      });
+    };
     const speakOne = (i: number) => {
       if (!alive()) return;
       // Mode traduit : on lit le texte traduit (si déjà chargé) avec une voix de la langue cible.
@@ -1355,23 +1412,7 @@ export default function ReadingView({
       const chapParas = contentToParagraphs(trCh?.content ?? curCh?.content ?? '');
       const voiceLang = normalizeStoryLanguage(trCh ? trCh.lang : story.language);
       const bcp47 = ({ fr: 'fr-FR', en: 'en-US', es: 'es-ES', pt: 'pt-PT', ar: 'ar-SA', de: 'de-DE' } as Record<string, string>)[voiceLang];
-      if (i >= chapParas.length) {
-        // Fin de chapitre : on enchaîne sur le suivant s'il existe, sinon on s'arrête.
-        const nextCh = chapterIdxRef.current + 1;
-        if (nextCh < (story.chapters?.length || 0)) {
-          setActiveChapterIndex(nextCh);
-          setTimeout(() => {
-            if (!alive()) return;
-            speakIdxRef.current = 0;
-            setActiveParagraphIndex(0);
-            scrollToParagraph(0);
-            speakOne(0);
-          }, 450); // laisser le nouveau chapitre se monter
-        } else {
-          stopAudiobook();
-        }
-        return;
-      }
+      if (i >= chapParas.length) { nextChapter(); return; }
       speakIdxRef.current = i;
       setActiveParagraphIndex(i);
       scrollToParagraph(i);
@@ -1444,14 +1485,14 @@ export default function ReadingView({
         }).catch(() => { if (alive()) (neuralReadyRef.current ? serverSpeak(nativeSpeak) : nativeSpeak()); });
       }
     };
-    speakOne(startIdx);
+    startChapter(startIdx);
   };
 
   const toggleAudiobook = () => {
     if (isSpeaking) {
       // Pause : on garde la position pour reprendre au même paragraphe.
       speakingRef.current = false;
-      ttsCancel();
+      cancelSpeech();
       setIsSpeaking(false);
       return;
     }
@@ -1467,7 +1508,7 @@ export default function ReadingView({
   };
 
   // Arrêt de la synthèse quand on quitte le lecteur (démontage).
-  useEffect(() => () => { speakingRef.current = false; ttsCancel(); }, []);
+  useEffect(() => () => { speakingRef.current = false; cancelSpeech(); }, []);
   // Si l'utilisateur DÉSACTIVE la fonctionnalité en cours de lecture, on coupe.
   useEffect(() => { if (!audiobookEnabled) stopAudiobook(); }, [audiobookEnabled]);
 
@@ -2287,6 +2328,8 @@ export default function ReadingView({
         setSpeechRate={setSpeechRate}
         voiceGender={voiceGender}
         setVoiceGender={setVoiceGender}
+        premiumVoice={premiumVoice}
+        setPremiumVoice={setPremiumVoice}
         onImmersive={() => { setIsSettingsOpen(false); setIsImmersive(true); }}
       />
 

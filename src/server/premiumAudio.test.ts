@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import {
+  bearerMatches, cloudinaryPublicId, cloudinarySignature, isAllowedAudioUrl, parseCompletePayload,
+  planJobs, premiumContentHash, premiumParagraphs, type JobCandidate,
+} from './premiumAudio';
+
+const TOKEN = 'abcdefghijklmnop0123';
+const URL_OK = 'https://res.cloudinary.com/demo/video/upload/v1/plume/premium-audio/c1_ryan_fr.mp3';
+
+describe('premiumParagraphs / hash', () => {
+  it('splits like the reader and decodes entities', () => {
+    expect(premiumParagraphs('<p>Un &amp; deux</p><p>Trois</p>')).toEqual(['Un & deux', 'Trois']);
+    expect(premiumParagraphs('A\n\nB')).toEqual(['A', 'B']);
+  });
+  it('hash changes when text changes', () => {
+    expect(premiumContentHash(['a'])).not.toBe(premiumContentHash(['b']));
+    expect(premiumContentHash(['a'])).toBe(premiumContentHash(['a']));
+  });
+});
+
+describe('bearerMatches', () => {
+  it('accepts the exact token only', () => {
+    expect(bearerMatches(`Bearer ${TOKEN}`, TOKEN)).toBe(true);
+    expect(bearerMatches(`Bearer ${TOKEN}x`, TOKEN)).toBe(false);
+    expect(bearerMatches(TOKEN, TOKEN)).toBe(false);
+  });
+  it('refuses when the server token is missing or too short', () => {
+    expect(bearerMatches('Bearer x', undefined)).toBe(false);
+    expect(bearerMatches('Bearer short', 'short')).toBe(false);
+  });
+});
+
+describe('isAllowedAudioUrl', () => {
+  it('only accepts our Cloudinary cloud', () => {
+    expect(isAllowedAudioUrl(URL_OK, 'demo', false)).toBe(true);
+    expect(isAllowedAudioUrl(URL_OK, 'other', false)).toBe(false);
+    expect(isAllowedAudioUrl('https://evil.com/demo/video/upload/a.mp3', 'demo', false)).toBe(false);
+    expect(isAllowedAudioUrl('http://res.cloudinary.com/demo/video/upload/a.mp3', 'demo', false)).toBe(false);
+  });
+  it('accepts local dev urls only when allowed', () => {
+    const local = 'http://localhost:3000/premium-audio-local/a.mp3';
+    expect(isAllowedAudioUrl(local, 'demo', true)).toBe(true);
+    expect(isAllowedAudioUrl(local, 'demo', false)).toBe(false);
+  });
+});
+
+describe('cloudinary helpers', () => {
+  it('extracts public id', () => {
+    expect(cloudinaryPublicId(URL_OK)).toBe('plume/premium-audio/c1_ryan_fr');
+  });
+  it('signs sorted params', () => {
+    expect(cloudinarySignature({ timestamp: 1, public_id: 'x' }, 's')).toBe(cloudinarySignature({ public_id: 'x', timestamp: 1 }, 's'));
+  });
+});
+
+describe('parseCompletePayload', () => {
+  const base = { chapterId: 'c1', voice: 'ryan', lang: 'fr', contentHash: 'abcdef0123', url: URL_OK, durationSec: 10, paragraphOffsets: [0, 4.5] };
+  it('accepts a valid payload', () => {
+    expect(typeof parseCompletePayload(base, 'demo', false)).toBe('object');
+  });
+  it('rejects bad voice, url and decreasing offsets', () => {
+    expect(parseCompletePayload({ ...base, voice: 'bob' }, 'demo', false)).toBe('voice invalide');
+    expect(parseCompletePayload({ ...base, url: 'https://x.com/a.mp3' }, 'demo', false)).toBe('url refusee');
+    expect(parseCompletePayload({ ...base, paragraphOffsets: [3, 1] }, 'demo', false)).toBe('paragraphOffsets invalide');
+  });
+});
+
+describe('planJobs', () => {
+  const cand = (id: string, reads: number, pub: number, existing: Record<string, string> = {}): JobCandidate => ({
+    chapterId: id, lang: 'fr', contentHash: 'h', paragraphs: ['x'], recentReads: reads, publishedAt: pub, existing,
+  });
+  it('prioritises recent reads then publication date and skips up-to-date chapters', () => {
+    const done = { ryan: 'h', aiden: 'h', serena: 'h', chatterbox_f: 'h' };
+    const jobs = planJobs([cand('a', 0, 5), cand('b', 3, 1), cand('c', 0, 9), cand('d', 9, 9, done)], 10);
+    expect(jobs.map((j) => j.chapterId)).toEqual(['b', 'c', 'a']);
+  });
+  it('lists only stale voices', () => {
+    const jobs = planJobs([cand('a', 0, 0, { ryan: 'h', aiden: 'old' })], 5);
+    expect(jobs[0].voices).toEqual(['aiden', 'serena', 'chatterbox_f']);
+  });
+});

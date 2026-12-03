@@ -12,7 +12,8 @@
     "quoteCopied": "Zitat in die Zwischenablage kopiert!",
     "copyFailed": "Zitat konnte nicht kopiert werden.",
     "syncFailed": "Aktion nicht gespeichert (Verbindung?). Versuch es erneut.",
-    "piperFailed": "PLUME-Stimme nicht verfügbar ({{reason}}): Telefonstimme wird verwendet."
+    "piperFailed": "PLUME-Stimme nicht verfügbar ({{reason}}): Telefonstimme wird verwendet.",
+    "premiumPending": "Premium-Stimme wird vorbereitet: übliche Stimme für dieses Kapitel."
   },
   "card": {
     "watermark": "PLUME • ZITAT AUS DEM ARCHIPEL",
@@ -265,6 +266,15 @@
     "fontLarger": "Text vergrößern",
     "voiceGender": "Stimme",
     "voiceFemale": "Weiblich",
-    "voiceMale": "Männlich"
+    "voiceMale": "Männlich",
+    "premiumVoice": "Premium-Stimme",
+    "premiumVoiceHint": "Premium-Stimmen werden für Werke auf Französisch und Englisch im Voraus erstellt; sonst wird die übliche Stimme verwendet.",
+    "premiumVoices": {
+      "auto": "Automatisch",
+      "ryan": "Ryan",
+      "aiden": "Aiden",
+      "serena": "Serena",
+      "chatterbox_f": "Clara (Chatterbox)"
+    }
   }
 }

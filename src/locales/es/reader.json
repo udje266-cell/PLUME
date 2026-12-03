@@ -12,7 +12,8 @@
     "quoteCopied": "¡Cita copiada al portapapeles!",
     "copyFailed": "No se pudo copiar la cita.",
     "syncFailed": "Acción no guardada (¿conexión?). Inténtalo de nuevo.",
-    "piperFailed": "Voz PLUME no disponible ({{reason}}): se usa la voz del teléfono."
+    "piperFailed": "Voz PLUME no disponible ({{reason}}): se usa la voz del teléfono.",
+    "premiumPending": "Voz premium en preparación: voz habitual para este capítulo."
   },
   "card": {
     "watermark": "PLUME • CITA DEL ARCHIPIÉLAGO",
@@ -265,6 +266,15 @@
     "fontLarger": "Aumentar el tamaño del texto",
     "voiceGender": "Voz",
     "voiceFemale": "Femenina",
-    "voiceMale": "Masculina"
+    "voiceMale": "Masculina",
+    "premiumVoice": "Voz premium",
+    "premiumVoiceHint": "Las voces premium se preparan de antemano para obras en francés e inglés; si no, se usa la voz habitual.",
+    "premiumVoices": {
+      "auto": "Automática",
+      "ryan": "Ryan",
+      "aiden": "Aiden",
+      "serena": "Serena",
+      "chatterbox_f": "Clara (Chatterbox)"
+    }
   }
 }

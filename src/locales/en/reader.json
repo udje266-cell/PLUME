@@ -12,7 +12,8 @@
     "quoteCopied": "Quote copied to clipboard!",
     "copyFailed": "Couldn't copy the quote.",
     "syncFailed": "Action not saved (connection?). Try again.",
-    "piperFailed": "PLUME voice unavailable ({{reason}}): using the phone voice."
+    "piperFailed": "PLUME voice unavailable ({{reason}}): using the phone voice.",
+    "premiumPending": "Premium voice being prepared: usual voice for this chapter."
   },
   "card": {
     "watermark": "PLUME • ARCHIPELAGO QUOTE",
@@ -265,6 +266,15 @@
     "fontLarger": "Increase text size",
     "voiceGender": "Voice",
     "voiceFemale": "Female",
-    "voiceMale": "Male"
+    "voiceMale": "Male",
+    "premiumVoice": "Premium voice",
+    "premiumVoiceHint": "Premium voices are prepared in advance for works in French and English; otherwise the usual voice is used.",
+    "premiumVoices": {
+      "auto": "Automatic",
+      "ryan": "Ryan",
+      "aiden": "Aiden",
+      "serena": "Serena",
+      "chatterbox_f": "Clara (Chatterbox)"
+    }
   }
 }

@@ -1,0 +1,233 @@
+/**
+ * Voix « premium » pre-generees (Qwen3-TTS / Chatterbox sur GPU Kaggle,
+ * stockage Cloudinary). Ce module contient :
+ *  - les regles pures (empreinte du texte, validation des URL/payloads,
+ *    comparaison du jeton machine a temps constant, priorisation des jobs) ;
+ *  - l'enregistrement des routes Express.
+ */
+import { createHash, timingSafeEqual } from 'crypto';
+import { contentToParagraphs } from '../utils/chapterParagraphs';
+
+export const PREMIUM_VOICES = ['ryan', 'aiden', 'serena', 'chatterbox_f'] as const;
+export type PremiumVoiceId = typeof PREMIUM_VOICES[number];
+export const PREMIUM_LANGS = ['fr', 'en'] as const;
+export type PremiumLang = typeof PREMIUM_LANGS[number];
+
+export const MAX_JOBS_LIMIT = 20;
+const CANDIDATE_SCAN = 2000;
+const RECENT_READS_DAYS = 30;
+const MAX_OFFSETS = 5000;
+const MAX_DURATION_SEC = 6 * 3600;
+export const LOCAL_AUDIO_ROUTE = '/premium-audio-local';
+
+export function isPremiumVoice(v: unknown): v is PremiumVoiceId {
+  return typeof v === 'string' && (PREMIUM_VOICES as readonly string[]).includes(v);
+}
+export function isPremiumLang(v: unknown): v is PremiumLang {
+  return typeof v === 'string' && (PREMIUM_LANGS as readonly string[]).includes(v);
+}
+
+const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
+function decodeEntities(s: string): string {
+  return s.replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (m) => ENTITIES[m] ?? m);
+}
+
+/** Paragraphes lus, EXACTEMENT comme le lecteur (meme decoupage, meme ordre). */
+export function premiumParagraphs(content: string): string[] {
+  return contentToParagraphs(content || '').map((p) => decodeEntities(p.text).replace(/\s+/g, ' ').trim());
+}
+
+/** Empreinte du texte lu : change des qu'un paragraphe change. */
+export function premiumContentHash(paragraphs: string[]): string {
+  return createHash('sha256').update(JSON.stringify(paragraphs)).digest('hex').slice(0, 32);
+}
+
+/** Compare l'en-tete Authorization a `Bearer <token>` a temps constant. */
+export function bearerMatches(header: unknown, token: string | undefined): boolean {
+  if (!token || token.length < 16 || typeof header !== 'string') return false;
+  const m = /^Bearer\s+(.+)$/.exec(header.trim());
+  if (!m) return false;
+  const a = createHash('sha256').update(m[1]).digest();
+  const b = createHash('sha256').update(token).digest();
+  return timingSafeEqual(a, b);
+}
+
+/** URL acceptee : https://res.cloudinary.com/<cloud>/video/upload/... (ou locale en dev). */
+export function isAllowedAudioUrl(url: unknown, cloudName: string | undefined, allowLocal: boolean): boolean {
+  if (typeof url !== 'string' || url.length > 1000) return false;
+  let u: URL;
+  try { u = new URL(url); } catch { return false; }
+  if (allowLocal && /^(localhost|127\.0\.0\.1)$/.test(u.hostname) && u.pathname.startsWith(`${LOCAL_AUDIO_ROUTE}/`)) return true;
+  if (!cloudName) return false;
+  return u.protocol === 'https:' && u.hostname === 'res.cloudinary.com'
+    && u.pathname.startsWith(`/${cloudName}/video/upload/`);
+}
+
+/** public_id Cloudinary d'une URL de livraison (sans version ni extension). */
+export function cloudinaryPublicId(url: string): string | null {
+  const m = /\/video\/upload\/(?:v\d+\/)?(.+)\.[a-z0-9]+$/i.exec(new URL(url).pathname);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+/** Signature Cloudinary (parametres tries, puis secret, SHA-1). */
+export function cloudinarySignature(params: Record<string, string | number>, secret: string): string {
+  const base = Object.keys(params).sort().map((k) => `${k}=${params[k]}`).join('&');
+  return createHash('sha1').update(base + secret).digest('hex');
+}
+
+export interface CompletePayload {
+  chapterId: string; voice: PremiumVoiceId; lang: PremiumLang; contentHash: string;
+  url: string; durationSec: number; paragraphOffsets: number[];
+}
+
+/** Valide le corps de POST /complete ; renvoie un message d'erreur ou le payload. */
+export function parseCompletePayload(body: any, cloudName: string | undefined, allowLocal: boolean): CompletePayload | string {
+  if (!body || typeof body !== 'object') return 'Corps invalide';
+  const { chapterId, voice, lang, contentHash, url, durationSec, paragraphOffsets } = body;
+  if (typeof chapterId !== 'string' || !chapterId || chapterId.length > 64) return 'chapterId invalide';
+  if (!isPremiumVoice(voice)) return 'voice invalide';
+  if (!isPremiumLang(lang)) return 'lang invalide';
+  if (typeof contentHash !== 'string' || !/^[a-f0-9]{8,64}$/.test(contentHash)) return 'contentHash invalide';
+  if (!isAllowedAudioUrl(url, cloudName, allowLocal)) return 'url refusee';
+  const d = Number(durationSec);
+  if (!Number.isFinite(d) || d <= 0 || d > MAX_DURATION_SEC) return 'durationSec invalide';
+  if (!Array.isArray(paragraphOffsets) || paragraphOffsets.length === 0 || paragraphOffsets.length > MAX_OFFSETS) return 'paragraphOffsets invalide';
+  const offs = paragraphOffsets.map(Number);
+  for (let i = 0; i < offs.length; i++) {
+    if (!Number.isFinite(offs[i]) || offs[i] < 0 || offs[i] > d || (i > 0 && offs[i] < offs[i - 1])) return 'paragraphOffsets invalide';
+  }
+  return { chapterId, voice, lang, contentHash, url, durationSec: d, paragraphOffsets: offs };
+}
+
+export interface JobCandidate {
+  chapterId: string; lang: PremiumLang; contentHash: string; paragraphs: string[];
+  recentReads: number; publishedAt: number; existing: Record<string, string>; // voice -> hash
+}
+
+/** Voix a (re)generer puis tri : lectures recentes desc, puis publication recente. */
+export function planJobs(cands: JobCandidate[], limit: number) {
+  return cands
+    .map((c) => ({ ...c, voices: PREMIUM_VOICES.filter((v) => c.existing[v] !== c.contentHash) }))
+    .filter((c) => c.voices.length > 0 && c.paragraphs.length > 0)
+    .sort((a, b) => (b.recentReads - a.recentReads) || (b.publishedAt - a.publishedAt))
+    .slice(0, limit)
+    .map(({ chapterId, lang, contentHash, paragraphs, voices }) => ({ chapterId, lang, contentHash, paragraphs, voices }));
+}
+
+interface Deps {
+  prisma: any;
+  requireAuth: any;
+  isAdminUser: (u: any) => boolean;
+  createRateLimiter: (o: { windowMs: number; max: number; message?: string }) => any;
+}
+
+async function destroyCloudinary(url: string): Promise<void> {
+  const cloud = process.env.CLOUDINARY_CLOUD_NAME;
+  const key = process.env.CLOUDINARY_API_KEY;
+  const secret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloud || !key || !secret || !url.startsWith('https://res.cloudinary.com/')) return;
+  const publicId = cloudinaryPublicId(url);
+  if (!publicId) return;
+  const timestamp = Math.floor(Date.now() / 1000);
+  // Tous les parametres sont signes sauf file, api_key et resource_type.
+  const signature = cloudinarySignature({ invalidate: 'true', public_id: publicId, timestamp }, secret);
+  const form = new URLSearchParams({ public_id: publicId, timestamp: String(timestamp), api_key: key, signature, invalidate: 'true' });
+  try {
+    const r = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/video/destroy`, { method: 'POST', body: form });
+    if (!r.ok) console.warn('[premium-audio] suppression Cloudinary', r.status);
+  } catch (e: any) {
+    console.warn('[premium-audio] suppression Cloudinary', e?.message || e);
+  }
+}
+
+export function registerPremiumAudioRoutes(app: any, deps: Deps) {
+  const { prisma, requireAuth, isAdminUser, createRateLimiter } = deps;
+  const allowLocal = process.env.NODE_ENV !== 'production' && process.env.PREMIUM_AUDIO_ALLOW_LOCAL === '1';
+  const machineLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 60, message: 'Trop de requetes.' });
+  const publicLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120, message: 'Trop de requetes audio.' });
+
+  const requireMachine = (req: any, res: any, next: any) => {
+    if (!bearerMatches(req.headers.authorization, process.env.PREMIUM_AUDIO_TOKEN)) {
+      return res.status(401).json({ error: 'Non autorise' });
+    }
+    next();
+  };
+
+  app.get('/api/premium-audio/jobs', machineLimiter, requireMachine, async (req: any, res: any) => {
+    try {
+      const limit = Math.min(MAX_JOBS_LIMIT, Math.max(1, Number.parseInt(String(req.query.limit ?? '5'), 10) || 5));
+      const chapters = await prisma.chapter.findMany({
+        where: { isPublished: true, story: { status: 'PUBLIE', language: { in: [...PREMIUM_LANGS] } } },
+        select: { id: true, content: true, publishedAt: true, createdAt: true, story: { select: { language: true } },
+          premiumAudios: { select: { voice: true, lang: true, contentHash: true } } },
+        orderBy: { publishedAt: 'desc' },
+        take: CANDIDATE_SCAN,
+      });
+      const since = new Date(Date.now() - RECENT_READS_DAYS * 86400000);
+      const reads = chapters.length ? await prisma.chapterRead.groupBy({
+        by: ['chapterId'], where: { chapterId: { in: chapters.map((c: any) => c.id) }, createdAt: { gte: since } }, _count: { _all: true },
+      }) : [];
+      const readMap = new Map<string, number>(reads.map((r: any) => [r.chapterId, r._count._all]));
+      const cands: JobCandidate[] = chapters.map((c: any) => {
+        const lang = c.story.language as PremiumLang;
+        const paragraphs = premiumParagraphs(c.content);
+        const existing: Record<string, string> = {};
+        for (const a of c.premiumAudios) if (a.lang === lang) existing[a.voice] = a.contentHash;
+        return { chapterId: c.id, lang, contentHash: premiumContentHash(paragraphs), paragraphs,
+          recentReads: readMap.get(c.id) || 0, publishedAt: (c.publishedAt || c.createdAt).getTime(), existing };
+      });
+      res.json({ jobs: planJobs(cands, limit) });
+    } catch (e: any) {
+      console.error('[premium-audio/jobs]', e?.message || e);
+      res.status(500).json({ error: 'Erreur serveur' });
+    }
+  });
+
+  app.post('/api/premium-audio/complete', machineLimiter, requireMachine, async (req: any, res: any) => {
+    try {
+      const p = parseCompletePayload(req.body, process.env.CLOUDINARY_CLOUD_NAME, allowLocal);
+      if (typeof p === 'string') return res.status(400).json({ error: p });
+      const chapter = await prisma.chapter.findUnique({ where: { id: p.chapterId }, select: { content: true } });
+      if (!chapter) return res.status(404).json({ error: 'Chapitre introuvable' });
+      const paragraphs = premiumParagraphs(chapter.content);
+      if (premiumContentHash(paragraphs) !== p.contentHash) {
+        // Le chapitre a change pendant la generation : audio deja obsolete.
+        await destroyCloudinary(p.url);
+        return res.status(409).json({ error: 'Contenu modifie depuis la generation' });
+      }
+      if (p.paragraphOffsets.length !== paragraphs.length) return res.status(400).json({ error: 'Nombre de paragraphes incoherent' });
+      const key = { chapterId_voice_lang: { chapterId: p.chapterId, voice: p.voice, lang: p.lang } };
+      const old = await prisma.premiumAudio.findUnique({ where: key, select: { url: true } });
+      const data = { contentHash: p.contentHash, url: p.url, durationSec: p.durationSec, paragraphOffsets: p.paragraphOffsets, createdAt: new Date() };
+      await prisma.premiumAudio.upsert({ where: key, create: { chapterId: p.chapterId, voice: p.voice, lang: p.lang, ...data }, update: data });
+      if (old && old.url !== p.url) await destroyCloudinary(old.url);
+      res.json({ ok: true });
+    } catch (e: any) {
+      console.error('[premium-audio/complete]', e?.message || e);
+      res.status(500).json({ error: 'Erreur serveur' });
+    }
+  });
+
+  app.get('/api/chapters/:id/premium-audio', publicLimiter, requireAuth, async (req: any, res: any) => {
+    try {
+      const voice = String(req.query.voice || '');
+      if (!isPremiumVoice(voice)) return res.status(400).json({ error: 'Voix inconnue' });
+      const chapter = await prisma.chapter.findUnique({
+        where: { id: String(req.params.id) },
+        select: { id: true, content: true, isPublished: true, story: { select: { authorId: true, status: true, language: true } } },
+      });
+      const isAuthor = chapter && (chapter.story.authorId === req.user.id || isAdminUser(req.user));
+      if (!chapter || ((!chapter.isPublished || chapter.story.status !== 'PUBLIE') && !isAuthor)) {
+        return res.status(404).json({ error: 'Chapitre introuvable' });
+      }
+      const lang = chapter.story.language;
+      if (!isPremiumLang(lang)) return res.json({ available: false });
+      const audio = await prisma.premiumAudio.findUnique({ where: { chapterId_voice_lang: { chapterId: chapter.id, voice, lang } } });
+      if (!audio || audio.contentHash !== premiumContentHash(premiumParagraphs(chapter.content))) return res.json({ available: false });
+      res.json({ available: true, url: audio.url, paragraphOffsets: audio.paragraphOffsets, durationSec: audio.durationSec });
+    } catch (e: any) {
+      console.error('[premium-audio]', e?.message || e);
+      res.status(500).json({ error: 'Erreur serveur' });
+    }
+  });
+}

@@ -12,7 +12,8 @@
     "quoteCopied": "Citation copiée dans le presse-papiers !",
     "copyFailed": "Impossible de copier la citation.",
     "syncFailed": "Action non enregistrée (connexion ?). Réessaie.",
-    "piperFailed": "Voix PLUME indisponible ({{reason}}) : voix du téléphone utilisée."
+    "piperFailed": "Voix PLUME indisponible ({{reason}}) : voix du téléphone utilisée.",
+    "premiumPending": "Voix premium en préparation : voix habituelle pour ce chapitre."
   },
   "card": {
     "watermark": "PLUME • CITATION D'ARCHIPEL",
@@ -265,6 +266,15 @@
     "fontLarger": "Agrandir la taille du texte",
     "voiceGender": "Voix",
     "voiceFemale": "Féminine",
-    "voiceMale": "Masculine"
+    "voiceMale": "Masculine",
+    "premiumVoice": "Voix premium",
+    "premiumVoiceHint": "Les voix premium sont préparées à l’avance pour les œuvres en français et en anglais ; sinon la voix habituelle est utilisée.",
+    "premiumVoices": {
+      "auto": "Automatique",
+      "ryan": "Ryan",
+      "aiden": "Aiden",
+      "serena": "Serena",
+      "chatterbox_f": "Clara (Chatterbox)"
+    }
   }
 }

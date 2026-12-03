@@ -235,6 +235,7 @@ model Chapter {
   passageNotes   PassageNote[]
   passageLikes   PassageLike[]
   writingActivities WritingActivity[]
+  premiumAudios  PremiumAudio[]
 
   @@unique([storyId, order])
   @@index([storyId])
@@ -950,4 +951,22 @@ model TtsUsage {
   chars    Int    @default(0)
 
   @@id([provider, month])
+}
+
+// Voix « premium » pre-generees hors ligne (Kaggle GPU) et stockees sur
+// Cloudinary : un MP3 par (chapitre, voix, langue). contentHash = empreinte du
+// texte lu ; s'il ne correspond plus au chapitre, l'audio est obsolete.
+model PremiumAudio {
+  id               String   @id @default(cuid())
+  chapterId        String
+  chapter          Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  voice            String
+  lang             String
+  contentHash      String
+  url              String
+  durationSec      Float
+  paragraphOffsets Json
+  createdAt        DateTime @default(now())
+
+  @@unique([chapterId, voice, lang])
 }

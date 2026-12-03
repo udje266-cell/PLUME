@@ -63,3 +63,6 @@ coverage/
 # Playwright (E2E)
 test-results/
 playwright-report/
+
+# Voix premium : fichiers MP3 servis en developpement (--upload=local)
+.data/

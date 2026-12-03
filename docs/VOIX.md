@@ -115,3 +115,7 @@ es_AR-daniela (CC BY-SA, voix argentine, inutile).
 
 Limite connue : l'arabe est phonémisé sans diacritisation automatique (le « tashkeel »
 de piper1-gpl n'est pas porté) : prononciation moins juste sur un texte non vocalisé.
+
+## Voix premium pré-générées (Ryan, Aiden, Serena, Clara)
+Générées à l'avance sur GPU Kaggle, stockées sur Cloudinary, lues comme un seul
+fichier MP3 par chapitre. Mise en place pas à pas : `docs/VOIX-PREMIUM.md`.

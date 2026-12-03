@@ -1,0 +1,50 @@
+# Lance chaque jour le lot de generation des voix premium sur Kaggle (GPU gratuit).
+# Secrets GitHub requis : KAGGLE_USERNAME, KAGGLE_KEY (jamais dans le code).
+# Variable GitHub optionnelle : KAGGLE_USERNAME (sinon « urieldj »).
+name: Voix premium (Kaggle)
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: premium-voices
+  cancel-in-progress: false
+
+jobs:
+  push-kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      KAGGLE_OWNER: ${{ vars.KAGGLE_USERNAME || 'urieldj' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verifier les secrets
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
+            echo "::error::Ajoute les secrets KAGGLE_USERNAME et KAGGLE_KEY (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+      - name: Installer la CLI Kaggle
+        run: pip install kaggle==1.7.4.5
+      - name: Pousser et lancer le kernel
+        working-directory: kaggle/premium-voices
+        run: |
+          python - <<'PY'
+          import json, os
+          p = "kernel-metadata.json"
+          m = json.load(open(p))
+          m["id"] = f"{os.environ['KAGGLE_OWNER']}/plume-premium-voices"
+          json.dump(m, open(p, "w"), indent=2)
+          PY
+          kaggle kernels push -p .
+          kaggle kernels status "$KAGGLE_OWNER/plume-premium-voices" || true
