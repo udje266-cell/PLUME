@@ -1207,13 +1207,6 @@ export default function ImmersiveEditor({
                     <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{aiAssist ? t('ai.menu.analyzeDesc') : t('ai.comingSoon')}</span>
                   </span>
                 </button>
-                <button onClick={runSummary} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
-                  <span className="w-10 h-10 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/30 text-[#7C3AED] dark:text-[#B9A2F1] flex items-center justify-center shrink-0"><Quote className="w-4.5 h-4.5" /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.summary')}</span>
-                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.summaryDesc')}</span>
-                  </span>
-                </button>
                 {/* Reecriture = action IA : CADENAS tant que AI_ASSIST_ENABLED est coupe. */}
                 <button
                   onClick={aiAssist ? runRewrite : undefined}
