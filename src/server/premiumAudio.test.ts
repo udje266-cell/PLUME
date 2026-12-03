@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   bearerMatches, cloudinaryPublicId, cloudinarySignature, isAllowedAudioUrl, parseCompletePayload,
-  planJobs, premiumContentHash, premiumParagraphs, type JobCandidate,
+  pickPremiumAudio, planJobs, premiumContentHash, premiumParagraphs, registerPremiumAudioRoutes, type JobCandidate,
 } from './premiumAudio';
 
 const TOKEN = 'abcdefghijklmnop0123';
@@ -77,5 +77,73 @@ describe('planJobs', () => {
   it('lists only stale voices', () => {
     const jobs = planJobs([cand('a', 0, 0, { ryan: 'h', aiden: 'old' })], 5);
     expect(jobs[0].voices).toEqual(['aiden', 'serena', 'chatterbox_f']);
+  });
+});
+
+describe('planJobs with reader requests', () => {
+  const cand = (id: string, reads: number, requested?: Record<string, number>): JobCandidate => ({
+    chapterId: id, lang: 'fr', contentHash: 'h', paragraphs: ['x'], recentReads: reads, publishedAt: 0, existing: {}, requested,
+  });
+  it('serves requested (chapter, voice) first, oldest request first, requested voice in front', () => {
+    const jobs = planJobs([cand('popular', 50), cand('late', 0, { serena: 200 }), cand('early', 0, { aiden: 100 })], 10);
+    expect(jobs.map((j) => j.chapterId)).toEqual(['early', 'late', 'popular']);
+    expect(jobs[0].voices[0]).toBe('aiden');
+    expect(jobs[1].voices).toEqual(['serena', 'ryan', 'aiden', 'chatterbox_f']);
+  });
+  it('ignores a request whose voice is already up to date', () => {
+    const c = { ...cand('done', 0, { ryan: 1 }), existing: { ryan: 'h' } };
+    const jobs = planJobs([cand('popular', 5), c], 10);
+    expect(jobs[0].chapterId).toBe('popular');
+  });
+});
+
+describe('pickPremiumAudio', () => {
+  const audios = [{ voice: 'serena' }, { voice: 'aiden' }];
+  it('returns the chosen voice or null', () => {
+    expect(pickPremiumAudio(audios, 'serena')?.voice).toBe('serena');
+    expect(pickPremiumAudio(audios, 'ryan')).toBeNull();
+  });
+  it('auto picks the best available voice in preference order', () => {
+    expect(pickPremiumAudio(audios, 'auto')?.voice).toBe('aiden');
+    expect(pickPremiumAudio([], 'auto')).toBeNull();
+  });
+});
+
+describe('POST /api/chapters/:id/premium-audio/request', () => {
+  type Handler = (req: any, res: any) => Promise<void>;
+  const setup = (chapter: any) => {
+    const routes: Record<string, Handler> = {};
+    const app = {
+      get: (path: string, ...h: any[]) => { routes[`GET ${path}`] = h[h.length - 1]; },
+      post: (path: string, ...h: any[]) => { routes[`POST ${path}`] = h[h.length - 1]; },
+    };
+    const upsert = vi.fn().mockResolvedValue({});
+    const prisma = { chapter: { findUnique: vi.fn().mockResolvedValue(chapter) }, premiumAudioRequest: { upsert } };
+    registerPremiumAudioRoutes(app, { prisma, requireAuth: () => undefined, isAdminUser: () => false, createRateLimiter: () => () => undefined });
+    return { handler: routes['POST /api/chapters/:id/premium-audio/request'], upsert };
+  };
+  const res = () => { const r: any = {}; r.status = vi.fn(() => r); r.json = vi.fn(() => r); return r; };
+  const published = { id: 'c1', content: '<p>x</p>', isPublished: true, story: { authorId: 'au', status: 'PUBLIE', language: 'fr' } };
+
+  it('records the request for a readable chapter', async () => {
+    const { handler, upsert } = setup(published);
+    const r = res();
+    await handler({ params: { id: 'c1' }, body: { voice: 'ryan' }, user: { id: 'u1' } }, r);
+    expect(r.json).toHaveBeenCalledWith({ ok: true });
+    expect(upsert.mock.calls[0][0].where).toEqual({ chapterId_voice_lang: { chapterId: 'c1', voice: 'ryan', lang: 'fr' } });
+  });
+  it('rejects an unknown voice', async () => {
+    const { handler, upsert } = setup(published);
+    const r = res();
+    await handler({ params: { id: 'c1' }, body: { voice: 'auto' }, user: { id: 'u1' } }, r);
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(upsert).not.toHaveBeenCalled();
+  });
+  it('hides a draft chapter from other readers', async () => {
+    const { handler, upsert } = setup({ ...published, isPublished: false });
+    const r = res();
+    await handler({ params: { id: 'c1' }, body: { voice: 'ryan' }, user: { id: 'u1' } }, r);
+    expect(r.status).toHaveBeenCalledWith(404);
+    expect(upsert).not.toHaveBeenCalled();
   });
 });

@@ -12,8 +12,7 @@
     "quoteCopied": "Zitat in die Zwischenablage kopiert!",
     "copyFailed": "Zitat konnte nicht kopiert werden.",
     "syncFailed": "Aktion nicht gespeichert (Verbindung?). Versuch es erneut.",
-    "piperFailed": "PLUME-Stimme nicht verfügbar ({{reason}}): Telefonstimme wird verwendet.",
-    "premiumPending": "Premium-Stimme wird vorbereitet: übliche Stimme für dieses Kapitel."
+    "piperFailed": "PLUME-Stimme nicht verfügbar ({{reason}}): Telefonstimme wird verwendet."
   },
   "card": {
     "watermark": "PLUME • ZITAT AUS DEM ARCHIPEL",
@@ -266,15 +265,35 @@
     "fontLarger": "Text vergrößern",
     "voiceGender": "Stimme",
     "voiceFemale": "Weiblich",
-    "voiceMale": "Männlich",
-    "premiumVoice": "Premium-Stimme",
-    "premiumVoiceHint": "Premium-Stimmen werden für Werke auf Französisch und Englisch im Voraus erstellt; sonst wird die übliche Stimme verwendet.",
-    "premiumVoices": {
-      "auto": "Automatisch",
-      "ryan": "Ryan",
-      "aiden": "Aiden",
-      "serena": "Serena",
-      "chatterbox_f": "Clara (Chatterbox)"
-    }
+    "voiceMale": "Männlich"
+  },
+  "narrator": {
+    "button": "Sprecher: {{name}}",
+    "change": "Sprecher wechseln",
+    "title": "Sprecher wählen",
+    "subtitle": "Wer liest Ihnen die Geschichte vor?",
+    "female": "Weibliche Stimme",
+    "male": "Männliche Stimme",
+    "listen": "Hörprobe abspielen",
+    "stopSample": "Hörprobe stoppen",
+    "sampleError": "Hörprobe gerade nicht verfügbar.",
+    "selected": "Ausgewählt",
+    "autoName": "Automatisch",
+    "autoDesc": "Der beste Sprecher, der für dieses Kapitel schon bereit ist, sonst die Standardstimme.",
+    "standardName": "Standardstimme (auf dem Gerät)",
+    "standardDesc": "Die Sprachausgabe Ihres Geräts: sofort und offline.",
+    "desc": {
+      "ryan": "Tief und ruhig, eine warme Erzählerstimme.",
+      "aiden": "Jung und klar, lebendig in Dialogen.",
+      "serena": "Sanft und klar, ideal für lange Lesestunden.",
+      "chatterbox_f": "Ausdrucksstark und lebendig, sie spielt die Gefühle."
+    },
+    "pendingMale": "{{name}} hat dieses Kapitel noch nicht aufgenommen – bis dahin Standardstimme. Er ist innerhalb von 24 h bereit.",
+    "pendingFemale": "{{name}} hat dieses Kapitel noch nicht aufgenommen – bis dahin Standardstimme. Sie ist innerhalb von 24 h bereit.",
+    "readBy": "Gelesen von {{name}}",
+    "standardActive": "Standardstimme des Geräts",
+    "checking": "Aufnahme wird gesucht…",
+    "uncovered": "Die Sprecher lesen Bücher auf Französisch und Englisch; hier Standardstimme.",
+    "langNote": "Sprecher gibt es für Bücher auf Französisch und Englisch. Ihre Wahl wird für das nächste Mal gespeichert."
   }
 }

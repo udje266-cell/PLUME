@@ -48,6 +48,7 @@ import {
   Share2,
   Image as ImageIcon,
   List, ScrollText, Settings,
+  Mic,
 } from 'lucide-react';
 import { Story, Chapter, Comment, User } from '../types';
 import { downloadBook, isDownloaded, removeDownload } from '../utils/offline';
@@ -55,8 +56,9 @@ import { getBookProgress, saveBookProgress, getScrollParent, buildParaMeta, book
 import { authHeaders } from '../utils/auth';
 import { ReaderPrefs, DEFAULT_READER_PREFS, sanitizeReaderPrefs, resolveTheme, fontCss, MARGIN_PX, PARA_GAP_EM } from '../utils/readerPrefs';
 import ReaderSettingsSheet from './ReaderSettingsSheet';
-import { sanitizePremiumVoice, shouldTryPremium, choosePlaybackMode, type PremiumVoiceChoice } from '../utils/premiumVoice';
-import { fetchPremiumAudio, playPremium, stopPremium, setPremiumRate } from './reader/premiumPlayer';
+import { sanitizePremiumVoice, shouldTryPremium, choosePlaybackMode, narratorById, type PremiumVoiceChoice } from '../utils/premiumVoice';
+import { fetchPremiumAudio, playPremium, stopPremium, setPremiumRate, requestPremiumAudio } from './reader/premiumPlayer';
+import { NarratorSheet } from './reader/NarratorPicker';
 import { chapterMinutes, formatMinutes } from '../utils/readingTime';
 import { spatializeElement, makeOrbitPanner, type SpatialHandle } from '../utils/spatialAudio';
 import { loadFeatures } from '../utils/features';
@@ -1314,7 +1316,35 @@ export default function ReadingView({
   useEffect(() => { speechRateRef.current = speechRate; setPremiumRate(speechRate); }, [speechRate]);
   const premiumVoiceRef = useRef<PremiumVoiceChoice>(premiumVoice);
   useEffect(() => { premiumVoiceRef.current = premiumVoice; }, [premiumVoice]);
-  const premiumPendingToastRef = useRef<string>('');
+  const [isNarratorOpen, setIsNarratorOpen] = useState(false);
+  const storyLangNorm = normalizeStoryLanguage(story.language);
+  const narratorSampleLang = ['fr', 'en'].includes(storyLangNorm) ? storyLangNorm : (i18nInstance.language || 'fr');
+  // Etat honnete du narrateur pour le chapitre affiche (carte audio).
+  type NarratorStatus = { kind: 'checking' | 'premium' | 'pending' | 'standard' | 'uncovered'; voice?: string };
+  const [narratorStatus, setNarratorStatus] = useState<NarratorStatus>({ kind: 'checking' });
+  useEffect(() => {
+    const chId = activeChapter?.id;
+    if (!chId || !shouldTryPremium(premiumVoice, storyLangNorm, Boolean(translatedText))) {
+      setNarratorStatus({ kind: premiumVoice === 'standard' || !chId ? 'standard' : 'uncovered' });
+      return;
+    }
+    let alive = true;
+    setNarratorStatus({ kind: 'checking' });
+    const paraCount = contentToParagraphs(activeChapter.content || '').length;
+    fetchPremiumAudio(chId, premiumVoice).then((info) => {
+      if (!alive) return;
+      const mode = choosePlaybackMode(premiumVoice, info, paraCount);
+      if (mode === 'premium') { setNarratorStatus({ kind: 'premium', voice: info?.voice || premiumVoice }); return; }
+      if (mode === 'fallback-pending') {
+        // Le lecteur attend ce narrateur : la generation de ce chapitre passe en priorite.
+        requestPremiumAudio(chId, premiumVoice);
+        setNarratorStatus({ kind: 'pending', voice: premiumVoice });
+        return;
+      }
+      setNarratorStatus({ kind: 'standard' });
+    });
+    return () => { alive = false; };
+  }, [activeChapter?.id, premiumVoice, storyLangNorm, translatedText]);
   // Coupe TOUTE lecture vocale : synthese paragraphe par paragraphe ET audio premium.
   const cancelSpeech = () => { stopPremium(); ttsCancel(); };
   const voiceGenderRef = useRef<VoiceGender>(voiceGender);
@@ -1382,8 +1412,8 @@ export default function ReadingView({
       fetchPremiumAudio(curCh.id, voice).then((info) => {
         if (!alive()) return;
         if (choosePlaybackMode(voice, info, paraCount) !== 'premium' || !info?.url || !info.paragraphOffsets) {
-          const tag = `${curCh.id}:${voice}`;
-          if (premiumPendingToastRef.current !== tag) { premiumPendingToastRef.current = tag; showToast(t('toast.premiumPending')); }
+          // Pas encore enregistre : la carte audio l'explique ; voix standard en attendant.
+          if (voice !== 'auto') requestPremiumAudio(curCh.id, voice);
           speakOne(i);
           return;
         }
@@ -2246,6 +2276,19 @@ export default function ReadingView({
   const drawerComments = commentParagraph === null ? chapterComments : chapterComments.filter((c) => c.paragraphIndex === commentParagraph);
 
 
+  const chosenNarrator = narratorById(premiumVoice);
+  const narratorLabel = chosenNarrator?.name ?? t(premiumVoice === 'standard' ? 'narrator.standardName' : 'narrator.autoName');
+  const statusNarrator = narratorById(narratorStatus.voice);
+  const narratorStatusText = (() => {
+    switch (narratorStatus.kind) {
+      case 'premium': return t('narrator.readBy', { name: statusNarrator?.name ?? narratorLabel });
+      case 'pending': return t(statusNarrator?.gender === 'female' ? 'narrator.pendingFemale' : 'narrator.pendingMale', { name: statusNarrator?.name ?? narratorLabel });
+      case 'checking': return t('narrator.checking');
+      case 'uncovered': return t('narrator.uncovered');
+      default: return t('narrator.standardActive');
+    }
+  })();
+
   return (
     <div ref={readerRootRef} className={`min-h-screen pb-24 transition-colors duration-500 ${T.dark ? 'dark' : ''}`} style={{ background: T.bg, color: T.fg }}>
       <PiperDownloadBanner download={piperDownload} />
@@ -2330,6 +2373,7 @@ export default function ReadingView({
         setVoiceGender={setVoiceGender}
         premiumVoice={premiumVoice}
         setPremiumVoice={setPremiumVoice}
+        sampleLang={narratorSampleLang}
         onImmersive={() => { setIsSettingsOpen(false); setIsImmersive(true); }}
       />
 
@@ -2507,9 +2551,10 @@ export default function ReadingView({
             />
           )}
 
+          <NarratorSheet open={isNarratorOpen} onClose={() => setIsNarratorOpen(false)} T={T} value={premiumVoice} onChange={(v) => { setPremiumVoice(v); setIsNarratorOpen(false); }} sampleLang={narratorSampleLang} />
           {/* Carte « Lecture audio » en tête de chapitre (comme sur les liseuses). */}
           {audiobookEnabled && !isImmersive && hasChapters && (
-            <div className="mb-8 rounded-[20px] p-4 flex items-center gap-3" style={{ background: T.surface }}>
+            <div className="mb-8 rounded-[20px] p-4 flex flex-wrap items-center gap-3" style={{ background: T.surface }}>
               <button
                 type="button"
                 onClick={toggleAudiobook}
@@ -2522,7 +2567,7 @@ export default function ReadingView({
               <div className="flex-1 min-w-0">
                 <p className="plume-hand text-[18px] leading-none -rotate-1" style={{ color: T.accent }}>{t('audio.cardTitle')}</p>
                 <p className="font-serif text-[17px] font-bold tracking-[-0.02em] leading-tight">{isSpeaking ? t('audio.playingLong') : t('audio.listenChapter')}</p>
-                <p className="text-[11px]" style={{ color: T.muted }}>{neuralReady ? t('audio.highlightNatural') : t('audio.highlight')}</p>
+                <p className="text-[11px]" style={{ color: narratorStatus.kind === 'pending' ? T.fg : T.muted }} role="status" data-testid="narrator-status">{narratorStatusText}</p>
               </div>
               <select
                 value={speechRate}
@@ -2533,6 +2578,17 @@ export default function ReadingView({
               >
                 {[0.75, 1, 1.25, 1.5, 2].map((r) => <option key={r} value={r}>{formatNumber(r)}×</option>)}
               </select>
+              <button
+                type="button"
+                onClick={() => setIsNarratorOpen(true)}
+                aria-haspopup="dialog"
+                aria-label={t('narrator.change')}
+                data-testid="narrator-button"
+                className="basis-full justify-center inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-[12px] font-bold transition active:translate-y-px"
+                style={{ background: T.bg, color: T.fg, border: `1px solid ${T.line}` }}
+              >
+                <Mic className="w-3.5 h-3.5" style={{ color: T.accent }} /> {t('narrator.button', { name: narratorLabel })}
+              </button>
             </div>
           )}
 

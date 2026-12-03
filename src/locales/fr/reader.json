@@ -12,8 +12,7 @@
     "quoteCopied": "Citation copiée dans le presse-papiers !",
     "copyFailed": "Impossible de copier la citation.",
     "syncFailed": "Action non enregistrée (connexion ?). Réessaie.",
-    "piperFailed": "Voix PLUME indisponible ({{reason}}) : voix du téléphone utilisée.",
-    "premiumPending": "Voix premium en préparation : voix habituelle pour ce chapitre."
+    "piperFailed": "Voix PLUME indisponible ({{reason}}) : voix du téléphone utilisée."
   },
   "card": {
     "watermark": "PLUME • CITATION D'ARCHIPEL",
@@ -266,15 +265,35 @@
     "fontLarger": "Agrandir la taille du texte",
     "voiceGender": "Voix",
     "voiceFemale": "Féminine",
-    "voiceMale": "Masculine",
-    "premiumVoice": "Voix premium",
-    "premiumVoiceHint": "Les voix premium sont préparées à l’avance pour les œuvres en français et en anglais ; sinon la voix habituelle est utilisée.",
-    "premiumVoices": {
-      "auto": "Automatique",
-      "ryan": "Ryan",
-      "aiden": "Aiden",
-      "serena": "Serena",
-      "chatterbox_f": "Clara (Chatterbox)"
-    }
+    "voiceMale": "Masculine"
+  },
+  "narrator": {
+    "button": "Narrateur : {{name}}",
+    "change": "Changer de narrateur",
+    "title": "Choisir le narrateur",
+    "subtitle": "Qui te lit l’histoire ?",
+    "female": "Voix féminine",
+    "male": "Voix masculine",
+    "listen": "Écouter un extrait",
+    "stopSample": "Arrêter l’extrait",
+    "sampleError": "Extrait indisponible pour le moment.",
+    "selected": "Choisi",
+    "autoName": "Automatique",
+    "autoDesc": "Le meilleur narrateur déjà prêt pour ce chapitre, sinon la voix standard.",
+    "standardName": "Voix standard (sur l’appareil)",
+    "standardDesc": "La synthèse vocale de ton appareil : immédiate et hors ligne.",
+    "desc": {
+      "ryan": "Grave et posé, une voix chaleureuse de conteur.",
+      "aiden": "Jeune et clair, vif dans les dialogues.",
+      "serena": "Douce et limpide, idéale pour les longues lectures.",
+      "chatterbox_f": "Expressive et vivante, elle joue les émotions."
+    },
+    "pendingMale": "{{name}} n’a pas encore enregistré ce chapitre — en attendant, voix standard. Il sera prêt sous 24 h.",
+    "pendingFemale": "{{name}} n’a pas encore enregistré ce chapitre — en attendant, voix standard. Elle sera prête sous 24 h.",
+    "readBy": "Lu par {{name}}",
+    "standardActive": "Voix standard de l’appareil",
+    "checking": "Recherche de l’enregistrement…",
+    "uncovered": "Les narrateurs lisent les livres en français et en anglais ; ici, voix standard.",
+    "langNote": "Narrateurs disponibles pour les livres en français et en anglais. Choix mémorisé pour tes prochaines lectures."
   }
 }

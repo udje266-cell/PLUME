@@ -2,13 +2,42 @@
  * Voix premium pre-generees (un MP3 par chapitre). Fonctions PURES : choix du
  * mode de lecture, paragraphe courant d'apres currentTime, point de reprise.
  */
-export type PremiumVoiceChoice = 'auto' | 'ryan' | 'aiden' | 'serena' | 'chatterbox_f';
-export const PREMIUM_VOICE_CHOICES: PremiumVoiceChoice[] = ['auto', 'ryan', 'aiden', 'serena', 'chatterbox_f'];
+export type PremiumNarratorId = 'ryan' | 'aiden' | 'serena' | 'chatterbox_f';
+/** auto = meilleure voix premium prete pour le chapitre ; standard = voix de l'appareil. */
+export type PremiumVoiceChoice = 'auto' | PremiumNarratorId | 'standard';
+export const PREMIUM_VOICE_CHOICES: PremiumVoiceChoice[] = ['auto', 'ryan', 'aiden', 'serena', 'chatterbox_f', 'standard'];
+
+export interface Narrator {
+  id: PremiumNarratorId;
+  name: string;
+  gender: 'female' | 'male';
+  /** Fichier d'extrait dans public/voices/samples/ (sans prefixe de langue). */
+  sample: string;
+}
+/** Narrateurs premium, dans l'ordre de preference de l'option « auto ». */
+export const NARRATORS: Narrator[] = [
+  { id: 'ryan', name: 'Ryan', gender: 'male', sample: 'qwen_ryan' },
+  { id: 'aiden', name: 'Aiden', gender: 'male', sample: 'qwen_aiden' },
+  { id: 'serena', name: 'Serena', gender: 'female', sample: 'qwen_serena' },
+  { id: 'chatterbox_f', name: 'Clara', gender: 'female', sample: 'chatterbox_default' },
+];
+
+export function narratorById(id: string | undefined | null): Narrator | undefined {
+  return NARRATORS.find((n) => n.id === id);
+}
+
+/** URL de l'extrait embarque : francais pour un livre/interface en francais, anglais sinon. */
+export function narratorSampleUrl(n: Narrator, lang: string): string {
+  const l = String(lang || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+  return `/voices/samples/${l}_${n.sample}.mp3`;
+}
 /** Langues des oeuvres pour lesquelles des voix premium sont generees. */
 export const PREMIUM_AUDIO_LANGS = ['fr', 'en'];
 
 export interface PremiumAudioInfo {
   available: boolean;
+  /** Voix effectivement servie (utile en mode auto). */
+  voice?: string;
   url?: string;
   paragraphOffsets?: number[];
 }
@@ -18,20 +47,23 @@ export function sanitizePremiumVoice(v: unknown): PremiumVoiceChoice {
 }
 
 /**
- * Faut-il demander l'audio premium ? Non en mode auto, ni pour un chapitre lu
- * en traduction, ni pour une langue non couverte.
+ * Faut-il demander l'audio premium ? Non pour la voix standard, ni pour un
+ * chapitre lu en traduction, ni pour une langue non couverte.
  */
 export function shouldTryPremium(voice: PremiumVoiceChoice, storyLang: string, translated: boolean): boolean {
-  return voice !== 'auto' && !translated && PREMIUM_AUDIO_LANGS.includes(storyLang);
+  return voice !== 'standard' && !translated && PREMIUM_AUDIO_LANGS.includes(storyLang);
 }
 
 export type PlaybackMode = 'premium' | 'fallback-pending' | 'fallback';
 
-/** premium si l'audio est pret, sinon chaine habituelle (avec mention si une voix premium etait choisie). */
+/**
+ * premium si l'audio est pret ; sinon chaine habituelle, avec mention
+ * « pas encore enregistre » seulement si un narrateur precis etait choisi.
+ */
 export function choosePlaybackMode(voice: PremiumVoiceChoice, info: PremiumAudioInfo | null, paragraphCount: number): PlaybackMode {
-  if (voice === 'auto') return 'fallback';
+  if (voice === 'standard') return 'fallback';
   if (info?.available && info.url && Array.isArray(info.paragraphOffsets) && info.paragraphOffsets.length === paragraphCount) return 'premium';
-  return 'fallback-pending';
+  return voice === 'auto' ? 'fallback' : 'fallback-pending';
 }
 
 /** Index du paragraphe en cours a l'instant t (offsets croissants). */

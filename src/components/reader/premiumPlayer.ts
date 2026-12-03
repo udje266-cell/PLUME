@@ -68,3 +68,17 @@ export function playPremium(o: PlayOptions): void {
   };
   if (a.readyState >= 1) start(); else a.addEventListener('loadedmetadata', start, { once: true });
 }
+
+const requested = new Set<string>();
+
+/** Signale au serveur qu'un lecteur attend ce narrateur pour ce chapitre (une fois par session). */
+export function requestPremiumAudio(chapterId: string, voice: string): void {
+  const key = `${chapterId}:${voice}`;
+  if (requested.has(key)) return;
+  requested.add(key);
+  fetch(`/api/chapters/${encodeURIComponent(chapterId)}/premium-audio/request`, {
+    method: 'POST',
+    headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ voice }),
+  }).then((r) => { if (!r.ok) requested.delete(key); }).catch(() => requested.delete(key));
+}

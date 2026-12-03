@@ -3,27 +3,26 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
   // Runtime : connexion POOLÉE (ex. PgBouncer / pooler managé) pour ne pas
   // épuiser les connexions Postgres avec plusieurs instances. Ajouter
   // `?pgbouncer=true&connection_limit=5` à l'URL en mode pooler.
-  url      = env("DATABASE_URL")
+  url       = env("DATABASE_URL")
   // Migrations / introspection : connexion DIRECTE (un pooler en mode
   // « transaction » ne supporte pas les migrations). En l'absence de pooler,
   // le start script fait DIRECT_URL = DATABASE_URL automatiquement.
   directUrl = env("DIRECT_URL")
 }
 
-
 model User {
-  id                String   @id @default(cuid())
-  username          String   @unique
-  email             String   @unique
+  id                String    @id @default(cuid())
+  username          String    @unique
+  email             String    @unique
   passwordHash      String?
   // Identifiant Google (claim `sub` de l'ID token) pour la connexion « Continuer
   // avec Google ». NULL pour les comptes classiques (e-mail + mot de passe).
-  googleId          String?  @unique
-  role              String   @default("Lecteur")
+  googleId          String?   @unique
+  role              String    @default("Lecteur")
   // Langue preferee (fr, en, es, pt, ar, de) : textes des notifications push.
   locale            String?
   avatar            String?
@@ -32,171 +31,171 @@ model User {
   // Stickers personnalisés (JSON array d'URLs) — persistés pour survivre à une
   // réinstallation de l'app.
   customStickers    String?
-  bio               String   @default("")
-  isVerified        Boolean  @default(false)
-  emailVerified     Boolean  @default(false)
+  bio               String    @default("")
+  isVerified        Boolean   @default(false)
+  emailVerified     Boolean   @default(false)
   birthDate         DateTime?
   gender            String?
-  hasChangedRole    Boolean  @default(false)
+  hasChangedRole    Boolean   @default(false)
   // Inscription terminee (type de compte choisi). false pour un compte cree via
   // Google tant que l'utilisateur n'a pas choisi Lecteur/Auteur : ce premier
   // choix ne consomme PAS hasChangedRole.
-  signupCompleted   Boolean  @default(true)
+  signupCompleted   Boolean   @default(true)
   // Dates des dernières modifications soumises à délai (pseudo: 30j, e-mail: 90j).
   usernameChangedAt DateTime?
   emailChangedAt    DateTime?
   // Version de session : incrémentée au reset/changement de mot de passe et au
   // bannissement pour INVALIDER immédiatement tous les JWT déjà émis.
-  tokenVersion      Int      @default(0)
-  isFlagged         Boolean  @default(false)
+  tokenVersion      Int       @default(0)
+  isFlagged         Boolean   @default(false)
   flagReason        String?
   // Compte suspendu par un administrateur : bloque la connexion (réversible).
-  isBanned          Boolean  @default(false)
+  isBanned          Boolean   @default(false)
   // Compte mis en avant par un administrateur (visibilité accrue).
-  featured          Boolean  @default(false)
+  featured          Boolean   @default(false)
   // Système de niveaux (XP) : deux jauges séparées (lecteur / auteur).
-  readerXp          Int      @default(0)
-  authorXp          Int      @default(0)
+  readerXp          Int       @default(0)
+  authorXp          Int       @default(0)
   // Compteurs anti-abus journaliers (date + nombres d'actions plafonnées).
   xpMeta            Json?
-  favoriteGenres String  @default("[]")
+  favoriteGenres    String    @default("[]")
 
-  showFollowers     Boolean  @default(true)
-  showFollowing     Boolean  @default(true)
-  showFriends       Boolean  @default(true)
-  showMentions      Boolean  @default(true)
-  privateProfile    Boolean  @default(false)
-  showBooksRead     Boolean  @default(false)
-  showBooksWritten  Boolean  @default(false)
-  showPalmares      Boolean  @default(true)
+  showFollowers       Boolean @default(true)
+  showFollowing       Boolean @default(true)
+  showFriends         Boolean @default(true)
+  showMentions        Boolean @default(true)
+  privateProfile      Boolean @default(false)
+  showBooksRead       Boolean @default(false)
+  showBooksWritten    Boolean @default(false)
+  showPalmares        Boolean @default(true)
   // Afficher sa POPULARITE PLUME (badge de niveau auteur) sur son profil public.
   showPlumePopularity Boolean @default(true)
   // Afficher son SEXE sur son profil public (masquable si l'utilisateur le souhaite).
-  showGender        Boolean  @default(true)
-  allowMessages     Boolean  @default(true)
-  whoCanFollow      String   @default("everyone")
-  whoCanComment     String   @default("everyone")
-  readingTheme      String?
-  readingFontSize   String?
-  readingFontFamily String?
-  readingFullscreen Boolean  @default(false)
-  autoSaveEnabled   Boolean  @default(true)
-  confirmDeleteStory Boolean @default(true)
+  showGender          Boolean @default(true)
+  allowMessages       Boolean @default(true)
+  whoCanFollow        String  @default("everyone")
+  whoCanComment       String  @default("everyone")
+  readingTheme        String?
+  readingFontSize     String?
+  readingFontFamily   String?
+  readingFullscreen   Boolean @default(false)
+  autoSaveEnabled     Boolean @default(true)
+  confirmDeleteStory  Boolean @default(true)
   // Vitrine de trophees mis en avant (snapshots {id,title}) visible par tous.
-  showcase          Json?
+  showcase            Json?
   // Vitrine affichee aux autres (false : showcase jamais servi aux tiers).
-  showcaseEnabled   Boolean  @default(true)
+  showcaseEnabled     Boolean @default(true)
   // Statistiques de progression des SUCCES (UserStats) : persistees serveur pour
   // survivre au changement d'appareil / vidage de cache, et etre visibles par
   // les autres (au lieu d'etre coincees en localStorage).
-  stats             Json?
+  stats               Json?
   // Trophees LEGENDAIRES/SECRETS debloques : map { trophyId: dateISO }. Les
   // CONDITIONS d'obtention ne vivent JAMAIS ici (ni ailleurs cote client) —
   // uniquement dans le module serveur src/server/legendary.ts. Ce champ ne
   // stocke QUE le fait qu'un trophee est acquis et sa date. Une fois acquis, un
   // trophee legendaire reste acquis definitivement.
-  legendaryUnlocks  Json?
+  legendaryUnlocks    Json?
 
-  stories           Story[]
-  writingActivities WritingActivity[]
-  comments          Comment[]
-  commentReplies    CommentReply[]
-  conversations     Conversation[] @relation("UserConversations")
-  conversationPins  ConversationPin[]
-  messages          Message[]
-  messageReactions  MessageReaction[]
-  readingGroups     ReadingGroup[] @relation("GroupMembers")
-  createdGroups     ReadingGroup[] @relation("GroupCreator")
-  groupMemberships  GroupMember[]
-  groupReactions    GroupMessageReaction[]
-  groupReads        GroupRead[]
-  groupMessages     GroupMessage[]
-  following         Follow[]  @relation("UserFollowing")
-  followers         Follow[]  @relation("UserFollowers")
-  friendshipsSent   Friendship[] @relation("FriendshipRequester")
-  friendshipsReceived Friendship[] @relation("FriendshipReceiver")
-  notifications     Notification[]
-  readingProgress   ReadingProgress[]
-  readingHistory    ReadingHistory[]
-  readingListEntries ReadingListEntry[]
-  bookCollections   BookCollection[]
-  chapterReads      ChapterRead[]
-  savedQuotes       SavedQuote[]
-  likes             StoryLike[]
-  commentLikes      CommentLike[]
-  storyRatings      StoryRating[]
-  favorites         Favorite[]
-  blockedUsers      BlockedUser[] @relation("Blocker")
-  blockedBy         BlockedUser[] @relation("Blocked")
-  reportsMade       Report[] @relation("ReportReporter")
-  reportsReceived   Report[] @relation("ReportReported")
-  deviceTokens      DeviceToken[]
+  stories             Story[]
+  writingActivities   WritingActivity[]
+  comments            Comment[]
+  commentReplies      CommentReply[]
+  conversations       Conversation[]         @relation("UserConversations")
+  conversationPins    ConversationPin[]
+  messages            Message[]
+  messageReactions    MessageReaction[]
+  readingGroups       ReadingGroup[]         @relation("GroupMembers")
+  createdGroups       ReadingGroup[]         @relation("GroupCreator")
+  groupMemberships    GroupMember[]
+  groupReactions      GroupMessageReaction[]
+  groupReads          GroupRead[]
+  groupMessages       GroupMessage[]
+  following           Follow[]               @relation("UserFollowing")
+  followers           Follow[]               @relation("UserFollowers")
+  friendshipsSent     Friendship[]           @relation("FriendshipRequester")
+  friendshipsReceived Friendship[]           @relation("FriendshipReceiver")
+  notifications       Notification[]
+  readingProgress     ReadingProgress[]
+  readingHistory      ReadingHistory[]
+  readingListEntries  ReadingListEntry[]
+  bookCollections     BookCollection[]
+  chapterReads        ChapterRead[]
+  savedQuotes         SavedQuote[]
+  likes               StoryLike[]
+  commentLikes        CommentLike[]
+  storyRatings        StoryRating[]
+  favorites           Favorite[]
+  blockedUsers        BlockedUser[]          @relation("Blocker")
+  blockedBy           BlockedUser[]          @relation("Blocked")
+  reportsMade         Report[]               @relation("ReportReporter")
+  reportsReceived     Report[]               @relation("ReportReported")
+  deviceTokens        DeviceToken[]
 
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
   readingEvents       ReadingEvent[]
   passageNotes        PassageNote[]
   passageLikes        PassageLike[]
   groupPollVotes      GroupPollVote[]
-  storyReportsFiled   StoryReport[] @relation("StoryReportReporter")
+  storyReportsFiled   StoryReport[]        @relation("StoryReportReporter")
   trustScore          TrustScore?
   hiddenConversations ConversationHidden[]
 }
 
 model Story {
-  id             String      @id @default(cuid())
-  title          String
-  description    String
-  cover          String?
+  id               String  @id @default(cuid())
+  title            String
+  description      String
+  cover            String?
   // Image de banniere large (fond de la fiche), distincte de la couverture.
-  bannerImage    String?
+  bannerImage      String?
   // Genre PRINCIPAL (compat historique + tri) = 1er des genres selectionnes.
-  genre          String
+  genre            String
   // Genres principaux MULTIPLES (JSON array). Permet a une œuvre d'appartenir a
   // plusieurs genres (ex. Thriller + Huis clos). `genre` reste le premier.
-  genres         String   @default("[]")
-  category       String?
-  ambiance       String?
-  format         String?
-  language       String      @default("fr")
+  genres           String  @default("[]")
+  category         String?
+  ambiance         String?
+  format           String?
+  language         String  @default("fr")
   // L'auteur peut refuser la traduction automatique de son œuvre.
-  allowTranslation Boolean   @default(true)
-  tags String @default("[]")
-  status         String      @default("BROUILLON")
-  views          Int         @default(0)
-  reads          Int         @default(0)
-  rating         Float       @default(0)
-  isFlagged      Boolean     @default(false)
-  flagReason     String?
-  featured       Boolean     @default(false)
-  ageRating      String      @default("ALL")
+  allowTranslation Boolean @default(true)
+  tags             String  @default("[]")
+  status           String  @default("BROUILLON")
+  views            Int     @default(0)
+  reads            Int     @default(0)
+  rating           Float   @default(0)
+  isFlagged        Boolean @default(false)
+  flagReason       String?
+  featured         Boolean @default(false)
+  ageRating        String  @default("ALL")
   // Mode d'organisation choisi à la création : "chapters" (liste plate, défaut,
   // = comportement historique) ou "tomes" (chapitres regroupés en volumes).
-  structure      String      @default("chapters")
+  structure        String  @default("chapters")
 
-  authorId       String
-  author         User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  chapters       Chapter[]
+  authorId          String
+  author            User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  chapters          Chapter[]
   writingActivities WritingActivity[]
-  tomes          Tome[]
-  comments       Comment[]
-  likes          StoryLike[]
-  ratings        StoryRating[]
-  favorites      Favorite[]
-  readingProgress ReadingProgress[]
-  collectionBooks CollectionBook[]
-  readingHistory ReadingHistory[]
-  chapterReads   ChapterRead[]
+  tomes             Tome[]
+  comments          Comment[]
+  likes             StoryLike[]
+  ratings           StoryRating[]
+  favorites         Favorite[]
+  readingProgress   ReadingProgress[]
+  collectionBooks   CollectionBook[]
+  readingHistory    ReadingHistory[]
+  chapterReads      ChapterRead[]
 
-  publishedAt    DateTime?
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
-  readingEvents  ReadingEvent[]
-  passageNotes   PassageNote[]
-  passageLikes   PassageLike[]
-  storyReports   StoryReport[]
-  stats          StoryStats?
-  contentAI      StoryContentAI?
+  publishedAt   DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  readingEvents ReadingEvent[]
+  passageNotes  PassageNote[]
+  passageLikes  PassageLike[]
+  storyReports  StoryReport[]
+  stats         StoryStats?
+  contentAI     StoryContentAI?
 
   @@index([authorId])
   @@index([status])
@@ -207,35 +206,36 @@ model Story {
 }
 
 model Chapter {
-  id          String   @id @default(cuid())
-  storyId     String
-  story       Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  id                   String                @id @default(cuid())
+  storyId              String
+  story                Story                 @relation(fields: [storyId], references: [id], onDelete: Cascade)
   // Tome OPTIONNEL : NULL = chapitre hors tome (comportement historique). Un
   // tome supprimé remet ses chapitres à NULL (jamais de perte de chapitre).
-  tomeId      String?
-  tome        Tome?    @relation(fields: [tomeId], references: [id], onDelete: SetNull)
-  title       String
-  content     String
-  order       Int
-  isPublished Boolean  @default(false)
-  views       Int      @default(0)
-  reads       Int      @default(0)
-  publishedAt DateTime?
+  tomeId               String?
+  tome                 Tome?                 @relation(fields: [tomeId], references: [id], onDelete: SetNull)
+  title                String
+  content              String
+  order                Int
+  isPublished          Boolean               @default(false)
+  views                Int                   @default(0)
+  reads                Int                   @default(0)
+  publishedAt          DateTime?
   // Derniere modification du TEXTE (titre/contenu), distincte de updatedAt
   // qui bouge a chaque compteur de vues/lectures.
-  contentUpdatedAt DateTime?
-  comments    Comment[]
-  readingProgress ReadingProgress[]
-  readingHistory ReadingHistory[]
-  chapterReads ChapterRead[]
-  translations ChapterTranslation[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  readingEvents  ReadingEvent[]
-  passageNotes   PassageNote[]
-  passageLikes   PassageLike[]
-  writingActivities WritingActivity[]
-  premiumAudios  PremiumAudio[]
+  contentUpdatedAt     DateTime?
+  comments             Comment[]
+  readingProgress      ReadingProgress[]
+  readingHistory       ReadingHistory[]
+  chapterReads         ChapterRead[]
+  translations         ChapterTranslation[]
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  readingEvents        ReadingEvent[]
+  passageNotes         PassageNote[]
+  passageLikes         PassageLike[]
+  writingActivities    WritingActivity[]
+  premiumAudios        PremiumAudio[]
+  premiumAudioRequests PremiumAudioRequest[]
 
   @@unique([storyId, order])
   @@index([storyId])
@@ -247,15 +247,15 @@ model Chapter {
 // exactement comme avant. L'ordre des chapitres reste global à l'œuvre ; le
 // tome ne sert qu'au regroupement et à l'affichage.
 model Tome {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   storyId     String
-  story       Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  story       Story     @relation(fields: [storyId], references: [id], onDelete: Cascade)
   title       String
-  description String   @default("")
+  description String    @default("")
   order       Int
   chapters    Chapter[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   @@unique([storyId, order])
   @@index([storyId])
@@ -275,12 +275,12 @@ model Follow {
 }
 
 model Friendship {
-  id          String           @id @default(cuid())
+  id          String   @id @default(cuid())
   requesterId String
   receiverId  String
-  status      String           @default("PENDING")
-  requester   User @relation("FriendshipRequester", fields: [requesterId], references: [id], onDelete: Cascade)
-  receiver    User @relation("FriendshipReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  status      String   @default("PENDING")
+  requester   User     @relation("FriendshipRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  receiver    User     @relation("FriendshipReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -290,19 +290,19 @@ model Friendship {
 }
 
 model Conversation {
-  id           String    @id @default(cuid())
-  participants User[]    @relation("UserConversations")
-  messages     Message[]
-  pins         ConversationPin[]
+  id            String               @id @default(cuid())
+  participants  User[]               @relation("UserConversations")
+  messages      Message[]
+  pins          ConversationPin[]
   // Demande de message facon TikTok : entre deux personnes NON amies, l'initiateur
   // ne peut envoyer que quelques messages tant que le destinataire n'a pas accepte.
   // NONE = pas de restriction (amis, ou deja accepte) ; PENDING = en attente ;
   // ACCEPTED = le destinataire a accepte (echanges illimites).
-  requestStatus String   @default("NONE")
-  requesterId   String?  // l'initiateur soumis a la limite tant que PENDING
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  hiddenBy     ConversationHidden[]
+  requestStatus String               @default("NONE")
+  requesterId   String? // l'initiateur soumis a la limite tant que PENDING
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  hiddenBy      ConversationHidden[]
 }
 
 // Suppression « pour moi » d'une conversation : masque l'historique anterieur a
@@ -310,8 +310,8 @@ model Conversation {
 model ConversationHidden {
   userId         String
   conversationId String
-  hiddenAt       DateTime @default(now())
-  user           User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hiddenAt       DateTime     @default(now())
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   @@id([userId, conversationId])
@@ -322,8 +322,8 @@ model ConversationHidden {
 model ConversationPin {
   userId         String
   conversationId String
-  createdAt      DateTime @default(now())
-  user           User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   @@id([userId, conversationId])
@@ -331,20 +331,20 @@ model ConversationPin {
 }
 
 model Message {
-  id             String       @id @default(cuid())
-  senderId       String
-  conversationId String
-  content        String
-  isDelivered    Boolean      @default(false)
-  isRead         Boolean      @default(false)
+  id                 String            @id @default(cuid())
+  senderId           String
+  conversationId     String
+  content            String
+  isDelivered        Boolean           @default(false)
+  isRead             Boolean           @default(false)
   // Réponse à un autre message (WhatsApp-like) + édition + suppression globale.
-  replyToId      String?
-  editedAt       DateTime?
-  deletedForEveryone Boolean  @default(false)
-  reactions      MessageReaction[]
-  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
-  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  createdAt      DateTime     @default(now())
+  replyToId          String?
+  editedAt           DateTime?
+  deletedForEveryone Boolean           @default(false)
+  reactions          MessageReaction[]
+  sender             User              @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  conversation       Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  createdAt          DateTime          @default(now())
 
   @@index([senderId])
   @@index([conversationId])
@@ -354,32 +354,33 @@ model Message {
 }
 
 model MessageReaction {
-  id String @id @default(cuid())
+  id        String  @id @default(cuid())
   messageId String
-  userId String
-  emoji String
-  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  emoji     String
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([messageId, userId, emoji])
   @@index([messageId])
 }
 
 model Comment {
-  id        String   @id @default(cuid())
-  storyId   String
-  chapterId String
-  userId    String
-  content   String
+  id             String         @id @default(cuid())
+  storyId        String
+  chapterId      String
+  userId         String
+  content        String
   // Paragraphe commenté (null = commentaire sur le chapitre entier).
   paragraphIndex Int?
-  likes     Int      @default(0)
-  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
-  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  replies   CommentReply[]
-  commentLikes CommentLike[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  likes          Int            @default(0)
+  story          Story          @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  chapter        Chapter        @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replies        CommentReply[]
+  commentLikes   CommentLike[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 
   @@index([storyId])
   @@index([chapterId])
@@ -414,7 +415,7 @@ model CommentReply {
 }
 
 model Notification {
-  id        String           @id @default(cuid())
+  id        String   @id @default(cuid())
   userId    String
   type      String
   title     String
@@ -422,9 +423,9 @@ model Notification {
   data      Json?
   // Modele de texte { key, vars } : traduit cote client / push (title/message = repli FR).
   params    Json?
-  isRead    Boolean          @default(false)
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime         @default(now())
+  isRead    Boolean  @default(false)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
 
   @@index([userId])
   @@index([isRead])
@@ -495,7 +496,7 @@ model ReadingListEntry {
   id        String   @id @default(cuid())
   userId    String
   storyId   String
-  list      String   // 'currently' | 'completed' | 'later'
+  list      String // 'currently' | 'completed' | 'later'
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
@@ -607,8 +608,8 @@ model ReadingGroup {
   inviteCode        String? @unique
   inviteEnabled     Boolean @default(true)
 
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([creatorId])
 }
@@ -649,10 +650,10 @@ model GroupMessageReaction {
 // Suivi de LECTURE par membre d'un groupe (accuses de reception groupe) :
 // horodatage du dernier message lu par chaque membre.
 model GroupRead {
-  id       String   @id @default(cuid())
+  id       String       @id @default(cuid())
   groupId  String
   userId   String
-  lastRead DateTime @default(now())
+  lastRead DateTime     @default(now())
   group    ReadingGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
   user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -662,24 +663,24 @@ model GroupRead {
 }
 
 model GroupMessage {
-  id        String       @id @default(cuid())
-  groupId   String
-  senderId  String
-  content   String
+  id                 String                 @id @default(cuid())
+  groupId            String
+  senderId           String
+  content            String
   // Réponse à un autre message + édition + suppression pour tout le monde.
-  replyToId String?
-  editedAt  DateTime?
-  deletedForEveryone Boolean @default(false)
+  replyToId          String?
+  editedAt           DateTime?
+  deletedForEveryone Boolean                @default(false)
   // Moderation / mise en avant.
-  pinned         Boolean   @default(false)
-  pinnedAt       DateTime?
-  isAnnouncement Boolean   @default(false)
-  deletedByAdmin Boolean   @default(false)
-  group     ReadingGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  sender    User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
-  reactions GroupMessageReaction[]
-  createdAt DateTime     @default(now())
-  pollVotes   GroupPollVote[]
+  pinned             Boolean                @default(false)
+  pinnedAt           DateTime?
+  isAnnouncement     Boolean                @default(false)
+  deletedByAdmin     Boolean                @default(false)
+  group              ReadingGroup           @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  sender             User                   @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  reactions          GroupMessageReaction[]
+  createdAt          DateTime               @default(now())
+  pollVotes          GroupPollVote[]
 
   @@index([groupId])
   @@index([createdAt])
@@ -752,16 +753,16 @@ model ReadingEvent {
 // le recommandeur garde son comportement historique (note bayesienne).
 // ─────────────────────────────────────────────────────────────────────────
 model StoryStats {
-  storyId        String   @id
-  starters       Int      @default(0)   // lecteurs distincts ayant commence (read_start)
-  finishers      Int      @default(0)   // lecteurs distincts ayant termine (complete)
-  completionRate Float    @default(0)   // borne basse de Wilson (finishers/starters)
-  avgDwellSec    Float    @default(0)   // temps reel moyen par chapitre lu
-  velocity       Float    @default(0)   // demarrages sur 7j (croissance recente)
-  engagementScore Float   @default(0)   // votes/favoris/commentaires ponderes, 0..1
-  storyScore     Float    @default(0)   // score de qualite de lecture final, 0..1
-  updatedAt      DateTime @updatedAt
-  story          Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  storyId         String   @id
+  starters        Int      @default(0) // lecteurs distincts ayant commence (read_start)
+  finishers       Int      @default(0) // lecteurs distincts ayant termine (complete)
+  completionRate  Float    @default(0) // borne basse de Wilson (finishers/starters)
+  avgDwellSec     Float    @default(0) // temps reel moyen par chapitre lu
+  velocity        Float    @default(0) // demarrages sur 7j (croissance recente)
+  engagementScore Float    @default(0) // votes/favoris/commentaires ponderes, 0..1
+  storyScore      Float    @default(0) // score de qualite de lecture final, 0..1
+  updatedAt       DateTime @updatedAt
+  story           Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -771,15 +772,15 @@ model StoryStats {
 // sans historique de lecture, par similarite de contenu).
 // ─────────────────────────────────────────────────────────────────────────
 model StoryContentAI {
-  storyId    String   @id
-  themes     Json?    // ["trahison","huis clos","survie"]
-  keywords   Json?    // mots-cles saillants
-  emotion    String?  // tonalite dominante (tension, tendresse, ...)
-  pacing     Float    @default(0.5)  // 0 (contemplatif) -> 1 (haletant)
-  narration  String?  // 1re personne / 3e personne / multiple
-  model      String?  // tracabilite (quel modele a produit l'analyse)
-  updatedAt  DateTime @updatedAt
-  story      Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  storyId   String   @id
+  themes    Json? // ["trahison","huis clos","survie"]
+  keywords  Json? // mots-cles saillants
+  emotion   String? // tonalite dominante (tension, tendresse, ...)
+  pacing    Float    @default(0.5) // 0 (contemplatif) -> 1 (haletant)
+  narration String? // 1re personne / 3e personne / multiple
+  model     String? // tracabilite (quel modele a produit l'analyse)
+  updatedAt DateTime @updatedAt
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -791,7 +792,7 @@ model StoryContentAI {
 model TrustScore {
   userId    String   @id
   score     Float    @default(1)
-  signals   Json?    // detail des penalites appliquees
+  signals   Json? // detail des penalites appliquees
   updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -827,11 +828,11 @@ model PassageNote {
 // sont recalcules a la demande.
 // ─────────────────────────────────────────────────────────────────────────
 model GroupPollVote {
-  id          String   @id @default(cuid())
+  id          String       @id @default(cuid())
   messageId   String
   userId      String
   optionIndex Int
-  createdAt   DateTime @default(now())
+  createdAt   DateTime     @default(now())
   message     GroupMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -857,12 +858,12 @@ model PassageLike {
 
 // Private shelves, owned by a reader and shared between their devices.
 model BookCollection {
-  id        String   @id @default(cuid())
+  id        String           @id @default(cuid())
   userId    String
   name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   books     CollectionBook[]
 
   @@unique([userId, name])
@@ -871,9 +872,9 @@ model BookCollection {
 model CollectionBook {
   collectionId String
   storyId      String
-  addedAt      DateTime @default(now())
+  addedAt      DateTime       @default(now())
   collection   BookCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
-  story        Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  story        Story          @relation(fields: [storyId], references: [id], onDelete: Cascade)
 
   @@id([collectionId, storyId])
   @@index([storyId])
@@ -969,4 +970,20 @@ model PremiumAudio {
   createdAt        DateTime @default(now())
 
   @@unique([chapterId, voice, lang])
+}
+
+// Demande d'un lecteur : (chapitre, voix) a generer en priorite par Kaggle.
+// Supprimee quand l'audio correspondant est livre (POST /api/premium-audio/complete).
+model PremiumAudioRequest {
+  id              String   @id @default(cuid())
+  chapterId       String
+  chapter         Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  voice           String
+  lang            String
+  count           Int      @default(1)
+  createdAt       DateTime @default(now())
+  lastRequestedAt DateTime @default(now())
+
+  @@unique([chapterId, voice, lang])
+  @@index([createdAt])
 }

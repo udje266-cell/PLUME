@@ -12,8 +12,7 @@
     "quoteCopied": "Quote copied to clipboard!",
     "copyFailed": "Couldn't copy the quote.",
     "syncFailed": "Action not saved (connection?). Try again.",
-    "piperFailed": "PLUME voice unavailable ({{reason}}): using the phone voice.",
-    "premiumPending": "Premium voice being prepared: usual voice for this chapter."
+    "piperFailed": "PLUME voice unavailable ({{reason}}): using the phone voice."
   },
   "card": {
     "watermark": "PLUME • ARCHIPELAGO QUOTE",
@@ -266,15 +265,35 @@
     "fontLarger": "Increase text size",
     "voiceGender": "Voice",
     "voiceFemale": "Female",
-    "voiceMale": "Male",
-    "premiumVoice": "Premium voice",
-    "premiumVoiceHint": "Premium voices are prepared in advance for works in French and English; otherwise the usual voice is used.",
-    "premiumVoices": {
-      "auto": "Automatic",
-      "ryan": "Ryan",
-      "aiden": "Aiden",
-      "serena": "Serena",
-      "chatterbox_f": "Clara (Chatterbox)"
-    }
+    "voiceMale": "Male"
+  },
+  "narrator": {
+    "button": "Narrator: {{name}}",
+    "change": "Change narrator",
+    "title": "Choose your narrator",
+    "subtitle": "Who reads you the story?",
+    "female": "Female voice",
+    "male": "Male voice",
+    "listen": "Play a sample",
+    "stopSample": "Stop the sample",
+    "sampleError": "Sample unavailable right now.",
+    "selected": "Selected",
+    "autoName": "Automatic",
+    "autoDesc": "The best narrator already ready for this chapter, otherwise the standard voice.",
+    "standardName": "Standard voice (on device)",
+    "standardDesc": "Your device’s text-to-speech: instant and offline.",
+    "desc": {
+      "ryan": "Deep and steady, a warm storyteller’s voice.",
+      "aiden": "Young and clear, lively in dialogue.",
+      "serena": "Soft and limpid, ideal for long reads.",
+      "chatterbox_f": "Expressive and vivid, she plays the emotions."
+    },
+    "pendingMale": "{{name}} hasn’t recorded this chapter yet — standard voice in the meantime. He’ll be ready within 24 h.",
+    "pendingFemale": "{{name}} hasn’t recorded this chapter yet — standard voice in the meantime. She’ll be ready within 24 h.",
+    "readBy": "Read by {{name}}",
+    "standardActive": "Device standard voice",
+    "checking": "Looking for the recording…",
+    "uncovered": "Narrators read books in French and English; standard voice here.",
+    "langNote": "Narrators are available for books in French and English. Your choice is remembered for next time."
   }
 }

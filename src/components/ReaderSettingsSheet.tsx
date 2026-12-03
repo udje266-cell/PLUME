@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { PREMIUM_VOICE_CHOICES, type PremiumVoiceChoice } from '../utils/premiumVoice';
+import type { PremiumVoiceChoice } from '../utils/premiumVoice';
+import { NarratorList } from './reader/NarratorPicker';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '../i18n/format';
@@ -37,6 +38,8 @@ interface Props {
   setVoiceGender: (v: 'female' | 'male') => void;
   premiumVoice: PremiumVoiceChoice;
   setPremiumVoice: (v: PremiumVoiceChoice) => void;
+  /** Langue des extraits de narrateur (livre ou interface). */
+  sampleLang: string;
   onImmersive: () => void;
 }
 
@@ -210,6 +213,11 @@ export default function ReaderSettingsSheet(p: Props) {
             <Toggle T={T} on={false} onClick={p.onImmersive} icon={<Maximize2 className="w-4 h-4" />} label={t('settings.immersive')} hint={t('settings.immersiveHint')} />
           </Section>
 
+          {/* Narrateur : toujours visible, independant de l'interrupteur « livre audio ». */}
+          <Section T={T} title={t('narrator.title')}>
+            <NarratorList T={T} value={p.premiumVoice} onChange={p.setPremiumVoice} sampleLang={p.sampleLang} />
+          </Section>
+
           {/* Audio */}
           <Section T={T} title={t('settings.audioSection')}>
             <Toggle T={T} on={p.audiobookEnabled} onClick={() => p.setAudiobookEnabled(!p.audiobookEnabled)} icon={<Headphones className="w-4 h-4" />} label={t('audio.audiobook')} hint={t('settings.audiobookHint')} />
@@ -217,13 +225,7 @@ export default function ReaderSettingsSheet(p: Props) {
               <div className="mt-1 mb-3"><Seg T={T} options={SPEECH_RATES.map((r) => [String(r), `${formatNumber(r)}×`] as [string, string])} value={String(p.speechRate) as any} onChange={(v) => p.setSpeechRate(Number(v))} />
                 <p className="text-[12px] font-bold mt-3 mb-2" style={{ color: T.muted }}>{t('settings.voiceGender')}</p>
                 <Seg T={T} options={[['female', t('settings.voiceFemale')], ['male', t('settings.voiceMale')]]} value={p.voiceGender} onChange={p.setVoiceGender} />
-                <p className="text-[12px] font-bold mt-3 mb-2" style={{ color: T.muted }}>{t('settings.premiumVoice')}</p>
-                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('settings.premiumVoice')}>
-                  {PREMIUM_VOICE_CHOICES.map((v) => (
-                    <button key={v} type="button" role="radio" aria-checked={p.premiumVoice === v} onClick={() => p.setPremiumVoice(v)} className={`min-h-[44px] px-2 rounded-full text-[13px] font-bold transition active:translate-y-px ${v === 'auto' ? 'col-span-2' : ''}`} style={chipStyle(T, p.premiumVoice === v)}>{t(`settings.premiumVoices.${v}`)}</button>
-                  ))}
-                </div>
-                <p className="text-[11px] mt-2" style={{ color: T.muted }}>{t('settings.premiumVoiceHint')}</p></div>
+              </div>
             )}
             <p className="text-[12px] mt-2 mb-2 flex items-center gap-1.5" style={{ color: T.muted }}><Volume2 className="w-3.5 h-3.5" /> {t('settings.soundscape')}</p>
             <div className="grid grid-cols-4 gap-2">

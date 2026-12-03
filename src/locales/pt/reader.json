@@ -12,8 +12,7 @@
     "quoteCopied": "Citação copiada para a área de transferência!",
     "copyFailed": "Não foi possível copiar a citação.",
     "syncFailed": "Ação não guardada (ligação?). Tenta novamente.",
-    "piperFailed": "Voz PLUME indisponível ({{reason}}): usando a voz do telefone.",
-    "premiumPending": "Voz premium em preparação: voz habitual para este capítulo."
+    "piperFailed": "Voz PLUME indisponível ({{reason}}): usando a voz do telefone."
   },
   "card": {
     "watermark": "PLUME • CITAÇÃO DO ARQUIPÉLAGO",
@@ -266,15 +265,35 @@
     "fontLarger": "Aumentar o tamanho do texto",
     "voiceGender": "Voz",
     "voiceFemale": "Feminina",
-    "voiceMale": "Masculina",
-    "premiumVoice": "Voz premium",
-    "premiumVoiceHint": "As vozes premium são preparadas antecipadamente para obras em francês e inglês; caso contrário, usa-se a voz habitual.",
-    "premiumVoices": {
-      "auto": "Automática",
-      "ryan": "Ryan",
-      "aiden": "Aiden",
-      "serena": "Serena",
-      "chatterbox_f": "Clara (Chatterbox)"
-    }
+    "voiceMale": "Masculina"
+  },
+  "narrator": {
+    "button": "Narrador: {{name}}",
+    "change": "Mudar de narrador",
+    "title": "Escolher o narrador",
+    "subtitle": "Quem lhe lê a história?",
+    "female": "Voz feminina",
+    "male": "Voz masculina",
+    "listen": "Ouvir um excerto",
+    "stopSample": "Parar o excerto",
+    "sampleError": "Excerto indisponível de momento.",
+    "selected": "Escolhido",
+    "autoName": "Automático",
+    "autoDesc": "O melhor narrador já pronto para este capítulo; caso contrário, a voz padrão.",
+    "standardName": "Voz padrão (no dispositivo)",
+    "standardDesc": "A síntese de voz do seu dispositivo: imediata e offline.",
+    "desc": {
+      "ryan": "Grave e calmo, uma voz calorosa de contador de histórias.",
+      "aiden": "Jovem e clara, viva nos diálogos.",
+      "serena": "Suave e límpida, ideal para leituras longas.",
+      "chatterbox_f": "Expressiva e viva, interpreta as emoções."
+    },
+    "pendingMale": "{{name}} ainda não gravou este capítulo — entretanto, voz padrão. Estará pronto dentro de 24 h.",
+    "pendingFemale": "{{name}} ainda não gravou este capítulo — entretanto, voz padrão. Estará pronta dentro de 24 h.",
+    "readBy": "Lido por {{name}}",
+    "standardActive": "Voz padrão do dispositivo",
+    "checking": "À procura da gravação…",
+    "uncovered": "Os narradores leem livros em francês e inglês; aqui, voz padrão.",
+    "langNote": "Narradores disponíveis para livros em francês e inglês. A sua escolha fica guardada para as próximas leituras."
   }
 }

@@ -102,16 +102,45 @@ export function parseCompletePayload(body: any, cloudName: string | undefined, a
 export interface JobCandidate {
   chapterId: string; lang: PremiumLang; contentHash: string; paragraphs: string[];
   recentReads: number; publishedAt: number; existing: Record<string, string>; // voice -> hash
+  /** Demandes de lecteurs en attente : voix -> date de premiere demande (ms). */
+  requested?: Record<string, number>;
 }
 
-/** Voix a (re)generer puis tri : lectures recentes desc, puis publication recente. */
+/** Plus ancienne demande en attente parmi les voix encore a generer (Infinity si aucune). */
+function oldestRequest(c: JobCandidate, voices: string[]): number {
+  const times = voices.map((v) => c.requested?.[v]).filter((t): t is number => typeof t === 'number');
+  return times.length ? Math.min(...times) : Infinity;
+}
+
+/**
+ * Voix a (re)generer puis tri : d'abord les (chapitre, voix) DEMANDES par des
+ * lecteurs (plus ancienne demande d'abord, voix demandees en tete), puis
+ * lectures recentes desc, puis publication recente.
+ */
 export function planJobs(cands: JobCandidate[], limit: number) {
   return cands
-    .map((c) => ({ ...c, voices: PREMIUM_VOICES.filter((v) => c.existing[v] !== c.contentHash) }))
+    .map((c) => {
+      const stale = PREMIUM_VOICES.filter((v) => c.existing[v] !== c.contentHash);
+      const asked = stale.filter((v) => c.requested?.[v] !== undefined);
+      return { ...c, voices: [...asked, ...stale.filter((v) => !asked.includes(v))], requestedAt: oldestRequest(c, asked) };
+    })
     .filter((c) => c.voices.length > 0 && c.paragraphs.length > 0)
-    .sort((a, b) => (b.recentReads - a.recentReads) || (b.publishedAt - a.publishedAt))
+    .sort((a, b) => (a.requestedAt - b.requestedAt) || (b.recentReads - a.recentReads) || (b.publishedAt - a.publishedAt))
     .slice(0, limit)
     .map(({ chapterId, lang, contentHash, paragraphs, voices }) => ({ chapterId, lang, contentHash, paragraphs, voices }));
+}
+
+/**
+ * Audio a servir : la voix demandee, ou pour « auto » la meilleure voix
+ * disponible (ordre de PREMIUM_VOICES). `audios` sont deja a jour du texte.
+ */
+export function pickPremiumAudio<A extends { voice: string }>(audios: A[], voice: string): A | null {
+  if (voice !== 'auto') return audios.find((a) => a.voice === voice) ?? null;
+  for (const v of PREMIUM_VOICES) {
+    const hit = audios.find((a) => a.voice === v);
+    if (hit) return hit;
+  }
+  return null;
 }
 
 interface Deps {
@@ -153,16 +182,34 @@ export function registerPremiumAudioRoutes(app: any, deps: Deps) {
     next();
   };
 
+  const requestLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 20, message: 'Trop de demandes de narration.' });
+
+  /** Chapitre lisible par cet utilisateur (memes regles que la lecture), sinon null. */
+  const readableChapter = async (id: string, user: any) => {
+    const chapter = await prisma.chapter.findUnique({
+      where: { id },
+      select: { id: true, content: true, isPublished: true, story: { select: { authorId: true, status: true, language: true } } },
+    });
+    if (!chapter) return null;
+    const isAuthor = chapter.story.authorId === user.id || isAdminUser(user);
+    return (chapter.isPublished && chapter.story.status === 'PUBLIE') || isAuthor ? chapter : null;
+  };
+
   app.get('/api/premium-audio/jobs', machineLimiter, requireMachine, async (req: any, res: any) => {
     try {
       const limit = Math.min(MAX_JOBS_LIMIT, Math.max(1, Number.parseInt(String(req.query.limit ?? '5'), 10) || 5));
-      const chapters = await prisma.chapter.findMany({
-        where: { isPublished: true, story: { status: 'PUBLIE', language: { in: [...PREMIUM_LANGS] } } },
-        select: { id: true, content: true, publishedAt: true, createdAt: true, story: { select: { language: true } },
-          premiumAudios: { select: { voice: true, lang: true, contentHash: true } } },
-        orderBy: { publishedAt: 'desc' },
-        take: CANDIDATE_SCAN,
+      const pending = await prisma.premiumAudioRequest.findMany({
+        select: { chapterId: true, voice: true, lang: true, createdAt: true }, orderBy: { createdAt: 'asc' }, take: CANDIDATE_SCAN,
       });
+      const select = { id: true, content: true, publishedAt: true, createdAt: true, story: { select: { language: true } },
+        premiumAudios: { select: { voice: true, lang: true, contentHash: true } } };
+      const published = { isPublished: true, story: { status: 'PUBLIE', language: { in: [...PREMIUM_LANGS] } } };
+      const requestedIds = [...new Set(pending.map((r: any) => r.chapterId))];
+      const [askedChapters, recentChapters] = await Promise.all([
+        requestedIds.length ? prisma.chapter.findMany({ where: { ...published, id: { in: requestedIds } }, select }) : [],
+        prisma.chapter.findMany({ where: published, select, orderBy: { publishedAt: 'desc' }, take: CANDIDATE_SCAN }),
+      ]);
+      const chapters = [...askedChapters, ...recentChapters.filter((c: any) => !requestedIds.includes(c.id))];
       const since = new Date(Date.now() - RECENT_READS_DAYS * 86400000);
       const reads = chapters.length ? await prisma.chapterRead.groupBy({
         by: ['chapterId'], where: { chapterId: { in: chapters.map((c: any) => c.id) }, createdAt: { gte: since } }, _count: { _all: true },
@@ -173,8 +220,10 @@ export function registerPremiumAudioRoutes(app: any, deps: Deps) {
         const paragraphs = premiumParagraphs(c.content);
         const existing: Record<string, string> = {};
         for (const a of c.premiumAudios) if (a.lang === lang) existing[a.voice] = a.contentHash;
+        const requested: Record<string, number> = {};
+        for (const r of pending) if (r.chapterId === c.id && r.lang === lang) requested[r.voice] = r.createdAt.getTime();
         return { chapterId: c.id, lang, contentHash: premiumContentHash(paragraphs), paragraphs,
-          recentReads: readMap.get(c.id) || 0, publishedAt: (c.publishedAt || c.createdAt).getTime(), existing };
+          recentReads: readMap.get(c.id) || 0, publishedAt: (c.publishedAt || c.createdAt).getTime(), existing, requested };
       });
       res.json({ jobs: planJobs(cands, limit) });
     } catch (e: any) {
@@ -200,6 +249,7 @@ export function registerPremiumAudioRoutes(app: any, deps: Deps) {
       const old = await prisma.premiumAudio.findUnique({ where: key, select: { url: true } });
       const data = { contentHash: p.contentHash, url: p.url, durationSec: p.durationSec, paragraphOffsets: p.paragraphOffsets, createdAt: new Date() };
       await prisma.premiumAudio.upsert({ where: key, create: { chapterId: p.chapterId, voice: p.voice, lang: p.lang, ...data }, update: data });
+      await prisma.premiumAudioRequest.deleteMany({ where: { chapterId: p.chapterId, voice: p.voice, lang: p.lang } });
       if (old && old.url !== p.url) await destroyCloudinary(old.url);
       res.json({ ok: true });
     } catch (e: any) {
@@ -211,22 +261,40 @@ export function registerPremiumAudioRoutes(app: any, deps: Deps) {
   app.get('/api/chapters/:id/premium-audio', publicLimiter, requireAuth, async (req: any, res: any) => {
     try {
       const voice = String(req.query.voice || '');
-      if (!isPremiumVoice(voice)) return res.status(400).json({ error: 'Voix inconnue' });
-      const chapter = await prisma.chapter.findUnique({
-        where: { id: String(req.params.id) },
-        select: { id: true, content: true, isPublished: true, story: { select: { authorId: true, status: true, language: true } } },
-      });
-      const isAuthor = chapter && (chapter.story.authorId === req.user.id || isAdminUser(req.user));
-      if (!chapter || ((!chapter.isPublished || chapter.story.status !== 'PUBLIE') && !isAuthor)) {
-        return res.status(404).json({ error: 'Chapitre introuvable' });
-      }
+      if (voice !== 'auto' && !isPremiumVoice(voice)) return res.status(400).json({ error: 'Voix inconnue' });
+      const chapter = await readableChapter(String(req.params.id), req.user);
+      if (!chapter) return res.status(404).json({ error: 'Chapitre introuvable' });
       const lang = chapter.story.language;
       if (!isPremiumLang(lang)) return res.json({ available: false });
-      const audio = await prisma.premiumAudio.findUnique({ where: { chapterId_voice_lang: { chapterId: chapter.id, voice, lang } } });
-      if (!audio || audio.contentHash !== premiumContentHash(premiumParagraphs(chapter.content))) return res.json({ available: false });
-      res.json({ available: true, url: audio.url, paragraphOffsets: audio.paragraphOffsets, durationSec: audio.durationSec });
+      const hash = premiumContentHash(premiumParagraphs(chapter.content));
+      const audios: any[] = await prisma.premiumAudio.findMany({ where: { chapterId: chapter.id, lang, contentHash: hash } });
+      const audio = pickPremiumAudio(audios, voice);
+      if (!audio) return res.json({ available: false });
+      res.json({ available: true, voice: audio.voice, url: audio.url, paragraphOffsets: audio.paragraphOffsets, durationSec: audio.durationSec });
     } catch (e: any) {
       console.error('[premium-audio]', e?.message || e);
+      res.status(500).json({ error: 'Erreur serveur' });
+    }
+  });
+
+  // Un lecteur veut ce narrateur pour ce chapitre : la generation passe en tete de file.
+  app.post('/api/chapters/:id/premium-audio/request', requestLimiter, requireAuth, async (req: any, res: any) => {
+    try {
+      const voice = req.body?.voice;
+      if (!isPremiumVoice(voice)) return res.status(400).json({ error: 'Voix inconnue' });
+      const chapter = await readableChapter(String(req.params.id), req.user);
+      if (!chapter) return res.status(404).json({ error: 'Chapitre introuvable' });
+      const lang = chapter.story.language;
+      if (!isPremiumLang(lang)) return res.status(400).json({ error: 'Langue non couverte' });
+      const key = { chapterId_voice_lang: { chapterId: chapter.id, voice, lang } };
+      await prisma.premiumAudioRequest.upsert({
+        where: key,
+        create: { chapterId: chapter.id, voice, lang, count: 1 },
+        update: { count: { increment: 1 }, lastRequestedAt: new Date() },
+      });
+      res.json({ ok: true });
+    } catch (e: any) {
+      console.error('[premium-audio/request]', e?.message || e);
       res.status(500).json({ error: 'Erreur serveur' });
     }
   });
