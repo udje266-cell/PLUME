@@ -35,6 +35,9 @@ let loaded: { key: string; session: ort.InferenceSession; config: VoiceConfig } 
 let loading: Promise<NonNullable<typeof loaded>> | null = null;
 const cancelled = new Set<number>();
 
+/** Etape en cours (diagnostic d'un blocage sur l'appareil). */
+function stage(name: string) { self.postMessage({ stage: name }); }
+
 async function mustRead(url: string): Promise<ArrayBuffer> {
   const buf = await readCached(url);
   if (!buf) throw new Error('not-cached');
@@ -42,7 +45,8 @@ async function mustRead(url: string): Promise<ArrayBuffer> {
 }
 
 function initOrt(): Promise<void> {
-  ortReady ??= mustRead(ENGINE_FILES[0].url).then((wasm) => {
+  ortReady ??= (stage('ort-read'), mustRead(ENGINE_FILES[0].url)).then((wasm) => {
+    stage('ort-config');
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.proxy = false;
     ort.env.wasm.wasmBinary = wasm;
@@ -52,7 +56,9 @@ function initOrt(): Promise<void> {
 
 function initPhonemizer(): Promise<PhonemizeModule> {
   phonemizer ??= (async () => {
+    stage('phon-read');
     const [wasm, data] = await Promise.all([mustRead(ENGINE_FILES[1].url), mustRead(ENGINE_FILES[2].url)]);
+    stage('phon-init');
     return createPiperPhonemize({
       noInitialRun: true,
       wasmBinary: wasm,
@@ -72,7 +78,9 @@ async function loadVoice(key: string) {
   if (!v) throw new Error('unknown-voice');
   loading = (async () => {
     await initOrt();
+    stage('model-read');
     const [model, cfg] = await Promise.all([mustRead(modelUrl(v)), mustRead(configUrl(v))]);
+    stage('model-session');
     const config = JSON.parse(new TextDecoder().decode(cfg)) as VoiceConfig;
     if (loaded) { try { await loaded.session.release(); } catch { /* ignore */ } loaded = null; }
     const session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ['wasm'] });
@@ -108,7 +116,9 @@ function toWav(pcm: Float32Array, sampleRate: number): ArrayBuffer {
 async function synth(req: SynthRequest): Promise<ArrayBuffer | null> {
   const voice = await loadVoice(req.voiceKey);
   const { config, session } = voice;
+  stage('phonemize');
   const phonemes = await phonemize(req.text, config.espeak.voice);
+  stage('infer');
   const sentences = splitSentences(phonemes).map((s) => mergeVowelClusters(decompose(s), config.vowel_clusters));
   const silence = new Float32Array(Math.round(config.audio.sample_rate * SENTENCE_SILENCE_S));
   const parts: Float32Array[] = [];

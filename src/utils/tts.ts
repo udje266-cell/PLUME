@@ -13,6 +13,7 @@ import { Capacitor } from '@capacitor/core';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { authHeaders } from './auth';
 import { reportClientError } from './reportError';
+import { getPiperStage } from './piper/engine';
 import { cancelAllSynthesis, prefetch as piperPrefetch, synthesize as piperSynthesize } from './piper/engine';
 import type { PiperVoice } from './piper/voices';
 
@@ -304,8 +305,8 @@ export function speakPiper(text: string, opts: PiperOpts): void {
   // on bascule sur la voix du telephone au lieu de rester muet.
   const timer = setTimeout(() => {
     if (isStale() || settled) return;
-    lastPiperError = 'timeout';
-    reportClientError(new Error('piper timeout'), 'piper');
+    lastPiperError = 'timeout @ ' + getPiperStage();
+    reportClientError(new Error('piper ' + lastPiperError), 'piper');
     finishErr();
   }, PIPER_TIMEOUT_MS);
   piperSynthesize(opts.piperVoice, text, rate)
@@ -334,7 +335,7 @@ export function speakPiper(text: string, opts: PiperOpts): void {
     });
 }
 
-const PIPER_TIMEOUT_MS = 25_000;
+const PIPER_TIMEOUT_MS = 60_000;
 let lastPiperError: string | null = null;
 /** Derniere erreur de la voix Piper (affichee pour aider au diagnostic). */
 export function getLastPiperError(): string | null { return lastPiperError; }

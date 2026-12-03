@@ -123,13 +123,17 @@ export { listCachedVoices, pickPiperVoice };
 
 // ── Synthese (Web Worker) ─────────────────────────────────────────────────
 let worker: Worker | null = null;
+let lastStage = 'start';
+/** Derniere etape atteinte par le moteur (diagnostic). */
+export function getPiperStage(): string { return lastStage; }
 let nextId = 1;
 const pending = new Map<number, { resolve: (b: Blob | null) => void; reject: (e: Error) => void }>();
 
 function getWorker(): Worker {
   if (worker) return worker;
   worker = new Worker(new URL('./piper.worker.ts', import.meta.url), { type: 'module' });
-  worker.onmessage = (e: MessageEvent<{ id: number; wav?: ArrayBuffer; error?: string; cancelled?: boolean }>) => {
+  worker.onmessage = (e: MessageEvent<{ id: number; wav?: ArrayBuffer; error?: string; cancelled?: boolean; stage?: string }>) => {
+    if (e.data.stage) { lastStage = e.data.stage; return; }
     const p = pending.get(e.data.id);
     if (!p) return;
     pending.delete(e.data.id);
@@ -137,7 +141,8 @@ function getWorker(): Worker {
     else if (e.data.cancelled) p.resolve(null);
     else p.reject(new Error(e.data.error || 'piper'));
   };
-  worker.onerror = () => {
+  worker.onerror = (ev) => {
+    lastStage = 'worker-error: ' + String((ev as ErrorEvent)?.message || '');
     pending.forEach((p) => p.reject(new Error('worker')));
     pending.clear();
     worker?.terminate();
