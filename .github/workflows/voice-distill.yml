@@ -1,0 +1,95 @@
+# FACULTATIF : distillation de la voix Ryan sur Kaggle (alternative aux carnets Colab
+# colab/voice_distill_*.ipynb, voir docs/VOIX-DISTILLATION.md).
+# Secret GitHub requis : KAGGLE_API_TOKEN (ou KAGGLE_USERNAME + KAGGLE_KEY).
+# Variable GitHub optionnelle : KAGGLE_USERNAME (sinon « urieldj »).
+name: Distillation voix (Kaggle)
+
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: 'Etape a lancer'
+        required: true
+        default: generate
+        type: choice
+        options: [generate, train, export]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voice-distill
+  cancel-in-progress: false
+
+jobs:
+  push-kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_OWNER: ${{ vars.KAGGLE_USERNAME || 'urieldj' }}
+      STEP: ${{ inputs.step }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verifier les secrets
+        run: |
+          if [ -z "$KAGGLE_API_TOKEN" ] && { [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; }; then
+            echo "::error::Ajoute le secret KAGGLE_API_TOKEN (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+      - name: Installer la CLI Kaggle
+        run: pip install --upgrade kaggle six
+      - name: Publier le corpus (dataset Kaggle)
+        if: inputs.step == 'generate'
+        working-directory: kaggle/voice-distill/corpus
+        run: |
+          mkdir -p /tmp/corpus
+          cp ryan_fr.tsv /tmp/corpus/
+          python - <<'PY'
+          import json, os
+          m = json.load(open("dataset-metadata.json"))
+          m["id"] = f"{os.environ['KAGGLE_OWNER']}/plume-voice-distill-corpus"
+          json.dump(m, open("/tmp/corpus/dataset-metadata.json", "w"), indent=2)
+          PY
+          if kaggle datasets status "$KAGGLE_OWNER/plume-voice-distill-corpus" >/dev/null 2>&1; then
+            kaggle datasets version -p /tmp/corpus -m "corpus $GITHUB_SHA"
+          else
+            kaggle datasets create -p /tmp/corpus
+          fi
+          for i in $(seq 1 30); do
+            s=$(kaggle datasets status "$KAGGLE_OWNER/plume-voice-distill-corpus" 2>/dev/null || true)
+            echo "statut : $s"; [ "$s" = "ready" ] && break; sleep 10
+          done
+      - name: Pousser et lancer le kernel
+        run: |
+          set -e
+          if [ "$STEP" = "generate" ]; then dir=kaggle/voice-distill/generate; slug=plume-voice-distill-generate
+          else dir=kaggle/voice-distill/train; slug=plume-voice-distill-train; fi
+          cd "$dir"
+          # Reprise : si le kernel existe deja, sa derniere sortie devient une entree.
+          if kaggle kernels status "$KAGGLE_OWNER/$slug" >/dev/null 2>&1; then export SELF=1; else export SELF=0; fi
+          python - <<'PY'
+          import json, os, re
+          owner, step, self_src = os.environ["KAGGLE_OWNER"], os.environ["STEP"], os.environ.get("SELF") == "1"
+          slug = "plume-voice-distill-generate" if step == "generate" else "plume-voice-distill-train"
+          m = json.load(open("kernel-metadata.json"))
+          m["id"] = f"{owner}/{slug}"
+          m["dataset_sources"] = [s.replace("urieldj/", owner + "/") for s in m["dataset_sources"]]
+          m["kernel_sources"] = [s.replace("urieldj/", owner + "/") for s in m["kernel_sources"]]
+          if self_src:
+              m["kernel_sources"].append(m["id"])
+          json.dump(m, open("kernel-metadata.json", "w"), indent=2)
+          if step != "generate":
+              src = open("train.py").read()
+              src = src.replace('default=DEFAULT_BUDGET_SEC', 'default=39600')  # Kaggle : 11 h
+              if step == "export":
+                  src = src.replace('nargs="?", default="train"', 'nargs="?", default="export"')
+              open("train.py", "w").write(src)
+          PY
+          kaggle kernels push -p .
+          kaggle kernels status "$KAGGLE_OWNER/$slug" || true
