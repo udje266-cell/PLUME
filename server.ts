@@ -1537,7 +1537,8 @@ export async function createServerInstance() {
     "frame-ancestors 'none'",
     "form-action 'self'",
     // Scripts : le bundle de l'app + Google Identity Services (bouton Google).
-    "script-src 'self' https://accounts.google.com https://apis.google.com",
+    // 'wasm-unsafe-eval' : compilation WebAssembly de la voix Piper (sur l'appareil).
+    "script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com",
     // Styles : inline (attributs style React / Tailwind) + Google Fonts (CSS) +
     // feuille de style de Google Identity.
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",

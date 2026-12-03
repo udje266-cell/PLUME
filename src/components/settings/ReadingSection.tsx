@@ -8,6 +8,7 @@ import { authHeaders } from '../../utils/auth';
 
 import { useTranslation } from 'react-i18next';
 import type { LegacySettingsCtx } from './types';
+import PiperVoicesSettings from './PiperVoicesSettings';
 
 export default function ReadingSection({ ctx }: { ctx: LegacySettingsCtx }) {
   const {
@@ -97,6 +98,9 @@ export default function ReadingSection({ ctx }: { ctx: LegacySettingsCtx }) {
                           className="appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer"
                         />
                       </div>
+
+                      {/* Voix hors ligne (Piper, sur l'appareil) */}
+                      <PiperVoicesSettings />
 
                       {/* Historique de lecture */}
                       <div className="space-y-2 pt-2">

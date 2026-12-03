@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SettingsSectionId } from './types';
 import { SettingsCard } from './ui';
+import LicensesCredits from './LicensesCredits';
 
 import { APP_VERSION } from '../../appVersion';
 export { APP_VERSION };
@@ -19,6 +20,7 @@ export default function AboutSection({ onOpenSection }: { onOpenSection: (id: Se
         <button type="button" onClick={() => onOpenSection('terms')} className="px-4 rounded-full bg-[#F5F2FD] dark:bg-[#1E1814] text-[13px] font-semibold text-[#7C3AED] dark:text-[#B9A2F1]">{t('sections.terms.title')}</button>
         <button type="button" onClick={() => onOpenSection('privacy-policy')} className="px-4 rounded-full bg-[#F5F2FD] dark:bg-[#1E1814] text-[13px] font-semibold text-[#7C3AED] dark:text-[#B9A2F1]">{t('sections.privacy-policy.title')}</button>
       </div>
+      <LicensesCredits />
     </>
   );
 }

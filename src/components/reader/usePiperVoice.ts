@@ -1,0 +1,51 @@
+// Voix Piper (sur l'appareil) dans le lecteur : choix de la voix, lancement du
+// telechargement a la premiere ecoute dans une langue, etat de progression.
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  checkDownload, downloadPiperVoice, downloadSizeFor, isPiperReady, onPiperDownload, piperSupported, pickPiperVoice,
+  warmUpPiper, type PiperDownloadState,
+} from '../../utils/piper/engine';
+import { toMegabytes, type PiperGender, type PiperVoice } from '../../utils/piper/voices';
+
+export function languageName(lang: string, uiLang: string): string {
+  try {
+    return new Intl.DisplayNames([uiLang], { type: 'language' }).of(lang) ?? lang;
+  } catch { return lang; }
+}
+
+type Notify = (msg: string) => void;
+
+export function usePiperVoice(notify: Notify) {
+  const { t, i18n } = useTranslation('reader');
+  const [download, setDownload] = useState<PiperDownloadState | null>(null);
+  // Une seule tentative (ou un seul message de refus) par voix et par session.
+  const attempted = useRef<Set<string>>(new Set());
+  const notifyRef = useRef(notify);
+  useEffect(() => { notifyRef.current = notify; }, [notify]);
+
+  useEffect(() => onPiperDownload(setDownload), []);
+
+  /** Voix Piper prete pour cette langue, sinon null (et telechargement lance si permis). */
+  const resolveVoice = useCallback(async (lang: string, gender: PiperGender): Promise<PiperVoice | null> => {
+    if (!piperSupported()) return null;
+    const voice = pickPiperVoice(lang, gender);
+    if (!voice) return null;
+    if (await isPiperReady(voice)) { warmUpPiper(); return voice; }
+    if (attempted.current.has(voice.key)) return null;
+    attempted.current.add(voice.key);
+    const refusal = await checkDownload(voice);
+    const name = languageName(lang, i18n.language);
+    if (refusal === 'wifi') notifyRef.current(t('audio.piperWifiOnly', { lang: name }));
+    else if (refusal === 'space') notifyRef.current(t('audio.piperNoSpace', { size: toMegabytes(await downloadSizeFor(voice)) }));
+    if (refusal) return null;
+    downloadPiperVoice(voice).then((ok) => {
+      if (ok) notifyRef.current(t('audio.piperReady', { lang: name }));
+      else attempted.current.delete(voice.key); // annule / echec : on pourra reessayer
+    });
+    return null; // en attendant : voix du telephone
+  }, [i18n.language, t]);
+
+  return { download, resolveVoice };
+}

@@ -97,7 +97,12 @@
     "minimizeTitle": "Masquer / réduire",
     "cardTitle": "Lecture audio",
     "highlight": "Le texte se surligne au fil de la voix.",
-    "highlightNatural": "Le texte se surligne au fil de la voix · voix naturelle."
+    "highlightNatural": "Le texte se surligne au fil de la voix · voix naturelle.",
+    "piperDownloading": "Téléchargement de la voix {{lang}} ({{size}} Mo)…",
+    "piperDownloadHint": "{{pct}} % · la voix du téléphone lit en attendant.",
+    "piperWifiOnly": "La voix {{lang}} hors ligne sera téléchargée en Wi-Fi (Paramètres › Lecture).",
+    "piperNoSpace": "Pas assez d'espace pour la voix hors ligne ({{size}} Mo nécessaires).",
+    "piperReady": "Voix {{lang}} prête : elle fonctionne maintenant hors ligne."
   },
   "note": {
     "title": "Ma note",

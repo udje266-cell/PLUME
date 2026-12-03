@@ -12,6 +12,8 @@
 import { Capacitor } from '@capacitor/core';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { authHeaders } from './auth';
+import { cancelAllSynthesis, prefetch as piperPrefetch, synthesize as piperSynthesize } from './piper/engine';
+import type { PiperVoice } from './piper/voices';
 
 function isNative(): boolean {
   try { return Capacitor.isNativePlatform(); } catch { return false; }
@@ -276,8 +278,49 @@ function cancelPendingNeural(): void {
   if (neuralAbort) { try { neuralAbort.abort(); } catch { /* ignore */ } neuralAbort = null; }
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// VOIX PIPER (sur l'appareil, WebAssembly dans un Web Worker). Aucun texte ne
+// quitte l'appareil. Le paragraphe suivant est pre-genere pendant la lecture.
+// ═══════════════════════════════════════════════════════════════════════════
+
+interface PiperOpts extends Omit<SpeakOpts, 'voice' | 'lang'> {
+  piperVoice: PiperVoice;
+  /** Texte du paragraphe suivant (pre-generation, evite les silences). */
+  nextText?: string;
+}
+
+export function speakPiper(text: string, opts: PiperOpts): void {
+  let settled = false;
+  const finishEnd = () => { if (!settled) { settled = true; opts.onend?.(); } };
+  const finishErr = () => { if (!settled) { settled = true; (opts.onerror || opts.onend)?.(); } };
+  if (!text || !text.trim()) { finishEnd(); return; }
+  const rate = Math.min(2, Math.max(0.5, opts.rate ?? 1));
+  // Meme jeton que la voix serveur : ttsCancel() rend toute reponse tardive caduque.
+  const generation = ++neuralGeneration;
+  const isStale = () => generation !== neuralGeneration;
+
+  piperSynthesize(opts.piperVoice, text, rate)
+    .then((blob) => {
+      if (isStale() || !blob) return;
+      if (opts.nextText) piperPrefetch(opts.piperVoice, opts.nextText, rate);
+      const url = URL.createObjectURL(blob);
+      if (!sharedAudio) sharedAudio = new Audio();
+      const audio = sharedAudio;
+      audio.muted = false;
+      audio.src = url;
+      audio.playbackRate = 1; // vitesse deja appliquee via length_scale
+      currentAudio = audio;
+      const cleanup = () => { try { URL.revokeObjectURL(url); } catch { /* ignore */ } if (currentAudio === audio) currentAudio = null; };
+      audio.onended = () => { cleanup(); if (!isStale()) finishEnd(); };
+      audio.onerror = () => { cleanup(); if (!isStale()) finishErr(); };
+      audio.play().catch(() => { cleanup(); if (!isStale()) finishErr(); });
+    })
+    .catch(() => { if (!isStale()) finishErr(); });
+}
+
 export function ttsCancel(): void {
   cancelPendingNeural();
+  try { cancelAllSynthesis(); } catch { /* moteur jamais charge */ }
   stopCurrentAudio();
   if (isNative()) { try { TextToSpeech.stop(); } catch { /* ignore */ } return; }
   if (webSpeechAvailable()) { try { window.speechSynthesis.cancel(); } catch { /* ignore */ } }

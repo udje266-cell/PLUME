@@ -97,7 +97,12 @@
     "minimizeTitle": "Ocultar / minimizar",
     "cardTitle": "Leitura em áudio",
     "highlight": "O texto é destacado conforme a voz lê.",
-    "highlightNatural": "O texto é destacado conforme a voz lê · voz natural."
+    "highlightNatural": "O texto é destacado conforme a voz lê · voz natural.",
+    "piperDownloading": "A transferir a voz em {{lang}} ({{size}} MB)…",
+    "piperDownloadHint": "{{pct}} % · entretanto, lê a voz do telemóvel.",
+    "piperWifiOnly": "A voz offline em {{lang}} será transferida por Wi-Fi (Definições › Leitura).",
+    "piperNoSpace": "Sem espaço suficiente para a voz offline ({{size}} MB necessários).",
+    "piperReady": "Voz em {{lang}} pronta: já funciona offline."
   },
   "note": {
     "title": "Minha nota",

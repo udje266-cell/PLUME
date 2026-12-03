@@ -79,7 +79,13 @@
   },
   "about": {
     "tagline": "Escrita e leitura",
-    "version": "Versão {{version}}"
+    "version": "Versão {{version}}",
+    "licenses": {
+      "title": "Licenças e créditos",
+      "software": "Software",
+      "voices": "Vozes offline",
+      "fullPage": "Página completa de licenças"
+    }
   },
   "appearance": {
     "groupLabel": "Tema do app",
@@ -198,7 +204,17 @@
     "cleared": "Histórico de leitura apagado!",
     "clearFailed": "Não foi possível apagar. Tente de novo.",
     "clearAll": "Apagar todo o histórico",
-    "historyPrivate": "Seu histórico de leitura é privado: só você o vê."
+    "historyPrivate": "Seu histórico de leitura é privado: só você o vê.",
+    "piper": {
+      "title": "Vozes offline (no dispositivo)",
+      "desc": "Uma voz natural gratuita que funciona no teu telemóvel, sem ligação: nenhum texto é enviado. É transferida na primeira audição num idioma.",
+      "wifiOnly": "Transferir vozes só por Wi-Fi",
+      "none": "Nenhuma voz transferida.",
+      "voiceLine": "{{lang}} · {{gender}} · {{size}} MB",
+      "female": "feminina",
+      "male": "masculina",
+      "engine": "Motor de síntese partilhado: {{size}} MB"
+    }
   },
   "notifications": {
     "intro": "Escolha quais notificações você recebe.",

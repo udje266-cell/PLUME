@@ -97,7 +97,12 @@
     "minimizeTitle": "Hide / minimize",
     "cardTitle": "Audio reading",
     "highlight": "The text is highlighted as the voice reads.",
-    "highlightNatural": "The text is highlighted as the voice reads · natural voice."
+    "highlightNatural": "The text is highlighted as the voice reads · natural voice.",
+    "piperDownloading": "Downloading the {{lang}} voice ({{size}} MB)…",
+    "piperDownloadHint": "{{pct}}% · the phone voice reads in the meantime.",
+    "piperWifiOnly": "The offline {{lang}} voice will download on Wi-Fi (Settings › Reading).",
+    "piperNoSpace": "Not enough space for the offline voice ({{size}} MB needed).",
+    "piperReady": "{{lang}} voice ready: it now works offline."
   },
   "note": {
     "title": "My note",

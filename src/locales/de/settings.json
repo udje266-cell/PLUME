@@ -79,7 +79,13 @@
   },
   "about": {
     "tagline": "Schreiben & Lesen",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "licenses": {
+      "title": "Lizenzen und Danksagungen",
+      "software": "Software",
+      "voices": "Offline-Stimmen",
+      "fullPage": "Vollständige Lizenzseite"
+    }
   },
   "appearance": {
     "groupLabel": "App-Design",
@@ -198,7 +204,17 @@
     "cleared": "Leseverlauf gelöscht!",
     "clearFailed": "Löschen fehlgeschlagen. Versuch es noch einmal.",
     "clearAll": "Gesamten Verlauf löschen",
-    "historyPrivate": "Dein Leseverlauf ist privat: Nur du siehst ihn."
+    "historyPrivate": "Dein Leseverlauf ist privat: Nur du siehst ihn.",
+    "piper": {
+      "title": "Offline-Stimmen (auf dem Gerät)",
+      "desc": "Eine kostenlose natürliche Stimme, die ohne Verbindung auf deinem Handy läuft: Es wird kein Text gesendet. Sie wird beim ersten Hören in einer Sprache geladen.",
+      "wifiOnly": "Stimmen nur im WLAN herunterladen",
+      "none": "Keine Stimme heruntergeladen.",
+      "voiceLine": "{{lang}} · {{gender}} · {{size}} MB",
+      "female": "weiblich",
+      "male": "männlich",
+      "engine": "Gemeinsame Sprach-Engine: {{size}} MB"
+    }
   },
   "notifications": {
     "intro": "Wähle, welche Benachrichtigungen du bekommst.",

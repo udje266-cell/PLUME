@@ -97,7 +97,12 @@
     "minimizeTitle": "Ausblenden / minimieren",
     "cardTitle": "Vorlesen",
     "highlight": "Der Text wird beim Vorlesen hervorgehoben.",
-    "highlightNatural": "Der Text wird beim Vorlesen hervorgehoben · natürliche Stimme."
+    "highlightNatural": "Der Text wird beim Vorlesen hervorgehoben · natürliche Stimme.",
+    "piperDownloading": "Stimme {{lang}} wird heruntergeladen ({{size}} MB)…",
+    "piperDownloadHint": "{{pct}} % · bis dahin liest die Handystimme.",
+    "piperWifiOnly": "Die Offline-Stimme {{lang}} wird im WLAN geladen (Einstellungen › Lesen).",
+    "piperNoSpace": "Nicht genug Speicher für die Offline-Stimme ({{size}} MB nötig).",
+    "piperReady": "Stimme {{lang}} bereit: Sie funktioniert jetzt offline."
   },
   "note": {
     "title": "Meine Notiz",

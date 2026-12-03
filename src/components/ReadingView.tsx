@@ -57,7 +57,10 @@ import { ReaderPrefs, DEFAULT_READER_PREFS, sanitizeReaderPrefs, resolveTheme, f
 import ReaderSettingsSheet from './ReaderSettingsSheet';
 import { chapterMinutes, formatMinutes } from '../utils/readingTime';
 import { spatializeElement, makeOrbitPanner, type SpatialHandle } from '../utils/spatialAudio';
-import { ttsSupported, loadVoices, pickFrenchVoice, speakText, speakNeural, neuralTtsAvailable, unlockNeuralAudio, ttsCancel, type VoiceGender } from '../utils/tts';
+import { ttsSupported, loadVoices, pickFrenchVoice, speakText, speakNeural, speakPiper, neuralTtsAvailable, unlockNeuralAudio, ttsCancel, type VoiceGender } from '../utils/tts';
+import { piperSupported } from '../utils/piper/engine';
+import { usePiperVoice } from './reader/usePiperVoice';
+import PiperDownloadBanner from './reader/PiperDownloadBanner';
 import { trackEvent, flushEvents } from '../utils/telemetry';
 import SimilarStories from './SimilarStories';
 import { useTranslation } from 'react-i18next';
@@ -515,6 +518,8 @@ export default function ReadingView({
   // Interactive Custom controls
   const [isImmersive, setIsImmersive] = useState<boolean>(false);
   const { toast, showToast, dismiss: dismissToast } = useReaderToast();
+  // Voix Piper sur l'appareil (gratuite, hors ligne apres telechargement).
+  const { download: piperDownload, resolveVoice: resolvePiperVoice } = usePiperVoice((m) => showToast(m));
   // Chapitres ouverts pendant cette session : « Entamé » dans le sommaire.
   const [visitedChapters, setVisitedChapters] = useState<string[]>([]);
   const [isCinemaMode, setIsCinemaMode] = useState<boolean>(false);
@@ -1383,18 +1388,33 @@ export default function ReadingView({
         onend: guardedEnd(Date.now()),
         onerror: () => { if (alive()) failAudiobook(); },
       });
+      // Voix Piper sur l'appareil si elle est deja telechargee ; sinon voix du
+      // telephone (et telechargement lance en arriere-plan si autorise).
+      const deviceSpeak = () => {
+        resolvePiperVoice(voiceLang, voiceGenderRef.current).then((piperVoice) => {
+          if (!alive()) return;
+          if (!piperVoice) { nativeSpeak(); return; }
+          speakPiper(text, {
+            piperVoice,
+            rate: speechRateRef.current,
+            nextText: chapParas[i + 1]?.text,
+            onend: guardedEnd(Date.now()),
+            onerror: () => { if (alive()) nativeSpeak(); },
+          });
+        }).catch(() => { if (alive()) nativeSpeak(); });
+      };
       if (neuralReadyRef.current) {
-        // Voix neuronale « premium » ; repli automatique sur la voix native si
-        // ce passage echoue (quota epuise, reseau...).
+        // Voix serveur « premium » ; repli sur Piper puis la voix du telephone
+        // si ce passage echoue (quota epuise, reseau...).
         speakNeural(text, {
           rate: speechRateRef.current,
           storyLang: voiceLang,
           gender: voiceGenderRef.current,
           onend: guardedEnd(Date.now()),
-          onerror: () => { if (alive()) nativeSpeak(); },
+          onerror: () => { if (alive()) deviceSpeak(); },
         });
       } else {
-        nativeSpeak();
+        deviceSpeak();
       }
     };
     speakOne(startIdx);
@@ -1414,7 +1434,7 @@ export default function ReadingView({
     }
     // DANS le geste utilisateur : on debloque la lecture audio pour la voix
     // neuronale (sinon play() apres le fetch est muet/bloque sur mobile).
-    if (neuralReadyRef.current) unlockNeuralAudio();
+    if (neuralReadyRef.current || piperSupported()) unlockNeuralAudio();
     const from = speakIdxRef.current || activeParagraphIndex || 0;
     speakFrom(from);
   };
@@ -2160,6 +2180,7 @@ export default function ReadingView({
 
   return (
     <div ref={readerRootRef} className={`min-h-screen pb-24 transition-colors duration-500 ${T.dark ? 'dark' : ''}`} style={{ background: T.bg, color: T.fg }}>
+      <PiperDownloadBanner download={piperDownload} />
       {!isImmersive && <div className="max-w-3xl mx-auto px-3"><LiveReadingProgress storyId={story.id} excludeUserId={currentUser.id} /></div>}
       {/* Lettrine du premier paragraphe (style liseuse douce). */}
       <style>{`.plume-dropcap::first-letter{float:left;font-family:Fraunces,Georgia,serif;font-size:3.4em;line-height:0.85;font-weight:600;padding:0.06em 0.1em 0 0;color:${T.accent};}`}</style>

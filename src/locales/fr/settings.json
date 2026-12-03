@@ -79,7 +79,13 @@
   },
   "about": {
     "tagline": "Écritures & Lectures",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "licenses": {
+      "title": "Licences et crédits",
+      "software": "Logiciels",
+      "voices": "Voix hors ligne",
+      "fullPage": "Page complète des licences"
+    }
   },
   "appearance": {
     "groupLabel": "Thème de l’application",
@@ -198,7 +204,17 @@
     "cleared": "Historique de lecture effacé !",
     "clearFailed": "Échec de l'effacement. Réessaie.",
     "clearAll": "Effacer tout l’historique",
-    "historyPrivate": "Ton historique de lecture est privé : toi seul le vois."
+    "historyPrivate": "Ton historique de lecture est privé : toi seul le vois.",
+    "piper": {
+      "title": "Voix hors ligne (sur l'appareil)",
+      "desc": "Voix naturelle gratuite qui fonctionne sur ton téléphone, sans connexion : aucun texte n'est envoyé. Elle est téléchargée à la première écoute dans une langue.",
+      "wifiOnly": "Télécharger les voix uniquement en Wi-Fi",
+      "none": "Aucune voix téléchargée.",
+      "voiceLine": "{{lang}} · {{gender}} · {{size}} Mo",
+      "female": "féminine",
+      "male": "masculine",
+      "engine": "Moteur de synthèse partagé : {{size}} Mo"
+    }
   },
   "notifications": {
     "intro": "Choisis les notifications que tu reçois.",

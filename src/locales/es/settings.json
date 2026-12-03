@@ -79,7 +79,13 @@
   },
   "about": {
     "tagline": "Escritura y lectura",
-    "version": "Versión {{version}}"
+    "version": "Versión {{version}}",
+    "licenses": {
+      "title": "Licencias y créditos",
+      "software": "Software",
+      "voices": "Voces sin conexión",
+      "fullPage": "Página completa de licencias"
+    }
   },
   "appearance": {
     "groupLabel": "Tema de la app",
@@ -198,7 +204,17 @@
     "cleared": "¡Historial de lectura borrado!",
     "clearFailed": "No se pudo borrar. Inténtalo de nuevo.",
     "clearAll": "Borrar todo el historial",
-    "historyPrivate": "Tu historial de lectura es privado: solo tú lo ves."
+    "historyPrivate": "Tu historial de lectura es privado: solo tú lo ves.",
+    "piper": {
+      "title": "Voces sin conexión (en el dispositivo)",
+      "desc": "Una voz natural gratuita que funciona en tu teléfono, sin conexión: no se envía ningún texto. Se descarga la primera vez que escuchas en un idioma.",
+      "wifiOnly": "Descargar las voces solo con Wi-Fi",
+      "none": "Ninguna voz descargada.",
+      "voiceLine": "{{lang}} · {{gender}} · {{size}} MB",
+      "female": "femenina",
+      "male": "masculina",
+      "engine": "Motor de síntesis compartido: {{size}} MB"
+    }
   },
   "notifications": {
     "intro": "Elige qué notificaciones recibes.",

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLUME — Licenses and credits</title>
+  <meta name="robots" content="index, follow" />
+  <style>
+    :root { color-scheme: light dark; --bg:#FAF8FD; --card:#F5F2FD; --line:#ECE7F3; --text:#241A14; --muted:#6B5A48; --accent:#7C3AED; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#14100D; --card:#1E1814; --line:#3A2F27; --text:#F1E8DA; --muted:#B8A992; --accent:#B9A2F1; } }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    .wrap { max-width:760px; margin:0 auto; padding:40px 16px 80px; overflow-wrap:anywhere; }
+    h1,h2 { font-family: Fraunces, Georgia, serif; color:var(--accent); }
+    a { color:var(--accent); } .muted { color:var(--muted); font-size:.9rem; }
+    ul { padding-left:1.2rem; } li { margin:.6rem 0; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Licences et crédits · Licenses and credits</h1>
+    <p class="muted">Licencias y créditos · Licenças e créditos · Lizenzen und Danksagungen · <span lang="ar" dir="rtl">التراخيص والإشادات</span></p>
+    <p>PLUME's offline voice (Piper) runs entirely on your device. It uses the following third-party components and voice datasets.</p>
+    <h2>Software</h2>
+    <ul>
+      <li id="espeak-ng"><strong>eSpeak NG (phonemizer, WebAssembly build)</strong> — eSpeak NG contributors. License: <a href="https://www.gnu.org/licenses/gpl-3.0.html" rel="noopener noreferrer">GPL-3.0-or-later</a> · Source: <a href="https://github.com/espeak-ng/espeak-ng" rel="noopener noreferrer">https://github.com/espeak-ng/espeak-ng</a><br /><span class="muted">Unmodified, distributed as a separate WebAssembly module through the npm package @diffusionstudio/piper-wasm (https://github.com/diffusion-studio/piper-wasm, https://www.npmjs.com/package/@diffusionstudio/piper-wasm). Corresponding source code is available at the links above.</span></li>
+      <li id="onnxruntime-web"><strong>ONNX Runtime Web</strong> — Microsoft Corporation. License: <a href="https://github.com/microsoft/onnxruntime/blob/main/LICENSE" rel="noopener noreferrer">MIT</a> · Source: <a href="https://github.com/microsoft/onnxruntime" rel="noopener noreferrer">https://github.com/microsoft/onnxruntime</a></li>
+      <li id="piper"><strong>Piper voices (models)</strong> — Michael Hansen / Open Home Foundation (rhasspy). License: <a href="https://huggingface.co/rhasspy/piper-voices" rel="noopener noreferrer">MIT</a> · Source: <a href="https://huggingface.co/rhasspy/piper-voices" rel="noopener noreferrer">https://huggingface.co/rhasspy/piper-voices</a></li>
+    </ul>
+    <h2>Offline voices</h2>
+    <ul>
+      <li id="fr_FR-siwis-medium"><strong>French voice “siwis”</strong> — SIWIS French Speech Synthesis Database (P.-E. Honnet, A. Lazaridis, P. N. Garner, J. Yamagishi). License: <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a> · Source: <a href="https://datashare.ed.ac.uk/handle/10283/2353" rel="noopener noreferrer">https://datashare.ed.ac.uk/handle/10283/2353</a><br /><span class="muted">The voice model was trained from this dataset (adapted work).</span></li>
+      <li id="fr_FR-upmc-medium"><strong>French voice “upmc” (speaker Pierre)</strong> — UPMC Pierre / Jessica corpora (MaryTTS). License: <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener noreferrer">CC BY-SA 4.0</a> · Source: <a href="https://github.com/marytts/upmc-pierre-data" rel="noopener noreferrer">https://github.com/marytts/upmc-pierre-data</a><br /><span class="muted">The voice model was trained from this dataset (adapted work). The model is shared under the same license.</span></li>
+      <li id="en_US-kristin-medium"><strong>English voice “kristin”</strong> — Bryce Beattie, from LibriVox recordings. License: <a href="https://librivox.org/pages/public-domain/" rel="noopener noreferrer">Public domain</a> · Source: <a href="https://brycebeattie.com/files/tts/" rel="noopener noreferrer">https://brycebeattie.com/files/tts/</a></li>
+      <li id="en_US-norman-medium"><strong>English voice “norman”</strong> — Bryce Beattie, from LibriVox recordings. License: <a href="https://librivox.org/pages/public-domain/" rel="noopener noreferrer">Public domain</a> · Source: <a href="https://brycebeattie.com/files/tts/" rel="noopener noreferrer">https://brycebeattie.com/files/tts/</a></li>
+      <li id="es_ES-sharvard-medium"><strong>Spanish voice “sharvard” (speaker F)</strong> — Sharvard Corpus (V. Aubanel, M. L. García Lecumberri, M. Cooke). License: <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener noreferrer">CC BY 3.0</a> · Source: <a href="https://datashare.ed.ac.uk/handle/10283/574" rel="noopener noreferrer">https://datashare.ed.ac.uk/handle/10283/574</a><br /><span class="muted">The voice model was trained from this dataset (adapted work).</span></li>
+      <li id="es_ES-davefx-medium"><strong>Spanish voice “davefx”</strong> — OHF-Voice voice datasets. License: <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener noreferrer">CC0</a> · Source: <a href="https://github.com/OHF-Voice/voice-datasets" rel="noopener noreferrer">https://github.com/OHF-Voice/voice-datasets</a></li>
+      <li id="pt_BR-faber-medium"><strong>Portuguese voice “faber”</strong> — OHF-Voice voice datasets. License: <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener noreferrer">CC0</a> · Source: <a href="https://github.com/OHF-Voice/voice-datasets" rel="noopener noreferrer">https://github.com/OHF-Voice/voice-datasets</a></li>
+      <li id="ar_JO-clartts-medium"><strong>Arabic voice “clartts”</strong> — ClArTTS – Classical Arabic Text-to-Speech Corpus (A. Kulkarni et al.). License: <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a> · Source: <a href="https://www.clartts.com/" rel="noopener noreferrer">https://www.clartts.com/</a><br /><span class="muted">The voice model was trained from this dataset (adapted work).</span></li>
+      <li id="de_DE-kerstin-medium"><strong>German voice “kerstin”</strong> — OHF-Voice voice datasets. License: <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener noreferrer">CC0</a> · Source: <a href="https://github.com/OHF-Voice/voice-datasets" rel="noopener noreferrer">https://github.com/OHF-Voice/voice-datasets</a></li>
+      <li id="de_DE-thorsten-medium"><strong>German voice “thorsten”</strong> — Thorsten Müller (Thorsten-Voice). License: <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener noreferrer">CC0</a> · Source: <a href="https://github.com/thorstenMueller/Thorsten-Voice" rel="noopener noreferrer">https://github.com/thorstenMueller/Thorsten-Voice</a></li>
+    </ul>
+  </main>
+</body>
+</html>

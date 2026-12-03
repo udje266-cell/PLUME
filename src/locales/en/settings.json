@@ -79,7 +79,13 @@
   },
   "about": {
     "tagline": "Writing & Reading",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "licenses": {
+      "title": "Licenses and credits",
+      "software": "Software",
+      "voices": "Offline voices",
+      "fullPage": "Full licenses page"
+    }
   },
   "appearance": {
     "groupLabel": "App theme",
@@ -198,7 +204,17 @@
     "cleared": "Reading history cleared!",
     "clearFailed": "Couldn’t clear it. Try again.",
     "clearAll": "Clear all history",
-    "historyPrivate": "Your reading history is private: only you can see it."
+    "historyPrivate": "Your reading history is private: only you can see it.",
+    "piper": {
+      "title": "Offline voices (on this device)",
+      "desc": "A free natural voice that runs on your phone, with no connection: no text is sent anywhere. It downloads the first time you listen in a language.",
+      "wifiOnly": "Download voices on Wi-Fi only",
+      "none": "No voice downloaded.",
+      "voiceLine": "{{lang}} · {{gender}} · {{size}} MB",
+      "female": "female",
+      "male": "male",
+      "engine": "Shared speech engine: {{size}} MB"
+    }
   },
   "notifications": {
     "intro": "Choose which notifications you get.",

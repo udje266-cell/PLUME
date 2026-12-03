@@ -97,7 +97,12 @@
     "minimizeTitle": "Ocultar / minimizar",
     "cardTitle": "Lectura en voz alta",
     "highlight": "El texto se resalta al ritmo de la voz.",
-    "highlightNatural": "El texto se resalta al ritmo de la voz · voz natural."
+    "highlightNatural": "El texto se resalta al ritmo de la voz · voz natural.",
+    "piperDownloading": "Descargando la voz en {{lang}} ({{size}} MB)…",
+    "piperDownloadHint": "{{pct}} % · mientras tanto lee la voz del teléfono.",
+    "piperWifiOnly": "La voz sin conexión en {{lang}} se descargará con Wi-Fi (Ajustes › Lectura).",
+    "piperNoSpace": "No hay espacio suficiente para la voz sin conexión ({{size}} MB necesarios).",
+    "piperReady": "Voz en {{lang}} lista: ya funciona sin conexión."
   },
   "note": {
     "title": "Mi nota",
