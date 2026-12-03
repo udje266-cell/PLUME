@@ -64,7 +64,9 @@ import { chapterMinutes, formatMinutes } from '../utils/readingTime';
 import { spatializeElement, makeOrbitPanner, type SpatialHandle } from '../utils/spatialAudio';
 import { loadFeatures } from '../utils/features';
 import { ttsSupported, loadVoices, pickFrenchVoice, speakText, speakNeural, speakPiper, getLastPiperError, neuralTtsAvailable, unlockNeuralAudio, ttsCancel, type VoiceGender } from '../utils/tts';
-import { piperSupported, prefetch as piperPrefetch, warmUpPiper } from '../utils/piper/engine';
+import { piperSupported, prefetch as piperPrefetch, preloadPiperModel } from '../utils/piper/engine';
+import { splitForSpeech, SENTENCE_LOOKAHEAD } from '../utils/speechSentences';
+import { diagSoundStart, diagStart, formatAudioDiag, getAudioDiagEnabled, onAudioDiag } from '../utils/audioDiag';
 import { usePiperVoice } from './reader/usePiperVoice';
 import PiperDownloadBanner from './reader/PiperDownloadBanner';
 import { trackEvent, flushEvents } from '../utils/telemetry';
@@ -127,6 +129,10 @@ type SoundscapeType = 'none' | 'rain' | 'forest' | 'fireplace' | 'library' | 'oc
 // automatiquement sur le synthétiseur de secours.
 // Une voix qui « finit » plus vite que ça sans avoir parlé a échoué.
 const MIN_SPEECH_DURATION_MS = 300;
+/** Silence a partir duquel le diagnostic le signale pendant la lecture. */
+const DIAG_GAP_TOAST_MS = 500;
+/** Le surlignage suit la voix apres ce delai : le rendu ne retarde pas le son. */
+const UI_FOLLOW_DELAY_MS = 300;
 
 // Fonds de PlumeCard : nuances de la charte (violet du logo, crème, brun sombre).
 const PLUMECARD_BGS: { id: Exclude<PlumeCardBgType, 'custom'>; label: string; stops: [string, string, string]; dark: boolean }[] = [
@@ -1373,6 +1379,21 @@ export default function ReadingView({
     neuralTtsAvailable().then(setNeuralReady).catch(() => {});
   }, []);
 
+  // Diagnostic visible (Parametres > Lecture) : delai du premier son, silences.
+  const diagGapShownRef = useRef(0);
+  useEffect(() => {
+    onAudioDiag((r, kind) => {
+      if (!getAudioDiagEnabled()) return;
+      if (kind === 'start') { diagGapShownRef.current = 0; showToast(formatAudioDiag(r)); return; }
+      if (r.maxGapMs >= DIAG_GAP_TOAST_MS && r.maxGapMs > diagGapShownRef.current * 1.5) {
+        diagGapShownRef.current = r.maxGapMs;
+        showToast(formatAudioDiag(r));
+      }
+    });
+    return () => onAudioDiag(null);
+  }, []);
+  useEffect(() => { try { localStorage.setItem('plume.audio.enabled', audiobookEnabled ? '1' : '0'); } catch { /* plein */ } }, [audiobookEnabled]);
+
   const stopAudiobook = () => {
     speakingRef.current = false;
     cancelSpeech();
@@ -1398,14 +1419,12 @@ export default function ReadingView({
     const nextChapter = () => {
       const nextCh = chapterIdxRef.current + 1;
       if (nextCh < (story.chapters?.length || 0)) {
-        setActiveChapterIndex(nextCh);
-        setTimeout(() => {
-          if (!alive()) return;
-          speakIdxRef.current = 0;
-          setActiveParagraphIndex(0);
-          scrollToParagraph(0);
-          startChapter(0);
-        }, 450); // laisser le nouveau chapitre se monter
+        setTimeout(() => { if (alive()) setActiveChapterIndex(nextCh); }, UI_FOLLOW_DELAY_MS);
+        // Enchainement IMMEDIAT (texte deja connu, 1res phrases pre-synthetisees) :
+        // l'affichage du nouveau chapitre suit sans retarder la voix.
+        chapterIdxRef.current = nextCh;
+        speakIdxRef.current = 0;
+        startChapter(0);
       } else {
         stopAudiobook();
       }
@@ -1437,6 +1456,7 @@ export default function ReadingView({
           rate: speechRateRef.current,
           onParagraph: (idx) => {
             if (!alive()) return;
+            diagSoundStart('Premium');
             speakIdxRef.current = idx;
             setActiveParagraphIndex(idx);
             scrollToParagraph(idx);
@@ -1461,9 +1481,18 @@ export default function ReadingView({
       const bcp47 = ({ fr: 'fr-FR', en: 'en-US', es: 'es-ES', pt: 'pt-PT', ar: 'ar-SA', de: 'de-DE' } as Record<string, string>)[voiceLang];
       if (i >= chapParas.length) { nextChapter(); return; }
       speakIdxRef.current = i;
-      setActiveParagraphIndex(i);
-      scrollToParagraph(i);
+      // Surlignage + defilement APRES le lancement de la voix (tache suivante) :
+      // le rendu ne retarde pas l'enchainement audio entre paragraphes.
+      setTimeout(() => {
+        if (!alive() || speakIdxRef.current !== i) return;
+        setActiveParagraphIndex(i);
+        scrollToParagraph(i);
+      }, UI_FOLLOW_DELAY_MS);
       const text = chapParas[i].text;
+      // Passage suivant (paragraphe, ou 1er paragraphe du chapitre suivant) :
+      // ses 1res phrases sont preparees pendant la lecture -> pas de silence.
+      const nextChapter0 = story.chapters?.[chapterIdxRef.current + 1];
+      const nextText = chapParas[i + 1]?.text ?? (nextChapter0 ? contentToParagraphs(nextChapter0.content || '')[0]?.text : undefined);
       const hasWords = /\p{L}/u.test(text);
       // Fin « instantanée » d'un passage non vide : la voix n'a pas parlé
       // (moteur absent, muet ou bloqué). On S'ARRÊTE au lieu d'enchaîner, sinon
@@ -1489,7 +1518,7 @@ export default function ReadingView({
           speakPiper(text, {
             piperVoice,
             rate: speechRateRef.current,
-            nextText: chapParas[i + 1]?.text,
+            nextText,
             onend: guardedEnd(Date.now()),
             onerror: () => { if (alive()) nativeSpeak(); },
           });
@@ -1499,6 +1528,7 @@ export default function ReadingView({
         rate: speechRateRef.current,
         storyLang: voiceLang,
         gender: voiceGenderRef.current,
+        nextText,
         onend: guardedEnd(Date.now()),
         onerror: () => { if (alive()) onFail(); },
       });
@@ -1513,7 +1543,7 @@ export default function ReadingView({
             speakPiper(text, {
               piperVoice,
               rate: speechRateRef.current,
-              nextText: chapParas[i + 1]?.text,
+              nextText,
               onend: guardedEnd(Date.now()),
               onerror: () => {
                 if (!alive()) return;
@@ -1550,6 +1580,7 @@ export default function ReadingView({
     // DANS le geste utilisateur : on debloque la lecture audio pour la voix
     // neuronale (sinon play() apres le fetch est muet/bloque sur mobile).
     if (neuralReadyRef.current || piperSupported()) unlockNeuralAudio();
+    diagStart();
     const from = speakIdxRef.current || activeParagraphIndex || 0;
     speakFrom(from);
   };
@@ -1583,8 +1614,9 @@ export default function ReadingView({
         const key = `${chId}|${idx}|${v.key}|${speechRateRef.current}`;
         if (presynthKeyRef.current === key) return;
         presynthKeyRef.current = key;
-        warmUpPiper();
-        piperPrefetch(v, text, speechRateRef.current);
+        preloadPiperModel(v);
+        // 1res phrases seulement : le clic trouve la 1re phrase prete.
+        for (const s of splitForSpeech(text).slice(0, SENTENCE_LOOKAHEAD)) piperPrefetch(v, s, speechRateRef.current);
       }).catch(() => { /* pas de pre-synthese : demarrage normal */ });
     }, PRESYNTH_DELAY_MS);
     return () => clearTimeout(timer);

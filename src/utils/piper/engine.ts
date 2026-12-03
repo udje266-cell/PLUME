@@ -5,8 +5,8 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { deleteVoice, downloadFiles, isEngineCached, isVoiceCached, listCachedVoices, type DownloadProgress } from './cache';
 import {
-  ENGINE_FILES, configUrl, downloadAllowed, hasRoomFor, modelUrl, pickPiperVoice, rateToLengthScale, toConnectionKind,
-  type ConnectionKind, type PiperGender, type PiperVoice,
+  ENGINE_FILES, configUrl, defaultPiperQuality, downloadAllowed, findVoice, otherVariant, hasRoomFor, modelUrl, pickPiperVoice, rateToLengthScale, toConnectionKind,
+  type ConnectionKind, type PiperGender, type PiperQuality, type PiperVoice,
 } from './voices';
 
 // ── Reglage « Wi-Fi uniquement » (par appareil) ───────────────────────────
@@ -17,6 +17,21 @@ export function getWifiOnly(): boolean {
 }
 export function setWifiOnly(on: boolean): void {
   try { localStorage.setItem(WIFI_ONLY_KEY, on ? '1' : '0'); } catch { /* stockage indisponible */ }
+}
+
+// ── Reglage « Voix standard : qualite / rapide » (par appareil) ──────────
+const QUALITY_KEY = 'plume.piper.quality';
+
+export function getPiperQuality(): PiperQuality {
+  try {
+    const v = localStorage.getItem(QUALITY_KEY);
+    if (v === 'quality' || v === 'fast') return v;
+  } catch { /* stockage indisponible */ }
+  const nav = typeof navigator === 'undefined' ? undefined : (navigator as Navigator & { deviceMemory?: number });
+  return defaultPiperQuality({ cores: nav?.hardwareConcurrency, memoryGb: nav?.deviceMemory });
+}
+export function setPiperQuality(q: PiperQuality): void {
+  try { localStorage.setItem(QUALITY_KEY, q); } catch { /* stockage indisponible */ }
 }
 
 // ── Type de connexion : plugin Capacitor Network s'il est installe, sinon
@@ -119,7 +134,7 @@ export async function removePiperVoice(v: PiperVoice): Promise<void> {
   await deleteVoice(v);
 }
 
-export { listCachedVoices, pickPiperVoice };
+export { listCachedVoices, pickPiperVoice, otherVariant };
 
 // ── Synthese (Web Worker) ─────────────────────────────────────────────────
 let worker: Worker | null = null;
@@ -127,17 +142,25 @@ let lastStage = 'start';
 /** Derniere etape atteinte par le moteur (diagnostic). */
 export function getPiperStage(): string { return lastStage; }
 let nextId = 1;
+export interface SynthTiming { modelMs: number; synthMs: number }
+const timings = new WeakMap<Blob, SynthTiming>();
+/** Temps passe a charger le modele / a synthetiser ce morceau (diagnostic). */
+export function getSynthTiming(b: Blob): SynthTiming | undefined { return timings.get(b); }
 const pending = new Map<number, { resolve: (b: Blob | null) => void; reject: (e: Error) => void }>();
 
 function getWorker(): Worker {
   if (worker) return worker;
   worker = new Worker(new URL('./piper.worker.ts', import.meta.url), { type: 'module' });
-  worker.onmessage = (e: MessageEvent<{ id: number; wav?: ArrayBuffer; error?: string; cancelled?: boolean; stage?: string }>) => {
+  worker.onmessage = (e: MessageEvent<{ id: number; wav?: ArrayBuffer; error?: string; cancelled?: boolean; stage?: string; modelMs?: number; synthMs?: number }>) => {
     if (e.data.stage) { lastStage = e.data.stage; return; }
     const p = pending.get(e.data.id);
     if (!p) return;
     pending.delete(e.data.id);
-    if (e.data.wav) p.resolve(new Blob([e.data.wav], { type: 'audio/wav' }));
+    if (e.data.wav) {
+      const blob = new Blob([e.data.wav], { type: 'audio/wav' });
+      timings.set(blob, { modelMs: e.data.modelMs ?? 0, synthMs: e.data.synthMs ?? 0 });
+      p.resolve(blob);
+    }
     else if (e.data.cancelled) p.resolve(null);
     else p.reject(new Error(e.data.error || 'piper'));
   };
@@ -156,10 +179,46 @@ export function warmUpPiper(): void {
   if (piperSupported()) getWorker();
 }
 
+// ── Chargement du modele UNE fois par session, des le lancement ─────────
+const LAST_VOICE_KEY = 'plume.piper.lastVoice';
+let preloadedKey: string | null = null;
+
+/** Memorise la derniere voix Piper utilisee (prechargee au prochain lancement). */
+export function rememberPiperVoice(v: PiperVoice): void {
+  try { localStorage.setItem(LAST_VOICE_KEY, v.key); } catch { /* stockage indisponible */ }
+}
+
+/** Charge le modele dans le worker (sans synthese) ; sans effet s'il l'est deja. */
+export function preloadPiperModel(v: PiperVoice): void {
+  if (!piperSupported() || preloadedKey === v.key) return;
+  preloadedKey = v.key;
+  getWorker().postMessage({ type: 'load', voiceKey: v.key });
+}
+
+/**
+ * Au lancement de l'app : si la derniere voix Piper utilisee est en cache,
+ * charge son modele en tache de fond (moment d'inactivite).
+ */
+export function preloadLastPiperVoice(audioEnabled: () => boolean): void {
+  if (!piperSupported()) return;
+  let key: string | null = null;
+  try { key = localStorage.getItem(LAST_VOICE_KEY); } catch { key = null; }
+  const v = key ? findVoice(key) : null;
+  if (!v) return;
+  const run = () => {
+    if (!audioEnabled()) return;
+    isPiperReady(v).then((ok) => { if (ok) preloadPiperModel(v); }).catch(() => { /* pas de prechargement */ });
+  };
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: PRELOAD_IDLE_TIMEOUT_MS });
+  else setTimeout(run, PRELOAD_IDLE_TIMEOUT_MS);
+}
+const PRELOAD_IDLE_TIMEOUT_MS = 4000;
+
 interface SynthJob { id: number; promise: Promise<Blob | null> }
 // Pre-generation : cle = voix|vitesse|texte.
 const prefetched = new Map<string, SynthJob>();
-const MAX_PREFETCH = 3;
+const MAX_PREFETCH = 6;
 
 function jobKey(v: PiperVoice, rate: number, text: string) { return `${v.key}|${rate}|${text}`; }
 

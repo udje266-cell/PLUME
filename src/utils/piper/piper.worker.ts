@@ -25,6 +25,8 @@ interface PhonemizeModule { callMain(args: string[]): void }
 
 type SynthRequest = { type: 'synth'; id: number; voiceKey: string; speakerId?: number; text: string; lengthScale: number };
 type CancelRequest = { type: 'cancel'; id: number };
+/** Chargement anticipe du modele (lancement de l'app), sans synthese. */
+type LoadRequest = { type: 'load'; voiceKey: string };
 
 const SENTENCE_SILENCE_S = 0.2;
 
@@ -113,8 +115,12 @@ function toWav(pcm: Float32Array, sampleRate: number): ArrayBuffer {
   return view.buffer;
 }
 
-async function synth(req: SynthRequest): Promise<ArrayBuffer | null> {
+interface SynthResult { wav: ArrayBuffer; modelMs: number; synthMs: number }
+
+async function synth(req: SynthRequest): Promise<SynthResult | null> {
+  const t0 = performance.now();
   const voice = await loadVoice(req.voiceKey);
+  const t1 = performance.now();
   const { config, session } = voice;
   stage('phonemize');
   const phonemes = await phonemize(req.text, config.espeak.voice);
@@ -138,17 +144,22 @@ async function synth(req: SynthRequest): Promise<ArrayBuffer | null> {
   const pcm = new Float32Array(total);
   let off = 0;
   for (const p of parts) { pcm.set(p, off); off += p.length; }
-  return toWav(pcm, config.audio.sample_rate);
+  return { wav: toWav(pcm, config.audio.sample_rate), modelMs: t1 - t0, synthMs: performance.now() - t1 };
 }
 
-self.onmessage = async (e: MessageEvent<SynthRequest | CancelRequest>) => {
+self.onmessage = async (e: MessageEvent<SynthRequest | CancelRequest | LoadRequest>) => {
   const msg = e.data;
   if (msg.type === 'cancel') { cancelled.add(msg.id); return; }
+  if (msg.type === 'load') {
+    // Modele + phonemiseur prets d'avance ; un echec sera retente a la synthese.
+    loadVoice(msg.voiceKey).then(() => initPhonemizer()).catch(() => { /* ignore */ });
+    return;
+  }
   if (msg.type !== 'synth') return;
   try {
-    const wav = await synth(msg);
-    if (!wav || cancelled.has(msg.id)) { self.postMessage({ id: msg.id, cancelled: true }); return; }
-    self.postMessage({ id: msg.id, wav }, [wav]);
+    const res = await synth(msg);
+    if (!res || cancelled.has(msg.id)) { self.postMessage({ id: msg.id, cancelled: true }); return; }
+    self.postMessage({ id: msg.id, wav: res.wav, modelMs: res.modelMs, synthMs: res.synthMs }, [res.wav]);
   } catch (err) {
     self.postMessage({ id: msg.id, error: err instanceof Error ? err.message : String(err) });
   } finally {

@@ -49,6 +49,32 @@ export const PIPER_VOICES: readonly PiperVoice[] = Object.freeze([
   { key: 'de_DE-thorsten-medium', lang: 'de', gender: 'male', path: 'de/de_DE/thorsten/medium/de_DE-thorsten-medium', sizeBytes: 63_221_984, license: 'CC0' },
 ]);
 
+/**
+ * Variantes « low » (environ 2x plus rapides) des MEMES locuteurs, meme jeu de
+ * donnees donc meme licence. Seules celles publiees dans rhasspy/piper-voices
+ * a la revision figee : fr siwis, de kerstin, de thorsten (les autres voix
+ * n'ont pas de variante low : la voix medium est alors utilisee).
+ */
+export const PIPER_FAST_VOICES: readonly PiperVoice[] = Object.freeze([
+  { key: 'fr_FR-siwis-low', lang: 'fr', gender: 'female', path: 'fr/fr_FR/siwis/low/fr_FR-siwis-low', sizeBytes: 28_130_791, license: 'CC BY 4.0' },
+  { key: 'de_DE-kerstin-low', lang: 'de', gender: 'female', path: 'de/de_DE/kerstin/low/de_DE-kerstin-low', sizeBytes: 63_104_526, license: 'CC0' },
+  { key: 'de_DE-thorsten-low', lang: 'de', gender: 'male', path: 'de/de_DE/thorsten/low/de_DE-thorsten-low', sizeBytes: 63_104_526, license: 'CC0' },
+]);
+
+export type PiperQuality = 'quality' | 'fast';
+
+/** Variante rapide d'une voix (meme locuteur), sinon null. */
+export function fastVariant(v: PiperVoice): PiperVoice | null {
+  const stem = v.key.replace(/-(medium|high)$/, '');
+  return PIPER_FAST_VOICES.find((f) => f.key === `${stem}-low`) ?? null;
+}
+
+/** Appareil lent : 4 coeurs ou moins, ou 4 Go de memoire ou moins. */
+export function defaultPiperQuality(hw: { cores?: number; memoryGb?: number }): PiperQuality {
+  const slow = (hw.cores !== undefined && hw.cores <= 4) || (hw.memoryGb !== undefined && hw.memoryGb <= 4);
+  return slow ? 'fast' : 'quality';
+}
+
 export function modelUrl(v: PiperVoice): string { return `${PIPER_VOICES_BASE}/${v.path}.onnx`; }
 export function configUrl(v: PiperVoice): string { return `${PIPER_VOICES_BASE}/${v.path}.onnx.json`; }
 
@@ -56,14 +82,21 @@ export function configUrl(v: PiperVoice): string { return `${PIPER_VOICES_BASE}/
  * Voix Piper pour une langue et un genre. Si la langue n'a qu'une voix sous
  * licence compatible, on la renvoie quel que soit le genre demande.
  */
-export function pickPiperVoice(lang: string, gender: PiperGender = 'female'): PiperVoice | null {
+export function pickPiperVoice(lang: string, gender: PiperGender = 'female', quality: PiperQuality = 'quality'): PiperVoice | null {
   const candidates = PIPER_VOICES.filter((v) => v.lang === lang);
   if (!candidates.length) return null;
-  return candidates.find((v) => v.gender === gender) ?? candidates[0];
+  const base = candidates.find((v) => v.gender === gender) ?? candidates[0];
+  return quality === 'fast' ? (fastVariant(base) ?? base) : base;
+}
+
+/** L'autre variante (qualite <-> rapide) du meme locuteur, si elle existe. */
+export function otherVariant(v: PiperVoice): PiperVoice | null {
+  if (v.key.endsWith('-low')) return PIPER_VOICES.find((m) => m.key === v.key.replace(/-low$/, '-medium')) ?? null;
+  return fastVariant(v);
 }
 
 export function findVoice(key: string): PiperVoice | null {
-  return PIPER_VOICES.find((v) => v.key === key) ?? null;
+  return PIPER_VOICES.find((v) => v.key === key) ?? PIPER_FAST_VOICES.find((v) => v.key === key) ?? null;
 }
 
 /** La langue propose-t-elle le choix feminine/masculine ? */

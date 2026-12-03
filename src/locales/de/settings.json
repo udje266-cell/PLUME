@@ -213,8 +213,13 @@
       "voiceLine": "{{lang}} · {{gender}} · {{size}} MB",
       "female": "weiblich",
       "male": "männlich",
-      "engine": "Gemeinsame Sprach-Engine: {{size}} MB"
-    }
+      "engine": "Gemeinsame Sprach-Engine: {{size}} MB",
+      "quality": "Standardstimme",
+      "qualityHigh": "Qualität",
+      "qualityFast": "Schnell",
+      "qualityHint": "„Schnell“ startet auf einfachen Handys etwa 2× früher (französische und deutsche Stimmen; sonst wird die Qualitätsstimme genutzt)."
+    },
+    "audioDiag": "Audio-Startzeit anzeigen"
   },
   "notifications": {
     "intro": "Wähle, welche Benachrichtigungen du bekommst.",

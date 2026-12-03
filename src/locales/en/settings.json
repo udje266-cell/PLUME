@@ -213,8 +213,13 @@
       "voiceLine": "{{lang}} · {{gender}} · {{size}} MB",
       "female": "female",
       "male": "male",
-      "engine": "Shared speech engine: {{size}} MB"
-    }
+      "engine": "Shared speech engine: {{size}} MB",
+      "quality": "Standard voice",
+      "qualityHigh": "Quality",
+      "qualityFast": "Fast",
+      "qualityHint": "“Fast” starts about 2× sooner on modest phones (French and German voices; otherwise the quality voice is used)."
+    },
+    "audioDiag": "Show audio start time"
   },
   "notifications": {
     "intro": "Choose which notifications you get.",

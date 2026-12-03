@@ -7,6 +7,7 @@ import i18n from './i18n';
 import { initNative } from './utils/native';
 import { initPWA } from './utils/pwa';
 import { primeAudio } from './utils/notify';
+import { preloadLastPiperVoice } from './utils/piper/engine';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { reportClientError } from './utils/reportError';
@@ -18,6 +19,8 @@ initNative();
 initPWA();
 // Débloque l'audio des notifications au 1er geste utilisateur.
 primeAudio();
+// Voix Piper deja utilisee : son modele est charge une fois, en tache de fond.
+preloadLastPiperVoice(() => { try { return localStorage.getItem('plume.audio.enabled') !== '0'; } catch { return true; } });
 
 // Filet de sécurité GLOBAL : une erreur d'init de module ou une promesse rejetée
 // (hors rendu React) laisserait sinon le WebView sur l'écran noir du splash. Si

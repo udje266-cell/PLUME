@@ -14,7 +14,9 @@ import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { authHeaders } from './auth';
 import { reportClientError } from './reportError';
 import { getPiperStage } from './piper/engine';
-import { cancelAllSynthesis, prefetch as piperPrefetch, synthesize as piperSynthesize } from './piper/engine';
+import { cancelAllSynthesis, getSynthTiming, prefetch as piperPrefetch, rememberPiperVoice, synthesize as piperSynthesize } from './piper/engine';
+import { splitForSpeech, playSentenceQueue } from './speechSentences';
+import { diagPause, diagSoundEnd, diagSoundStart, diagStep, type AudioEngineName } from './audioDiag';
 import type { PiperVoice } from './piper/voices';
 
 function isNative(): boolean {
@@ -139,7 +141,8 @@ export function speakText(text: string, opts: SpeakOpts): void {
     };
     // Voix française de meilleure qualité si on en a trouvé une.
     if (nativeVoiceIndex !== null && !opts.lang) opt.voice = nativeVoiceIndex;
-    TextToSpeech.speak(opt).then(finishEnd).catch(finishErr);
+    diagSoundStart('Téléphone');
+    TextToSpeech.speak(opt).then(() => { diagSoundEnd(); finishEnd(); }).catch(finishErr);
     return;
   }
 
@@ -150,7 +153,8 @@ export function speakText(text: string, opts: SpeakOpts): void {
     u.rate = rate;
     u.lang = opts.lang || 'fr-FR';
     if (opts.voice) u.voice = opts.voice;
-    u.onend = finishEnd;
+    u.onstart = () => diagSoundStart('Téléphone');
+    u.onend = () => { diagSoundEnd(); finishEnd(); };
     u.onerror = finishErr;
     window.speechSynthesis.speak(u);
   } catch {
@@ -225,69 +229,125 @@ function stopCurrentAudio() {
   }
 }
 
-// Lit UN passage avec la voix neuronale. En cas d'echec -> onerror (l'appelant
-// bascule sur la voix native pour ce passage).
-export function speakNeural(text: string, opts: NeuralOpts): void {
+// Joue un blob sur l'element audio PARTAGE (debloque dans le geste) ; se
+// resout a la fin. Reutiliser le meme element evite tout trou entre morceaux.
+function playBlob(blob: Blob, rate: number, engine: AudioEngineName, isStale: () => boolean): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    if (isStale()) { resolve(); return; }
+    const url = URL.createObjectURL(blob);
+    if (!sharedAudio) sharedAudio = new Audio();
+    const audio = sharedAudio;
+    audio.muted = false;
+    audio.src = url;
+    audio.playbackRate = rate;
+    currentAudio = audio;
+    const cleanup = () => {
+      audio.onended = null; audio.onerror = null; audio.onplaying = null;
+      try { URL.revokeObjectURL(url); } catch { /* ignore */ }
+      if (currentAudio === audio) currentAudio = null;
+    };
+    audio.onplaying = () => diagSoundStart(engine);
+    audio.onended = () => { diagSoundEnd(); cleanup(); resolve(); };
+    audio.onerror = () => { cleanup(); reject(new Error('audio')); };
+    audio.play().catch((e) => { cleanup(); reject(new Error('play: ' + String(e?.name || e))); });
+  });
+}
+
+// Pre-chargements de la voix serveur pour le passage SUIVANT (lecture continue).
+const neuralPrefetched = new Map<string, Promise<Blob | null>>();
+let neuralPrefetchAbort: AbortController | null = null;
+const MAX_NEURAL_PREFETCH = 4;
+
+function neuralKey(text: string, lang: string, gender: string) { return `${lang}|${gender}|${text}`; }
+
+function fetchNeural(text: string, lang: string, gender: VoiceGender | undefined, signal?: AbortSignal): Promise<Blob | null> {
+  return fetch('/api/tts', {
+    method: 'POST',
+    headers: { ...authHeaders(), 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+    body: JSON.stringify({ text, lang, gender: gender === 'male' ? 'male' : 'female' }),
+    signal,
+  }).then((res) => {
+    if (!res.ok) {
+      // 503 = aucune voix naturelle ; 401/402/429 = cle invalide / quota epuise : on desactive le neuronal
+      // pour le reste de la session (repli natif).
+      if ([401, 402, 429, 503].includes(res.status)) disableNeuralForSession();
+      throw new Error('tts ' + res.status);
+    }
+    return res.blob();
+  });
+}
+
+function prefetchNeural(sentences: readonly string[], lang: string, gender: VoiceGender | undefined): void {
+  if (!neuralPrefetchAbort && typeof AbortController !== 'undefined') neuralPrefetchAbort = new AbortController();
+  for (const text of sentences) {
+    const key = neuralKey(text, lang, gender ?? 'female');
+    if (neuralPrefetched.has(key)) continue;
+    if (neuralPrefetched.size >= MAX_NEURAL_PREFETCH) break;
+    const p = fetchNeural(text, lang, gender, neuralPrefetchAbort?.signal);
+    p.catch(() => neuralPrefetched.delete(key));
+    neuralPrefetched.set(key, p);
+  }
+}
+
+function takeNeural(text: string, lang: string, gender: VoiceGender | undefined, signal?: AbortSignal): Promise<Blob | null> {
+  const key = neuralKey(text, lang, gender ?? 'female');
+  const hit = neuralPrefetched.get(key);
+  if (hit) { neuralPrefetched.delete(key); return hit; }
+  return fetchNeural(text, lang, gender, signal);
+}
+
+interface ChainOpts { nextText?: string }
+
+// Lit UN paragraphe avec la voix serveur, PHRASE PAR PHRASE : la 1re phrase
+// est demandee d'abord, les suivantes en parallele limite (meme total de
+// caracteres). En cas d'echec -> onerror (repli voix native).
+export function speakNeural(text: string, opts: NeuralOpts & ChainOpts): void {
   let settled = false;
   const finishEnd = () => { if (!settled) { settled = true; opts.onend?.(); } };
   const finishErr = () => { if (!settled) { settled = true; (opts.onerror || opts.onend)?.(); } };
-  if (!text || !text.trim()) { finishEnd(); return; }
+  const sentences = splitForSpeech(text);
+  if (!sentences.length) { finishEnd(); return; }
   const rate = Math.min(2, Math.max(0.5, opts.rate ?? 1));
+  const lang = opts.storyLang || 'fr';
 
   neuralAbort?.abort();
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   neuralAbort = controller;
   const generation = ++neuralGeneration;
   const isStale = () => generation !== neuralGeneration;
+  const t0 = performance.now();
 
-  fetch('/api/tts', {
-    method: 'POST',
-    headers: { ...authHeaders(), 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-    body: JSON.stringify({ text, lang: opts.storyLang || 'fr', gender: opts.gender === 'male' ? 'male' : 'female' }),
-    signal: controller?.signal,
-  })
-    .then(async (res) => {
-      if (isStale()) return;
-      if (!res.ok) {
-        // 503 = aucune voix naturelle ; 401/402/429 = cle invalide / quota epuise : on desactive le neuronal
-        // pour le reste de la session (repli natif).
-        if ([401, 402, 429, 503].includes(res.status)) disableNeuralForSession();
-        throw new Error('tts ' + res.status);
-      }
-      const blob = await res.blob();
-      // Session annulee pendant le telechargement : on ne joue rien.
-      if (isStale()) return;
-      if (neuralAbort === controller) neuralAbort = null;
-      const url = URL.createObjectURL(blob);
-      // On REUTILISE l'element debloque dans le geste (sinon lecture muette).
-      if (!sharedAudio) sharedAudio = new Audio();
-      const audio = sharedAudio;
-      audio.muted = false;
-      audio.src = url;
-      audio.playbackRate = rate; // ElevenLabs rend a vitesse fixe -> on ajuste ici
-      currentAudio = audio;
-      const cleanup = () => { try { URL.revokeObjectURL(url); } catch { /* ignore */ } if (currentAudio === audio) currentAudio = null; };
-      audio.onended = () => { cleanup(); finishEnd(); };
-      audio.onerror = () => { cleanup(); finishErr(); };
-      audio.play().catch(() => { cleanup(); finishErr(); });
-    })
-    .catch(() => { if (!isStale()) finishErr(); });
+  playSentenceQueue<Blob>({
+    sentences,
+    isStale,
+    synth: (s) => takeNeural(s, lang, opts.gender, controller?.signal),
+    onFirstAudio: () => diagStep('réseau', performance.now() - t0),
+    play: (blob) => playBlob(blob, rate, 'Serveur', isStale), // vitesse fixe cote serveur -> ajustee ici
+    prefetchBeyond: (count) => { if (opts.nextText) prefetchNeural(splitForSpeech(opts.nextText).slice(0, count), lang, opts.gender); },
+  }).then(() => {
+    if (isStale()) return;
+    if (neuralAbort === controller) neuralAbort = null;
+    finishEnd();
+  }).catch(() => { if (!isStale()) finishErr(); });
 }
 
 /** Annule toute requete neuronale en vol (les reponses tardives sont ignorees). */
 function cancelPendingNeural(): void {
   neuralGeneration += 1;
   if (neuralAbort) { try { neuralAbort.abort(); } catch { /* ignore */ } neuralAbort = null; }
+  if (neuralPrefetchAbort) { try { neuralPrefetchAbort.abort(); } catch { /* ignore */ } neuralPrefetchAbort = null; }
+  neuralPrefetched.clear();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
 // VOIX PIPER (sur l'appareil, WebAssembly dans un Web Worker). Aucun texte ne
-// quitte l'appareil. Le paragraphe suivant est pre-genere pendant la lecture.
+// quitte l'appareil. Lecture PHRASE PAR PHRASE : 2 phrases d'avance en
+// permanence, y compris au-dela du paragraphe (1res phrases du suivant).
 // ═══════════════════════════════════════════════════════════════════════════
 
 interface PiperOpts extends Omit<SpeakOpts, 'voice' | 'lang'> {
   piperVoice: PiperVoice;
-  /** Texte du paragraphe suivant (pre-generation, evite les silences). */
+  /** Texte du passage suivant (paragraphe ou 1er paragraphe du chapitre suivant). */
   nextText?: string;
 }
 
@@ -295,44 +355,52 @@ export function speakPiper(text: string, opts: PiperOpts): void {
   let settled = false;
   const finishEnd = () => { if (!settled) { settled = true; opts.onend?.(); } };
   const finishErr = () => { if (!settled) { settled = true; (opts.onerror || opts.onend)?.(); } };
-  if (!text || !text.trim()) { finishEnd(); return; }
+  const sentences = splitForSpeech(text);
+  if (!sentences.length) { finishEnd(); return; }
   const rate = Math.min(2, Math.max(0.5, opts.rate ?? 1));
   // Meme jeton que la voix serveur : ttsCancel() rend toute reponse tardive caduque.
   const generation = ++neuralGeneration;
   const isStale = () => generation !== neuralGeneration;
+  rememberPiperVoice(opts.piperVoice);
 
-  // Garde-fou : si la synthese ne repond pas (moteur bloque sur l'appareil),
+  // Garde-fou : si la 1re phrase ne vient pas (moteur bloque sur l'appareil),
   // on bascule sur la voix du telephone au lieu de rester muet.
+  let started = false;
   const timer = setTimeout(() => {
-    if (isStale() || settled) return;
+    if (isStale() || settled || started) return;
     lastPiperError = 'timeout @ ' + getPiperStage();
     reportClientError(new Error('piper ' + lastPiperError), 'piper');
+    neuralGeneration += 1; // la file en cours devient caduque
     finishErr();
   }, PIPER_TIMEOUT_MS);
-  piperSynthesize(opts.piperVoice, text, rate)
-    .then((blob) => {
+  playSentenceQueue<Blob>({
+    sentences,
+    isStale,
+    synth: (s) => piperSynthesize(opts.piperVoice, s, rate),
+    onFirstAudio: () => {
+      started = true;
       clearTimeout(timer);
-      if (settled) return;
-      if (isStale() || !blob) return;
-      if (opts.nextText) piperPrefetch(opts.piperVoice, opts.nextText, rate);
-      const url = URL.createObjectURL(blob);
-      if (!sharedAudio) sharedAudio = new Audio();
-      const audio = sharedAudio;
-      audio.muted = false;
-      audio.src = url;
-      audio.playbackRate = 1; // vitesse deja appliquee via length_scale
-      currentAudio = audio;
-      const cleanup = () => { try { URL.revokeObjectURL(url); } catch { /* ignore */ } if (currentAudio === audio) currentAudio = null; };
-      audio.onended = () => { cleanup(); if (!isStale()) finishEnd(); };
-      audio.onerror = () => { cleanup(); lastPiperError = 'audio'; if (!isStale()) finishErr(); };
-      audio.play().catch((e) => { cleanup(); lastPiperError = 'play: ' + String(e?.name || e); if (!isStale()) finishErr(); });
-    })
-    .catch((e) => {
-      clearTimeout(timer);
-      lastPiperError = String(e?.message || e);
-      reportClientError(e, 'piper');
-      if (!isStale()) finishErr();
-    });
+    },
+    play: (blob, i) => {
+      if (i === 0) {
+        const t = getSynthTiming(blob);
+        if (t) { if (t.modelMs > 0) diagStep('modèle', t.modelMs); diagStep('synthèse', t.synthMs); }
+      }
+      return playBlob(blob, 1, 'Piper', isStale); // vitesse deja appliquee via length_scale
+    },
+    prefetchBeyond: (count) => {
+      if (!opts.nextText) return;
+      for (const s of splitForSpeech(opts.nextText).slice(0, count)) piperPrefetch(opts.piperVoice, s, rate);
+    },
+  }).then(() => {
+    clearTimeout(timer);
+    if (!isStale()) finishEnd();
+  }).catch((e) => {
+    clearTimeout(timer);
+    lastPiperError = String(e?.message || e);
+    if (lastPiperError !== 'synthesis-empty') reportClientError(e, 'piper');
+    if (!isStale()) finishErr();
+  });
 }
 
 const PIPER_TIMEOUT_MS = 60_000;
@@ -342,6 +410,7 @@ export function getLastPiperError(): string | null { return lastPiperError; }
 
 /** keepPrefetched : garde les pre-syntheses Piper (demarrage d'une lecture). */
 export function ttsCancel(keepPrefetched = false): void {
+  diagPause();
   cancelPendingNeural();
   try { cancelAllSynthesis(keepPrefetched); } catch { /* moteur jamais charge */ }
   stopCurrentAudio();

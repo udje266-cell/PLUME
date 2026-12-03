@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   checkDownload, downloadPiperVoice, downloadSizeFor, isPiperReady, onPiperDownload, piperSupported, pickPiperVoice,
-  warmUpPiper, type PiperDownloadState,
+  warmUpPiper, getPiperQuality, otherVariant, preloadPiperModel, type PiperDownloadState,
 } from '../../utils/piper/engine';
 import { toMegabytes, type PiperGender, type PiperVoice } from '../../utils/piper/voices';
 
@@ -30,10 +30,14 @@ export function usePiperVoice(notify: Notify) {
   /** Voix Piper prete pour cette langue, sinon null (et telechargement lance si permis). */
   const resolveVoice = useCallback(async (lang: string, gender: PiperGender): Promise<PiperVoice | null> => {
     if (!piperSupported()) return null;
-    const voice = pickPiperVoice(lang, gender);
+    const voice = pickPiperVoice(lang, gender, getPiperQuality());
     if (!voice) return null;
     if (await isPiperReady(voice)) { warmUpPiper(); return voice; }
-    if (attempted.current.has(voice.key)) return null;
+    // L'autre variante (qualite/rapide) du meme locuteur deja en cache : on la
+    // lit en attendant que la variante choisie soit telechargee.
+    const alt = otherVariant(voice);
+    const altReady = alt && (await isPiperReady(alt)) ? alt : null;
+    if (attempted.current.has(voice.key)) return altReady;
     attempted.current.add(voice.key);
     // Verifications et telechargement EN TACHE DE FOND : la voix du telephone
     // demarre tout de suite, sans attendre ces controles.
@@ -47,14 +51,18 @@ export function usePiperVoice(notify: Notify) {
       if (ok) notifyRef.current(t('audio.piperReady', { lang: name }));
       else attempted.current.delete(voice.key); // annule / echec : on pourra reessayer
     })().catch(() => attempted.current.delete(voice.key));
-    return null; // en attendant : voix du telephone
+    return altReady; // en attendant : autre variante ou voix du telephone
   }, [i18n.language, t]);
 
   /** Voix Piper deja prete (sans jamais lancer de telechargement), sinon null. */
   const readyVoice = useCallback(async (lang: string, gender: PiperGender): Promise<PiperVoice | null> => {
     if (!piperSupported()) return null;
-    const voice = pickPiperVoice(lang, gender);
-    return voice && (await isPiperReady(voice)) ? voice : null;
+    const voice = pickPiperVoice(lang, gender, getPiperQuality());
+    if (!voice) return null;
+    if (await isPiperReady(voice)) { preloadPiperModel(voice); return voice; }
+    const alt = otherVariant(voice);
+    if (alt && (await isPiperReady(alt))) { preloadPiperModel(alt); return alt; }
+    return null;
   }, []);
 
   return { download, resolveVoice, readyVoice };

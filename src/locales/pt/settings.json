@@ -213,8 +213,13 @@
       "voiceLine": "{{lang}} · {{gender}} · {{size}} MB",
       "female": "feminina",
       "male": "masculina",
-      "engine": "Motor de síntese partilhado: {{size}} MB"
-    }
+      "engine": "Motor de síntese partilhado: {{size}} MB",
+      "quality": "Voz padrão",
+      "qualityHigh": "Qualidade",
+      "qualityFast": "Rápida",
+      "qualityHint": "«Rápida» começa cerca de 2× mais cedo em telemóveis modestos (vozes francesa e alemãs; caso contrário usa-se a de qualidade)."
+    },
+    "audioDiag": "Mostrar o tempo de início do áudio"
   },
   "notifications": {
     "intro": "Escolha quais notificações você recebe.",

@@ -95,3 +95,22 @@ describe('phonemes', () => {
     expect(decompose(['ɔ̃'])).toEqual(['ɔ', '̃']);
   });
 });
+
+describe('voix standard : qualite / rapide', () => {
+  it('rapide par defaut sur appareil lent, qualite sinon', async () => {
+    const { defaultPiperQuality } = await import('./voices');
+    expect(defaultPiperQuality({ cores: 4, memoryGb: 8 })).toBe('fast');
+    expect(defaultPiperQuality({ cores: 8, memoryGb: 4 })).toBe('fast');
+    expect(defaultPiperQuality({ cores: 8, memoryGb: 8 })).toBe('quality');
+    expect(defaultPiperQuality({})).toBe('quality');
+  });
+  it('choisit la variante low du meme locuteur si elle existe', async () => {
+    const { pickPiperVoice, otherVariant, findVoice } = await import('./voices');
+    expect(pickPiperVoice('fr', 'female', 'fast')?.key).toBe('fr_FR-siwis-low');
+    expect(pickPiperVoice('de', 'male', 'fast')?.key).toBe('de_DE-thorsten-low');
+    expect(pickPiperVoice('en', 'female', 'fast')?.key).toBe('en_US-kristin-medium');
+    expect(pickPiperVoice('fr', 'female', 'quality')?.key).toBe('fr_FR-siwis-medium');
+    expect(otherVariant(findVoice('fr_FR-siwis-low')!)?.key).toBe('fr_FR-siwis-medium');
+    expect(findVoice('de_DE-kerstin-low')?.license).toBe('CC0');
+  });
+});

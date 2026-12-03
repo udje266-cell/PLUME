@@ -9,6 +9,7 @@ import { authHeaders } from '../../utils/auth';
 import { useTranslation } from 'react-i18next';
 import type { LegacySettingsCtx } from './types';
 import PiperVoicesSettings from './PiperVoicesSettings';
+import AudioDiagSetting from './AudioDiagSetting';
 
 export default function ReadingSection({ ctx }: { ctx: LegacySettingsCtx }) {
   const {
@@ -101,6 +102,7 @@ export default function ReadingSection({ ctx }: { ctx: LegacySettingsCtx }) {
 
                       {/* Voix hors ligne (Piper, sur l'appareil) */}
                       <PiperVoicesSettings />
+                      <AudioDiagSetting />
 
                       {/* Historique de lecture */}
                       <div className="space-y-2 pt-2">
