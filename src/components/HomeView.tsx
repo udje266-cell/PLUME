@@ -237,7 +237,10 @@ export default function HomeView({
 
   const [greeting, setGreeting] = useState(() => localGreeting());
   const [genreFilter, setGenreFilter] = useState(ALL_GENRES);
-  const [resumeMenu, setResumeMenu] = useState(false);
+  // Œuvre dont le menu « ⋯ » est ouvert (une par carte de « Continuer la lecture »).
+  const [resumeMenuStory, setResumeMenuStory] = useState<Story | null>(null);
+  const resumeMenu = resumeMenuStory !== null;
+  const setResumeMenu = (open: boolean) => { if (!open) setResumeMenuStory(null); };
   useEffect(() => {
     const refresh = () => setGreeting(localGreeting());
     const timer = window.setInterval(refresh, 15_000);
@@ -414,13 +417,13 @@ export default function HomeView({
                   <span className="flex items-center gap-2 text-[#7C3AED] dark:text-[#B9A2F1]"><Eye className="h-3.5 w-3.5" /><BookOpen className="h-3.5 w-3.5" /></span>
                 </div>
               </div>
-              <button aria-label={t('resume.options')} aria-expanded={resumeMenu && resumeInfo.story.id === item.story.id} onClick={() => setResumeMenu(!resumeMenu)} className={`absolute end-0.5 top-0.5 flex h-11 w-11 items-center justify-center text-[#9A8F86] ${item.story.id === resumeInfo.story.id ? '' : 'hidden'}`}><MoreHorizontal className="h-5 w-5" /></button>
+              <button aria-label={t('resume.options')} aria-expanded={resumeMenuStory?.id === item.story.id} onClick={() => setResumeMenuStory(resumeMenuStory?.id === item.story.id ? null : item.story)} className="absolute end-0.5 top-0.5 flex h-11 w-11 items-center justify-center text-[#9A8F86]"><MoreHorizontal className="h-5 w-5" /></button>
             </article>)}
           </div>
           {resumeMenu && <><button aria-label={t('resume.closeOptions')} className="fixed inset-0 z-10 cursor-default" onClick={() => setResumeMenu(false)} /><div className="relative z-20 -mt-1 ms-auto w-fit rounded-[16px] bg-white p-1.5 text-[13px] shadow-[0_8px_24px_rgba(36,26,20,.12)] dark:bg-[#1E1814]">
-            <button className="block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { onToggleFavorite(resumeInfo.story.id); setResumeMenu(false); }}>{favorites.includes(resumeInfo.story.id) ? t('resume.removeFavorite') : t('resume.addFavorite')}</button>
-            <button className="block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { void handleShareStory(resumeInfo.story); setResumeMenu(false); }}>{t('resume.share')}</button>
-            <button className="block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { void handleToggleOffline(resumeInfo.story); setResumeMenu(false); }}>{offlineBooks.some((b) => b.id === resumeInfo.story.id) ? t('resume.removeDownload') : t('resume.download')}</button>
+            <button className="block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { onToggleFavorite(resumeMenuStory!.id); setResumeMenu(false); }}>{favorites.includes(resumeMenuStory!.id) ? t('resume.removeFavorite') : t('resume.addFavorite')}</button>
+            <button className="block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { void handleShareStory(resumeMenuStory!); setResumeMenu(false); }}>{t('resume.share')}</button>
+            <button className="block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { void handleToggleOffline(resumeMenuStory!); setResumeMenu(false); }}>{offlineBooks.some((b) => b.id === resumeMenuStory!.id) ? t('resume.removeDownload') : t('resume.download')}</button>
           </div></>}
         </section>}
 
