@@ -25,6 +25,17 @@ export default defineConfig(() => {
       // L'app est une SPA chargée d'un bloc (pas de routing par pages) : un
       // bundle un peu volumineux est attendu. On relève le seuil d'alerte.
       chunkSizeWarningLimit: 2000,
+      rollupOptions: {
+        output: {
+          // Une langue = un morceau (« locale-en »…), chargé à la demande mais
+          // embarqué dans l'APK (hors ligne). Le français reste dans le bundle.
+          manualChunks(id: string) {
+            const m = id.match(/[\\/]src[\\/]locales[\\/]([a-z]{2})[\\/][^\\/]+\.json$/);
+            if (m && m[1] !== 'fr') return `locale-${m[1]}`;
+            return undefined;
+          },
+        },
+      },
     },
     resolve: {
       alias: {
