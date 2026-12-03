@@ -37,7 +37,7 @@ jobs:
             exit 1
           fi
       - name: Installer la CLI Kaggle
-        run: pip install --upgrade kaggle
+        run: pip install --upgrade kaggle six
       - name: Pousser et lancer le kernel
         working-directory: kaggle/premium-voices
         run: |
