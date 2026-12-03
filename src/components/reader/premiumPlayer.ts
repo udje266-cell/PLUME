@@ -6,6 +6,13 @@ import { authHeaders } from '../../utils/auth';
 import { paragraphAtTime, timeForParagraph, type PremiumAudioInfo, type PremiumVoiceChoice } from '../../utils/premiumVoice';
 
 const infoCache = new Map<string, Promise<PremiumAudioInfo | null>>();
+/** Reponses deja recues : permet une decision SYNCHRONE au clic. */
+const resolved = new Map<string, PremiumAudioInfo>();
+
+/** Info premium deja connue (undefined = pas encore recue ou en echec). */
+export function peekPremiumAudio(chapterId: string, voice: PremiumVoiceChoice): PremiumAudioInfo | undefined {
+  return resolved.get(`${chapterId}:${voice}`);
+}
 
 /** Info premium d'un chapitre (memorisee ; un echec reseau n'est pas memorise). */
 export function fetchPremiumAudio(chapterId: string, voice: PremiumVoiceChoice): Promise<PremiumAudioInfo | null> {
@@ -16,7 +23,7 @@ export function fetchPremiumAudio(chapterId: string, voice: PremiumVoiceChoice):
     .then(async (r) => (r.ok ? ((await r.json()) as PremiumAudioInfo) : null))
     .catch(() => null);
   infoCache.set(key, p);
-  p.then((v) => { if (!v) infoCache.delete(key); });
+  p.then((v) => { if (v) resolved.set(key, v); else infoCache.delete(key); });
   return p;
 }
 
@@ -46,12 +53,41 @@ interface PlayOptions {
   onError: () => void;
 }
 
+// Element prepare a l'ouverture du chapitre (metadonnees deja chargees).
+let preloaded: HTMLAudioElement | null = null;
+const absUrl = (u: string) => { try { return new URL(u, window.location.href).href; } catch { return u; } };
+
+/** Precharge les metadonnees de l'audio premium du chapitre ouvert (un seul a la fois). */
+export function preloadPremium(url: string): void {
+  if (preloaded && preloaded.src === absUrl(url)) return;
+  releasePreloaded();
+  const a = new Audio();
+  a.preload = 'metadata';
+  a.src = url;
+  preloaded = a;
+}
+
+export function releasePreloaded(): void {
+  if (!preloaded) return;
+  const a = preloaded;
+  preloaded = null;
+  a.removeAttribute('src');
+  a.load();
+}
+
+function takePreloaded(url: string): HTMLAudioElement | null {
+  if (!preloaded || preloaded.src !== absUrl(url)) return null;
+  const a = preloaded;
+  preloaded = null;
+  return a;
+}
+
 export function playPremium(o: PlayOptions): void {
   stopPremium();
-  const a = new Audio();
+  const a = takePreloaded(o.url) ?? new Audio();
   current = a;
   a.preload = 'auto';
-  a.src = o.url;
+  if (a.src !== absUrl(o.url)) a.src = o.url;
   let lastIdx = -1;
   const emit = () => {
     const idx = paragraphAtTime(o.offsets, a.currentTime);

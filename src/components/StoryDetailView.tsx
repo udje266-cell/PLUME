@@ -8,6 +8,7 @@ import { generateCoverDataUri } from '../utils/coverImage';
 import { authHeaders } from '../utils/auth';
 import { useTranslation } from 'react-i18next';
 import ReaderToast, { useReaderToast } from './ReaderToast';
+import AuthorPreviewSheet from './AuthorPreviewSheet';
 import { formatNumber } from '../i18n/format';
 import { labelGenre, labelStatus } from '../i18n/taxonomy';
 
@@ -27,6 +28,8 @@ export default function StoryDetailView({
   isFavorited,
   onToggleFavorite,
   readChapters = [],
+  author,
+  authorStoriesCount,
 }: {
   story: Story;
   currentUser: User;
@@ -37,10 +40,14 @@ export default function StoryDetailView({
   isFavorited?: boolean;
   onToggleFavorite?: (storyId: string) => void;
   readChapters?: string[];
+  /** Profil de l'auteur s'il est deja charge (mini-fenetre « Auteur »). */
+  author?: User | null;
+  authorStoriesCount?: number;
 }) {
   const { t } = useTranslation('detail');
   const { toast, showToast, dismiss } = useReaderToast();
   const [synopsisOpen, setSynopsisOpen] = useState(false);
+  const [authorSheetOpen, setAuthorSheetOpen] = useState(false);
 
   const chapters = (story.chapters || []).filter((c) => c.isPublished !== false);
   const progress = getBookProgress(currentUser.id, story.id);
@@ -184,7 +191,7 @@ export default function StoryDetailView({
           )}
           <button className={pill} onClick={handleShare}><Share2 className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />{t('share')}</button>
           {onViewProfile && (
-            <button className={pill} onClick={() => onViewProfile(story.authorId)}><UserIcon className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />{t('author')}</button>
+            <button className={pill} onClick={() => setAuthorSheetOpen(true)}><UserIcon className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />{t('author')}</button>
           )}
         </div>
 
@@ -248,6 +255,16 @@ export default function StoryDetailView({
             </button>
           </div>
         </div>
+      )}
+      {authorSheetOpen && onViewProfile && (
+        <AuthorPreviewSheet
+          authorId={story.authorId}
+          knownAuthor={author}
+          fallbackName={story.authorName}
+          storiesCount={authorStoriesCount}
+          onClose={() => setAuthorSheetOpen(false)}
+          onViewProfile={onViewProfile}
+        />
       )}
       <ReaderToast toast={toast} onDismiss={dismiss} />
     </div>

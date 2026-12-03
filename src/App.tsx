@@ -427,6 +427,8 @@ export default function App() {
                   isFavorited={favorites.includes(selectedStoryForDetail.id)}
                   onToggleFavorite={handleToggleFavorite}
                   readChapters={readChapterIds}
+                  author={allUsers.find((u) => u.id === selectedStoryForDetail.authorId) ?? null}
+                  authorStoriesCount={stories.filter((s) => s.authorId === selectedStoryForDetail.authorId && s.status === 'Publié').length}
                   onStartReading={(chapterIndex) => {
                     setStartChapterIndex(chapterIndex);
                     handleSelectStoryForReading(selectedStoryForDetail, { force: true });

@@ -23,5 +23,14 @@
   "continue": "Weiterlesen ({{n}}/{{total}})",
   "start": "Lesen beginnen",
   "shareCopied": "Text in die Zwischenablage kopiert",
-  "shareFailed": "Teilen nicht möglich"
+  "shareFailed": "Teilen nicht möglich",
+  "authorSheet": {
+    "title": "Über den Autor",
+    "close": "Schließen",
+    "verified": "Verifiziertes Konto",
+    "works": "Werke: {{count}}",
+    "followers": "Follower: {{count}}",
+    "noBio": "Dieser Autor hat noch keine Bio geschrieben.",
+    "viewProfile": "Profil ansehen"
+  }
 }

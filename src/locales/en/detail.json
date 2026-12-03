@@ -23,5 +23,14 @@
   "continue": "Continue reading ({{n}}/{{total}})",
   "start": "Start reading",
   "shareCopied": "Text copied to clipboard",
-  "shareFailed": "Unable to share"
+  "shareFailed": "Unable to share",
+  "authorSheet": {
+    "title": "About the author",
+    "close": "Close",
+    "verified": "Verified account",
+    "works": "Works: {{count}}",
+    "followers": "Followers: {{count}}",
+    "noBio": "This author hasn't written a bio yet.",
+    "viewProfile": "View profile"
+  }
 }

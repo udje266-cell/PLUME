@@ -56,14 +56,15 @@ import { getBookProgress, saveBookProgress, getScrollParent, buildParaMeta, book
 import { authHeaders } from '../utils/auth';
 import { ReaderPrefs, DEFAULT_READER_PREFS, sanitizeReaderPrefs, resolveTheme, fontCss, MARGIN_PX, PARA_GAP_EM } from '../utils/readerPrefs';
 import ReaderSettingsSheet from './ReaderSettingsSheet';
-import { sanitizePremiumVoice, shouldTryPremium, choosePlaybackMode, narratorById, type PremiumVoiceChoice } from '../utils/premiumVoice';
-import { fetchPremiumAudio, playPremium, stopPremium, setPremiumRate, requestPremiumAudio } from './reader/premiumPlayer';
+import { sanitizePremiumVoice, shouldTryPremium, choosePlaybackMode, narratorById, type PremiumVoiceChoice, type PremiumAudioInfo } from '../utils/premiumVoice';
+import { fetchPremiumAudio, peekPremiumAudio, preloadPremium, releasePreloaded, playPremium, stopPremium, setPremiumRate, requestPremiumAudio } from './reader/premiumPlayer';
+import { decideChapterStart, shouldPreSynthesize, withTimeout, PREMIUM_DECISION_TIMEOUT_MS, PRESYNTH_DELAY_MS } from '../utils/audioStart';
 import { NarratorSheet } from './reader/NarratorPicker';
 import { chapterMinutes, formatMinutes } from '../utils/readingTime';
 import { spatializeElement, makeOrbitPanner, type SpatialHandle } from '../utils/spatialAudio';
 import { loadFeatures } from '../utils/features';
 import { ttsSupported, loadVoices, pickFrenchVoice, speakText, speakNeural, speakPiper, getLastPiperError, neuralTtsAvailable, unlockNeuralAudio, ttsCancel, type VoiceGender } from '../utils/tts';
-import { piperSupported } from '../utils/piper/engine';
+import { piperSupported, prefetch as piperPrefetch, warmUpPiper } from '../utils/piper/engine';
 import { usePiperVoice } from './reader/usePiperVoice';
 import PiperDownloadBanner from './reader/PiperDownloadBanner';
 import { trackEvent, flushEvents } from '../utils/telemetry';
@@ -525,7 +526,7 @@ export default function ReadingView({
   const [isImmersive, setIsImmersive] = useState<boolean>(false);
   const { toast, showToast, dismiss: dismissToast } = useReaderToast();
   // Voix Piper sur l'appareil (gratuite, hors ligne apres telechargement).
-  const { download: piperDownload, resolveVoice: resolvePiperVoice } = usePiperVoice((m) => showToast(m));
+  const { download: piperDownload, resolveVoice: resolvePiperVoice, readyVoice: readyPiperVoice } = usePiperVoice((m) => showToast(m));
   // Chapitres ouverts pendant cette session : « Entamé » dans le sommaire.
   const [visitedChapters, setVisitedChapters] = useState<string[]>([]);
   const [isCinemaMode, setIsCinemaMode] = useState<boolean>(false);
@@ -1334,7 +1335,11 @@ export default function ReadingView({
     fetchPremiumAudio(chId, premiumVoice).then((info) => {
       if (!alive) return;
       const mode = choosePlaybackMode(premiumVoice, info, paraCount);
-      if (mode === 'premium') { setNarratorStatus({ kind: 'premium', voice: info?.voice || premiumVoice }); return; }
+      if (mode === 'premium') {
+        setNarratorStatus({ kind: 'premium', voice: info?.voice || premiumVoice });
+        if (info?.url) preloadPremium(info.url); // demarrage immediat au clic
+        return;
+      }
       if (mode === 'fallback-pending') {
         // Le lecteur attend ce narrateur : la generation de ce chapitre passe en priorite.
         requestPremiumAudio(chId, premiumVoice);
@@ -1343,10 +1348,14 @@ export default function ReadingView({
       }
       setNarratorStatus({ kind: 'standard' });
     });
+    // Chapitre suivant interroge d'avance : l'enchainement decide sans attendre.
+    const nextId = story.chapters?.[activeChapterIndex + 1]?.id;
+    if (nextId) fetchPremiumAudio(nextId, premiumVoice);
     return () => { alive = false; };
   }, [activeChapter?.id, premiumVoice, storyLangNorm, translatedText]);
   // Coupe TOUTE lecture vocale : synthese paragraphe par paragraphe ET audio premium.
-  const cancelSpeech = () => { stopPremium(); ttsCancel(); };
+  // keepPrefetched : au demarrage, on garde la pre-synthese du premier paragraphe.
+  const cancelSpeech = (keepPrefetched = false) => { stopPremium(); ttsCancel(keepPrefetched); };
   const voiceGenderRef = useRef<VoiceGender>(voiceGender);
   useEffect(() => { voiceGenderRef.current = voiceGender; }, [voiceGender]);
   // Voix neuronale « premium » (ElevenLabs) disponible cote serveur ?
@@ -1378,7 +1387,7 @@ export default function ReadingView({
 
   const speakFrom = (startIdx: number) => {
     if (!ttsSupported() && !neuralReadyRef.current) return;
-    cancelSpeech();
+    cancelSpeech(true);
     speakingRef.current = true;
     setIsSpeaking(true);
     // Jeton de session : les rappels d'une lecture annulée (ttsCancel émet
@@ -1409,17 +1418,21 @@ export default function ReadingView({
       const translated = Boolean(curCh && getCachedTranslationRef.current(curCh.id));
       if (!curCh || !shouldTryPremium(voice, normalizeStoryLanguage(story.language), translated)) { speakOne(i); return; }
       const paraCount = contentToParagraphs(curCh.content || '').length;
-      fetchPremiumAudio(curCh.id, voice).then((info) => {
+      const lang = normalizeStoryLanguage(story.language);
+      // Decision SYNCHRONE d'apres la disponibilite interrogee a l'ouverture du
+      // chapitre ; aucun appel reseau bloquant avant le premier son.
+      const run = (info: PremiumAudioInfo | null | undefined) => {
         if (!alive()) return;
-        if (choosePlaybackMode(voice, info, paraCount) !== 'premium' || !info?.url || !info.paragraphOffsets) {
-          // Pas encore enregistre : la carte audio l'explique ; voix standard en attendant.
-          if (voice !== 'auto') requestPremiumAudio(curCh.id, voice);
+        const plan = decideChapterStart({ voice, storyLang: lang, translated, info: info === undefined ? null : info, paragraphCount: paraCount });
+        if (plan.kind !== 'premium') {
+          // Pas encore enregistre : la carte audio l'explique ; voix standard en attendant (requete non attendue).
+          if (plan.kind === 'speak' && plan.request) requestPremiumAudio(curCh.id, voice);
           speakOne(i);
           return;
         }
         playPremium({
-          url: info.url,
-          offsets: info.paragraphOffsets,
+          url: plan.url,
+          offsets: plan.offsets,
           startIdx: i,
           rate: speechRateRef.current,
           onParagraph: (idx) => {
@@ -1432,7 +1445,11 @@ export default function ReadingView({
           // Fichier injoignable : on retombe sur la synthese habituelle.
           onError: () => { if (alive()) speakOne(speakIdxRef.current || i); },
         });
-      });
+      };
+      const known = peekPremiumAudio(curCh.id, voice);
+      if (decideChapterStart({ voice, storyLang: lang, translated, info: known, paragraphCount: paraCount }).kind !== 'unknown') { run(known); return; }
+      // Reponse encore en vol (clic tres rapide) : attente bornee, puis voix standard.
+      withTimeout(fetchPremiumAudio(curCh.id, voice), PREMIUM_DECISION_TIMEOUT_MS, null).then(run);
     };
     const speakOne = (i: number) => {
       if (!alive()) return;
@@ -1538,7 +1555,40 @@ export default function ReadingView({
   };
 
   // Arrêt de la synthèse quand on quitte le lecteur (démontage).
-  useEffect(() => () => { speakingRef.current = false; cancelSpeech(); }, []);
+  useEffect(() => () => { speakingRef.current = false; cancelSpeech(); releasePreloaded(); }, []);
+
+  // PRE-SYNTHESE Piper du paragraphe de depart, a l'ouverture du chapitre :
+  // une seule par (chapitre, paragraphe, voix, vitesse), annulee si on quitte
+  // (cancelSpeech au demontage). Le clic « Ecouter » trouve l'audio pret.
+  const presynthKeyRef = useRef('');
+  useEffect(() => {
+    const chId = activeChapter?.id;
+    if (!chId || isSpeaking || !audiobookEnabled || !piperSupported()) return;
+    if (narratorStatus.kind === 'checking') return; // attendre la reponse premium
+    const timer = setTimeout(() => {
+      const trCh = getCachedTranslationRef.current(chId);
+      const paras = contentToParagraphs(trCh?.content ?? activeChapter.content ?? '');
+      const idx = Math.min(speakIdxRef.current || activeParagraphIndex || 0, Math.max(0, paras.length - 1));
+      const text = paras[idx]?.text ?? '';
+      const ok = shouldPreSynthesize({
+        audiobookEnabled, isSpeaking: speakingRef.current, piperSupported: true,
+        premiumReady: narratorStatus.kind === 'premium',
+        serverFirst: neuralReadyRef.current && googleVoiceRef.current,
+        text,
+      });
+      if (!ok) return;
+      const lang = normalizeStoryLanguage(trCh ? trCh.lang : story.language);
+      readyPiperVoice(lang, voiceGenderRef.current).then((v) => {
+        if (!v || speakingRef.current) return;
+        const key = `${chId}|${idx}|${v.key}|${speechRateRef.current}`;
+        if (presynthKeyRef.current === key) return;
+        presynthKeyRef.current = key;
+        warmUpPiper();
+        piperPrefetch(v, text, speechRateRef.current);
+      }).catch(() => { /* pas de pre-synthese : demarrage normal */ });
+    }, PRESYNTH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [activeChapter?.id, narratorStatus.kind, audiobookEnabled, isSpeaking, speechRate, voiceGender, translatedText]);
   // Si l'utilisateur DÉSACTIVE la fonctionnalité en cours de lecture, on coupe.
   useEffect(() => { if (!audiobookEnabled) stopAudiobook(); }, [audiobookEnabled]);
 

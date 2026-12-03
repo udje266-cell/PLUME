@@ -23,5 +23,14 @@
   "continue": "Continuar lendo ({{n}}/{{total}})",
   "start": "Começar a ler",
   "shareCopied": "Texto copiado para a área de transferência",
-  "shareFailed": "Não foi possível partilhar"
+  "shareFailed": "Não foi possível partilhar",
+  "authorSheet": {
+    "title": "Sobre o autor",
+    "close": "Fechar",
+    "verified": "Conta verificada",
+    "works": "Obras: {{count}}",
+    "followers": "Seguidores: {{count}}",
+    "noBio": "Este autor ainda não escreveu uma bio.",
+    "viewProfile": "Ver perfil"
+  }
 }

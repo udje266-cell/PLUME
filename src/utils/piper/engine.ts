@@ -199,12 +199,21 @@ function cancelJob(job: SynthJob) {
   worker?.postMessage({ type: 'cancel', id: job.id });
 }
 
-/** Annule toutes les syntheses en cours / pre-generees. */
-export function cancelAllSynthesis(): void {
-  prefetched.forEach(cancelJob);
-  prefetched.clear();
-  pending.forEach((p, id) => { worker?.postMessage({ type: 'cancel', id }); p.resolve(null); });
-  pending.clear();
+/**
+ * Annule toutes les syntheses en cours / pre-generees. keepPrefetched garde les
+ * pre-generations (ex. premier paragraphe pre-synthetise a l'ouverture, au
+ * moment ou la lecture demarre).
+ */
+export function cancelAllSynthesis(keepPrefetched = false): void {
+  const kept = new Set<number>();
+  if (keepPrefetched) prefetched.forEach((j) => kept.add(j.id));
+  else { prefetched.forEach(cancelJob); prefetched.clear(); }
+  pending.forEach((p, id) => {
+    if (kept.has(id)) return;
+    worker?.postMessage({ type: 'cancel', id });
+    p.resolve(null);
+    pending.delete(id);
+  });
 }
 
 export type { PiperGender };

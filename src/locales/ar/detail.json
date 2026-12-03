@@ -23,5 +23,14 @@
   "continue": "متابعة القراءة ({{n}}/{{total}})",
   "start": "ابدأ القراءة",
   "shareCopied": "تم نسخ النص",
-  "shareFailed": "تعذّرت المشاركة"
+  "shareFailed": "تعذّرت المشاركة",
+  "authorSheet": {
+    "title": "عن المؤلف",
+    "close": "إغلاق",
+    "verified": "حساب موثّق",
+    "works": "الأعمال: {{count}}",
+    "followers": "المتابعون: {{count}}",
+    "noBio": "لم يكتب هذا المؤلف نبذة بعد.",
+    "viewProfile": "عرض الملف الشخصي"
+  }
 }

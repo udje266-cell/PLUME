@@ -35,17 +35,27 @@ export function usePiperVoice(notify: Notify) {
     if (await isPiperReady(voice)) { warmUpPiper(); return voice; }
     if (attempted.current.has(voice.key)) return null;
     attempted.current.add(voice.key);
-    const refusal = await checkDownload(voice);
-    const name = languageName(lang, i18n.language);
-    if (refusal === 'wifi') notifyRef.current(t('audio.piperWifiOnly', { lang: name }));
-    else if (refusal === 'space') notifyRef.current(t('audio.piperNoSpace', { size: toMegabytes(await downloadSizeFor(voice)) }));
-    if (refusal) return null;
-    downloadPiperVoice(voice).then((ok) => {
+    // Verifications et telechargement EN TACHE DE FOND : la voix du telephone
+    // demarre tout de suite, sans attendre ces controles.
+    void (async () => {
+      const refusal = await checkDownload(voice);
+      const name = languageName(lang, i18n.language);
+      if (refusal === 'wifi') notifyRef.current(t('audio.piperWifiOnly', { lang: name }));
+      else if (refusal === 'space') notifyRef.current(t('audio.piperNoSpace', { size: toMegabytes(await downloadSizeFor(voice)) }));
+      if (refusal) return;
+      const ok = await downloadPiperVoice(voice);
       if (ok) notifyRef.current(t('audio.piperReady', { lang: name }));
       else attempted.current.delete(voice.key); // annule / echec : on pourra reessayer
-    });
+    })().catch(() => attempted.current.delete(voice.key));
     return null; // en attendant : voix du telephone
   }, [i18n.language, t]);
 
-  return { download, resolveVoice };
+  /** Voix Piper deja prete (sans jamais lancer de telechargement), sinon null. */
+  const readyVoice = useCallback(async (lang: string, gender: PiperGender): Promise<PiperVoice | null> => {
+    if (!piperSupported()) return null;
+    const voice = pickPiperVoice(lang, gender);
+    return voice && (await isPiperReady(voice)) ? voice : null;
+  }, []);
+
+  return { download, resolveVoice, readyVoice };
 }

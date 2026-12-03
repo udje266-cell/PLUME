@@ -340,9 +340,10 @@ let lastPiperError: string | null = null;
 /** Derniere erreur de la voix Piper (affichee pour aider au diagnostic). */
 export function getLastPiperError(): string | null { return lastPiperError; }
 
-export function ttsCancel(): void {
+/** keepPrefetched : garde les pre-syntheses Piper (demarrage d'une lecture). */
+export function ttsCancel(keepPrefetched = false): void {
   cancelPendingNeural();
-  try { cancelAllSynthesis(); } catch { /* moteur jamais charge */ }
+  try { cancelAllSynthesis(keepPrefetched); } catch { /* moteur jamais charge */ }
   stopCurrentAudio();
   if (isNative()) { try { TextToSpeech.stop(); } catch { /* ignore */ } return; }
   if (webSpeechAvailable()) { try { window.speechSynthesis.cancel(); } catch { /* ignore */ } }
