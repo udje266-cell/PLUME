@@ -57,6 +57,7 @@ import { ReaderPrefs, DEFAULT_READER_PREFS, sanitizeReaderPrefs, resolveTheme, f
 import ReaderSettingsSheet from './ReaderSettingsSheet';
 import { chapterMinutes, formatMinutes } from '../utils/readingTime';
 import { spatializeElement, makeOrbitPanner, type SpatialHandle } from '../utils/spatialAudio';
+import { loadFeatures } from '../utils/features';
 import { ttsSupported, loadVoices, pickFrenchVoice, speakText, speakNeural, speakPiper, neuralTtsAvailable, unlockNeuralAudio, ttsCancel, type VoiceGender } from '../utils/tts';
 import { piperSupported } from '../utils/piper/engine';
 import { usePiperVoice } from './reader/usePiperVoice';
@@ -1314,6 +1315,8 @@ export default function ReadingView({
   const [neuralReady, setNeuralReady] = useState<boolean>(false);
   const neuralReadyRef = useRef<boolean>(false);
   useEffect(() => { neuralReadyRef.current = neuralReady; }, [neuralReady]);
+  const googleVoiceRef = useRef<boolean>(false);
+  useEffect(() => { loadFeatures().then((f) => { googleVoiceRef.current = f.googleVoice; }).catch(() => {}); }, []);
 
   useEffect(() => {
     if (!ttsSupported()) return;
@@ -1403,18 +1406,34 @@ export default function ReadingView({
           });
         }).catch(() => { if (alive()) nativeSpeak(); });
       };
-      if (neuralReadyRef.current) {
-        // Voix serveur « premium » ; repli sur Piper puis la voix du telephone
-        // si ce passage echoue (quota epuise, reseau...).
-        speakNeural(text, {
-          rate: speechRateRef.current,
-          storyLang: voiceLang,
-          gender: voiceGenderRef.current,
-          onend: guardedEnd(Date.now()),
-          onerror: () => { if (alive()) deviceSpeak(); },
-        });
+      const serverSpeak = (onFail: () => void) => speakNeural(text, {
+        rate: speechRateRef.current,
+        storyLang: voiceLang,
+        gender: voiceGenderRef.current,
+        onend: guardedEnd(Date.now()),
+        onerror: () => { if (alive()) onFail(); },
+      });
+      // Ordre : voix Google (quota genereux) > voix Piper deja telechargee
+      // (gratuite, illimitee) > ElevenLabs (petit quota) > voix du telephone.
+      if (neuralReadyRef.current && googleVoiceRef.current) {
+        serverSpeak(deviceSpeak);
       } else {
-        deviceSpeak();
+        resolvePiperVoice(voiceLang, voiceGenderRef.current).then((piperVoice) => {
+          if (!alive()) return;
+          if (piperVoice) {
+            speakPiper(text, {
+              piperVoice,
+              rate: speechRateRef.current,
+              nextText: chapParas[i + 1]?.text,
+              onend: guardedEnd(Date.now()),
+              onerror: () => { if (alive()) nativeSpeak(); },
+            });
+          } else if (neuralReadyRef.current) {
+            serverSpeak(nativeSpeak);
+          } else {
+            nativeSpeak();
+          }
+        }).catch(() => { if (alive()) (neuralReadyRef.current ? serverSpeak(nativeSpeak) : nativeSpeak()); });
       }
     };
     speakOne(startIdx);

@@ -1845,6 +1845,8 @@ export async function createServerInstance() {
       aiReco: AI_RECO_ENABLED,
       neuralVoice: NATURAL_VOICE,
       naturalVoice: NATURAL_VOICE,
+      // Voix Google configuree : prioritaire sur la voix Piper de l'appareil.
+      googleVoice: googleTts.enabled,
     });
   });
   // Voix : si ELEVENLABS_VOICE_ID est fourni, on l'utilise. SINON on resout

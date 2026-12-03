@@ -9,6 +9,7 @@ export type Features = {
   neuralVoice: boolean;
   /** Voix naturelle serveur (Google Cloud TTS ou ElevenLabs). */
   naturalVoice: boolean;
+  googleVoice: boolean;
 };
 
 export const DEFAULT_FEATURES: Features = Object.freeze({
@@ -17,6 +18,7 @@ export const DEFAULT_FEATURES: Features = Object.freeze({
   aiReco: false,
   neuralVoice: false,
   naturalVoice: false,
+  googleVoice: false,
 });
 
 let cached: Features | null = null;
@@ -30,6 +32,7 @@ function parseFeatures(data: unknown): Features {
     aiReco: d.aiReco === true,
     neuralVoice: d.neuralVoice === true,
     naturalVoice: d.naturalVoice === true || d.neuralVoice === true,
+    googleVoice: d.googleVoice === true,
   };
 }
 
