@@ -11,7 +11,8 @@
     "cardSaveFailed": "Die PlumeCard konnte nicht gespeichert werden. Versuch es gleich noch einmal.",
     "quoteCopied": "Zitat in die Zwischenablage kopiert!",
     "copyFailed": "Zitat konnte nicht kopiert werden.",
-    "syncFailed": "Aktion nicht gespeichert (Verbindung?). Versuch es erneut."
+    "syncFailed": "Aktion nicht gespeichert (Verbindung?). Versuch es erneut.",
+    "piperFailed": "PLUME-Stimme nicht verfügbar ({{reason}}): Telefonstimme wird verwendet."
   },
   "card": {
     "watermark": "PLUME • ZITAT AUS DEM ARCHIPEL",

@@ -11,7 +11,8 @@
     "cardSaveFailed": "Impossible d'enregistrer la PlumeCard. Réessaie dans un instant.",
     "quoteCopied": "Citation copiée dans le presse-papiers !",
     "copyFailed": "Impossible de copier la citation.",
-    "syncFailed": "Action non enregistrée (connexion ?). Réessaie."
+    "syncFailed": "Action non enregistrée (connexion ?). Réessaie.",
+    "piperFailed": "Voix PLUME indisponible ({{reason}}) : voix du téléphone utilisée."
   },
   "card": {
     "watermark": "PLUME • CITATION D'ARCHIPEL",

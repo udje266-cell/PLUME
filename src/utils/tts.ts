@@ -12,6 +12,7 @@
 import { Capacitor } from '@capacitor/core';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { authHeaders } from './auth';
+import { reportClientError } from './reportError';
 import { cancelAllSynthesis, prefetch as piperPrefetch, synthesize as piperSynthesize } from './piper/engine';
 import type { PiperVoice } from './piper/voices';
 
@@ -299,8 +300,18 @@ export function speakPiper(text: string, opts: PiperOpts): void {
   const generation = ++neuralGeneration;
   const isStale = () => generation !== neuralGeneration;
 
+  // Garde-fou : si la synthese ne repond pas (moteur bloque sur l'appareil),
+  // on bascule sur la voix du telephone au lieu de rester muet.
+  const timer = setTimeout(() => {
+    if (isStale() || settled) return;
+    lastPiperError = 'timeout';
+    reportClientError(new Error('piper timeout'), 'piper');
+    finishErr();
+  }, PIPER_TIMEOUT_MS);
   piperSynthesize(opts.piperVoice, text, rate)
     .then((blob) => {
+      clearTimeout(timer);
+      if (settled) return;
       if (isStale() || !blob) return;
       if (opts.nextText) piperPrefetch(opts.piperVoice, opts.nextText, rate);
       const url = URL.createObjectURL(blob);
@@ -312,11 +323,21 @@ export function speakPiper(text: string, opts: PiperOpts): void {
       currentAudio = audio;
       const cleanup = () => { try { URL.revokeObjectURL(url); } catch { /* ignore */ } if (currentAudio === audio) currentAudio = null; };
       audio.onended = () => { cleanup(); if (!isStale()) finishEnd(); };
-      audio.onerror = () => { cleanup(); if (!isStale()) finishErr(); };
-      audio.play().catch(() => { cleanup(); if (!isStale()) finishErr(); });
+      audio.onerror = () => { cleanup(); lastPiperError = 'audio'; if (!isStale()) finishErr(); };
+      audio.play().catch((e) => { cleanup(); lastPiperError = 'play: ' + String(e?.name || e); if (!isStale()) finishErr(); });
     })
-    .catch(() => { if (!isStale()) finishErr(); });
+    .catch((e) => {
+      clearTimeout(timer);
+      lastPiperError = String(e?.message || e);
+      reportClientError(e, 'piper');
+      if (!isStale()) finishErr();
+    });
 }
+
+const PIPER_TIMEOUT_MS = 25_000;
+let lastPiperError: string | null = null;
+/** Derniere erreur de la voix Piper (affichee pour aider au diagnostic). */
+export function getLastPiperError(): string | null { return lastPiperError; }
 
 export function ttsCancel(): void {
   cancelPendingNeural();

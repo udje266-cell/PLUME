@@ -11,7 +11,8 @@
     "cardSaveFailed": "Não foi possível salvar o PlumeCard. Tente novamente em instantes.",
     "quoteCopied": "Citação copiada para a área de transferência!",
     "copyFailed": "Não foi possível copiar a citação.",
-    "syncFailed": "Ação não guardada (ligação?). Tenta novamente."
+    "syncFailed": "Ação não guardada (ligação?). Tenta novamente.",
+    "piperFailed": "Voz PLUME indisponível ({{reason}}): usando a voz do telefone."
   },
   "card": {
     "watermark": "PLUME • CITAÇÃO DO ARQUIPÉLAGO",

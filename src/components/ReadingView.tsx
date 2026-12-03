@@ -58,7 +58,7 @@ import ReaderSettingsSheet from './ReaderSettingsSheet';
 import { chapterMinutes, formatMinutes } from '../utils/readingTime';
 import { spatializeElement, makeOrbitPanner, type SpatialHandle } from '../utils/spatialAudio';
 import { loadFeatures } from '../utils/features';
-import { ttsSupported, loadVoices, pickFrenchVoice, speakText, speakNeural, speakPiper, neuralTtsAvailable, unlockNeuralAudio, ttsCancel, type VoiceGender } from '../utils/tts';
+import { ttsSupported, loadVoices, pickFrenchVoice, speakText, speakNeural, speakPiper, getLastPiperError, neuralTtsAvailable, unlockNeuralAudio, ttsCancel, type VoiceGender } from '../utils/tts';
 import { piperSupported } from '../utils/piper/engine';
 import { usePiperVoice } from './reader/usePiperVoice';
 import PiperDownloadBanner from './reader/PiperDownloadBanner';
@@ -1316,6 +1316,7 @@ export default function ReadingView({
   const neuralReadyRef = useRef<boolean>(false);
   useEffect(() => { neuralReadyRef.current = neuralReady; }, [neuralReady]);
   const googleVoiceRef = useRef<boolean>(false);
+  const piperFailToastRef = useRef<boolean>(false);
   useEffect(() => { loadFeatures().then((f) => { googleVoiceRef.current = f.googleVoice; }).catch(() => {}); }, []);
 
   useEffect(() => {
@@ -1426,7 +1427,14 @@ export default function ReadingView({
               rate: speechRateRef.current,
               nextText: chapParas[i + 1]?.text,
               onend: guardedEnd(Date.now()),
-              onerror: () => { if (alive()) nativeSpeak(); },
+              onerror: () => {
+                if (!alive()) return;
+                if (!piperFailToastRef.current) {
+                  piperFailToastRef.current = true;
+                  showToast(t('toast.piperFailed', { reason: getLastPiperError() || '?' }));
+                }
+                nativeSpeak();
+              },
             });
           } else if (neuralReadyRef.current) {
             serverSpeak(nativeSpeak);

@@ -11,7 +11,8 @@
     "cardSaveFailed": "Couldn't save the PlumeCard. Try again in a moment.",
     "quoteCopied": "Quote copied to clipboard!",
     "copyFailed": "Couldn't copy the quote.",
-    "syncFailed": "Action not saved (connection?). Try again."
+    "syncFailed": "Action not saved (connection?). Try again.",
+    "piperFailed": "PLUME voice unavailable ({{reason}}): using the phone voice."
   },
   "card": {
     "watermark": "PLUME • ARCHIPELAGO QUOTE",
