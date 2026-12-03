@@ -17,7 +17,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+      // Seulement les anciennes coquilles : les voix Piper (plume-piper-*) et
+      // autres caches de l'app doivent survivre aux mises a jour du SW.
+      await Promise.all(keys.filter((k) => k.startsWith('plume-shell-') && k !== CACHE).map((k) => caches.delete(k)));
       await self.clients.claim();
     })(),
   );
