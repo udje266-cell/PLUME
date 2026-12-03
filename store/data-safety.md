@@ -7,7 +7,7 @@ Déduites de `prisma/schema.prisma`, `server.ts`, `src/utils/` et `src/content/p
 | Question | Réponse |
 |---|---|
 | L'application collecte-t-elle ou partage-t-elle des données utilisateur des types requis ? | **Oui** |
-| Toutes les données collectées sont-elles chiffrées en transit ? | **Oui** (HTTPS/TLS vers le serveur Render, WSS pour Socket.io, HTTPS vers Cloudinary, Brevo, Google, ElevenLabs) |
+| Toutes les données collectées sont-elles chiffrées en transit ? | **Oui** (HTTPS/TLS vers le serveur Render, WSS pour Socket.io, HTTPS vers Cloudinary, Brevo, Google, Google Cloud TTS, ElevenLabs) |
 | Fournissez-vous un moyen de demander la suppression des données ? | **Oui** : dans l'app (Paramètres > Données > Supprimer mon compte, aussi dans Paramètres > Compte). URL web : https://plume-app-fudd.onrender.com/delete-account.html |
 | Comptes : l'app permet-elle de créer un compte ? | Oui (e-mail + mot de passe avec code de vérification, ou « Continuer avec Google ») |
 | Export des données | Oui, dans l'app (Paramètres > Données > Exporter, endpoint `/api/me/export`, fichier JSON) — à mentionner dans la politique, pas une question du formulaire. |
@@ -16,7 +16,7 @@ Déduites de `prisma/schema.prisma`, `server.ts`, `src/utils/` et `src/content/p
 
 ## 2. Données collectées
 
-« Collectée » = transmise hors de l'appareil. « Partagée » = transmise à un **tiers** autre qu'un sous-traitant agissant pour nous (Google considère que les sous-traitants — Render, Neon, Cloudinary, Brevo, FCM, ElevenLabs, GitHub — ne constituent **pas** un partage). Aucune donnée n'est vendue ni utilisée pour de la publicité.
+« Collectée » = transmise hors de l'appareil. « Partagée » = transmise à un **tiers** autre qu'un sous-traitant agissant pour nous (Google considère que les sous-traitants — Render, Neon, Cloudinary, Brevo, FCM, Google Cloud TTS, ElevenLabs, GitHub — ne constituent **pas** un partage). Aucune donnée n'est vendue ni utilisée pour de la publicité.
 
 | Catégorie Google | Type | Collectée | Partagée | Facultative ? | Finalités |
 |---|---|---|---|---|---|
@@ -40,7 +40,7 @@ Déduites de `prisma/schema.prisma`, `server.ts`, `src/utils/` et `src/content/p
 
 **Appels vocaux** : audio transmis en WebRTC entre participants (pair-à-pair, chiffré DTLS-SRTP), non enregistré par le serveur → pas une collecte au sens de Google ; le flux peut transiter par un relais TURN sans stockage.
 
-**Synthèse vocale (ElevenLabs : ACTIVE en production)** : avec la voix de l'appareil, rien n'est envoyé. Quand l'utilisateur choisit la **voix naturelle**, le texte du chapitre écouté est envoyé par notre serveur à ElevenLabs (sous-traitant, États-Unis) pour générer l'audio ; aucune donnée de compte n'est transmise. Il s'agit du contenu de l'histoire (publié par l'auteur), traité par un sous-traitant → pas un « partage » au sens de Google. Si le chapitre lu est un brouillon de l'utilisateur lui-même, cocher par prudence « Autre contenu généré par l'utilisateur » : collecté, **non partagé** (sous-traitant), finalité Fonctionnalité — déjà le cas dans le tableau. La politique de confidentialité le décrit (section 5).
+**Synthèse vocale (Google Cloud Text-to-Speech en principal, ElevenLabs en secours)** : avec la voix de l'appareil, rien n'est envoyé. Quand l'utilisateur choisit la **voix naturelle**, le texte du chapitre écouté est envoyé par notre serveur à Google Cloud TTS (ou, à défaut, ElevenLabs ; sous-traitants, États-Unis), l'audio étant ensuite mis en cache côté serveur, pour générer l'audio ; aucune donnée de compte n'est transmise. Il s'agit du contenu de l'histoire (publié par l'auteur), traité par un sous-traitant → pas un « partage » au sens de Google. Si le chapitre lu est un brouillon de l'utilisateur lui-même, cocher par prudence « Autre contenu généré par l'utilisateur » : collecté, **non partagé** (sous-traitant), finalité Fonctionnalité — déjà le cas dans le tableau. La politique de confidentialité le décrit (section 5).
 
 **Fonctions IA** (assistant d'écriture, traduction automatique, analyse de recommandations) : **désactivées** (`AI_*_ENABLED` absentes). Si elles sont réactivées un jour, le texte soumis partira chez DeepSeek/Google → mettre à jour ce formulaire (« Autre contenu généré par l'utilisateur » : **partagé**).
 
@@ -59,6 +59,7 @@ Déduites de `prisma/schema.prisma`, `server.ts`, `src/utils/` et `src/content/p
 ## 5. À vérifier avant d'envoyer
 - [x] Éditeur (D. Group, Abidjan, Côte d'Ivoire) et contact (udje266@gmail.com) renseignés dans la politique.
 - [x] ElevenLabs actif en production : déclaré ci-dessus et dans la politique.
+- [x] Google Cloud Text-to-Speech (voix naturelle principale) : déclaré ci-dessus et dans la politique.
 - [ ] Confirmer que les variables `AI_*_ENABLED` sont bien absentes en production.
 - [ ] Confirmer la région de la base Neon (la politique dit « Union européenne »).
 - [ ] Faire relire la politique et les CGU par un juriste.

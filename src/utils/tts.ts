@@ -105,6 +105,14 @@ interface SpeakOpts {
   onerror?: () => void;
 }
 
+export type VoiceGender = 'female' | 'male';
+
+interface NeuralOpts extends SpeakOpts {
+  /** Langue de l'oeuvre (fr, en, es, pt, ar, de) : choisit la voix serveur. */
+  storyLang?: string;
+  gender?: VoiceGender;
+}
+
 // Lit UN passage. Garantit qu'au plus un des callbacks (onend / onerror) est
 // appelé, pour éviter un double avancement de paragraphe.
 export function speakText(text: string, opts: SpeakOpts): void {
@@ -215,7 +223,7 @@ function stopCurrentAudio() {
 
 // Lit UN passage avec la voix neuronale. En cas d'echec -> onerror (l'appelant
 // bascule sur la voix native pour ce passage).
-export function speakNeural(text: string, opts: SpeakOpts): void {
+export function speakNeural(text: string, opts: NeuralOpts): void {
   let settled = false;
   const finishEnd = () => { if (!settled) { settled = true; opts.onend?.(); } };
   const finishErr = () => { if (!settled) { settled = true; (opts.onerror || opts.onend)?.(); } };
@@ -231,15 +239,15 @@ export function speakNeural(text: string, opts: SpeakOpts): void {
   fetch('/api/tts', {
     method: 'POST',
     headers: { ...authHeaders(), 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-    body: JSON.stringify({ text }),
+    body: JSON.stringify({ text, lang: opts.storyLang || 'fr', gender: opts.gender === 'male' ? 'male' : 'female' }),
     signal: controller?.signal,
   })
     .then(async (res) => {
       if (isStale()) return;
       if (!res.ok) {
-        // 401/402/429 = cle invalide / quota epuise : on desactive le neuronal
+        // 503 = aucune voix naturelle ; 401/402/429 = cle invalide / quota epuise : on desactive le neuronal
         // pour le reste de la session (repli natif).
-        if ([401, 402, 429].includes(res.status)) disableNeuralForSession();
+        if ([401, 402, 429, 503].includes(res.status)) disableNeuralForSession();
         throw new Error('tts ' + res.status);
       }
       const blob = await res.blob();

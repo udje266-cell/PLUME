@@ -14,6 +14,8 @@ import { Server } from 'socket.io';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { prisma } from './src/server/prisma';
+import { createGoogleTts, normalizeFamily, normalizeGender, normalizeTtsLang, parseMonthlyLimit } from './src/server/googleTts';
+import { createPrismaTtsStore, parseCacheMaxBytes } from './src/server/ttsStore';
 import { Prisma } from '@prisma/client';
 import { normalizeStoryLanguage, isTranslationLanguage, type TranslationLanguage } from './src/utils/storyLanguage';
 import { chapterContentHash, splitIntoChunks, preserveEdgeWhitespace, translationSystemPrompt, cleanModelOutput } from './src/server/translation';
@@ -1823,6 +1825,16 @@ export async function createServerInstance() {
   // ─────────────────────────────────────────────────────────────────────────
   const ELEVEN_KEY = process.env.ELEVENLABS_API_KEY || '';
   const ELEVEN_MODEL = process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2';
+  // Voix naturelle PRINCIPALE : Google Cloud TTS (cle GOOGLE_TTS_API_KEY,
+  // quota mensuel en base, cache durable Postgres). Voir docs/VOIX.md.
+  const googleTts = createGoogleTts({
+    apiKey: process.env.GOOGLE_TTS_API_KEY || '',
+    monthlyCharLimit: parseMonthlyLimit(process.env.GOOGLE_TTS_MONTHLY_CHAR_LIMIT ?? ''),
+    family: normalizeFamily(process.env.GOOGLE_TTS_VOICE_FAMILY),
+    store: createPrismaTtsStore(prisma, parseCacheMaxBytes(process.env.TTS_CACHE_MAX_MB)),
+    fetchImpl: (url, init) => fetch(url, init),
+  });
+  const NATURAL_VOICE = googleTts.enabled || !!ELEVEN_KEY;
 
   // Fonctions disponibles (public) : le client masque les UI IA desactivees.
   app.get('/api/features', (_req, res) => {
@@ -1830,7 +1842,8 @@ export async function createServerInstance() {
       aiAssist: AI_ASSIST_ENABLED,
       aiTranslation: AI_TRANSLATION_ENABLED,
       aiReco: AI_RECO_ENABLED,
-      neuralVoice: !!ELEVEN_KEY,
+      neuralVoice: NATURAL_VOICE,
+      naturalVoice: NATURAL_VOICE,
     });
   });
   // Voix : si ELEVENLABS_VOICE_ID est fourni, on l'utilise. SINON on resout
@@ -1866,7 +1879,8 @@ export async function createServerInstance() {
     resolvedVoiceId = DEFAULT_FREE_VOICE;
     return resolvedVoiceId;
   };
-  const TTS_MAX_CHARS = 2000; // borne par requete (protege le quota)
+  const TTS_MAX_CHARS = 2000; // borne par requete ElevenLabs (protege le quota)
+  const GOOGLE_TTS_MAX_CHARS = 6000; // un paragraphe ; decoupe < 5000 octets cote Google
   // Cache LRU minimal en memoire (borne a ~200 passages).
   const ttsCache = new Map<string, Buffer>();
   const TTS_CACHE_MAX = 200;
@@ -1902,7 +1916,7 @@ export async function createServerInstance() {
   };
   app.get('/api/tts/health', ttsProbeGuard, async (req: any, res) => {
     if (String(req.query?.probe || '') !== '1' || !ELEVEN_KEY) {
-      return res.json({ available: !!ELEVEN_KEY });
+      return res.json({ available: NATURAL_VOICE });
     }
     try {
       const rawVoice = typeof req.query?.voice === 'string' ? req.query.voice : '';
@@ -1926,10 +1940,29 @@ export async function createServerInstance() {
 
   app.post('/api/tts', requireAuth, ttsLimiter, async (req: any, res) => {
     try {
-      if (!ELEVEN_KEY) return res.status(503).json({ error: 'Voix neuronale non configurée.' });
       const raw = typeof req.body?.text === 'string' ? req.body.text : '';
-      const text = raw.trim().slice(0, TTS_MAX_CHARS);
-      if (!text) return res.status(400).json({ error: 'Texte vide.' });
+      const fullText = raw.trim().slice(0, GOOGLE_TTS_MAX_CHARS);
+      if (!fullText) return res.status(400).json({ error: 'Texte vide.' });
+      const lang = normalizeTtsLang(req.body?.lang);
+      const gender = normalizeGender(req.body?.gender);
+
+      // 1) Google (si cle et quota mensuel non atteint).
+      if (googleTts.enabled) {
+        try {
+          const g = await googleTts.synthesize(fullText, lang, gender);
+          if (g.status === 'ok') {
+            res.set('Content-Type', 'audio/mpeg');
+            res.set('X-TTS-Provider', 'google');
+            res.set('X-TTS-Cache', g.cache);
+            return res.send(g.audio);
+          }
+        } catch (e) {
+          console.error('[TTS] Google', e instanceof Error ? e.message : e);
+        }
+      }
+      // 2) ElevenLabs (si cle) ; 3) sinon 503 -> voix du telephone.
+      if (!ELEVEN_KEY) return res.status(503).json({ error: 'Voix naturelle indisponible.' });
+      const text = fullText.slice(0, TTS_MAX_CHARS);
       const voiceId = await resolveVoiceId();
       if (!voiceId) return res.status(503).json({ error: 'Aucune voix disponible.' });
 

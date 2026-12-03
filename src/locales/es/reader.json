@@ -256,6 +256,9 @@
     "spatialHint": "Para cascos y auriculares.",
     "localNote": "Tus ajustes se quedan en este dispositivo, con o sin conexión.",
     "fontSmaller": "Reducir el tamaño del texto",
-    "fontLarger": "Aumentar el tamaño del texto"
+    "fontLarger": "Aumentar el tamaño del texto",
+    "voiceGender": "Voz",
+    "voiceFemale": "Femenina",
+    "voiceMale": "Masculina"
   }
 }

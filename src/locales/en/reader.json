@@ -256,6 +256,9 @@
     "spatialHint": "For headphones and earbuds.",
     "localNote": "Your settings stay on this device, online or offline.",
     "fontSmaller": "Decrease text size",
-    "fontLarger": "Increase text size"
+    "fontLarger": "Increase text size",
+    "voiceGender": "Voice",
+    "voiceFemale": "Female",
+    "voiceMale": "Male"
   }
 }

@@ -929,3 +929,25 @@ model WritingActivity {
   @@index([storyId])
   @@index([chapterId])
 }
+
+// Cache durable de la synthese vocale (voix naturelle) : un passage n'est
+// synthetise qu'une fois par (voix, texte). Cle = sha256(fournisseur|voix|texte).
+model TtsAudio {
+  key        String   @id
+  voice      String
+  bytes      Int
+  audio      Bytes
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+
+  @@index([lastUsedAt])
+}
+
+// Compteur mensuel de caracteres envoyes a un fournisseur TTS (quota gratuit).
+model TtsUsage {
+  provider String
+  month    String
+  chars    Int    @default(0)
+
+  @@id([provider, month])
+}

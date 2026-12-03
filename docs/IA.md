@@ -21,4 +21,5 @@ route répond `503 { error, unavailable: true, disabled: true }`.
 
 Le client lit `GET /api/features` (`src/utils/features.ts`, hook `useFeatures()`)
 et masque les interfaces correspondantes. Les outils d'écriture locaux, les
-recommandations sans IA et la voix ElevenLabs (`neuralVoice`) ne sont pas concernés.
+recommandations sans IA et la voix naturelle (`naturalVoice`/`neuralVoice` : Google Cloud TTS puis ElevenLabs,
+voir [VOIX.md](VOIX.md)) ne sont pas concernés.

@@ -256,6 +256,9 @@
     "spatialHint": "Para fones de ouvido.",
     "localNote": "Seus ajustes ficam neste aparelho, online ou offline.",
     "fontSmaller": "Diminuir o tamanho do texto",
-    "fontLarger": "Aumentar o tamanho do texto"
+    "fontLarger": "Aumentar o tamanho do texto",
+    "voiceGender": "Voz",
+    "voiceFemale": "Feminina",
+    "voiceMale": "Masculina"
   }
 }

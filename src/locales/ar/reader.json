@@ -256,6 +256,9 @@
     "spatialHint": "للسماعات الرأسية والأذنية.",
     "localNote": "تبقى إعداداتك على هذا الجهاز، متصلًا أو دون اتصال.",
     "fontSmaller": "تصغير حجم النص",
-    "fontLarger": "تكبير حجم النص"
+    "fontLarger": "تكبير حجم النص",
+    "voiceGender": "الصوت",
+    "voiceFemale": "أنثوي",
+    "voiceMale": "ذكوري"
   }
 }

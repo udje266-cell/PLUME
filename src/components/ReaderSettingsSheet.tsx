@@ -32,6 +32,8 @@ interface Props {
   setAudiobookEnabled: (v: boolean) => void;
   speechRate: number;
   setSpeechRate: (v: number) => void;
+  voiceGender: 'female' | 'male';
+  setVoiceGender: (v: 'female' | 'male') => void;
   onImmersive: () => void;
 }
 
@@ -209,7 +211,9 @@ export default function ReaderSettingsSheet(p: Props) {
           <Section T={T} title={t('settings.audioSection')}>
             <Toggle T={T} on={p.audiobookEnabled} onClick={() => p.setAudiobookEnabled(!p.audiobookEnabled)} icon={<Headphones className="w-4 h-4" />} label={t('audio.audiobook')} hint={t('settings.audiobookHint')} />
             {p.audiobookEnabled && (
-              <div className="mt-1 mb-3"><Seg T={T} options={SPEECH_RATES.map((r) => [String(r), `${formatNumber(r)}×`] as [string, string])} value={String(p.speechRate) as any} onChange={(v) => p.setSpeechRate(Number(v))} /></div>
+              <div className="mt-1 mb-3"><Seg T={T} options={SPEECH_RATES.map((r) => [String(r), `${formatNumber(r)}×`] as [string, string])} value={String(p.speechRate) as any} onChange={(v) => p.setSpeechRate(Number(v))} />
+                <p className="text-[12px] font-bold mt-3 mb-2" style={{ color: T.muted }}>{t('settings.voiceGender')}</p>
+                <Seg T={T} options={[['female', t('settings.voiceFemale')], ['male', t('settings.voiceMale')]]} value={p.voiceGender} onChange={p.setVoiceGender} /></div>
             )}
             <p className="text-[12px] mt-2 mb-2 flex items-center gap-1.5" style={{ color: T.muted }}><Volume2 className="w-3.5 h-3.5" /> {t('settings.soundscape')}</p>
             <div className="grid grid-cols-4 gap-2">

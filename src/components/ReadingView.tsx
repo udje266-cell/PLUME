@@ -57,7 +57,7 @@ import { ReaderPrefs, DEFAULT_READER_PREFS, sanitizeReaderPrefs, resolveTheme, f
 import ReaderSettingsSheet from './ReaderSettingsSheet';
 import { chapterMinutes, formatMinutes } from '../utils/readingTime';
 import { spatializeElement, makeOrbitPanner, type SpatialHandle } from '../utils/spatialAudio';
-import { ttsSupported, loadVoices, pickFrenchVoice, speakText, speakNeural, neuralTtsAvailable, unlockNeuralAudio, ttsCancel } from '../utils/tts';
+import { ttsSupported, loadVoices, pickFrenchVoice, speakText, speakNeural, neuralTtsAvailable, unlockNeuralAudio, ttsCancel, type VoiceGender } from '../utils/tts';
 import { trackEvent, flushEvents } from '../utils/telemetry';
 import SimilarStories from './SimilarStories';
 import { useTranslation } from 'react-i18next';
@@ -506,9 +506,10 @@ export default function ReadingView({
   // Lecteur audio replie en une petite pastille (pour ne pas encombrer l'ecran).
   const [audioMini, setAudioMini] = useState<boolean>(typeof rawSaved.audioMini === 'boolean' ? rawSaved.audioMini : true);
   const [speechRate, setSpeechRate] = useState<number>(Number.isFinite(Number(rawSaved.speechRate)) ? Math.min(2, Math.max(0.5, Number(rawSaved.speechRate))) : 1);
+  const [voiceGender, setVoiceGender] = useState<VoiceGender>(rawSaved.voiceGender === 'male' ? 'male' : 'female');
   useEffect(() => {
-    try { localStorage.setItem(readingPrefsKey, JSON.stringify({ ...prefs, audiobookEnabled, audioMini, speechRate })); } catch { /* plein */ }
-  }, [prefs, audiobookEnabled, audioMini, speechRate, readingPrefsKey]);
+    try { localStorage.setItem(readingPrefsKey, JSON.stringify({ ...prefs, audiobookEnabled, audioMini, speechRate, voiceGender })); } catch { /* plein */ }
+  }, [prefs, audiobookEnabled, audioMini, speechRate, voiceGender, readingPrefsKey]);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   
   // Interactive Custom controls
@@ -1302,6 +1303,8 @@ export default function ReadingView({
   const frVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
   const speechRateRef = useRef<number>(speechRate);
   useEffect(() => { speechRateRef.current = speechRate; }, [speechRate]);
+  const voiceGenderRef = useRef<VoiceGender>(voiceGender);
+  useEffect(() => { voiceGenderRef.current = voiceGender; }, [voiceGender]);
   // Voix neuronale « premium » (ElevenLabs) disponible cote serveur ?
   const [neuralReady, setNeuralReady] = useState<boolean>(false);
   const neuralReadyRef = useRef<boolean>(false);
@@ -1380,11 +1383,13 @@ export default function ReadingView({
         onend: guardedEnd(Date.now()),
         onerror: () => { if (alive()) failAudiobook(); },
       });
-      if (neuralReadyRef.current && voiceLang === 'fr') {
+      if (neuralReadyRef.current) {
         // Voix neuronale « premium » ; repli automatique sur la voix native si
         // ce passage echoue (quota epuise, reseau...).
         speakNeural(text, {
           rate: speechRateRef.current,
+          storyLang: voiceLang,
+          gender: voiceGenderRef.current,
           onend: guardedEnd(Date.now()),
           onerror: () => { if (alive()) nativeSpeak(); },
         });
@@ -2232,6 +2237,8 @@ export default function ReadingView({
         setAudiobookEnabled={setAudiobookEnabled}
         speechRate={speechRate}
         setSpeechRate={setSpeechRate}
+        voiceGender={voiceGender}
+        setVoiceGender={setVoiceGender}
         onImmersive={() => { setIsSettingsOpen(false); setIsImmersive(true); }}
       />
 

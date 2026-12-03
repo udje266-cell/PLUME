@@ -256,6 +256,9 @@
     "spatialHint": "Pour casque et écouteurs.",
     "localNote": "Tes réglages restent sur cet appareil, en ligne comme hors ligne.",
     "fontSmaller": "Réduire la taille du texte",
-    "fontLarger": "Agrandir la taille du texte"
+    "fontLarger": "Agrandir la taille du texte",
+    "voiceGender": "Voix",
+    "voiceFemale": "Féminine",
+    "voiceMale": "Masculine"
   }
 }

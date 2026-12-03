@@ -35,6 +35,12 @@ services:
       # Socket.io). Laisser vide en mono-instance. Voir SCALING.md.
       - key: REDIS_URL
         sync: false
+      # Voix naturelle (docs/VOIX.md). Cle API Google Cloud restreinte a
+      # l'API Text-to-Speech ; le reste a des valeurs par defaut.
+      - key: GOOGLE_TTS_API_KEY
+        sync: false
+      - key: GOOGLE_TTS_MONTHLY_CHAR_LIMIT
+        value: "900000"
       # Compte administrateur (re)créé par le seed auto au démarrage. Le seed est
       # idempotent. Définir ADMIN_PASSWORD pour activer cette création.
       - key: ADMIN_PASSWORD
