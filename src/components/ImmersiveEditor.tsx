@@ -1186,25 +1186,25 @@ export default function ImmersiveEditor({
                     <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.paragraphsDesc')}</span>
                   </span>
                 </button>
-                <button onClick={runAITypo} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
-                  <span className="w-10 h-10 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/30 text-[#7C3AED] dark:text-[#B9A2F1] flex items-center justify-center shrink-0"><Type className="w-4.5 h-4.5" /></span>
+                <button onClick={aiAssist ? runAITypo : undefined} disabled={!aiAssist} aria-disabled={!aiAssist || undefined} className={`w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] text-start transition ${aiAssist ? 'hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]' : 'opacity-50 cursor-not-allowed'}`}>
+                  <span className="w-10 h-10 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/30 text-[#7C3AED] dark:text-[#B9A2F1] flex items-center justify-center shrink-0">{aiAssist ? <Type className="w-4.5 h-4.5" /> : <Lock className="w-4.5 h-4.5" aria-hidden="true" />}</span>
                   <span className="min-w-0">
                     <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.typo')}</span>
-                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.typoDesc')}</span>
+                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{aiAssist ? t('ai.menu.typoDesc') : t('ai.comingSoon')}</span>
                   </span>
                 </button>
-                {titleSuggestionsAvailable && <button onClick={runAITitle} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
-                  <span className="w-10 h-10 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/30 text-[#7C3AED] dark:text-[#B9A2F1] flex items-center justify-center shrink-0"><Tag className="w-4.5 h-4.5" /></span>
+                {titleSuggestionsAvailable && <button onClick={aiAssist ? runAITitle : undefined} disabled={!aiAssist} aria-disabled={!aiAssist || undefined} className={`w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] text-start transition ${aiAssist ? 'hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]' : 'opacity-50 cursor-not-allowed'}`}>
+                  <span className="w-10 h-10 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/30 text-[#7C3AED] dark:text-[#B9A2F1] flex items-center justify-center shrink-0">{aiAssist ? <Tag className="w-4.5 h-4.5" /> : <Lock className="w-4.5 h-4.5" aria-hidden="true" />}</span>
                   <span className="min-w-0">
                     <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.title')}</span>
-                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.titleDesc')}</span>
+                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{aiAssist ? t('ai.menu.titleDesc') : t('ai.comingSoon')}</span>
                   </span>
                 </button>}
-                <button onClick={runAnalyze} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
-                  <span className="w-10 h-10 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/30 text-[#7C3AED] dark:text-[#B9A2F1] flex items-center justify-center shrink-0"><Wand2 className="w-4.5 h-4.5" /></span>
+                <button onClick={aiAssist ? runAnalyze : undefined} disabled={!aiAssist} aria-disabled={!aiAssist || undefined} className={`w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] text-start transition ${aiAssist ? 'hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]' : 'opacity-50 cursor-not-allowed'}`}>
+                  <span className="w-10 h-10 rounded-full bg-[#EBE4FB] dark:bg-[#7C3AED]/30 text-[#7C3AED] dark:text-[#B9A2F1] flex items-center justify-center shrink-0">{aiAssist ? <Wand2 className="w-4.5 h-4.5" /> : <Lock className="w-4.5 h-4.5" aria-hidden="true" />}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.analyze')}</span>
-                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.analyzeDesc')}</span>
+                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{aiAssist ? t('ai.menu.analyzeDesc') : t('ai.comingSoon')}</span>
                   </span>
                 </button>
                 <button onClick={runSummary} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
