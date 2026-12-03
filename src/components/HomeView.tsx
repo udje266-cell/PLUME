@@ -282,7 +282,21 @@ export default function HomeView({
   return (
     <div className="home-redesign mx-auto w-full max-w-6xl px-[18px] pt-2 pb-8 text-[#241A14] dark:text-[#F1E8DA] sm:px-7 lg:px-10 lg:pt-7 text-start">
       <header className="mb-5">
-        <p className="plume-hand -rotate-2 origin-left rtl:origin-right text-[24px] leading-none text-[#7C3AED] dark:text-[#B9A2F1]">{t(`greeting.${GREETING_KEYS[greeting.message] ?? 'evening'}`, { name: currentUser.username.replace(/^@/, '').split(' ')[0] })}</p>
+        {(() => {
+          // Salutation en noir (jour) / blanc (nuit) ; seul le prénom reste violet.
+          const firstName = currentUser.username.replace(/^@/, '').split(' ')[0];
+          const full = t(`greeting.${GREETING_KEYS[greeting.message] ?? 'evening'}`, { name: firstName });
+          const at = firstName ? full.indexOf(firstName) : -1;
+          return (
+            <p className="plume-hand -rotate-2 origin-left rtl:origin-right text-[24px] leading-none text-[#241A14] dark:text-white">
+              {at < 0 ? full : (<>
+                {full.slice(0, at)}
+                <span className="text-[#7C3AED] dark:text-[#B9A2F1]">{firstName}</span>
+                {full.slice(at + firstName.length)}
+              </>)}
+            </p>
+          );
+        })()}
         <h1 className="mt-0.5 font-serif text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1] sm:text-[30px]">{t('header.title')}</h1>
         <form role="search" onSubmit={e => { e.preventDefault(); if (searchText.trim()) onOpenLibrary?.(searchText.trim()); }} className="relative mt-3">
           <Search className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7C3AED] dark:text-[#B9A2F1]" />
