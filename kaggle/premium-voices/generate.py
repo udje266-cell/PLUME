@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PLUME - pre-generation des voix premium (Qwen3-TTS CustomVoice + Chatterbox).
 
-Tourne sur Kaggle (GPU T4/P100) en lot : recupere les chapitres a (re)generer
+Tourne sur Google Colab ou Kaggle (GPU T4/P100) en lot : recupere les chapitres a (re)generer
 aupres du serveur PLUME, synthetise chaque paragraphe, assemble un MP3 par
 (chapitre, voix), l'envoie sur Cloudinary (upload signe) puis appelle
 /api/premium-audio/complete.
@@ -122,25 +122,61 @@ class Worker:
 
 
 # --------------------------------------------------------------------------- setup
-def read_secrets(args) -> dict:
-    keys = ["PLUME_API_URL", "PREMIUM_AUDIO_TOKEN", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"]
-    vals = {k: os.environ.get(k, "") for k in keys}
+SECRET_KEYS = ["PLUME_API_URL", "PREMIUM_AUDIO_TOKEN", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"]
+
+
+def _colab_secret_reader():
+    """Secrets Colab (panneau cle) ; None hors Colab."""
+    try:
+        from google.colab import userdata  # disponible seulement sur Colab
+    except ImportError:
+        return None
+
+    def get(name):
+        try:
+            return userdata.get(name) or ""
+        except Exception:  # noqa: BLE001 - secret absent ou acces non autorise
+            return ""
+    return get
+
+
+def _kaggle_secret_reader():
+    """Secrets Kaggle (Add-ons > Secrets) ; None hors Kaggle."""
     try:
         from kaggle_secrets import UserSecretsClient  # disponible seulement sur Kaggle
         client = UserSecretsClient()
-        for k in keys:
-            if not vals[k]:
-                try:
-                    vals[k] = client.get_secret(k)
-                except Exception:  # noqa: BLE001 - secret absent
-                    pass
-    except ImportError:
-        pass
+    except Exception:  # noqa: BLE001 - ImportError hors Kaggle
+        return None
+
+    def get(name):
+        try:
+            return client.get_secret(name) or ""
+        except Exception:  # noqa: BLE001 - secret absent
+            return ""
+    return get
+
+
+def read_secrets(args) -> dict:
+    """Ordre : Colab, Kaggle, variables d'environnement ; les options CLI priment."""
+    readers = [r for r in (_colab_secret_reader(), _kaggle_secret_reader()) if r]
+    readers.append(lambda name: os.environ.get(name, ""))
+    vals = {}
+    for k in SECRET_KEYS:
+        vals[k] = next((v for v in (r(k) for r in readers) if v), "")
     if args.api:
         vals["PLUME_API_URL"] = args.api
     if args.token:
         vals["PREMIUM_AUDIO_TOKEN"] = args.token
     return vals
+
+
+def default_workdir() -> str:
+    if os.environ.get("PLUME_WORKDIR"):
+        return os.environ["PLUME_WORKDIR"]
+    for d in ("/kaggle/working", "/content"):  # Kaggle, puis Colab
+        if os.path.isdir(d):
+            return d
+    return tempfile.gettempdir()
 
 
 def make_venv(path: str, reqs: list[str], extra_index: str | None = None) -> str:
@@ -233,6 +269,8 @@ def process(job: dict, voice: str, worker: Worker, args, s: dict) -> None:
     partial = False
     if args.dry_run and (len(paragraphs) > 1 or len(paragraphs[0]) > 200):
         paragraphs, partial = [paragraphs[0][:200]], True
+    t0 = time.time()
+    log(f"chapitre {job['chapterId']} | voix {voice} | {len(paragraphs)} paragraphe(s)...")
     with tempfile.TemporaryDirectory() as tmp:
         wavs = []
         for i, text in enumerate(paragraphs):
@@ -255,7 +293,7 @@ def process(job: dict, voice: str, worker: Worker, args, s: dict) -> None:
     api_call("POST", s, "/api/premium-audio/complete", json={
         "chapterId": job["chapterId"], "voice": voice, "lang": job["lang"], "contentHash": job["contentHash"],
         "url": url, "durationSec": round(duration, 3), "paragraphOffsets": offsets})
-    log(f"OK {job['chapterId']} {voice} {duration:.1f}s -> {url}")
+    log(f"OK {job['chapterId']} {voice} {duration:.1f}s audio (genere en {time.time() - t0:.0f}s) -> {url}")
 
 
 def main() -> int:
@@ -301,7 +339,7 @@ def main() -> int:
 
     pys = {"qwen": args.qwen_python or sys.executable, "chatterbox": args.chatterbox_python or sys.executable}
     if not args.skip_install:
-        pys.update(install(engines, os.environ.get("PLUME_WORKDIR", "/kaggle/working" if os.path.isdir("/kaggle") else tempfile.gettempdir())))
+        pys.update(install(engines, default_workdir()))
 
     workers: dict[str, Worker] = {}
     done = failed = 0

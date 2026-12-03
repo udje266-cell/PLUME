@@ -1,12 +1,14 @@
-# Lance chaque jour le lot de generation des voix premium sur Kaggle (GPU gratuit).
+# Lance (manuellement) le lot de generation des voix premium sur Kaggle (GPU gratuit).
 # Secret GitHub requis : KAGGLE_API_TOKEN (nouveau jeton « KGAT_… »), ou a defaut
 # l'ancien couple KAGGLE_USERNAME + KAGGLE_KEY (jamais dans le code).
 # Variable GitHub optionnelle : KAGGLE_USERNAME (sinon « urieldj »).
 name: Voix premium (Kaggle)
 
+# Le lot tourne desormais a la main sur Google Colab (colab/plume_premium_voices.ipynb).
+# Cron desactive pour ne pas consommer de quota ; lancement manuel toujours possible.
 on:
-  schedule:
-    - cron: '17 2 * * *'
+  # schedule:
+  #   - cron: '17 2 * * *'
   workflow_dispatch:
 
 permissions:

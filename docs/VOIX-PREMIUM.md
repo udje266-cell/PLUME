@@ -1,5 +1,8 @@
 # Voix premium (Ryan, Aiden, Serena, Clara) — mise en place pas à pas
 
+[![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/udje266-cell/PLUME/blob/main/colab/plume_premium_voices.ipynb)
+
+
 Les voix premium sont de très beaux modèles de synthèse vocale, trop lourds pour un
 téléphone ou pour le serveur Render. On les fait donc tourner **chaque nuit** sur
 un ordinateur à carte graphique **gratuit** de Kaggle (Google). Kaggle fabrique un
@@ -17,6 +20,38 @@ Langues : œuvres en **français** et en **anglais**.
 
 Comptez environ **30 minutes** pour tout installer. Vous n'avez rien à installer sur
 votre ordinateur : tout se fait dans le navigateur.
+
+---
+
+> **Nouveau : on utilise désormais Google Colab** (gratuit, carte graphique T4, lancé
+> à la main quand vous le souhaitez). Suivez la section **« Colab »** ci-dessous.
+> Les étapes Kaggle plus bas restent valables mais ne sont plus nécessaires.
+
+## Colab — lancer un lot pas à pas
+Préparation unique : faites d'abord les **étapes 3 et 4** plus bas (jeton PLUME + Render).
+
+1. Ouvrez le lien : **<https://colab.research.google.com/github/udje266-cell/PLUME/blob/main/colab/plume_premium_voices.ipynb>**
+   (ou cliquez sur le badge « Open in Colab » en haut). Connectez-vous avec votre compte Google.
+2. Menu **Exécution → Modifier le type d'exécution** → choisissez **T4 GPU** → **Enregistrer**.
+3. À gauche, cliquez sur l'icône 🔑 **Secrets** → **Ajouter un secret** pour chacun des 5
+   (mêmes valeurs que dans le tableau de l'étape 6) et **activez « Accès au notebook »** pour chacun :
+   `PLUME_API_URL`, `PREMIUM_AUDIO_TOKEN`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
+   Les secrets restent enregistrés dans votre compte Google : à ne faire qu'une fois.
+4. Menu **Exécution → Tout exécuter**. Si Colab affiche « Ce notebook n'a pas été créé par Google »,
+   cliquez **Exécuter quand même**.
+5. **Gardez l'onglet ouvert** (et l'ordinateur allumé, sans mise en veille) : Colab gratuit
+   coupe la session si l'onglet est inactif trop longtemps, et au plus tard vers 3-4 h.
+6. Durée : ~10 min d'installation, puis quelques minutes par chapitre et par voix. Le lot
+   s'arrête de lui-même après **3 h** (réglage `MAX_HOURS` de la cellule 4).
+7. C'est fini quand la dernière cellule (« 5. Résumé ») affiche le bilan :
+   - « ✅ Terminé : plus aucun chapitre à générer » → tout est à jour, fermez l'onglet ;
+   - « ⏸️ Durée max atteinte » → relancez plus tard (**Exécution → Tout exécuter**) pour la suite.
+
+Pendant le lot, des lignes `[plume] chapitre … | voix ryan …` puis `[plume] OK …` montrent la progression.
+Un ❌ dans les cellules 1 ou 3 indique exactement quoi corriger (GPU non choisi, secret manquant).
+
+Le workflow GitHub « Voix premium (Kaggle) » n'est plus lancé chaque nuit (cron désactivé) ;
+il reste disponible à la main (**Actions → Run workflow**) si vous revenez à Kaggle.
 
 ---
 
@@ -85,7 +120,7 @@ GitHub → dépôt PLUME → **Settings → Secrets and variables → Actions** 
 
 ## Étape 8 — Lancer manuellement
 GitHub → onglet **Actions** → **Voix premium (Kaggle)** → **Run workflow**.
-Ensuite il se lance **tout seul chaque nuit** (vers 2 h UTC).
+(Le lancement automatique chaque nuit est désactivé depuis le passage à Colab.)
 
 ## Étape 9 — Vérifier
 1. Kaggle → **Your Work → Code → plume-premium-voices** : la version tourne
