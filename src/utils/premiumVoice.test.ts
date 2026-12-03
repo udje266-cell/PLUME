@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NARRATORS, choosePlaybackMode, narratorById, narratorSampleUrl, paragraphAtTime, sanitizePremiumVoice, shouldTryPremium, timeForParagraph } from './premiumVoice';
+import { NARRATORS, choosePlaybackMode, effectivePremiumVoice, narratorById, narratorSampleUrl, paragraphAtTime, sanitizePremiumVoice, shouldTryPremium, timeForParagraph } from './premiumVoice';
 
 describe('premiumVoice', () => {
   it('sanitizes stored choice', () => {
@@ -49,5 +49,16 @@ describe('premiumVoice', () => {
     expect(narratorById('auto')).toBeUndefined();
     expect(narratorSampleUrl(NARRATORS[0], 'fr-FR')).toBe('/voices/samples/fr_qwen_ryan.mp3');
     expect(narratorSampleUrl(NARRATORS[3], 'de')).toBe('/voices/samples/en_chatterbox_default.mp3');
+  });
+});
+
+describe('effectivePremiumVoice', () => {
+  it('brings any premium or auto choice back to the standard voice when locked', () => {
+    for (const v of ['auto', 'ryan', 'aiden', 'serena', 'chatterbox_f', 'standard'] as const) {
+      expect(effectivePremiumVoice(v, false)).toBe('standard');
+    }
+  });
+  it('keeps the choice when server voices are enabled', () => {
+    expect(effectivePremiumVoice('ryan', true)).toBe('ryan');
   });
 });

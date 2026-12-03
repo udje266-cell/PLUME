@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { Lock } from 'lucide-react';
 import { useFeatures } from '../../utils/features';
 
 type Props = {
@@ -16,7 +17,7 @@ export default function TranslationConsentSwitch({ checked, onChange }: Props) {
       <div className="min-w-0">
         <p id="allow-translation-label" className="text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('author.switchLabel')}</p>
         <p id="allow-translation-help" className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] mt-0.5">{t('author.switchHelp')}</p>
-        {!aiTranslation && <p className="text-[12px] font-semibold text-[#7C3AED] dark:text-[#B9A2F1] mt-1">{t('author.comingSoon')}</p>}
+        {!aiTranslation && <p className="flex items-start gap-1 text-[12px] font-semibold text-[#7C3AED] dark:text-[#B9A2F1] mt-1"><Lock className="w-3.5 h-3.5 mt-px shrink-0" aria-hidden="true" />{t('author.comingSoon')}</p>}
       </div>
       <button
         type="button"

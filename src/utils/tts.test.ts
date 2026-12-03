@@ -2,8 +2,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => false } }));
 vi.mock('@capacitor-community/text-to-speech', () => ({ TextToSpeech: { stop: vi.fn(), speak: vi.fn() } }));
+// Voix serveur deverrouillees pour ces tests (cadenas teste a part).
+const featureState = vi.hoisted(() => ({ serverVoices: true }));
+vi.mock('./features', () => ({
+  serverVoicesUnlocked: () => featureState.serverVoices,
+  loadFeatures: () => Promise.resolve({ serverVoices: featureState.serverVoices }),
+}));
 
-import { speakNeural, ttsCancel } from './tts';
+import { neuralTtsAvailable, speakNeural, ttsCancel } from './tts';
 
 describe('speakNeural / ttsCancel', () => {
   let resolveFetch: (r: unknown) => void;
@@ -49,5 +55,27 @@ describe('speakNeural / ttsCancel', () => {
 
     // Assert
     expect(play).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('server voices locked (SERVER_VOICES_ENABLED off)', () => {
+  beforeEach(() => { featureState.serverVoices = false; });
+  afterEach(() => { featureState.serverVoices = true; vi.unstubAllGlobals(); });
+
+  it('never sends a request to /api/tts and falls back', async () => {
+    // Arrange
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const onerror = vi.fn();
+
+    // Act
+    speakNeural('Bonjour tout le monde.', { onerror });
+    const available = await neuralTtsAvailable();
+    await new Promise((r) => setTimeout(r, 0));
+
+    // Assert
+    expect(available).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(onerror).toHaveBeenCalled();
   });
 });

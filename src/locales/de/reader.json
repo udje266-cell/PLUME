@@ -294,6 +294,9 @@
     "standardActive": "Standardstimme des Geräts",
     "checking": "Aufnahme wird gesucht…",
     "uncovered": "Die Sprecher lesen Bücher auf Französisch und Englisch; hier Standardstimme.",
-    "langNote": "Sprecher gibt es für Bücher auf Französisch und Englisch. Ihre Wahl wird für das nächste Mal gespeichert."
+    "langNote": "Sprecher gibt es für Bücher auf Französisch und Englisch. Ihre Wahl wird für das nächste Mal gespeichert.",
+    "comingSoon": "Bald verfügbar",
+    "standardShort": "Standardstimme",
+    "lockedNote": "Die Erzähler kommen bald. Bis dahin liest die Standardstimme auf deinem Gerät (sonst die Stimme des Telefons)."
   }
 }

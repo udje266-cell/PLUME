@@ -17,6 +17,8 @@
     "comingSoon": "Demnächst verfügbar: Die automatische Übersetzung ist noch nicht aktiv. Deine Auswahl bleibt gespeichert."
   },
   "detail": {
-    "available": "Übersetzung verfügbar"
-  }
+    "available": "Übersetzung verfügbar",
+    "comingSoon": "Übersetzung bald verfügbar"
+  },
+  "lockedHint": "Bald verfügbar"
 }

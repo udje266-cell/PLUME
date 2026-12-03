@@ -294,6 +294,9 @@
     "standardActive": "Voix standard de l’appareil",
     "checking": "Recherche de l’enregistrement…",
     "uncovered": "Les narrateurs lisent les livres en français et en anglais ; ici, voix standard.",
-    "langNote": "Narrateurs disponibles pour les livres en français et en anglais. Choix mémorisé pour tes prochaines lectures."
+    "langNote": "Narrateurs disponibles pour les livres en français et en anglais. Choix mémorisé pour tes prochaines lectures.",
+    "comingSoon": "Bientôt disponible",
+    "standardShort": "Voix standard",
+    "lockedNote": "Les narrateurs arrivent bientôt. En attendant, la voix standard lit sur ton appareil (repli sur la voix du téléphone)."
   }
 }

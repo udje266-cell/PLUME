@@ -38,6 +38,8 @@ export function useChapterTranslation({ storyId, storyLanguage, allowTranslation
   // conservee mais ignoree tant que la fonction est coupee.
   const { aiTranslation } = useFeatures();
   const available = aiTranslation && allowTranslation !== false && targets.length > 0;
+  // Fonction coupee cote serveur : bouton affiche avec un CADENAS (non cliquable).
+  const locked = !aiTranslation && allowTranslation !== false && targets.length > 0;
   const [storedTarget, setTarget] = useState<TranslationLanguage | null>(() => (allowTranslation !== false && targets.length > 0 ? readPref(storyId, targets) : null));
   const target = available ? storedTarget : null;
   const [cache, setCache] = useState<Record<string, ChapterTranslationText>>({});
@@ -105,6 +107,7 @@ export function useChapterTranslation({ storyId, storyLanguage, allowTranslation
 
   return {
     available,
+    locked,
     targets,
     defaultTarget,
     target,

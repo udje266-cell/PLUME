@@ -19,7 +19,20 @@ route répond `503 { error, unavailable: true, disabled: true }`.
 2. Redéployer / redémarrer le serveur (les drapeaux sont lus au démarrage).
 3. Vérifier `GET /api/features` et `GET /api/ai/health`.
 
-Le client lit `GET /api/features` (`src/utils/features.ts`, hook `useFeatures()`)
-et masque les interfaces correspondantes. Les outils d'écriture locaux, les
-recommandations sans IA et la voix naturelle (`naturalVoice`/`neuralVoice` : Google Cloud TTS puis ElevenLabs,
-voir [VOIX.md](VOIX.md)) ne sont pas concernés.
+Le client lit `GET /api/features` (`src/utils/features.ts`, hook `useFeatures()`).
+Une fonction coupée n'est **pas cachée** : elle reste visible avec un **cadenas**,
+grisée, non cliquable, mention « Bientôt disponible » :
+- éditeur (`ImmersiveEditor.tsx`) : action « Réécrire le passage » (IA) ; les outils
+  locaux (paragraphes, typographie, titre, analyse, résumé) restent utilisables ;
+- lecteur (`reader/TranslationBar.tsx`) : bouton « Traduire en… » ;
+- fiche (`translation/StoryLanguageNote.tsx`) : « Traduction bientôt disponible » ;
+- interrupteur auteur (`TranslationConsentSwitch.tsx`) : choix conservé, mention cadenas.
+
+Le blocage serveur (503) reste en place : un appel direct n'est jamais servi.
+
+## Voix serveur (même principe)
+
+Les voix serveur (Google Cloud TTS, ElevenLabs) et les narrateurs premium sont
+verrouillés par `SERVER_VOICES_ENABLED` (défaut `false`) : seule la voix Piper de
+l'appareil est utilisée. Réactiver : `SERVER_VOICES_ENABLED=true` puis redémarrer.
+Détails dans [VOIX.md](VOIX.md).

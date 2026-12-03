@@ -3,6 +3,7 @@
  * paragraphe courant deduit de currentTime + paragraphOffsets.
  */
 import { authHeaders } from '../../utils/auth';
+import { serverVoicesUnlocked } from '../../utils/features';
 import { paragraphAtTime, timeForParagraph, type PremiumAudioInfo, type PremiumVoiceChoice } from '../../utils/premiumVoice';
 
 const infoCache = new Map<string, Promise<PremiumAudioInfo | null>>();
@@ -16,6 +17,8 @@ export function peekPremiumAudio(chapterId: string, voice: PremiumVoiceChoice): 
 
 /** Info premium d'un chapitre (memorisee ; un echec reseau n'est pas memorise). */
 export function fetchPremiumAudio(chapterId: string, voice: PremiumVoiceChoice): Promise<PremiumAudioInfo | null> {
+  // Cadenas : aucune requete premium tant que les voix serveur sont verrouillees.
+  if (!serverVoicesUnlocked() || voice === 'standard') return Promise.resolve(null);
   const key = `${chapterId}:${voice}`;
   const hit = infoCache.get(key);
   if (hit) return hit;
@@ -109,6 +112,7 @@ const requested = new Set<string>();
 
 /** Signale au serveur qu'un lecteur attend ce narrateur pour ce chapitre (une fois par session). */
 export function requestPremiumAudio(chapterId: string, voice: string): void {
+  if (!serverVoicesUnlocked()) return;
   const key = `${chapterId}:${voice}`;
   if (requested.has(key)) return;
   requested.add(key);

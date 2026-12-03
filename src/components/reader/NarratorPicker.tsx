@@ -5,7 +5,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, Pause, Play, Smartphone, Sparkles, X } from 'lucide-react';
+import { Check, Lock, Pause, Play, Smartphone, Sparkles, X } from 'lucide-react';
 import type { ReaderTheme } from '../../utils/readerPrefs';
 import { NARRATORS, narratorSampleUrl, type PremiumVoiceChoice } from '../../utils/premiumVoice';
 
@@ -15,6 +15,11 @@ interface ListProps {
   onChange: (v: PremiumVoiceChoice) => void;
   /** Langue du livre (ou de l'interface) : choisit l'extrait fr ou en. */
   sampleLang: string;
+  /**
+   * CADENAS (voix serveur desactivees) : narrateurs premium visibles mais
+   * grises, non selectionnables, sans extrait ; « Automatique » retire.
+   */
+  locked?: boolean;
 }
 
 /** Un seul extrait a la fois ; coupe a la fermeture. */
@@ -44,17 +49,18 @@ function useSamplePlayer() {
   return { playing, failed, toggle, stop };
 }
 
-function ChoiceCard({ T, selected, onSelect, title, meta, desc, icon, action }: {
+function ChoiceCard({ T, selected, onSelect, title, meta, desc, icon, action, disabled = false }: {
   T: ReaderTheme; selected: boolean; onSelect: () => void; title: string; meta?: string; desc: string;
-  icon: React.ReactNode; action?: React.ReactNode;
+  icon: React.ReactNode; action?: React.ReactNode; disabled?: boolean;
 }) {
   const { t } = useTranslation('reader');
   return (
     <div
-      className="flex items-center gap-3 rounded-[18px] p-3 transition"
+      className={`flex items-center gap-3 rounded-[18px] p-3 transition ${disabled ? 'opacity-50' : ''}`}
       style={{ background: selected ? `${T.accent}22` : T.surface, border: `1.5px solid ${selected ? T.accent : T.line}` }}
+      data-locked={disabled || undefined}
     >
-      <button type="button" role="radio" aria-checked={selected} onClick={onSelect} className="flex-1 min-w-0 flex items-center gap-3 text-start min-h-[48px]">
+      <button type="button" role="radio" aria-checked={selected} aria-disabled={disabled || undefined} disabled={disabled} onClick={disabled ? undefined : onSelect} className={`flex-1 min-w-0 flex items-center gap-3 text-start min-h-[48px] ${disabled ? 'cursor-not-allowed' : ''}`}>
         <span className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 font-serif text-[18px] font-bold" style={{ background: T.bg, color: T.accent, border: `1px solid ${T.line}` }}>{icon}</span>
         <span className="flex-1 min-w-0">
           <span className="flex items-baseline gap-2 flex-wrap">
@@ -77,13 +83,34 @@ function ChoiceCard({ T, selected, onSelect, title, meta, desc, icon, action }: 
   );
 }
 
-export function NarratorList({ T, value, onChange, sampleLang }: ListProps) {
+export function NarratorList({ T, value, onChange, sampleLang, locked = false }: ListProps) {
   const { t } = useTranslation('reader');
   const sample = useSamplePlayer();
   return (
     <div className="flex flex-col gap-2" role="radiogroup" aria-label={t('narrator.title')} data-testid="narrator-list">
-      <ChoiceCard T={T} selected={value === 'auto'} onSelect={() => onChange('auto')} title={t('narrator.autoName')} desc={t('narrator.autoDesc')} icon={<Sparkles className="w-5 h-5" />} />
+      {!locked && <ChoiceCard T={T} selected={value === 'auto'} onSelect={() => onChange('auto')} title={t('narrator.autoName')} desc={t('narrator.autoDesc')} icon={<Sparkles className="w-5 h-5" />} />}
       {NARRATORS.map((n) => {
+        if (locked) {
+          return (
+            <ChoiceCard
+              key={n.id}
+              T={T}
+              disabled
+              selected={false}
+              onSelect={() => undefined}
+              title={n.name}
+              meta={t(n.gender === 'female' ? 'narrator.female' : 'narrator.male')}
+              desc={t('narrator.comingSoon')}
+              icon={n.name.charAt(0)}
+              action={(
+                <span className="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style={{ color: T.muted, border: `1px solid ${T.line}` }} title={t('narrator.comingSoon')} data-testid={`narrator-lock-${n.id}`}>
+                  <Lock className="w-4 h-4" aria-hidden="true" />
+                  <span className="sr-only">{t('narrator.comingSoon')}</span>
+                </span>
+              )}
+            />
+          );
+        }
         const on = sample.playing === n.id;
         return (
           <ChoiceCard
@@ -111,7 +138,7 @@ export function NarratorList({ T, value, onChange, sampleLang }: ListProps) {
         );
       })}
       <ChoiceCard T={T} selected={value === 'standard'} onSelect={() => { sample.stop(); onChange('standard'); }} title={t('narrator.standardName')} desc={t('narrator.standardDesc')} icon={<Smartphone className="w-5 h-5" />} />
-      <p className="text-[11px] mt-1" style={{ color: T.muted }}>{t('narrator.langNote')}</p>
+      <p className="text-[11px] mt-1" style={{ color: T.muted }}>{t(locked ? 'narrator.lockedNote' : 'narrator.langNote')}</p>
     </div>
   );
 }

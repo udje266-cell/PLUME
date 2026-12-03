@@ -10,6 +10,11 @@ export type Features = {
   /** Voix naturelle serveur (Google Cloud TTS ou ElevenLabs). */
   naturalVoice: boolean;
   googleVoice: boolean;
+  /**
+   * Voix serveur et narrateurs premium (SERVER_VOICES_ENABLED). Faux : CADENAS,
+   * seule la voix Piper de l'appareil (repli : voix du telephone) est utilisee.
+   */
+  serverVoices: boolean;
 };
 
 export const DEFAULT_FEATURES: Features = Object.freeze({
@@ -19,6 +24,7 @@ export const DEFAULT_FEATURES: Features = Object.freeze({
   neuralVoice: false,
   naturalVoice: false,
   googleVoice: false,
+  serverVoices: false,
 });
 
 let cached: Features | null = null;
@@ -30,9 +36,10 @@ function parseFeatures(data: unknown): Features {
     aiAssist: d.aiAssist === true,
     aiTranslation: d.aiTranslation === true,
     aiReco: d.aiReco === true,
-    neuralVoice: d.neuralVoice === true,
-    naturalVoice: d.naturalVoice === true || d.neuralVoice === true,
-    googleVoice: d.googleVoice === true,
+    neuralVoice: d.serverVoices === true && d.neuralVoice === true,
+    naturalVoice: d.serverVoices === true && (d.naturalVoice === true || d.neuralVoice === true),
+    googleVoice: d.serverVoices === true && d.googleVoice === true,
+    serverVoices: d.serverVoices === true,
   };
 }
 
@@ -49,6 +56,11 @@ export function loadFeatures(): Promise<Features> {
     .catch(() => DEFAULT_FEATURES)
     .finally(() => { pending = null; });
   return pending;
+}
+
+/** Voix serveur / narrateurs premium utilisables (sinon : cadenas). */
+export function serverVoicesUnlocked(): boolean {
+  return getCachedFeatures().serverVoices;
 }
 
 /** Reinitialise le cache (tests). */

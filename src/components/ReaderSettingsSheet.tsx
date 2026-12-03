@@ -38,6 +38,8 @@ interface Props {
   setVoiceGender: (v: 'female' | 'male') => void;
   premiumVoice: PremiumVoiceChoice;
   setPremiumVoice: (v: PremiumVoiceChoice) => void;
+  /** Cadenas sur les narrateurs premium (voix serveur desactivees). */
+  voicesLocked?: boolean;
   /** Langue des extraits de narrateur (livre ou interface). */
   sampleLang: string;
   onImmersive: () => void;
@@ -215,7 +217,7 @@ export default function ReaderSettingsSheet(p: Props) {
 
           {/* Narrateur : toujours visible, independant de l'interrupteur « livre audio ». */}
           <Section T={T} title={t('narrator.title')}>
-            <NarratorList T={T} value={p.premiumVoice} onChange={p.setPremiumVoice} sampleLang={p.sampleLang} />
+            <NarratorList T={T} value={p.premiumVoice} locked={p.voicesLocked} onChange={p.setPremiumVoice} sampleLang={p.sampleLang} />
           </Section>
 
           {/* Audio */}

@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { ChevronLeft, Check, Loader2, Bold, Italic, Underline, Minus, Undo2, Redo2, Maximize2, List, Trash2, Save, Sparkles, X, AlignLeft, Type, Tag, Wand2, Quote, Eye, EyeOff } from 'lucide-react';
+import { ChevronLeft, Check, Loader2, Bold, Italic, Underline, Minus, Undo2, Redo2, Maximize2, List, Trash2, Save, Sparkles, X, AlignLeft, Type, Tag, Wand2, Quote, Eye, EyeOff, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Story, Chapter } from '../types';
 import i18n from '../i18n';
@@ -1214,11 +1214,18 @@ export default function ImmersiveEditor({
                     <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.summaryDesc')}</span>
                   </span>
                 </button>
-                <button onClick={runRewrite} className="w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]  text-start transition">
-                  <span className="w-10 h-10 rounded-full bg-[#9B78EA] text-white border-[1.5px] border-[#ECE7F3] flex items-center justify-center shrink-0"><Wand2 className="w-4.5 h-4.5" /></span>
+                {/* Reecriture = action IA : CADENAS tant que AI_ASSIST_ENABLED est coupe. */}
+                <button
+                  onClick={aiAssist ? runRewrite : undefined}
+                  disabled={!aiAssist}
+                  aria-disabled={!aiAssist || undefined}
+                  data-testid="ai-rewrite"
+                  className={`w-full flex items-center gap-3 p-3 rounded-[16px] bg-white dark:bg-[#14100D] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] text-start transition ${aiAssist ? 'hover:border-[#ECE7F3] dark:hover:border-[#F1E8DA]' : 'opacity-50 cursor-not-allowed'}`}
+                >
+                  <span className="w-10 h-10 rounded-full bg-[#9B78EA] text-white border-[1.5px] border-[#ECE7F3] flex items-center justify-center shrink-0">{aiAssist ? <Wand2 className="w-4.5 h-4.5" /> : <Lock className="w-4.5 h-4.5" aria-hidden="true" />}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5 font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.rewrite')} {aiAssist && <span className="font-sans text-[11px] font-extrabold bg-[#EBE4FB] text-[#241A14] border border-[#ECE7F3] px-1.5 py-0.5 rounded-[4px] rotate-[-6deg]">{t('ai.badge')}</span>}</span>
-                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('ai.menu.rewriteDesc')}</span>
+                    <span className="flex items-center gap-1.5 font-serif text-[15px] font-bold tracking-[-0.01em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('ai.menu.rewrite')} <span className="font-sans text-[11px] font-extrabold bg-[#EBE4FB] text-[#241A14] border border-[#ECE7F3] px-1.5 py-0.5 rounded-[4px] rotate-[-6deg]">{t('ai.badge')}</span></span>
+                    <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{aiAssist ? t('ai.menu.rewriteDesc') : t('ai.comingSoon')}</span>
                   </span>
                 </button>
               </div>

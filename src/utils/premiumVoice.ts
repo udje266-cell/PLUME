@@ -42,6 +42,14 @@ export interface PremiumAudioInfo {
   paragraphOffsets?: number[];
 }
 
+/**
+ * Voix effectivement utilisee : sous cadenas (voix serveur verrouillees),
+ * tout choix premium ou « auto » est ramene sur la voix standard.
+ */
+export function effectivePremiumVoice(v: PremiumVoiceChoice, unlocked: boolean): PremiumVoiceChoice {
+  return unlocked ? v : 'standard';
+}
+
 export function sanitizePremiumVoice(v: unknown): PremiumVoiceChoice {
   return PREMIUM_VOICE_CHOICES.includes(v as PremiumVoiceChoice) ? (v as PremiumVoiceChoice) : 'auto';
 }

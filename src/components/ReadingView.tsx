@@ -56,13 +56,13 @@ import { getBookProgress, saveBookProgress, getScrollParent, buildParaMeta, book
 import { authHeaders } from '../utils/auth';
 import { ReaderPrefs, DEFAULT_READER_PREFS, sanitizeReaderPrefs, resolveTheme, fontCss, MARGIN_PX, PARA_GAP_EM } from '../utils/readerPrefs';
 import ReaderSettingsSheet from './ReaderSettingsSheet';
-import { sanitizePremiumVoice, shouldTryPremium, choosePlaybackMode, narratorById, type PremiumVoiceChoice, type PremiumAudioInfo } from '../utils/premiumVoice';
+import { sanitizePremiumVoice, effectivePremiumVoice, shouldTryPremium, choosePlaybackMode, narratorById, type PremiumVoiceChoice, type PremiumAudioInfo } from '../utils/premiumVoice';
 import { fetchPremiumAudio, peekPremiumAudio, preloadPremium, releasePreloaded, playPremium, stopPremium, setPremiumRate, requestPremiumAudio } from './reader/premiumPlayer';
 import { decideChapterStart, shouldPreSynthesize, withTimeout, PREMIUM_DECISION_TIMEOUT_MS, PRESYNTH_DELAY_MS } from '../utils/audioStart';
 import { NarratorSheet } from './reader/NarratorPicker';
 import { chapterMinutes, formatMinutes } from '../utils/readingTime';
 import { spatializeElement, makeOrbitPanner, type SpatialHandle } from '../utils/spatialAudio';
-import { loadFeatures } from '../utils/features';
+import { loadFeatures, useFeatures } from '../utils/features';
 import { ttsSupported, loadVoices, pickFrenchVoice, speakText, speakNeural, speakPiper, getLastPiperError, neuralTtsAvailable, unlockNeuralAudio, ttsCancel, type VoiceGender } from '../utils/tts';
 import { piperSupported, prefetch as piperPrefetch, preloadPiperModel } from '../utils/piper/engine';
 import { splitForSpeech, SENTENCE_LOOKAHEAD } from '../utils/speechSentences';
@@ -522,10 +522,20 @@ export default function ReadingView({
   const [audioMini, setAudioMini] = useState<boolean>(typeof rawSaved.audioMini === 'boolean' ? rawSaved.audioMini : true);
   const [speechRate, setSpeechRate] = useState<number>(Number.isFinite(Number(rawSaved.speechRate)) ? Math.min(2, Math.max(0.5, Number(rawSaved.speechRate))) : 1);
   const [voiceGender, setVoiceGender] = useState<VoiceGender>(rawSaved.voiceGender === 'male' ? 'male' : 'female');
-  const [premiumVoice, setPremiumVoice] = useState<PremiumVoiceChoice>(sanitizePremiumVoice(rawSaved.premiumVoice));
+  const [storedPremiumVoice, setPremiumVoice] = useState<PremiumVoiceChoice>(sanitizePremiumVoice(rawSaved.premiumVoice));
+  // CADENAS (SERVER_VOICES_ENABLED cote serveur) : narrateurs premium et voix
+  // serveur inutilisables ; seule la voix standard (Piper, repli telephone) joue.
+  const serverVoicesOn = useFeatures().serverVoices;
+  const premiumVoice = effectivePremiumVoice(storedPremiumVoice, serverVoicesOn);
+  // Un lecteur qui avait choisi un narrateur premium est ramene sur la voix standard.
   useEffect(() => {
-    try { localStorage.setItem(readingPrefsKey, JSON.stringify({ ...prefs, audiobookEnabled, audioMini, speechRate, voiceGender, premiumVoice })); } catch { /* plein */ }
-  }, [prefs, audiobookEnabled, audioMini, speechRate, voiceGender, premiumVoice, readingPrefsKey]);
+    let alive = true;
+    loadFeatures().then((f) => { if (alive && !f.serverVoices) setPremiumVoice('standard'); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  useEffect(() => {
+    try { localStorage.setItem(readingPrefsKey, JSON.stringify({ ...prefs, audiobookEnabled, audioMini, speechRate, voiceGender, premiumVoice: storedPremiumVoice })); } catch { /* plein */ }
+  }, [prefs, audiobookEnabled, audioMini, speechRate, voiceGender, storedPremiumVoice, readingPrefsKey]);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   
   // Interactive Custom controls
@@ -2359,7 +2369,9 @@ export default function ReadingView({
 
 
   const chosenNarrator = narratorById(premiumVoice);
-  const narratorLabel = chosenNarrator?.name ?? t(premiumVoice === 'standard' ? 'narrator.standardName' : 'narrator.autoName');
+  const narratorLabel = !serverVoicesOn
+    ? t('narrator.standardShort')
+    : chosenNarrator?.name ?? t(premiumVoice === 'standard' ? 'narrator.standardName' : 'narrator.autoName');
   const statusNarrator = narratorById(narratorStatus.voice);
   const narratorStatusText = (() => {
     switch (narratorStatus.kind) {
@@ -2455,6 +2467,7 @@ export default function ReadingView({
         setVoiceGender={setVoiceGender}
         premiumVoice={premiumVoice}
         setPremiumVoice={setPremiumVoice}
+        voicesLocked={!serverVoicesOn}
         sampleLang={narratorSampleLang}
         onImmersive={() => { setIsSettingsOpen(false); setIsImmersive(true); }}
       />
@@ -2619,8 +2632,9 @@ export default function ReadingView({
             )}
           </div>
 
-          {translation.available && hasChapters && !isImmersive && (
+          {(translation.available || translation.locked) && hasChapters && !isImmersive && (
             <TranslationBar
+              locked={translation.locked}
               targets={translation.targets}
               defaultTarget={translation.defaultTarget}
               target={translation.target}
@@ -2633,7 +2647,7 @@ export default function ReadingView({
             />
           )}
 
-          <NarratorSheet open={isNarratorOpen} onClose={() => setIsNarratorOpen(false)} T={T} value={premiumVoice} onChange={(v) => { setPremiumVoice(v); setIsNarratorOpen(false); }} sampleLang={narratorSampleLang} />
+          <NarratorSheet open={isNarratorOpen} onClose={() => setIsNarratorOpen(false)} T={T} value={premiumVoice} locked={!serverVoicesOn} onChange={(v) => { setPremiumVoice(v); setIsNarratorOpen(false); }} sampleLang={narratorSampleLang} />
           {/* Carte « Lecture audio » en tête de chapitre (comme sur les liseuses). */}
           {audiobookEnabled && !isImmersive && hasChapters && (
             <div className="mb-8 rounded-[20px] p-4 flex flex-wrap items-center gap-3" style={{ background: T.surface }}>

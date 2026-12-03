@@ -148,6 +148,8 @@ interface Deps {
   requireAuth: any;
   isAdminUser: (u: any) => boolean;
   createRateLimiter: (o: { windowMs: number; max: number; message?: string }) => any;
+  /** SERVER_VOICES_ENABLED : sans `true`, routes lecteur verrouillees. */
+  serverVoicesEnabled?: boolean;
 }
 
 async function destroyCloudinary(url: string): Promise<void> {
@@ -171,6 +173,8 @@ async function destroyCloudinary(url: string): Promise<void> {
 
 export function registerPremiumAudioRoutes(app: any, deps: Deps) {
   const { prisma, requireAuth, isAdminUser, createRateLimiter } = deps;
+  // Cadenas (SERVER_VOICES_ENABLED) : aucun audio premium servi aux lecteurs.
+  const voicesEnabled = deps.serverVoicesEnabled === true;
   const allowLocal = process.env.NODE_ENV !== 'production' && process.env.PREMIUM_AUDIO_ALLOW_LOCAL === '1';
   const machineLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 60, message: 'Trop de requetes.' });
   const publicLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120, message: 'Trop de requetes audio.' });
@@ -195,6 +199,8 @@ export function registerPremiumAudioRoutes(app: any, deps: Deps) {
     return (chapter.isPublished && chapter.story.status === 'PUBLIE') || isAuthor ? chapter : null;
   };
 
+  // Route MACHINE (generateur hors ligne, jeton PREMIUM_AUDIO_TOKEN) : reste
+  // accessible meme sous cadenas ; l'application ne l'appelle jamais.
   app.get('/api/premium-audio/jobs', machineLimiter, requireMachine, async (req: any, res: any) => {
     try {
       const limit = Math.min(MAX_JOBS_LIMIT, Math.max(1, Number.parseInt(String(req.query.limit ?? '5'), 10) || 5));
@@ -259,6 +265,7 @@ export function registerPremiumAudioRoutes(app: any, deps: Deps) {
   });
 
   app.get('/api/chapters/:id/premium-audio', publicLimiter, requireAuth, async (req: any, res: any) => {
+    if (!voicesEnabled) return res.json({ available: false, disabled: true });
     try {
       const voice = String(req.query.voice || '');
       if (voice !== 'auto' && !isPremiumVoice(voice)) return res.status(400).json({ error: 'Voix inconnue' });
@@ -279,6 +286,7 @@ export function registerPremiumAudioRoutes(app: any, deps: Deps) {
 
   // Un lecteur veut ce narrateur pour ce chapitre : la generation passe en tete de file.
   app.post('/api/chapters/:id/premium-audio/request', requestLimiter, requireAuth, async (req: any, res: any) => {
+    if (!voicesEnabled) return res.status(503).json({ error: 'Narrateurs premium désactivés pour le moment.', unavailable: true, disabled: true });
     try {
       const voice = req.body?.voice;
       if (!isPremiumVoice(voice)) return res.status(400).json({ error: 'Voix inconnue' });

@@ -12,6 +12,7 @@
 import { Capacitor } from '@capacitor/core';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { authHeaders } from './auth';
+import { loadFeatures, serverVoicesUnlocked } from './features';
 import { reportClientError } from './reportError';
 import { getPiperStage } from './piper/engine';
 import { cancelAllSynthesis, getSynthTiming, prefetch as piperPrefetch, rememberPiperVoice, synthesize as piperSynthesize } from './piper/engine';
@@ -206,6 +207,9 @@ export function unlockNeuralAudio(): void {
 
 // Sonde une seule fois : le backend a-t-il une voix neuronale configuree ?
 export async function neuralTtsAvailable(): Promise<boolean> {
+  // Cadenas (SERVER_VOICES_ENABLED) : ni sonde ni voix serveur.
+  const features = await loadFeatures();
+  if (!features.serverVoices) return false;
   if (neuralAvailable !== null) return neuralAvailable;
   try {
     const res = await fetch('/api/tts/health', { headers: { Accept: 'application/json' } });
@@ -261,6 +265,8 @@ const MAX_NEURAL_PREFETCH = 4;
 function neuralKey(text: string, lang: string, gender: string) { return `${lang}|${gender}|${text}`; }
 
 function fetchNeural(text: string, lang: string, gender: VoiceGender | undefined, signal?: AbortSignal): Promise<Blob | null> {
+  // Cadenas : aucune requete vers /api/tts (repli Piper / voix du telephone).
+  if (!serverVoicesUnlocked()) return Promise.reject(new Error('tts locked'));
   return fetch('/api/tts', {
     method: 'POST',
     headers: { ...authHeaders(), 'Content-Type': 'application/json', Accept: 'audio/mpeg' },

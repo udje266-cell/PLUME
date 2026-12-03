@@ -6,6 +6,31 @@ Le client lit **paragraphe par paragraphe** (`src/utils/tts.ts`, `ReadingView.ts
 chaque paragraphe = une requête = une entrée de cache, ce qui garde le surlignage
 du paragraphe courant (pas besoin des timepoints SSML).
 
+## Cadenas : `SERVER_VOICES_ENABLED` (défaut `false`)
+Pour le moment, **seule la voix Piper** (sur l'appareil, repli sur la voix du
+téléphone) est utilisable. Tant que `SERVER_VOICES_ENABLED` ne vaut pas exactement
+`true` :
+- `GET /api/features` renvoie `serverVoices`, `naturalVoice`, `neuralVoice`,
+  `googleVoice` = `false` ; `GET /api/tts/health` renvoie `available: false`
+  (sonde ElevenLabs `?probe=1` coupée) ;
+- `POST /api/tts` répond `503 { disabled: true }` (aucun appel Google/ElevenLabs) ;
+- `GET /api/chapters/:id/premium-audio` répond `{ available: false, disabled: true }`
+  et `POST …/premium-audio/request` `503 { disabled: true }` ;
+- `GET /api/premium-audio/jobs` et `POST /api/premium-audio/complete` (routes
+  machine, jeton `PREMIUM_AUDIO_TOKEN`) restent accessibles : l'application ne
+  s'en sert pas, elles ne servent qu'au générateur hors ligne ;
+- côté client (`serverVoices` de `/api/features`) : Ryan, Aiden, Serena et Clara
+  restent visibles dans le sélecteur avec un **cadenas**, grisés, non
+  sélectionnables, sans extrait, mention « Bientôt disponible » ; le choix
+  « Automatique » est retiré ; un narrateur déjà choisi est ramené sur la voix
+  standard ; aucune requête vers `/api/tts` ni `/premium-audio`. Les réglages
+  Piper (voix féminine/masculine, qualité/rapide) restent actifs.
+
+**Réactiver** : définir `SERVER_VOICES_ENABLED=true` sur Render (ou `.env`), avec
+les clés voulues (`GOOGLE_TTS_API_KEY`, `ELEVENLABS_API_KEY`) et/ou l'audio premium
+généré, puis redémarrer le serveur (lu au démarrage). Aucun code à modifier :
+les cadenas disparaissent dès que `/api/features` renvoie `serverVoices: true`.
+
 ## Ordre des fournisseurs
 1. **Google Cloud Text-to-Speech** (`src/server/googleTts.ts`) si `GOOGLE_TTS_API_KEY`
    est défini et que le quota mensuel n'est pas atteint.

@@ -17,6 +17,8 @@
     "comingSoon": "Em breve: a tradução automática ainda não está ativa. A tua escolha fica guardada."
   },
   "detail": {
-    "available": "Tradução disponível"
-  }
+    "available": "Tradução disponível",
+    "comingSoon": "Tradução em breve"
+  },
+  "lockedHint": "Em breve"
 }

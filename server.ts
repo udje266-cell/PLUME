@@ -678,6 +678,10 @@ const aiFlag = (name: string): boolean => AI_CONFIGURED && process.env[name] ===
 const AI_ASSIST_ENABLED = aiFlag('AI_ASSIST_ENABLED');
 const AI_TRANSLATION_ENABLED = aiFlag('AI_TRANSLATION_ENABLED');
 const AI_RECO_ENABLED = aiFlag('AI_RECO_ENABLED');
+// Voix serveur (ElevenLabs, Google, narrateurs premium) : VERROUILLEES par
+// defaut. Seule la valeur exacte 'true' les reactive (cf. docs/VOIX.md).
+const SERVER_VOICES_ENABLED = process.env.SERVER_VOICES_ENABLED === 'true';
+const SERVER_VOICES_DISABLED_BODY = Object.freeze({ error: 'Voix serveur désactivées pour le moment.', unavailable: true, disabled: true });
 const AI_DISABLED_BODY = (error: string) => ({ error, unavailable: true, disabled: true });
 const AI_MODEL = AI_PROVIDER === 'deepseek' ? DEEPSEEK_MODEL : GEMINI_MODEL;
 
@@ -1836,7 +1840,10 @@ export async function createServerInstance() {
     store: createPrismaTtsStore(prisma, parseCacheMaxBytes(process.env.TTS_CACHE_MAX_MB)),
     fetchImpl: (url, init) => fetch(url, init),
   });
-  const NATURAL_VOICE = googleTts.enabled || !!ELEVEN_KEY;
+  // CADENAS sur les voix serveur (ElevenLabs, Google, narrateurs premium) :
+  // tant que SERVER_VOICES_ENABLED !== 'true', seule la voix Piper de
+  // l'appareil (repli : voix du telephone) est servie, meme sur appel direct.
+  const NATURAL_VOICE = SERVER_VOICES_ENABLED && (googleTts.enabled || !!ELEVEN_KEY);
 
   // Fonctions disponibles (public) : le client masque les UI IA desactivees.
   app.get('/api/features', (_req, res) => {
@@ -1847,7 +1854,9 @@ export async function createServerInstance() {
       neuralVoice: NATURAL_VOICE,
       naturalVoice: NATURAL_VOICE,
       // Voix Google configuree : prioritaire sur la voix Piper de l'appareil.
-      googleVoice: googleTts.enabled,
+      googleVoice: SERVER_VOICES_ENABLED && googleTts.enabled,
+      // Narrateurs premium et voix serveur (cadenas cote client si false).
+      serverVoices: SERVER_VOICES_ENABLED,
     });
   });
   // Voix : si ELEVENLABS_VOICE_ID est fourni, on l'utilise. SINON on resout
@@ -1912,14 +1921,14 @@ export async function createServerInstance() {
   // authentifies et limites ; la reponse simple reste publique.
   const ttsProbeLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 5, message: 'Trop de sondes TTS.' });
   const ttsProbeGuard = (req: any, res: any, next: any) => {
-    if (String(req.query?.probe || '') !== '1' || !ELEVEN_KEY) return next();
+    if (String(req.query?.probe || '') !== '1' || !ELEVEN_KEY || !SERVER_VOICES_ENABLED) return next();
     ttsProbeLimiter(req, res, () => requireAuth(req, res, () => {
       if (!isAdminUser(req.user)) return res.status(403).json({ error: 'Accès refusé.' });
       next();
     }));
   };
   app.get('/api/tts/health', ttsProbeGuard, async (req: any, res) => {
-    if (String(req.query?.probe || '') !== '1' || !ELEVEN_KEY) {
+    if (String(req.query?.probe || '') !== '1' || !ELEVEN_KEY || !SERVER_VOICES_ENABLED) {
       return res.json({ available: NATURAL_VOICE });
     }
     try {
@@ -1943,6 +1952,7 @@ export async function createServerInstance() {
   });
 
   app.post('/api/tts', requireAuth, ttsLimiter, async (req: any, res) => {
+    if (!SERVER_VOICES_ENABLED) return res.status(503).json(SERVER_VOICES_DISABLED_BODY);
     try {
       const raw = typeof req.body?.text === 'string' ? req.body.text : '';
       const fullText = raw.trim().slice(0, GOOGLE_TTS_MAX_CHARS);
@@ -7262,7 +7272,7 @@ export async function createServerInstance() {
   // Listes de lecture + chapitres réellement lus, en une seule requête au
   // démarrage. Le client FUSIONNE (union) avec son état local.
   registerLibraryRoutes(app, prisma, requireAuth, io);
-  registerPremiumAudioRoutes(app, { prisma, requireAuth, isAdminUser, createRateLimiter });
+  registerPremiumAudioRoutes(app, { prisma, requireAuth, isAdminUser, createRateLimiter, serverVoicesEnabled: SERVER_VOICES_ENABLED });
   // Voix premium : en DEVELOPPEMENT uniquement, fichiers MP3 deposes par
   // kaggle/premium-voices/generate.py --upload=local (test de bout en bout).
   if (process.env.NODE_ENV !== 'production' && process.env.PREMIUM_AUDIO_ALLOW_LOCAL === '1') {

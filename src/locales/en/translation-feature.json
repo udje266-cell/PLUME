@@ -17,6 +17,8 @@
     "comingSoon": "Coming soon: automatic translation isn't active yet. Your choice is saved."
   },
   "detail": {
-    "available": "Translation available"
-  }
+    "available": "Translation available",
+    "comingSoon": "Translation coming soon"
+  },
+  "lockedHint": "Coming soon"
 }

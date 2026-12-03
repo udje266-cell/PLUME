@@ -111,7 +111,7 @@ describe('pickPremiumAudio', () => {
 
 describe('POST /api/chapters/:id/premium-audio/request', () => {
   type Handler = (req: any, res: any) => Promise<void>;
-  const setup = (chapter: any) => {
+  const setup = (chapter: any, serverVoicesEnabled = true) => {
     const routes: Record<string, Handler> = {};
     const app = {
       get: (path: string, ...h: any[]) => { routes[`GET ${path}`] = h[h.length - 1]; },
@@ -119,8 +119,8 @@ describe('POST /api/chapters/:id/premium-audio/request', () => {
     };
     const upsert = vi.fn().mockResolvedValue({});
     const prisma = { chapter: { findUnique: vi.fn().mockResolvedValue(chapter) }, premiumAudioRequest: { upsert } };
-    registerPremiumAudioRoutes(app, { prisma, requireAuth: () => undefined, isAdminUser: () => false, createRateLimiter: () => () => undefined });
-    return { handler: routes['POST /api/chapters/:id/premium-audio/request'], upsert };
+    registerPremiumAudioRoutes(app, { prisma, requireAuth: () => undefined, isAdminUser: () => false, createRateLimiter: () => () => undefined, serverVoicesEnabled });
+    return { handler: routes['POST /api/chapters/:id/premium-audio/request'], get: routes['GET /api/chapters/:id/premium-audio'], upsert, prisma };
   };
   const res = () => { const r: any = {}; r.status = vi.fn(() => r); r.json = vi.fn(() => r); return r; };
   const published = { id: 'c1', content: '<p>x</p>', isPublished: true, story: { authorId: 'au', status: 'PUBLIE', language: 'fr' } };
@@ -145,5 +145,20 @@ describe('POST /api/chapters/:id/premium-audio/request', () => {
     await handler({ params: { id: 'c1' }, body: { voice: 'ryan' }, user: { id: 'u1' } }, r);
     expect(r.status).toHaveBeenCalledWith(404);
     expect(upsert).not.toHaveBeenCalled();
+  });
+  it('is locked (503 disabled) while SERVER_VOICES_ENABLED is off', async () => {
+    const { handler, upsert } = setup(published, false);
+    const r = res();
+    await handler({ params: { id: 'c1' }, body: { voice: 'ryan' }, user: { id: 'u1' } }, r);
+    expect(r.status).toHaveBeenCalledWith(503);
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ disabled: true }));
+    expect(upsert).not.toHaveBeenCalled();
+  });
+  it('serves no premium audio while locked, even on a direct call', async () => {
+    const { get, prisma } = setup(published, false);
+    const r = res();
+    await get({ params: { id: 'c1' }, query: { voice: 'ryan' }, user: { id: 'u1' } }, r);
+    expect(r.json).toHaveBeenCalledWith({ available: false, disabled: true });
+    expect(prisma.chapter.findUnique).not.toHaveBeenCalled();
   });
 });
