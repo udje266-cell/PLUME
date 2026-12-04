@@ -98,7 +98,8 @@ export function useProfileNavigation({ currentUser, setSelectedStoryForReading, 
     returnStackRef.current = pushProfileReturn(returnStackRef.current, {
       user: activeTab === 'profile' ? viewedUser : null,
       story: selectedStoryForDetail,
-      tab: activeTab === 'messages' || selectedStoryForDetail ? activeTab : null,
+      // On revient a l'onglet d'origine (accueil, explorer, bibliotheque, messagerie…).
+      tab: activeTab !== 'profile' ? activeTab : null,
     }, nextUserId);
   };
 
