@@ -37,6 +37,10 @@ export interface User {
   showPlumePopularity?: boolean;
   // Afficher son sexe sur son profil public (masquable dans les paramètres).
   showGender?: boolean;
+  /** Compteurs servis aux tiers (null = masque par le proprietaire). */
+  followersCount?: number | null;
+  followingCount?: number | null;
+  friendsCount?: number | null;
   showFollowers?: boolean;
   showFollowing?: boolean;
   showFriends?: boolean;

@@ -55,6 +55,7 @@ import {
 } from 'lucide-react';
 import { VerifiedBadge } from './VerifiedBadge';
 import { chapterWordCount } from '../utils/storyContent';
+import { socialCount } from '../utils/profileCounts';
 import { levelProgress } from '../utils/leveling';
 import { User, UserRole, Story, Chapter } from '../types';
 import LegendaryTrophies from './LegendaryTrophies';
@@ -1388,7 +1389,7 @@ const user = freshViewedUser || freshCurrentUser;
   // seuils, la barre de progression est ponderee (40/25/35). Les comptes
   // lecteurs n'ont pas de popularite Plume.
   const isAuthorProfile = user.role === 'Auteur' || user.role === 'Administrateur';
-  const plumePopularity = computePlumePopularity(totalReads, totalLikes, user.followers?.length || 0);
+  const plumePopularity = computePlumePopularity(totalReads, totalLikes, socialCount(user, 'followers', isOwnProfile) ?? 0);
   // Visible pour un auteur : toujours sur son propre profil, sinon seulement si
   // l'auteur ne l'a pas masquee (showPlumePopularity, activee par defaut).
   const canSeePlumePopularity = isAuthorProfile && (isOwnProfile || (user.showPlumePopularity ?? true));
@@ -1404,13 +1405,18 @@ const user = freshViewedUser || freshCurrentUser;
   const friendsList = isOwnProfile && friendIds
     ? Array.from(new Set([...mutualFollow, ...friendIds]))
     : mutualFollow;
-  const friendsCount = friendsList.length;
+  // Tiers : listes possiblement tronquees par le serveur → compteurs serveur.
+  const friendsCount = isOwnProfile ? friendsList.length : socialCount(user, 'friends', false);
+  const followersCount = socialCount(user, 'followers', isOwnProfile);
+  const followingCount = socialCount(user, 'following', isOwnProfile);
 
   // Privacy rules for public visibility of stats categories
-  const canSeeFollowing = isOwnProfile || !!user.showFollowing;
-  const canSeeFollowers = isOwnProfile || !!user.showFollowers;
-  const canSeeFriends = isOwnProfile || !!user.showFriends;
-  const canSeeMentions = isOwnProfile || !!user.showMentions;
+  // Masque seulement si le proprietaire l'a EXPLICITEMENT demande (le champ
+  // absent ne vaut pas « masque » : les defauts serveur sont « visible »).
+  const canSeeFollowing = isOwnProfile || (user.showFollowing !== false && followingCount !== null);
+  const canSeeFollowers = isOwnProfile || (user.showFollowers !== false && followersCount !== null);
+  const canSeeFriends = isOwnProfile || (user.showFriends !== false && friendsCount !== null);
+  const canSeeMentions = isOwnProfile || user.showMentions !== false;
   // Palmarès & niveaux : visibles par soi-même, ou si l'utilisateur l'autorise
   // (showPalmares, activé par défaut). Réglable dans la confidentialité.
   const canSeePalmares = isOwnProfile || (user.showPalmares ?? true);
@@ -1907,7 +1913,7 @@ const user = freshViewedUser || freshCurrentUser;
             className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#EBE4FB]/40 dark:hover:bg-[#EBE4FB]/10 transition cursor-pointer group min-w-0"
           >
             <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
-              {canSeeFollowing ? (user.following?.length ?? 0) : <Lock className="w-3 h-3 text-[#8A7A6A] dark:text-[#6B5A48] inline-block mb-0.5" />}
+              {canSeeFollowing ? (followingCount ?? 0) : <span className="inline-flex items-center gap-0.5 text-xs font-sans font-semibold text-[#8A7A6A] dark:text-[#B8A992]"><Lock className="w-3 h-3" aria-hidden />{tp('stats.hidden')}</span>}
             </span>
             <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">{tp('stats.following')}</span>
           </button>
@@ -1921,7 +1927,7 @@ const user = freshViewedUser || freshCurrentUser;
             className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#EBE4FB]/40 dark:hover:bg-[#EBE4FB]/10 transition cursor-pointer group min-w-0"
           >
             <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
-              {canSeeFollowers ? (user.followers?.length || 0) : <Lock className="w-3 h-3 text-[#8A7A6A] dark:text-[#6B5A48] inline-block mb-0.5" />}
+              {canSeeFollowers ? (followersCount ?? 0) : <span className="inline-flex items-center gap-0.5 text-xs font-sans font-semibold text-[#8A7A6A] dark:text-[#B8A992]"><Lock className="w-3 h-3" aria-hidden />{tp('stats.hidden')}</span>}
             </span>
             <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">{tp('stats.followers')}</span>
           </button>
@@ -1935,7 +1941,7 @@ const user = freshViewedUser || freshCurrentUser;
             className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#EBE4FB]/40 dark:hover:bg-[#EBE4FB]/10 transition cursor-pointer group min-w-0"
           >
             <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
-              {canSeeFriends ? friendsCount : <Lock className="w-3 h-3 text-[#8A7A6A] dark:text-[#6B5A48] inline-block mb-0.5" />}
+              {canSeeFriends ? (friendsCount ?? 0) : <span className="inline-flex items-center gap-0.5 text-xs font-sans font-semibold text-[#8A7A6A] dark:text-[#B8A992]"><Lock className="w-3 h-3" aria-hidden />{tp('stats.hidden')}</span>}
             </span>
             <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">{tp('stats.friends')}</span>
           </button>
@@ -1949,7 +1955,7 @@ const user = freshViewedUser || freshCurrentUser;
             className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#EBE4FB]/40 dark:hover:bg-[#EBE4FB]/10 transition cursor-pointer group min-w-0"
           >
             <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
-              {canSeeMentions ? totalLikes : <Lock className="w-3 h-3 text-[#8A7A6A] dark:text-[#6B5A48] inline-block mb-0.5" />}
+              {canSeeMentions ? totalLikes : <span className="inline-flex items-center gap-0.5 text-xs font-sans font-semibold text-[#8A7A6A] dark:text-[#B8A992]"><Lock className="w-3 h-3" aria-hidden />{tp('stats.hidden')}</span>}
             </span>
             <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">{tp('stats.likes')}</span>
           </button>
@@ -2630,9 +2636,9 @@ const user = freshViewedUser || freshCurrentUser;
                         <p className="text-[11px] font-sans font-black text-[#1E1814] dark:text-[#F5F2FD] truncate leading-tight group-hover:text-[#8656E6] transition">
                           {su.username}
                         </p>
-                        {!!su.showFollowers && (
+                        {su.showFollowers !== false && socialCount(su, 'followers', false) !== null && (
                           <p className="text-[9px] text-[#8A7A6A] truncate leading-tight mt-0.5">
-                            {tp('stats.followerCount', { count: su.followers?.length ?? 0 })}
+                            {tp('stats.followerCount', { count: socialCount(su, 'followers', false) ?? 0 })}
                           </p>
                         )}
                       </div>
@@ -3862,9 +3868,13 @@ const user = freshViewedUser || freshCurrentUser;
             {/* Content list */}
             <div className="flex-1 overflow-y-auto p-5 space-y-3">
               {(() => {
-                const isAuthorized = 
-                  activeUserListModal === 'following' ? canSeeFollowing :
-                  activeUserListModal === 'followers' ? canSeeFollowers :
+                // Amis masques : le serveur tronque aussi les listes d'abonnes /
+                // suivis (sinon on deduirait les amis) → le NOMBRE reste visible,
+                // la liste non.
+                const listsServed = isOwnProfile || user.showFriends !== false;
+                const isAuthorized =
+                  activeUserListModal === 'following' ? canSeeFollowing && listsServed :
+                  activeUserListModal === 'followers' ? canSeeFollowers && listsServed :
                   activeUserListModal === 'friends' ? canSeeFriends :
                   canSeeMentions;
 

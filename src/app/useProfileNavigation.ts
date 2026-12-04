@@ -1,13 +1,17 @@
 import type { AppTab } from './types';
 import type { TFunction } from 'i18next';
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useProfileAutoRefresh } from './useProfileAutoRefresh';
+import { popProfileReturn, pushProfileReturn, type ProfileReturnEntry } from './profileReturnStack';
 import { hydrateUserStats } from '../utils/achievements';
 import { User, AppNotification, type Story, type Conversation } from '../types';
 
 export interface UseProfileNavigationDeps {
   currentUser: User | null;
   setSelectedStoryForReading: React.Dispatch<React.SetStateAction<Story | null>>;
+  /** Fiche d'oeuvre ouverte : prioritaire sur les onglets, donc a fermer pour montrer un profil. */
+  setSelectedStoryForDetail?: React.Dispatch<React.SetStateAction<Story | null>>;
+  selectedStoryForDetail?: Story | null;
   setViewedUser: React.Dispatch<React.SetStateAction<User | null>>;
   setActiveTab: React.Dispatch<React.SetStateAction<AppTab>>;
   conversations: Conversation[];
@@ -28,15 +32,29 @@ export interface UseProfileNavigationDeps {
   handleSelectStoryForReading: (story: Story, opts?: { force?: boolean; }) => void;
 }
 
-export function useProfileNavigation({ currentUser, setSelectedStoryForReading, setViewedUser, setActiveTab, conversations, setActiveConversationId, handleStartConversation, t, viewedUser, authHeaders, setCurrentUser, setAllUsers, activeTab, allUsers, saveNotifications, notifications, isAuthenticated, openChatFromPush, stories, handleSelectStoryForReading }: UseProfileNavigationDeps) {
-  const profileReturnTabRef = useRef<'messages' | null>(null);
+export function useProfileNavigation({ currentUser, setSelectedStoryForReading, setSelectedStoryForDetail, selectedStoryForDetail = null, setViewedUser, setActiveTab, conversations, setActiveConversationId, handleStartConversation, t, viewedUser, authHeaders, setCurrentUser, setAllUsers, activeTab, allUsers, saveNotifications, notifications, isAuthenticated, openChatFromPush, stories, handleSelectStoryForReading }: UseProfileNavigationDeps) {
+  const returnStackRef = useRef<ProfileReturnEntry[]>([]);
+  // Changement de compte (deconnexion puis connexion a un autre) : le profil
+  // consulte et les ecrans ouverts appartiennent a l'ANCIENNE session.
+  const sessionUserIdRef = useRef<string | null>(currentUser?.id ?? null);
+  useEffect(() => {
+    const nextId = currentUser?.id ?? null;
+    if (sessionUserIdRef.current === nextId) return;
+    sessionUserIdRef.current = nextId;
+    setViewedUser(null);
+    setSelectedStoryForDetail?.(null);
+    setSelectedStoryForReading(null);
+    returnStackRef.current = [];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser?.id]);
   const handleOpenDiscussion = async (userId: string) => {
     if (!currentUser?.id || userId === currentUser.id) return;
     setSelectedStoryForReading(null); // Leave reading screen in order to view messages
+    setSelectedStoryForDetail?.(null);
     // On quitte le profil consulte : sinon il restait « ouvert » en arriere-plan
     // et le retour suivant y ramenait au lieu de quitter la messagerie.
     setViewedUser(null);
-    profileReturnTabRef.current = null;
+    returnStackRef.current = [];
     setActiveTab('messages');
 
     // Look for an existing 1-to-1 conversation with this user
@@ -60,12 +78,28 @@ export function useProfileNavigation({ currentUser, setSelectedStoryForReading, 
     }
   };
 
+  // Plus aucun profil tiers affiche (onglet change, retour…) : la pile repart de zero.
+  useEffect(() => {
+    if (!viewedUser) returnStackRef.current = [];
+  }, [viewedUser]);
+
   useProfileAutoRefresh({ viewedUser, currentUser, authHeaders, setViewedUser, setCurrentUser, setAllUsers, activeTab });
 
   const closeViewedProfile = () => {
-    setViewedUser(null);
-    if (profileReturnTabRef.current) setActiveTab(profileReturnTabRef.current);
-    profileReturnTabRef.current = null;
+    const { entry, rest } = popProfileReturn(returnStackRef.current);
+    returnStackRef.current = rest;
+    setViewedUser(entry?.user ?? null);
+    if (entry?.story) setSelectedStoryForDetail?.(entry.story);
+    if (entry?.tab) setActiveTab(entry.tab);
+  };
+
+  // Etat courant memorise AVANT d'ouvrir un profil (pour « retour »).
+  const rememberReturn = (nextUserId: string) => {
+    returnStackRef.current = pushProfileReturn(returnStackRef.current, {
+      user: activeTab === 'profile' ? viewedUser : null,
+      story: selectedStoryForDetail,
+      tab: activeTab === 'messages' || selectedStoryForDetail ? activeTab : null,
+    }, nextUserId);
   };
 
   const handleViewUserProfile = (userId: string) => {
@@ -76,24 +110,25 @@ export function useProfileNavigation({ currentUser, setSelectedStoryForReading, 
       if ((target as any).stats) hydrateUserStats(target.id, (target as any).stats);
       // Profil ouvert depuis la messagerie : « retour » doit y ramener (et
       // rouvrir la conversation, toujours active), pas sur notre propre profil.
-      profileReturnTabRef.current = activeTab === 'messages' ? 'messages' : null;
-      setViewedUser(target);
+      rememberReturn(target.id);
+      setViewedUser(userId === currentUser?.id ? null : target);
       setSelectedStoryForReading(null); // Leave reading mode when switching to a profile
+      setSelectedStoryForDetail?.(null);
       setActiveTab('profile');
       return;
     }
     // Absent de l'annuaire local (liste bornee) : on le charge depuis le serveur.
     if (!userId || userId.startsWith('deleted_')) return;
-    const returnTab = activeTab === 'messages' ? 'messages' : null;
     fetch(`/api/users/${encodeURIComponent(userId)}`, { headers: authHeaders() })
       .then(res => (res.ok ? res.json() : null))
       .then((u: User | null) => {
         if (!u || !u.id) return;
         setAllUsers(prev => (prev.some(x => x.id === u.id) ? prev : [...prev, u]));
         if ((u as any).stats) hydrateUserStats(u.id, (u as any).stats);
-        profileReturnTabRef.current = returnTab;
+        rememberReturn(u.id);
         setViewedUser(u);
         setSelectedStoryForReading(null);
+        setSelectedStoryForDetail?.(null);
         setActiveTab('profile');
       })
       .catch(() => {});

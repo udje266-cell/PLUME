@@ -33,6 +33,7 @@ import {
   isValidElevenVoiceId,
   resolveSelfRoleChange,
   applyPrivacyToPublicProfile,
+  canListSocial,
   filterPresence,
   canRelayGroupSignal,
   ageInYears,
@@ -6545,7 +6546,7 @@ export async function createServerInstance() {
         follow, 
         notification,
         currentUser: serializeUser(updatedCurrentUser, true),
-        targetUser: serializeUser(updatedTargetUser)
+        targetUser: serializeUser(updatedTargetUser, false, req.user.id)
       });
     } catch (error) {
       console.error(`[FOLLOW] erreur lors de l'abonnement - followerId: ${req.user.id}, followingId: ${followingId} :`, error);
@@ -6580,7 +6581,7 @@ export async function createServerInstance() {
       console.log(`[FOLLOW] succès de désabonnement - followerId: ${req.user.id}, followingId: ${followingId}`);
       res.status(200).json({
         currentUser: serializeUser(updatedCurrentUser, true),
-        targetUser: serializeUser(updatedTargetUser)
+        targetUser: serializeUser(updatedTargetUser, false, req.user.id)
       });
     } catch (error) {
       console.error(`[FOLLOW] erreur lors du désabonnement - followerId: ${req.user.id}, followingId: ${followingId} :`, error);
@@ -6591,7 +6592,9 @@ export async function createServerInstance() {
   app.get('/api/users/:id/followers', async (req, res) => {
     const target = await prisma.user.findUnique({ where: { id: req.params.id } });
     if (!target) return res.status(404).json({ error: 'Utilisateur non trouvé' });
-    if (!target.showFollowers) return res.status(403).json({ error: 'La liste des abonnés est privée' });
+    const viewer = await getUserFromAuthorizationHeader(req);
+    const isSelfOrAdmin = viewer?.id === target.id || isAdminUser(viewer);
+    if (!isSelfOrAdmin && !canListSocial('followers', target)) return res.status(403).json({ error: 'La liste des abonnés est privée' });
     const followers = await prisma.follow.findMany({ where: { followingId: req.params.id }, include: { follower: { select: SAFE_USER_SELECT } }, orderBy: { createdAt: 'desc' }, ...socialListPage(req) });
     res.json(followers.map((f: any) => serializeUser(f.follower)));
   });
@@ -6599,7 +6602,9 @@ export async function createServerInstance() {
   app.get('/api/users/:id/following', async (req, res) => {
     const target = await prisma.user.findUnique({ where: { id: req.params.id } });
     if (!target) return res.status(404).json({ error: 'Utilisateur non trouvé' });
-    if (!target.showFollowing) return res.status(403).json({ error: 'La liste des suivis est privée' });
+    const viewer = await getUserFromAuthorizationHeader(req);
+    const isSelfOrAdmin = viewer?.id === target.id || isAdminUser(viewer);
+    if (!isSelfOrAdmin && !canListSocial('following', target)) return res.status(403).json({ error: 'La liste des suivis est privée' });
     const following = await prisma.follow.findMany({ where: { followerId: req.params.id }, include: { following: { select: SAFE_USER_SELECT } }, orderBy: { createdAt: 'desc' }, ...socialListPage(req) });
     res.json(following.map((f: any) => serializeUser(f.following)));
   });

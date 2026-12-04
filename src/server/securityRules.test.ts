@@ -4,6 +4,7 @@ import {
   isValidElevenVoiceId,
   resolveSelfRoleChange,
   applyPrivacyToPublicProfile,
+  canListSocial,
   filterPresence,
   canRelayGroupSignal,
   ageInYears,
@@ -47,6 +48,25 @@ describe('resolveSelfRoleChange', () => {
 
 describe('applyPrivacyToPublicProfile', () => {
   const profile = { id: 'u', followers: ['a', 'v'], following: ['b', 'v'], stats: { x: 1 }, showcase: [] };
+  it('exposes the real counters even when the lists are trimmed by showFriends=false', () => {
+    const many = { id: 'u', followers: Array.from({ length: 13 }, (_, i) => `f${i}`), following: ['f1', 'z'] };
+    const out = applyPrivacyToPublicProfile(many, { showFriends: false }, 'v') as Record<string, unknown>;
+    expect(out.followers).toEqual([]);
+    expect(out.followersCount).toBe(13);
+    expect(out.followingCount).toBe(2);
+    expect(out.friendsCount).toBeNull();
+  });
+  it('computes counters (friends = mutual follows) when everything is visible', () => {
+    const out = applyPrivacyToPublicProfile(profile, {}, 'v') as Record<string, unknown>;
+    expect(out).toMatchObject({ followersCount: 2, followingCount: 2, friendsCount: 1 });
+  });
+  it('returns null counters only for lists the owner explicitly hid', () => {
+    const out = applyPrivacyToPublicProfile(profile, { showFollowers: false }, 'v') as Record<string, unknown>;
+    expect(out.followersCount).toBeNull();
+    expect(out.followingCount).toBe(2);
+    const priv = applyPrivacyToPublicProfile(profile, { privateProfile: true }, 'v') as Record<string, unknown>;
+    expect(priv).toMatchObject({ followersCount: null, followingCount: null, friendsCount: null });
+  });
   it('keeps lists when visible', () => {
     const out = applyPrivacyToPublicProfile(profile, {}, 'v');
     expect(out.followers).toEqual(['a', 'v']);
@@ -125,5 +145,14 @@ describe('isSignupCompletionPath', () => {
     expect(isSignupCompletionPath('PUT', '/api/users/u1', 'u1')).toBe(true);
     expect(isSignupCompletionPath('PUT', '/api/users/u2', 'u1')).toBe(false);
     expect(isSignupCompletionPath('POST', '/api/stories', 'u1')).toBe(false);
+  });
+});
+
+describe('canListSocial', () => {
+  it('follows the owner preferences', () => {
+    expect(canListSocial('followers', {})).toBe(true);
+    expect(canListSocial('followers', { showFollowers: false })).toBe(false);
+    expect(canListSocial('following', { showFriends: false })).toBe(false);
+    expect(canListSocial('following', { privateProfile: true })).toBe(false);
   });
 });

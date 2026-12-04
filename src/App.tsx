@@ -155,7 +155,7 @@ export default function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [viewedUser, setViewedUser] = useState<User | null>(null);
 
-  const { handleOpenDiscussion, closeViewedProfile, handleViewUserProfile, handleOpenNotification } = useProfileNavigation({ currentUser, setSelectedStoryForReading, setViewedUser, setActiveTab, conversations, setActiveConversationId, handleStartConversation: (...a: Parameters<typeof handleStartConversation>) => handleStartConversation(...a), t, viewedUser, authHeaders, setCurrentUser, setAllUsers, activeTab, allUsers, saveNotifications, notifications, isAuthenticated, openChatFromPush: (...a: Parameters<typeof openChatFromPush>) => openChatFromPush(...a), stories, handleSelectStoryForReading: (...a: Parameters<typeof handleSelectStoryForReading>) => handleSelectStoryForReading(...a) });
+  const { handleOpenDiscussion, closeViewedProfile, handleViewUserProfile, handleOpenNotification } = useProfileNavigation({ currentUser, setSelectedStoryForReading, setSelectedStoryForDetail, selectedStoryForDetail, setViewedUser, setActiveTab, conversations, setActiveConversationId, handleStartConversation: (...a: Parameters<typeof handleStartConversation>) => handleStartConversation(...a), t, viewedUser, authHeaders, setCurrentUser, setAllUsers, activeTab, allUsers, saveNotifications, notifications, isAuthenticated, openChatFromPush: (...a: Parameters<typeof openChatFromPush>) => openChatFromPush(...a), stories, handleSelectStoryForReading: (...a: Parameters<typeof handleSelectStoryForReading>) => handleSelectStoryForReading(...a) });
 
   const { darkMode, themeMode, setThemeMode } = useThemeMode();
 
@@ -561,6 +561,7 @@ export default function App() {
 
                   {activeTab === 'profile' && (
                     <ProfileView
+                      key={currentUser!.id}
                       currentUser={currentUser!}
                       authorCertification={authorCertification}
                       authorActivity={authorActivity}

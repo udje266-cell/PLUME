@@ -122,7 +122,8 @@
     "friends": "Freunde",
     "likes": "Likes",
     "likesReceived": "Erhaltene Likes",
-    "followerCount": "Follower: {{count}}"
+    "followerCount": "Follower: {{count}}",
+    "hidden": "verborgen"
   },
   "bio": {
     "edit": "Bearbeiten",

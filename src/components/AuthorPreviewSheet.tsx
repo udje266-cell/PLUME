@@ -4,6 +4,7 @@ import { BadgeCheck, ChevronRight, X } from 'lucide-react';
 import type { User } from '../types';
 import { authHeaders } from '../utils/auth';
 import { formatNumber } from '../i18n/format';
+import { socialCount } from '../utils/profileCounts';
 
 interface Props {
   authorId: string;
@@ -39,7 +40,8 @@ export default function AuthorPreviewSheet({ authorId, knownAuthor, fallbackName
 
   const name = author?.username || fallbackName;
   const bio = (author?.bio || '').trim();
-  const followers = Array.isArray(author?.followers) ? author!.followers!.length : null;
+  // Compteur serveur (listes tronquees pour un tiers) ; null = masque ou inconnu.
+  const followers = author?.id ? socialCount(author as User, 'followers', false) : null;
   const initial = name.replace(/^@/, '').charAt(0).toUpperCase() || '?';
 
   return (

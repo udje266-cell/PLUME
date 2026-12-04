@@ -2,7 +2,7 @@ import type { AppTab } from './types';
 import React from 'react';
 import type { TFunction } from 'i18next';
 import { User } from '../types';
-import { saveLocalUserEdit, getLocalUserEdits } from './userStorage';
+import { saveLocalUserEdit, getLocalUserEdits, sameAccount } from './userStorage';
 import { authHeaders } from './serverSync';
 import { type WelcomeSubmit } from '../components/WelcomeBirthdateModal';
 
@@ -63,8 +63,7 @@ export function useProfileActions({ currentUser, allUsers, setCurrentUser, setAl
         delete edits[currentUser.id];
         localStorage.setItem('plume_user_edits_by_id', JSON.stringify(edits));
 
-        setCurrentUser(syncedUser);
-        localStorage.setItem('plume_current_user', JSON.stringify(syncedUser));
+        setCurrentUser((prev) => sameAccount(prev, syncedUser));
         setAllUsers(prev => prev.map(u => u.id === syncedUser.id ? syncedUser : u));
         return true;
       }
@@ -77,7 +76,7 @@ export function useProfileActions({ currentUser, allUsers, setCurrentUser, setAl
       // Revert state ET l'édition locale persistée (sinon la modif ratée
       // réapparaît au prochain chargement via mergeLocalUserEdit).
       saveLocalUserEdit(originalCurrentUser);
-      setCurrentUser(originalCurrentUser);
+      setCurrentUser((prev) => sameAccount(prev, originalCurrentUser));
       setAllUsers(originalAllUsers);
       return false;
     } catch (e) {
@@ -86,7 +85,7 @@ export function useProfileActions({ currentUser, allUsers, setCurrentUser, setAl
       // Revert state ET l'édition locale persistée (sinon la modif ratée
       // réapparaît au prochain chargement via mergeLocalUserEdit).
       saveLocalUserEdit(originalCurrentUser);
-      setCurrentUser(originalCurrentUser);
+      setCurrentUser((prev) => sameAccount(prev, originalCurrentUser));
       setAllUsers(originalAllUsers);
       return false;
     }

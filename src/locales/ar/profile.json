@@ -122,7 +122,8 @@
     "friends": "الأصدقاء",
     "likes": "الإعجابات",
     "likesReceived": "الإعجابات المستلمة",
-    "followerCount": "المتابِعون: {{count}}"
+    "followerCount": "المتابِعون: {{count}}",
+    "hidden": "مخفي"
   },
   "bio": {
     "edit": "تعديل",

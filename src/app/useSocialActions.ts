@@ -1,7 +1,8 @@
 import React from 'react';
 import type { TFunction } from 'i18next';
 import { User, type AppNotification } from '../types';
-import { ensureSimulatorAccounts, saveLocalUserEdit, getLocalUserEdits } from './userStorage';
+import { withFollowerDelta } from '../utils/profileCounts';
+import { ensureSimulatorAccounts, saveLocalUserEdit, getLocalUserEdits, sameAccount } from './userStorage';
 import { enqueueAction } from '../utils/offlineQueue';
 import { authHeaders } from './serverSync';
 
@@ -66,6 +67,7 @@ export function useSocialActions({ currentUser, isAuthenticated, t, setIsAuthent
     const nextAuthor: User = {
       ...author,
       followers: nextFollowers,
+      ...withFollowerDelta(author, isCurrentlyFollowing ? -1 : 1),
     };
 
     const nextAllUsers = ensureSimulatorAccounts(allUsers).map((u) => {
@@ -80,7 +82,7 @@ export function useSocialActions({ currentUser, isAuthenticated, t, setIsAuthent
     // If NOT authenticated, keep it local only
     if (!isAuthenticated) {
       saveLocalUserEdit(nextUser);
-      saveLocalUserEdit(nextAuthor);
+      saveLocalUserEdit(nextAuthor, false);
       
       if (!isCurrentlyFollowing) {
         createLocalNotification({
@@ -122,8 +124,7 @@ export function useSocialActions({ currentUser, isAuthenticated, t, setIsAuthent
           delete edits[authorId];
           localStorage.setItem('plume_user_edits_by_id', JSON.stringify(edits));
 
-          setCurrentUser(data.currentUser);
-          localStorage.setItem('plume_current_user', JSON.stringify(data.currentUser));
+          setCurrentUser((prev) => sameAccount(prev, data.currentUser));
           setAllUsers(prev => prev.map(u => {
             if (u.id === data.currentUser.id) return data.currentUser;
             if (u.id === data.targetUser.id) return data.targetUser;
@@ -141,7 +142,7 @@ export function useSocialActions({ currentUser, isAuthenticated, t, setIsAuthent
         alert(errorMsg);
 
         // Revert
-        setCurrentUser(originalCurrentUser);
+        setCurrentUser((prev) => sameAccount(prev, originalCurrentUser));
         setAllUsers(originalAllUsers);
       }
     })
@@ -149,7 +150,7 @@ export function useSocialActions({ currentUser, isAuthenticated, t, setIsAuthent
       console.error('[PLUME] Erreur de suivi backend :', e);
       alert(t('errors.followNetwork'));
       // Revert
-      setCurrentUser(originalCurrentUser);
+      setCurrentUser((prev) => sameAccount(prev, originalCurrentUser));
       setAllUsers(originalAllUsers);
     });
   };
@@ -179,7 +180,7 @@ export function useSocialActions({ currentUser, isAuthenticated, t, setIsAuthent
     } catch (e) {
       console.error('[PLUME] Erreur (dé)blocage :', e);
       alert(t('errors.blockFailed'));
-      setCurrentUser(prevUser);
+      setCurrentUser((prev) => sameAccount(prev, prevUser));
       setAllUsers(prevAll);
       return false;
     }

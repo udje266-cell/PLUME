@@ -1,5 +1,13 @@
 import type { User } from '../types';
 
+/**
+ * Reponse serveur ou annulation arrivee APRES un changement de compte : on ne
+ * remplace l'utilisateur courant que s'il s'agit toujours du meme compte
+ * (sinon l'ancien compte « revenait » apres deconnexion / connexion).
+ */
+export const sameAccount = (prev: User | null, next: User): User | null =>
+  prev && prev.id === next.id ? next : prev;
+
 export const getLocalUserEdits = (): Record<string, Partial<User>> => {
   try {
     return JSON.parse(localStorage.getItem('plume_user_edits_by_id') || '{}');
@@ -8,14 +16,19 @@ export const getLocalUserEdits = (): Record<string, Partial<User>> => {
   }
 };
 
-export const saveLocalUserEdit = (user: User) => {
+/**
+ * Memorise une edition locale d'un profil. `plume_current_user` n'est reecrit
+ * QUE pour le compte connecte : avant, suivre un auteur hors connexion y
+ * enregistrait l'auteur, qui devenait « mon » profil au demarrage suivant.
+ */
+export const saveLocalUserEdit = (user: User, isCurrentUser: boolean = true) => {
   const edits = getLocalUserEdits();
   edits[user.id] = {
     ...(edits[user.id] || {}),
     ...user,
   };
   localStorage.setItem('plume_user_edits_by_id', JSON.stringify(edits));
-  localStorage.setItem('plume_current_user', JSON.stringify(user));
+  if (isCurrentUser) localStorage.setItem('plume_current_user', JSON.stringify(user));
 };
 
 export const mergeLocalUserEdit = (user: User, isBackendUser: boolean = false): User => {
