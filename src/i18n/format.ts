@@ -31,3 +31,13 @@ export function formatRelative(value: DateInput, now: DateInput = Date.now()): s
   }
   return rtf.format(0, 'second');
 }
+
+/** Seuil a partir duquel un compteur passe en notation compacte (37,9 k). */
+const COMPACT_FROM = 10_000;
+
+/** Compteur social : « 5 926 », « 37,9 k », « 306,3 k », « 1,2 M » (selon la langue). */
+export function formatCount(value: number): string {
+  const safe = Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0;
+  if (safe < COMPACT_FROM) return formatNumber(safe);
+  return formatNumber(safe, { notation: 'compact', maximumFractionDigits: 1 });
+}

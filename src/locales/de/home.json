@@ -21,7 +21,9 @@
     "seeAllOf": "Alle ansehen: {{title}}"
   },
   "book": {
-    "discover": "{{title}} entdecken"
+    "discover": "{{title}} entdecken",
+    "reads": "Lesungen: {{formatted}}",
+    "likes": "Likes: {{formatted}}"
   },
   "resume": {
     "title": "Weiterlesen",
@@ -37,7 +39,8 @@
     "download": "Offline herunterladen",
     "removeDownload": "Offline-Kopie entfernen",
     "downloaded": "Geschichte offline verfügbar",
-    "downloadFailed": "Download fehlgeschlagen. Versuch es mit Verbindung erneut."
+    "downloadFailed": "Download fehlgeschlagen. Versuch es mit Verbindung erneut.",
+    "viewDetails": "Details ansehen"
   },
   "forYou": {
     "title": "Für dich ausgewählt",

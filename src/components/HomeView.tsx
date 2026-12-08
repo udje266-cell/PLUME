@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { BookOpen, Download, Trash2, Heart, Star, Clock, Users, Eye, Compass, Copy, Search, X as CloseIcon, Check, ChevronRight, MoreHorizontal } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { BookOpen, Download, Trash2, Star, Clock, Users, Compass, Copy, Search, X as CloseIcon, Check, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { User, Story } from '../types';
 import { getDownloadedBooks, removeDownload, downloadBook, isDownloaded } from '../utils/offline';
 import { applyChapterContent, hasStoryContent } from '../utils/storyContent';
@@ -21,6 +21,8 @@ import { generateCoverDataUri } from '../utils/coverImage';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '../i18n/format';
 import { labelGenre } from '../i18n/taxonomy';
+import { AnchoredMenu } from './home/AnchoredMenu';
+import { StoryStats } from './home/StoryStats';
 
 /** Squelette de grille pendant le premier chargement (jamais un faux « vide »). */
 function BookGridSkeleton({ label }: { label: string }) {
@@ -48,12 +50,6 @@ function readFeedCache(key: string): ScoredStory[] | null {
 const GREETING_KEYS: Record<string, string> = { 'Bonjour': 'morning', 'Bon après-midi': 'afternoon', 'Bonsoir': 'evening' };
 const ALL_GENRES = 'Tout'; // valeur interne du filtre (non affichée telle quelle)
 
-/** Formate un compteur de façon compacte : 1234 → « 1,2 k », 1500000 → « 1,5 M ». */
-function formatStat(n: number): string {
-  const v = Number(n) || 0;
-  return formatNumber(v, { notation: 'compact', maximumFractionDigits: 1 });
-}
-
 interface HomeViewProps {
   currentUser: User;
   allUsers: User[];
@@ -64,6 +60,8 @@ interface HomeViewProps {
   readChapters: string[];
   lastReadProgress: { storyId: string; chapterId: string } | null;
   onSelectStory: (story: Story) => void;
+  /** Ouvre la fiche de l'œuvre (synopsis + sommaire), même si la lecture est commencée. */
+  onOpenStoryDetail?: (story: Story) => void;
   onToggleFavorite: (storyId: string) => void;
   onFollowAuthor: (authorId: string) => void;
   onOpenDiscussion: (partnerId: string) => void;
@@ -82,6 +80,7 @@ export default function HomeView({
   readChapters,
   lastReadProgress,
   onSelectStory,
+  onOpenStoryDetail,
   onToggleFavorite,
   onViewProfile,
   onOpenLibrary,
@@ -269,9 +268,17 @@ export default function HomeView({
   const [greeting, setGreeting] = useState(() => localGreeting());
   const [genreFilter, setGenreFilter] = useState(ALL_GENRES);
   // Œuvre dont le menu « ⋯ » est ouvert (une par carte de « Continuer la lecture »).
-  const [resumeMenuStory, setResumeMenuStory] = useState<Story | null>(null);
-  const resumeMenu = resumeMenuStory !== null;
-  const setResumeMenu = (open: boolean) => { if (!open) setResumeMenuStory(null); };
+  const [resumeMenu, setResumeMenuState] = useState<{ story: Story; anchor: HTMLElement } | null>(null);
+  const closeResumeMenu = useCallback(() => setResumeMenuState(null), []);
+  const toggleResumeMenu = (story: Story, anchor: HTMLElement) =>
+    setResumeMenuState(prev => (prev?.story.id === story.id ? null : { story, anchor }));
+  const menuItem = 'block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] focus:bg-[#F5F2FD] focus:outline-none dark:hover:bg-[#2A2140] dark:focus:bg-[#2A2140]';
+  const runMenuAction = (action: (story: Story) => void) => () => {
+    if (!resumeMenu) return;
+    const { story } = resumeMenu;
+    closeResumeMenu();
+    action(story);
+  };
   useEffect(() => {
     const refresh = () => setGreeting(localGreeting());
     const timer = window.setInterval(refresh, 15_000);
@@ -301,14 +308,13 @@ export default function HomeView({
         <button onClick={() => onSelectStory(story)} className="group block w-full text-start" aria-label={t('book.discover', { title: story.title })}>
           <span className="relative block overflow-hidden rounded-[12px]">
             <img src={cover(story)} alt={story.title} onError={onCoverError(story.title)} loading="lazy" className="aspect-[0.75] w-full bg-[#EBE4FB] object-cover transition group-hover:scale-[1.03] dark:bg-[#14100D]" />
-            <span className="absolute bottom-1.5 start-1.5 flex items-center gap-0.5 rounded-full bg-black/45 px-1.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm"><Heart className="h-3 w-3 fill-[#F5B941] text-[#F5B941]" />{formatStat(story.likes || 0)}</span>
           </span>
           <h3 className="mt-1.5 line-clamp-2 min-h-[2.5em] px-0.5 text-[12px] font-medium leading-tight text-[#241A14] dark:text-[#F1E8DA] sm:text-sm">{story.title}</h3>
         </button>
         <div className="mt-1 flex items-center justify-between gap-1 px-0.5 text-[11px] text-[#9A8F86]">
           <button onClick={() => onViewProfile?.(story.authorId)} className="min-w-0 truncate text-start hover:text-[#7C3AED]">{story.authorName}</button>
-          <span className="flex shrink-0 items-center gap-0.5"><BookOpen className="h-3 w-3 text-[#7C3AED] dark:text-[#B9A2F1]" />{story.chapters.length}</span>
         </div>
+        <StoryStats story={story} className="mt-0.5 px-0.5 text-[11px] font-semibold text-[#6B5A48] dark:text-[#B8A992]" />
       </article>)}
     </div>
   );
@@ -444,18 +450,18 @@ export default function HomeView({
                 <p className="truncate text-[11px] text-[#9A8F86]">{genresOf(item.story)}</p>
                 {item.story.description && <p className="mt-1.5 line-clamp-3 font-serif text-[12px] italic leading-snug text-[#6B5A48] dark:text-[#B8A992]">{item.story.description}</p>}
                 <div className="mt-auto flex items-center justify-between pt-1.5 text-[12px] text-[#6B5A48] dark:text-[#B8A992]">
-                  <span className="flex items-center gap-1 font-bold text-[#241A14] dark:text-[#F1E8DA]"><Heart className="h-3.5 w-3.5 fill-[#F5B941] text-[#F5B941]" />{formatStat(item.story.likes || 0)}</span>
-                  <span className="flex items-center gap-2 text-[#7C3AED] dark:text-[#B9A2F1]"><Eye className="h-3.5 w-3.5" /><BookOpen className="h-3.5 w-3.5" /></span>
+                  <StoryStats story={item.story} className="font-bold text-[#241A14] dark:text-[#F1E8DA]" />
                 </div>
               </div>
-              <button aria-label={t('resume.options')} aria-expanded={resumeMenuStory?.id === item.story.id} onClick={() => setResumeMenuStory(resumeMenuStory?.id === item.story.id ? null : item.story)} className="absolute end-0.5 top-0.5 flex h-11 w-11 items-center justify-center text-[#9A8F86]"><MoreHorizontal className="h-5 w-5" /></button>
+              <button aria-label={t('resume.options')} aria-haspopup="menu" aria-expanded={resumeMenu?.story.id === item.story.id} onClick={(e) => toggleResumeMenu(item.story, e.currentTarget)} className="absolute end-0.5 top-0.5 flex h-11 w-11 items-center justify-center text-[#9A8F86]"><MoreHorizontal className="h-5 w-5" /></button>
             </article>)}
           </div>
-          {resumeMenu && <><button aria-label={t('resume.closeOptions')} className="fixed inset-0 z-10 cursor-default" onClick={() => setResumeMenu(false)} /><div className="relative z-20 -mt-1 ms-auto w-fit rounded-[16px] bg-white p-1.5 text-[13px] shadow-[0_8px_24px_rgba(36,26,20,.12)] dark:bg-[#1E1814]">
-            <button className="block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { onToggleFavorite(resumeMenuStory!.id); setResumeMenu(false); }}>{favorites.includes(resumeMenuStory!.id) ? t('resume.removeFavorite') : t('resume.addFavorite')}</button>
-            <button className="block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { void handleShareStory(resumeMenuStory!); setResumeMenu(false); }}>{t('resume.share')}</button>
-            <button className="block w-full rounded-lg p-2 text-start min-h-[44px] hover:bg-[#F5F2FD] dark:hover:bg-[#2A2140]" onClick={() => { void handleToggleOffline(resumeMenuStory!); setResumeMenu(false); }}>{offlineBooks.some((b) => b.id === resumeMenuStory!.id) ? t('resume.removeDownload') : t('resume.download')}</button>
-          </div></>}
+          {resumeMenu && <AnchoredMenu anchor={resumeMenu.anchor} label={t('resume.options')} onClose={closeResumeMenu}>
+            {onOpenStoryDetail && <button role="menuitem" className={menuItem} onClick={runMenuAction(onOpenStoryDetail)}>{t('resume.viewDetails')}</button>}
+            <button role="menuitem" className={menuItem} onClick={runMenuAction(story => onToggleFavorite(story.id))}>{favorites.includes(resumeMenu.story.id) ? t('resume.removeFavorite') : t('resume.addFavorite')}</button>
+            <button role="menuitem" className={menuItem} onClick={runMenuAction(story => { void handleShareStory(story); })}>{t('resume.share')}</button>
+            <button role="menuitem" className={menuItem} onClick={runMenuAction(story => { void handleToggleOffline(story); })}>{offlineBooks.some((b) => b.id === resumeMenu.story.id) ? t('resume.removeDownload') : t('resume.download')}</button>
+          </AnchoredMenu>}
         </section>}
 
         <section aria-label={t('forYou.title')}>
@@ -499,6 +505,7 @@ export default function HomeView({
                 </div>
                 <h4 onClick={() => onSelectStory(book)} className="mt-1.5 font-serif text-[13px] font-bold line-clamp-1 cursor-pointer hover:text-[#7C3AED]">{book.title}</h4>
                 <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] line-clamp-1">{book.authorName}</p>
+                <StoryStats story={stories.find((st) => st.id === book.id) || book} className="mt-0.5 text-[11px] font-semibold text-[#6B5A48] dark:text-[#B8A992]" />
               </div>
             ))}
           </div>

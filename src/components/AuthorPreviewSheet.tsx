@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { BadgeCheck, ChevronRight, X } from 'lucide-react';
 import type { User } from '../types';
 import { authHeaders } from '../utils/auth';
-import { formatNumber } from '../i18n/format';
+import { formatCount, formatNumber } from '../i18n/format';
 import { socialCount } from '../utils/profileCounts';
 
 interface Props {
@@ -40,7 +40,7 @@ export default function AuthorPreviewSheet({ authorId, knownAuthor, fallbackName
 
   const name = author?.username || fallbackName;
   const bio = (author?.bio || '').trim();
-  // Compteur serveur (listes tronquees pour un tiers) ; null = masque ou inconnu.
+  // Nombre d'abonnes TOUJOURS visible (seule la liste peut etre privee) ; null = profil prive.
   const followers = author?.id ? socialCount(author as User, 'followers', false) : null;
   const initial = name.replace(/^@/, '').charAt(0).toUpperCase() || '?';
 
@@ -65,7 +65,7 @@ export default function AuthorPreviewSheet({ authorId, knownAuthor, fallbackName
             <p className="mt-1 text-[13px] text-[#6B5A48] dark:text-[#B8A992]">
               {[
                 typeof storiesCount === 'number' ? t('authorSheet.works', { count: formatNumber(storiesCount) }) : null,
-                followers !== null ? t('authorSheet.followers', { count: formatNumber(followers) }) : null,
+                followers !== null ? t('authorSheet.followers', { count: formatCount(followers) }) : null,
               ].filter(Boolean).join(' · ')}
             </p>
           </div>

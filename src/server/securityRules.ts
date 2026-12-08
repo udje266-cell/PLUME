@@ -52,7 +52,7 @@ export interface PrivacyFlags {
   showcaseEnabled?: boolean | null;
 }
 
-/** Compteurs sociaux publics : null = masque EXPLICITEMENT par le proprietaire. */
+/** Compteurs sociaux publics : null = profil PRIVE uniquement. */
 export interface PublicSocialCounts {
   followersCount: number | null;
   followingCount: number | null;
@@ -61,16 +61,34 @@ export interface PublicSocialCounts {
 
 /**
  * Compteurs exposes a un tiers, calcules sur les listes COMPLETES (avant
- * filtrage). Masquer les amis ne masque pas les NOMBRES d'abonnes/suivis :
- * seuls showFollowers/showFollowing (ou un profil prive) les cachent.
+ * filtrage). Comme sur TikTok, les NOMBRES restent visibles meme si le
+ * proprietaire masque ses listes (showFollowers/showFollowing/showFriends) :
+ * seuls un profil prive les cache.
  */
 export function publicSocialCounts(followers: readonly string[] = [], following: readonly string[] = [], prefs: PrivacyFlags): PublicSocialCounts {
-  const isPrivate = prefs.privateProfile === true;
+  if (prefs.privateProfile === true) return { followersCount: null, followingCount: null, friendsCount: null };
   const followerSet = new Set(followers);
   return {
-    followersCount: isPrivate || prefs.showFollowers === false ? null : followers.length,
-    followingCount: isPrivate || prefs.showFollowing === false ? null : following.length,
-    friendsCount: isPrivate || prefs.showFriends === false ? null : following.filter((id) => followerSet.has(id)).length,
+    followersCount: followers.length,
+    followingCount: following.length,
+    friendsCount: following.filter((id) => followerSet.has(id)).length,
+  };
+}
+
+/** Listes (noms, profils) qu'un tiers n'a PAS le droit de consulter. */
+export interface HiddenSocialLists {
+  followers: boolean;
+  following: boolean;
+  friends: boolean;
+}
+
+export function hiddenSocialLists(prefs: PrivacyFlags): HiddenSocialLists {
+  const isPrivate = prefs.privateProfile === true;
+  const hideFriends = isPrivate || prefs.showFriends === false;
+  return {
+    followers: !canListSocial('followers', prefs),
+    following: !canListSocial('following', prefs),
+    friends: hideFriends,
   };
 }
 
@@ -78,7 +96,8 @@ export function publicSocialCounts(followers: readonly string[] = [], following:
  * Applique les preferences de confidentialite a la projection d'un profil vu
  * par un TIERS. Les listes masquees ne conservent que l'id du spectateur (pour
  * que l'UI sache encore « il me suit / je le suis ») ; le reste est retire.
- * Les compteurs (followersCount…) restent exposes sauf masquage explicite.
+ * Les compteurs (followersCount…) restent exposes (sauf profil prive) ;
+ * `hiddenLists` indique a l'UI quelles listes sont privees.
  */
 export function applyPrivacyToPublicProfile<T extends Record<string, unknown>>(
   profile: T & { followers?: string[]; following?: string[] },
@@ -96,6 +115,7 @@ export function applyPrivacyToPublicProfile<T extends Record<string, unknown>>(
   const out: Record<string, unknown> = {
     ...profile,
     ...publicSocialCounts(profile.followers, profile.following, prefs),
+    hiddenLists: hiddenSocialLists(prefs),
   };
   if (hideFollowers) out.followers = keepViewer(profile.followers);
   if (hideFollowing) out.following = keepViewer(profile.following);

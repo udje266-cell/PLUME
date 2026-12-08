@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import StoryLanguageNote from './translation/StoryLanguageNote';
+import LicenseNotice from './license/LicenseNotice';
 import { ArrowLeft, BookOpen, Heart, Eye, Clock, Check, Play, Bookmark, Star, Share2, ChevronRight, User as UserIcon } from 'lucide-react';
 import { Story, User } from '../types';
 import { chapterMinutes, formatMinutes, storyMinutes } from '../utils/readingTime';
@@ -162,6 +163,7 @@ export default function StoryDetailView({
             <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{formatNumber(story.reads || 0)}</span>
             <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" />{formatNumber(story.likes || 0)}</span>
             <StoryLanguageNote language={story.language} allowTranslation={story.allowTranslation} />
+            <LicenseNotice license={story.license} author={story.authorName} date={story.publishDate} className="mt-1" />
           </div>
         </div>
 

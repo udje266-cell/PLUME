@@ -1,7 +1,8 @@
 /**
  * Compteurs sociaux d'un profil. Pour un TIERS, le serveur peut tronquer les
  * listes (confidentialite) : le nombre vient alors de `followersCount`… et non
- * de la longueur de la liste (qui tombait a 0). `null` = masque explicitement.
+ * de la longueur de la liste (qui tombait a 0). `null` = profil prive.
+ * Masquer une liste ne masque JAMAIS son nombre (comme TikTok).
  */
 import type { User } from '../types';
 
@@ -29,6 +30,20 @@ export function socialCount(user: User, kind: SocialCountKind, isOwnProfile: boo
   if (served === null) return null;
   if (typeof served === 'number') return Math.max(served, kind === 'friends' ? 0 : listLength(user, kind));
   return listLength(user, kind);
+}
+
+/**
+ * La LISTE (noms, profils) est-elle privee pour ce spectateur ? Le proprietaire
+ * voit toujours tout ; un tiers suit `hiddenLists` servi par l'API, sinon les
+ * reglages publics show* (false = liste privee).
+ */
+export function isSocialListHidden(user: User, kind: SocialCountKind, isOwnProfile: boolean): boolean {
+  if (isOwnProfile) return false;
+  if (user.hiddenLists) return user.hiddenLists[kind] === true;
+  if (user.privateProfile === true || user.showFriends === false) return true;
+  if (kind === 'followers') return user.showFollowers === false;
+  if (kind === 'following') return user.showFollowing === false;
+  return false;
 }
 
 /** Ajuste le compteur serveur apres un (des)abonnement optimiste. */

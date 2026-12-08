@@ -106,7 +106,8 @@
     "unfollow": "Ne plus suivre",
     "followBack": "Suivre en retour",
     "follow": "Suivre",
-    "following": "Abonné"
+    "following": "Abonné",
+    "subscribe": "S'abonner"
   },
   "actions": {
     "message": "Message",
@@ -114,7 +115,10 @@
     "unblockProfile": "Débloquer ce profil",
     "blockProfile": "Bloquer ce profil",
     "unblock": "Débloquer",
-    "noBlocked": "Aucun utilisateur n'est actuellement bloqué."
+    "noBlocked": "Aucun utilisateur n'est actuellement bloqué.",
+    "addFriend": "Ajouter en ami",
+    "friendRequested": "Demande envoyée",
+    "friendError": "Impossible d'envoyer la demande."
   },
   "stats": {
     "following": "Suivis",
@@ -223,7 +227,8 @@
   "discover": {
     "title": "À découvrir",
     "previous": "Précédent",
-    "next": "Suivant"
+    "next": "Suivant",
+    "sharedGenres": "Aime aussi : {{genres}}"
   },
   "book": {
     "chapterOne": "Chapitre I",
@@ -324,6 +329,19 @@
     "likesOn": "J'aime reçus sur les œuvres de {{name}}.",
     "likesNote": "Ce total cumule les j'aime de toutes les œuvres publiées.",
     "noUser": "Aucun utilisateur trouvé",
-    "notLoaded": "+ {{count}} autres comptes non affichés"
+    "notLoaded": "+ {{count}} autres comptes non affichés",
+    "privateListTitle": "Liste privée",
+    "privateList": "Ce membre a choisi de garder cette liste privée.",
+    "privateListHint": "Le nombre reste visible, mais pas les noms."
+  },
+  "hero": {
+    "back": "Retour",
+    "share": "Partager le profil",
+    "shareCopied": "Lien du profil copié !",
+    "menu": "Menu",
+    "more": "Plus d'options",
+    "changePhoto": "Changer la photo",
+    "changeBanner": "Changer la bannière",
+    "shareText": "Découvre {{name}} (@{{handle}}) sur PLUME"
   }
 }

@@ -37,6 +37,8 @@ import { Story, Chapter, User, Comment } from '../types';
 import ImmersiveEditor from './ImmersiveEditor';
 import { GENRES, CATEGORIES, AMBIANCES, FORMATS } from '../data';
 import { TRANSLATION_LANGUAGES, STORY_LANGUAGE_NAMES, normalizeStoryLanguage, isTranslationLanguage } from '../utils/storyLanguage';
+import LicensePicker from './license/LicensePicker';
+import { DEFAULT_STORY_LICENSE, normalizeStoryLicense, type StoryLicense } from '../utils/storyLicense';
 import TranslationConsentSwitch from './translation/TranslationConsentSwitch';
 import { uploadImageToCloudinary } from '../utils/uploadImage';
 import { generateCoverDataUri } from '../utils/coverImage';
@@ -177,6 +179,8 @@ export default function WriteView({
   const [format, setFormat] = useState(FORMATS[0]);
   const [language, setLanguage] = useState<string>('fr');
   const [allowTranslation, setAllowTranslation] = useState(true);
+  // Droits d'auteur : « Tous droits réservés » présélectionné.
+  const [license, setLicense] = useState<StoryLicense>(DEFAULT_STORY_LICENSE);
   const [tagsInput, setTagsInput] = useState('');
   const [ageRating, setAgeRating] = useState<'all' | '12' | '16' | '18'>('all');
   // Mode d'organisation choisi à la création : chapitres (simple) ou tomes.
@@ -315,6 +319,7 @@ export default function WriteView({
     setFormat(story.format || FORMATS[0]);
     setLanguage(normalizeStoryLanguage(story.language));
     setAllowTranslation(story.allowTranslation !== false);
+    setLicense(normalizeStoryLicense(story.license));
     setTagsInput(story.tags.join(', '));
     setAgeRating(story.ageRating || 'all');
     setStoryStructure(story.structure === 'tomes' ? 'tomes' : 'chapters');
@@ -425,6 +430,7 @@ export default function WriteView({
         format,
         language,
         allowTranslation,
+        license,
         tags: tagsArray,
         ageRating,
         // coverImage est pré-rempli avec la couverture existante : vide = retirée
@@ -454,6 +460,7 @@ export default function WriteView({
         format,
         language,
         allowTranslation,
+        license,
         likes: 0,
         favoritesCount: 0,
         views: 0,
@@ -919,6 +926,7 @@ export default function WriteView({
 
             <p className="-mt-2 text-[11px] text-[#6B5A48] dark:text-[#B8A992]">{t('form.languageHint')}</p>
             <TranslationConsentSwitch checked={allowTranslation} onChange={setAllowTranslation} />
+            <LicensePicker value={license} onChange={setLicense} />
 
             {/* MODE D'ORGANISATION : chapitres (simple) ou tomes (volumes). */}
             <div>

@@ -283,22 +283,22 @@
       "off": "Profil de nouveau public !"
     },
     "showFollowers": {
-      "label": "Afficher mes abonnés",
-      "desc": "Permettre aux autres de voir la liste de mes abonnés.",
-      "on": "Abonnés visibles publiquement !",
-      "off": "Abonnés masqués !"
+      "label": "Afficher la liste de mes abonnés",
+      "desc": "Les autres voient le nombre de mes abonnés, mais pas la liste.",
+      "on": "Liste des abonnés visible !",
+      "off": "Liste des abonnés privée (le nombre reste visible) !"
     },
     "showFollowing": {
-      "label": "Afficher mes abonnements",
-      "desc": "Permettre aux autres de parcourir les auteurs que je suis.",
-      "on": "Abonnements visibles publiquement !",
-      "off": "Abonnements masqués !"
+      "label": "Afficher la liste de mes abonnements",
+      "desc": "Les autres voient le nombre de mes abonnements, mais pas la liste.",
+      "on": "Liste des abonnements visible !",
+      "off": "Liste des abonnements privée (le nombre reste visible) !"
     },
     "showFriends": {
-      "label": "Afficher mes amis",
-      "desc": "Permettre aux autres de voir la liste de mes amis.",
-      "on": "Amis visibles publiquement !",
-      "off": "Amis masqués !"
+      "label": "Afficher la liste de mes amis",
+      "desc": "Les autres voient le nombre de mes amis, mais pas la liste (ni celles qui la révèlent).",
+      "on": "Liste des amis visible !",
+      "off": "Liste des amis privée (le nombre reste visible) !"
     },
     "showMentions": {
       "label": "Afficher mes mentions",

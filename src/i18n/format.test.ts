@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test } from 'vitest';
 import i18n from './index';
-import { formatDate, formatNumber, formatRelative } from './format';
+import { formatCount, formatDate, formatNumber, formatRelative } from './format';
 
 describe('formats localisés', () => {
   afterAll(async () => { await i18n.changeLanguage('fr'); });
@@ -10,6 +10,15 @@ describe('formats localisés', () => {
     expect(formatNumber(1234.5)).toBe('1,234.5');
     await i18n.changeLanguage('de');
     expect(formatNumber(1234.5)).toBe('1.234,5');
+  });
+
+  test('formatCount : entier groupe puis notation compacte (fr)', async () => {
+    await i18n.changeLanguage('fr');
+    const plain = (s: string) => s.replace(/\s/g, ' ');
+    expect(plain(formatCount(5926))).toBe('5 926');
+    expect(plain(formatCount(37_900))).toBe('37,9 k');
+    expect(plain(formatCount(306_300))).toBe('306,3 k');
+    expect(formatCount(-3)).toBe('0');
   });
 
   test('formatDate renvoie une chaîne vide pour une date invalide', () => {

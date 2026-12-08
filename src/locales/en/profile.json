@@ -106,7 +106,8 @@
     "unfollow": "Unfollow",
     "followBack": "Follow back",
     "follow": "Follow",
-    "following": "Following"
+    "following": "Following",
+    "subscribe": "Follow"
   },
   "actions": {
     "message": "Message",
@@ -114,7 +115,10 @@
     "unblockProfile": "Unblock this profile",
     "blockProfile": "Block this profile",
     "unblock": "Unblock",
-    "noBlocked": "No users are currently blocked."
+    "noBlocked": "No users are currently blocked.",
+    "addFriend": "Add friend",
+    "friendRequested": "Request sent",
+    "friendError": "Could not send the request."
   },
   "stats": {
     "following": "Following",
@@ -223,7 +227,8 @@
   "discover": {
     "title": "Discover",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "sharedGenres": "Also likes: {{genres}}"
   },
   "book": {
     "chapterOne": "Chapter I",
@@ -324,6 +329,19 @@
     "likesOn": "Likes received on {{name}}’s works.",
     "likesNote": "This total adds up likes on all published works.",
     "noUser": "No users found",
-    "notLoaded": "+ {{count}} more accounts not shown"
+    "notLoaded": "+ {{count}} more accounts not shown",
+    "privateListTitle": "Private list",
+    "privateList": "This member chose to keep this list private.",
+    "privateListHint": "The number is visible, but not the names."
+  },
+  "hero": {
+    "back": "Back",
+    "share": "Share profile",
+    "shareCopied": "Profile link copied!",
+    "menu": "Menu",
+    "more": "More options",
+    "changePhoto": "Change photo",
+    "changeBanner": "Change banner",
+    "shareText": "Discover {{name}} (@{{handle}}) on PLUME"
   }
 }

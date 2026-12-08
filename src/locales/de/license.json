@@ -1,0 +1,34 @@
+{
+  "picker": {
+    "label": "Urheberrecht",
+    "learnMore": "Mehr erfahren"
+  },
+  "options": {
+    "ALL_RIGHTS_RESERVED": {
+      "name": "Alle Rechte vorbehalten",
+      "desc": "Niemand darf dein Werk ohne deine Zustimmung kopieren, vervielfältigen, übersetzen oder bearbeiten. Nur kurze Zitate sind erlaubt."
+    },
+    "CC_BY": {
+      "name": "Creative Commons BY",
+      "desc": "Jeder darf das Werk teilen und bearbeiten, auch kommerziell, mit Namensnennung."
+    },
+    "CC_BY_NC": {
+      "name": "Creative Commons BY-NC",
+      "desc": "Teilen und Bearbeiten mit Namensnennung erlaubt, nicht kommerziell."
+    },
+    "CC_BY_NC_ND": {
+      "name": "Creative Commons BY-NC-ND",
+      "desc": "Teilen mit Namensnennung erlaubt, ohne Änderungen, Übersetzungen oder kommerzielle Nutzung."
+    },
+    "CC0": {
+      "name": "Gemeinfrei (CC0)",
+      "desc": "Du verzichtest auf deine Rechte: Jeder darf alles mit dem Werk tun."
+    }
+  },
+  "notice": {
+    "arr": "© {{year}} {{author}} · Alle Rechte vorbehalten"
+  },
+  "protected": "Geschütztes Werk: alle Rechte vorbehalten",
+  "copiedWithCredit": "Text mit Urhebernennung kopiert",
+  "quoteTrimmed": "Zitat auf {{max}} Zeichen begrenzt (geschütztes Werk)"
+}

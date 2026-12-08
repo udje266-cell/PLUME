@@ -283,22 +283,22 @@
       "off": "Perfil público de novo!"
     },
     "showFollowers": {
-      "label": "Mostrar meus seguidores",
-      "desc": "Permitir que outras pessoas vejam minha lista de seguidores.",
-      "on": "Seguidores visíveis publicamente!",
-      "off": "Seguidores ocultos!"
+      "label": "Mostrar a lista dos meus seguidores",
+      "desc": "Os outros veem quantos seguidores tenho, mas não a lista.",
+      "on": "Lista de seguidores visível!",
+      "off": "Lista de seguidores privada (o número continua visível)!"
     },
     "showFollowing": {
-      "label": "Mostrar quem eu sigo",
-      "desc": "Permitir que outras pessoas vejam os autores que eu sigo.",
-      "on": "Quem você segue agora é público!",
-      "off": "Quem você segue está oculto!"
+      "label": "Mostrar a lista de quem eu sigo",
+      "desc": "Os outros veem quantas contas eu sigo, mas não a lista.",
+      "on": "Lista de quem você segue visível!",
+      "off": "Lista de quem você segue privada (o número continua visível)!"
     },
     "showFriends": {
-      "label": "Mostrar meus amigos",
-      "desc": "Permitir que outras pessoas vejam minha lista de amigos.",
-      "on": "Amigos visíveis publicamente!",
-      "off": "Amigos ocultos!"
+      "label": "Mostrar a lista dos meus amigos",
+      "desc": "Os outros veem quantos amigos tenho, mas não a lista (nem as que a revelariam).",
+      "on": "Lista de amigos visível!",
+      "off": "Lista de amigos privada (o número continua visível)!"
     },
     "showMentions": {
       "label": "Mostrar minhas menções",

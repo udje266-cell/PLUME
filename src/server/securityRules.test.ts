@@ -54,16 +54,19 @@ describe('applyPrivacyToPublicProfile', () => {
     expect(out.followers).toEqual([]);
     expect(out.followersCount).toBe(13);
     expect(out.followingCount).toBe(2);
-    expect(out.friendsCount).toBeNull();
+    expect(out.friendsCount).toBe(1);
+    expect(out.hiddenLists).toEqual({ followers: true, following: true, friends: true });
   });
   it('computes counters (friends = mutual follows) when everything is visible', () => {
     const out = applyPrivacyToPublicProfile(profile, {}, 'v') as Record<string, unknown>;
     expect(out).toMatchObject({ followersCount: 2, followingCount: 2, friendsCount: 1 });
   });
-  it('returns null counters only for lists the owner explicitly hid', () => {
+  it('always exposes counters when a list is hidden, but flags the list as private', () => {
     const out = applyPrivacyToPublicProfile(profile, { showFollowers: false }, 'v') as Record<string, unknown>;
-    expect(out.followersCount).toBeNull();
+    expect(out.followersCount).toBe(2);
     expect(out.followingCount).toBe(2);
+    expect(out.followers).toEqual(['v']);
+    expect(out.hiddenLists).toEqual({ followers: true, following: false, friends: false });
     const priv = applyPrivacyToPublicProfile(profile, { privateProfile: true }, 'v') as Record<string, unknown>;
     expect(priv).toMatchObject({ followersCount: null, followingCount: null, friendsCount: null });
   });

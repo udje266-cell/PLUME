@@ -51,11 +51,15 @@ import {
   X,
   LogOut,
   BarChart3,
-  Tag
+  Tag,
+  Share2,
+  UserPlus
 } from 'lucide-react';
+import ProfileHero, { PrivateListNotice } from './profile/ProfileHero';
+import ProfileSuggestions from './profile/ProfileSuggestions';
 import { VerifiedBadge } from './VerifiedBadge';
 import { chapterWordCount } from '../utils/storyContent';
-import { socialCount } from '../utils/profileCounts';
+import { isSocialListHidden, socialCount } from '../utils/profileCounts';
 import { levelProgress } from '../utils/leveling';
 import { User, UserRole, Story, Chapter } from '../types';
 import LegendaryTrophies from './LegendaryTrophies';
@@ -242,7 +246,6 @@ const REPORT_REASON_KEYS: Record<'account' | 'story', Array<[string, string]>> =
 /** Durée d’affichage des toasts de statut (profil et Paramètres). */
 const STATUS_TOAST_MS = 4000;
 /** Nombre maximal de comptes suggérés dans le carrousel du profil. */
-const MAX_PROFILE_SUGGESTIONS = 20;
 
 const BANNER_PRESETS = [
   createVisualBannerPreset('library'),
@@ -380,15 +383,7 @@ const freshViewedUser = viewedUser
 const isOwnProfile = !freshViewedUser || freshViewedUser.id === freshCurrentUser.id;
 const user = freshViewedUser || freshCurrentUser;
 
-  const carouselRef = React.useRef<HTMLDivElement>(null);
   const parcoursDetailsRef = React.useRef<HTMLDetailsElement>(null);
-
-  const scrollCarousel = (direction: 'left' | 'right') => {
-    if (carouselRef.current) {
-      const scrollAmount = direction === 'left' ? -240 : 240;
-      carouselRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    }
-  };
 
   const [activeSubTab, setActiveSubTab] = useState<'writings' | 'favorites'>('writings');
   const [isEditingBio, setIsEditingBio] = useState(false);
@@ -410,10 +405,10 @@ const user = freshViewedUser || freshCurrentUser;
   const [croppedBannerPixels, setCroppedBannerPixels] = useState<Area | null>(null);
 
   // Suggestion carousel horizontal scroll index tracker to support chevrons
-  const [suggestScrollIndex, setSuggestScrollIndex] = useState(0);
 
   // Report Modal states
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [friendRequestState, setFriendRequestState] = useState<'idle' | 'pending' | 'sent'>('idle');
   const [reportTarget, setReportTarget] = useState<'account' | 'story'>('account');
   const [reportedStory, setReportedStory] = useState<Story | null>(null);
   const [selectedReportReason, setSelectedReportReason] = useState('Spam');
@@ -423,8 +418,6 @@ const user = freshViewedUser || freshCurrentUser;
   | 'following'
   | 'friends'
   | 'mentions'
-  | 'private_followers'
-  | 'private_following'
   | null
 >(null);
 
@@ -1410,12 +1403,44 @@ const user = freshViewedUser || freshCurrentUser;
   const followersCount = socialCount(user, 'followers', isOwnProfile);
   const followingCount = socialCount(user, 'following', isOwnProfile);
 
-  // Privacy rules for public visibility of stats categories
-  // Masque seulement si le proprietaire l'a EXPLICITEMENT demande (le champ
-  // absent ne vaut pas « masque » : les defauts serveur sont « visible »).
-  const canSeeFollowing = isOwnProfile || (user.showFollowing !== false && followingCount !== null);
-  const canSeeFollowers = isOwnProfile || (user.showFollowers !== false && followersCount !== null);
-  const canSeeFriends = isOwnProfile || (user.showFriends !== false && friendsCount !== null);
+  // Comme TikTok : les NOMBRES sont toujours visibles ; un reglage desactive
+  // rend seulement la LISTE privee (le proprietaire voit toujours tout).
+  const isListHidden = (kind: 'followers' | 'following' | 'friends') => isSocialListHidden(user, kind, isOwnProfile);
+
+  // Demande d'ami (profil tiers).
+  const isFriendWithUser = !isOwnProfile && (friendsList.includes(user.id) || (friendIds || []).includes(user.id)
+    || ((currentUser.following || []).includes(user.id) && (user.following || []).includes(currentUser.id)));
+  const handleFriendRequest = async () => {
+    if (friendRequestState !== 'idle') return;
+    setFriendRequestState('pending');
+    try {
+      const res = await fetch(`/api/friends/request/${encodeURIComponent(user.id)}`, { method: 'POST', headers: authHeaders() });
+      if (!res.ok) throw new Error(String(res.status));
+      setFriendRequestState('sent');
+      setShowStatusToast(tp('actions.friendRequested'));
+    } catch {
+      setFriendRequestState('idle');
+      setShowStatusToast(tp('actions.friendError'));
+    }
+  };
+  const handleShareProfile = async () => {
+    const text = tp('hero.shareText', { name: user.username, handle: toHandle(user.username) });
+    try {
+      if (navigator.share) await navigator.share({ title: user.username, text });
+      else if (navigator.clipboard) { await navigator.clipboard.writeText(text); setShowStatusToast(tp('hero.shareCopied')); }
+    } catch { /* partage annule par l'utilisateur */ }
+  };
+  const handleToggleBlock = () => {
+    const isBlocked = (currentUser.blockedUsers || []).includes(user.id);
+    if (isBlocked) {
+      onBlockUser?.(user.id, false);
+      setShowStatusToast(tp('toast.unblocked', { name: user.username }));
+      return;
+    }
+    if (!window.confirm(tp('confirm.block', { name: user.username }))) return;
+    onBlockUser?.(user.id, true);
+    setShowStatusToast(tp('toast.blocked', { name: user.username }));
+  };
   const canSeeMentions = isOwnProfile || user.showMentions !== false;
   // Palmarès & niveaux : visibles par soi-même, ou si l'utilisateur l'autorise
   // (showPalmares, activé par défaut). Réglable dans la confidentialité.
@@ -1669,46 +1694,28 @@ const user = freshViewedUser || freshCurrentUser;
         document.body
       )}
 
-      {/* 1. EDITABLE PROFILE BANNER */}
-      <div className="relative h-40 sm:h-56 rounded-[22px] overflow-hidden select-none group border border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none">
-        <img 
-          src={profileBanner} 
-          alt={tp('banner.alt')}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-102"
-          onError={() => setProfileBanner(DEFAULT_BANNER)}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#241A14]/60 via-[#241A14]/10 to-transparent" />
-        
-        {/* Paramètres Button — UNIQUEMENT sur son propre profil. */}
-        {isOwnProfile && (
-          <button
-            id="profile-settings-btn"
-            onClick={() => {
-              setSelectedRoleType(currentUser.role);
-              openSettings(null);
-            }}
-            className="absolute top-3 end-3 bg-[#FBF7EF] hover:bg-[#EBE4FB] text-[#241A14] rounded-full w-11 h-11 flex items-center justify-center transition cursor-pointer border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] active:scale-95 z-20"
-            title={tp('banner.settings')} aria-label={tp('banner.settings')}
-          >
-            <Settings className="w-4 h-4 text-[#241A14]" />
-          </button>
-        )}
-
-        {/* Banner selector activator button */}
-        {isOwnProfile && (
-          <button
-            id="banner-picker-toggle"
-            aria-label={tp('banner.change')}
-            onClick={() => setIsBannerPickerOpen(!isBannerPickerOpen)}
-            className="absolute top-3 end-16 bg-[#FBF7EF] hover:bg-[#EBE4FB] text-[#241A14] rounded-full h-11 px-3.5 text-xs flex items-center space-x-1.5 rtl:space-x-reverse transition whitespace-nowrap cursor-pointer border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] z-20"
-          >
-            <ImageIcon className="w-4 h-4 text-[#241A14] shrink-0" />
-            <span className="text-xs font-extrabold hidden sm:inline">{tp('banner.changeDecor')}</span>
-          </button>
-        )}
-
+      {/* 1-3. EN-TETE DE PROFIL : banniere fondue, identite, compteurs compacts */}
+      <ProfileHero
+        user={user}
+        isOwnProfile={isOwnProfile}
+        banner={profileBanner}
+        onBannerError={() => setProfileBanner(DEFAULT_BANNER)}
+        handle={toHandle(user.username)}
+        verifiedBadge={user.isVerified ? <VerifiedBadge size="md" /> : null}
+        counts={{ following: followingCount, followers: followersCount, friends: friendsCount, likes: canSeeMentions ? totalLikes : null }}
+        onCountClick={(kind) => setActiveUserListModal(kind)}
+        avatar={<ProfileAvatar user={user} className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#EBE4FB] text-[#241A14]" />}
+        avatarAction={isOwnProfile ? (
+          <>
+            <label htmlFor="avatar-upload" className="absolute bottom-1 end-1 z-20 w-8 h-8 rounded-full bg-[#7C3AED] text-white dark:bg-[#B9A2F1] dark:text-[#14100D] flex items-center justify-center cursor-pointer ring-[3px] ring-[#FAF8FD] dark:ring-[#14100D] transition hover:brightness-110" title={tp('hero.changePhoto')} aria-label={tp('hero.changePhoto')}>
+              {isUploadingAvatar ? <span className="text-[9px] font-black animate-pulse">...</span> : <Plus className="w-4 h-4 stroke-[3]" />}
+            </label>
+            <input id="avatar-upload" type="file" accept="image/*" disabled={isUploadingAvatar} onChange={handleAvatarUpload} className="hidden" />
+          </>
+        ) : null}
+        bannerOverlay={<>
         {isOwnProfile && isBannerPickerOpen && (
-          <div className="absolute top-16 start-2 end-2 overflow-x-auto bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-[20px] p-3 z-50 flex space-x-2 rtl:space-x-reverse shadow-[0_2px_12px_rgba(124,58,237,0.08)] animate-fade-in">
+          <div className="absolute top-16 z-30 start-2 end-2 overflow-x-auto bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-[20px] p-3 z-50 flex space-x-2 rtl:space-x-reverse shadow-[0_2px_12px_rgba(124,58,237,0.08)] animate-fade-in">
             <label
               htmlFor="banner-upload"
               className="w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-dashed border-[#8656E6]/50 hover:border-[#7C3AED] transition hover:scale-105 shadow-sm flex flex-col items-center justify-center cursor-pointer bg-[#8656E6]/5 text-[#7C3AED] dark:text-[#B9A2F1]"
@@ -1753,214 +1760,34 @@ const user = freshViewedUser || freshCurrentUser;
           </div>
         )}
 
-        {/* Badge de rôle — placé en HAUT-gauche : en bas, l'avatar centré (qui
-            déborde sur la couverture) le recouvrait à moitié (« Curateur Littér… »). */}
-        <div className="absolute top-3 start-3 flex items-center space-x-1.5 rtl:space-x-reverse bg-[#EBE4FB] text-[#241A14] font-extrabold text-xs px-3 py-1.5 rounded-md -rotate-3 select-none border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)]">
-          <BookMarked className="w-3.5 h-3.5 text-[#241A14]" />
-          <span>{displayRole(user.role)}</span>
-        </div>
-      </div>
-
-      {/* 2. OVERLAPPING AVATAR HERO COMPOSITION */}
-      <div className="relative flex flex-col items-center justify-center text-center gap-3 z-10" style={{ marginTop: -44 }}>
-        <div className="relative">
-          <ProfileAvatar user={user} className="w-28 h-28 rounded-full border-[3px] border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#EBE4FB] text-[#241A14] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none mx-auto" />
-
-          {isOwnProfile && (
-            <>
-              <label
-                htmlFor="avatar-upload"
-                className="absolute bottom-0 end-0 z-20 w-10 h-10 rounded-full bg-[#9B78EA] hover:brightness-105 text-[#241A14] flex items-center justify-center cursor-pointer border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] transition"
-                title={tp('avatar.change')}
-              >
-                {isUploadingAvatar ? (
-                  <span className="text-[9px] font-black animate-pulse">...</span>
-                ) : (
-                  <ImageIcon className="w-4 h-4" />
-                )}
-              </label>
-
-              <input
-                id="avatar-upload"
-                type="file"
-                accept="image/*"
-                disabled={isUploadingAvatar}
-                onChange={handleAvatarUpload}
-                className="hidden"
-              />
-            </>
-          )}
-        </div>
-
-        {/* Display name, birthday and gender */}
-        <div className="flex flex-col items-center">
-          <h1 className="text-[30px] sm:text-4xl leading-tight font-serif font-bold tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA] flex flex-wrap items-center gap-1.5 justify-center break-all">
-            {user.username}
-            {user.isVerified && <VerifiedBadge size="md" />}
-          </h1>
-          <p className="plume-hand text-xl text-[#6B5A48] dark:text-[#B8A992] -rotate-1 break-all">@{toHandle(user.username)}</p>
-          {isOwnProfile && (
-            <button id="profile-edit-button" onClick={() => { setSelectedRoleType(currentUser.role); openSettings('account'); }} className="mt-3 inline-flex items-center gap-2 min-h-[44px] rounded-full border border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-[#1E1814] px-5 text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none hover:bg-[#EBE4FB] dark:hover:text-[#241A14] transition">
-              <Edit className="h-3.5 w-3.5" /> {tp('header.editProfile')}
-            </button>
-          )}
-          
-          <p className="text-xs text-[#6B5A48] dark:text-[#B8A992] mt-1">
-            {currentUser.role === 'Administrateur' && (
-              <>
-                ID <span className="font-bold text-[#7C3AED] dark:text-[#B9A2F1]">#{String(user.id).slice(-8).toLowerCase()}</span>
-                {user.gender && (
-                  <span className="mx-2 text-[#D7C9F7] dark:text-[#3A2F27]">•</span>
-                )}
-              </>
-            )}
+        </>}
+        meta={
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#EBE4FB] px-2.5 py-0.5 font-bold text-[#5626A8] dark:bg-[#2A2140] dark:text-[#D7C9F7]"><BookMarked className="w-3 h-3" />{displayRole(user.role)}</span>
             {user.gender && (isOwnProfile || (user.showGender ?? true)) && (
-              <span className="font-sans font-bold text-[#3A2F27] dark:text-[#D7C9F7] bg-[#F5F2FD] dark:bg-[#14100D] px-2 py-0.5 rounded-md inline-block uppercase text-[8px]">{user.gender === 'Homme' ? tp('auth:gender.male') : user.gender === 'Femme' ? tp('auth:gender.female') : user.gender}</span>
+              <span className="rounded-full bg-[#F5F2FD] px-2 py-0.5 font-bold uppercase text-[10px] text-[#3A2F27] dark:bg-[#1E1814] dark:text-[#D7C9F7]">{user.gender === 'Homme' ? tp('auth:gender.male') : user.gender === 'Femme' ? tp('auth:gender.female') : user.gender}</span>
             )}
-          </p>
-
-
-        </div>
-
-        {/* INTERACTION ACTIONS FOR OTHER PROFILES */}
-        {!isOwnProfile && (
-          <div className="flex items-center justify-center gap-2.5 w-full max-w-sm mx-auto pt-1.5 select-none font-sans">
-            {/* BUTTON 1: SUIVRE / SUIVRE EN RETOUR / AMIS / NE PLUS SUIVRE */}
-            {(() => {
-              const iFollow = (currentUser.following || []).includes(user.id);
-              const theyFollowMe = (user.following || []).includes(currentUser.id);
-              const label = iFollow
-                ? (theyFollowMe ? tp('follow.friends') : tp('follow.unfollow'))
-                : (theyFollowMe ? tp('follow.followBack') : tp('follow.follow'));
-              return (
-                <button
-                  id={`profile-follow-action-${user.id}`}
-                  onClick={() => onFollowAuthor?.(user.id)}
-                  className={`flex-1 min-h-[44px] py-2.5 px-3 rounded-full border border-[#ECE7F3] text-sm font-extrabold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center justify-center space-x-1.5 rtl:space-x-reverse shadow ${
-                    iFollow
-                      ? (theyFollowMe
-                          ? 'bg-[#7C3AED] text-white hover:bg-[#6A2FCF]'
-                          : 'bg-[#1E1814] dark:bg-[#ECE7F3] text-white dark:text-[#14100D] hover:bg-[#14100D]')
-                      : 'bg-[#7C3AED] hover:bg-[#6A2FCF] text-white hover:scale-[1.02] active:scale-95'
-                  }`}
-                >
-                  <Users className="w-3.5 h-3.5" />
-                  <span>{label}</span>
-                </button>
-              );
-            })()}
-
-            {/* BUTTON 2: MESSAGE */}
-            <button
-              id={`profile-message-action-${user.id}`}
-              onClick={() => onOpenDiscussion?.(user.id)}
-              className="flex-1 min-h-[44px] py-2.5 px-3 bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] dark:border-[#3A2F27] hover:bg-[#EBE4FB] dark:hover:text-[#241A14] rounded-full text-sm font-extrabold whitespace-nowrap transition duration-200 cursor-pointer flex items-center justify-center space-x-1.5 rtl:space-x-reverse shadow-sm"
-            >
-              <Mail className="w-3.5 h-3.5" />
-              <span>{tp('actions.message')}</span>
-            </button>
-
-            {/* BUTTON 3: SIGNALER */}
-            <button
-              id={`profile-report-toggle-${user.id}`}
-              onClick={() => {
-                setReportTarget('account');
-                setIsReportModalOpen(true);
-              }}
-              className="min-h-[44px] min-w-[44px] py-2.5 px-3 bg-[#FBF7EF] dark:bg-[#1E1814] text-red-700 dark:text-red-400 hover:bg-red-500/10 border border-[#ECE7F3] dark:border-[#3A2F27] rounded-full text-xs font-black transition duration-200 cursor-pointer flex items-center justify-center"
-              title={tp('actions.reportProfile')} aria-label={tp('actions.reportProfile')}
-            >
-              <ShieldAlert className="w-4 h-4" />
-            </button>
-
-            {/* BUTTON 4: BLOQUER / DÉBLOQUER */}
-            {(() => {
-              const isBlocked = (currentUser.blockedUsers || []).includes(user.id);
-              return (
-                <button
-                  id={`profile-block-toggle-${user.id}`}
-                  onClick={() => {
-                    if (isBlocked) {
-                      onBlockUser?.(user.id, false);
-                      setShowStatusToast(tp('toast.unblocked', { name: user.username }));
-                    } else {
-                      if (!window.confirm(tp('confirm.block', { name: user.username }))) return;
-                      onBlockUser?.(user.id, true);
-                      setShowStatusToast(tp('toast.blocked', { name: user.username }));
-                    }
-                  }}
-                  className={`py-2.5 px-3 rounded-xl text-xs font-black transition duration-200 cursor-pointer flex items-center justify-center border ${
-                    isBlocked
-                      ? 'bg-[#1E1814] dark:bg-[#ECE7F3] text-white dark:text-[#14100D] border-[#3A2F27] dark:border-[#D7C9F7]'
-                      : 'bg-[#6B5A48]/10 text-[#4A3B2F] dark:text-[#D7C9F7] hover:bg-[#6B5A48]/20 border-[#6B5A48]/20 hover:border-[#6B5A48]/40'
-                  }`}
-                  title={isBlocked ? tp('actions.unblockProfile') : tp('actions.blockProfile')}
-                  aria-label={isBlocked ? tp('actions.unblockProfile') : tp('actions.blockProfile')}
-                >
-                  <Lock className="w-4 h-4" />
-                </button>
-              );
-            })()}
+            {currentUser.role === 'Administrateur' && (
+              <span className="text-[#6B5A48] dark:text-[#B8A992]">ID <span className="font-bold text-[#7C3AED] dark:text-[#B9A2F1]">#{String(user.id).slice(-8).toLowerCase()}</span></span>
+            )}
           </div>
-        )}
-
-        {/* 3. LITERARY CABINET STATS GRID (Four compact columns on one row: Suivis | Abonnés | Amis | Mentions) */}
-        <div className="flex items-center justify-around py-2.5 w-full bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-[20px] px-1.5 sm:px-3 select-none flex-nowrap overflow-hidden">
-          {/* Suivis */}
-          <button
-            id={`profile-stat-following-${user.id}`}
-            onClick={() => setActiveUserListModal('following')}
-            className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#EBE4FB]/40 dark:hover:bg-[#EBE4FB]/10 transition cursor-pointer group min-w-0"
-          >
-            <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
-              {canSeeFollowing ? (followingCount ?? 0) : <span className="inline-flex items-center gap-0.5 text-xs font-sans font-semibold text-[#8A7A6A] dark:text-[#B8A992]"><Lock className="w-3 h-3" aria-hidden />{tp('stats.hidden')}</span>}
-            </span>
-            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">{tp('stats.following')}</span>
+        }
+        onEditProfile={() => { setSelectedRoleType(currentUser.role); openSettings('account'); }}
+        onToggleBannerPicker={() => setIsBannerPickerOpen(!isBannerPickerOpen)}
+        onOpenMenu={() => { setSelectedRoleType(currentUser.role); openSettings(null); }}
+        onBack={() => { if (onBackToMyProfile) onBackToMyProfile(); else window.history.back(); }}
+        onShare={handleShareProfile}
+        moreMenu={<>
+          <button id={`profile-report-toggle-${user.id}`} role="menuitem" type="button" onClick={() => { setReportTarget('account'); setIsReportModalOpen(true); }} className="flex w-full min-h-[44px] items-center gap-2.5 px-4 text-sm font-semibold text-red-700 dark:text-red-400 hover:bg-red-500/10">
+            <ShieldAlert className="w-4 h-4" />{tp('actions.reportProfile')}
           </button>
-
-          <div className="border-e-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] h-7 my-auto shrink-0" />
-
-          {/* Abonnés */}
-          <button
-            id={`profile-stat-followers-${user.id}`}
-            onClick={() => setActiveUserListModal('followers')}
-            className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#EBE4FB]/40 dark:hover:bg-[#EBE4FB]/10 transition cursor-pointer group min-w-0"
-          >
-            <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
-              {canSeeFollowers ? (followersCount ?? 0) : <span className="inline-flex items-center gap-0.5 text-xs font-sans font-semibold text-[#8A7A6A] dark:text-[#B8A992]"><Lock className="w-3 h-3" aria-hidden />{tp('stats.hidden')}</span>}
-            </span>
-            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">{tp('stats.followers')}</span>
+          <button id={`profile-block-toggle-${user.id}`} role="menuitem" type="button" onClick={handleToggleBlock} className="flex w-full min-h-[44px] items-center gap-2.5 px-4 text-sm font-semibold text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EBE4FB] dark:hover:bg-[#2A2140]">
+            <Lock className="w-4 h-4" />{(currentUser.blockedUsers || []).includes(user.id) ? tp('actions.unblockProfile') : tp('actions.blockProfile')}
           </button>
+        </>}
+      />
 
-          <div className="border-e-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] h-7 my-auto shrink-0" />
-
-          {/* Amis */}
-          <button
-            id={`profile-stat-friends-${user.id}`}
-            onClick={() => setActiveUserListModal('friends')}
-            className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#EBE4FB]/40 dark:hover:bg-[#EBE4FB]/10 transition cursor-pointer group min-w-0"
-          >
-            <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
-              {canSeeFriends ? (friendsCount ?? 0) : <span className="inline-flex items-center gap-0.5 text-xs font-sans font-semibold text-[#8A7A6A] dark:text-[#B8A992]"><Lock className="w-3 h-3" aria-hidden />{tp('stats.hidden')}</span>}
-            </span>
-            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">{tp('stats.friends')}</span>
-          </button>
-
-          <div className="border-e-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] h-7 my-auto shrink-0" />
-
-          {/* Mentions */}
-          <button
-            id={`profile-stat-mentions-${user.id}`}
-            onClick={() => setActiveUserListModal('mentions')}
-            className="flex-1 min-h-[44px] flex flex-col items-center justify-center p-1 sm:p-2 rounded-2xl hover:bg-[#EBE4FB]/40 dark:hover:bg-[#EBE4FB]/10 transition cursor-pointer group min-w-0"
-          >
-            <span className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-tight transition truncate">
-              {canSeeMentions ? totalLikes : <span className="inline-flex items-center gap-0.5 text-xs font-sans font-semibold text-[#8A7A6A] dark:text-[#B8A992]"><Lock className="w-3 h-3" aria-hidden />{tp('stats.hidden')}</span>}
-            </span>
-            <span className="text-[#6B5A48] dark:text-[#B8A992] text-xs font-semibold mt-0.5 truncate">{tp('stats.likes')}</span>
-          </button>
-        </div>
-
+      <div className="relative flex flex-col gap-3 z-10">
         {/* 4. BIOGRAPHY PARCHMENT BOX */}
         <div className="relative w-full px-2 text-start space-y-2">
           <div className="absolute top-0 end-1">
@@ -2066,6 +1893,71 @@ const user = freshViewedUser || freshCurrentUser;
             </div>
           )}
         </div>
+        {/* INTERACTION ACTIONS FOR OTHER PROFILES */}
+        {!isOwnProfile && (
+          <div className="flex items-center gap-2 w-full pt-1 select-none font-sans">
+            {/* BUTTON 1: SUIVRE / SUIVRE EN RETOUR / AMIS / NE PLUS SUIVRE */}
+            {(() => {
+              const iFollow = (currentUser.following || []).includes(user.id);
+              const theyFollowMe = (user.following || []).includes(currentUser.id);
+              const label = iFollow
+                ? (theyFollowMe ? tp('follow.friends') : tp('follow.following'))
+                : (theyFollowMe ? tp('follow.followBack') : tp('follow.subscribe'));
+              return (
+                <button
+                  id={`profile-follow-action-${user.id}`}
+                  onClick={() => onFollowAuthor?.(user.id)}
+                  className={`flex-1 min-w-0 min-h-[44px] py-2.5 px-3 rounded-full border border-[#ECE7F3] text-sm font-extrabold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center justify-center space-x-1.5 rtl:space-x-reverse shadow ${
+                    iFollow
+                      ? (theyFollowMe
+                          ? 'bg-[#7C3AED] text-white hover:bg-[#6A2FCF]'
+                          : 'bg-[#1E1814] dark:bg-[#ECE7F3] text-white dark:text-[#14100D] hover:bg-[#14100D]')
+                      : 'bg-[#7C3AED] hover:bg-[#6A2FCF] text-white hover:scale-[1.02] active:scale-95'
+                  }`}
+                >
+                  <Users className="w-3.5 h-3.5" />
+                  <span className="truncate">{label}</span>
+                </button>
+              );
+            })()}
+
+            {/* BUTTON 2: MESSAGE */}
+            <button
+              id={`profile-message-action-${user.id}`}
+              onClick={() => onOpenDiscussion?.(user.id)}
+              className="flex-1 min-w-0 min-h-[44px] py-2.5 px-3 bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] dark:border-[#3A2F27] hover:bg-[#EBE4FB] dark:hover:text-[#241A14] rounded-full text-sm font-extrabold whitespace-nowrap transition duration-200 cursor-pointer flex items-center justify-center space-x-1.5 rtl:space-x-reverse shadow-sm"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              <span className="truncate">{tp('actions.message')}</span>
+            </button>
+
+            {/* BUTTON 3: AJOUTER EN AMI */}
+            {!isFriendWithUser && (
+              <button
+                id={`profile-friend-action-${user.id}`}
+                type="button"
+                onClick={handleFriendRequest}
+                disabled={friendRequestState !== 'idle'}
+                aria-label={friendRequestState === 'sent' ? tp('actions.friendRequested') : tp('actions.addFriend')}
+                title={friendRequestState === 'sent' ? tp('actions.friendRequested') : tp('actions.addFriend')}
+                className="shrink-0 min-h-[44px] min-w-[44px] bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] dark:border-[#3A2F27] hover:bg-[#EBE4FB] dark:hover:bg-[#2A2140] rounded-full transition flex items-center justify-center disabled:opacity-70"
+              >
+                {friendRequestState === 'sent' ? <Check className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
+              </button>
+            )}
+          </div>
+        )}
+
+        {isOwnProfile && (
+          <div className="flex items-center gap-2 w-full pt-1 font-sans">
+            <button id="profile-edit-button" type="button" onClick={() => { setSelectedRoleType(currentUser.role); openSettings('account'); }} className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] rounded-full bg-[#7C3AED] px-5 text-sm font-bold text-white hover:bg-[#6A2FCF] dark:bg-[#B9A2F1] dark:text-[#14100D] transition">
+              <Edit className="h-3.5 w-3.5" /> {tp('header.editProfile')}
+            </button>
+            <button id="profile-share-button" type="button" onClick={handleShareProfile} aria-label={tp('hero.share')} title={tp('hero.share')} className="min-h-[44px] min-w-[44px] rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] flex items-center justify-center hover:bg-[#EBE4FB] dark:hover:bg-[#2A2140] transition">
+              <Share2 className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </div>
 
       <ProfileReadingSharing key={user.id} user={user} isOwnProfile={isOwnProfile} onUpdateProfile={onUpdateProfile} onManage={() => {
@@ -2576,94 +2468,15 @@ const user = freshViewedUser || freshCurrentUser;
           {user.showBooksRead && !user.privateProfile ? <LiveReadingProgress userId={user.id} /> : <p>{tp('library.notShared')}</p>}
         </div>}
 
-        {/* 8. CAROUSEL DES PROFILS SUGGÉRÉS DE DÉCOUVERTE */}
-        {(() => {
-          const myFollowing = currentUser.following || [];
-          const myBlocked = currentUser.blockedUsers || [];
-          const suggestedUsers = allUsers
-            .filter(u => u.id !== currentUser.id && u.id !== user.id
-              && !myFollowing.includes(u.id) && !myBlocked.includes(u.id)
-              && u.whoCanFollow !== 'none' && !u.isBanned)
-            .slice(0, MAX_PROFILE_SUGGESTIONS);
-          if (suggestedUsers.length === 0) return null;
-
-          return (
-            <div className="pt-6 border-t-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2 rtl:space-x-reverse">
-                  <Sparkles className="w-4 h-4 text-[#9B78EA]" />
-                  <h4 className="font-serif font-bold text-2xl tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">
-                    {tp('discover.title')}
-                  </h4>
-                </div>
-                
-                {/* Carousel navigation arrows */}
-                <div className="flex items-center space-x-1 rtl:space-x-reverse font-sans">
-                  <button
-                    id="suggest-scroll-prev"
-                    onClick={() => scrollCarousel('left')}
-                    className="w-11 h-11 flex items-center justify-center bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EBE4FB] dark:hover:text-[#241A14] transition cursor-pointer"
-                    title={tp('discover.previous')} aria-label={tp('discover.previous')}
-                  >
-                    <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
-                  </button>
-                  <button
-                    id="suggest-scroll-next"
-                    onClick={() => scrollCarousel('right')}
-                    className="w-11 h-11 flex items-center justify-center bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EBE4FB] dark:hover:text-[#241A14] transition cursor-pointer"
-                    title={tp('discover.next')} aria-label={tp('discover.next')}
-                  >
-                    <ChevronLeft className="w-4 h-4 rotate-180 rtl:rotate-0" />
-                  </button>
-                </div>
-              </div>
-
-              <div 
-                ref={carouselRef}
-                className="flex items-center space-x-3.5 rtl:space-x-reverse overflow-x-auto scrollbar-none scroll-smooth pb-1"
-              >
-                {suggestedUsers.map(su => {
-                  return (
-                    <div
-                      key={su.id}
-                      id={`suggested-user-card-${su.id}`}
-                      onClick={() => onViewProfile?.(su.id)}
-                      className="flex-none w-[220px] bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] hover:shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:hover:shadow-none p-3 rounded-[20px] grid grid-cols-[40px_1fr] items-center text-start gap-x-3 gap-y-2 shadow-xs hover:shadow-[0_2px_10px_rgba(124,58,237,0.10)] transition duration-200 cursor-pointer group"
-                    >
-                      <ProfileAvatar user={su} className="w-10 h-10 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] row-span-2" />
-
-                      <div className="min-w-0 w-full font-sans">
-                        <p className="text-[11px] font-sans font-black text-[#1E1814] dark:text-[#F5F2FD] truncate leading-tight group-hover:text-[#8656E6] transition">
-                          {su.username}
-                        </p>
-                        {su.showFollowers !== false && socialCount(su, 'followers', false) !== null && (
-                          <p className="text-[9px] text-[#8A7A6A] truncate leading-tight mt-0.5">
-                            {tp('stats.followerCount', { count: socialCount(su, 'followers', false) ?? 0 })}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="text-[8px] font-mono font-bold tracking-wider text-[#5626A8] dark:text-[#9B78EA] bg-[#8656E6]/5 dark:bg-[#5626A8]/10 border border-[#8656E6]/10 px-2 py-0.5 rounded uppercase">
-                        {displayRole(su.role) || 'Auteur'}
-                      </div>
-
-                      <button
-                        id={`suggested-follow-${su.id}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onFollowAuthor?.(su.id);
-                        }}
-                        className="col-span-2 w-full py-2 px-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition cursor-pointer flex items-center justify-center space-x-1 rtl:space-x-reverse bg-[#7C3AED] hover:bg-[#5626A8] text-white hover:scale-105"
-                      >
-                        <span>{tp('follow.follow')}</span>
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })()}
+        {/* 8. A DECOUVRIR : memes tendances litteraires (calcul serveur) */}
+        <ProfileSuggestions
+          refreshKey={`${currentUser.id}:${(currentUser.following || []).length}:${(currentUser.blockedUsers || []).length}`}
+          excludeId={user.id}
+          labelGenre={labelGenre}
+          renderAvatar={(su) => <ProfileAvatar user={su} className="w-16 h-16 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27]" />}
+          onViewProfile={onViewProfile}
+          onFollow={onFollowAuthor}
+        />
 
         {/* 9. SIGNALEMENT ETHIQUE MODAL POPUP */}
         {isReportModalOpen && (
@@ -3868,17 +3681,10 @@ const user = freshViewedUser || freshCurrentUser;
             {/* Content list */}
             <div className="flex-1 overflow-y-auto p-5 space-y-3">
               {(() => {
-                // Amis masques : le serveur tronque aussi les listes d'abonnes /
-                // suivis (sinon on deduirait les amis) → le NOMBRE reste visible,
-                // la liste non.
-                const listsServed = isOwnProfile || user.showFriends !== false;
-                const isAuthorized =
-                  activeUserListModal === 'following' ? canSeeFollowing && listsServed :
-                  activeUserListModal === 'followers' ? canSeeFollowers && listsServed :
-                  activeUserListModal === 'friends' ? canSeeFriends :
-                  canSeeMentions;
-
-                if (!isAuthorized) {
+                if (activeUserListModal !== 'mentions' && isListHidden(activeUserListModal)) {
+                  return <PrivateListNotice />;
+                }
+                if (activeUserListModal === 'mentions' && !canSeeMentions) {
                   return (
                     <div className="flex flex-col items-center justify-center py-12 text-center space-y-3">
                       <div className="p-3 bg-[#ECE7F3] dark:bg-[#1E1814] rounded-full text-[#8A7A6A]">

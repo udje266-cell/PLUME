@@ -21,7 +21,9 @@
     "seeAllOf": "Tout voir : {{title}}"
   },
   "book": {
-    "discover": "Découvrir {{title}}"
+    "discover": "Découvrir {{title}}",
+    "reads": "Lectures : {{formatted}}",
+    "likes": "J'aime : {{formatted}}"
   },
   "resume": {
     "title": "Continuer la lecture",
@@ -37,7 +39,8 @@
     "download": "Télécharger hors ligne",
     "removeDownload": "Retirer du hors ligne",
     "downloaded": "Récit disponible hors ligne",
-    "downloadFailed": "Téléchargement impossible. Réessaie avec une connexion."
+    "downloadFailed": "Téléchargement impossible. Réessaie avec une connexion.",
+    "viewDetails": "Voir la fiche"
   },
   "forYou": {
     "title": "Sélection pour toi",

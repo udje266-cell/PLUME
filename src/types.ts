@@ -37,10 +37,14 @@ export interface User {
   showPlumePopularity?: boolean;
   // Afficher son sexe sur son profil public (masquable dans les paramètres).
   showGender?: boolean;
-  /** Compteurs servis aux tiers (null = masque par le proprietaire). */
+  /** Compteurs servis aux tiers (null = profil prive). */
   followersCount?: number | null;
   followingCount?: number | null;
   friendsCount?: number | null;
+  /** Listes qu'un tiers ne peut pas consulter (le nombre reste visible). */
+  hiddenLists?: { followers: boolean; following: boolean; friends: boolean };
+  /** Genres en commun avec le membre connecte (suggestions « A decouvrir »). */
+  sharedGenres?: string[];
   showFollowers?: boolean;
   showFollowing?: boolean;
   showFriends?: boolean;
@@ -150,6 +154,8 @@ export interface Story {
   format: string;
   language: string;
   allowTranslation?: boolean;
+  /** Licence choisie par l'auteur (defaut ALL_RIGHTS_RESERVED). */
+  license?: import('./utils/storyLicense').StoryLicense;
   chapters: Chapter[];
   // Mode d'organisation choisi à la création : 'chapters' (défaut) ou 'tomes'.
   structure?: 'chapters' | 'tomes';

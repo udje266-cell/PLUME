@@ -1,0 +1,34 @@
+{
+  "picker": {
+    "label": "Droits d'auteur",
+    "learnMore": "En savoir plus"
+  },
+  "options": {
+    "ALL_RIGHTS_RESERVED": {
+      "name": "Tous droits réservés",
+      "desc": "Personne ne peut copier, reproduire, traduire ou adapter votre œuvre sans votre accord. Seules les courtes citations sont permises."
+    },
+    "CC_BY": {
+      "name": "Creative Commons BY",
+      "desc": "Chacun peut partager et adapter l'œuvre, même commercialement, en vous citant."
+    },
+    "CC_BY_NC": {
+      "name": "Creative Commons BY-NC",
+      "desc": "Partage et adaptation autorisés en vous citant, sans usage commercial."
+    },
+    "CC_BY_NC_ND": {
+      "name": "Creative Commons BY-NC-ND",
+      "desc": "Partage autorisé en vous citant, sans modification ni traduction ni usage commercial."
+    },
+    "CC0": {
+      "name": "Domaine public (CC0)",
+      "desc": "Vous renoncez à vos droits : chacun peut tout faire avec l'œuvre."
+    }
+  },
+  "notice": {
+    "arr": "© {{year}} {{author}} · Tous droits réservés"
+  },
+  "protected": "Œuvre protégée : tous droits réservés",
+  "copiedWithCredit": "Texte copié avec la mention de l'auteur",
+  "quoteTrimmed": "Citation limitée à {{max}} caractères (œuvre protégée)"
+}

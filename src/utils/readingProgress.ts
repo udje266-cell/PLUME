@@ -63,6 +63,8 @@ export function saveBookProgress(
   }
 }
 
+export { CHAPTER_READ_PERCENT } from './chapterRead';
+
 // ── Progression UNIQUE (accueil, bibliothèque, profil) ──
 
 /** Ligne de progression telle que renvoyée par le serveur (/api/me/library). */

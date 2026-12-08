@@ -283,22 +283,22 @@
       "off": "Profile is public again!"
     },
     "showFollowers": {
-      "label": "Show my followers",
-      "desc": "Let others see my list of followers.",
-      "on": "Followers are now public!",
-      "off": "Followers hidden!"
+      "label": "Show my followers list",
+      "desc": "Others see how many followers I have, but not the list.",
+      "on": "Followers list visible!",
+      "off": "Followers list private (the number stays visible)!"
     },
     "showFollowing": {
-      "label": "Show who I follow",
-      "desc": "Let others browse the authors I follow.",
-      "on": "Following list is now public!",
-      "off": "Following list hidden!"
+      "label": "Show my following list",
+      "desc": "Others see how many accounts I follow, but not the list.",
+      "on": "Following list visible!",
+      "off": "Following list private (the number stays visible)!"
     },
     "showFriends": {
-      "label": "Show my friends",
-      "desc": "Let others see my list of friends.",
-      "on": "Friends are now public!",
-      "off": "Friends hidden!"
+      "label": "Show my friends list",
+      "desc": "Others see how many friends I have, but not the list (nor the lists that would reveal it).",
+      "on": "Friends list visible!",
+      "off": "Friends list private (the number stays visible)!"
     },
     "showMentions": {
       "label": "Show my mentions",

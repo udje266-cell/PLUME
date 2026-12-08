@@ -18,6 +18,7 @@ import { createGoogleTts, normalizeFamily, normalizeGender, normalizeTtsLang, pa
 import { createPrismaTtsStore, parseCacheMaxBytes } from './src/server/ttsStore';
 import { Prisma } from '@prisma/client';
 import { normalizeStoryLanguage, isTranslationLanguage, type TranslationLanguage } from './src/utils/storyLanguage';
+import { parseStoryLicense, normalizeStoryLicense, licenseAllowsTranslation } from './src/utils/storyLicense';
 import { chapterContentHash, splitIntoChunks, preserveEdgeWhitespace, translationSystemPrompt, cleanModelOutput } from './src/server/translation';
 import { registerLibraryRoutes } from './src/server/library';
 import { registerPremiumAudioRoutes, LOCAL_AUDIO_ROUTE } from './src/server/premiumAudio';
@@ -40,6 +41,7 @@ import {
   resolveInitialRole,
   isSignupCompletionPath,
 } from './src/server/securityRules';
+import { parseSuggestionPage, rankByTaste } from './src/server/suggestionRules';
 import { ensureAdminAccount } from './src/server/adminAccount';
 import { partitionAddableMembers, otherPartyIds, type AddableContext } from './src/utils/clubMembers';
 import { parseDiscovery, normalizeEmailInput, boundedStringList, isApiPath, invalidPreferenceField } from './src/server/inputRules';
@@ -68,6 +70,7 @@ import { ChapterStatsCache, chapterStamp, chapterTextStats } from './src/server/
 
 const chapterStatsCache = new ChapterStatsCache();
 import { sendPushToUser } from './src/server/push';
+import { CHAPTER_READ_PERCENT, mergeFullyRead } from './src/utils/chapterRead';
 import { matchNotificationLocale, notificationContent, pushTextFor, renderNotification } from './src/server/notificationTemplates';
 // Trophees LEGENDAIRES & SECRETS : logique 100 % serveur (conditions jamais
 // exposees au client). Voir src/server/legendary.ts.
@@ -303,6 +306,7 @@ function serializeStory(story: any) {
     // Langue normalisee (code ISO) + accord de l'auteur pour la traduction auto.
     language: normalizeStoryLanguage(story.language),
     allowTranslation: story.allowTranslation !== false,
+    license: normalizeStoryLicense(story.license),
     publishDate: story.publishedAt ? new Date(story.publishedAt).toISOString().split('T')[0] : undefined,
     chapters: Array.isArray(story.chapters) ? story.chapters.map(serializeChapter) : [],
     // Tomes (optionnels) triés par ordre. Absents => [] => lecture plate.
@@ -3242,49 +3246,64 @@ export async function createServerInstance() {
     }
   });
 
-  // Suggestions de personnes à découvrir (PLUME = aussi une appli pour se faire
-  // des amis). On propose des comptes aux GOÛTS PROCHES : score = nombre de
-  // genres favoris en commun (+ léger bonus si même rôle). On exclut soi-même,
-  // les comptes déjà suivis, bloqués (dans un sens ou l'autre) et bannis.
-  app.get('/api/suggestions/people', requireAuth, async (req: any, res) => {
+  // Suggestions « À découvrir » : UNIQUEMENT des membres aux mêmes tendances
+  // littéraires (genres favoris, lus ou écrits en commun), triés par affinité
+  // puis activité. Exclut soi-même, les comptes suivis, bloqués (deux sens) et
+  // bannis. Aucun genre commun => liste vide (jamais de suggestion au hasard).
+  const SUGGESTION_POOL = 300;
+  const SUGGESTION_READS = 40;
+  const storyGenresOf = (s: any): string[] => {
+    const list = parseJsonArray(s?.genres);
+    return list.length ? list : (s?.genre ? [s.genre] : []);
+  };
+  const tastesInclude = {
+    stories: { where: { status: 'PUBLIE' as any }, select: { genre: true, genres: true }, take: 30 },
+    readingHistory: { select: { story: { select: { genre: true, genres: true } } }, orderBy: { createdAt: 'desc' as const }, take: SUGGESTION_READS },
+  };
+  const tastesOf = (u: any) => ({
+    favoriteGenres: parseJsonArray(u.favoriteGenres),
+    writtenGenres: (u.stories || []).flatMap(storyGenresOf),
+    readGenres: (u.readingHistory || []).flatMap((h: any) => storyGenresOf(h.story)),
+  });
+  const sendPeopleSuggestions = async (req: any, res: any) => {
+    const { page, limit } = parseSuggestionPage(req.query || {});
     try {
       const me = await prisma.user.findUnique({
         where: { id: req.user.id },
-        include: { following: { select: { followingId: true } }, blockedUsers: { select: { blockedId: true } }, blockedBy: { select: { blockerId: true } } },
+        include: { ...tastesInclude, following: { select: { followingId: true } }, blockedUsers: { select: { blockedId: true } }, blockedBy: { select: { blockerId: true } } },
       });
-      if (!me) return res.json([]);
-      const myGenres = new Set(parseJsonArray(me.favoriteGenres));
+      if (!me) return res.json({ items: [], total: 0, page, limit });
       const excluded = new Set<string>([
         me.id,
         ...me.following.map((f: any) => f.followingId),
         ...me.blockedUsers.map((b: any) => b.blockedId),
         ...me.blockedBy.map((b: any) => b.blockerId),
       ]);
-
       const candidates = await prisma.user.findMany({
         where: { id: { notIn: Array.from(excluded) }, isBanned: false },
-        include: { followers: true, following: true, blockedUsers: true },
-        take: 200,
+        include: { ...tastesInclude, followers: true, following: true, blockedUsers: true },
+        orderBy: { updatedAt: 'desc' },
+        take: SUGGESTION_POOL,
       });
-
-      const scored = candidates
-        .map((u) => {
-          const genres = parseJsonArray(u.favoriteGenres);
-          const shared = genres.filter((g: string) => myGenres.has(g));
-          let score = shared.length * 10;
-          if (u.role === me.role) score += 2; // affinité de profil
-          return { user: u, score, shared };
-        })
-        .filter((c) => c.score > 0)
-        .sort((a, b) => b.score - a.score || (b.user.followers?.length || 0) - (a.user.followers?.length || 0))
-        .slice(0, 12);
-
-      res.json(scored.map((c) => ({ ...serializeUser(c.user, false, req.user.id), sharedGenres: c.shared })));
+      const ranked = rankByTaste(tastesOf(me), candidates.map((u: any) => ({
+        user: u,
+        tastes: tastesOf(u),
+        activity: (u.stories?.length || 0) * 3 + (u.readingHistory?.length || 0) + (u.followers?.length || 0),
+      })));
+      const slice = ranked.slice((page - 1) * limit, page * limit);
+      const items = slice.map(({ user, sharedGenres }) => {
+        const { stories: _s, readingHistory: _r, ...rest } = user as any;
+        return { ...serializeUser(rest, false, req.user.id), sharedGenres };
+      });
+      res.json({ items, total: ranked.length, page, limit });
     } catch (error) {
       console.error('[SUGGESTIONS] erreur:', error);
-      res.json([]);
+      res.status(500).json({ error: 'Suggestions indisponibles' });
     }
-  });
+  };
+  app.get('/api/users/suggestions', requireAuth, sendPeopleSuggestions);
+  // Ancienne route conservée (même réponse paginée).
+  app.get('/api/suggestions/people', requireAuth, sendPeopleSuggestions);
 
   app.get('/api/users/:id', async (req: any, res) => {
     try {
@@ -4248,6 +4267,7 @@ export async function createServerInstance() {
       // `genre` (obligatoire dans le schéma) reçoit le premier genre pour
       // conserver la compatibilité, tandis que la liste complète est
       // sérialisée dans `genres`.
+      if (story.license !== undefined && !parseStoryLicense(story.license)) return res.status(400).json({ error: 'Licence inconnue.' });
       const genresList = (Array.isArray(story.genres) && story.genres.length
         ? story.genres
         : (story.genre ? [story.genre] : []))
@@ -4266,6 +4286,7 @@ export async function createServerInstance() {
           format: story.format || null,
           language: normalizeStoryLanguage(story.language),
           allowTranslation: story.allowTranslation !== false,
+          license: normalizeStoryLicense(story.license),
           tags: JSON.stringify(story.tags || []),
           status: storyStatusToPrisma(story.status),
           // Les compteurs (views/reads/rating) et le statut de modération
@@ -4299,6 +4320,7 @@ export async function createServerInstance() {
       if (tooLong(story.title, LIMITS.title) || tooLong(story.description, LIMITS.description)) {
         return res.status(400).json({ error: 'Titre (max 300) ou description (max 8000) trop long.' });
       }
+      if (story.license !== undefined && !parseStoryLicense(story.license)) return res.status(400).json({ error: 'Licence inconnue.' });
       const genresUpdate = Array.isArray(story.genres)
         ? story.genres.filter((g: unknown): g is string => typeof g === 'string' && g.trim().length > 0)
         : null;
@@ -4315,6 +4337,7 @@ export async function createServerInstance() {
         format: story.format,
         language: story.language === undefined ? undefined : normalizeStoryLanguage(story.language),
         allowTranslation: typeof story.allowTranslation === 'boolean' ? story.allowTranslation : undefined,
+        license: story.license === undefined ? undefined : normalizeStoryLicense(story.license),
         tags: Array.isArray(story.tags) ? JSON.stringify(story.tags) : undefined,
         status: story.status ? storyStatusToPrisma(story.status) : undefined,
         ageRating: story.ageRating ? ageRatingToPrisma(story.ageRating) : undefined,
@@ -7302,11 +7325,14 @@ export async function createServerInstance() {
 
   app.get('/api/me/reading-state', requireAuth, async (req: any, res) => {
     try {
-      const [entries, reads, progress] = await Promise.all([
+      const [entries, chapterReads, progress, nearlyDone] = await Promise.all([
         prisma.readingListEntry.findMany({ where: { userId: req.user.id }, select: { storyId: true, list: true } }),
         prisma.chapterRead.findMany({ where: { userId: req.user.id }, select: { storyId: true, chapterId: true } }),
         prisma.readingProgress.findMany({ where: { userId: req.user.id, chapter: { isPublished: true } }, distinct: ['storyId'], select: { storyId: true } }),
+        // Position serveur au-dela du seuil (autre appareil) : le chapitre compte comme lu.
+        prisma.readingProgress.findMany({ where: { userId: req.user.id, progressPercent: { gte: CHAPTER_READ_PERCENT } }, select: { storyId: true, chapterId: true } }),
       ]);
+      const reads = mergeFullyRead(chapterReads, nearlyDone);
       res.json({
         currentlyReading: entries.filter((e) => e.list === 'currently').map((e) => e.storyId),
         completedStories: entries.filter((e) => e.list === 'completed').map((e) => e.storyId),
@@ -7680,11 +7706,13 @@ export async function createServerInstance() {
       if (!isTranslationLanguage(lang)) return res.status(400).json({ error: 'Langue de traduction non prise en charge.' });
       const chapter = await prisma.chapter.findUnique({
         where: { id: String(req.params.id) },
-        include: { story: { select: { authorId: true, language: true, allowTranslation: true, status: true } } },
+        include: { story: { select: { authorId: true, language: true, allowTranslation: true, license: true, status: true } } },
       });
       if (!chapter) return res.status(404).json({ error: 'Chapitre introuvable.' });
       const isAuthor = chapter.story.authorId === req.user.id || isAdminUser(req.user);
       if ((!chapter.isPublished || chapter.story.status !== 'PUBLIE') && !isAuthor) return res.status(404).json({ error: 'Chapitre introuvable.' });
+      // Licence sans derivees (ND) : traduction interdite.
+      if (!licenseAllowsTranslation(chapter.story.license)) return res.status(403).json({ error: "La licence de cette œuvre n'autorise pas la traduction." });
       if (!chapter.story.allowTranslation) return res.status(403).json({ error: "L'auteur n'autorise pas la traduction de cette œuvre." });
       const source = normalizeStoryLanguage(chapter.story.language);
       if (source === lang) return res.status(400).json({ error: 'Cette œuvre est déjà dans cette langue.' });

@@ -1,3 +1,4 @@
+import { chapterIdFromReadKey } from '../utils/chapterRead';
 import { useEffect, useMemo } from 'react';
 import { getFavoritesStorageKey, getLikedStoriesStorageKey, getCurrentlyReadingStorageKey, getCompletedStorageKey, getReadLaterStorageKey, getReadChaptersStorageKey, getLastReadProgressStorageKey } from './userStorage';
 import { applyStatusBarTheme } from '../utils/native';
@@ -63,7 +64,7 @@ export function usePersistenceEffects({ currentUser, favorites, groups, groupMes
     localStorage.setItem(getReadChaptersStorageKey(currentUser.id), JSON.stringify(readChapters));
   }, [readChapters, currentUser?.id]);
   const readChapterIds = useMemo(
-    () => readChapters.map(key => key.includes(':') ? key.split(':').pop() || key : key),
+    () => readChapters.map(chapterIdFromReadKey),
     [readChapters],
   );
 

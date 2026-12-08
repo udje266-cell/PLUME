@@ -21,7 +21,9 @@
     "seeAllOf": "Ver tudo: {{title}}"
   },
   "book": {
-    "discover": "Descobrir {{title}}"
+    "discover": "Descobrir {{title}}",
+    "reads": "Leituras: {{formatted}}",
+    "likes": "Curtidas: {{formatted}}"
   },
   "resume": {
     "title": "Continuar lendo",
@@ -37,7 +39,8 @@
     "download": "Baixar para ler offline",
     "removeDownload": "Remover cópia offline",
     "downloaded": "História disponível offline",
-    "downloadFailed": "Não foi possível baixar. Tente de novo com conexão."
+    "downloadFailed": "Não foi possível baixar. Tente de novo com conexão.",
+    "viewDetails": "Ver a ficha"
   },
   "forYou": {
     "title": "Seleção para você",

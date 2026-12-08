@@ -21,7 +21,9 @@
     "seeAllOf": "Ver todo: {{title}}"
   },
   "book": {
-    "discover": "Descubrir {{title}}"
+    "discover": "Descubrir {{title}}",
+    "reads": "Lecturas: {{formatted}}",
+    "likes": "Me gusta: {{formatted}}"
   },
   "resume": {
     "title": "Seguir leyendo",
@@ -37,7 +39,8 @@
     "download": "Descargar sin conexión",
     "removeDownload": "Quitar la copia sin conexión",
     "downloaded": "Historia disponible sin conexión",
-    "downloadFailed": "No se pudo descargar. Inténtalo de nuevo con conexión."
+    "downloadFailed": "No se pudo descargar. Inténtalo de nuevo con conexión.",
+    "viewDetails": "Ver la ficha"
   },
   "forYou": {
     "title": "Selección para ti",

@@ -160,6 +160,8 @@ model Story {
   language         String  @default("fr")
   // L'auteur peut refuser la traduction automatique de son œuvre.
   allowTranslation Boolean @default(true)
+  // Licence choisie par l'auteur : ALL_RIGHTS_RESERVED (defaut), CC_BY, CC_BY_NC, CC_BY_NC_ND, CC0.
+  license          String  @default("ALL_RIGHTS_RESERVED")
   tags             String  @default("[]")
   status           String  @default("BROUILLON")
   views            Int     @default(0)

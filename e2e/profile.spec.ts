@@ -7,13 +7,14 @@ const FOLLOWER_EMAILS = ['theo.demo@plume.app', 'sara.demo@plume.app', 'lina.dem
 test("profil d'un autre utilisateur depuis la fiche d'une oeuvre", async ({ page }) => {
   const story = await db().story.findFirstOrThrow({ where: { title: 'Dossier 17' } });
   const author = await db().user.findUniqueOrThrow({ where: { id: story.authorId } });
-  // L'auteur a des abonnés, et masque ses amis (cas qui faisait tomber le compteur à 0).
+  // L'auteur a des abonnés et masque ses listes : comme TikTok, le NOMBRE reste
+  // visible, seule la liste est privée.
   const followers = await db().user.findMany({ where: { email: { in: FOLLOWER_EMAILS } } });
   for (const f of followers) {
     if (f.id === author.id) continue;
     await db().follow.upsert({ where: { followerId_followingId: { followerId: f.id, followingId: author.id } }, create: { followerId: f.id, followingId: author.id }, update: {} });
   }
-  await db().user.update({ where: { id: author.id }, data: { showFriends: false, showFollowers: true } });
+  await db().user.update({ where: { id: author.id }, data: { showFriends: false, showFollowers: false } });
   const expected = await db().follow.count({ where: { followingId: author.id } });
   expect(expected).toBeGreaterThan(1);
 
@@ -28,12 +29,15 @@ test("profil d'un autre utilisateur depuis la fiche d'une oeuvre", async ({ page
     await expect(page.locator('#profile-edit-button')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Commencer la lecture' })).toHaveCount(0);
     await expect(page.locator(`#profile-stat-followers-${author.id}`)).toContainText(String(expected));
+    await page.locator(`#profile-stat-followers-${author.id}`).click();
+    await expect(page.getByText('Ce membre a choisi de garder cette liste privée.')).toBeVisible();
+    await page.keyboard.press('Escape');
 
     // Retour (bouton Android) : on revient sur la fiche de l'oeuvre.
     await page.evaluate(() => (window as unknown as { __plumeHandleBack: () => boolean }).__plumeHandleBack());
     await expect(page.getByRole('button', { name: 'Commencer la lecture' })).toBeVisible();
   } finally {
-    await db().user.update({ where: { id: author.id }, data: { showFriends: true } });
+    await db().user.update({ where: { id: author.id }, data: { showFriends: true, showFollowers: true } });
   }
 });
 

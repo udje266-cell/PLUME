@@ -21,7 +21,9 @@
     "seeAllOf": "See all: {{title}}"
   },
   "book": {
-    "discover": "Discover {{title}}"
+    "discover": "Discover {{title}}",
+    "reads": "Reads: {{formatted}}",
+    "likes": "Likes: {{formatted}}"
   },
   "resume": {
     "title": "Continue reading",
@@ -37,7 +39,8 @@
     "download": "Download for offline",
     "removeDownload": "Remove offline copy",
     "downloaded": "Story available offline",
-    "downloadFailed": "Download failed. Try again with a connection."
+    "downloadFailed": "Download failed. Try again with a connection.",
+    "viewDetails": "View details"
   },
   "forYou": {
     "title": "Picked for you",

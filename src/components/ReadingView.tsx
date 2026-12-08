@@ -52,7 +52,7 @@ import {
 } from 'lucide-react';
 import { Story, Chapter, Comment, User } from '../types';
 import { downloadBook, isDownloaded, removeDownload } from '../utils/offline';
-import { getBookProgress, saveBookProgress, getScrollParent, buildParaMeta, bookPercentFromParagraph, chapterParaFraction, paragraphFromChapterFraction } from '../utils/readingProgress';
+import { CHAPTER_READ_PERCENT, getBookProgress, saveBookProgress, getScrollParent, buildParaMeta, bookPercentFromParagraph, chapterParaFraction, paragraphFromChapterFraction } from '../utils/readingProgress';
 import { authHeaders } from '../utils/auth';
 import { ReaderPrefs, DEFAULT_READER_PREFS, sanitizeReaderPrefs, resolveTheme, fontCss, MARGIN_PX, PARA_GAP_EM } from '../utils/readerPrefs';
 import ReaderSettingsSheet from './ReaderSettingsSheet';
@@ -72,6 +72,8 @@ import PiperDownloadBanner from './reader/PiperDownloadBanner';
 import { trackEvent, flushEvents } from '../utils/telemetry';
 import SimilarStories from './SimilarStories';
 import { useTranslation } from 'react-i18next';
+import LicenseNotice from './license/LicenseNotice';
+import { isAllRightsReserved, copyDecision, withAttribution, licenseAllowsTranslation, clampQuote, copyrightNotice, SHORT_QUOTE_MAX_CHARS } from '../utils/storyLicense';
 import { formatDate, formatNumber } from '../i18n/format';
 import { labelGenre } from '../i18n/taxonomy';
 import TranslationBar from './reader/TranslationBar';
@@ -128,6 +130,8 @@ type SoundscapeType = 'none' | 'rain' | 'forest' | 'fireplace' | 'library' | 'oc
 // que la synthèse. Si une URL échoue (hors ligne / erreur réseau), on bascule
 // automatiquement sur le synthétiseur de secours.
 // Une voix qui « finit » plus vite que ça sans avoir parlé a échoué.
+/** Part du chapitre parcourue a partir de laquelle il compte comme lu. */
+const CHAPTER_READ_RATIO = CHAPTER_READ_PERCENT / 100;
 const MIN_SPEECH_DURATION_MS = 300;
 /** Silence a partir duquel le diagnostic le signale pendant la lecture. */
 const DIAG_GAP_TOAST_MS = 500;
@@ -736,6 +740,25 @@ export default function ReadingView({
   const isFollowing = (currentUser.following || []).includes(story.authorId);
 
   const isOwnStory = story.authorId === currentUser.id;
+  // Licence : « Tous droits réservés » => copie/sélection bloquées (sauf pour
+  // l'auteur), citations courtes seulement ; CC => copie avec attribution.
+  const { t: tLicense } = useTranslation('license');
+  const isReservedWork = isAllRightsReserved(story.license);
+  const copyProtected = isReservedWork && !isOwnStory;
+  const handleProtectedCopy = (e: React.ClipboardEvent<HTMLElement>) => {
+    if (isOwnStory) return;
+    if (copyDecision(story.license) === 'block') {
+      e.preventDefault();
+      showToast(tLicense('protected'));
+      return;
+    }
+    const text = window.getSelection()?.toString() || '';
+    if (!text.trim()) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', withAttribution(text, { license: story.license, title: story.title, author: story.authorName, date: story.publishDate }));
+    if (e.type === 'cut') return;
+    showToast(tLicense('copiedWithCredit'));
+  };
 
   // ── Traduction automatique (langue cible mémorisée par livre) ──
   const { i18n: i18nInstance } = useTranslation('translation-feature');
@@ -743,7 +766,7 @@ export default function ReadingView({
   const translation = useChapterTranslation({
     storyId: story.id,
     storyLanguage: story.language,
-    allowTranslation: story.allowTranslation,
+    allowTranslation: story.allowTranslation !== false && licenseAllowsTranslation(story.license),
     chapterId: activeChapter.id,
     uiLanguage: i18nInstance.language,
   });
@@ -1007,10 +1030,14 @@ export default function ReadingView({
   // Chapitres REELLEMENT lus (defilement >= 95 % OU temps de lecture suffisant)
   // pendant cette session : evite de re-signaler le meme chapitre en boucle.
   const fullyReadRef = useRef<Set<string>>(new Set());
+  // Rappel parent lu via ref : les effets a dependance [story.id] gardaient
+  // sinon la PREMIERE version du callback (etat parent fige).
+  const onChapterFullyReadRef = useRef(onChapterFullyRead);
+  onChapterFullyReadRef.current = onChapterFullyRead;
   const markChapterFullyRead = (chId: string) => {
     if (isOwnStory || fullyReadRef.current.has(chId)) return;
     fullyReadRef.current.add(chId);
-    onChapterFullyRead(story.id, chId);
+    onChapterFullyReadRef.current(story.id, chId);
   };
   // Récit « terminé » : marqué UNE seule fois. Garde partagée (ref) entre le
   // suivi au défilement (95 % du dernier chapitre) ET le repli des chapitres
@@ -1046,6 +1073,8 @@ export default function ReadingView({
     if (!ch || ch.id === '__empty__') return;
     const dwellMs = Math.min(30 * 60 * 1000, Date.now() - readStartTsRef.current); // borné à 30 min (anti-idle)
     const maxRatio = maxChapterRatioRef.current;
+    // Chapitre quitte apres en avoir parcouru l'essentiel : il compte comme lu.
+    if (maxRatio >= CHAPTER_READ_RATIO) markChapterFullyRead(ch.id);
     if (dwellMs < 1500 && maxRatio < 0.02) return; // ouverture fugace : on ignore
     const words = Math.round(plainFromHtml(ch.content || '').length / 5);
     const minutes = dwellMs / 60000;
@@ -1139,14 +1168,14 @@ export default function ReadingView({
           }
         }
 
-        // Chapitre courant REELLEMENT lu : defile jusqu'au bout (>= 95 %).
+        // Chapitre courant REELLEMENT lu : defile jusqu'au bout (>= 90 %).
         // C'est ICI (et non a l'ouverture) qu'un chapitre compte comme lu, ce
         // qui fait progresser le pourcentage de lecture de maniere fidele.
         // Fin du TEXTE atteinte (dernier paragraphe) ou bas de page : le ratio seul
         // incluait les cartes du bas (auteur, commentaires) et n'était presque
         // jamais atteint, d'où des chapitres lus restés « Non lu ».
         const reachedLastPara = chapParaCount > 1 && posPara >= chapParaCount - 1;
-        if (ratio >= 0.95 || reachedLastPara) {
+        if (ratio >= CHAPTER_READ_RATIO || reachedLastPara) {
           const ch = story.chapters[chapterIdxRef.current];
           if (ch) markChapterFullyRead(ch.id);
           // Completion REELLE : dernier chapitre lu jusqu'a la fin (>= 95 %).
@@ -1981,7 +2010,10 @@ export default function ReadingView({
     }
     
     const stripped = textToUse.replace(/^[#\-\*\s]+/, '').trim();
-    setLyricText(stripped);
+    // Œuvre protégée : courte citation uniquement (droit de citation).
+    const quote = copyProtected ? clampQuote(stripped) : stripped;
+    if (quote !== stripped) showToast(tLicense('quoteTrimmed', { max: SHORT_QUOTE_MAX_CHARS }));
+    setLyricText(quote);
     setIsLyricardOpen(true);
   };
 
@@ -2257,7 +2289,7 @@ export default function ReadingView({
     ctx.fillStyle = watermarkColor;
     let authorFontSize = 13;
     ctx.font = `italic ${authorFontSize}px sans-serif`;
-    let authorText = t('card.storyBy', { author: story.authorName });
+    let authorText = isReservedWork ? copyrightNotice(story.authorName, story.publishDate) : t('card.storyBy', { author: story.authorName });
     
     while (authorFontSize > 9 && ctx.measureText(authorText).width > 420) {
       authorFontSize -= 0.5;
@@ -2691,8 +2723,12 @@ export default function ReadingView({
           {/* CINEMA AND TEXT DISPLAY LAYOUT */}
           <article 
             id={`chapter-content-${activeChapter.id}`}
-            className="select-text"
-            style={{ fontSize: `${prefs.fontSize}px`, fontFamily: fontCss(prefs.font), lineHeight: prefs.lineHeight, textAlign: prefs.align, hyphens: prefs.align === 'justify' ? 'auto' : 'manual', WebkitHyphens: prefs.align === 'justify' ? 'auto' : 'manual' } as React.CSSProperties}
+            className={copyProtected ? 'select-none' : 'select-text'}
+            data-copy-protected={copyProtected ? 'true' : undefined}
+            onCopy={handleProtectedCopy}
+            onCut={handleProtectedCopy}
+            onContextMenu={copyProtected ? (e) => e.preventDefault() : undefined}
+            style={{ ...(copyProtected ? { WebkitUserSelect: 'none', userSelect: 'none', WebkitTouchCallout: 'none' } : {}), fontSize: `${prefs.fontSize}px`, fontFamily: fontCss(prefs.font), lineHeight: prefs.lineHeight, textAlign: prefs.align, hyphens: prefs.align === 'justify' ? 'auto' : 'manual', WebkitHyphens: prefs.align === 'justify' ? 'auto' : 'manual' } as React.CSSProperties}
             lang={displayLang}
             dir={isRtlLanguage(displayLang) ? 'rtl' : undefined}
           >
@@ -2887,6 +2923,7 @@ export default function ReadingView({
               simple bouton — transition soignée vers la suite, ou célébration
               quand le livre est terminé. */}
           <div className="mt-12 rounded-[22px] border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FBF7EF] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] shadow-[0_2px_12px_rgba(124,58,237,0.08)] p-6 text-center space-y-3 select-none">
+            <LicenseNotice license={story.license} author={story.authorName} date={story.publishDate} />
             {activeChapterIndex < story.chapters.length - 1 ? (
               <>
                 <p className="plume-hand text-[22px] text-[#6A2FCF] dark:text-[#9B78EA] -rotate-2 leading-none">
@@ -3483,7 +3520,7 @@ export default function ReadingView({
                     <textarea
                       value={lyricText}
                       onChange={(e) => setLyricText(e.target.value)}
-                      maxLength={350}
+                      maxLength={copyProtected ? SHORT_QUOTE_MAX_CHARS : 350}
                       rows={3}
                       className="w-full text-[14px] p-3 rounded-xl border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#FAF8FD] dark:bg-[#1E1814]/60 text-[#241A14] dark:text-[#F1E8DA] font-serif leading-relaxed focus:ring-2 focus:ring-[#7C3AED] outline-none resize-none"
                     />
@@ -3615,7 +3652,7 @@ export default function ReadingView({
                     onClick={async () => {
                       try {
                         if (!navigator.clipboard) throw new Error('clipboard unavailable');
-                        await navigator.clipboard.writeText(`« ${lyricText} »\n— ${story.title.toUpperCase()} (${t('card.byAuthor', { author: story.authorName })})`);
+                        await navigator.clipboard.writeText(`« ${copyProtected ? clampQuote(lyricText) : lyricText} »\n— ${story.title.toUpperCase()} (${t('card.byAuthor', { author: story.authorName })})${isReservedWork ? `\n${copyrightNotice(story.authorName, story.publishDate)}` : ''}`);
                         showToast(t('toast.quoteCopied'));
                       } catch {
                         showToast(t('toast.copyFailed'), 'error');

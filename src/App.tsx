@@ -450,6 +450,10 @@ export default function App() {
                       readChapters={readChapterIds}
                       lastReadProgress={lastReadProgress}
                       onSelectStory={handleSelectStoryForReading}
+                      onOpenStoryDetail={(story) => {
+                        setSelectedStoryForReading(null);
+                        setSelectedStoryForDetail(stories.find((s) => s.id === story.id) || story);
+                      }}
                       onToggleFavorite={handleToggleFavorite}
                       onFollowAuthor={handleFollowAuthor}
                       onOpenDiscussion={handleOpenDiscussion}

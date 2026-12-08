@@ -283,22 +283,22 @@
       "off": "Profil ist wieder öffentlich!"
     },
     "showFollowers": {
-      "label": "Meine Follower anzeigen",
-      "desc": "Anderen erlauben, meine Follower-Liste zu sehen.",
-      "on": "Follower sind jetzt öffentlich!",
-      "off": "Follower ausgeblendet!"
+      "label": "Meine Follower-Liste anzeigen",
+      "desc": "Andere sehen die Anzahl meiner Follower, aber nicht die Liste.",
+      "on": "Follower-Liste sichtbar!",
+      "off": "Follower-Liste privat (die Zahl bleibt sichtbar)!"
     },
     "showFollowing": {
-      "label": "Zeigen, wem ich folge",
-      "desc": "Anderen erlauben, die Autoren zu sehen, denen ich folge.",
-      "on": "Gefolgte Konten sind jetzt öffentlich!",
-      "off": "Gefolgte Konten ausgeblendet!"
+      "label": "Liste „Ich folge“ anzeigen",
+      "desc": "Andere sehen, wie vielen Konten ich folge, aber nicht die Liste.",
+      "on": "Liste „Ich folge“ sichtbar!",
+      "off": "Liste „Ich folge“ privat (die Zahl bleibt sichtbar)!"
     },
     "showFriends": {
-      "label": "Meine Freunde anzeigen",
-      "desc": "Anderen erlauben, meine Freundesliste zu sehen.",
-      "on": "Freunde sind jetzt öffentlich!",
-      "off": "Freunde ausgeblendet!"
+      "label": "Meine Freundesliste anzeigen",
+      "desc": "Andere sehen die Anzahl meiner Freunde, aber nicht die Liste (auch nicht die Listen, die sie verraten würden).",
+      "on": "Freundesliste sichtbar!",
+      "off": "Freundesliste privat (die Zahl bleibt sichtbar)!"
     },
     "showMentions": {
       "label": "Meine Erwähnungen anzeigen",

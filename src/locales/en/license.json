@@ -1,0 +1,34 @@
+{
+  "picker": {
+    "label": "Copyright",
+    "learnMore": "Learn more"
+  },
+  "options": {
+    "ALL_RIGHTS_RESERVED": {
+      "name": "All rights reserved",
+      "desc": "No one may copy, reproduce, translate or adapt your work without your permission. Only short quotations are allowed."
+    },
+    "CC_BY": {
+      "name": "Creative Commons BY",
+      "desc": "Anyone may share and adapt the work, even commercially, if they credit you."
+    },
+    "CC_BY_NC": {
+      "name": "Creative Commons BY-NC",
+      "desc": "Sharing and adaptation allowed with credit, no commercial use."
+    },
+    "CC_BY_NC_ND": {
+      "name": "Creative Commons BY-NC-ND",
+      "desc": "Sharing allowed with credit, no changes, translations or commercial use."
+    },
+    "CC0": {
+      "name": "Public domain (CC0)",
+      "desc": "You waive your rights: anyone may do anything with the work."
+    }
+  },
+  "notice": {
+    "arr": "© {{year}} {{author}} · All rights reserved"
+  },
+  "protected": "Protected work: all rights reserved",
+  "copiedWithCredit": "Text copied with author credit",
+  "quoteTrimmed": "Quote limited to {{max}} characters (protected work)"
+}

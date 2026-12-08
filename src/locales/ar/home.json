@@ -21,7 +21,9 @@
     "seeAllOf": "عرض الكل: {{title}}"
   },
   "book": {
-    "discover": "اكتشف {{title}}"
+    "discover": "اكتشف {{title}}",
+    "reads": "القراءات: {{formatted}}",
+    "likes": "الإعجابات: {{formatted}}"
   },
   "resume": {
     "title": "متابعة القراءة",
@@ -37,7 +39,8 @@
     "download": "تنزيل للقراءة دون اتصال",
     "removeDownload": "إزالة النسخة غير المتصلة",
     "downloaded": "القصة متاحة دون اتصال",
-    "downloadFailed": "تعذّر التنزيل. أعد المحاولة مع اتصال بالإنترنت."
+    "downloadFailed": "تعذّر التنزيل. أعد المحاولة مع اتصال بالإنترنت.",
+    "viewDetails": "عرض البطاقة"
   },
   "forYou": {
     "title": "مختارات لك",

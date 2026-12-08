@@ -106,7 +106,8 @@
     "unfollow": "إلغاء المتابعة",
     "followBack": "متابعة بالمثل",
     "follow": "متابعة",
-    "following": "متابَع"
+    "following": "متابَع",
+    "subscribe": "متابعة"
   },
   "actions": {
     "message": "رسالة",
@@ -114,7 +115,10 @@
     "unblockProfile": "إلغاء حظر هذا الملف",
     "blockProfile": "حظر هذا الملف",
     "unblock": "إلغاء الحظر",
-    "noBlocked": "لا يوجد مستخدمون محظورون حاليًا."
+    "noBlocked": "لا يوجد مستخدمون محظورون حاليًا.",
+    "addFriend": "إضافة صديق",
+    "friendRequested": "تم إرسال الطلب",
+    "friendError": "تعذّر إرسال الطلب."
   },
   "stats": {
     "following": "المتابَعون",
@@ -223,7 +227,8 @@
   "discover": {
     "title": "اكتشف",
     "previous": "السابق",
-    "next": "التالي"
+    "next": "التالي",
+    "sharedGenres": "يحب أيضًا: {{genres}}"
   },
   "book": {
     "chapterOne": "الفصل الأول",
@@ -324,6 +329,19 @@
     "likesOn": "إعجابات على أعمال {{name}}.",
     "likesNote": "يجمع هذا الإجمالي إعجابات كل الأعمال المنشورة.",
     "noUser": "لم يُعثر على مستخدمين",
-    "notLoaded": "+ {{count}} حسابات أخرى غير معروضة"
+    "notLoaded": "+ {{count}} حسابات أخرى غير معروضة",
+    "privateListTitle": "قائمة خاصة",
+    "privateList": "اختار هذا العضو إبقاء هذه القائمة خاصة.",
+    "privateListHint": "العدد ظاهر، لكن ليس الأسماء."
+  },
+  "hero": {
+    "back": "رجوع",
+    "share": "مشاركة الملف الشخصي",
+    "shareCopied": "تم نسخ رابط الملف الشخصي!",
+    "menu": "القائمة",
+    "more": "خيارات أخرى",
+    "changePhoto": "تغيير الصورة",
+    "changeBanner": "تغيير الغلاف",
+    "shareText": "اكتشف {{name}} (@{{handle}}) على PLUME"
   }
 }
