@@ -164,7 +164,7 @@ export default function ProfileHero(props: Props) {
           <p className="mt-0.5 truncate text-[15px] font-medium text-[#8A7A6A] dark:text-[#A89A88]" dir="ltr">@{props.handle}</p>
           {props.meta}
         </div>
-        <div className="relative shrink-0">
+        <div className={`relative shrink-0 ${framePhotoScale(props.frame) < 1 ? 'mb-6 mr-2' : ''}`}>
           <div className={`relative rounded-full p-1 ${framePhotoScale(props.frame) < 1 ? '' : props.isLegend && !props.frame ? 'plume-legend-ring' : 'bg-[#FAF8FD] shadow-[0_6px_24px_rgba(124,58,237,0.18)] dark:bg-[#14100D] dark:shadow-[0_6px_24px_rgba(0,0,0,0.5)]'}`}>
             {/* Cadre de la boutique cale sur le ROND de la photo (pas sur le bloc
                 qui contient aussi le bouton +). */}

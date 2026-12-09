@@ -166,14 +166,17 @@ function FxLayer({ fx }: { fx: FxSpot[] }) {
 
 /** Cadre dessine autour d'un avatar : a placer dans un parent `relative`. */
 /**
- * Les decors illustres sont bien plus larges que la photo : pour qu'ils tiennent
- * a la place du rond de profil, la photo est reduite de ce facteur a l'interieur.
+ * Facon Discord : le decor ne depasse que d'environ 30 % le rond de profil,
+ * et la photo grandit jusque sous l'anneau dore (elle remplit le cercle).
  */
-export const IMAGE_FRAME_PHOTO_SCALE = 0.6;
+const IMAGE_FRAME_FOOTPRINT = 1.3;
+/** Epaisseur de l'anneau (fraction de l'image) sous laquelle la photo se glisse. */
+const RING_BAND = 0.03;
 
 /** Facteur a appliquer a la photo quand ce cadre est porte (1 = taille normale). */
 export function framePhotoScale(frame: string | null | undefined): number {
-  return frame && IMAGE_FRAMES[frame] ? IMAGE_FRAME_PHOTO_SCALE : 1;
+  const img = frame ? IMAGE_FRAMES[frame] : null;
+  return img ? IMAGE_FRAME_FOOTPRINT * 2 * (img.r + RING_BAND) : 1;
 }
 
 export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
@@ -181,7 +184,7 @@ export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
   if (img && frame) {
     // Taille et position calculees pour que le TROU de l'illustration tombe
     // exactement sur le rond de la photo.
-    const size = (IMAGE_FRAME_PHOTO_SCALE * 100) / (2 * img.r);
+    const size = IMAGE_FRAME_FOOTPRINT * 100;
     return (
       <span
         aria-hidden="true"
