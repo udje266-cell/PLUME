@@ -2874,10 +2874,14 @@ export default function ReadingView({
                     </div>
                   )}
 
-                  <p
-                    className={`whitespace-pre-wrap break-words${pIdx === 0 ? ' plume-dropcap' : ''}`}
-                    dangerouslySetInnerHTML={{ __html: para.html }}
-                  />
+                  {para.image ? (
+                    <img src={para.image} alt="" loading="lazy" className="plume-chapter-img" />
+                  ) : (
+                    <p
+                      className={`whitespace-pre-wrap break-words${pIdx === 0 ? ' plume-dropcap' : ''}`}
+                      dangerouslySetInnerHTML={{ __html: para.html }}
+                    />
+                  )}
                   
                   {/* Discreet indicator if this is a highly liked passage */}
                   {!isImmersive && !isCinemaMode && plikes >= 10 && (

@@ -33,7 +33,9 @@
     "undo": "Desfazer",
     "redo": "Refazer",
     "assistant": "Assistente de escrita IA",
-    "immersion": "Modo imersão"
+    "immersion": "Modo imersão",
+    "image": "Adicionar uma ilustração",
+    "imageError": "Não foi possível adicionar esta imagem."
   },
   "ai": {
     "titles": {

@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { ChevronLeft, Check, Loader2, Bold, Italic, Underline, Minus, Undo2, Redo2, Maximize2, List, Trash2, Save, Sparkles, X, AlignLeft, Type, Tag, Wand2, Quote, Eye, EyeOff, Lock } from 'lucide-react';
+import { ChevronLeft, Check, Loader2, Bold, Italic, Underline, Minus, Undo2, Redo2, Maximize2, List, Trash2, Save, Sparkles, X, AlignLeft, Type, Tag, Wand2, Quote, Eye, EyeOff, Lock, ImagePlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Story, Chapter } from '../types';
 import i18n from '../i18n';
@@ -21,7 +21,9 @@ import { useAndroidBack } from '../utils/backButton';
 import { authHeaders } from '../utils/auth';
 import { loadFeatures, useFeatures } from '../utils/features';
 import { plainFromHtml } from '../utils/chapterParagraphs';
-import { sanitizeStoredHtml } from '../utils/htmlSanitize';
+import { sanitizeStoredHtml, CHAPTER_IMAGE_URL } from '../utils/htmlSanitize';
+import { uploadImageToCloudinary } from '../utils/uploadImage';
+import { showToast } from '../utils/native';
 
 // Assistant d'ecriture en priorite LOCAL. On tente le serveur (DeepSeek) avec un
 // TIMEOUT court ; a la moindre indisponibilite (quota/429, erreur, lenteur,
@@ -757,6 +759,37 @@ export default function ImmersiveEditor({
     document.execCommand('insertHTML', false, '<div>* * *</div><div><br></div>');
     onEditorInput();
   };
+  // Illustration : on retient la position du curseur, on envoie l'image puis
+  // on l'insere a cet endroit (sa propre ligne).
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const savedRangeRef = useRef<Range | null>(null);
+  const [imageUploading, setImageUploading] = useState(false);
+  const pickImage = () => {
+    const sel = window.getSelection();
+    savedRangeRef.current = sel && sel.rangeCount && editorRef.current?.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+    imageInputRef.current?.click();
+  };
+  const onImagePicked = async (file: File | undefined) => {
+    if (!file) return;
+    setImageUploading(true);
+    try {
+      const url = await uploadImageToCloudinary(file);
+      if (!CHAPTER_IMAGE_URL.test(url)) throw new Error(t('toolbar.imageError'));
+      const ed = editorRef.current;
+      if (!ed) return;
+      ed.focus();
+      const sel = window.getSelection();
+      if (sel && savedRangeRef.current) { sel.removeAllRanges(); sel.addRange(savedRangeRef.current); }
+      else if (sel) { const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
+      document.execCommand('insertHTML', false, `<div><img src="${url}"></div><div><br></div>`);
+      onEditorInput();
+    } catch (err) {
+      showToast(err instanceof Error && err.message ? err.message : t('toolbar.imageError'));
+    } finally {
+      setImageUploading(false);
+      if (imageInputRef.current) imageInputRef.current.value = '';
+    }
+  };
   const doUndo = () => { editorRef.current?.focus(); document.execCommand('undo'); onEditorInput(); };
   const doRedo = () => { editorRef.current?.focus(); document.execCommand('redo'); onEditorInput(); };
 
@@ -1147,6 +1180,8 @@ export default function ImmersiveEditor({
         <button onMouseDown={(e) => e.preventDefault()} onClick={() => applyFormat('italic')} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label={t('toolbar.italic')}><Italic className="w-4 h-4" /></button>
         <button onMouseDown={(e) => e.preventDefault()} onClick={() => applyFormat('underline')} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label={t('toolbar.underline')}><Underline className="w-4 h-4" /></button>
         <button onMouseDown={(e) => e.preventDefault()} onClick={insertSeparator} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label={t('toolbar.separator')}><Minus className="w-4 h-4" /></button>
+        <button onMouseDown={(e) => e.preventDefault()} onClick={pickImage} disabled={imageUploading} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C] disabled:opacity-50" aria-label={t('toolbar.image')} title={t('toolbar.image')}>{imageUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}</button>
+        <input ref={imageInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => onImagePicked(e.target.files?.[0])} />
         <button onMouseDown={(e) => e.preventDefault()} onClick={doUndo} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label={t('toolbar.undo')}><Undo2 className="w-4 h-4" /></button>
         <button onMouseDown={(e) => e.preventDefault()} onClick={doRedo} className="min-h-[44px] min-w-[40px] flex items-center justify-center rounded-full text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F3EFF9] dark:hover:bg-[#2A221C]" aria-label={t('toolbar.redo')}><Redo2 className="w-4 h-4" /></button>
         <button onMouseDown={(e) => e.preventDefault()} onClick={openAIAssistant} className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full bg-[#EBE4FB] text-[#241A14] border-[1.5px] border-[#ECE7F3] -rotate-6" aria-label={t('toolbar.assistant')} title={t('toolbar.assistant')}><Sparkles className="w-4 h-4" /></button>

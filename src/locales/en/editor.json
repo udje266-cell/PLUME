@@ -33,7 +33,9 @@
     "undo": "Undo",
     "redo": "Redo",
     "assistant": "AI writing assistant",
-    "immersion": "Focus mode"
+    "immersion": "Focus mode",
+    "image": "Add an illustration",
+    "imageError": "Couldn't add this image."
   },
   "ai": {
     "titles": {

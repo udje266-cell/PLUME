@@ -30,6 +30,15 @@ const ALLOWED_TAGS = new Set([
   'table', 'thead', 'tbody', 'tr', 'td', 'th',
 ]);
 
+/**
+ * Seules les illustrations envoyees par PLUME (Cloudinary, en https) sont
+ * gardees dans un chapitre ; l'URL est limitee a des caracteres surs (pas de
+ * guillemet, d'espace ni de chevron) et TOUT autre attribut est retire.
+ */
+export const CHAPTER_IMAGE_URL = /^https:\/\/res\.cloudinary\.com\/[A-Za-z0-9_-]+\/image\/upload\/[A-Za-z0-9_.,\/-]+$/;
+const IMG_TAG = /<img\b[^>]*?\bsrc\s*=\s*["']?([^"'\s>]+)["']?[^>]*>/gi;
+const IMG_MARK = '\u0000PLUMEIMG:';
+
 export function sanitizeStoredHtml(input: unknown): string {
   if (typeof input !== 'string' || input.length === 0) return '';
   let s = input;
@@ -43,6 +52,10 @@ export function sanitizeStoredHtml(input: unknown): string {
   // 2. Commentaires HTML.
   s = s.replace(/<!--[\s\S]*?-->/g, '');
 
+  // 2 bis. Illustrations autorisees mises de cote (le reste des <img> disparait).
+  s = s.replace(/\u0000/g, '');
+  s = s.replace(IMG_TAG, (_m, url: string) => (CHAPTER_IMAGE_URL.test(url) ? `${IMG_MARK}${url}\u0000` : ''));
+
   // 3. Liste blanche de balises, TOUS attributs supprimes. Toute balise inconnue
   //    (img, a, input, form, ...) est retiree entierement.
   s = s.replace(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g, (_m, slash: string, tag: string) => {
@@ -54,6 +67,10 @@ export function sanitizeStoredHtml(input: unknown): string {
   //    « <img src=x onerror=… » : les navigateurs l'ignorent deja (eof-in-tag),
   //    mais on la supprime pour ne rien stocker de suspect.
   s = s.replace(/<\/?[a-zA-Z][^>]*$/g, '');
+
+  // 5. Illustrations restaurees sous une forme unique et sans attribut libre.
+  s = s.replace(/\u0000PLUMEIMG:([^\u0000]*)\u0000/g, (_m, url: string) => (CHAPTER_IMAGE_URL.test(url) ? `<img src="${url}">` : ''));
+  s = s.replace(/\u0000/g, '');
 
   return s;
 }

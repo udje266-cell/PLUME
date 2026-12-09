@@ -472,3 +472,6 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 .plume-dpart-slide { animation: plume-dpart-slide 7s ease-in-out infinite; }
 @keyframes plume-dpart-slide { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3.5deg); } }
 @media (prefers-reduced-motion: reduce) { .plume-dpart-wag, .plume-dpart-slide, { animation: none !important; } }
+
+/* Illustrations dans les chapitres (editeur + lecture). */
+.plume-chapter-img, .plume-editor img { display: block; max-width: 100%; max-height: 70vh; height: auto; margin: 0.6em auto; border-radius: 12px; box-shadow: 0 6px 20px rgba(36, 26, 20, 0.15); }

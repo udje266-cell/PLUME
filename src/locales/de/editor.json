@@ -33,7 +33,9 @@
     "undo": "Rückgängig",
     "redo": "Wiederholen",
     "assistant": "KI-Schreibassistent",
-    "immersion": "Fokusmodus"
+    "immersion": "Fokusmodus",
+    "image": "Illustration hinzufügen",
+    "imageError": "Dieses Bild konnte nicht hinzugefügt werden."
   },
   "ai": {
     "titles": {
