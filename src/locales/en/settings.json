@@ -445,5 +445,16 @@
         "crown": "Legendary aura"
       }
     }
+  },
+  "bug": {
+    "title": "Report a bug",
+    "intro": "Tell us what happened. A screenshot is attached to help us understand.",
+    "placeholder": "E.g. when I tap “Publish”, nothing happens…",
+    "attach": "Attach the screenshot",
+    "shotAlt": "Screenshot",
+    "noShot": "Screenshot unavailable: please describe the screen.",
+    "send": "Send report",
+    "sending": "Sending…",
+    "close": "Close"
   }
 }

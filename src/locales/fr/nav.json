@@ -56,7 +56,8 @@
     "logoutConfirmLabel": "Confirmer la déconnexion",
     "logoutQuestion": "Te déconnecter de PLUME ?",
     "logoutAction": "Se déconnecter",
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "reportBug": "Signaler un bug"
   },
   "discover": {
     "topReads": "Top lectures",

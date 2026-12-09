@@ -19,6 +19,9 @@ export interface UseNativeBackButtonDeps {
   setActiveTab: React.Dispatch<React.SetStateAction<AppTab>>;
 }
 
+// Derniere fenetre modale qu'un retour a tente de fermer.
+let lastClosedDialog: HTMLElement | null = null;
+
 export function useNativeBackButton({ isSidebarOpen, setIsSidebarOpen, selectedStoryForReading, setSelectedStoryForReading, setStartChapterIndex, selectedStoryForDetail, setSelectedStoryForDetail, viewedUser, closeViewedProfile, chatFullscreen, setChatFullscreen, setActiveConversationId, activeTab, setActiveTab }: UseNativeBackButtonDeps) {
   // Gestion du bouton retour physique Android (déclenché depuis utils/native).
   // On ferme l'élément ouvert le plus prioritaire ; si rien n'est ouvert, on
@@ -32,7 +35,21 @@ export function useNativeBackButton({ isSidebarOpen, setIsSidebarOpen, selectedS
       const ev = new CustomEvent('plume-back', { cancelable: true });
       window.dispatchEvent(ev);
       if (ev.defaultPrevented) return true;
-      // 2. Sinon, comportement global.
+      // 2. Fenetre modale ouverte (fiche trophee, choix de vitrine, signalement,
+      //    listes...) : on la ferme comme un toucher sur son fond, au lieu de
+      //    changer d'ecran derriere elle.
+      const dialogs = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]'))
+        .filter((d) => d.offsetParent !== null || d.getClientRects().length > 0);
+      const top = dialogs[dialogs.length - 1];
+      // Si la meme fenetre est toujours la apres un premier retour (fond non
+      // cliquable), on ne bloque pas : on passe au comportement global.
+      if (top?.parentElement && top.parentElement !== document.body && lastClosedDialog !== top) {
+        lastClosedDialog = top;
+        top.parentElement.click();
+        return true;
+      }
+      lastClosedDialog = null;
+      // 3. Sinon, comportement global.
       if (isSidebarOpen) { setIsSidebarOpen(false); return true; }
       if (selectedStoryForReading) { setSelectedStoryForReading(null); setStartChapterIndex(null); return true; }
       if (selectedStoryForDetail) { setSelectedStoryForDetail(null); return true; }

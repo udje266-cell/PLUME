@@ -445,5 +445,16 @@
         "crown": "Aura lendária"
       }
     }
+  },
+  "bug": {
+    "title": "Relatar um bug",
+    "intro": "Conte o que aconteceu. Uma captura de tela é anexada para nos ajudar.",
+    "placeholder": "Ex.: quando toco em «Publicar», nada acontece…",
+    "attach": "Anexar a captura de tela",
+    "shotAlt": "Captura de tela",
+    "noShot": "Captura indisponível: descreva bem a tela.",
+    "send": "Enviar relatório",
+    "sending": "Enviando…",
+    "close": "Fechar"
   }
 }

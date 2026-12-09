@@ -56,7 +56,8 @@
     "logoutConfirmLabel": "Abmelden bestätigen",
     "logoutQuestion": "Von PLUME abmelden?",
     "logoutAction": "Abmelden",
-    "logout": "Abmelden"
+    "logout": "Abmelden",
+    "reportBug": "Fehler melden"
   },
   "discover": {
     "topReads": "Meistgelesen",

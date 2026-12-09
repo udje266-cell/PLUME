@@ -356,3 +356,13 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 
 /* Nom en or des legendes : prioritaire sur le texte blanc des bannieres. */
 .plume-banner-content .plume-legend-name { color: transparent !important; text-shadow: none; }
+
+/* Chargement PLUME : plume qui ecrit + squelettes au reflet lavande. */
+.plume-loader-ink { stroke-dasharray: 220; stroke-dashoffset: 220; animation: plume-loader-write 1.8s ease-in-out infinite; }
+.plume-loader-quill { offset-path: path("M10 52 C30 30 42 62 60 44 S90 30 104 48 S130 56 150 40"); offset-rotate: 0deg; animation: plume-loader-move 1.8s ease-in-out infinite; }
+@keyframes plume-loader-write { 0% { stroke-dashoffset: 220; opacity: 1; } 80% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes plume-loader-move { 0% { offset-distance: 0%; } 80%, 100% { offset-distance: 100%; } }
+.plume-skeleton { background: linear-gradient(100deg, #EBE4FB 30%, #F5F2FD 50%, #EBE4FB 70%); background-size: 200% 100%; animation: plume-skeleton-shine 1.4s ease-in-out infinite; }
+.dark .plume-skeleton { background: linear-gradient(100deg, #1E1814 30%, #2A2236 50%, #1E1814 70%); background-size: 200% 100%; }
+@keyframes plume-skeleton-shine { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .plume-loader-ink, .plume-loader-quill, .plume-skeleton { animation: none; } .plume-loader-ink { stroke-dashoffset: 0; } }

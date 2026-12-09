@@ -56,7 +56,8 @@
     "logoutConfirmLabel": "Confirmar cierre de sesión",
     "logoutQuestion": "¿Cerrar sesión en PLUME?",
     "logoutAction": "Cerrar sesión",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "reportBug": "Informar de un error"
   },
   "discover": {
     "topReads": "Más leídos",

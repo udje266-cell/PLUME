@@ -56,7 +56,8 @@
     "logoutConfirmLabel": "Confirm sign-out",
     "logoutQuestion": "Sign out of PLUME?",
     "logoutAction": "Sign out",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "reportBug": "Report a bug"
   },
   "discover": {
     "topReads": "Most read",

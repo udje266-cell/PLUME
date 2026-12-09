@@ -56,7 +56,8 @@
     "logoutConfirmLabel": "تأكيد تسجيل الخروج",
     "logoutQuestion": "هل تريد تسجيل الخروج من PLUME؟",
     "logoutAction": "تسجيل الخروج",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "reportBug": "الإبلاغ عن خطأ"
   },
   "discover": {
     "topReads": "الأكثر قراءة",

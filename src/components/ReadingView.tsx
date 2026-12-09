@@ -1,4 +1,5 @@
 import { loadScopedQuotes, quotesKeyFor } from '../utils/savedQuotesStorage';
+import { useAndroidBack } from '../utils/backButton';
 import CommentAuthor from './rewards/CommentAuthor';
 import LegendName from './LegendName';
 import CommentBannerFrame from './rewards/CommentBannerFrame';
@@ -1880,6 +1881,18 @@ export default function ReadingView({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [noteEditor, isLyricardOpen, isCommentsOpen, isChaptersOpen, toolsIdx]);
+
+  // Retour physique Android : ferme la feuille ouverte (commentaires, chapitres,
+  // reglages...) au lieu de quitter la lecture.
+  useAndroidBack(() => {
+    if (noteEditor) { setNoteEditor(null); return true; }
+    if (isLyricardOpen) { setIsLyricardOpen(false); return true; }
+    if (isCommentsOpen) { setIsCommentsOpen(false); setCommentParagraph(null); return true; }
+    if (isChaptersOpen) { setIsChaptersOpen(false); return true; }
+    if (isSettingsOpen) { setIsSettingsOpen(false); return true; }
+    if (toolsIdx !== null) { setToolsIdx(null); return true; }
+    return false;
+  });
 
   // Split chapter text into readable paragraphs
   const paragraphs = translatedParagraphs ?? originalParagraphs;

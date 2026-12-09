@@ -445,5 +445,16 @@
         "crown": "Aura légendaire"
       }
     }
+  },
+  "bug": {
+    "title": "Signaler un bug",
+    "intro": "Explique ce qui s'est passé. Une capture de l'écran est jointe pour nous aider à comprendre.",
+    "placeholder": "Ex. : quand je touche « Publier », rien ne se passe…",
+    "attach": "Joindre la capture d'écran",
+    "shotAlt": "Capture de l'écran",
+    "noShot": "Capture indisponible : décris bien l'écran concerné.",
+    "send": "Envoyer le signalement",
+    "sending": "Envoi…",
+    "close": "Fermer"
   }
 }

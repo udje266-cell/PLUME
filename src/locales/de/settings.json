@@ -445,5 +445,16 @@
         "crown": "Legendäre Aura"
       }
     }
+  },
+  "bug": {
+    "title": "Fehler melden",
+    "intro": "Beschreibe, was passiert ist. Ein Screenshot wird angehängt, um uns zu helfen.",
+    "placeholder": "Z. B.: Wenn ich auf „Veröffentlichen“ tippe, passiert nichts…",
+    "attach": "Screenshot anhängen",
+    "shotAlt": "Screenshot",
+    "noShot": "Screenshot nicht verfügbar: Beschreibe den Bildschirm genau.",
+    "send": "Meldung senden",
+    "sending": "Wird gesendet…",
+    "close": "Schließen"
   }
 }

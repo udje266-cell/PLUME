@@ -445,5 +445,16 @@
         "crown": "Aura legendaria"
       }
     }
+  },
+  "bug": {
+    "title": "Informar de un error",
+    "intro": "Cuéntanos qué pasó. Se adjunta una captura para ayudarnos.",
+    "placeholder": "Ej.: cuando toco «Publicar», no pasa nada…",
+    "attach": "Adjuntar la captura",
+    "shotAlt": "Captura de pantalla",
+    "noShot": "Captura no disponible: describe bien la pantalla.",
+    "send": "Enviar el informe",
+    "sending": "Enviando…",
+    "close": "Cerrar"
   }
 }

@@ -30,6 +30,8 @@ import CallOverlay from './components/CallOverlay';
 import GroupCallOverlay from './components/GroupCallOverlay';
 import PullToRefresh from './components/PullToRefresh';
 import InstallPrompt from './components/InstallPrompt';
+import BugReportSheet from './components/support/BugReportSheet';
+import PlumeLoader from './components/PlumeLoader';
 import { calculateAge, isUserAgeAllowed } from './utils/age';
 import { setAuthToken } from './utils/auth';
 const StoryDetailView = lazyWithRetry(() => import('./components/StoryDetailView'));
@@ -261,6 +263,7 @@ export default function App() {
 
       {/* Bandeau d'installation PWA (web uniquement, masqué si déjà installée). */}
       <InstallPrompt />
+      <BugReportSheet />
 
       {/* Main Responsive Mobile-First Centered Container. La marge de securite
           HAUTE est portee par l'en-tete lui-meme (un seul bloc continu, pas de
@@ -368,7 +371,7 @@ export default function App() {
 
               {/* Frontière de chargement pour les vues découpées (lazy). */}
               <Suspense fallback={(
-                <div className="flex items-center justify-center py-24 text-3xl animate-pulse" aria-label={t('common:loading')}>🪶</div>
+                <PlumeLoader label={t('common:loading')} cards />
               )}>
 
               {/* SPECIAL SCREEN: Reading pane overlay taking precedence */}
@@ -383,7 +386,7 @@ export default function App() {
                       </div>
                     </>
                   ) : (
-                    <div className="text-3xl animate-pulse" aria-label={t('reader.loadingContent')}>🪶</div>
+                    <PlumeLoader label={t('reader.loadingContent')} />
                   )}
                 </div>
               ) : selectedStoryForReading ? (

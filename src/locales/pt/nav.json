@@ -56,7 +56,8 @@
     "logoutConfirmLabel": "Confirmar saída",
     "logoutQuestion": "Sair do PLUME?",
     "logoutAction": "Sair",
-    "logout": "Sair"
+    "logout": "Sair",
+    "reportBug": "Relatar um bug"
   },
   "discover": {
     "topReads": "Mais lidos",

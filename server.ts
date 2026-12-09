@@ -4914,7 +4914,12 @@ export async function createServerInstance() {
     try {
       const text = String(req.body?.text || '').trim().slice(0, 2000);
       if (text.length < 5) return res.status(400).json({ error: 'Décris le problème en quelques mots.' });
-      const device = String(req.body?.device || '').slice(0, 200);
+      const device = String(req.body?.device || '').slice(0, 300);
+      const page = String(req.body?.page || '').slice(0, 200);
+      // Capture d'ecran : uniquement une URL https de NOTRE Cloudinary.
+      const cloud = process.env.VITE_CLOUDINARY_CLOUD_NAME || process.env.CLOUDINARY_CLOUD_NAME || '';
+      const rawShot = String(req.body?.screenshotUrl || '');
+      const screenshotUrl = cloud && rawShot.startsWith(`https://res.cloudinary.com/${cloud}/image/upload/`) && rawShot.length < 500 ? rawShot : '';
       const admins = await prisma.user.findMany({ where: { role: 'Administrateur' }, select: { id: true } });
       for (const a of admins) {
         const notification = await prisma.notification.create({
@@ -4922,7 +4927,7 @@ export async function createServerInstance() {
             userId: a.id,
             type: 'SUPPORT_REPORT' as any,
             ...notificationContent('supportReport', { actor: req.user.username || '', text: text.length > 180 ? text.slice(0, 177) + '…' : text }),
-            data: { actorId: req.user.id, actorName: req.user.username, actorAvatar: req.user.avatar || '', excerpt: text, device } as any,
+            data: { actorId: req.user.id, actorName: req.user.username, actorAvatar: req.user.avatar || '', excerpt: screenshotUrl ? `${text}\n📷 ${screenshotUrl}` : text, device, page, screenshotUrl } as any,
           },
         });
         notifyUser(a.id, notification);

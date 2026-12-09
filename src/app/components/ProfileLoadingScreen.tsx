@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import PlumeLoader from '../../components/PlumeLoader';
 
 // Session « connectée » mais profil pas encore (re)chargé : on affiche
 // un écran d'attente plutôt que de rendre l'app avec un utilisateur
@@ -15,7 +16,7 @@ export default function ProfileLoadingScreen({ profileRecoveryFailed, onRetry, o
   return (
     <>
       <div className="min-h-screen flex flex-col items-center justify-center gap-5 p-8 text-center">
-        <div className="text-4xl animate-pulse">🪶</div>
+        <PlumeLoader label={t('recovery.loading')} />
         {profileRecoveryFailed ? (
           <>
             <p className="text-sm font-bold text-gray-700 dark:text-gray-200">{t('recovery.unreachable')}</p>
@@ -39,7 +40,6 @@ export default function ProfileLoadingScreen({ profileRecoveryFailed, onRetry, o
           </>
         ) : (
           <>
-            <p className="text-sm font-bold text-gray-500 dark:text-gray-300">{t('recovery.loading')}</p>
             <button
               onClick={onReconnect}
               className="text-xs font-black uppercase tracking-wider text-[#6A2FCF] bg-[#EBE4FB] px-4 py-2.5 rounded-xl hover:bg-[#D7C9F7]"
