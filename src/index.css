@@ -278,3 +278,26 @@ html.dark body { background: #14100D; color: #F1E8DA; }
   * { scrollbar-width: none; }
   ::-webkit-scrollbar { display: none; width: 0; height: 0; }
 }
+
+/* Detenteurs d'une legende : nom en or et cadre dore anime autour de l'avatar. */
+.plume-legend-name {
+  background: linear-gradient(100deg, #B07A12 0%, #E8B23A 30%, #FFE9A8 50%, #E8B23A 70%, #B07A12 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: plume-legend-shine 4s linear infinite;
+}
+.plume-legend-name svg { color: initial; }
+.plume-legend-ring {
+  position: relative;
+  background: conic-gradient(from var(--plume-legend-angle, 0deg), #B07A12, #FFE9A8, #E8B23A, #FFF5D6, #B07A12);
+  box-shadow: 0 0 22px rgba(232, 178, 58, 0.55);
+  animation: plume-legend-spin 5s linear infinite;
+}
+@property --plume-legend-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes plume-legend-spin { to { --plume-legend-angle: 360deg; } }
+@keyframes plume-legend-shine { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .plume-legend-name, .plume-legend-ring { animation: none; }
+}

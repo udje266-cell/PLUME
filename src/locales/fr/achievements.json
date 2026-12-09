@@ -28,7 +28,10 @@
     "notYet": "Pas encore obtenue. Son secret reste à découvrir.",
     "unlocked": "Légende débloquée",
     "more": "Et encore {{count}} de plus !",
-    "magnificent": "Magnifique"
+    "magnificent": "Magnifique",
+    "noHolder": "Aucun détenteur pour l'instant",
+    "heldByTiny": "Détenue par moins de 0,1 % des membres",
+    "heldBy": "Détenue par {{percent}} % des membres"
   },
   "reader": {
     "mysteryTitle": "Chambellan du Savoir #{{n}}",

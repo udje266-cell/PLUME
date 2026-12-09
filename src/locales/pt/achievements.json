@@ -28,7 +28,10 @@
     "notYet": "Ainda não conquistada. Seu segredo ainda está por descobrir.",
     "unlocked": "Lenda desbloqueada",
     "more": "E mais {{count}}!",
-    "magnificent": "Magnífico"
+    "magnificent": "Magnífico",
+    "noHolder": "Nenhum detentor por enquanto",
+    "heldByTiny": "Obtida por menos de 0,1 % dos membros",
+    "heldBy": "Obtida por {{percent}} % dos membros"
   },
   "reader": {
     "mysteryTitle": "Camareiro do Saber #{{n}}",

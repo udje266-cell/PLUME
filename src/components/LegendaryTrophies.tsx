@@ -32,6 +32,18 @@ const RARITY_STYLE: Record<LegendaryTrophy['rarity'], string> = {
   divin: 'bg-[#D7C9F7] border-[#6A2FCF] dark:bg-[#1E1814] dark:border-[#B9A2F1]',
 };
 const BADGE = 'bg-[#F5F2FD] text-[#5626A8] dark:bg-[#5626A8]/30 dark:text-[#D7C9F7]';
+function RarityLine({ t, className = '' }: { t: LegendaryTrophy; className?: string }) {
+  const { t: tr, i18n } = useTranslation('achievements');
+  if (typeof t.holders !== 'number') return null;
+  const pct = t.holdersPercent ?? 0;
+  const label = t.holders === 0
+    ? tr('legend.noHolder')
+    : pct < 0.1
+      ? tr('legend.heldByTiny')
+      : tr('legend.heldBy', { percent: pct.toLocaleString(i18n.language, { maximumFractionDigits: 1 }) });
+  return <span className={`text-[11px] font-bold text-[#B07A12] dark:text-[#E8B23A] ${className}`}>{label}</span>;
+}
+
 function TrophyCard({ t, onClick }: { t: LegendaryTrophy; onClick: () => void }) {
   const { t: tr } = useTranslation('achievements');
   const locked = t.unlocked === false;
@@ -51,6 +63,7 @@ function TrophyCard({ t, onClick }: { t: LegendaryTrophy; onClick: () => void })
         {t.name}
       </h4>
       <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] leading-snug line-clamp-3">{t.description}</p>
+      <RarityLine t={t} className="mt-auto" />
       {!locked && t.unlockedDate && (
         <span className="text-[11px] italic text-[#6B5A48] dark:text-[#B8A992] mt-auto pt-1">{tr('ui.unlockedOn', { date: formatUnlockDate(t.unlockedDate) })}</span>
       )}
@@ -138,6 +151,7 @@ export default function LegendaryTrophies({ mode, userId, compact }: Props) {
             </div>
             <h3 className="text-lg font-serif font-bold text-[#7C3AED] dark:text-[#B9A2F1] mb-2">{selected.name}</h3>
             <p className="text-sm text-[#6B5A48] dark:text-[#B8A992] leading-relaxed">{selected.description}</p>
+            <RarityLine t={selected} className="block mt-3" />
             {selected.unlocked === false && (
               <p className="text-[11px] text-[#6A2FCF] dark:text-[#B9A2F1] font-bold mt-3 flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5" /> {tr('legend.notYet')}

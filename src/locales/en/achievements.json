@@ -28,7 +28,10 @@
     "notYet": "Not earned yet. Its secret remains to be discovered.",
     "unlocked": "Legend unlocked",
     "more": "And {{count}} more!",
-    "magnificent": "Magnificent"
+    "magnificent": "Magnificent",
+    "noHolder": "No holder yet",
+    "heldByTiny": "Held by less than 0.1% of members",
+    "heldBy": "Held by {{percent}}% of members"
   },
   "reader": {
     "mysteryTitle": "Chamberlain of Knowledge #{{n}}",

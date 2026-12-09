@@ -616,3 +616,30 @@ export function adminProjection(unlocks?: UnlockMap) {
 /** Nombre de trophees legendaires VISIBLES (non secrets) — pour l'UI (« x / N »).
  *  Les secrets ne sont jamais comptes dans le total affiche. */
 export const VISIBLE_LEGENDARY_COUNT = LEGENDARY_DEFS.filter((d) => !d.secret).length;
+
+// ── MIGRATION DES REGLES ────────────────────────────────────────────────────
+// v2 (decembre 2026) : les legendes visibles ont ete durcies. Les deblocages
+// obtenus avec les anciennes regles sont RETIRES (decision produit) ; ils sont
+// reattribues automatiquement si le membre remplit les nouvelles conditions.
+// Les secrets (regles inchangees) sont conserves.
+export const LEGENDARY_RULES_KEY = '__rules';
+export const LEGENDARY_RULES_VERSION = 'v2';
+const RETIRED_LEGENDARY_IDS = ['reader_voyageur_temps'];
+
+export function migrateUnlocks(unlocks: UnlockMap): { unlocks: UnlockMap; changed: boolean } {
+  if (unlocks[LEGENDARY_RULES_KEY] === LEGENDARY_RULES_VERSION) return { unlocks, changed: false };
+  const visible = new Set([...LEGENDARY_DEFS.filter((d) => !d.secret).map((d) => d.id), ...RETIRED_LEGENDARY_IDS]);
+  const out: UnlockMap = {};
+  for (const [k, v] of Object.entries(unlocks)) if (!visible.has(k) && k !== LEGENDARY_RULES_KEY) out[k] = v;
+  out[LEGENDARY_RULES_KEY] = LEGENDARY_RULES_VERSION;
+  return { unlocks: out, changed: true };
+}
+
+/** Rarete : pour chaque legende, nombre de detenteurs. */
+export function countHolders(maps: UnlockMap[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const m of maps) {
+    for (const def of LEGENDARY_DEFS) if (m[def.id]) out[def.id] = (out[def.id] || 0) + 1;
+  }
+  return out;
+}

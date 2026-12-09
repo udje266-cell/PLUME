@@ -60,6 +60,8 @@ interface Props {
   onShare?: () => void;
   /** Entrees du menu ⋯ d'un profil tiers (signaler, bloquer…). */
   moreMenu?: React.ReactNode;
+  /** Detenteur d'au moins une legende : cadre dore anime + nom en or. */
+  isLegend?: boolean;
 }
 
 const ROUND_BTN =
@@ -149,7 +151,7 @@ export default function ProfileHero(props: Props) {
       {/* Identite : nom a gauche, avatar a droite qui chevauche la banniere. */}
       <div className="relative z-10 -mt-14 flex items-end gap-3">
         <div className="min-w-0 flex-1 pb-1">
-          <h1 className="flex min-w-0 flex-nowrap items-center gap-1.5 font-serif font-extrabold leading-[1.1] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">
+          <h1 className={`flex min-w-0 flex-nowrap items-center gap-1.5 font-serif font-extrabold leading-[1.1] tracking-[-0.03em] ${props.isLegend ? 'plume-legend-name' : 'text-[#241A14] dark:text-[#F1E8DA]'}`}>
             <FitOneLine text={user.username} max={34} min={14} />
             {props.verifiedBadge}
           </h1>
@@ -157,8 +159,8 @@ export default function ProfileHero(props: Props) {
           {props.meta}
         </div>
         <div className="relative shrink-0">
-          <div className="rounded-full bg-[#FAF8FD] p-1 shadow-[0_6px_24px_rgba(124,58,237,0.18)] dark:bg-[#14100D] dark:shadow-[0_6px_24px_rgba(0,0,0,0.5)]">
-            {props.avatar}
+          <div className={`rounded-full p-1 ${props.isLegend ? 'plume-legend-ring' : 'bg-[#FAF8FD] shadow-[0_6px_24px_rgba(124,58,237,0.18)] dark:bg-[#14100D] dark:shadow-[0_6px_24px_rgba(0,0,0,0.5)]'}`}>
+            {props.isLegend ? <div className="rounded-full bg-[#FAF8FD] p-0.5 dark:bg-[#14100D]">{props.avatar}</div> : props.avatar}
           </div>
           {props.avatarAction}
         </div>

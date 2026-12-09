@@ -36,3 +36,22 @@ describe('nouvelles legendes', () => {
     expect(hasAcclaimedFlawlessWork([{ complete: true, publishedChapters: 3, maxEditGapMs: 0, likes: 500 }], 30, 1000, 100)).toBe(false);
   });
 });
+
+import { migrateUnlocks, countHolders } from './legendary';
+
+describe('migration v2 des legendes', () => {
+  it('retire les legendes visibles obtenues avant v2 mais garde les secrets', () => {
+    const { unlocks, changed } = migrateUnlocks({ author_sans_faute: '2026-12-01', reader_voyageur_temps: 'x', reader_lecteur_divin: '2026-01-01' });
+    expect(changed).toBe(true);
+    expect(unlocks.author_sans_faute).toBeUndefined();
+    expect(unlocks.reader_voyageur_temps).toBeUndefined();
+    expect(unlocks.reader_lecteur_divin).toBe('2026-01-01');
+  });
+  it('ne retire rien une fois migre', () => {
+    const m = { __rules: 'v2', author_sans_faute: '2026-12-20' };
+    expect(migrateUnlocks(m)).toEqual({ unlocks: m, changed: false });
+  });
+  it('compte les detenteurs', () => {
+    expect(countHolders([{ author_phenomene: 'a' }, { author_phenomene: 'b', __rules: 'v2' }, {}]).author_phenomene).toBe(2);
+  });
+});

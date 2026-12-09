@@ -28,7 +28,10 @@
     "notYet": "Noch nicht erhalten. Ihr Geheimnis wartet darauf, entdeckt zu werden.",
     "unlocked": "Legende freigeschaltet",
     "more": "Und {{count}} weitere!",
-    "magnificent": "Großartig"
+    "magnificent": "Großartig",
+    "noHolder": "Noch kein Besitzer",
+    "heldByTiny": "Im Besitz von weniger als 0,1 % der Mitglieder",
+    "heldBy": "Im Besitz von {{percent}} % der Mitglieder"
   },
   "reader": {
     "mysteryTitle": "Kämmerer des Wissens #{{n}}",

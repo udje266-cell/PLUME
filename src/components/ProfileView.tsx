@@ -767,6 +767,20 @@ const user = freshViewedUser || freshCurrentUser;
       .catch(() => { /* hors ligne : pas de legendes proposees */ });
     return () => { cancelled = true; };
   }, [currentUser.id]);
+  // Legendes du profil AFFICHE (autre membre) : cadre dore + filtre de sa vitrine.
+  const [viewedLegendIds, setViewedLegendIds] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (isOwnProfile) { setViewedLegendIds(null); return; }
+    let cancelled = false;
+    fetch(`/api/users/${encodeURIComponent(user.id)}/legendary`, { headers: authHeaders() })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { legendaries?: Array<{ id: string }> } | null) => {
+        if (!cancelled) setViewedLegendIds((data?.legendaries || []).map((l) => `l_${l.id}`));
+      })
+      .catch(() => { if (!cancelled) setViewedLegendIds(null); });
+    return () => { cancelled = true; };
+  }, [isOwnProfile, user.id]);
+  const isLegendProfile = isOwnProfile ? myLegends.length > 0 : (viewedLegendIds?.length ?? 0) > 0;
   const unlockedTrophies = useMemo(() => myTrophies.filter((t) => t.tier !== null), [myTrophies]);
   type ShowcaseOption = { id: string; title: string; tier: TrophyTier | null; desc: string; legend?: true };
   const showcaseOptions: ShowcaseOption[] = useMemo(() => [...myLegends, ...unlockedTrophies], [myLegends, unlockedTrophies]);
@@ -1771,6 +1785,7 @@ const user = freshViewedUser || freshCurrentUser;
         onBannerError={() => setProfileBanner(DEFAULT_BANNER)}
         handle={toHandle(user.username)}
         verifiedBadge={user.isVerified ? <VerifiedBadge size="md" /> : null}
+        isLegend={isLegendProfile}
         counts={{ following: followingCount, followers: followersCount, friends: friendsCount, likes: canSeeMentions ? totalLikes : null }}
         onCountClick={(kind) => setActiveUserListModal(kind)}
         avatar={<ProfileAvatar user={user} className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#EBE4FB] text-[#241A14]" />}
@@ -2069,7 +2084,9 @@ const user = freshViewedUser || freshCurrentUser;
           // Mon profil : je peux TOUJOURS choisir mes trophees (la confidentialite
           // ne masque la vitrine qu'aux autres visiteurs).
           const own = isOwnProfile ? trophyById(showcase[slot]) : null;
-          const theirs = !isOwnProfile ? user.showcase?.[slot] : null;
+          const rawTheirs = !isOwnProfile ? user.showcase?.[slot] : null;
+          // Une legende retiree ne reste pas affichee dans la vitrine d'autrui.
+          const theirs = rawTheirs && rawTheirs.id.startsWith('l_') && viewedLegendIds && !viewedLegendIds.includes(rawTheirs.id) ? null : rawTheirs;
           const snapshot = own || theirs;
           const slotTitle = own ? trophyDisplayTitle(own) : theirs ? showcaseSnapshotTitle(theirs) : '';
           const pickable = isOwnProfile;

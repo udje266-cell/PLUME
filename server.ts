@@ -79,6 +79,8 @@ import {
   evaluateAndMerge,
   ownerProjection,
   publicProjection,
+  migrateUnlocks,
+  countHolders,
   adminProjection,
   type UnlockMap,
 } from './src/server/legendary';
@@ -7087,6 +7089,29 @@ export async function createServerInstance() {
     return {};
   }
 
+  // RARETE des legendes (part des membres qui les detiennent), recalculee au
+  // plus toutes les 10 minutes. Les anciens deblocages (regles v1) ne comptent pas.
+  const HOLDERS_TTL_MS = 10 * 60 * 1000;
+  let holdersCache: { at: number; total: number; holders: Record<string, number> } | null = null;
+  async function legendaryRarity() {
+    if (holdersCache && Date.now() - holdersCache.at < HOLDERS_TTL_MS) return holdersCache;
+    const rows = await prisma.user.findMany({ select: { legendaryUnlocks: true } });
+    const maps = rows.map((r) => migrateUnlocks(readUnlockMap(r.legendaryUnlocks)).unlocks);
+    holdersCache = { at: Date.now(), total: rows.length, holders: countHolders(maps) };
+    return holdersCache;
+  }
+  async function withRarity<T extends { id: string }>(list: T[]) {
+    try {
+      const r = await legendaryRarity();
+      return list.map((l) => {
+        const holders = r.holders[l.id] || 0;
+        return { ...l, holders, holdersPercent: r.total ? Math.round((holders / r.total) * 1000) / 10 : 0 };
+      });
+    } catch {
+      return list;
+    }
+  }
+
   // Evalue les trophees du membre courant, persiste les nouveaux deblocages, et
   // renvoie SA liste (secrets caches tant que non obtenus). `newlyUnlocked` sert
   // a la celebration cote client.
@@ -7097,15 +7122,16 @@ export async function createServerInstance() {
         select: { role: true, legendaryUnlocks: true },
       });
       if (!me) return res.status(404).json({ error: 'Utilisateur introuvable.' });
-      const existing = readUnlockMap(me.legendaryUnlocks);
+      const migrated = migrateUnlocks(readUnlockMap(me.legendaryUnlocks));
       const isAdmin = isAdminUser(me);
       const nowIso = new Date().toISOString();
-      const { unlocks, newlyUnlocked } = await evaluateAndMerge(req.user.id, existing, nowIso, isAdmin);
-      if (newlyUnlocked.length) {
+      const { unlocks, newlyUnlocked } = await evaluateAndMerge(req.user.id, migrated.unlocks, nowIso, isAdmin);
+      if (newlyUnlocked.length || migrated.changed) {
         await prisma.user.update({ where: { id: req.user.id }, data: { legendaryUnlocks: unlocks as any } });
+        if (newlyUnlocked.length) holdersCache = null;
       }
       res.json({
-        legendaries: ownerProjection(unlocks),
+        legendaries: await withRarity(ownerProjection(unlocks)),
         newlyUnlocked, // ids seulement — le client affiche nom/icone depuis la liste
       });
     } catch (error) {
@@ -7124,7 +7150,7 @@ export async function createServerInstance() {
         select: { legendaryUnlocks: true },
       });
       if (!u) return res.status(404).json({ error: 'Utilisateur introuvable.' });
-      res.json({ legendaries: publicProjection(readUnlockMap(u.legendaryUnlocks)) });
+      res.json({ legendaries: await withRarity(publicProjection(migrateUnlocks(readUnlockMap(u.legendaryUnlocks)).unlocks)) });
     } catch (error) {
       console.error('[LEGENDARY:public]', error);
       res.status(500).json({ error: 'Erreur lors de la lecture des legendes.' });

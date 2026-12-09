@@ -234,6 +234,9 @@ export interface LegendaryTrophy {
   unlocked?: boolean; // present en vue proprietaire (les visibles verrouilles aussi)
   unlockedDate: string | null;
   description: string; // vague si verrouille, poetique si debloque — jamais la condition
+  /** Rarete : nombre et part des membres qui la detiennent. */
+  holders?: number;
+  holdersPercent?: number;
 }
 
 export interface ReadingProgress {
