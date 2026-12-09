@@ -301,3 +301,11 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 @media (prefers-reduced-motion: reduce) {
   .plume-legend-name, .plume-legend-ring { animation: none; }
 }
+
+/* Contenu pose sur une banniere video : texte clair et lisible. */
+.plume-banner-content, .plume-banner-content * {
+  color: #fff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+.plume-banner-content button:hover, .plume-banner-content a:hover { opacity: 0.85; }
+.plume-banner-content [class*="border-dashed"] { border-color: rgba(255, 255, 255, 0.35) !important; }

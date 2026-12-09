@@ -5,7 +5,7 @@
  * - Cache LÉGER de la coquille pour un démarrage rapide hors-ligne / réseau lent.
  */
 
-const CACHE = 'plume-shell-v3';
+const CACHE = 'plume-shell-v4';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/app-icon.png', '/plume-icon.png'];
 
 self.addEventListener('install', (event) => {
@@ -35,6 +35,8 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/socket.io/')) return;
   // Telechargement de l'APK (redirection externe) : jamais intercepte ni mis en cache.
   if (url.pathname.startsWith('/telecharger/')) return;
+  // Videos de bannieres : requetes partielles (Range) gerees par le navigateur.
+  if (url.pathname.startsWith('/banners/')) return;
 
   if (req.mode === 'navigate') {
     event.respondWith(

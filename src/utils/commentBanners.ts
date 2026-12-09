@@ -5,35 +5,32 @@
  * BANNIERES DE COMMENTAIRE animees, debloquees par les trophees. Partage
  * client/serveur (le serveur valide l'identifiant choisi).
  *
- * Animations : Noto Animated Emoji (Google), licence CC BY 4.0, fichiers
- * Lottie telecharges dans public/banners/<code>.json.
+ * Animations : courtes videos d'ambiance Mixkit (licence Mixkit Stock Video
+ * Free), recompressees en boucle de 6 s dans public/banners/<id>.mp4 (+ .jpg
+ * pour l'image fixe).
  */
 
 import type { TrophyTier } from './trophies';
 
 export interface CommentBannerDef {
   id: string;
-  /** Fichier d'animation (public/banners/<lottie>.json). */
-  lottie: string;
   /** Trophee requis et palier minimum ; 'anyGold' = un trophee en or ; 'legend' = une legende. */
   unlock: { trophy: string; tier: TrophyTier } | 'anyGold' | 'legend';
-  /** Degrade de fond (clair, sombre). */
-  gradient: string;
 }
 
 export const COMMENT_BANNERS: CommentBannerDef[] = [
-  { id: 'library', lottie: '1f4da', unlock: { trophy: 'firstPage', tier: 'gold' }, gradient: 'from-[#F5F2FD] to-[#EBE4FB] dark:from-[#1E1814] dark:to-[#2A1F3D]' },
-  { id: 'stardust', lottie: '2728', unlock: { trophy: 'starSower', tier: 'bronze' }, gradient: 'from-[#FFF8E1] to-[#F5F2FD] dark:from-[#2A2410] dark:to-[#1E1814]' },
-  { id: 'vividInk', lottie: '1f4ac', unlock: { trophy: 'critic', tier: 'bronze' }, gradient: 'from-[#EAF4FF] to-[#F5F2FD] dark:from-[#14202E] dark:to-[#1E1814]' },
-  { id: 'writersHand', lottie: '270d_fe0f', unlock: { trophy: 'published', tier: 'bronze' }, gradient: 'from-[#FDF1E7] to-[#F5F2FD] dark:from-[#2A1B12] dark:to-[#1E1814]' },
-  { id: 'shootingStar', lottie: '1f4ab', unlock: { trophy: 'pageEater', tier: 'bronze' }, gradient: 'from-[#FFF5D6] to-[#EBE4FB] dark:from-[#2A2410] dark:to-[#1E1814]' },
-  { id: 'midnight', lottie: '1f31b', unlock: { trophy: 'midnight', tier: 'silver' }, gradient: 'from-[#E4E8F7] to-[#D7C9F7] dark:from-[#101428] dark:to-[#1E1830]' },
-  { id: 'dawn', lottie: '1f305', unlock: { trophy: 'dawn', tier: 'silver' }, gradient: 'from-[#FFE6D9] to-[#FFF5E0] dark:from-[#2E1A14] dark:to-[#2A2410]' },
-  { id: 'hearts', lottie: '1f495', unlock: { trophy: 'heartsWon', tier: 'silver' }, gradient: 'from-[#FDE8F1] to-[#F5F2FD] dark:from-[#2E1420] dark:to-[#1E1814]' },
-  { id: 'flame', lottie: '1f525', unlock: { trophy: 'ritual', tier: 'silver' }, gradient: 'from-[#FFEBDD] to-[#FFF7E8] dark:from-[#2E1A10] dark:to-[#1E1814]' },
-  { id: 'galaxy', lottie: '1f30c', unlock: { trophy: 'genreExplorer', tier: 'silver' }, gradient: 'from-[#E6E3FA] to-[#D7E4F7] dark:from-[#16123A] dark:to-[#0F1A2E]' },
-  { id: 'goldMedal', lottie: '1f947', unlock: 'anyGold', gradient: 'from-[#FFF3CC] to-[#FFE9A8] dark:from-[#2E2410] dark:to-[#3A2C0E]' },
-  { id: 'crown', lottie: '1f451', unlock: 'legend', gradient: 'from-[#FFF3CC] via-[#F5F2FD] to-[#EBE4FB] dark:from-[#3A2C0E] dark:via-[#1E1814] dark:to-[#2A1F3D]' },
+  { id: 'library', unlock: { trophy: 'firstPage', tier: 'gold' } },
+  { id: 'stardust', unlock: { trophy: 'starSower', tier: 'bronze' } },
+  { id: 'vividInk', unlock: { trophy: 'critic', tier: 'bronze' } },
+  { id: 'writersHand', unlock: { trophy: 'published', tier: 'bronze' } },
+  { id: 'shootingStar', unlock: { trophy: 'pageEater', tier: 'bronze' } },
+  { id: 'midnight', unlock: { trophy: 'midnight', tier: 'silver' } },
+  { id: 'dawn', unlock: { trophy: 'dawn', tier: 'silver' } },
+  { id: 'hearts', unlock: { trophy: 'heartsWon', tier: 'silver' } },
+  { id: 'flame', unlock: { trophy: 'ritual', tier: 'silver' } },
+  { id: 'galaxy', unlock: { trophy: 'genreExplorer', tier: 'silver' } },
+  { id: 'goldMedal', unlock: 'anyGold' },
+  { id: 'crown', unlock: 'legend' },
 ];
 
 export const COMMENT_BANNER_IDS = COMMENT_BANNERS.map((b) => b.id);
