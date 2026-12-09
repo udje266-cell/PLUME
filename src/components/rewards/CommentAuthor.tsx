@@ -7,7 +7,7 @@
  */
 
 import { useCosmetics } from '../../utils/legendFlair';
-import { AvatarFrame, NAME_COLOR_CLASS } from '../shop/CosmeticArt';
+import { AvatarFrame, NAME_COLOR_CLASS, framePhotoScale } from '../shop/CosmeticArt';
 
 interface Props {
   userId: string;
@@ -30,6 +30,7 @@ export default function CommentAuthor({ userId, username, avatar, title, onOpen 
           alt={username}
           className={`w-8 h-8 rounded-full object-cover cursor-pointer hover:scale-105 transition-transform ${flair ? '' : 'border border-[#ECE7F3] dark:border-[#3A2F27]'}`}
           referrerPolicy="no-referrer"
+          style={{ transform: `scale(${framePhotoScale(c.frame)})` }}
         />
       </button>
       <button

@@ -18,7 +18,7 @@ import { SHOP_ITEMS, type ShopItem, type ShopCategory, type EquipSlot } from '..
 import { refreshShop, setShopState, useShop } from '../../utils/shopStore';
 import { setCachedCosmetics } from '../../utils/legendFlair';
 import { READER_THEMES } from '../../utils/readerPrefs';
-import { AvatarFrame, ProfileEffect, NAME_COLOR_CLASS, Nameplate } from './CosmeticArt';
+import { AvatarFrame, ProfileEffect, NAME_COLOR_CLASS, Nameplate, framePhotoScale } from './CosmeticArt';
 import BannerArt from '../rewards/BannerArt';
 import { IMAGE_BANNERS } from '../../utils/commentBanners';
 import i18n from '../../i18n';
@@ -56,8 +56,13 @@ function timeLeft(iso: string, t: (k: string, o?: Record<string, unknown>) => st
 export function ItemPreview({ item, large = false, initial = 'P' }: { item: ShopItem; large?: boolean; initial?: string }) {
   const size = large ? 'w-28 h-28 text-5xl' : 'w-16 h-16 text-2xl';
   const avatar = (frame?: string) => (
-    <div className={`relative ${size} rounded-full bg-gradient-to-br from-[#C4B5FD] to-[#7C3AED] text-white font-serif font-bold flex items-center justify-center`}>
-      {initial}
+    <div className={`relative ${size}`}>
+      <div
+        className="absolute inset-0 rounded-full bg-gradient-to-br from-[#C4B5FD] to-[#7C3AED] text-white font-serif font-bold flex items-center justify-center"
+        style={{ transform: `scale(${framePhotoScale(frame)})` }}
+      >
+        {initial}
+      </div>
       <AvatarFrame frame={frame} />
     </div>
   );

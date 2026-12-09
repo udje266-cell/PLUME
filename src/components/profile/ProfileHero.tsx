@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AvatarFrame, ProfileEffect, NAME_COLOR_CLASS } from '../shop/CosmeticArt';
+import { AvatarFrame, ProfileEffect, NAME_COLOR_CLASS, framePhotoScale } from '../shop/CosmeticArt';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Edit, Image as ImageIcon, Lock, Menu, MoreHorizontal, Share2 } from 'lucide-react';
 import type { User } from '../../types';
@@ -165,11 +165,13 @@ export default function ProfileHero(props: Props) {
           {props.meta}
         </div>
         <div className="relative shrink-0">
-          <div className={`relative rounded-full p-1 ${props.isLegend && !props.frame ? 'plume-legend-ring' : 'bg-[#FAF8FD] shadow-[0_6px_24px_rgba(124,58,237,0.18)] dark:bg-[#14100D] dark:shadow-[0_6px_24px_rgba(0,0,0,0.5)]'}`}>
+          <div className={`relative rounded-full p-1 ${framePhotoScale(props.frame) < 1 ? '' : props.isLegend && !props.frame ? 'plume-legend-ring' : 'bg-[#FAF8FD] shadow-[0_6px_24px_rgba(124,58,237,0.18)] dark:bg-[#14100D] dark:shadow-[0_6px_24px_rgba(0,0,0,0.5)]'}`}>
             {/* Cadre de la boutique cale sur le ROND de la photo (pas sur le bloc
                 qui contient aussi le bouton +). */}
             <AvatarFrame frame={props.frame} />
-            {props.isLegend && !props.frame ? <div className="rounded-full bg-[#FAF8FD] p-0.5 dark:bg-[#14100D]">{props.avatar}</div> : props.avatar}
+            <div style={{ transform: `scale(${framePhotoScale(props.frame)})` }}>
+              {props.isLegend && !props.frame ? <div className="rounded-full bg-[#FAF8FD] p-0.5 dark:bg-[#14100D]">{props.avatar}</div> : props.avatar}
+            </div>
           </div>
           {props.avatarAction}
         </div>

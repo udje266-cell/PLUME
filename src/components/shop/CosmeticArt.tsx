@@ -82,7 +82,7 @@ export function Nameplate({ plate }: { plate: string | null | undefined }) {
   );
 }
 
-type FxSpot = { t: 'glow' | 'book' | 'zzz' | 'spark' | 'eye' | 'owleye'; x: number; y: number; s?: number; rot?: number };
+type FxSpot = { t: 'glow' | 'book' | 'zzz' | 'spark'; x: number; y: number; s?: number };
 /** Morceau de l'illustration decoupe puis anime (queue, personnage qui glisse...). */
 interface MovingPart {
   /** Polygone en % de l'image. */
@@ -103,9 +103,9 @@ interface ImageFrame {
 
 /** Decorations ILLUSTREES (public/cosmetics/frames/<id>.webp) + animations. */
 export const IMAGE_FRAMES: Record<string, ImageFrame> = {
-  frame_owl: { cx: 0.493, cy: 0.530, r: 0.272, fx: [
+  frame_owl: { cx: 0.516, cy: 0.506, r: 0.261, fx: [
     { t: 'glow', x: 0.17, y: 0.47, s: 0.13 }, { t: 'glow', x: 0.86, y: 0.55, s: 0.08 }, { t: 'glow', x: 0.74, y: 0.10, s: 0.10 },
-    { t: 'book', x: 0.48, y: 0.79 }, { t: 'owleye', x: 0.449, y: 0.100, s: 0.062, rot: -8 }, { t: 'owleye', x: 0.523, y: 0.080, s: 0.062, rot: -14 },
+    { t: 'book', x: 0.49, y: 0.80 }, { t: 'book', x: 0.50, y: 0.15 },
     { t: 'spark', x: 0.30, y: 0.12 }, { t: 'spark', x: 0.93, y: 0.30 }, { t: 'spark', x: 0.06, y: 0.70 }, { t: 'spark', x: 0.67, y: 0.72 },
   ] },
   frame_library: { cx: 0.493, cy: 0.467, r: 0.322, fx: [
@@ -114,14 +114,14 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
     { t: 'book', x: 0.50, y: 0.79 },
     { t: 'spark', x: 0.36, y: 0.06 }, { t: 'spark', x: 0.64, y: 0.06 }, { t: 'spark', x: 0.70, y: 0.78 }, { t: 'spark', x: 0.25, y: 0.76 },
   ] },
-  frame_dragon: { cx: 0.507, cy: 0.515, r: 0.278, fx: [
+  frame_dragon: { cx: 0.505, cy: 0.49, r: 0.272, fx: [
     { t: 'glow', x: 0.17, y: 0.43, s: 0.12 }, { t: 'glow', x: 0.14, y: 0.75, s: 0.07 },
-    { t: 'book', x: 0.48, y: 0.77 }, { t: 'eye', x: 0.381, y: 0.163, s: 0.042, rot: -32 },
+    { t: 'book', x: 0.47, y: 0.80 },
     { t: 'spark', x: 0.70, y: 0.06 }, { t: 'spark', x: 0.88, y: 0.38 }, { t: 'spark', x: 0.24, y: 0.55 }, { t: 'spark', x: 0.72, y: 0.70 },
-  ], part: { poly: '72% 31%, 80% 31%, 80% 41%, 76% 44%, 66% 44%, 66% 37%', origin: '78% 33%', anim: 'wag' } },
-  frame_cat: { cx: 0.474, cy: 0.518, r: 0.262, fx: [
+  ], part: { poly: '70% 27%, 82% 27%, 82% 38%, 76% 41%, 67% 41%, 67% 34%', origin: '79% 29%', anim: 'wag' } },
+  frame_cat: { cx: 0.478, cy: 0.497, r: 0.26, fx: [
     { t: 'glow', x: 0.15, y: 0.49, s: 0.12 }, { t: 'glow', x: 0.17, y: 0.69, s: 0.09 }, { t: 'glow', x: 0.78, y: 0.50, s: 0.06 },
-    { t: 'book', x: 0.47, y: 0.78 }, { t: 'zzz', x: 0.40, y: 0.11 },
+    { t: 'book', x: 0.46, y: 0.80 },
     { t: 'spark', x: 0.22, y: 0.16 }, { t: 'spark', x: 0.90, y: 0.62 }, { t: 'spark', x: 0.08, y: 0.60 }, { t: 'spark', x: 0.66, y: 0.84 },
   ] },
   frame_fox: { cx: 0.499, cy: 0.548, r: 0.285, fx: [
@@ -148,8 +148,6 @@ function FxLayer({ fx }: { fx: FxSpot[] }) {
       {fx.map((f, i) => {
         const pos: React.CSSProperties = { left: `${f.x * 100}%`, top: `${f.y * 100}%`, animationDelay: `${-i * 0.37}s` };
         if (f.t === 'glow') return <span key={i} className="plume-dfx-glow" style={{ ...pos, width: `${(f.s || 0.1) * 100}%`, height: `${(f.s || 0.1) * 100}%` }} />;
-        if (f.t === 'eye') return <span key={i} className="plume-dfx-eye" style={{ ...pos, width: `${(f.s || 0.04) * 100}%`, height: `${(f.s || 0.04) * 55}%`, rotate: `${f.rot || 0}deg` }}><i /></span>;
-        if (f.t === 'owleye') return <span key={i} className="plume-dfx-owleye" style={{ ...pos, width: `${(f.s || 0.06) * 100}%`, height: `${(f.s || 0.06) * 70}%`, rotate: `${f.rot || 0}deg` }}><i /></span>;
         if (f.t === 'spark') return <span key={i} className="plume-dfx-spark" style={pos}>✦</span>;
         if (f.t === 'zzz') return (
           <span key={i} className="plume-dfx-zzz" style={pos}>
@@ -167,12 +165,23 @@ function FxLayer({ fx }: { fx: FxSpot[] }) {
 }
 
 /** Cadre dessine autour d'un avatar : a placer dans un parent `relative`. */
+/**
+ * Les decors illustres sont bien plus larges que la photo : pour qu'ils tiennent
+ * a la place du rond de profil, la photo est reduite de ce facteur a l'interieur.
+ */
+export const IMAGE_FRAME_PHOTO_SCALE = 0.6;
+
+/** Facteur a appliquer a la photo quand ce cadre est porte (1 = taille normale). */
+export function framePhotoScale(frame: string | null | undefined): number {
+  return frame && IMAGE_FRAMES[frame] ? IMAGE_FRAME_PHOTO_SCALE : 1;
+}
+
 export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
   const img = frame ? IMAGE_FRAMES[frame] : null;
   if (img && frame) {
     // Taille et position calculees pour que le TROU de l'illustration tombe
     // exactement sur le rond de la photo.
-    const size = 100 / (2 * img.r);
+    const size = (IMAGE_FRAME_PHOTO_SCALE * 100) / (2 * img.r);
     return (
       <span
         aria-hidden="true"
