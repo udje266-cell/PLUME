@@ -84,7 +84,11 @@
     "failedRetry": "Google sign-in failed. Try again.",
     "noToken": "Google returned no token.",
     "cancelled": "Sign-in cancelled.",
-    "offline": "No internet connection."
+    "offline": "No internet connection.",
+    "inAppTitle": "Google sign-in doesn't work in the TikTok, Instagram or Snapchat browser.",
+    "inAppHint": "Tap ⋯ at the top, then “Open in browser” (Safari or Chrome). Or sign up with your email.",
+    "inAppCopy": "Copy link",
+    "inAppCopied": "Link copied, paste it in Safari or Chrome"
   },
   "verified": {
     "label": "Verified account",

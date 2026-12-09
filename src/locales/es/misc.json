@@ -84,7 +84,11 @@
     "failedRetry": "No se pudo iniciar sesión con Google. Inténtalo de nuevo.",
     "noToken": "Google no devolvió ningún token.",
     "cancelled": "Inicio de sesión cancelado.",
-    "offline": "Sin conexión a Internet."
+    "offline": "Sin conexión a Internet.",
+    "inAppTitle": "El inicio de sesión con Google no funciona en el navegador de TikTok, Instagram o Snapchat.",
+    "inAppHint": "Toca ⋯ arriba y luego «Abrir en el navegador» (Safari o Chrome). O regístrate con tu correo.",
+    "inAppCopy": "Copiar enlace",
+    "inAppCopied": "Enlace copiado, pégalo en Safari o Chrome"
   },
   "verified": {
     "label": "Cuenta verificada",

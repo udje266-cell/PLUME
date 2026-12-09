@@ -17,6 +17,8 @@ import { Capacitor } from '@capacitor/core';
 import { apiPost } from '../utils/api';
 import { useTranslation } from 'react-i18next';
 import { getCurrentLanguage } from '../i18n';
+import { isInAppBrowser } from '../utils/pwa';
+import { showToast } from '../utils/native';
 
 const CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) || '';
 
@@ -55,6 +57,7 @@ export default function GoogleSignInButton({ onSuccess, onError, onLoadingChange
   const divRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const isNative = Capacitor.isNativePlatform();
+  const inApp = !isNative && isInAppBrowser();
 
   // Ref vers le `run` le plus récent : le callback GIS est enregistré une seule
   // fois et ne doit pas capturer l'onSuccess du premier rendu.
@@ -73,7 +76,7 @@ export default function GoogleSignInButton({ onSuccess, onError, onLoadingChange
 
   // ── WEB : rendu du bouton officiel Google Identity Services ──
   useEffect(() => {
-    if (isNative || !CLIENT_ID) return;
+    if (isNative || inApp || !CLIENT_ID) return;
     let cancelled = false;
     let attempts = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -141,6 +144,25 @@ export default function GoogleSignInButton({ onSuccess, onError, onLoadingChange
         )}
         <span>{busy ? t('google.connecting') : t('google.continue')}</span>
       </button>
+    );
+  }
+
+  // WEB dans le navigateur integre de TikTok / Instagram / Snapchat : Google
+  // refuse la connexion (page blanche). On explique comment ouvrir le site
+  // dans un vrai navigateur au lieu d'afficher un bouton qui ne marche pas.
+  if (inApp) {
+    const copy = async () => {
+      try { await navigator.clipboard.writeText(window.location.origin); showToast(t('google.inAppCopied')); }
+      catch { showToast(window.location.origin); }
+    };
+    return (
+      <div role="note" className="w-full rounded-2xl border border-[#D7C9F7] dark:border-[#3A2F27] bg-[#F5F2FD] dark:bg-[#1E1814] px-4 py-3 text-start">
+        <p className="text-[13px] font-bold text-[#6A2FCF] dark:text-[#B9A2F1]">{t('google.inAppTitle')}</p>
+        <p className="mt-1 text-[12px] leading-snug text-[#6B5A48] dark:text-[#B8A992]">{t('google.inAppHint')}</p>
+        <button type="button" onClick={copy} className="mt-2 min-h-[40px] px-4 rounded-full bg-[#7C3AED] text-white text-[13px] font-bold">
+          {t('google.inAppCopy')}
+        </button>
+      </div>
     );
   }
 

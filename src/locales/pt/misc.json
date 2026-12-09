@@ -84,7 +84,11 @@
     "failedRetry": "Não foi possível entrar com o Google. Tente novamente.",
     "noToken": "O Google não retornou nenhum token.",
     "cancelled": "Login cancelado.",
-    "offline": "Sem conexão com a internet."
+    "offline": "Sem conexão com a internet.",
+    "inAppTitle": "O login com Google não funciona no navegador do TikTok, Instagram ou Snapchat.",
+    "inAppHint": "Toque em ⋯ no topo e depois em «Abrir no navegador» (Safari ou Chrome). Ou cadastre-se com seu e-mail.",
+    "inAppCopy": "Copiar link",
+    "inAppCopied": "Link copiado, cole no Safari ou Chrome"
   },
   "verified": {
     "label": "Conta verificada",

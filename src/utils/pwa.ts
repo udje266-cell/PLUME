@@ -128,3 +128,15 @@ export async function ensureWebPush(): Promise<void> {
   }
   await subscribeWebPush();
 }
+
+/**
+ * Navigateur integre d'une appli (TikTok, Instagram, Snapchat, Facebook...).
+ * Google y bloque la connexion OAuth (page blanche) : il faut ouvrir le site
+ * dans Safari / Chrome.
+ */
+export function isInAppBrowser(ua: string = typeof navigator !== 'undefined' ? navigator.userAgent : ''): boolean {
+  if (/TikTok|musical_ly|Bytedance|Instagram|FBAN|FBAV|FB_IAB|FBIOS|Snapchat|Line\/|MicroMessenger|LinkedInApp|Pinterest|Twitter|WhatsApp|Messenger/i.test(ua)) return true;
+  // WebView iOS generique : pas de jeton « Safari/ » (hors appli ecran d'accueil).
+  const ios = /iphone|ipad|ipod/i.test(ua);
+  return ios && !/Safari\//.test(ua) && !isStandalone();
+}

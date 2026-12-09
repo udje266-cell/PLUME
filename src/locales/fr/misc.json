@@ -84,7 +84,11 @@
     "failedRetry": "Connexion Google impossible. Réessaie.",
     "noToken": "Aucun jeton renvoyé par Google.",
     "cancelled": "Connexion annulée.",
-    "offline": "Pas de connexion Internet."
+    "offline": "Pas de connexion Internet.",
+    "inAppTitle": "La connexion Google ne marche pas dans le navigateur de TikTok, Instagram ou Snapchat.",
+    "inAppHint": "Touche ⋯ en haut, puis « Ouvrir dans le navigateur » (Safari ou Chrome). Ou inscris-toi avec ton e-mail.",
+    "inAppCopy": "Copier le lien",
+    "inAppCopied": "Lien copié, colle-le dans Safari ou Chrome"
   },
   "verified": {
     "label": "Compte certifié",
