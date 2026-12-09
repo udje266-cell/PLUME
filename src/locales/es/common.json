@@ -38,6 +38,8 @@
   },
   "apkDownload": {
     "label": "Descargar la app para Android",
-    "hint": "APK para Android — instalación directa"
+    "hint": "APK para Android — instalación directa",
+    "iosLabel": "Instalar PLUME en iPhone",
+    "iosHint": "En Safari: toca Compartir y luego «Añadir a pantalla de inicio»."
   }
 }

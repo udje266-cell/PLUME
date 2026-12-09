@@ -38,6 +38,8 @@
   },
   "apkDownload": {
     "label": "Android-App herunterladen",
-    "hint": "Android-APK — direkte Installation"
+    "hint": "Android-APK — direkte Installation",
+    "iosLabel": "PLUME auf dem iPhone installieren",
+    "iosHint": "In Safari: Teilen antippen, dann „Zum Home-Bildschirm“."
   }
 }

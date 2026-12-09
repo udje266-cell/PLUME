@@ -8,7 +8,9 @@
  */
 
 import { Capacitor } from '@capacitor/core';
-import { Download } from 'lucide-react';
+import { Download, Share } from 'lucide-react';
+import { isIos, isStandalone } from '../utils/pwa';
+import { showToast } from '../utils/native';
 import { useTranslation } from 'react-i18next';
 
 export const APK_DOWNLOAD_PATH = '/telecharger/android';
@@ -20,7 +22,30 @@ interface ApkDownloadLinkProps {
 
 export default function ApkDownloadLink({ variant = 'card', className = '' }: ApkDownloadLinkProps) {
   const { t } = useTranslation('common');
-  if (Capacitor.isNativePlatform()) return null;
+  if (Capacitor.isNativePlatform() || isStandalone()) return null;
+
+  // iPhone / iPad : pas d'APK possible -> mode d'emploi de la version web (PWA).
+  if (isIos()) {
+    if (variant === 'text') return null;
+    if (variant === 'row') {
+      return (
+        <button type="button" onClick={() => showToast(t('apkDownload.iosHint'))} className={className}>
+          <Share className="w-5 h-5 shrink-0" aria-hidden /><span>{t('apkDownload.iosLabel')}</span>
+        </button>
+      );
+    }
+    return (
+      <div className={`flex items-center gap-3 rounded-2xl border border-[#D7C9F7] dark:border-[#3A2F27] bg-[#F5F2FD] dark:bg-[#1E1814] px-4 py-3 text-start ${className}`}>
+        <span className="w-10 h-10 shrink-0 rounded-xl bg-[#7C3AED] text-white flex items-center justify-center">
+          <Share className="w-5 h-5" aria-hidden />
+        </span>
+        <span className="flex flex-col">
+          <span className="text-[14px] font-bold text-[#6A2FCF] dark:text-[#B9A2F1]">{t('apkDownload.iosLabel')}</span>
+          <span className="text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('apkDownload.iosHint')}</span>
+        </span>
+      </div>
+    );
+  }
 
   if (variant === 'text') {
     return (

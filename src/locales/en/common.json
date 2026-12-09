@@ -38,6 +38,8 @@
   },
   "apkDownload": {
     "label": "Download the Android app",
-    "hint": "Android APK — direct install"
+    "hint": "Android APK — direct install",
+    "iosLabel": "Install PLUME on iPhone",
+    "iosHint": "In Safari: tap Share, then “Add to Home Screen”."
   }
 }
