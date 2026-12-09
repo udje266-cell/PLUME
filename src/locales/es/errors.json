@@ -19,7 +19,8 @@
     "invalidVoice": "Nota de voz no válida.",
     "voiceTooLarge": "Nota de voz demasiado larga (12 MB máx.).",
     "documentType": "Elige un documento PDF, EPUB, TXT, DOCX, ODT, RTF, MD o CSV.",
-    "documentSize": "El archivo debe tener entre 1 byte y 10 MB."
+    "documentSize": "El archivo debe tener entre 1 byte y 10 MB.",
+    "videoPresetRefused": "El envío de vídeos no está permitido por ahora. Elige una imagen o un GIF animado."
   },
   "import": {
     "emptyWord": "El documento de Word parece vacío.",

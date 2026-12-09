@@ -84,7 +84,14 @@
     "zoom": "Zoom",
     "sending": "Wird gesendet…",
     "confirm": "Bestätigen",
-    "cropFailed": "Das Bild konnte nicht zugeschnitten werden."
+    "cropFailed": "Das Bild konnte nicht zugeschnitten werden.",
+    "bannerUnsupported": "Nicht unterstütztes Format: Bild, animiertes GIF/WebP oder MP4/WebM-Video.",
+    "animatedTooLarge": "Animierte GIFs oder WebPs dürfen höchstens 8 MB groß sein.",
+    "videoTooLarge": "Das Video darf höchstens 15 MB groß sein.",
+    "videoUnreadable": "Dieses Video kann nicht gelesen werden. Versuche eine MP4- oder WebM-Datei.",
+    "videoTooLong": "Das Video darf höchstens 10 Sekunden lang sein.",
+    "frameBanner": "Banner ausrichten",
+    "frameBannerHint": "Ziehe die Vorschau und passe den Zoom an: Die Animation bleibt erhalten."
   },
   "banner": {
     "alt": "Profilbanner",

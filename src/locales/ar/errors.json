@@ -19,7 +19,8 @@
     "invalidVoice": "رسالة صوتية غير صالحة.",
     "voiceTooLarge": "الرسالة الصوتية طويلة جدًا (12 ميغابايت كحد أقصى).",
     "documentType": "اختر مستندًا بصيغة PDF أو EPUB أو TXT أو DOCX أو ODT أو RTF أو MD أو CSV.",
-    "documentSize": "يجب أن يكون حجم الملف بين 1 بايت و10 ميغابايت."
+    "documentSize": "يجب أن يكون حجم الملف بين 1 بايت و10 ميغابايت.",
+    "videoPresetRefused": "رفع الفيديو غير مسموح حاليًا. اختر صورة أو GIF متحركًا."
   },
   "import": {
     "emptyWord": "يبدو أن مستند Word فارغ.",

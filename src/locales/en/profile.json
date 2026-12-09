@@ -84,7 +84,14 @@
     "zoom": "Zoom",
     "sending": "Uploading…",
     "confirm": "Confirm",
-    "cropFailed": "Could not crop the image."
+    "cropFailed": "Could not crop the image.",
+    "bannerUnsupported": "Unsupported format: image, animated GIF/WebP, or MP4/WebM video.",
+    "animatedTooLarge": "Animated GIFs or WebPs must not exceed 8 MB.",
+    "videoTooLarge": "The video must not exceed 15 MB.",
+    "videoUnreadable": "This video can't be read. Try an MP4 or WebM file.",
+    "videoTooLong": "The video must not exceed 10 seconds.",
+    "frameBanner": "Frame the banner",
+    "frameBannerHint": "Drag the preview and adjust the zoom: the animation is kept."
   },
   "banner": {
     "alt": "Profile banner",

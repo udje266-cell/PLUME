@@ -84,7 +84,14 @@
     "zoom": "Zoom",
     "sending": "Envoi…",
     "confirm": "Valider",
-    "cropFailed": "Impossible de rogner l'image."
+    "cropFailed": "Impossible de rogner l'image.",
+    "bannerUnsupported": "Format non pris en charge : image, GIF/WebP animé, ou vidéo MP4/WebM.",
+    "animatedTooLarge": "Le GIF ou WebP animé ne doit pas dépasser 8 Mo.",
+    "videoTooLarge": "La vidéo ne doit pas dépasser 15 Mo.",
+    "videoUnreadable": "Impossible de lire cette vidéo. Essaie un fichier MP4 ou WebM.",
+    "videoTooLong": "La vidéo ne doit pas dépasser 10 secondes.",
+    "frameBanner": "Cadrer la bannière",
+    "frameBannerHint": "Fais glisser l'aperçu et ajuste le zoom : l'animation est conservée."
   },
   "banner": {
     "alt": "Bannière du profil",

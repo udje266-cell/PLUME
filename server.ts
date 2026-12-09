@@ -21,6 +21,7 @@ import { normalizeStoryLanguage, isTranslationLanguage, type TranslationLanguage
 import { parseStoryLicense, normalizeStoryLicense, licenseAllowsTranslation } from './src/utils/storyLicense';
 import { chapterContentHash, splitIntoChunks, preserveEdgeWhitespace, translationSystemPrompt, cleanModelOutput } from './src/server/translation';
 import { registerLibraryRoutes } from './src/server/library';
+import { isAcceptableBannerUrl } from './src/utils/profileBanner';
 import { registerPremiumAudioRoutes, LOCAL_AUDIO_ROUTE } from './src/server/premiumAudio';
 import { wrapAsyncRoutes } from './src/server/asyncHandler';
 import { registerChatRoutes, hydrateDirectMessages, validateChatShare, olderMessagesCursor, MESSAGE_PAGE_ORDER } from './src/server/chat';
@@ -3470,6 +3471,11 @@ export async function createServerInstance() {
       }
       if (typeof user.banner === 'string' && user.banner.length > IMAGE_FIELD_MAX) {
         return res.status(400).json({ error: 'Bannière trop lourde (2 Mo maximum).' });
+      }
+      // Bannière : data:image, https, et vidéo seulement depuis le Cloudinary de ce cloud.
+      if (typeof user.banner === 'string' && user.banner
+        && !isAcceptableBannerUrl(user.banner, process.env.VITE_CLOUDINARY_CLOUD_NAME || process.env.CLOUDINARY_CLOUD_NAME || '')) {
+        return res.status(400).json({ error: 'Bannière invalide.', field: 'banner' });
       }
       // Date de naissance : si fournie, revalider (13+, non future, valide) —
       // même règle qu'à l'inscription. Empêche une date invalide/mineure d'être

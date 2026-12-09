@@ -19,7 +19,8 @@
     "invalidVoice": "Ungültige Sprachnachricht.",
     "voiceTooLarge": "Sprachnachricht zu lang (max. 12 MB).",
     "documentType": "Wähle ein PDF-, EPUB-, TXT-, DOCX-, ODT-, RTF-, MD- oder CSV-Dokument.",
-    "documentSize": "Die Datei muss zwischen 1 Byte und 10 MB groß sein."
+    "documentSize": "Die Datei muss zwischen 1 Byte und 10 MB groß sein.",
+    "videoPresetRefused": "Video-Uploads sind derzeit nicht erlaubt. Wähle ein Bild oder ein animiertes GIF."
   },
   "import": {
     "emptyWord": "Das Word-Dokument scheint leer zu sein.",

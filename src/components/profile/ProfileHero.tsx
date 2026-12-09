@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Edit, Image as ImageIcon, Lock, Menu, MoreHorizontal, Share2 } from 'lucide-react';
 import type { User } from '../../types';
+import BannerMedia from './BannerMedia';
 import { formatCount } from '../../i18n/format';
 
 /** Nom sur UNE ligne : la taille de police diminue jusqu'a tenir (puis « … »). */
@@ -97,9 +98,9 @@ export default function ProfileHero(props: Props) {
   return (
     <header className="relative select-none">
       {/* Banniere pleine largeur, fondue dans le fond de page. */}
-      <div className="relative -mx-4 -mt-2 aspect-[16/9] overflow-hidden sm:-mx-6">
-        <img src={props.banner} alt={t('banner.alt')} className="h-full w-full object-cover" onError={props.onBannerError} />
-        <div aria-hidden className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
+      <div className="relative -mx-4 -mt-2 aspect-[5/2] overflow-hidden sm:-mx-6">
+        <BannerMedia url={props.banner} alt={t('banner.alt')} onError={props.onBannerError} />
+        <div aria-hidden className="absolute inset-x-0 top-0 h-1/2 min-h-[72px] bg-gradient-to-b from-black/45 to-transparent" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-b from-transparent via-[#FAF8FD]/60 to-[#FAF8FD] dark:via-[#14100D]/65 dark:to-[#14100D]" />
 
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between p-3" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>

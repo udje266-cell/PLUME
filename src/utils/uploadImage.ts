@@ -81,6 +81,9 @@ function postToCloudinary(
       }
       if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) {
         resolve(data.secure_url as string);
+      } else if (resource === 'video' && xhr.status >= 400 && xhr.status < 500) {
+        // Preset non signé qui refuse la vidéo (voir docs/CLOUDINARY_BANNIERES.md).
+        reject(new Error(i18n.t('errors:upload.videoPresetRefused')));
       } else {
         reject(new Error(i18n.t('errors:upload.failed')));
       }
@@ -164,4 +167,14 @@ export async function uploadChatDocument(file: File, onProgress?: (pct: number) 
   if (!file.size || file.size > CHAT_FILE_LIMIT) throw new Error(i18n.t('errors:upload.documentSize'));
   const { cloudName, uploadPreset } = await getCloudinaryConfig();
   return postToCloudinary(file, cloudName, uploadPreset, onProgress, 'raw');
+}
+
+/**
+ * Bannière de profil ANIMÉE (GIF/WebP animé ou vidéo courte) : le fichier
+ * d'origine est envoyé tel quel (aucun recadrage canvas qui aplatirait
+ * l'animation) ; les limites sont vérifiées en amont (validateBannerMedia).
+ */
+export async function uploadBannerMedia(file: File, isVideo: boolean, onProgress?: (pct: number) => void): Promise<string> {
+  if (!file || !(file instanceof Blob)) throw new Error(i18n.t('errors:upload.invalidImage'));
+  return postWithRetry(file, onProgress, isVideo ? 'video' : 'image');
 }

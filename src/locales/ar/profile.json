@@ -84,7 +84,14 @@
     "zoom": "التكبير",
     "sending": "جارٍ الإرسال…",
     "confirm": "تأكيد",
-    "cropFailed": "تعذّر قصّ الصورة."
+    "cropFailed": "تعذّر قصّ الصورة.",
+    "bannerUnsupported": "صيغة غير مدعومة: صورة أو GIF/WebP متحرك أو فيديو MP4/WebM.",
+    "animatedTooLarge": "يجب ألا يتجاوز ملف GIF أو WebP المتحرك 8 ميغابايت.",
+    "videoTooLarge": "يجب ألا يتجاوز الفيديو 15 ميغابايت.",
+    "videoUnreadable": "تعذّرت قراءة هذا الفيديو. جرّب ملف MP4 أو WebM.",
+    "videoTooLong": "يجب ألا تتجاوز مدة الفيديو 10 ثوانٍ.",
+    "frameBanner": "ضبط إطار اللافتة",
+    "frameBannerHint": "اسحب المعاينة واضبط التكبير: تبقى الحركة محفوظة."
   },
   "banner": {
     "alt": "غلاف الملف الشخصي",

@@ -66,7 +66,9 @@ import LegendaryTrophies from './LegendaryTrophies';
 import { computePlumePopularity } from '../utils/plumePopularity';
 import { displayRole } from '../utils/role';
 import { GENRES } from '../data';
-import { uploadImageToCloudinary } from '../utils/uploadImage';
+import { uploadImageToCloudinary, uploadBannerMedia } from '../utils/uploadImage';
+import { BANNER_ASPECT, detectBannerMediaKind, serializeBannerUrl, validateBannerMedia, type BannerFraming } from '../utils/profileBanner';
+import BannerFramingEditor from './profile/BannerFramingEditor';
 import { authHeaders, setAuthToken } from '../utils/auth';
 import { getNotifSettings, saveNotifSettings, notificationPermission, requestNotificationPermission, playNotificationSound, getNotifCategories, saveNotifCategories, type NotifSettings, type NotifType, type NotifCategories, type NotifCategory } from '../utils/notify';
 import { ensureWebPush } from '../utils/pwa';
@@ -279,6 +281,18 @@ const createImage = (url: string): Promise<HTMLImageElement> =>
     image.src = url;
   });
 
+/** Durée d'une vidéo locale (métadonnées seulement) ; undefined si illisible. */
+const readVideoDuration = (file: File): Promise<number | undefined> =>
+  new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    const done = (d: number | undefined) => { URL.revokeObjectURL(url); resolve(d); };
+    video.preload = 'metadata';
+    video.onloadedmetadata = () => done(Number.isFinite(video.duration) ? video.duration : undefined);
+    video.onerror = () => done(undefined);
+    video.src = url;
+  });
+
 const getCroppedImageFile = async (
   imageSrc: string,
   pixelCrop: Area,
@@ -403,6 +417,9 @@ const user = freshViewedUser || freshCurrentUser;
   const [bannerCrop, setBannerCrop] = useState({ x: 0, y: 0 });
   const [bannerZoom, setBannerZoom] = useState(1);
   const [croppedBannerPixels, setCroppedBannerPixels] = useState<Area | null>(null);
+  // Bannière animée (GIF/WebP animé, vidéo) : cadrage au lieu d'un recadrage canvas.
+  const [animatedBanner, setAnimatedBanner] = useState<{ file: File; url: string; isVideo: boolean } | null>(null);
+  const [bannerProgress, setBannerProgress] = useState(0);
 
   // Suggestion carousel horizontal scroll index tracker to support chevrons
 
@@ -973,7 +990,7 @@ const user = freshViewedUser || freshCurrentUser;
     setIsBannerPickerOpen(false);
   };
 
-  const handleBannerUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!isOwnProfile) {
       return;
     }
@@ -983,13 +1000,18 @@ const user = freshViewedUser || freshCurrentUser;
 
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      alert(tp('image.selectImage'));
+    const head = new Uint8Array(await file.slice(0, 512 * 1024).arrayBuffer());
+    const kind = detectBannerMediaKind(file.type, head);
+    const duration = kind === 'video' ? await readVideoDuration(file) : undefined;
+    const errorKey = validateBannerMedia(kind, file.size, duration);
+    if (errorKey) {
+      alert(tp(errorKey));
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      alert(tp('image.tooLarge'));
+    if (kind === 'video' || kind === 'animatedImage') {
+      setAnimatedBanner({ file, url: URL.createObjectURL(file), isVideo: kind === 'video' });
+      setIsBannerPickerOpen(false);
       return;
     }
 
@@ -1013,6 +1035,31 @@ const user = freshViewedUser || freshCurrentUser;
     setBannerCrop({ x: 0, y: 0 });
     setBannerZoom(1);
     setCroppedBannerPixels(null);
+  };
+
+  const handleCancelAnimatedBanner = () => {
+    if (animatedBanner) URL.revokeObjectURL(animatedBanner.url);
+    setAnimatedBanner(null);
+    setBannerProgress(0);
+  };
+
+  const handleConfirmAnimatedBanner = async (framing: BannerFraming) => {
+    if (!isOwnProfile || !animatedBanner) return;
+    try {
+      setIsUploadingBanner(true);
+      const mediaUrl = await uploadBannerMedia(animatedBanner.file, animatedBanner.isVideo, setBannerProgress);
+      const stored = serializeBannerUrl(mediaUrl, framing);
+      setProfileBanner(stored);
+      localStorage.setItem(getProfileBannerStorageKey(currentUser.id), stored);
+      onUpdateProfile({ banner: stored });
+      setShowStatusToast(tp('toast.bannerUpdated'));
+      handleCancelAnimatedBanner();
+    } catch (error: unknown) {
+      console.error('[PLUME] Erreur upload bannière animée:', error);
+      alert(error instanceof Error && error.message ? error.message : tp('image.bannerFailed'));
+    } finally {
+      setIsUploadingBanner(false);
+    }
   };
 
   const handleConfirmBannerCrop = async () => {
@@ -1627,6 +1674,26 @@ const user = freshViewedUser || freshCurrentUser;
         </div>
       )}
 
+      {animatedBanner && createPortal(
+        <div className="fixed inset-0 z-[2147483000] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 font-sans overflow-y-auto">
+          <div className="w-full max-w-xl bg-[#FAF8FD] dark:bg-[#14100D] rounded-[22px] border border-[#ECE7F3] dark:border-[#3A2F27] overflow-hidden animate-scale-up">
+            <div className="px-5 py-4 border-b border-[#ECE7F3] dark:border-[#3A2F27]">
+              <h3 className="font-serif font-bold text-xl tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA]">{tp('image.frameBanner')}</h3>
+              <p className="text-[10px] text-[#8A7A6A] mt-1">{tp('image.frameBannerHint')}</p>
+            </div>
+            <BannerFramingEditor
+              previewUrl={animatedBanner.url}
+              isVideo={animatedBanner.isVideo}
+              isUploading={isUploadingBanner}
+              progress={bannerProgress}
+              onCancel={handleCancelAnimatedBanner}
+              onConfirm={handleConfirmAnimatedBanner}
+            />
+          </div>
+        </div>,
+        document.body
+      )}
+
       {bannerImageSrc && createPortal(
         <div className="fixed inset-0 z-[2147483000] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 font-sans overflow-y-auto">
           <div className="w-full max-w-xl bg-[#FAF8FD] dark:bg-[#14100D] rounded-[22px] border border-[#ECE7F3] dark:border-[#3A2F27] shadow-[0_2px_12px_rgba(124,58,237,0.08)] dark:shadow-none overflow-hidden animate-scale-up">
@@ -1644,7 +1711,7 @@ const user = freshViewedUser || freshCurrentUser;
                 image={bannerImageSrc}
                 crop={bannerCrop}
                 zoom={bannerZoom}
-                aspect={16 / 9}
+                aspect={BANNER_ASPECT}
                 cropShape="rect"
                 showGrid={true}
                 onCropChange={setBannerCrop}
@@ -1734,7 +1801,7 @@ const user = freshViewedUser || freshCurrentUser;
             <input
               id="banner-upload"
               type="file"
-              accept="image/*"
+              accept="image/*,video/mp4,video/webm"
               disabled={isUploadingBanner}
               onChange={handleBannerUpload}
               className="hidden"

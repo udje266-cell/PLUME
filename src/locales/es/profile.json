@@ -84,7 +84,14 @@
     "zoom": "Zoom",
     "sending": "Enviando…",
     "confirm": "Confirmar",
-    "cropFailed": "No se pudo recortar la imagen."
+    "cropFailed": "No se pudo recortar la imagen.",
+    "bannerUnsupported": "Formato no compatible: imagen, GIF/WebP animado o vídeo MP4/WebM.",
+    "animatedTooLarge": "El GIF o WebP animado no debe superar 8 MB.",
+    "videoTooLarge": "El vídeo no debe superar 15 MB.",
+    "videoUnreadable": "No se puede leer este vídeo. Prueba con un archivo MP4 o WebM.",
+    "videoTooLong": "El vídeo no debe durar más de 10 segundos.",
+    "frameBanner": "Encuadrar el banner",
+    "frameBannerHint": "Arrastra la vista previa y ajusta el zoom: la animación se conserva."
   },
   "banner": {
     "alt": "Banner del perfil",
