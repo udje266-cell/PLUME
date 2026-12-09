@@ -86,6 +86,8 @@ export interface Chapter {
   content: string;
   publishDate: string;
   publishedAt?: string;
+  /** Publication programmee (ISO) : le serveur publiera le chapitre a cette date. */
+  scheduledAt?: string | null;
   isPublished: boolean;
   order?: number;
   views: number;

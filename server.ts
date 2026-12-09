@@ -4525,6 +4525,17 @@ export async function createServerInstance() {
 
   // Handler UNIQUE de mise à jour de chapitre (deux routes, même logique :
   // l'XP de première publication n'était accordée que sur l'une d'elles).
+  // Date de publication programmee fournie par le client : undefined = inchange,
+  // null = annulee, sinon date FUTURE (au plus un an). Toute autre valeur : inchange.
+  const SCHEDULE_MAX_MS = 365 * 24 * 60 * 60 * 1000;
+  const scheduleFrom = (raw: unknown): Date | null | undefined => {
+    if (raw === null) return null;
+    if (typeof raw !== 'string') return undefined;
+    const d = new Date(raw);
+    const t = d.getTime();
+    if (!Number.isFinite(t) || t <= Date.now() || t - Date.now() > SCHEDULE_MAX_MS) return undefined;
+    return d;
+  };
   const updateChapterHandler = async (req: any, res: any) => {
     const chapterId: string = req.params.chapterId ?? req.params.id;
     try {
@@ -4559,6 +4570,8 @@ export async function createServerInstance() {
           // La date de publication est figée à la PREMIÈRE publication : une
           // simple re-sauvegarde d'un chapitre publié ne la fait plus dériver.
           publishedAt: chapter.isPublished && !existingChapter.isPublished ? new Date() : undefined,
+          // Publication programmee : publier maintenant l'annule ; sinon date future (max 1 an) ou null.
+          scheduledAt: chapter.isPublished === true ? null : scheduleFrom(chapter.scheduledAt),
         },
       });
       // Journal d'ecriture : seulement si le CONTENU change vraiment, et par l'auteur.
@@ -4600,6 +4613,37 @@ export async function createServerInstance() {
 
 
   app.put('/api/stories/:storyId/chapters/:chapterId', requireAuth, updateChapterHandler);
+
+  // PUBLICATION PROGRAMMEE : chaque minute, publie les chapitres arrives a
+  // echeance (XP + abonnes prevenus, comme une publication manuelle). Si le
+  // serveur dormait, le rattrapage se fait des son reveil.
+  const runScheduledPublishing = async () => {
+    try {
+      const due = await prisma.chapter.findMany({
+        where: { isPublished: false, scheduledAt: { lte: new Date() } },
+        include: { story: true },
+        take: 50,
+      });
+      for (const ch of due) {
+        const updated = await prisma.chapter.update({
+          where: { id: ch.id },
+          data: { isPublished: true, scheduledAt: null, publishedAt: ch.publishedAt ?? new Date() },
+        });
+        await recomputeCertification(ch.story.authorId).catch(() => {});
+        if (!ch.publishedAt) {
+          awardXp(ch.story.authorId, 'author', XP.publishChapter).catch(() => {});
+          notifyFollowersNewChapter(ch.story, updated).catch(() => {});
+        }
+      }
+      if (due.length) console.log(`[SCHEDULE] chapitres publies : ${due.length}`);
+    } catch (e) {
+      console.warn('[SCHEDULE] publication programmee echouee :', (e as any)?.message || e);
+    }
+  };
+  if (process.env.NODE_ENV !== 'test') {
+    setTimeout(runScheduledPublishing, 20 * 1000).unref?.();
+    setInterval(runScheduledPublishing, 60 * 1000).unref?.();
+  }
 
   app.delete('/api/stories/:storyId/chapters/:chapterId', requireAuth, async (req: any, res) => {
     try {
@@ -7986,6 +8030,7 @@ if (process.env.NODE_ENV !== 'test') {
     };
     purgeOldNotifications();
     setInterval(purgeOldNotifications, 24 * 60 * 60 * 1000).unref?.();
+
 
     // MOTEUR DE RECOMMANDATION — agrégation StoryStats depuis la télémétrie.
     // Premier passage 90 s après le démarrage (laisser le boot se stabiliser),

@@ -127,7 +127,15 @@
     "unpublishConfirm": "Dieses Kapitel wieder zum Entwurf machen? Leser sehen es dann nicht mehr.",
     "unpublish": "Zurück zum Entwurf",
     "online": "Online",
-    "readyShort": "Bereit"
+    "readyShort": "Bereit",
+    "schedule": "Veröffentlichung planen",
+    "scheduleTitle": "Dieses Kapitel planen",
+    "scheduleHint": "Das Kapitel wird zu diesem Zeitpunkt automatisch veröffentlicht und deine Follower werden benachrichtigt.",
+    "scheduleCancel": "Abbrechen",
+    "scheduleConfirm": "Planen",
+    "scheduledFor": "Geplant für {{date}}",
+    "cancelSchedule": "Planung aufheben",
+    "cancelScheduleConfirm": "Geplante Veröffentlichung dieses Kapitels aufheben?"
   },
   "header": {
     "title": "Schreib<em>werkstatt</em>",

@@ -31,9 +31,11 @@ import {
   Users,
   MoreVertical,
   Send,
+  Clock,
   Image as ImageIcon
 } from 'lucide-react';
 import { Story, Chapter, User, Comment } from '../types';
+import ScheduleChapterModal from './write/ScheduleChapterModal';
 import ImmersiveEditor from './ImmersiveEditor';
 import { GENRES, CATEGORIES, AMBIANCES, FORMATS } from '../data';
 import { TRANSLATION_LANGUAGES, STORY_LANGUAGE_NAMES, normalizeStoryLanguage, isTranslationLanguage } from '../utils/storyLanguage';
@@ -157,6 +159,8 @@ export default function WriteView({
 }: WriteViewProps) {
   const { t } = useTranslation('write');
   const [activeSubTab, setActiveSubTab] = useState<TabType>('my-books');
+  // Chapitre dont on programme la publication (fenetre ouverte).
+  const [scheduleTarget, setScheduleTarget] = useState<{ storyId: string; chapterId: string } | null>(null);
   const [isCreatingStory, setIsCreatingStory] = useState(false);
   const [selectedStoryToEdit, setSelectedStoryToEdit] = useState<Story | null>(null);
   const [managingStoryChapters, setManagingStoryChapters] = useState<Story | null>(null);
@@ -572,6 +576,12 @@ export default function WriteView({
 
   return (
     <div className="lg:max-w-none mx-auto px-[18px] sm:px-7 lg:px-10 xl:px-16 pt-2 pb-8 text-[#241A14] dark:text-[#F1E8DA]">
+      {scheduleTarget && (
+        <ScheduleChapterModal
+          onClose={() => setScheduleTarget(null)}
+          onConfirm={(iso) => { onUpdateChapter(scheduleTarget.storyId, scheduleTarget.chapterId, { scheduledAt: iso }); setScheduleTarget(null); }}
+        />
+      )}
       {coverImageSrc && (
         <div className="fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 font-sans">
           <div className="w-full max-w-md bg-[#FAF8FD] dark:bg-[#1E1814] rounded-[22px] shadow-[0_2px_12px_rgba(124,58,237,0.08)] overflow-hidden animate-scale-up">
@@ -1235,7 +1245,9 @@ export default function WriteView({
                                 ? t('chapterStatus.publishedOn', { date: formatDate(chapter.publishDate), views: formatNumber(chapter.views || 0) })
                                 : t('chapterStatus.publishedToday', { views: formatNumber(chapter.views || 0) }))
                               : t('chapterStatus.ready'))
-                            : t('chapterStatus.draft')}
+                            : chapter.scheduledAt && Date.parse(chapter.scheduledAt) > Date.now()
+                              ? t('chapterStatus.scheduledFor', { date: new Date(chapter.scheduledAt).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) })
+                              : t('chapterStatus.draft')}
                         </p>
                       </div>
                     </div>
@@ -1255,6 +1267,29 @@ export default function WriteView({
                       {/* Mettre en ligne un chapitre BROUILLON d'une œuvre déjà
                           publiée : le rend visible aux lecteurs et notifie les
                           abonnés. Publier / dépublier au besoin. */}
+                      {!chapter.isPublished && (
+                        chapter.scheduledAt && Date.parse(chapter.scheduledAt) > Date.now() ? (
+                          <button
+                            type="button"
+                            onClick={() => { if (window.confirm(t('chapterStatus.cancelScheduleConfirm'))) onUpdateChapter(story.id, chapter.id, { scheduledAt: null }); }}
+                            title={t('chapterStatus.cancelSchedule')}
+                            className="min-h-[44px] px-3 rounded-full bg-[#FFF3CC] text-[#6B4A06] text-[12px] font-bold flex items-center gap-1.5"
+                          >
+                            <Clock className="w-3.5 h-3.5" aria-hidden /><span>{t('chapterStatus.cancelSchedule')}</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            id={`btn-schedule-chapter-${chapter.id}`}
+                            onClick={() => setScheduleTarget({ storyId: story.id, chapterId: chapter.id })}
+                            title={t('chapterStatus.schedule')}
+                            aria-label={t('chapterStatus.schedule')}
+                            className="min-h-[44px] min-w-[44px] px-3 rounded-full bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA] text-[12px] font-bold flex items-center justify-center gap-1.5"
+                          >
+                            <Clock className="w-3.5 h-3.5" aria-hidden />
+                          </button>
+                        )
+                      )}
                       {!chapter.isPublished ? (
                         <button
                           id={`btn-publish-chapter-${chapter.id}`}

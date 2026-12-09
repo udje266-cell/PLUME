@@ -127,7 +127,15 @@
     "unpublishConfirm": "Move this chapter back to draft? Readers will no longer see it.",
     "unpublish": "Back to draft",
     "online": "Live",
-    "readyShort": "Ready"
+    "readyShort": "Ready",
+    "schedule": "Schedule publication",
+    "scheduleTitle": "Schedule this chapter",
+    "scheduleHint": "The chapter will be published automatically at this time and your followers will be notified.",
+    "scheduleCancel": "Cancel",
+    "scheduleConfirm": "Schedule",
+    "scheduledFor": "Scheduled for {{date}}",
+    "cancelSchedule": "Cancel schedule",
+    "cancelScheduleConfirm": "Cancel this chapter's scheduled publication?"
   },
   "header": {
     "title": "Writing <em>studio</em>",

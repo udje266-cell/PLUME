@@ -127,7 +127,15 @@
     "unpublishConfirm": "إعادة هذا الفصل إلى المسودات؟ لن يعود مرئيًا للقرّاء.",
     "unpublish": "إعادة إلى المسودات",
     "online": "منشور",
-    "readyShort": "جاهز"
+    "readyShort": "جاهز",
+    "schedule": "جدولة النشر",
+    "scheduleTitle": "جدولة هذا الفصل",
+    "scheduleHint": "سيُنشر الفصل تلقائيًا في هذا الموعد وسيتم إخطار متابعيك.",
+    "scheduleCancel": "إلغاء",
+    "scheduleConfirm": "جدولة",
+    "scheduledFor": "مجدول في {{date}}",
+    "cancelSchedule": "إلغاء الجدولة",
+    "cancelScheduleConfirm": "هل تريد إلغاء النشر المجدول لهذا الفصل؟"
   },
   "header": {
     "title": "ورشة <em>الكتابة</em>",

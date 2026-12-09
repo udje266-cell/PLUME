@@ -127,7 +127,15 @@
     "unpublishConfirm": "Repasser ce chapitre en brouillon ? Il ne sera plus visible des lecteurs.",
     "unpublish": "Repasser en brouillon",
     "online": "En ligne",
-    "readyShort": "Prêt"
+    "readyShort": "Prêt",
+    "schedule": "Programmer la publication",
+    "scheduleTitle": "Programmer ce chapitre",
+    "scheduleHint": "Le chapitre sera publié automatiquement à cette date et tes abonnés seront prévenus.",
+    "scheduleCancel": "Annuler",
+    "scheduleConfirm": "Programmer",
+    "scheduledFor": "Programmé pour le {{date}}",
+    "cancelSchedule": "Annuler la programmation",
+    "cancelScheduleConfirm": "Annuler la publication programmée de ce chapitre ?"
   },
   "header": {
     "title": "Atelier d’<em>écriture</em>",

@@ -226,6 +226,8 @@ model Chapter {
   views                Int                   @default(0)
   reads                Int                   @default(0)
   publishedAt          DateTime?
+  // Publication programmee : le serveur publie le chapitre a cette date.
+  scheduledAt          DateTime?
   // Derniere modification du TEXTE (titre/contenu), distincte de updatedAt
   // qui bouge a chaque compteur de vues/lectures.
   contentUpdatedAt     DateTime?
@@ -246,6 +248,7 @@ model Chapter {
   @@unique([storyId, order])
   @@index([storyId])
   @@index([tomeId])
+  @@index([scheduledAt])
 }
 
 // Tome / volume : regroupement OPTIONNEL de chapitres au sein d'une œuvre (pour

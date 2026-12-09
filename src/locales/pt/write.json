@@ -127,7 +127,15 @@
     "unpublishConfirm": "Voltar este capítulo para rascunho? Ele não ficará mais visível para os leitores.",
     "unpublish": "Voltar para rascunho",
     "online": "No ar",
-    "readyShort": "Pronto"
+    "readyShort": "Pronto",
+    "schedule": "Agendar publicação",
+    "scheduleTitle": "Agendar este capítulo",
+    "scheduleHint": "O capítulo será publicado automaticamente nesta data e seus seguidores serão avisados.",
+    "scheduleCancel": "Cancelar",
+    "scheduleConfirm": "Agendar",
+    "scheduledFor": "Agendado para {{date}}",
+    "cancelSchedule": "Cancelar agendamento",
+    "cancelScheduleConfirm": "Cancelar a publicação agendada deste capítulo?"
   },
   "header": {
     "title": "Oficina de <em>escrita</em>",

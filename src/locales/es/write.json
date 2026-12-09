@@ -127,7 +127,15 @@
     "unpublishConfirm": "¿Volver a poner este capítulo como borrador? Los lectores ya no lo verán.",
     "unpublish": "Volver a borrador",
     "online": "Publicado",
-    "readyShort": "Listo"
+    "readyShort": "Listo",
+    "schedule": "Programar la publicación",
+    "scheduleTitle": "Programar este capítulo",
+    "scheduleHint": "El capítulo se publicará automáticamente en esta fecha y se avisará a tus seguidores.",
+    "scheduleCancel": "Cancelar",
+    "scheduleConfirm": "Programar",
+    "scheduledFor": "Programado para el {{date}}",
+    "cancelSchedule": "Cancelar la programación",
+    "cancelScheduleConfirm": "¿Cancelar la publicación programada de este capítulo?"
   },
   "header": {
     "title": "Taller de <em>escritura</em>",
