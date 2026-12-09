@@ -57,7 +57,8 @@
     "logoutQuestion": "Te déconnecter de PLUME ?",
     "logoutAction": "Se déconnecter",
     "logout": "Déconnexion",
-    "reportBug": "Signaler un bug"
+    "reportBug": "Signaler un bug",
+    "recap": "Mon mois sur PLUME"
   },
   "discover": {
     "topReads": "Top lectures",

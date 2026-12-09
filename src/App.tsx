@@ -32,6 +32,7 @@ import PullToRefresh from './components/PullToRefresh';
 import InstallPrompt from './components/InstallPrompt';
 import BugReportSheet from './components/support/BugReportSheet';
 import PlumeLoader from './components/PlumeLoader';
+import MonthlyRecap from './components/recap/MonthlyRecap';
 import { calculateAge, isUserAgeAllowed } from './utils/age';
 import { setAuthToken } from './utils/auth';
 const StoryDetailView = lazyWithRetry(() => import('./components/StoryDetailView'));
@@ -264,6 +265,7 @@ export default function App() {
       {/* Bandeau d'installation PWA (web uniquement, masqué si déjà installée). */}
       <InstallPrompt />
       <BugReportSheet />
+      {currentUser && <MonthlyRecap username={currentUser.username} />}
 
       {/* Main Responsive Mobile-First Centered Container. La marge de securite
           HAUTE est portee par l'en-tete lui-meme (un seul bloc continu, pas de

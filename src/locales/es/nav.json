@@ -57,7 +57,8 @@
     "logoutQuestion": "¿Cerrar sesión en PLUME?",
     "logoutAction": "Cerrar sesión",
     "logout": "Cerrar sesión",
-    "reportBug": "Informar de un error"
+    "reportBug": "Informar de un error",
+    "recap": "Mi mes en PLUME"
   },
   "discover": {
     "topReads": "Más leídos",

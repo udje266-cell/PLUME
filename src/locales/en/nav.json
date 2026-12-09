@@ -57,7 +57,8 @@
     "logoutQuestion": "Sign out of PLUME?",
     "logoutAction": "Sign out",
     "logout": "Sign out",
-    "reportBug": "Report a bug"
+    "reportBug": "Report a bug",
+    "recap": "My month on PLUME"
   },
   "discover": {
     "topReads": "Most read",

@@ -57,7 +57,8 @@
     "logoutQuestion": "Von PLUME abmelden?",
     "logoutAction": "Abmelden",
     "logout": "Abmelden",
-    "reportBug": "Fehler melden"
+    "reportBug": "Fehler melden",
+    "recap": "Mein Monat auf PLUME"
   },
   "discover": {
     "topReads": "Meistgelesen",

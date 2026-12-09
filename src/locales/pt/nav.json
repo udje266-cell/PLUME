@@ -57,7 +57,8 @@
     "logoutQuestion": "Sair do PLUME?",
     "logoutAction": "Sair",
     "logout": "Sair",
-    "reportBug": "Relatar um bug"
+    "reportBug": "Relatar um bug",
+    "recap": "Meu mês no PLUME"
   },
   "discover": {
     "topReads": "Mais lidos",
