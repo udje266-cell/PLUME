@@ -774,7 +774,7 @@ const user = freshViewedUser || freshCurrentUser;
   const [viewedLegends, setViewedLegends] = useState<Array<{ id: string; name: string; description: string; icon?: string }> | null>(null);
   const viewedLegendIds = viewedLegends ? viewedLegends.map((l) => l.id) : null;
   // Trophee de vitrine ouvert par un visiteur (detail + description).
-  const [openedShowcase, setOpenedShowcase] = useState<{ title: string; desc: string; tier: TrophyTier | null; legend: boolean } | null>(null);
+  const [openedShowcase, setOpenedShowcase] = useState<{ title: string; desc: string; tier: TrophyTier | null; legend: boolean; art?: string } | null>(null);
   useEffect(() => {
     if (isOwnProfile) { setViewedLegends(null); return; }
     let cancelled = false;
@@ -2109,7 +2109,7 @@ const user = freshViewedUser || freshCurrentUser;
               return;
             }
             const d = describeShowcaseTrophy(theirs.id, theirs.title, (theirs as { tier?: string | null }).tier);
-            setOpenedShowcase(d ? { ...d, legend: false } : { title: showcaseSnapshotTitle(theirs), desc: '', tier: null, legend: false });
+            setOpenedShowcase(d ? { ...d, legend: false, art: theirs.id.slice(2) } : { title: showcaseSnapshotTitle(theirs), desc: '', tier: null, legend: false });
           };
           // Visuel expose dans la niche : icone de legende ou medaille du palier.
           const theirsInfo = theirs && !theirs.id.startsWith('l_') ? describeShowcaseTrophy(theirs.id, theirs.title, (theirs as { tier?: string | null }).tier) : null;
@@ -2128,7 +2128,7 @@ const user = freshViewedUser || freshCurrentUser;
                 <span className="plume-museum-obj" style={{ animationDelay: `${slot * 0.5}s` }}>
                   {isLegendSlot
                     ? <span className="text-[40px] leading-none">{legendIcon || '👑'}</span>
-                    : medalTier ? <TrophyMedal tier={medalTier} size="md" /> : <Trophy className="w-9 h-9 text-[#7C3AED]" />}
+                    : medalTier ? <TrophyMedal tier={medalTier} size="md" art={(own?.id || theirs?.id || '').replace(/^t_/, '')} /> : <Trophy className="w-9 h-9 text-[#7C3AED]" />}
                 </span>
                 <span className="plume-museum-ped" aria-hidden />
                 <span className="plume-museum-plaque">
@@ -2170,7 +2170,7 @@ const user = freshViewedUser || freshCurrentUser;
             <div className="flex justify-center">
               {openedShowcase.legend
                 ? <span className="w-20 h-20 rounded-full flex items-center justify-center bg-gradient-to-br from-[#FFE9A8] via-[#E8B23A] to-[#7C3AED] text-white shadow-[0_6px_20px_rgba(124,58,237,0.35)]" aria-hidden><Crown className="w-10 h-10" /></span>
-                : <TrophyMedal tier={openedShowcase.tier} size="lg" />}
+                : <TrophyMedal tier={openedShowcase.tier} size="lg" art={openedShowcase.art} />}
             </div>
             <h3 className="mt-3 font-serif text-2xl font-bold text-[#241A14] dark:text-[#FAF8FD]">{openedShowcase.title}</h3>
             <p className="mt-1 text-[13px] font-bold text-[#6A2FCF] dark:text-[#B9A2F1]">
@@ -2210,7 +2210,7 @@ const user = freshViewedUser || freshCurrentUser;
                     >
                       {tr.legend
                         ? <span className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center bg-gradient-to-br from-[#B9A2F1] to-[#5626A8] text-white" aria-hidden><Crown className="w-4 h-4" /></span>
-                        : <TrophyMedal tier={tr.tier} size="sm" />}
+                        : <TrophyMedal tier={tr.tier} size="sm" art={tr.id.replace(/^t_/, '')} />}
                       <span className="min-w-0 flex-1">
                         <span className="block text-[13px] font-bold text-[#14100D] dark:text-white truncate">{trophyDisplayTitle(tr)}</span>
                         <span className="block text-[11px] text-[#8A7A6A] truncate">{tr.desc}</span>

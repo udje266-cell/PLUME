@@ -42,7 +42,7 @@ function TrophyRow({ t, onOpen }: { t: Trophy; onOpen: () => void }) {
         t.tier ? 'bg-white dark:bg-[#1E1814] shadow-[0_1px_8px_rgba(124,58,237,0.07)]' : 'bg-[#F5F2FD]/60 dark:bg-[#1E1814]/50'
       }`}
     >
-      <TrophyMedal tier={t.tier} size="md" />
+      <TrophyMedal tier={t.tier} size="md" art={t.key} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
           <span className={`truncate text-[14px] font-bold ${t.tier ? 'text-[#241A14] dark:text-[#FAF8FD]' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>{t.title}</span>
@@ -90,7 +90,7 @@ function TrophyDetail({ t, onClose }: { t: Trophy; onClose: () => void }) {
   return createPortal(
     <div className="fixed inset-0 z-[2147483000] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={t.title} className="w-full max-w-sm rounded-3xl bg-[#FAF8FD] dark:bg-[#14100D] p-6 text-center" style={{ marginBottom: 'env(safe-area-inset-bottom)' }} onClick={(e) => e.stopPropagation()}>
-        <div className="flex justify-center"><TrophyMedal tier={t.tier} size="lg" /></div>
+        <div className="flex justify-center"><TrophyMedal tier={t.tier} size="lg" art={t.key} /></div>
         <h3 className="mt-3 font-serif text-2xl font-bold text-[#241A14] dark:text-[#FAF8FD]">{t.title}</h3>
         <p className="mt-1 text-[13px] font-bold text-[#6A2FCF] dark:text-[#B9A2F1]">
           {t.tier ? tierLabel(t.tier) : tx('trophies.ui.locked')}
@@ -190,7 +190,7 @@ export default function TrophyBoard({ trophies, defaultCategory, categories = ['
           <div className="grid grid-cols-3 gap-2">
             {nearest.map((t) => (
               <button key={t.id} type="button" onClick={() => setOpen(t)} className="rounded-2xl bg-gradient-to-b from-[#F5F2FD] to-white dark:from-[#1E1814] dark:to-[#14100D] border border-[#EBE4FB] dark:border-[#3A2F27] p-2.5 flex flex-col items-center text-center gap-1.5 active:scale-[0.98] transition">
-                <TrophyMedal tier={t.nextTier} ghost size="md" />
+                <TrophyMedal tier={t.tier} ghostTier={t.nextTier ?? undefined} size="md" art={t.key} />
                 <span className="text-[12px] font-bold leading-tight text-[#241A14] dark:text-[#FAF8FD] line-clamp-2">{t.title}</span>
                 <ProgressBar t={t} />
                 <span className="text-[10px] tabular-nums text-[#6B5A48] dark:text-[#B8A992]">{Math.round(t.progress * 100)} %</span>
