@@ -171,3 +171,52 @@ export function newlyReachedTiers(before: Partial<UserStats>, after: Partial<Use
     return old === null || TIER_ORDER.indexOf(t.tier) > TIER_ORDER.indexOf(old);
   });
 }
+
+// ── ANNONCES « UNE SEULE FOIS » ─────────────────────────────────────────────
+// Registre (par compte) du plus haut palier deja annonce ou deja vu pour
+// chaque trophee. Un palier n'est celebre QUE s'il depasse ce registre : plus
+// de « deblocage » repete quand les statistiques locales fluctuent ou quand la
+// page avait deja montre le trophee (stats serveur, compte administrateur).
+const announcedKey = (userId: string) => `plume_trophy_tiers_v1_${userId}`;
+
+// Copie memoire : le registre reste coherent pendant la session meme si le
+// stockage local est indisponible (navigation privee, tests).
+const announcedMemory = new Map<string, Record<string, number>>();
+
+function readAnnounced(userId: string): Record<string, number> | null {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(announcedKey(userId)) : null;
+    if (raw) return JSON.parse(raw) as Record<string, number>;
+  } catch { /* stockage indisponible : repli memoire */ }
+  return announcedMemory.get(userId) ?? null;
+}
+
+function writeAnnounced(userId: string, map: Record<string, number>): void {
+  announcedMemory.set(userId, map);
+  try { if (typeof localStorage !== 'undefined') localStorage.setItem(announcedKey(userId), JSON.stringify(map)); } catch { /* stockage indisponible */ }
+}
+
+const tierIndex = (t: Trophy) => (t.tier ? t.steps.findIndex((s) => s.tier === t.tier) : -1);
+
+/** Memorise les paliers affiches (sans annonce). */
+export function markTrophiesSeen(userId: string, trophies: Trophy[]): void {
+  const map = { ...(readAnnounced(userId) || {}) };
+  let dirty = false;
+  for (const t of trophies) {
+    const idx = tierIndex(t);
+    if (idx > (map[t.id] ?? -1)) { map[t.id] = idx; dirty = true; }
+  }
+  if (dirty || !readAnnounced(userId)) writeAnnounced(userId, map);
+}
+
+/**
+ * Paliers a annoncer (jamais deux fois). Premier passage sur l'appareil :
+ * le registre est initialise en silence (pas d'avalanche d'annonces).
+ */
+export function takeTiersToAnnounce(userId: string, trophies: Trophy[]): Trophy[] {
+  const existing = readAnnounced(userId);
+  if (!existing) { markTrophiesSeen(userId, trophies); return []; }
+  const fresh = trophies.filter((t) => tierIndex(t) > (existing[t.id] ?? -1));
+  if (fresh.length) markTrophiesSeen(userId, trophies);
+  return fresh;
+}

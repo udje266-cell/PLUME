@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { UserStats, hydrateUserStats, getUserStats, saveUserStats } from '../utils/achievements';
-import { newlyReachedTiers, tierLabel, type TrophyTier } from '../utils/trophies';
+import { computeTrophies, takeTiersToAnnounce, tierLabel, type TrophyTier } from '../utils/trophies';
 
 const TIER_TO_RARITY: Record<TrophyTier, string> = { bronze: 'commun', silver: 'rare', gold: 'epic' };
 import { authHeaders } from './serverSync';
@@ -41,8 +41,6 @@ export function useAchievementStats({ currentUser, setUnlockedToasts }: UseAchie
   const handleUpdateAndVerifyUserStats = (updateFn: (stats: UserStats) => void) => {
     if (!currentUser || !currentUser.id) return;
 
-    const oldStats = { ...getUserStats(currentUser.id, currentUser.role, currentUser.username) };
-
     // Perform state updates
     const nextStats = getUserStats(currentUser.id, currentUser.role, currentUser.username);
     updateFn(nextStats);
@@ -50,7 +48,8 @@ export function useAchievementStats({ currentUser, setUnlockedToasts }: UseAchie
     pushStatsToServer(currentUser.id, nextStats);
 
     // Paliers de trophees nouvellement atteints (bronze -> argent -> or).
-    newlyReachedTiers(oldStats, nextStats).forEach((tr) => {
+    // Un palier n'est annonce qu'UNE fois par compte (registre persistant).
+    takeTiersToAnnounce(currentUser.id, computeTrophies(nextStats, currentUser.role === 'Administrateur')).forEach((tr) => {
       if (!tr.tier) return;
       const toastId = `${tr.id}_${tr.tier}_${Date.now()}_${Math.random()}`;
       setUnlockedToasts(prev => [...prev, {

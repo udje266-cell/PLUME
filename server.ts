@@ -1229,21 +1229,27 @@ export async function createServerInstance() {
   async function awardCappedXp(userId: string | undefined, pool: 'reader' | 'author', amount: number, key: string, dailyMax: number): Promise<void> {
     if (!userId || amount <= 0) return;
     try {
-      const u = await prisma.user.findUnique({ where: { id: userId }, select: { xpMeta: true } });
-      const today = new Date().toISOString().slice(0, 10);
-      let meta: any = (u?.xpMeta as any) || {};
-      if (meta.date !== today || typeof meta.counters !== 'object') meta = { date: today, counters: {} };
-      const used = meta.counters[key] || 0;
-      if (used >= dailyMax) return; // plafond atteint pour aujourd'hui
-      meta.counters[key] = used + 1;
-      // Écriture conditionnelle (verrou optimiste) : si une requête parallèle a
-      // modifié xpMeta entre-temps, on n'attribue rien (plafond respecté).
-      const guard = u?.xpMeta == null ? { equals: Prisma.AnyNull } : { equals: u.xpMeta as Prisma.InputJsonValue };
-      const { count } = await prisma.user.updateMany({ where: { id: userId, xpMeta: guard }, data: { xpMeta: meta } });
-      if (count === 0) return;
-      await awardXp(userId, pool, amount);
+      // Verrou de LIGNE (SELECT ... FOR UPDATE) : les requetes paralleles sont
+      // serialisees et le plafond est respecte. (L'ancien verrou optimiste
+      // comparait un JSON avec `equals`, ce qui echouait toujours apres la
+      // premiere action du jour : une seule XP plafonnee par jour.)
+      const granted = await prisma.$transaction(async (tx) => {
+        const rows = await tx.$queryRaw<Array<{ xpMeta: unknown }>>`SELECT "xpMeta" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
+        if (!rows.length) return false;
+        const today = new Date().toISOString().slice(0, 10);
+        let meta: any = (rows[0].xpMeta as any) || {};
+        if (meta.date !== today || typeof meta.counters !== 'object' || meta.counters === null) meta = { date: today, counters: {} };
+        const used = Number(meta.counters[key]) || 0;
+        if (used >= dailyMax) return false; // plafond atteint pour aujourd'hui
+        meta = { ...meta, counters: { ...meta.counters, [key]: used + 1 } };
+        const field = pool === 'author' ? 'authorXp' : 'readerXp';
+        await tx.user.update({ where: { id: userId }, data: { xpMeta: meta, [field]: { increment: amount } } });
+        return true;
+      });
+      if (granted) io.to(`user:${userId}`).emit('reading_progress_changed');
     } catch { /* best-effort */ }
   }
+
 
 
   // Multi-instances : sans cet adaptateur, une notification temps réel émise par
@@ -4730,7 +4736,7 @@ export async function createServerInstance() {
       // XP : commentaire (plafonné côté donneur), bonus à l'auteur du récit.
       if (story.authorId !== req.user.id) {
         awardCappedXp(req.user.id, 'reader', XP.commentGiven, 'commentGiven', 10).catch(() => {});
-        awardXp(story.authorId, 'author', XP.commentReceived).catch(() => {});
+        awardCappedXp(story.authorId, 'author', XP.commentReceived, 'commentReceived', 30).catch(() => {});
       }
       if (story.authorId !== req.user.id) {
         const notification = await prisma.notification.create({
@@ -6549,8 +6555,9 @@ export async function createServerInstance() {
       });
       // XP : nouvel abonnement uniquement (l'abonné = lecteur, le suivi = auteur).
       if (!alreadyFollowing) {
-        awardXp(req.user.id, 'reader', XP.followGiven).catch(() => {});
-        awardXp(followingId, 'author', XP.followerGained).catch(() => {});
+        // Plafonds journaliers : s'abonner / se desabonner en boucle ne rapporte plus d'XP infinie.
+        awardCappedXp(req.user.id, 'reader', XP.followGiven, 'followGiven', 20).catch(() => {});
+        awardCappedXp(followingId, 'author', XP.followerGained, 'followerGained', 50).catch(() => {});
       }
 
       // Notification au PREMIER abonnement seulement : le follow-unfollow en
@@ -6785,7 +6792,7 @@ export async function createServerInstance() {
       // XP : seulement à un NOUVEAU like (pas au re-like), plafonné côté donneur.
       if (!alreadyLiked && story && story.authorId !== req.user.id) {
         awardCappedXp(req.user.id, 'reader', XP.likeGiven, 'likeGiven', 20).catch(() => {});
-        awardXp(story.authorId, 'author', XP.likeReceived).catch(() => {});
+        awardCappedXp(story.authorId, 'author', XP.likeReceived, 'likeReceived', 50).catch(() => {});
       }
       // Notification UNIQUEMENT au premier like (le re-like d'un même utilisateur
       // ne re-notifie pas : anti-spam / harcèlement par vagues de like-unlike).
@@ -6874,8 +6881,8 @@ export async function createServerInstance() {
       const story = await prisma.story.findUnique({ where: { id: req.params.id } });
       // XP : nouveau favori uniquement (action idempotente, pas de farming).
       if (!alreadyFav && story && story.authorId !== req.user.id) {
-        awardXp(req.user.id, 'reader', XP.favoriteGiven).catch(() => {});
-        awardXp(story.authorId, 'author', XP.favoriteReceived).catch(() => {});
+        awardCappedXp(req.user.id, 'reader', XP.favoriteGiven, 'favoriteGiven', 20).catch(() => {});
+        awardCappedXp(story.authorId, 'author', XP.favoriteReceived, 'favoriteReceived', 50).catch(() => {});
       }
       // Même règle que le like : on ne notifie que le PREMIER ajout en favori.
       if (!alreadyFav && story && story.authorId !== req.user.id) {
@@ -7443,12 +7450,25 @@ export async function createServerInstance() {
         // pour ne pas faire échouer la file hors-ligne du client).
         return res.status(200).json({ skipped: true });
       }
+      const wasRead = await prisma.chapterRead.findUnique({
+        where: { userId_chapterId: { userId: req.user.id, chapterId: chapter.id } },
+        select: { id: true },
+      });
       const read = await prisma.chapterRead.upsert({
         where: { userId_chapterId: { userId: req.user.id, chapterId: chapter.id } },
         update: {},
         // storyId pris du CHAPITRE (jamais du client) : cohérence garantie.
         create: { userId: req.user.id, storyId: chapter.storyId, chapterId: chapter.id },
       });
+      // XP « livre termine » : premiere lecture complete du DERNIER chapitre publie.
+      if (!wasRead) {
+        const last = await prisma.chapter.findFirst({
+          where: { storyId: chapter.storyId, isPublished: true },
+          orderBy: { order: 'desc' },
+          select: { id: true },
+        });
+        if (last?.id === chapter.id) awardCappedXp(req.user.id, 'reader', XP.finishBook, 'finishBook', 5).catch(() => {});
+      }
       res.status(201).json(read);
     } catch (error) {
       console.error('[CHAPTER-READ] enregistrement:', error);

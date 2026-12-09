@@ -86,7 +86,7 @@ import {
   achievementTitleById,
   type UserStats,
 } from '../utils/achievements';
-import { computeTrophies, tierLabel, type TrophyTier } from '../utils/trophies';
+import { computeTrophies, markTrophiesSeen, tierLabel, type TrophyTier } from '../utils/trophies';
 import TrophyBoard from './trophies/TrophyBoard';
 import TrophyMedal from './trophies/TrophyMedal';
 
@@ -747,7 +747,9 @@ const user = freshViewedUser || freshCurrentUser;
   // Calcules une seule fois par changement d'entree (et non a chaque rendu).
   const myTrophies = useMemo(() => {
     const uStats = statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id), authorActivity);
-    return computeTrophies(uStats, currentUser.role === 'Administrateur');
+    const list = computeTrophies(uStats, currentUser.role === 'Administrateur');
+    markTrophiesSeen(currentUser.id, list);
+    return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser.id, currentUser.role, currentUser.username, stories, authorActivity, i18n.language]);
   // Legendes DEBLOQUEES du compte : elles aussi peuvent aller en vitrine.

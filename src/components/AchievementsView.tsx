@@ -17,7 +17,7 @@ import {
   statsWithRealAuthorData,
   type AuthorActivityStats,
 } from '../utils/achievements';
-import { computeTrophies } from '../utils/trophies';
+import { computeTrophies, markTrophiesSeen } from '../utils/trophies';
 import LegendaryTrophies from './LegendaryTrophies';
 import TrophyBoard from './trophies/TrophyBoard';
 
@@ -37,7 +37,10 @@ export default function AchievementsView({ currentUser, stories, authorActivity 
     const stats = stories
       ? statsWithRealAuthorData(local, realAuthorStats(stories, currentUser.id), authorActivity)
       : (authorActivity ? { ...local, ...authorActivity } : local);
-    return computeTrophies(stats, allUnlocked);
+    const list = computeTrophies(stats, allUnlocked);
+    // Ce qui est affiche ne sera plus jamais annonce comme « nouveau ».
+    markTrophiesSeen(currentUser.id, list);
+    return list;
     // i18n.language : retraduit les titres au changement de langue.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser.id, currentUser.role, currentUser.username, allUnlocked, stories, authorActivity, i18n.language]);

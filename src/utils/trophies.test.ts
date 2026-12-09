@@ -53,3 +53,26 @@ describe('trophees a paliers', () => {
     expect(trophyTitleById('t_inconnu', 'X')).toBe('X');
   });
 });
+
+import { takeTiersToAnnounce, markTrophiesSeen } from './trophies';
+
+describe('annonce unique des paliers', () => {
+  it('n annonce jamais deux fois le meme palier', () => {
+    const uid = `u_${Math.random()}`;
+    // 1er passage : initialisation silencieuse
+    expect(takeTiersToAnnounce(uid, computeTrophies({ ...INITIAL_STATS }))).toEqual([]);
+    const up = takeTiersToAnnounce(uid, computeTrophies({ ...INITIAL_STATS, chaptersRead: 10 }));
+    expect(up.map((t) => t.key)).toEqual(['firstPage', 'pageEater']);
+    // les stats redescendent puis remontent : aucune nouvelle annonce
+    takeTiersToAnnounce(uid, computeTrophies({ ...INITIAL_STATS, chaptersRead: 3 }));
+    expect(takeTiersToAnnounce(uid, computeTrophies({ ...INITIAL_STATS, chaptersRead: 10 }))).toEqual([]);
+    // palier superieur : annonce
+    expect(takeTiersToAnnounce(uid, computeTrophies({ ...INITIAL_STATS, chaptersRead: 50 })).map((t) => `${t.key}:${t.tier}`)).toEqual(['pageEater:silver']);
+  });
+
+  it('ce qui a deja ete affiche n est pas annonce', () => {
+    const uid = `v_${Math.random()}`;
+    markTrophiesSeen(uid, computeTrophies({ ...INITIAL_STATS, chaptersRead: 10 }));
+    expect(takeTiersToAnnounce(uid, computeTrophies({ ...INITIAL_STATS, chaptersRead: 12 }))).toEqual([]);
+  });
+});
