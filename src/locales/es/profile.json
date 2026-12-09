@@ -167,7 +167,8 @@
     "chooseTitle": "Elegir un trofeo",
     "remove": "Quitar",
     "noneUnlocked": "Aún no has desbloqueado trofeos. ¡Sigue tu aventura!",
-    "allMine": "Todos mis trofeos"
+    "allMine": "Todos mis trofeos",
+    "legendLabel": "Leyenda"
   },
   "activity": {
     "title": "Actividad literaria",

@@ -167,7 +167,8 @@
     "chooseTitle": "Choose a trophy",
     "remove": "Remove",
     "noneUnlocked": "No trophies unlocked yet. Keep going on your adventure!",
-    "allMine": "All my trophies"
+    "allMine": "All my trophies",
+    "legendLabel": "Legend"
   },
   "activity": {
     "title": "Literary activity",

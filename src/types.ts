@@ -66,7 +66,7 @@ export interface User {
   activeConnections?: string[];
   emailVerified?: boolean;
   // Vitrine de trophees mis en avant (snapshots), visible par tous les visiteurs.
-  showcase?: { id: string; title: string }[];
+  showcase?: { id: string; title: string; tier?: string | null }[];
   // Vitrine affichee aux autres (false : le serveur ne sert pas showcase aux tiers).
   showcaseEnabled?: boolean;
   /** Cadre dore + nom en or des detenteurs de legende (true par defaut). */

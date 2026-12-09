@@ -167,7 +167,8 @@
     "chooseTitle": "Trophäe auswählen",
     "remove": "Entfernen",
     "noneUnlocked": "Noch keine Trophäen freigeschaltet. Setz dein Abenteuer fort!",
-    "allMine": "Alle meine Trophäen"
+    "allMine": "Alle meine Trophäen",
+    "legendLabel": "Legende"
   },
   "activity": {
     "title": "Literarische Aktivität",

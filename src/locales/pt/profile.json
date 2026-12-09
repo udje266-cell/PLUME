@@ -167,7 +167,8 @@
     "chooseTitle": "Escolher um troféu",
     "remove": "Remover",
     "noneUnlocked": "Nenhum troféu desbloqueado ainda. Continue sua aventura!",
-    "allMine": "Todos os meus troféus"
+    "allMine": "Todos os meus troféus",
+    "legendLabel": "Lenda"
   },
   "activity": {
     "title": "Atividade literária",

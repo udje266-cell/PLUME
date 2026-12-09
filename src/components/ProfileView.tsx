@@ -86,7 +86,7 @@ import {
   achievementTitleById,
   type UserStats,
 } from '../utils/achievements';
-import { computeTrophies, markTrophiesSeen, tierLabel, type TrophyTier } from '../utils/trophies';
+import { computeTrophies, describeShowcaseTrophy, markTrophiesSeen, tierLabel, type TrophyTier } from '../utils/trophies';
 import TrophyBoard from './trophies/TrophyBoard';
 import TrophyMedal from './trophies/TrophyMedal';
 import { useLegendFlair } from '../utils/legendFlair';
@@ -771,16 +771,19 @@ const user = freshViewedUser || freshCurrentUser;
     return () => { cancelled = true; };
   }, [currentUser.id]);
   // Legendes du profil AFFICHE (autre membre) : cadre dore + filtre de sa vitrine.
-  const [viewedLegendIds, setViewedLegendIds] = useState<string[] | null>(null);
+  const [viewedLegends, setViewedLegends] = useState<Array<{ id: string; name: string; description: string }> | null>(null);
+  const viewedLegendIds = viewedLegends ? viewedLegends.map((l) => l.id) : null;
+  // Trophee de vitrine ouvert par un visiteur (detail + description).
+  const [openedShowcase, setOpenedShowcase] = useState<{ title: string; desc: string; tier: TrophyTier | null; legend: boolean } | null>(null);
   useEffect(() => {
-    if (isOwnProfile) { setViewedLegendIds(null); return; }
+    if (isOwnProfile) { setViewedLegends(null); return; }
     let cancelled = false;
     fetch(`/api/users/${encodeURIComponent(user.id)}/legendary`, { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : null))
-      .then((data: { legendaries?: Array<{ id: string }> } | null) => {
-        if (!cancelled) setViewedLegendIds((data?.legendaries || []).map((l) => `l_${l.id}`));
+      .then((data: { legendaries?: Array<{ id: string; name: string; description: string }> } | null) => {
+        if (!cancelled) setViewedLegends((data?.legendaries || []).map((l) => ({ id: `l_${l.id}`, name: l.name, description: l.description })));
       })
-      .catch(() => { if (!cancelled) setViewedLegendIds(null); });
+      .catch(() => { if (!cancelled) setViewedLegends(null); });
     return () => { cancelled = true; };
   }, [isOwnProfile, user.id]);
   // Nom en or + cadre dore : statut mis en cache (affiche des le 1er rendu).
@@ -833,7 +836,7 @@ const user = freshViewedUser || freshCurrentUser;
   }, [currentUser.showcaseEnabled]);
   const showcaseSnapshots = (ids: (string | null)[]) => ids
     .filter((id): id is string => !!id)
-    .map((id) => ({ id, title: resolveAchTitle(id) }));
+    .map((id) => ({ id, title: resolveAchTitle(id), tier: trophyById(id)?.tier ?? null }));
   // Migration douce (une seule fois) de l'ancienne cle locale vers le serveur.
   useEffect(() => {
     let legacy: string | null = null;
@@ -2094,10 +2097,21 @@ const user = freshViewedUser || freshCurrentUser;
           const snapshot = own || theirs;
           const slotTitle = own ? trophyDisplayTitle(own) : theirs ? showcaseSnapshotTitle(theirs) : '';
           const pickable = isOwnProfile;
-          return <button key={slot} type="button" disabled={!pickable}
-            // Mon profil : ouvre l'étagère (dans le volet replié) et le choix du trophée.
-            onClick={() => { if (pickable) setPickerSlot(slot); }}
-            className={`rounded-md border-[1.5px] px-2 py-3 min-h-[64px] flex flex-col sm:flex-row items-center gap-1.5 text-center sm:text-start ${slot === 1 ? 'rotate-2' : slot === 0 ? '-rotate-2' : 'rotate-1'} ${pickable ? 'cursor-pointer active:scale-95 transition' : 'cursor-default'} ${snapshot ? 'border-[#ECE7F3] bg-[#EBE4FB] shadow-[0_2px_12px_rgba(124,58,237,0.08)]' : 'border-dashed border-[#CDBFAE] dark:border-[#3A2F27] bg-[#EFE6D6] dark:bg-[#14100D]'}`}>
+          // Visiteur : un trophee de la vitrine s'ouvre sur sa description.
+          const openTheirs = () => {
+            if (!theirs) return;
+            if (theirs.id.startsWith('l_')) {
+              const l = viewedLegends?.find((x) => x.id === theirs.id);
+              setOpenedShowcase({ title: l?.name || theirs.title, desc: l?.description || '', tier: null, legend: true });
+              return;
+            }
+            const d = describeShowcaseTrophy(theirs.id, theirs.title, (theirs as { tier?: string | null }).tier);
+            setOpenedShowcase(d ? { ...d, legend: false } : { title: showcaseSnapshotTitle(theirs), desc: '', tier: null, legend: false });
+          };
+          return <button key={slot} type="button" disabled={!pickable && !theirs}
+            // Mon profil : choix du trophee. Profil d'autrui : sa description.
+            onClick={() => { if (pickable) setPickerSlot(slot); else openTheirs(); }}
+            className={`rounded-md border-[1.5px] px-2 py-3 min-h-[64px] flex flex-col sm:flex-row items-center gap-1.5 text-center sm:text-start ${slot === 1 ? 'rotate-2' : slot === 0 ? '-rotate-2' : 'rotate-1'} ${pickable || theirs ? 'cursor-pointer active:scale-95 transition' : 'cursor-default'} ${snapshot ? 'border-[#ECE7F3] bg-[#EBE4FB] shadow-[0_2px_12px_rgba(124,58,237,0.08)]' : 'border-dashed border-[#CDBFAE] dark:border-[#3A2F27] bg-[#EFE6D6] dark:bg-[#14100D]'}`}>
             {own?.legend ? <Crown className="w-5 h-5 shrink-0 text-[#6A2FCF]" /> : own?.tier ? <TrophyMedal tier={own.tier} size="sm" /> : <Trophy className={`w-5 h-5 shrink-0 ${snapshot ? 'text-[#241A14]' : 'text-[#8A7A68]'}`} />}
             <span className={`text-xs font-extrabold leading-snug ${snapshot ? 'text-[#241A14]' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>{snapshot ? slotTitle : (isOwnProfile ? tp('showcase.pick') : tp('showcase.empty'))}</span>
           </button>;
@@ -2121,6 +2135,25 @@ const user = freshViewedUser || freshCurrentUser;
             compact
           />
         </div>
+      )}
+
+      {openedShowcase && createPortal(
+        <div className="fixed inset-0 z-[2147483000] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" onClick={() => setOpenedShowcase(null)}>
+          <div role="dialog" aria-modal="true" aria-label={openedShowcase.title} className="w-full max-w-sm rounded-3xl bg-[#FAF8FD] dark:bg-[#14100D] p-6 text-center" style={{ marginBottom: 'env(safe-area-inset-bottom)' }} onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-center">
+              {openedShowcase.legend
+                ? <span className="w-20 h-20 rounded-full flex items-center justify-center bg-gradient-to-br from-[#FFE9A8] via-[#E8B23A] to-[#7C3AED] text-white shadow-[0_6px_20px_rgba(124,58,237,0.35)]" aria-hidden><Crown className="w-10 h-10" /></span>
+                : <TrophyMedal tier={openedShowcase.tier} size="lg" />}
+            </div>
+            <h3 className="mt-3 font-serif text-2xl font-bold text-[#241A14] dark:text-[#FAF8FD]">{openedShowcase.title}</h3>
+            <p className="mt-1 text-[13px] font-bold text-[#6A2FCF] dark:text-[#B9A2F1]">
+              {openedShowcase.legend ? tp('showcase.legendLabel') : openedShowcase.tier ? tierLabel(openedShowcase.tier) : ''}
+            </p>
+            {openedShowcase.desc && <p className="mt-2 text-sm text-[#6B5A48] dark:text-[#B8A992]">{openedShowcase.desc}</p>}
+            <button type="button" onClick={() => setOpenedShowcase(null)} className="mt-5 w-full min-h-[44px] rounded-full bg-[#7C3AED] text-white text-sm font-bold">{tp('common:close')}</button>
+          </div>
+        </div>,
+        document.body,
       )}
 
       {/* Choix d'un trophee pour un emplacement de la vitrine (parmi les

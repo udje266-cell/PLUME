@@ -3555,7 +3555,14 @@ export async function createServerInstance() {
         readingFullscreen: user.readingFullscreen,
         autoSaveEnabled: user.autoSaveEnabled,
         confirmDeleteStory: user.confirmDeleteStory,
-        showcase: user.showcase === undefined ? undefined : (Array.isArray(user.showcase) ? user.showcase.slice(0, 3) : null),
+        // Vitrine : 3 emplacements max, champs bornes (id, titre, palier).
+        showcase: user.showcase === undefined ? undefined : (Array.isArray(user.showcase)
+          ? user.showcase.slice(0, 3).filter((x: any) => x && typeof x.id === 'string').map((x: any) => ({
+              id: String(x.id).slice(0, 64),
+              title: typeof x.title === 'string' ? x.title.slice(0, 120) : '',
+              tier: ['bronze', 'silver', 'gold'].includes(x.tier) ? x.tier : null,
+            }))
+          : null),
         showcaseEnabled: typeof user.showcaseEnabled === 'boolean' ? user.showcaseEnabled : undefined,
         legendFlairEnabled: typeof user.legendFlairEnabled === 'boolean' ? user.legendFlairEnabled : undefined,
         // Banniere de commentaire : id du catalogue uniquement (null = aucune).

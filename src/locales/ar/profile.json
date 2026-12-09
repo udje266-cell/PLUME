@@ -167,7 +167,8 @@
     "chooseTitle": "اختر جائزة",
     "remove": "إزالة",
     "noneUnlocked": "لم تفتح أي جائزة بعد. واصل مغامرتك!",
-    "allMine": "كل جوائزي"
+    "allMine": "كل جوائزي",
+    "legendLabel": "أسطورة"
   },
   "activity": {
     "title": "النشاط الأدبي",

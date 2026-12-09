@@ -167,7 +167,8 @@
     "chooseTitle": "Choisir un trophée",
     "remove": "Retirer",
     "noneUnlocked": "Aucun trophée débloqué pour le moment. Continue ton aventure !",
-    "allMine": "Tous mes trophées"
+    "allMine": "Tous mes trophées",
+    "legendLabel": "Légende"
   },
   "activity": {
     "title": "Activité littéraire",

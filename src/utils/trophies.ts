@@ -220,3 +220,23 @@ export function takeTiersToAnnounce(userId: string, trophies: Trophy[]): Trophy[
   if (fresh.length) markTrophiesSeen(userId, trophies);
   return fresh;
 }
+
+/**
+ * Detail d'un trophee de vitrine vu par un visiteur : titre, palier et
+ * description du palier atteint, d'apres l'identifiant et le palier stockes
+ * (ou retrouve depuis le titre « Titre · Palier » des anciennes vitrines).
+ */
+export function describeShowcaseTrophy(id: string, title: string, storedTier?: string | null): { title: string; tier: TrophyTier | null; desc: string } | null {
+  if (!id.startsWith('t_')) return null;
+  const def = TROPHY_DEFS.find((d) => d.key === id.slice(2));
+  if (!def) return null;
+  const tiers = tiersFor(def.thresholds.length);
+  let tier: TrophyTier | null = tiers.includes(storedTier as TrophyTier) ? (storedTier as TrophyTier) : null;
+  if (!tier) tier = tiers.find((t) => title.endsWith(` · ${tierLabel(t)}`)) ?? null;
+  const n = def.thresholds[tier ? tiers.indexOf(tier) : 0];
+  return {
+    title: tr(`trophies.items.${def.key}.title`),
+    tier,
+    desc: tr(`trophies.items.${def.key}.desc`, { count: n, value: n.toLocaleString(i18n.language) }),
+  };
+}
