@@ -1,4 +1,5 @@
 import { formatNumber } from '../../i18n/format';
+import { useFeatures } from '../../utils/features';
 import LegendName from '../LegendName';
 import React from 'react';
 import { ArrowLeft, Info, MoreVertical, Phone, BookOpen } from 'lucide-react';
@@ -24,6 +25,7 @@ export interface ThreadHeaderProps {
 }
 
 export default function ThreadHeader({ closeThread, activeGroupId, setShowGroupSettings, activeGroup, groupTyping, interlocutor, partnerIsGhost, onViewProfile, onlineUserIds, setInfoPaneOpen, infoPaneOpen, onStartGroupCall, handleStartCall, setShowConversationMenu }: ThreadHeaderProps) {
+  const features = useFeatures();
   const { t } = useTranslation('messages');
   return (
     <>
@@ -100,7 +102,7 @@ export default function ThreadHeader({ closeThread, activeGroupId, setShowGroupS
               >
                 <Info className="w-4 h-4" />
               </button>
-              <button
+              {features.calls && <button
                 type="button"
                 className="p-2 hover:bg-[#F5F2FD] dark:hover:bg-white/5 rounded-full transition text-[#7C3AED] dark:text-[#9B78EA]"
                 title={activeGroupId ? t('header.callClub') : t('header.call')}
@@ -110,7 +112,7 @@ export default function ThreadHeader({ closeThread, activeGroupId, setShowGroupS
                 }}
               >
                 <Phone className="w-4 h-4 scale-105" />
-              </button>
+              </button>}
               <button type="button" aria-label={t('header.options')} onClick={() => setShowConversationMenu(true)} className="p-2 rounded-full text-[#7C3AED] dark:text-[#9B78EA] hover:bg-[#F5F2FD] dark:hover:bg-white/5"><MoreVertical className="w-5 h-5" /></button>
             </div>
           </div>

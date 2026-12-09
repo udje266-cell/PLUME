@@ -276,10 +276,9 @@ async function buildAuthorAggregate(userId: string): Promise<AuthorAggregate> {
   const storyIds = stories.map((s) => s.id);
   let distinctReaders = 0;
   if (storyIds.length) {
-    const rows = await prisma.chapterRead.findMany({
-      where: { storyId: { in: storyIds } }, select: { userId: true }, distinct: ['userId'],
-    });
-    distinctReaders = rows.length;
+    // Compte en base (et non chargement de toutes les lignes en memoire).
+    const rows = await prisma.$queryRaw<Array<{ n: bigint }>>`SELECT COUNT(DISTINCT "userId") AS n FROM "ChapterRead" WHERE "storyId" = ANY(${storyIds}) AND "userId" <> ${userId}`;
+    distinctReaders = Number(rows[0]?.n || 0);
   }
 
   return {

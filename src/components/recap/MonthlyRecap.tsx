@@ -14,6 +14,7 @@ import { X, Share2, ChevronLeft, ChevronRight, BookOpen, PenTool, Heart, Feather
 import { authHeaders } from '../../utils/auth';
 import { showToast } from '../../utils/native';
 import { labelGenre } from '../../i18n/taxonomy';
+import { useAndroidBack } from '../../utils/backButton';
 import i18n from '../../i18n';
 
 export const RECAP_EVENT = 'plume:open-recap';
@@ -52,6 +53,16 @@ export default function MonthlyRecap({ username }: { username: string }) {
   const [slide, setSlide] = useState(0);
   const [sharing, setSharing] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  // Retour Android et Echap : ferment le recap (pas l'ecran derriere).
+  useAndroidBack(() => { if (!open) return false; setOpen(false); return true; });
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
 
   useEffect(() => {
     const onOpen = () => { setOpen(true); setSlide(0); };
@@ -68,7 +79,7 @@ export default function MonthlyRecap({ username }: { username: string }) {
       .then((d: Recap) => { if (!cancelled) setData(d); })
       .catch(() => { if (!cancelled) setError(true); });
     return () => { cancelled = true; };
-  }, [open, month]);
+  }, [open, month, reloadKey]);
 
   if (!open) return null;
 
@@ -124,12 +135,17 @@ export default function MonthlyRecap({ username }: { username: string }) {
         {/* Barres de progression + fermer */}
         <div className="flex items-center gap-1.5 px-4 pt-3">
           {slides.map((s, i) => <span key={s} className={`h-1 flex-1 rounded-full ${i <= slide ? (current === 'card' ? 'bg-[#7C3AED]' : 'bg-white') : (current === 'card' ? 'bg-[#D7C9F7]' : 'bg-white/30')}`} />)}
-          <button type="button" onClick={() => setOpen(false)} aria-label={t('recap.close')} className="ms-2 w-10 h-10 rounded-full flex items-center justify-center"><X className="w-5 h-5" /></button>
+          <button type="button" onClick={() => setOpen(false)} aria-label={t('recap.close')} className="ms-2 w-11 h-11 rounded-full flex items-center justify-center"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="flex-1 flex flex-col justify-center px-7 gap-6 min-h-0">
           {!data && !error && <p className="text-center plume-hand text-2xl">{t('recap.loading')}</p>}
-          {error && <p className="text-center">{t('recap.error')}</p>}
+          {error && (
+            <div className="text-center space-y-4">
+              <p>{t('recap.error')}</p>
+              <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="min-h-[44px] px-5 rounded-full bg-white text-[#5626A8] font-bold">{t('recap.retry')}</button>
+            </div>
+          )}
 
           {current === 'intro' && (
             <div className="text-center space-y-5">
@@ -138,7 +154,7 @@ export default function MonthlyRecap({ username }: { username: string }) {
               <h2 className="font-serif text-[40px] font-extrabold leading-[1.05] tracking-[-0.02em]">{t('recap.introTitle', { month: monthLabel(data!.month) })}</h2>
               <div className="flex justify-center gap-2 pt-2">
                 {[monthKey(prev), monthKey(now)].map((k) => (
-                  <button key={k} type="button" onClick={() => setMonth(k)} className={`min-h-[40px] px-4 rounded-full text-[14px] font-bold ${month === k ? 'bg-white text-[#5626A8]' : 'bg-white/15'}`}>{monthLabel(k)}</button>
+                  <button key={k} type="button" onClick={() => setMonth(k)} className={`min-h-[44px] px-4 rounded-full text-[14px] font-bold ${month === k ? 'bg-white text-[#5626A8]' : 'bg-white/15'}`}>{monthLabel(k)}</button>
                 ))}
               </div>
             </div>
@@ -214,8 +230,8 @@ export default function MonthlyRecap({ username }: { username: string }) {
 
         {data && (
           <div className="flex justify-between px-4 pb-4">
-            <button type="button" disabled={slide === 0} onClick={() => setSlide((s) => Math.max(0, s - 1))} aria-label={t('recap.prev')} className="w-12 h-12 rounded-full flex items-center justify-center disabled:opacity-30"><ChevronLeft className="w-6 h-6" /></button>
-            <button type="button" disabled={slide === last} onClick={() => setSlide((s) => Math.min(last, s + 1))} aria-label={t('recap.next')} className="w-12 h-12 rounded-full flex items-center justify-center disabled:opacity-30"><ChevronRight className="w-6 h-6" /></button>
+            <button type="button" disabled={slide === 0} onClick={() => setSlide((s) => Math.max(0, s - 1))} aria-label={t('recap.prev')} className="w-12 h-12 rounded-full flex items-center justify-center disabled:opacity-30"><ChevronLeft className="w-6 h-6 rtl:rotate-180" /></button>
+            <button type="button" disabled={slide === last} onClick={() => setSlide((s) => Math.min(last, s + 1))} aria-label={t('recap.next')} className="w-12 h-12 rounded-full flex items-center justify-center disabled:opacity-30"><ChevronRight className="w-6 h-6 rtl:rotate-180" /></button>
           </div>
         )}
       </div>

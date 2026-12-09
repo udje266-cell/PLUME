@@ -15,6 +15,8 @@ export type Features = {
    * seule la voix Piper de l'appareil (repli : voix du telephone) est utilisee.
    */
   serverVoices: boolean;
+  /** Appels audio (1-1 et clubs). Faux : boutons d'appel masques. */
+  calls: boolean;
 };
 
 export const DEFAULT_FEATURES: Features = Object.freeze({
@@ -25,6 +27,7 @@ export const DEFAULT_FEATURES: Features = Object.freeze({
   naturalVoice: false,
   googleVoice: false,
   serverVoices: false,
+  calls: false,
 });
 
 let cached: Features | null = null;
@@ -40,6 +43,7 @@ function parseFeatures(data: unknown): Features {
     naturalVoice: d.serverVoices === true && (d.naturalVoice === true || d.neuralVoice === true),
     googleVoice: d.serverVoices === true && d.googleVoice === true,
     serverVoices: d.serverVoices === true,
+    calls: d.calls === true,
   };
 }
 

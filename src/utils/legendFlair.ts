@@ -34,13 +34,15 @@ function fetchLegendFlair(userId: string): Promise<boolean> {
   if (last && Date.now() - last < FRESH_MS) return Promise.resolve(cachedLegendFlair(userId));
   fetchedAt.set(userId, Date.now());
   const p = fetch(`/api/users/${encodeURIComponent(userId)}/legendary`, { headers: authHeaders() })
-    .then((r) => (r.ok ? r.json() : null))
+    // Erreur serveur passagere (502 au reveil, 429...) : on GARDE la valeur en
+    // cache au lieu d'eteindre l'effet ; un nouvel essai reste possible.
+    .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then((data: { flair?: boolean } | null) => {
       const on = data?.flair === true;
       setCachedLegendFlair(userId, on);
       return on;
     })
-    .catch(() => cachedLegendFlair(userId))
+    .catch(() => { fetchedAt.delete(userId); return cachedLegendFlair(userId); })
     .finally(() => { inflight.delete(userId); });
   inflight.set(userId, p);
   return p;

@@ -26,7 +26,7 @@ describe('features', () => {
 
   it('only accepts strict true values', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okResponse({ aiAssist: 'true', aiTranslation: true, neuralVoice: 1 })));
-    expect(await loadFeatures()).toEqual({ aiAssist: false, aiTranslation: true, aiReco: false, neuralVoice: false, naturalVoice: false, googleVoice: false, serverVoices: false });
+    expect(await loadFeatures()).toEqual({ aiAssist: false, aiTranslation: true, aiReco: false, neuralVoice: false, naturalVoice: false, googleVoice: false, serverVoices: false, calls: false });
   });
 
   it('caches the result and fetches only once', async () => {
@@ -36,7 +36,7 @@ describe('features', () => {
     const c = await loadFeatures();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(a).toEqual(b);
-    expect(c).toEqual({ aiAssist: true, aiTranslation: false, aiReco: true, neuralVoice: true, naturalVoice: true, googleVoice: false, serverVoices: true });
+    expect(c).toEqual({ aiAssist: true, aiTranslation: false, aiReco: true, neuralVoice: true, naturalVoice: true, googleVoice: false, serverVoices: true, calls: false });
     expect(getCachedFeatures()).toEqual(c);
   });
 

@@ -7,7 +7,7 @@
  * (utils/achievements). Les succès restent aussi visibles dans le profil.
  */
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trophy } from 'lucide-react';
 import type { Story, User } from '../types';
@@ -37,13 +37,13 @@ export default function AchievementsView({ currentUser, stories, authorActivity 
     const stats = stories
       ? statsWithRealAuthorData(local, realAuthorStats(stories, currentUser.id), authorActivity)
       : (authorActivity ? { ...local, ...authorActivity } : local);
-    const list = computeTrophies(stats, allUnlocked);
-    // Ce qui est affiche ne sera plus jamais annonce comme « nouveau ».
-    markTrophiesSeen(currentUser.id, list);
-    return list;
+    return computeTrophies(stats, allUnlocked);
     // i18n.language : retraduit les titres au changement de langue.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser.id, currentUser.role, currentUser.username, allUnlocked, stories, authorActivity, i18n.language]);
+
+  // Ce qui est affiche ne sera plus jamais annonce comme « nouveau ».
+  useEffect(() => { markTrophiesSeen(currentUser.id, trophies); }, [currentUser.id, trophies]);
 
   return (
     <div className="px-4 lg:px-10 xl:px-16 py-4 space-y-5 animate-fade-in pb-28 max-w-3xl">

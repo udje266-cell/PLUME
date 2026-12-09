@@ -98,7 +98,7 @@ export default function BugReportSheet() {
         <div className="flex items-center gap-2">
           <span className="w-9 h-9 rounded-full bg-[#7C3AED] text-white flex items-center justify-center"><Bug className="w-5 h-5" aria-hidden /></span>
           <h2 className="font-serif text-xl font-bold text-[#241A14] dark:text-[#F1E8DA] flex-1">{t('bug.title')}</h2>
-          <button type="button" onClick={() => setOpen(false)} aria-label={t('bug.close')} className="w-10 h-10 rounded-full flex items-center justify-center text-[#6B5A48] hover:bg-[#EBE4FB]"><X className="w-5 h-5" /></button>
+          <button type="button" disabled={sending} onClick={() => setOpen(false)} aria-label={t('bug.close')} className="w-11 h-11 rounded-full flex items-center justify-center text-[#6B5A48] dark:text-[#B8A992] hover:bg-[#EBE4FB] dark:hover:bg-[#2A221C] disabled:opacity-40"><X className="w-5 h-5" /></button>
         </div>
         <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992]">{t('bug.intro')}</p>
         <textarea

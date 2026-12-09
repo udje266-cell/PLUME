@@ -124,6 +124,7 @@
     "shareText": "My {{month}} on PLUME 🪶",
     "shareFailed": "Sharing didn't work.",
     "prev": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "retry": "Try again"
   }
 }

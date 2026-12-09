@@ -177,7 +177,11 @@ function validatePassword(password: string): boolean {
 // mises à jour de profil (PUT), qui l'omettait auparavant.
 const FAVORITE_GENRES_MAX = 30;
 const GENRE_NAME_MAX = 60;
-const CUSTOM_STICKERS_MAX = 100;
+const CUSTOM_STICKERS_MAX = 30;
+// Poids TOTAL des stickers perso d'un compte (anti-abus de stockage).
+const CUSTOM_STICKERS_TOTAL_MAX = 1_500_000;
+// Couverture / banniere de recit : poids maximal (data URL ou lien).
+const STORY_IMAGE_MAX = 900_000;
 
 function validateBirthDate(birthDate: unknown): string | null {
   if (typeof birthDate !== 'string' || !birthDate) {
@@ -256,6 +260,9 @@ function serializeUser(user: any, includePrivate = false, viewerId?: string | nu
     // modération/vérification d'e-mail, ni l'historique de ses changements
     // d'identité — données personnelles sans usage légitime côté client.
     result.blockedUsers = [];
+    // Stickers perso : utiles au seul proprietaire (jamais renvoyes aux tiers,
+    // sinon chaque liste d'utilisateurs transportait des Mo d'images).
+    delete result.customStickers;
     delete result.emailVerified;
     delete result.isFlagged;
     delete result.isBanned;
@@ -301,6 +308,12 @@ function serializeTome(tome: any) {
     description: tome.description || '',
     order: tome.order,
   };
+}
+
+/** Visiteur NON connecte : ni la liste de qui a aime ni celle des favoris
+ *  (seuls les compteurs restent publics). */
+function anonymizeStoryLikers<T extends { likedBy?: unknown; favoritedBy?: unknown }>(s: T, requester: unknown): T {
+  return requester ? s : { ...s, likedBy: [], favoritedBy: [] };
 }
 
 function serializeStory(story: any) {
@@ -595,6 +608,17 @@ async function deleteUserEverything(uid: string): Promise<void> {
 // Plafond des champs image transmis en texte (URL ou data URI base64) : évite
 // de stocker des dizaines de Mo en base et de les resservir à tous les clients.
 const IMAGE_FIELD_MAX = 2_000_000; // ~2 Mo
+/** Garde les elements dans l'ordre tant que le poids cumule reste sous `max`. */
+function capTotalSize(list: string[], max: number): string[] {
+  const out: string[] = [];
+  let total = 0;
+  for (const item of list) {
+    total += item.length;
+    if (total > max) break;
+    out.push(item);
+  }
+  return out;
+}
 
 // Vrai s'il existe un blocage dans un sens ou l'autre entre deux utilisateurs.
 async function blockExistsBetween(aId: string | undefined, bId: string | undefined): Promise<boolean> {
@@ -701,6 +725,8 @@ const AI_RECO_ENABLED = aiFlag('AI_RECO_ENABLED');
 // Voix serveur (ElevenLabs, Google, narrateurs premium) : VERROUILLEES par
 // defaut. Seule la valeur exacte 'true' les reactive (cf. docs/VOIX.md).
 const SERVER_VOICES_ENABLED = process.env.SERVER_VOICES_ENABLED === 'true';
+// Appels audio (1-1 et clubs) : DESACTIVES par defaut (CALLS_ENABLED=true pour les rouvrir).
+const CALLS_ENABLED = process.env.CALLS_ENABLED === 'true';
 const SERVER_VOICES_DISABLED_BODY = Object.freeze({ error: 'Voix serveur désactivées pour le moment.', unavailable: true, disabled: true });
 const AI_DISABLED_BODY = (error: string) => ({ error, unavailable: true, disabled: true });
 const AI_MODEL = AI_PROVIDER === 'deepseek' ? DEEPSEEK_MODEL : GEMINI_MODEL;
@@ -1220,7 +1246,24 @@ export async function createServerInstance() {
 
   const io = new Server(httpServer, {
     cors: { origin: corsOrigin, methods: ['GET', 'POST', 'PUT', 'DELETE'] },
+    // Messages socket bornes (signalisation d'appel, saisie...) : 200 Ko.
+    maxHttpBufferSize: 200_000,
   });
+  // Anti-harcelement : au plus 5 appels lances par minute et par membre.
+  const CALL_OFFER_LIMIT = 5;
+  const callOffers = new Map<string, number[]>();
+  const callOfferAllowed = (uid: string): boolean => {
+    const now = Date.now();
+    const recent = (callOffers.get(uid) || []).filter((t) => now - t < 60_000);
+    if (recent.length >= CALL_OFFER_LIMIT) { callOffers.set(uid, recent); return false; }
+    recent.push(now);
+    callOffers.set(uid, recent);
+    return true;
+  };
+  setInterval(() => {
+    const now = Date.now();
+    for (const [k, v] of callOffers) if (!v.some((t) => now - t < 60_000)) callOffers.delete(k);
+  }, 5 * 60_000).unref?.();
 
   /** Ajoute de l'XP à une jauge (lecteur/auteur). Best-effort, jamais bloquant. */
   async function awardXp(userId: string | undefined, pool: 'reader' | 'author', amount: number): Promise<void> {
@@ -1304,12 +1347,6 @@ export async function createServerInstance() {
   const notifyFollowersNewChapter = async (story: any, chapter: any) => {
     try {
       if (!story || story.status !== 'PUBLIE' || !chapter?.isPublished) return;
-      const followers = await prisma.follow.findMany({
-        where: { followingId: story.authorId },
-        select: { followerId: true },
-        take: 2000,
-      });
-      if (!followers.length) return;
       const author = await prisma.user.findUnique({ where: { id: story.authorId }, select: { username: true, avatar: true } });
       const payload = {
         actorId: story.authorId,
@@ -1324,21 +1361,35 @@ export async function createServerInstance() {
       // parallèle épuisaient le pool de connexions Prisma à chaque publication
       // d'un auteur populaire. Le create individuel est conservé (l'id réel est
       // requis par le temps réel / marquer-comme-lu côté client).
-      for (let i = 0; i < followers.length; i += 10) {
-        const batch = followers.slice(i, i + 10);
-        await Promise.all(batch.map(async (f) => {
-          try {
-            const n = await prisma.notification.create({
-              data: {
-                userId: f.followerId,
-                type: 'NEW_CHAPTER',
-                ...notificationContent('newChapter', { actor: author?.username || '', chapter: chapter.title || '', story: story.title }),
-                data: payload,
-              },
-            });
-            notifyUser(f.followerId, n);
-          } catch { /* un destinataire en échec ne bloque pas les autres */ }
-        }));
+      // TOUS les abonnes, par pages de 1000 (avant : coupe silencieuse a 2000).
+      let cursor: string | undefined;
+      for (;;) {
+        const followers = await prisma.follow.findMany({
+          where: { followingId: story.authorId },
+          select: { id: true, followerId: true },
+          orderBy: { id: 'asc' },
+          take: 1000,
+          ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+        });
+        if (!followers.length) break;
+        for (let i = 0; i < followers.length; i += 10) {
+          const batch = followers.slice(i, i + 10);
+          await Promise.all(batch.map(async (f) => {
+            try {
+              const n = await prisma.notification.create({
+                data: {
+                  userId: f.followerId,
+                  type: 'NEW_CHAPTER',
+                  ...notificationContent('newChapter', { actor: author?.username || '', chapter: chapter.title || '', story: story.title }),
+                  data: payload,
+                },
+              });
+              notifyUser(f.followerId, n);
+            } catch { /* un destinataire en échec ne bloque pas les autres */ }
+          }));
+        }
+        cursor = followers[followers.length - 1].id;
+        if (followers.length < 1000) break;
       }
     } catch (e) {
       console.error('[NEW-CHAPTER] notification abonnés :', e);
@@ -1883,6 +1934,7 @@ export async function createServerInstance() {
       googleVoice: SERVER_VOICES_ENABLED && googleTts.enabled,
       // Narrateurs premium et voix serveur (cadenas cote client si false).
       serverVoices: SERVER_VOICES_ENABLED,
+      calls: CALLS_ENABLED,
     });
   });
   // Voix : si ELEVENLABS_VOICE_ID est fourni, on l'utilise. SINON on resout
@@ -2246,6 +2298,13 @@ export async function createServerInstance() {
 
   // Pseudo (cache court) pour les relais socket : jamais pris du client.
   const usernameCache = new Map<string, { name: string; exp: number }>();
+  // Menage periodique des caches a expiration (sinon ils grossissent sans fin
+  // sur une instance qui ne redemarre jamais).
+  setInterval(() => {
+    const now = Date.now();
+    for (const [k, v] of blockPairCache) if (v.exp <= now) blockPairCache.delete(k);
+    for (const [k, v] of usernameCache) if (v.exp <= now) usernameCache.delete(k);
+  }, 10 * 60_000).unref?.();
   const getSocketUsername = async (userId: string): Promise<string> => {
     const now = Date.now();
     const cached = usernameCache.get(userId);
@@ -2468,10 +2527,13 @@ export async function createServerInstance() {
     // aucun blocage entre les deux. Seul `call:end` passe malgré un blocage, pour
     // qu'un appel en cours se termine proprement des deux côtés (aucune donnée).
     const validPeer = (to: unknown): to is string => typeof to === 'string' && !!to && to !== authUserId;
+    // Appels desactives : aucun relais de signalisation (ni sonnerie, ni push).
+    if (CALLS_ENABLED) {
     socket.on('call:offer', async (p: { to: string; sdp: any }) => {
       if (!authUserId || !validPeer(p?.to)) return;
       // Un blocage actif interdit d'appeler : ni sonnerie temps réel, ni push.
       if (await isBlockedPair(authUserId, p.to)) return;
+      if (!callOfferAllowed(authUserId)) return;
       // Identité de l'appelant dérivée de la base (nom/avatar non usurpables).
       const me = await prisma.user.findUnique({ where: { id: authUserId }, select: { id: true, username: true, avatar: true } }).catch(() => null);
       if (!me) return;
@@ -2545,6 +2607,8 @@ export async function createServerInstance() {
       if (!(await canGroupSignal(p))) return;
       socket.to(`user:${p.to}`).emit('group_call:ice', { groupId: p.groupId, from: authUserId, candidate: p.candidate });
     });
+
+    }
 
     socket.on('disconnect', () => {
       console.log(`[SOCKET] utilisateur déconnecté - socketId: ${socket.id}`);
@@ -3523,6 +3587,9 @@ export async function createServerInstance() {
         const legends = publicProjection(migrateUnlocks(readLegendUnlocks((existing as any).legendaryUnlocks)).unlocks);
         if (!legends.length) return res.status(403).json({ error: 'Banniere reservee aux detenteurs d\'une legende.', field: 'commentBanner' });
       }
+      const ownedLegendIds = new Set(
+        publicProjection(migrateUnlocks(readLegendUnlocks((existing as any).legendaryUnlocks)).unlocks).map((l: any) => l.id as string),
+      );
       const badPref = invalidPreferenceField(user);
       if (badPref) return res.status(400).json({ error: 'Préférence invalide.', field: badPref });
 
@@ -3535,7 +3602,7 @@ export async function createServerInstance() {
         gender: user.gender ? genderToPrisma(user.gender) : undefined,
         birthDate: user.birthDate ? new Date(user.birthDate) : undefined,
         favoriteGenres: Array.isArray(user.favoriteGenres) ? JSON.stringify(boundedStringList(user.favoriteGenres, FAVORITE_GENRES_MAX, GENRE_NAME_MAX)) : undefined,
-        customStickers: Array.isArray(user.customStickers) ? JSON.stringify(boundedStringList(user.customStickers, CUSTOM_STICKERS_MAX, IMAGE_FIELD_MAX)) : undefined,
+        customStickers: Array.isArray(user.customStickers) ? JSON.stringify(capTotalSize(boundedStringList(user.customStickers, CUSTOM_STICKERS_MAX, IMAGE_FIELD_MAX), CUSTOM_STICKERS_TOTAL_MAX)) : undefined,
         showFollowers: user.showFollowers,
         showFollowing: user.showFollowing,
         showFriends: user.showFriends,
@@ -3555,9 +3622,11 @@ export async function createServerInstance() {
         readingFullscreen: user.readingFullscreen,
         autoSaveEnabled: user.autoSaveEnabled,
         confirmDeleteStory: user.confirmDeleteStory,
-        // Vitrine : 3 emplacements max, champs bornes (id, titre, palier).
+        // Vitrine : 3 emplacements max, champs bornes (id, titre, palier). Une
+        // legende n'y figure que si elle est REELLEMENT obtenue.
         showcase: user.showcase === undefined ? undefined : (Array.isArray(user.showcase)
-          ? user.showcase.slice(0, 3).filter((x: any) => x && typeof x.id === 'string').map((x: any) => ({
+          ? user.showcase.slice(0, 3).filter((x: any) => x && typeof x.id === 'string'
+            && (!x.id.startsWith('l_') || ownedLegendIds.has(x.id.slice(2)))).map((x: any) => ({
               id: String(x.id).slice(0, 64),
               title: typeof x.title === 'string' ? x.title.slice(0, 120) : '',
               tier: ['bronze', 'silver', 'gold'].includes(x.tier) ? x.tier : null,
@@ -4270,12 +4339,12 @@ export async function createServerInstance() {
           const rows = await prisma.chapter.findMany({ where: { id: { in: stale.map((c: any) => c.id) } }, select: { id: true, content: true, updatedAt: true } });
           rows.forEach((r) => chapterStatsCache.set(r.id, chapterStamp(r), chapterTextStats(r.content)));
         }
-        return res.json(visible.map((s: any) => serializeStory({
+        return res.json(visible.map((s: any) => anonymizeStoryLikers(serializeStory({
           ...s,
           chapters: (s.chapters || []).map((c: any) => ({ ...c, ...(chapterStatsCache.get(c.id, chapterStamp(c)) || {}) })),
-        })));
+        }), requester)));
       }
-      res.json(visible.map((s) => serializeStory(s)));
+      res.json(visible.map((s) => anonymizeStoryLikers(serializeStory(s), requester)));
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Erreur lors du chargement des histoires' });
@@ -4296,7 +4365,7 @@ export async function createServerInstance() {
       if (story.status !== 'PUBLIE' && !isOwner && !isAdmin) {
         return res.status(404).json({ error: 'Récit non trouvé' });
       }
-      res.json(serializeStory(filterDraftChapters(story, requester?.id, isAdmin)));
+      res.json(anonymizeStoryLikers(serializeStory(filterDraftChapters(story, requester?.id, isAdmin)), requester));
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Erreur lors du chargement du récit' });
@@ -4311,6 +4380,23 @@ export async function createServerInstance() {
     (typeof body.title === 'string' && body.title !== existing.title)
     || (typeof body.content === 'string' && sanitizeStoredHtml(body.content) !== existing.content);
 
+  // Champs annexes d'un recit : tailles bornees (ces donnees sont servies a
+  // TOUS les lecteurs). Une image deja en base n'est pas revalidee.
+  const storyFieldsError = (story: any, existing?: { cover: string | null; bannerImage: string | null } | null): string | null => {
+    for (const key of ['cover', 'bannerImage'] as const) {
+      const v = story[key];
+      if (typeof v === 'string' && v.length > STORY_IMAGE_MAX && v !== (existing?.[key] || '')) return 'Image trop lourde (900 Ko maximum).';
+    }
+    for (const key of ['category', 'ambiance', 'format'] as const) {
+      if (typeof story[key] === 'string' && story[key].length > 80) return 'Champ trop long.';
+    }
+    if (story.tags !== undefined) {
+      if (!Array.isArray(story.tags) || story.tags.length > 20 || story.tags.some((t: unknown) => typeof t !== 'string' || t.length > 40)) return 'Mots-cles invalides (20 maximum, 40 caracteres chacun).';
+    }
+    if (story.id !== undefined && story.id !== null && (typeof story.id !== 'string' || !/^[A-Za-z0-9_-]{6,64}$/.test(story.id))) return 'Identifiant invalide.';
+    return null;
+  };
+
   app.post('/api/stories', requireAuth, contentLimiter, async (req: any, res) => {
     try {
       const story = req.body;
@@ -4322,6 +4408,8 @@ export async function createServerInstance() {
       // conserver la compatibilité, tandis que la liste complète est
       // sérialisée dans `genres`.
       if (story.license !== undefined && !parseStoryLicense(story.license)) return res.status(400).json({ error: 'Licence inconnue.' });
+      const fieldsErr = storyFieldsError(story);
+      if (fieldsErr) return res.status(400).json({ error: fieldsErr });
       const genresList = (Array.isArray(story.genres) && story.genres.length
         ? story.genres
         : (story.genre ? [story.genre] : []))
@@ -4375,6 +4463,8 @@ export async function createServerInstance() {
         return res.status(400).json({ error: 'Titre (max 300) ou description (max 8000) trop long.' });
       }
       if (story.license !== undefined && !parseStoryLicense(story.license)) return res.status(400).json({ error: 'Licence inconnue.' });
+      const fieldsErr = storyFieldsError({ ...story, id: undefined }, existing);
+      if (fieldsErr) return res.status(400).json({ error: fieldsErr });
       const genresUpdate = Array.isArray(story.genres)
         ? story.genres.filter((g: unknown): g is string => typeof g === 'string' && g.trim().length > 0)
         : null;
@@ -4617,27 +4707,45 @@ export async function createServerInstance() {
   // PUBLICATION PROGRAMMEE : chaque minute, publie les chapitres arrives a
   // echeance (XP + abonnes prevenus, comme une publication manuelle). Si le
   // serveur dormait, le rattrapage se fait des son reveil.
+  // Garde de re-entree : un passage a la fois (reveil du serveur + minuterie).
+  let schedulingRunning = false;
   const runScheduledPublishing = async () => {
+    if (schedulingRunning) return;
+    schedulingRunning = true;
     try {
       const due = await prisma.chapter.findMany({
         where: { isPublished: false, scheduledAt: { lte: new Date() } },
         include: { story: true },
+        orderBy: { scheduledAt: 'asc' },
         take: 50,
       });
+      let published = 0;
       for (const ch of due) {
-        const updated = await prisma.chapter.update({
-          where: { id: ch.id },
-          data: { isPublished: true, scheduledAt: null, publishedAt: ch.publishedAt ?? new Date() },
-        });
-        await recomputeCertification(ch.story.authorId).catch(() => {});
-        if (!ch.publishedAt) {
-          awardXp(ch.story.authorId, 'author', XP.publishChapter).catch(() => {});
-          notifyFollowersNewChapter(ch.story, updated).catch(() => {});
+        try {
+          // Reservation ATOMIQUE : seul le passage qui bascule le chapitre le publie
+          // (plusieurs instances / clic manuel concurrent : jamais de doublon).
+          const claimed = await prisma.chapter.updateMany({
+            where: { id: ch.id, isPublished: false, scheduledAt: { not: null } },
+            data: { isPublished: true, scheduledAt: null, publishedAt: ch.publishedAt ?? new Date() },
+          });
+          if (claimed.count !== 1) continue;
+          published += 1;
+          await recomputeCertification(ch.story.authorId).catch((e) => console.warn('[SCHEDULE] certification', e?.message || e));
+          if (!ch.publishedAt) {
+            const updated = await prisma.chapter.findUnique({ where: { id: ch.id } });
+            awardXp(ch.story.authorId, 'author', XP.publishChapter).catch((e) => console.warn('[SCHEDULE] xp', e?.message || e));
+            if (updated) notifyFollowersNewChapter(ch.story, updated).catch((e) => console.warn('[SCHEDULE] notif', e?.message || e));
+          }
+        } catch (e) {
+          // Un chapitre en erreur (supprime entre-temps...) ne bloque pas les suivants.
+          console.warn('[SCHEDULE] chapitre', ch.id, (e as any)?.message || e);
         }
       }
-      if (due.length) console.log(`[SCHEDULE] chapitres publies : ${due.length}`);
+      if (published) console.log(`[SCHEDULE] chapitres publies : ${published}`);
     } catch (e) {
       console.warn('[SCHEDULE] publication programmee echouee :', (e as any)?.message || e);
+    } finally {
+      schedulingRunning = false;
     }
   };
   if (process.env.NODE_ENV !== 'test') {
@@ -5026,6 +5134,10 @@ export async function createServerInstance() {
 
   // In-memory anti-spam rate limiter
   const lastMessageTimes = new Map<string, number>();
+  setInterval(() => {
+    const cutoff = Date.now() - 60 * 60_000;
+    for (const [k, t] of lastMessageTimes) if (t < cutoff) lastMessageTimes.delete(k);
+  }, 15 * 60_000).unref?.();
 
   // Conversations & Messages
   // Verrou par paire de participants : plusieurs taps rapides sur « Message »
@@ -6906,8 +7018,9 @@ export async function createServerInstance() {
     res.status(204).end();
   });
 
-  app.get('/api/stories/:id/likes', async (req, res) => {
-    const likes = await prisma.storyLike.findMany({ where: { storyId: req.params.id }, include: { user: { select: SAFE_USER_SELECT } }, orderBy: { createdAt: 'desc' }, ...socialListPage(req) });
+  // Qui a aime : membres connectes uniquement, profils prives exclus.
+  app.get('/api/stories/:id/likes', requireAuth, async (req: any, res) => {
+    const likes = await prisma.storyLike.findMany({ where: { storyId: req.params.id, user: { privateProfile: false } }, include: { user: { select: SAFE_USER_SELECT } }, orderBy: { createdAt: 'desc' }, ...socialListPage(req) });
     res.json(likes.map((l: any) => serializeUser(l.user)));
   });
 
@@ -7334,12 +7447,18 @@ export async function createServerInstance() {
     try {
       const u = await prisma.user.findUnique({
         where: { id: req.params.id },
-        select: { legendaryUnlocks: true, legendFlairEnabled: true },
+        select: { legendaryUnlocks: true, legendFlairEnabled: true, privateProfile: true, showPalmares: true },
       });
       if (!u) return res.status(404).json({ error: 'Utilisateur introuvable.' });
-      const legendaries = await withRarity(publicProjection(migrateUnlocks(readUnlockMap(u.legendaryUnlocks)).unlocks));
+      const all = publicProjection(migrateUnlocks(readUnlockMap(u.legendaryUnlocks)).unlocks);
+      const self = req.user.id === req.params.id || isAdminUser(req.user);
+      // Confidentialite : profil prive, palmares masque ou blocage -> liste vide
+      // (l'effet dore reste, il est visible partout ou apparait le pseudo).
+      const hidden = !self && (u.privateProfile === true || u.showPalmares === false || await isBlockedPair(req.user.id, req.params.id));
+      const legendaries = hidden ? [] : await withRarity(all);
+      const flair = all.length > 0 && u.legendFlairEnabled !== false;
       // flair : cadre dore + nom en or (au moins une legende ET effet active).
-      res.json({ legendaries, flair: legendaries.length > 0 && u.legendFlairEnabled !== false });
+      res.json({ legendaries, flair });
     } catch (error) {
       console.error('[LEGENDARY:public]', error);
       res.status(500).json({ error: 'Erreur lors de la lecture des legendes.' });

@@ -399,6 +399,8 @@ const user = freshViewedUser || freshCurrentUser;
 
   const [activeSubTab, setActiveSubTab] = useState<'writings' | 'favorites'>('writings');
   const [isEditingBio, setIsEditingBio] = useState(false);
+  const isEditingBioRef = useRef(false);
+  isEditingBioRef.current = isEditingBio;
   const [bioText, setBioText] = useState(user.bio);
   const [selectedGenre, setSelectedGenre] = useState(GENRES[0]);
   const [isBannerPickerOpen, setIsBannerPickerOpen] = useState(false);
@@ -699,7 +701,8 @@ const user = freshViewedUser || freshCurrentUser;
 
   // Keep state updated, when viewed user or bio changes
   React.useEffect(() => {
-    setBioText(user.bio);
+    // Ne jamais ecraser une bio en cours de saisie (mise a jour en arriere-plan).
+    if (!isEditingBioRef.current) setBioText(user.bio);
     setProfileBanner(user.banner || (isOwnProfile ? getSafeProfileBanner(user.id) : DEFAULT_BANNER));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user.id, user.bio, user.banner]);
@@ -722,16 +725,21 @@ const user = freshViewedUser || freshCurrentUser;
   const [animatingStory, setAnimatingStory] = useState<Story | null>(null);
   const [isBookOpening, setIsBookOpening] = useState(false);
 
+  // Minuteries de l'animation : annulees si l'ecran est quitte (sinon le livre
+  // s'ouvrait 1 s apres un retour arriere).
+  const bookTimersRef = useRef<number[]>([]);
+  useEffect(() => () => { bookTimersRef.current.forEach((id) => window.clearTimeout(id)); }, []);
   const triggerBookOpenAnimation = (story: Story) => {
+    if (animatingStory) return; // double toucher : une seule ouverture
     setAnimatingStory(story);
     setIsBookOpening(false);
     // Small delay to trigger 3D perspective rotation
-    setTimeout(() => {
+    bookTimersRef.current.push(window.setTimeout(() => {
       setIsBookOpening(true);
-    }, 50);
+    }, 50));
 
     // Swap to detail or reading view after the 3D book has elegantly opened
-    setTimeout(() => {
+    bookTimersRef.current.push(window.setTimeout(() => {
       if (story.authorId === currentUser.id) {
         setSelectedStoryToManage(story);
       } else {
@@ -739,7 +747,8 @@ const user = freshViewedUser || freshCurrentUser;
       }
       setAnimatingStory(null);
       setIsBookOpening(false);
-    }, 1200);
+      bookTimersRef.current = [];
+    }, 1200));
   };
 
   const [storyToDelete, setStoryToDelete] = useState<Story | null>(null);
@@ -748,15 +757,14 @@ const user = freshViewedUser || freshCurrentUser;
   // Calcules une seule fois par changement d'entree (et non a chaque rendu).
   const myTrophies = useMemo(() => {
     const uStats = statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id), authorActivity);
-    const list = computeTrophies(uStats, currentUser.role === 'Administrateur');
-    markTrophiesSeen(currentUser.id, list);
-    return list;
+    return computeTrophies(uStats, currentUser.role === 'Administrateur');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser.id, currentUser.role, currentUser.username, stories, authorActivity, i18n.language]);
   // Legendes DEBLOQUEES du compte : elles aussi peuvent aller en vitrine.
   const [myLegends, setMyLegends] = useState<Array<{ id: string; title: string; tier: null; desc: string; legend: true; icon?: string }>>([]);
   useEffect(() => {
     let cancelled = false;
+    setMyLegends([]); // changement de compte : jamais les legendes de l'ancien
     fetch('/api/me/legendary', { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : []))
       .then((data: unknown) => {
@@ -776,7 +784,8 @@ const user = freshViewedUser || freshCurrentUser;
   // Trophee de vitrine ouvert par un visiteur (detail + description).
   const [openedShowcase, setOpenedShowcase] = useState<{ title: string; desc: string; tier: TrophyTier | null; legend: boolean; art?: string } | null>(null);
   useEffect(() => {
-    if (isOwnProfile) { setViewedLegends(null); return; }
+    setViewedLegends(null); // profil suivant : on n'affiche pas les legendes du precedent
+    if (isOwnProfile) return;
     let cancelled = false;
     fetch(`/api/users/${encodeURIComponent(user.id)}/legendary`, { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : null))
@@ -788,6 +797,8 @@ const user = freshViewedUser || freshCurrentUser;
   }, [isOwnProfile, user.id]);
   // Nom en or + cadre dore : statut mis en cache (affiche des le 1er rendu).
   const legendFlair = useLegendFlair(user.id);
+  // Ce qui est affiche ne sera plus annonce comme « nouveau » (effet, pas rendu).
+  useEffect(() => { markTrophiesSeen(currentUser.id, myTrophies); }, [currentUser.id, myTrophies]);
   const unlockedTrophies = useMemo(() => myTrophies.filter((t) => t.tier !== null), [myTrophies]);
   type ShowcaseOption = { id: string; title: string; tier: TrophyTier | null; desc: string; legend?: true; icon?: string };
   const showcaseOptions: ShowcaseOption[] = useMemo(() => [...myLegends, ...unlockedTrophies], [myLegends, unlockedTrophies]);
