@@ -1,7 +1,7 @@
 import type { AppTab } from './types';
 import type { TFunction } from 'i18next';
 import React, { useState, useEffect } from 'react';
-import { parseRecitId, parseGroupCode } from './deepLinks';
+import { parseRecitId, parseGroupCode, parseProfileId } from './deepLinks';
 import { Story, type User, type ReadingGroup } from '../types';
 
 export interface UseDeepLinksDeps {
@@ -14,9 +14,10 @@ export interface UseDeepLinksDeps {
   t: TFunction<"app", undefined>;
   normalizeFetchedStory: (story: Story) => Story;
   setGroups: React.Dispatch<React.SetStateAction<ReadingGroup[]>>;
+  handleViewUserProfile?: (userId: string) => void;
 }
 
-export function useDeepLinks({ isAuthenticated, currentUser, stories, setActiveTab, handleSelectStoryForReading, authHeaders, t, normalizeFetchedStory, setGroups }: UseDeepLinksDeps) {
+export function useDeepLinks({ isAuthenticated, currentUser, stories, setActiveTab, handleSelectStoryForReading, authHeaders, t, normalizeFetchedStory, setGroups, handleViewUserProfile }: UseDeepLinksDeps) {
   // Lien profond de partage : `/r/<id>` (ou `?recit=`) ouvre directement le récit.
   // On attend que les récits soient chargés, puis on consomme une seule fois.
   // `deepLinkNonce` permet de re-declencher quand un lien arrive a chaud (App Link
@@ -54,6 +55,23 @@ export function useDeepLinks({ isAuthenticated, currentUser, stories, setActiveT
       /* history indisponible */
     }
   }, [isAuthenticated, currentUser, stories, deepLinkNonce]);
+
+  // Lien profond de PROFIL : `/u/<id>` ouvre le profil du membre.
+  const profileLinkConsumedRef = React.useRef(false);
+  useEffect(() => {
+    if (profileLinkConsumedRef.current) return;
+    if (!isAuthenticated || !currentUser || !handleViewUserProfile) return;
+    const profileId = parseProfileId(window.location.href);
+    if (!profileId) return;
+    profileLinkConsumedRef.current = true;
+    handleViewUserProfile(profileId);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('profil');
+      if (/^\/u\//.test(url.pathname)) url.pathname = '/';
+      window.history.replaceState({}, '', url.toString());
+    } catch { /* history indisponible */ }
+  }, [isAuthenticated, currentUser, deepLinkNonce]);
 
   // Lien profond d'invitation a un GROUPE : `?joingroup=<code>` -> rejoint (ou
   // depose une demande si l'approbation manuelle est active).
@@ -100,13 +118,14 @@ export function useDeepLinks({ isAuthenticated, currentUser, stories, setActiveT
       try {
         const { App: CapApp } = await import('@capacitor/app');
         const sub = await CapApp.addListener('appUrlOpen', (data: { url: string }) => {
-          if (!parseRecitId(data.url) && !parseGroupCode(data.url)) return;
+          if (!parseRecitId(data.url) && !parseGroupCode(data.url) && !parseProfileId(data.url)) return;
           try {
             const u = new URL(data.url);
             window.history.replaceState({}, '', (u.pathname || '/') + (u.search || ''));
           } catch { /* ignore */ }
           deepLinkConsumedRef.current = false;
           joinGroupConsumedRef.current = false;
+          profileLinkConsumedRef.current = false;
           setDeepLinkNonce((n) => n + 1);
         });
         remove = () => { try { sub.remove(); } catch { /* ignore */ } };

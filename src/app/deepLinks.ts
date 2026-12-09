@@ -17,3 +17,13 @@ export function parseGroupCode(href: string): string | null {
   } catch { /* ignore */ }
   return null;
 }
+
+/** Id de PROFIL depuis un lien partage : `/u/<id>` (ou `?profil=<id>`). */
+export function parseProfileId(href: string): string | null {
+  try {
+    const u = new URL(href, 'https://x');
+    const q = u.searchParams.get('profil'); if (q) return q;
+    const m = u.pathname.match(/^\/u\/([^/?#]+)/); if (m) return decodeURIComponent(m[1]);
+  } catch { /* ignore */ }
+  return null;
+}

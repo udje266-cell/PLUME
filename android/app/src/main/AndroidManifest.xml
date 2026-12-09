@@ -35,6 +35,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="plume-app-fudd.onrender.com" android:pathPrefix="/r" />
                 <data android:scheme="https" android:host="plume-app-fudd.onrender.com" android:pathPrefix="/g" />
+                <data android:scheme="https" android:host="plume-app-fudd.onrender.com" android:pathPrefix="/u" />
             </intent-filter>
         </activity>
 

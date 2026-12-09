@@ -48,6 +48,11 @@ export function storyShareUrl(storyId: string): string {
   return `${appBaseUrl()}/r/${encodeURIComponent(storyId)}`;
 }
 
+/** Lien profond vers un PROFIL (`/u/<id>`), App-Links-compatible. */
+export function profileShareUrl(userId: string): string {
+  return `${appBaseUrl()}/u/${encodeURIComponent(userId)}`;
+}
+
 /** Lien d'invitation réel vers un groupe (`/g/<code>`), App-Links-compatible. */
 export function groupInviteUrl(code: string): string {
   return `${appBaseUrl()}/g/${encodeURIComponent(code)}`;

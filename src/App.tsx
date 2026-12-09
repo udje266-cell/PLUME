@@ -175,7 +175,7 @@ export default function App() {
 
   const { openChatFromPush } = usePushNavigation({ setActiveTab, setActiveConversationId, setSelectedStoryForReading, isAuthenticated, currentUser });
 
-  useDeepLinks({ isAuthenticated, currentUser, stories, setActiveTab, handleSelectStoryForReading: (...a: Parameters<typeof handleSelectStoryForReading>) => handleSelectStoryForReading(...a), authHeaders, t, normalizeFetchedStory, setGroups });
+  useDeepLinks({ isAuthenticated, currentUser, stories, setActiveTab, handleSelectStoryForReading: (...a: Parameters<typeof handleSelectStoryForReading>) => handleSelectStoryForReading(...a), authHeaders, t, normalizeFetchedStory, setGroups, handleViewUserProfile: (id: string) => handleViewUserProfile(id) });
 
   useFriendsRefresh({ activeTab, isAuthenticated, authHeaders, setServerFriendIds });
 
