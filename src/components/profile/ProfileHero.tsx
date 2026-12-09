@@ -102,7 +102,7 @@ export default function ProfileHero(props: Props) {
         <div aria-hidden className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-b from-transparent via-[#FAF8FD]/60 to-[#FAF8FD] dark:via-[#14100D]/65 dark:to-[#14100D]" />
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between p-3">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between p-3" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
           {isOwnProfile ? (
             <button id="profile-hero-edit" type="button" onClick={props.onEditProfile} className={ROUND_BTN} aria-label={t('header.editProfile')} title={t('header.editProfile')}>
               <Edit className="h-[18px] w-[18px]" />

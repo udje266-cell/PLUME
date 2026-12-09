@@ -186,6 +186,8 @@ export default function MainNavigation({
       {/* TOP ACTIONS APP HEADER — fond OPAQUE qui remonte jusqu'en haut de
           l'ecran (integre la barre systeme) : un seul bloc continu avec le corps,
           sans bande separee ni transparence qui se superpose. */}
+      {/* Profil : page immersive (banniere jusqu'en haut), sans en-tete. */}
+      {activeTab !== 'profile' && (<>
       <header className="relative w-full bg-[#FAF8FD] dark:bg-[#14100D] transition-colors pb-1 px-[18px]" style={{ paddingTop: 'calc(0.375rem + env(safe-area-inset-top))' }}>
         <div className="flex items-center justify-between">
           
@@ -341,6 +343,7 @@ export default function MainNavigation({
 
         </div>
       </header>
+      </>)}
 
       {/* STICKY BOTTOM TAB NAVIGATION BAR (Écrire centré et surélevé) */}
       <nav id="plume-bottom-nav" className="fixed md:absolute lg:hidden bottom-0 inset-x-0 bg-[#FAF8FD] dark:bg-[#14100D] border-t border-[#ECE7F3] dark:border-[#3A2F27] pb-3 pt-2 px-1.5 z-40 shadow-[0_-4px_20px_rgba(124,58,237,0.06)] transition-colors" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
