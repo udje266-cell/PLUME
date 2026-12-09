@@ -270,3 +270,11 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 .font-serif { letter-spacing: -0.02em; }
 .plume-hand { font-family: "Caveat", cursive; font-weight: 600; }
 .plume-ink-shadow { box-shadow: 4px 4px 0 #241A14; border: 1.5px solid #241A14; }
+
+/* Barres de defilement masquees (carrousels, listes horizontales) : le geste suffit. */
+.scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; width: 0; height: 0; }
+@media (pointer: coarse) {
+  * { scrollbar-width: none; }
+  ::-webkit-scrollbar { display: none; width: 0; height: 0; }
+}

@@ -4,6 +4,27 @@ import { ArrowLeft, Edit, Image as ImageIcon, Lock, Menu, MoreHorizontal, Share2
 import type { User } from '../../types';
 import { formatCount } from '../../i18n/format';
 
+/** Nom sur UNE ligne : la taille de police diminue jusqu'a tenir (puis « … »). */
+function FitOneLine({ text, max, min }: { text: string; max: number; min: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [size, setSize] = useState(max);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      let s = max;
+      el.style.fontSize = `${s}px`;
+      while (s > min && el.scrollWidth > el.clientWidth) { s -= 1; el.style.fontSize = `${s}px`; }
+      setSize(s);
+    };
+    fit();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    ro?.observe(el.parentElement ?? el);
+    return () => ro?.disconnect();
+  }, [text, max, min]);
+  return <span ref={ref} className="block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap" style={{ fontSize: size }}>{text}</span>;
+}
+
 export type HeroCountKind = 'following' | 'followers' | 'friends' | 'mentions';
 
 export interface HeroCounts {
@@ -76,7 +97,7 @@ export default function ProfileHero(props: Props) {
   return (
     <header className="relative select-none">
       {/* Banniere pleine largeur, fondue dans le fond de page. */}
-      <div className="relative -mx-4 -mt-2 h-52 overflow-hidden sm:-mx-6 sm:h-64">
+      <div className="relative -mx-4 -mt-2 aspect-[16/9] overflow-hidden sm:-mx-6">
         <img src={props.banner} alt={t('banner.alt')} className="h-full w-full object-cover" onError={props.onBannerError} />
         <div aria-hidden className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-b from-transparent via-[#FAF8FD]/60 to-[#FAF8FD] dark:via-[#14100D]/65 dark:to-[#14100D]" />
@@ -127,8 +148,8 @@ export default function ProfileHero(props: Props) {
       {/* Identite : nom a gauche, avatar a droite qui chevauche la banniere. */}
       <div className="relative z-10 -mt-14 flex items-end gap-3">
         <div className="min-w-0 flex-1 pb-1">
-          <h1 className="flex flex-wrap items-center gap-1.5 break-words font-serif text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA] sm:text-[34px]">
-            <span className="min-w-0 break-all">{user.username}</span>
+          <h1 className="flex min-w-0 flex-nowrap items-center gap-1.5 font-serif font-extrabold leading-[1.1] tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">
+            <FitOneLine text={user.username} max={34} min={14} />
             {props.verifiedBadge}
           </h1>
           <p className="mt-0.5 truncate text-[15px] font-medium text-[#8A7A6A] dark:text-[#A89A88]" dir="ltr">@{props.handle}</p>

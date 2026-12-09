@@ -328,11 +328,11 @@ export default function HomeView({
           const full = t(`greeting.${GREETING_KEYS[greeting.message] ?? 'evening'}`, { name: firstName });
           const at = firstName ? full.indexOf(firstName) : -1;
           return (
-            <p className="plume-hand -rotate-2 origin-left rtl:origin-right text-[24px] leading-none text-[#241A14] dark:text-white">
+            <p className="plume-hand -rotate-2 origin-left rtl:origin-right text-[24px] leading-none text-[#241A14] dark:text-white flex min-w-0 whitespace-nowrap">
               {at < 0 ? full : (<>
-                {full.slice(0, at)}
-                <span className="text-[#7C3AED] dark:text-[#B9A2F1]">{firstName}</span>
-                {full.slice(at + firstName.length)}
+                <span className="shrink-0 whitespace-pre">{full.slice(0, at)}</span>
+                <span className="min-w-0 overflow-hidden text-ellipsis text-[#7C3AED] dark:text-[#B9A2F1]">{firstName}</span>
+                <span className="shrink-0 whitespace-pre">{full.slice(at + firstName.length)}</span>
               </>)}
             </p>
           );
@@ -466,9 +466,7 @@ export default function HomeView({
 
         <section aria-label={t('forYou.title')}>
           {sectionHead(t('forYou.title'), () => onOpenLibrary?.())}
-          <div aria-label={t('forYou.filterByGenre')} className="-mx-[18px] mb-3 flex gap-2 overflow-x-auto px-[18px] pb-1 scrollbar-none sm:mx-0 sm:px-0">
-            {genres.map(genre => <button key={genre} aria-pressed={genreFilter === genre} onClick={() => setGenreFilter(genre)} className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold transition ${genreFilter === genre ? 'bg-[#7C3AED] text-white dark:bg-[#B9A2F1] dark:text-[#14100D]' : 'bg-[#F3EFF9] text-[#6B5A48] hover:bg-[#EBE4FB] dark:bg-[#1E1814] dark:text-[#B8A992]'}`}>{genre === ALL_GENRES ? t('forYou.all') : labelGenre(genre)}</button>)}
-          </div>
+          {/* Filtres par genre retires de l'accueil (demande produit). */}
           {visibleBooks.length ? bookGrid(visibleBooks) : isLoading ? <BookGridSkeleton label={t('forYou.loading')} /> : <div className="rounded-[20px] bg-[#F3EFF9] p-6 text-center text-[14px] text-[#6B5A48] dark:bg-[#1E1814] dark:text-[#B8A992]">{publishedStories.length ? t('forYou.emptyGenre') : t('forYou.emptyAll')}</div>}
         </section>
 
