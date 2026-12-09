@@ -82,19 +82,30 @@ export function Nameplate({ plate }: { plate: string | null | undefined }) {
   );
 }
 
-type FxSpot = { t: 'glow' | 'book' | 'zzz' | 'spark'; x: number; y: number; s?: number };
+type FxSpot = { t: 'glow' | 'book' | 'zzz' | 'spark' | 'eye' | 'owleye'; x: number; y: number; s?: number; rot?: number };
+/** Morceau de l'illustration decoupe puis anime (queue, personnage qui glisse...). */
+interface MovingPart {
+  /** Polygone en % de l'image. */
+  poly: string;
+  /** Point de pivot (% de l'image). */
+  origin: string;
+  anim: 'wag';
+}
 interface ImageFrame {
   /** Centre et rayon du trou (fractions de la largeur de l'image). */
   cx: number; cy: number; r: number;
   /** Points animes poses sur l'illustration. */
   fx: FxSpot[];
+  part?: MovingPart;
+  /** Tout le decor glisse doucement autour du rond (le cercle reste en place). */
+  sway?: boolean;
 }
 
 /** Decorations ILLUSTREES (public/cosmetics/frames/<id>.webp) + animations. */
 export const IMAGE_FRAMES: Record<string, ImageFrame> = {
   frame_owl: { cx: 0.493, cy: 0.530, r: 0.272, fx: [
     { t: 'glow', x: 0.17, y: 0.47, s: 0.13 }, { t: 'glow', x: 0.86, y: 0.55, s: 0.08 }, { t: 'glow', x: 0.74, y: 0.10, s: 0.10 },
-    { t: 'book', x: 0.48, y: 0.79 }, { t: 'zzz', x: 0.52, y: 0.05 },
+    { t: 'book', x: 0.48, y: 0.79 }, { t: 'owleye', x: 0.449, y: 0.100, s: 0.062, rot: -8 }, { t: 'owleye', x: 0.523, y: 0.080, s: 0.062, rot: -14 },
     { t: 'spark', x: 0.30, y: 0.12 }, { t: 'spark', x: 0.93, y: 0.30 }, { t: 'spark', x: 0.06, y: 0.70 }, { t: 'spark', x: 0.67, y: 0.72 },
   ] },
   frame_library: { cx: 0.493, cy: 0.467, r: 0.322, fx: [
@@ -105,9 +116,9 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
   ] },
   frame_dragon: { cx: 0.507, cy: 0.515, r: 0.278, fx: [
     { t: 'glow', x: 0.17, y: 0.43, s: 0.12 }, { t: 'glow', x: 0.14, y: 0.75, s: 0.07 },
-    { t: 'book', x: 0.48, y: 0.77 }, { t: 'zzz', x: 0.32, y: 0.10 },
+    { t: 'book', x: 0.48, y: 0.77 }, { t: 'eye', x: 0.381, y: 0.163, s: 0.042, rot: -32 },
     { t: 'spark', x: 0.70, y: 0.06 }, { t: 'spark', x: 0.88, y: 0.38 }, { t: 'spark', x: 0.24, y: 0.55 }, { t: 'spark', x: 0.72, y: 0.70 },
-  ] },
+  ], part: { poly: '72% 31%, 80% 31%, 80% 41%, 76% 44%, 66% 44%, 66% 37%', origin: '78% 33%', anim: 'wag' } },
   frame_cat: { cx: 0.474, cy: 0.518, r: 0.262, fx: [
     { t: 'glow', x: 0.15, y: 0.49, s: 0.12 }, { t: 'glow', x: 0.17, y: 0.69, s: 0.09 }, { t: 'glow', x: 0.78, y: 0.50, s: 0.06 },
     { t: 'book', x: 0.47, y: 0.78 }, { t: 'zzz', x: 0.40, y: 0.11 },
@@ -117,8 +128,19 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
     { t: 'glow', x: 0.15, y: 0.36, s: 0.10 }, { t: 'glow', x: 0.17, y: 0.73, s: 0.09 },
     { t: 'book', x: 0.45, y: 0.85 }, { t: 'zzz', x: 0.40, y: 0.12 },
     { t: 'spark', x: 0.54, y: 0.30 }, { t: 'spark', x: 0.93, y: 0.52 }, { t: 'spark', x: 0.07, y: 0.62 }, { t: 'spark', x: 0.70, y: 0.88 },
-  ] },
+  ], sway: true },
 };
+
+/** Masque qui retire du dessin de base la zone animee (evite le double). */
+function partHoleMask(poly: string): React.CSSProperties {
+  const pts = poly.split(',').map((p) => p.trim().replace(/%/g, '').split(/\s+/).join(',')).join(' ');
+  const svg = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><polygon points='${pts}'/></svg>`)}")`;
+  return {
+    WebkitMaskImage: `${svg}, linear-gradient(#000,#000)`, maskImage: `${svg}, linear-gradient(#000,#000)`,
+    WebkitMaskSize: '100% 100%', maskSize: '100% 100%',
+    WebkitMaskComposite: 'xor', maskComposite: 'exclude',
+  } as React.CSSProperties;
+}
 
 function FxLayer({ fx }: { fx: FxSpot[] }) {
   return (
@@ -126,6 +148,8 @@ function FxLayer({ fx }: { fx: FxSpot[] }) {
       {fx.map((f, i) => {
         const pos: React.CSSProperties = { left: `${f.x * 100}%`, top: `${f.y * 100}%`, animationDelay: `${-i * 0.37}s` };
         if (f.t === 'glow') return <span key={i} className="plume-dfx-glow" style={{ ...pos, width: `${(f.s || 0.1) * 100}%`, height: `${(f.s || 0.1) * 100}%` }} />;
+        if (f.t === 'eye') return <span key={i} className="plume-dfx-eye" style={{ ...pos, width: `${(f.s || 0.04) * 100}%`, height: `${(f.s || 0.04) * 55}%`, rotate: `${f.rot || 0}deg` }}><i /></span>;
+        if (f.t === 'owleye') return <span key={i} className="plume-dfx-owleye" style={{ ...pos, width: `${(f.s || 0.06) * 100}%`, height: `${(f.s || 0.06) * 70}%`, rotate: `${f.rot || 0}deg` }}><i /></span>;
         if (f.t === 'spark') return <span key={i} className="plume-dfx-spark" style={pos}>✦</span>;
         if (f.t === 'zzz') return (
           <span key={i} className="plume-dfx-zzz" style={pos}>
@@ -152,10 +176,21 @@ export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
     return (
       <span
         aria-hidden="true"
-        className="plume-image-frame pointer-events-none absolute z-10"
-        style={{ width: `${size}%`, height: `${size}%`, left: `${50 - img.cx * size}%`, top: `${50 - img.cy * size}%` }}
+        className={`plume-image-frame pointer-events-none absolute z-10${img.sway ? ' plume-dpart-slide' : ''}`}
+        style={{ width: `${size}%`, height: `${size}%`, left: `${50 - img.cx * size}%`, top: `${50 - img.cy * size}%`, transformOrigin: `${img.cx * 100}% ${img.cy * 100}%` }}
       >
-        <img src={`/cosmetics/frames/${frame}.webp`} alt="" draggable={false} className="plume-avatar-frame absolute inset-0 w-full h-full" />
+        <img
+          src={`/cosmetics/frames/${frame}.webp`} alt="" draggable={false}
+          className="plume-avatar-frame absolute inset-0 w-full h-full"
+          style={img.part ? partHoleMask(img.part.poly) : undefined}
+        />
+        {img.part && (
+          <img
+            src={`/cosmetics/frames/${frame}.webp`} alt="" draggable={false}
+            className={`plume-avatar-frame plume-dpart-${img.part.anim} absolute inset-0 w-full h-full`}
+            style={{ clipPath: `polygon(${img.part.poly})`, transformOrigin: img.part.origin }}
+          />
+        )}
         <FxLayer fx={img.fx} />
       </span>
     );
