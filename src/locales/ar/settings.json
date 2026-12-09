@@ -442,8 +442,12 @@
         "flame": "شعلة الكاتب",
         "galaxy": "مجرّة الأنواع",
         "goldMedal": "بريق ذهبي",
-        "crown": "هالة أسطورية"
-      }
+        "crown": "هالة أسطورية",
+        "banner_forest": "غابة مسحورة",
+        "banner_ocean": "محيط ليلي",
+        "banner_golden_library": "مكتبة ذهبية"
+      },
+      "needShop": "متاحة في المتجر"
     }
   },
   "bug": {

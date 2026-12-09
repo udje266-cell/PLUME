@@ -217,7 +217,10 @@
       "green": "Grün",
       "rose": "Rosa",
       "slate": "Schiefer",
-      "graphite": "Graphit"
+      "graphite": "Graphit",
+      "parchment": "Altes Pergament",
+      "starry": "Sternennacht",
+      "washi": "Japanpapier"
     },
     "font": "Schrift",
     "layout": "Layout",
@@ -265,7 +268,8 @@
     "fontLarger": "Text vergrößern",
     "voiceGender": "Stimme",
     "voiceFemale": "Weiblich",
-    "voiceMale": "Männlich"
+    "voiceMale": "Männlich",
+    "themeInShop": "Im Shop erhältlich"
   },
   "narrator": {
     "button": "Sprecher: {{name}}",

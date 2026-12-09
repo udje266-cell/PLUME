@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AvatarFrame, ProfileEffect, NAME_COLOR_CLASS } from '../shop/CosmeticArt';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Edit, Image as ImageIcon, Lock, Menu, MoreHorizontal, Share2 } from 'lucide-react';
 import type { User } from '../../types';
@@ -62,6 +63,10 @@ interface Props {
   moreMenu?: React.ReactNode;
   /** Detenteur d'au moins une legende : cadre dore anime + nom en or. */
   isLegend?: boolean;
+  /** Cosmetiques de la boutique (cadre, effet sur la banniere, couleur du pseudo). */
+  frame?: string | null;
+  effect?: string | null;
+  nameColor?: string | null;
 }
 
 const ROUND_BTN =
@@ -145,13 +150,14 @@ export default function ProfileHero(props: Props) {
             )}
           </div>
         </div>
+        <ProfileEffect effect={props.effect} />
         {props.bannerOverlay}
       </div>
 
       {/* Identite : nom a gauche, avatar a droite qui chevauche la banniere. */}
       <div className="relative z-10 -mt-14 flex items-end gap-3">
         <div className="min-w-0 flex-1 pb-1">
-          <h1 className={`flex min-w-0 flex-nowrap items-center gap-1.5 font-serif font-extrabold leading-[1.1] tracking-[-0.03em] ${props.isLegend ? 'plume-legend-name' : 'text-[#241A14] dark:text-[#F1E8DA]'}`}>
+          <h1 className={`flex min-w-0 flex-nowrap items-center gap-1.5 font-serif font-extrabold leading-[1.1] tracking-[-0.03em] ${props.isLegend ? 'plume-legend-name' : (props.nameColor && NAME_COLOR_CLASS[props.nameColor]) || 'text-[#241A14] dark:text-[#F1E8DA]'}`}>
             <FitOneLine text={user.username} max={34} min={14} />
             {props.verifiedBadge}
           </h1>
@@ -159,8 +165,9 @@ export default function ProfileHero(props: Props) {
           {props.meta}
         </div>
         <div className="relative shrink-0">
-          <div className={`rounded-full p-1 ${props.isLegend ? 'plume-legend-ring' : 'bg-[#FAF8FD] shadow-[0_6px_24px_rgba(124,58,237,0.18)] dark:bg-[#14100D] dark:shadow-[0_6px_24px_rgba(0,0,0,0.5)]'}`}>
-            {props.isLegend ? <div className="rounded-full bg-[#FAF8FD] p-0.5 dark:bg-[#14100D]">{props.avatar}</div> : props.avatar}
+          <AvatarFrame frame={props.frame} />
+          <div className={`rounded-full p-1 ${props.isLegend && !props.frame ? 'plume-legend-ring' : 'bg-[#FAF8FD] shadow-[0_6px_24px_rgba(124,58,237,0.18)] dark:bg-[#14100D] dark:shadow-[0_6px_24px_rgba(0,0,0,0.5)]'}`}>
+            {props.isLegend && !props.frame ? <div className="rounded-full bg-[#FAF8FD] p-0.5 dark:bg-[#14100D]">{props.avatar}</div> : props.avatar}
           </div>
           {props.avatarAction}
         </div>

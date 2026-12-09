@@ -90,7 +90,7 @@ import {
 import { computeTrophies, describeShowcaseTrophy, markTrophiesSeen, tierLabel, type TrophyTier } from '../utils/trophies';
 import TrophyBoard from './trophies/TrophyBoard';
 import TrophyMedal from './trophies/TrophyMedal';
-import { useLegendFlair } from '../utils/legendFlair';
+import { useCosmetics } from '../utils/legendFlair';
 
 interface ProfileViewProps {
   currentUser: User;
@@ -797,7 +797,8 @@ const user = freshViewedUser || freshCurrentUser;
     return () => { cancelled = true; };
   }, [isOwnProfile, user.id]);
   // Nom en or + cadre dore : statut mis en cache (affiche des le 1er rendu).
-  const legendFlair = useLegendFlair(user.id);
+  const cosmetics = useCosmetics(user.id);
+  const legendFlair = cosmetics.flair;
   // Ce qui est affiche ne sera plus annonce comme « nouveau » (effet, pas rendu).
   useEffect(() => { markTrophiesSeen(currentUser.id, myTrophies); }, [currentUser.id, myTrophies]);
   const unlockedTrophies = useMemo(() => myTrophies.filter((t) => t.tier !== null), [myTrophies]);
@@ -1805,6 +1806,9 @@ const user = freshViewedUser || freshCurrentUser;
         handle={toHandle(user.username)}
         verifiedBadge={user.isVerified ? <VerifiedBadge size="md" /> : null}
         isLegend={legendFlair}
+        frame={cosmetics.frame}
+        effect={cosmetics.effect}
+        nameColor={cosmetics.nameColor}
         counts={{ following: followingCount, followers: followersCount, friends: friendsCount, likes: canSeeMentions ? totalLikes : null }}
         onCountClick={(kind) => setActiveUserListModal(kind)}
         avatar={<ProfileAvatar user={user} className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#EBE4FB] text-[#241A14]" />}

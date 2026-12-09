@@ -442,8 +442,12 @@
         "flame": "Flamme d'écrivain",
         "galaxy": "Galaxie des genres",
         "goldMedal": "Reflet d'or",
-        "crown": "Aura légendaire"
-      }
+        "crown": "Aura légendaire",
+        "banner_forest": "Forêt enchantée",
+        "banner_ocean": "Océan nocturne",
+        "banner_golden_library": "Bibliothèque dorée"
+      },
+      "needShop": "Disponible dans la boutique"
     }
   },
   "bug": {

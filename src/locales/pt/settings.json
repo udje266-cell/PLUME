@@ -442,8 +442,12 @@
         "flame": "Chama do escritor",
         "galaxy": "Galáxia de gêneros",
         "goldMedal": "Reflexo de ouro",
-        "crown": "Aura lendária"
-      }
+        "crown": "Aura lendária",
+        "banner_forest": "Floresta encantada",
+        "banner_ocean": "Oceano noturno",
+        "banner_golden_library": "Biblioteca dourada"
+      },
+      "needShop": "Disponível na loja"
     }
   },
   "bug": {

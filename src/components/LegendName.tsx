@@ -6,7 +6,8 @@
  * l'effet active (Parametres > Recompenses). Sinon : la classe normale.
  */
 
-import { useLegendFlair } from '../utils/legendFlair';
+import { useCosmetics } from '../utils/legendFlair';
+import { NAME_COLOR_CLASS } from './shop/CosmeticArt';
 
 interface LegendNameProps {
   userId: string | null | undefined;
@@ -18,6 +19,8 @@ interface LegendNameProps {
 }
 
 export default function LegendName({ userId, name, className = '', baseClassName = '' }: LegendNameProps) {
-  const flair = useLegendFlair(userId);
-  return <span className={`${baseClassName} ${flair ? 'plume-legend-name' : className}`}>{name}</span>;
+  // Or des legendes en priorite, sinon la couleur achetee en boutique.
+  const c = useCosmetics(userId);
+  const color = c.flair ? 'plume-legend-name' : (c.nameColor && NAME_COLOR_CLASS[c.nameColor]) || className;
+  return <span className={`${baseClassName} ${color}`}>{name}</span>;
 }

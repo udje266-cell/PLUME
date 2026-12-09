@@ -2,7 +2,7 @@
 // Inspiré des liseuses web modernes : 8 thèmes, 13 polices dont une police
 // adaptée à la dyslexie, réglages fins de mise en page et défilement auto.
 
-export type ReaderThemeKey = 'system' | 'light' | 'oled' | 'sepia' | 'green' | 'rose' | 'slate' | 'graphite';
+export type ReaderThemeKey = 'system' | 'light' | 'oled' | 'sepia' | 'green' | 'rose' | 'slate' | 'graphite' | 'parchment' | 'starry' | 'washi';
 
 export interface ReaderTheme {
   key: ReaderThemeKey;
@@ -24,9 +24,20 @@ export const READER_THEMES: Record<Exclude<ReaderThemeKey, 'system'>, ReaderThem
   rose:     { key: 'rose',     label: 'Rose',     bg: '#FCEFF1', fg: '#4A2030', muted: '#85566A', line: '#F2D5DC', surface: '#F7E1E6', accent: '#C2185B', dark: false },
   slate:    { key: 'slate',    label: 'Ardoise',  bg: '#0F1B2D', fg: '#CBD5E1', muted: '#8A9BB3', line: '#1E2D44', surface: '#14233A', accent: '#60A5FA', dark: true },
   graphite: { key: 'graphite', label: 'Graphite', bg: '#232325', fg: '#D6D6D6', muted: '#9A9AA0', line: '#333336', surface: '#2B2B2E', accent: '#F87171', dark: true },
+  // Themes de la boutique (achetes avec des Plumes).
+  parchment: { key: 'parchment', label: 'Parchemin ancien', bg: '#F3E6CF', fg: '#3B2A12', muted: '#7A6240', line: '#E1CBA3', surface: '#EAD9B8', accent: '#9A5B13', dark: false },
+  starry:    { key: 'starry',    label: 'Nuit étoilée',     bg: '#141033', fg: '#E9E3FF', muted: '#A79FD6', line: '#272055', surface: '#1C1745', accent: '#B9A2F1', dark: true },
+  washi:     { key: 'washi',     label: 'Papier japonais',  bg: '#FBF7F0', fg: '#2A1D1A', muted: '#7C6A62', line: '#EADFD2', surface: '#F4ECE0', accent: '#C0392B', dark: false },
 };
 
-export const THEME_ORDER: ReaderThemeKey[] = ['system', 'light', 'oled', 'sepia', 'green', 'rose', 'slate', 'graphite'];
+/** Theme de liseuse vendu en boutique -> article correspondant. */
+export const PREMIUM_READER_THEMES: Partial<Record<ReaderThemeKey, string>> = {
+  parchment: 'theme_parchment',
+  starry: 'theme_starry',
+  washi: 'theme_washi',
+};
+
+export const THEME_ORDER: ReaderThemeKey[] = ['system', 'light', 'oled', 'sepia', 'green', 'rose', 'slate', 'graphite', 'parchment', 'starry', 'washi'];
 
 export function resolveTheme(key: ReaderThemeKey): ReaderTheme {
   if (key !== 'system') return READER_THEMES[key];

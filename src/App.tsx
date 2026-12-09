@@ -34,6 +34,8 @@ import BugReportSheet from './components/support/BugReportSheet';
 import ConfirmHost from './components/ui/ConfirmHost';
 import PlumeLoader from './components/PlumeLoader';
 import MonthlyRecap from './components/recap/MonthlyRecap';
+import ShopView from './components/shop/ShopView';
+import { clearShopState, refreshShop } from './utils/shopStore';
 import { calculateAge, isUserAgeAllowed } from './utils/age';
 import { setAuthToken } from './utils/auth';
 const StoryDetailView = lazyWithRetry(() => import('./components/StoryDetailView'));
@@ -134,6 +136,8 @@ export default function App() {
   // Écrans différés préchargés en tâche de fond, après le démarrage.
   useEffect(() => { preloadLazyScreens(); }, []);
   const appFeatures = useFeatures();
+  // Boutique : l'etat (solde, articles) appartient au compte connecte.
+  useEffect(() => { clearShopState(); if (currentUser?.id) refreshShop(); }, [currentUser?.id]);
   const { authorCertification, authorActivity } = useAuthorStats({ isAuthenticated, currentUser, activeTab });
   // Vrai quand une discussion est ouverte en plein ecran (mobile) → on masque
   // l'en-tete + la barre du bas de l'app (comme WhatsApp).
@@ -272,6 +276,7 @@ export default function App() {
       <BugReportSheet />
       <ConfirmHost />
       {currentUser && <MonthlyRecap username={currentUser.username} />}
+      {currentUser && <ShopView key={currentUser.id} userId={currentUser.id} initial={(currentUser.username || 'P').slice(0, 1).toUpperCase()} />}
 
       {/* Main Responsive Mobile-First Centered Container. La marge de securite
           HAUTE est portee par l'en-tete lui-meme (un seul bloc continu, pas de

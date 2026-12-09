@@ -217,7 +217,10 @@
       "green": "أخضر",
       "rose": "وردي",
       "slate": "أردوازي",
-      "graphite": "غرافيت"
+      "graphite": "غرافيت",
+      "parchment": "رقّ قديم",
+      "starry": "ليلة مرصّعة بالنجوم",
+      "washi": "ورق ياباني"
     },
     "font": "الخط",
     "layout": "التنسيق",
@@ -265,7 +268,8 @@
     "fontLarger": "تكبير حجم النص",
     "voiceGender": "الصوت",
     "voiceFemale": "أنثوي",
-    "voiceMale": "ذكوري"
+    "voiceMale": "ذكوري",
+    "themeInShop": "متاح في المتجر"
   },
   "narrator": {
     "button": "الراوي: {{name}}",

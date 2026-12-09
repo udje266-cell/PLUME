@@ -58,7 +58,8 @@
     "logoutAction": "Se déconnecter",
     "logout": "Déconnexion",
     "reportBug": "Signaler un bug",
-    "recap": "Mon mois sur PLUME"
+    "recap": "Mon mois sur PLUME",
+    "shop": "Boutique"
   },
   "discover": {
     "topReads": "Top lectures",

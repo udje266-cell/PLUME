@@ -217,7 +217,10 @@
       "green": "Vert",
       "rose": "Rose",
       "slate": "Ardoise",
-      "graphite": "Graphite"
+      "graphite": "Graphite",
+      "parchment": "Parchemin ancien",
+      "starry": "Nuit étoilée",
+      "washi": "Papier japonais"
     },
     "font": "Police",
     "layout": "Mise en page",
@@ -265,7 +268,8 @@
     "fontLarger": "Agrandir la taille du texte",
     "voiceGender": "Voix",
     "voiceFemale": "Féminine",
-    "voiceMale": "Masculine"
+    "voiceMale": "Masculine",
+    "themeInShop": "Disponible dans la boutique"
   },
   "narrator": {
     "button": "Narrateur : {{name}}",

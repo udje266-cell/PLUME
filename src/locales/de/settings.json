@@ -442,8 +442,12 @@
         "flame": "Schreiberflamme",
         "galaxy": "Galaxie der Genres",
         "goldMedal": "Goldglanz",
-        "crown": "Legendäre Aura"
-      }
+        "crown": "Legendäre Aura",
+        "banner_forest": "Verzauberter Wald",
+        "banner_ocean": "Nächtlicher Ozean",
+        "banner_golden_library": "Goldene Bibliothek"
+      },
+      "needShop": "Im Shop erhältlich"
     }
   },
   "bug": {

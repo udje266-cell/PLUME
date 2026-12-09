@@ -442,8 +442,12 @@
         "flame": "Writer's flame",
         "galaxy": "Galaxy of genres",
         "goldMedal": "Golden gleam",
-        "crown": "Legendary aura"
-      }
+        "crown": "Legendary aura",
+        "banner_forest": "Enchanted forest",
+        "banner_ocean": "Night ocean",
+        "banner_golden_library": "Golden library"
+      },
+      "needShop": "Available in the shop"
     }
   },
   "bug": {

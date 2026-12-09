@@ -89,6 +89,11 @@ model User {
   legendFlairEnabled  Boolean @default(true)
   // Banniere animee affichee sur ses commentaires (id du catalogue, null = aucune).
   commentBanner       String?
+  // Boutique : solde de Plumes (gagnees par les defis) et articles equipes.
+  plumes              Int     @default(0)
+  equipped            Json?
+  challengeClaims     ChallengeClaim[]
+  shopItems           UserItem[]
   // Statistiques de progression des SUCCES (UserStats) : persistees serveur pour
   // survivre au changement d'appareil / vidage de cache, et etre visibles par
   // les autres (au lieu d'etre coincees en localStorage).
@@ -996,4 +1001,29 @@ model PremiumAudioRequest {
 
   @@unique([chapterId, voice, lang])
   @@index([createdAt])
+}
+
+// Defi reussi et recompense encaissee (une fois par periode).
+model ChallengeClaim {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challengeId String
+  periodKey   String
+  reward      Int
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, challengeId, periodKey])
+  @@index([userId, createdAt])
+}
+
+// Article de boutique possede.
+model UserItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemId    String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, itemId])
 }

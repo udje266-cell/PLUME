@@ -217,7 +217,10 @@
       "green": "Green",
       "rose": "Rose",
       "slate": "Slate",
-      "graphite": "Graphite"
+      "graphite": "Graphite",
+      "parchment": "Old parchment",
+      "starry": "Starry night",
+      "washi": "Japanese paper"
     },
     "font": "Font",
     "layout": "Layout",
@@ -265,7 +268,8 @@
     "fontLarger": "Increase text size",
     "voiceGender": "Voice",
     "voiceFemale": "Female",
-    "voiceMale": "Male"
+    "voiceMale": "Male",
+    "themeInShop": "Available in the shop"
   },
   "narrator": {
     "button": "Narrator: {{name}}",

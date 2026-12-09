@@ -7,6 +7,7 @@
  * l'obtenir.
  */
 
+import { useShop } from '../../utils/shopStore';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Lock } from 'lucide-react';
@@ -26,7 +27,10 @@ export default function CommentBannerPicker({ trophies, hasLegend, selected, onS
   const { t: ta } = useTranslation('achievements');
   const [current, setCurrent] = useState<string | null>(selected);
 
+  const shop = useShop();
+  const owned = shop?.owned || [];
   const howTo = (def: CommentBannerDef): string => {
+    if (def.unlock === 'shop') return t('rewards.banners.needShop');
     if (def.unlock === 'legend') return t('rewards.banners.needLegend');
     if (def.unlock === 'anyGold') return t('rewards.banners.needAnyGold');
     return t('rewards.banners.needTrophy', { trophy: ta(`trophies.items.${def.unlock.trophy}.title`), tier: tierLabel(def.unlock.tier) });
@@ -45,7 +49,7 @@ export default function CommentBannerPicker({ trophies, hasLegend, selected, onS
         {current === null && <Check className="w-4 h-4" aria-hidden />}
       </button>
       {COMMENT_BANNERS.map((def) => {
-        const unlocked = isBannerUnlocked(def, trophies, hasLegend);
+        const unlocked = isBannerUnlocked(def, trophies, hasLegend, owned);
         const active = current === def.id;
         return (
           <button

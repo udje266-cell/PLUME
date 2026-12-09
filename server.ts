@@ -86,6 +86,8 @@ import {
   type UnlockMap,
 } from './src/server/legendary';
 import { COMMENT_BANNER_IDS } from './src/utils/commentBanners';
+import { SHOP_ITEMS, SHOP_ITEM_BY_ID, EQUIP_SLOTS, isOnSale, featuredRotation, weekEndsAt, type EquipSlot, type Equipped } from './src/utils/shopCatalog';
+import { activeChallenges, challengeProgress, dayKey, weekKey, weekNumber, monthlyChallengeTotal, monthlyUnlocked, STREAK_WEEKS, STREAK_BONUS, type ChallengeDef } from './src/server/challenges';
 
 // Garde-fou : une promesse rejetée non gérée (ex. erreur Prisma dans un handler
 // sans try/catch) ne doit jamais faire planter le process en production.
@@ -3595,6 +3597,11 @@ export async function createServerInstance() {
         if (birthErr) return res.status(400).json({ error: birthErr, field: 'birthDate' });
       }
 
+      // Banniere de la boutique : seulement si elle est achetee.
+      if (typeof user.commentBanner === 'string' && user.commentBanner.startsWith('banner_')) {
+        const owns = await prisma.userItem.findUnique({ where: { userId_itemId: { userId: req.params.id, itemId: user.commentBanner } } });
+        if (!owns) return res.status(403).json({ error: 'Banniere non achetee.', field: 'commentBanner' });
+      }
       // Banniere « couronne » : reservee aux detenteurs d'une legende (verifie ici).
       if (user.commentBanner === 'crown') {
         const legends = publicProjection(migrateUnlocks(readLegendUnlocks((existing as any).legendaryUnlocks)).unlocks);
@@ -7389,6 +7396,192 @@ export async function createServerInstance() {
     }
   });
 
+  // ── DEFIS & BOUTIQUE ───────────────────────────────────────────────────────
+  // Les Plumes se gagnent UNIQUEMENT en reussissant des defis (progression
+  // calculee par le serveur). La boutique ne vend que du cosmetique.
+  const canWriteRole = (role: string) => roleFromPrisma(role) !== 'Lecteur';
+  const monthClaims = async (userId: string, now: number) => {
+    const d = new Date(now);
+    const start = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
+    const end = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
+    const claimed = await prisma.challengeClaim.count({ where: { userId, createdAt: { gte: start, lt: end }, challengeId: { not: 'streak_bonus' } } });
+    const total = monthlyChallengeTotal(d.getUTCFullYear(), d.getUTCMonth());
+    return { claimed, total, unlocked: monthlyUnlocked(claimed, total) };
+  };
+  const readEquipped = (raw: unknown): Equipped => {
+    const out: Equipped = {};
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      for (const slot of EQUIP_SLOTS) {
+        const v = (raw as Record<string, unknown>)[slot];
+        if (typeof v === 'string' && SHOP_ITEM_BY_ID.has(v)) out[slot] = v;
+      }
+    }
+    return out;
+  };
+
+  app.get('/api/challenges', requireAuth, async (req: any, res) => {
+    try {
+      const now = Date.now();
+      const me = await prisma.user.findUnique({ where: { id: req.user.id }, select: { role: true, plumes: true } });
+      if (!me) return res.status(404).json({ error: 'Utilisateur introuvable.' });
+      const { daily, weekly } = activeChallenges(now, canWriteRole(me.role));
+      const periodOf = (c: ChallengeDef) => (c.period === 'day' ? dayKey(now) : weekKey(now));
+      const claims = await prisma.challengeClaim.findMany({
+        where: { userId: req.user.id, periodKey: { in: [dayKey(now), weekKey(now)] } },
+        select: { challengeId: true, periodKey: true },
+      });
+      const claimedSet = new Set(claims.map((c) => `${c.challengeId}|${c.periodKey}`));
+      const describe = async (c: ChallengeDef) => ({
+        id: c.id, period: c.period, target: c.target, reward: c.reward,
+        progress: Math.min(c.target, await challengeProgress(req.user.id, c, now)),
+        claimed: claimedSet.has(`${c.id}|${periodOf(c)}`),
+      });
+      // Serie : semaines consecutives (jusqu'a la precedente) avec le defi hebdo reussi.
+      const weekClaims = await prisma.challengeClaim.findMany({
+        where: { userId: req.user.id, challengeId: { startsWith: 'w_' } }, select: { periodKey: true }, orderBy: { createdAt: 'desc' }, take: 60,
+      });
+      const weeksDone = new Set(weekClaims.map((w) => w.periodKey));
+      let w = weekNumber(now);
+      if (!weeksDone.has(`w${w}`)) w -= 1; // semaine en cours pas encore faite : on part de la precedente
+      let streak = 0;
+      while (weeksDone.has(`w${w}`) && streak < 60) { streak += 1; w -= 1; }
+      res.json({
+        plumes: me.plumes,
+        daily: await Promise.all(daily.map(describe)),
+        weekly: await describe(weekly),
+        dayEndsAt: new Date(new Date(dayKey(now) + 'T00:00:00Z').getTime() + 24 * 3600 * 1000).toISOString(),
+        weekEndsAt: new Date(weekEndsAt(now)).toISOString(),
+        month: await monthClaims(req.user.id, now),
+        streak, streakWeeks: STREAK_WEEKS, streakBonus: STREAK_BONUS,
+      });
+    } catch (error) {
+      console.error('[CHALLENGES]', error);
+      res.status(500).json({ error: 'Erreur lors du chargement des defis.' });
+    }
+  });
+
+  // Encaisser un defi REUSSI (verifie par le serveur, une seule fois par periode).
+  app.post('/api/challenges/claim', requireAuth, contentLimiter, async (req: any, res) => {
+    try {
+      const now = Date.now();
+      const me = await prisma.user.findUnique({ where: { id: req.user.id }, select: { role: true } });
+      if (!me) return res.status(404).json({ error: 'Utilisateur introuvable.' });
+      const { daily, weekly } = activeChallenges(now, canWriteRole(me.role));
+      const def = [...daily, weekly].find((c) => c.id === String(req.body?.id || ''));
+      if (!def) return res.status(400).json({ error: 'Defi inconnu ou expire.' });
+      const progress = await challengeProgress(req.user.id, def, now);
+      if (progress < def.target) return res.status(400).json({ error: 'Defi pas encore reussi.' });
+      const periodKey = def.period === 'day' ? dayKey(now) : weekKey(now);
+      let bonus = 0;
+      try {
+        await prisma.$transaction(async (tx) => {
+          await tx.challengeClaim.create({ data: { userId: req.user.id, challengeId: def.id, periodKey, reward: def.reward } });
+          // Bonus de serie : 4 semaines d'affilee de defis hebdomadaires.
+          if (def.period === 'week') {
+            const w = weekNumber(now);
+            const prev = await tx.challengeClaim.count({ where: { userId: req.user.id, challengeId: { startsWith: 'w_' }, periodKey: { in: Array.from({ length: STREAK_WEEKS - 1 }, (_, i) => `w${w - 1 - i}`) } } });
+            if (prev >= STREAK_WEEKS - 1) {
+              const already = await tx.challengeClaim.findUnique({ where: { userId_challengeId_periodKey: { userId: req.user.id, challengeId: 'streak_bonus', periodKey } } });
+              if (!already) {
+                await tx.challengeClaim.create({ data: { userId: req.user.id, challengeId: 'streak_bonus', periodKey, reward: STREAK_BONUS } });
+                bonus = STREAK_BONUS;
+              }
+            }
+          }
+          await tx.user.update({ where: { id: req.user.id }, data: { plumes: { increment: def.reward + bonus } } });
+        });
+      } catch (e: any) {
+        if (e?.code === 'P2002') return res.status(409).json({ error: 'Defi deja encaisse.' });
+        throw e;
+      }
+      const after = await prisma.user.findUnique({ where: { id: req.user.id }, select: { plumes: true } });
+      res.json({ ok: true, reward: def.reward, bonus, plumes: after?.plumes ?? 0 });
+    } catch (error) {
+      console.error('[CHALLENGES:claim]', error);
+      res.status(500).json({ error: "Le defi n'a pas pu etre encaisse." });
+    }
+  });
+
+  app.get('/api/shop', requireAuth, async (req: any, res) => {
+    try {
+      const now = Date.now();
+      const [me, owned, month] = await Promise.all([
+        prisma.user.findUnique({ where: { id: req.user.id }, select: { plumes: true, equipped: true } }),
+        prisma.userItem.findMany({ where: { userId: req.user.id }, select: { itemId: true } }),
+        monthClaims(req.user.id, now),
+      ]);
+      if (!me) return res.status(404).json({ error: 'Utilisateur introuvable.' });
+      res.json({
+        plumes: me.plumes,
+        owned: owned.map((o) => o.itemId),
+        equipped: readEquipped(me.equipped),
+        onSale: SHOP_ITEMS.filter((i) => isOnSale(i, now)).map((i) => i.id),
+        featuredRotation: featuredRotation(now),
+        weekEndsAt: new Date(weekEndsAt(now)).toISOString(),
+        month,
+      });
+    } catch (error) {
+      console.error('[SHOP]', error);
+      res.status(500).json({ error: 'Erreur lors du chargement de la boutique.' });
+    }
+  });
+
+  app.post('/api/shop/buy', requireAuth, contentLimiter, async (req: any, res) => {
+    try {
+      const now = Date.now();
+      const item = SHOP_ITEM_BY_ID.get(String(req.body?.itemId || ''));
+      if (!item) return res.status(404).json({ error: 'Article introuvable.' });
+      if (!isOnSale(item, now)) return res.status(400).json({ error: "Cet article n'est pas en vente cette semaine." });
+      if (item.exclusive && !(await monthClaims(req.user.id, now)).unlocked) {
+        return res.status(403).json({ error: 'Reussis plus de la moitie des defis du mois pour acheter cet article.' });
+      }
+      const grant = item.contents ? [item.id, ...item.contents] : [item.id];
+      try {
+        await prisma.$transaction(async (tx) => {
+          const has = await tx.userItem.findUnique({ where: { userId_itemId: { userId: req.user.id, itemId: item.id } } });
+          if (has) throw Object.assign(new Error('owned'), { status: 409 });
+          // Debit CONDITIONNEL : jamais de solde negatif, meme en double clic.
+          const debit = await tx.user.updateMany({ where: { id: req.user.id, plumes: { gte: item.price } }, data: { plumes: { decrement: item.price } } });
+          if (debit.count !== 1) throw Object.assign(new Error('funds'), { status: 402 });
+          await tx.userItem.createMany({ data: grant.map((itemId) => ({ userId: req.user.id, itemId })), skipDuplicates: true });
+        });
+      } catch (e: any) {
+        if (e?.status === 409 || e?.code === 'P2002') return res.status(409).json({ error: 'Tu possedes deja cet article.' });
+        if (e?.status === 402) return res.status(402).json({ error: 'Pas assez de Plumes.' });
+        throw e;
+      }
+      const after = await prisma.user.findUnique({ where: { id: req.user.id }, select: { plumes: true } });
+      res.json({ ok: true, plumes: after?.plumes ?? 0, granted: grant });
+    } catch (error) {
+      console.error('[SHOP:buy]', error);
+      res.status(500).json({ error: "L'achat n'a pas pu aboutir." });
+    }
+  });
+
+  // Equiper / retirer un article possede (une case par categorie).
+  app.post('/api/shop/equip', requireAuth, async (req: any, res) => {
+    try {
+      const slot = String(req.body?.slot || '') as EquipSlot;
+      if (!EQUIP_SLOTS.includes(slot)) return res.status(400).json({ error: 'Categorie invalide.' });
+      const itemId = req.body?.itemId === null ? null : String(req.body?.itemId || '');
+      if (itemId) {
+        const item = SHOP_ITEM_BY_ID.get(itemId);
+        if (!item || item.category !== slot) return res.status(400).json({ error: 'Article invalide.' });
+        const has = await prisma.userItem.findUnique({ where: { userId_itemId: { userId: req.user.id, itemId } } });
+        if (!has) return res.status(403).json({ error: "Tu ne possedes pas cet article." });
+      }
+      const me = await prisma.user.findUnique({ where: { id: req.user.id }, select: { equipped: true } });
+      const equipped = { ...readEquipped(me?.equipped), [slot]: itemId };
+      // Banniere de la boutique : c'est aussi la banniere affichee sur les commentaires.
+      const bannerUpdate = slot === 'banner' ? { commentBanner: itemId } : {};
+      await prisma.user.update({ where: { id: req.user.id }, data: { equipped: equipped as any, ...bannerUpdate } });
+      res.json({ ok: true, equipped: readEquipped(equipped) });
+    } catch (error) {
+      console.error('[SHOP:equip]', error);
+      res.status(500).json({ error: "L'article n'a pas pu etre equipe." });
+    }
+  });
+
   // ── TROPHEES LEGENDAIRES & SECRETS ──────────────────────────────────────────
   // Toute la logique d'obtention vit dans src/server/legendary.ts (jamais dans le
   // bundle client). Ces endpoints n'exposent JAMAIS une condition ni un seuil ;
@@ -7460,7 +7653,7 @@ export async function createServerInstance() {
     try {
       const u = await prisma.user.findUnique({
         where: { id: req.params.id },
-        select: { legendaryUnlocks: true, legendFlairEnabled: true, privateProfile: true, showPalmares: true },
+        select: { legendaryUnlocks: true, legendFlairEnabled: true, privateProfile: true, showPalmares: true, equipped: true },
       });
       if (!u) return res.status(404).json({ error: 'Utilisateur introuvable.' });
       const all = publicProjection(migrateUnlocks(readUnlockMap(u.legendaryUnlocks)).unlocks);
@@ -7471,7 +7664,9 @@ export async function createServerInstance() {
       const legendaries = hidden ? [] : await withRarity(all);
       const flair = all.length > 0 && u.legendFlairEnabled !== false;
       // flair : cadre dore + nom en or (au moins une legende ET effet active).
-      res.json({ legendaries, flair });
+      // Cosmetiques equipes (boutique), visibles par tous.
+      const eq = readEquipped(u.equipped);
+      res.json({ legendaries, flair, cosmetics: { frame: eq.frame || null, effect: eq.effect || null, nameColor: eq.nameColor || null } });
     } catch (error) {
       console.error('[LEGENDARY:public]', error);
       res.status(500).json({ error: 'Erreur lors de la lecture des legendes.' });

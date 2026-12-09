@@ -366,3 +366,28 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 .dark .plume-skeleton { background: linear-gradient(100deg, #1E1814 30%, #2A2236 50%, #1E1814 70%); background-size: 200% 100%; }
 @keyframes plume-skeleton-shine { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 @media (prefers-reduced-motion: reduce) { .plume-loader-ink, .plume-loader-quill, .plume-skeleton { animation: none; } .plume-loader-ink { stroke-dashoffset: 0; } }
+
+/* BOUTIQUE : cadres, effets de profil et couleurs de pseudo. */
+.plume-frame-spin { transform-origin: 50px 50px; animation: plume-frame-rotate 16s linear infinite; }
+@keyframes plume-frame-rotate { to { transform: rotate(360deg); } }
+.plume-frame-glow { filter: drop-shadow(0 0 3px #A855F7); }
+.plume-frame-glow-ember { filter: drop-shadow(0 0 3px #F97316); }
+.plume-twinkle { animation: plume-fx-twinkle 2s ease-in-out infinite; }
+@keyframes plume-fx-twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.plume-fx-petal, .plume-fx-snow, .plume-fx-ember { position: absolute; top: -10px; animation-name: plume-fx-fall; animation-timing-function: linear; animation-iteration-count: infinite; }
+.plume-fx-petal { width: 10px; height: 7px; border-radius: 60% 0; background: #F9A8D4; }
+.plume-fx-snow { width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: .9; }
+.plume-fx-ember { top: auto; bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: #FDBA74; box-shadow: 0 0 6px #F97316; animation-name: plume-fx-rise; }
+.plume-fx-star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; animation: plume-fx-twinkle 2.4s ease-in-out infinite; }
+.plume-fx-firefly { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #FDE68A; box-shadow: 0 0 8px #FDE68A; animation: plume-fx-twinkle 1.8s ease-in-out infinite; }
+@keyframes plume-fx-fall { from { transform: translate(0, 0) rotate(0); } to { transform: translate(20px, 260px) rotate(320deg); } }
+@keyframes plume-fx-rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-240px); opacity: 0; } }
+.plume-name-aurora, .plume-name-amethyst, .plume-name-ember { background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: plume-legend-shine 5s linear infinite; }
+.plume-name-aurora { background-image: linear-gradient(90deg, #F472B6, #C084FC, #38BDF8, #F472B6); }
+.plume-name-amethyst { background-image: linear-gradient(90deg, #7C3AED, #C4B5FD, #7C3AED); }
+.plume-name-ember { background-image: linear-gradient(90deg, #F97316, #E11D48, #F97316); }
+.plume-banner-content .plume-name-aurora, .plume-banner-content .plume-name-amethyst, .plume-banner-content .plume-name-ember { color: transparent !important; text-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .plume-frame-spin, .plume-twinkle, .plume-fx-petal, .plume-fx-snow, .plume-fx-ember, .plume-fx-star, .plume-fx-firefly,
+  .plume-name-aurora, .plume-name-amethyst, .plume-name-ember { animation: none; }
+}

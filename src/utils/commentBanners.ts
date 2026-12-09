@@ -13,7 +13,7 @@ import type { TrophyTier } from './trophies';
 export interface CommentBannerDef {
   id: string;
   /** Trophee requis et palier minimum ; 'anyGold' = un trophee en or ; 'legend' = une legende. */
-  unlock: { trophy: string; tier: TrophyTier } | 'anyGold' | 'legend';
+  unlock: { trophy: string; tier: TrophyTier } | 'anyGold' | 'legend' | 'shop';
 }
 
 export const COMMENT_BANNERS: CommentBannerDef[] = [
@@ -29,6 +29,10 @@ export const COMMENT_BANNERS: CommentBannerDef[] = [
   { id: 'galaxy', unlock: { trophy: 'genreExplorer', tier: 'silver' } },
   { id: 'goldMedal', unlock: 'anyGold' },
   { id: 'crown', unlock: 'legend' },
+  // Bannieres de la boutique (achetees avec des Plumes).
+  { id: 'banner_forest', unlock: 'shop' },
+  { id: 'banner_ocean', unlock: 'shop' },
+  { id: 'banner_golden_library', unlock: 'shop' },
 ];
 
 export const COMMENT_BANNER_IDS = COMMENT_BANNERS.map((b) => b.id);
@@ -44,7 +48,9 @@ export function isBannerUnlocked(
   def: CommentBannerDef,
   trophies: Array<{ key: string; tier: TrophyTier | null }>,
   hasLegend: boolean,
+  ownedItems: string[] = [],
 ): boolean {
+  if (def.unlock === 'shop') return ownedItems.includes(def.id);
   if (def.unlock === 'legend') return hasLegend;
   if (def.unlock === 'anyGold') return trophies.some((t) => t.tier === 'gold');
   const need = def.unlock;

@@ -1,12 +1,13 @@
 import React, { useEffect, useRef } from 'react';
+import { useShop } from '../utils/shopStore';
 import type { PremiumVoiceChoice } from '../utils/premiumVoice';
 import { NarratorList } from './reader/NarratorPicker';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '../i18n/format';
-import { X, RotateCcw, Check, Headphones, Volume2, Film, Sun, Coffee, Play, Pause, Maximize2 } from 'lucide-react';
+import { X, RotateCcw, Check, Headphones, Volume2, Film, Sun, Coffee, Play, Pause, Maximize2, Lock } from 'lucide-react';
 import {
-  ReaderPrefs, ReaderTheme, THEME_ORDER, READER_FONTS, resolveTheme,
+  ReaderPrefs, ReaderTheme, THEME_ORDER, READER_FONTS, resolveTheme, PREMIUM_READER_THEMES,
 } from '../utils/readerPrefs';
 
 type Soundscape = 'none' | 'rain' | 'forest' | 'fireplace' | 'library' | 'ocean' | 'breeze';
@@ -95,6 +96,7 @@ function Toggle({ T, on, onClick, icon, label, hint }: { T: ReaderTheme; on: boo
 
 export default function ReaderSettingsSheet(p: Props) {
   const { t } = useTranslation('reader');
+  const shop = useShop();
   const { open, onClose } = p;
   const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -155,11 +157,15 @@ export default function ReaderSettingsSheet(p: Props) {
               {THEME_ORDER.map((k) => {
                 const th = resolveTheme(k);
                 const on = prefs.theme === k;
+                // Theme de la boutique : utilisable seulement s'il est achete.
+                const premiumItem = PREMIUM_READER_THEMES[k];
+                const locked = !!premiumItem && !(shop?.owned || []).includes(premiumItem);
                 return (
-                  <button key={k} type="button" onClick={() => p.setPrefs({ theme: k })} className="flex flex-col items-center gap-1.5">
+                  <button key={k} type="button" disabled={locked} title={locked ? t('settings.themeInShop') : undefined} onClick={() => p.setPrefs({ theme: k })} className={`flex flex-col items-center gap-1.5 ${locked ? 'opacity-50' : ''}`}>
                     <span className="relative w-full aspect-[4/3] rounded-[16px] transition flex items-end justify-between px-2.5 pb-2" style={{ background: th.bg, color: th.fg, border: `1px solid ${on ? T.accent : th.line}`, boxShadow: on ? `0 0 0 2px ${T.accent}` : 'none' }}>
                       <span className="font-serif text-[17px] font-bold">Aa</span>
                       <span className="flex flex-col gap-1 items-end"><i className="block h-[2px] w-5 rounded" style={{ background: th.accent }} /><i className="block h-[2px] w-6 rounded" style={{ background: th.muted }} /><i className="block h-[2px] w-6 rounded" style={{ background: th.muted }} /></span>
+                      {locked && <span className="absolute top-1.5 start-1.5 w-5 h-5 rounded-full bg-black/50 text-white flex items-center justify-center"><Lock className="w-3 h-3" /></span>}
                       {on && <span className="absolute top-1.5 end-1.5 w-5 h-5 rounded-full flex items-center justify-center" style={{ background: T.accent }}><Check className="w-3 h-3" style={{ color: T.bg }} /></span>}
                     </span>
                     <span className="text-[12px] font-bold" style={{ color: on ? T.fg : T.muted }}>{t(`settings.themes.${k}`)}</span>
