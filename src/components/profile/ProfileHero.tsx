@@ -165,8 +165,10 @@ export default function ProfileHero(props: Props) {
           {props.meta}
         </div>
         <div className="relative shrink-0">
-          <AvatarFrame frame={props.frame} />
-          <div className={`rounded-full p-1 ${props.isLegend && !props.frame ? 'plume-legend-ring' : 'bg-[#FAF8FD] shadow-[0_6px_24px_rgba(124,58,237,0.18)] dark:bg-[#14100D] dark:shadow-[0_6px_24px_rgba(0,0,0,0.5)]'}`}>
+          <div className={`relative rounded-full p-1 ${props.isLegend && !props.frame ? 'plume-legend-ring' : 'bg-[#FAF8FD] shadow-[0_6px_24px_rgba(124,58,237,0.18)] dark:bg-[#14100D] dark:shadow-[0_6px_24px_rgba(0,0,0,0.5)]'}`}>
+            {/* Cadre de la boutique cale sur le ROND de la photo (pas sur le bloc
+                qui contient aussi le bouton +). */}
+            <AvatarFrame frame={props.frame} />
             {props.isLegend && !props.frame ? <div className="rounded-full bg-[#FAF8FD] p-0.5 dark:bg-[#14100D]">{props.avatar}</div> : props.avatar}
           </div>
           {props.avatarAction}
