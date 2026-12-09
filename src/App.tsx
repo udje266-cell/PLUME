@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { useFeatures } from './utils/features';
 import { useTranslation } from 'react-i18next';
 import { useState, Suspense, useEffect } from 'react';
 import { lazyWithRetry, preloadLazyScreens } from './utils/lazyWithRetry';
@@ -19,23 +20,26 @@ import LateralMenu from './components/LateralMenu';
 import HomeView from './components/HomeView';
 const ExplorerView = lazyWithRetry(() => import('./components/ExplorerView'));
 const ReadingView = lazyWithRetry(() => import('./components/ReadingView'));
-const WriteView = lazyWithRetry(() => import('./components/WriteView'));
+// Ecrans lourds ou rares : charges a la demande seulement (pas de prechargement).
+const WriteView = lazyWithRetry(() => import('./components/WriteView'), { preload: false });
 const MessagesView = lazyWithRetry(() => import('./components/MessagesView'));
 const ProfileView = lazyWithRetry(() => import('./components/ProfileView'));
-const AdminDashboard = lazyWithRetry(() => import('./components/AdminDashboard'));
-const AchievementsView = lazyWithRetry(() => import('./components/AchievementsView'));
+const AdminDashboard = lazyWithRetry(() => import('./components/AdminDashboard'), { preload: false });
+const AchievementsView = lazyWithRetry(() => import('./components/AchievementsView'), { preload: false });
 const LibraryView = lazyWithRetry(() => import('./components/LibraryView'));
 import AuthView from './components/AuthView';
-import CallOverlay from './components/CallOverlay';
-import GroupCallOverlay from './components/GroupCallOverlay';
 import PullToRefresh from './components/PullToRefresh';
 import InstallPrompt from './components/InstallPrompt';
 import BugReportSheet from './components/support/BugReportSheet';
+import ConfirmHost from './components/ui/ConfirmHost';
 import PlumeLoader from './components/PlumeLoader';
 import MonthlyRecap from './components/recap/MonthlyRecap';
 import { calculateAge, isUserAgeAllowed } from './utils/age';
 import { setAuthToken } from './utils/auth';
 const StoryDetailView = lazyWithRetry(() => import('./components/StoryDetailView'));
+// Appels : charges seulement si la fonction est activee (desactivee par defaut).
+const CallOverlay = lazyWithRetry(() => import('./components/CallOverlay'), { preload: false });
+const GroupCallOverlay = lazyWithRetry(() => import('./components/GroupCallOverlay'), { preload: false });
 import { getActiveInterlocutorStorageKey } from './app/userStorage';
 import { useLikeNormalizers } from './app/useLikeNormalizers';
 import { useSocketEvents } from './app/useSocketEvents';
@@ -129,6 +133,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   // Écrans différés préchargés en tâche de fond, après le démarrage.
   useEffect(() => { preloadLazyScreens(); }, []);
+  const appFeatures = useFeatures();
   const { authorCertification, authorActivity } = useAuthorStats({ isAuthenticated, currentUser, activeTab });
   // Vrai quand une discussion est ouverte en plein ecran (mobile) → on masque
   // l'en-tete + la barre du bas de l'app (comme WhatsApp).
@@ -265,6 +270,7 @@ export default function App() {
       {/* Bandeau d'installation PWA (web uniquement, masqué si déjà installée). */}
       <InstallPrompt />
       <BugReportSheet />
+      <ConfirmHost />
       {currentUser && <MonthlyRecap username={currentUser.username} />}
 
       {/* Main Responsive Mobile-First Centered Container. La marge de securite
@@ -658,7 +664,7 @@ export default function App() {
         )}
 
         {/* APPEL AUDIO — surcouche globale (entrant / sortant / en cours) */}
-        <CallOverlay
+        {appFeatures.calls && <Suspense fallback={null}><CallOverlay
           status={callStatus}
           peer={callPeer}
           remoteStream={callRemoteStream}
@@ -667,11 +673,11 @@ export default function App() {
           onHangup={() => callManagerRef.current?.end()}
           onToggleMute={() => callManagerRef.current?.toggleMute() ?? false}
           onToggleNoise={(on) => { callManagerRef.current?.setNoiseReduction(on); }}
-        />
+        /></Suspense>}
 
         {/* APPEL DE GROUPE — surcouche (invitation + appel en cours) */}
-        {currentUser && (
-          <GroupCallOverlay
+        {currentUser && appFeatures.calls && (
+          <Suspense fallback={null}><GroupCallOverlay
             activeGroupId={groupCallId}
             participantIds={groupCallParticipants}
             invite={groupCallInvite}
@@ -682,7 +688,7 @@ export default function App() {
             onDecline={() => setGroupCallInvite(null)}
             onLeave={leaveGroupCall}
             onToggleMute={() => groupCallManagerRef.current?.toggleMute() ?? false}
-          />
+          /></Suspense>
         )}
 
         <ToastStack

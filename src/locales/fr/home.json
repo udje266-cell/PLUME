@@ -48,7 +48,9 @@
     "all": "Tout",
     "emptyGenre": "Aucun récit dans ce genre pour le moment.",
     "emptyAll": "Les premières histoires arrivent bientôt. Ton prochain coup de cœur t’attend ici.",
-    "loading": "Chargement des histoires…"
+    "loading": "Chargement des histoires…",
+    "emptyExplore": "Explorer les histoires",
+    "emptyWrite": "Écrire ma première histoire"
   },
   "trending": {
     "title": "Tendances"

@@ -74,7 +74,7 @@ export default function TranslationBar({
   return (
     <div className="mb-8 flex flex-col items-center gap-1.5">
       <div className="relative inline-flex rounded-full bg-[#F5F2FD] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] text-[#7C3AED] dark:text-[#B9A2F1] text-[13px] font-bold">
-        <button type="button" onClick={() => pick(defaultTarget)} className="inline-flex items-center gap-1.5 pl-4 pr-3 min-h-[40px]">
+        <button type="button" onClick={() => pick(defaultTarget)} className="inline-flex items-center gap-1.5 ps-4 pe-3 min-h-[40px]">
           <Languages className="w-4 h-4" />
           {t('translateTo', { lang: STORY_LANGUAGE_NAMES[defaultTarget] })}
         </button>
@@ -99,7 +99,7 @@ export default function TranslationBar({
                 type="button"
                 role="menuitem"
                 onClick={() => pick(l)}
-                className="block w-full text-left px-3 py-2 text-[13px] text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F5F2FD] dark:hover:bg-[#14100D]"
+                className="block w-full text-start px-3 py-2 text-[13px] text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F5F2FD] dark:hover:bg-[#14100D]"
               >
                 {STORY_LANGUAGE_NAMES[l]}
               </button>

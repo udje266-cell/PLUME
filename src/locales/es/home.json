@@ -48,7 +48,9 @@
     "all": "Todo",
     "emptyGenre": "Aún no hay historias de este género.",
     "emptyAll": "Las primeras historias llegan pronto. Tu próximo flechazo te espera aquí.",
-    "loading": "Cargando historias…"
+    "loading": "Cargando historias…",
+    "emptyExplore": "Explorar historias",
+    "emptyWrite": "Escribir mi primera historia"
   },
   "trending": {
     "title": "Tendencias"

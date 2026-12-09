@@ -84,7 +84,7 @@ export default function WelcomeBirthdateModal({ username, needsBirthDate, needsR
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-fade-in">
-      <div className="w-full max-w-sm bg-white dark:bg-[#1E1814] rounded-[1.75rem] border border-[#7C3AED]/20 shadow-[0_4px_16px_rgba(124,58,237,0.12)] overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-labelledby="welcome-birthdate-title" className="w-full max-w-sm bg-white dark:bg-[#1E1814] rounded-[1.75rem] border border-[#7C3AED]/20 shadow-[0_4px_16px_rgba(124,58,237,0.12)] overflow-hidden">
         {/* En-tête de MARQUE, façon écran de connexion PLUME (dégradé violet,
             plume dans un médaillon, accroche). */}
         <div className="relative bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#9B78EA] px-6 pt-7 pb-6 text-white text-center overflow-hidden">
@@ -93,9 +93,9 @@ export default function WelcomeBirthdateModal({ username, needsBirthDate, needsR
           <span className="relative inline-flex w-14 h-14 rounded-2xl bg-white/15 backdrop-blur items-center justify-center mb-2.5 ring-1 ring-white/20">
             <Feather className="w-7 h-7" />
           </span>
-          <h2 className="relative font-serif font-bold text-xl leading-tight">{t('welcome.title')}</h2>
+          <h2 id="welcome-birthdate-title" className="relative font-serif font-bold text-xl leading-tight">{t('welcome.title')}</h2>
           <p className="relative text-[11px] text-white/85 mt-1"><Trans t={t} i18nKey="welcome.greeting" values={{ username }} components={{ b: <span className="font-bold" /> }} /> 🪶</p>
-          <p className="relative text-[11px] text-white/70 mt-1 italic">{t('welcome.tagline')}</p>
+          <p className="relative text-[11px] text-white/90 mt-1 italic">{t('welcome.tagline')}</p>
         </div>
 
         <div className="p-6 space-y-4">

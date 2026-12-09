@@ -33,6 +33,8 @@ test('suppression de compte', async ({ page }) => {
   await expect(page.locator('#nav-tab-home')).toBeVisible();
   await openSettings(page, 'data');
   await page.getByRole('button', { name: 'Supprimer définitivement' }).click();
+  // Confirmation PLUME (fenetre de l'appli, plus la boite systeme).
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Confirmer' }).click();
   const credential = page.locator('#delete-account-credential');
   await credential.fill(user.password);
   await credential.locator('xpath=..').getByRole('button').last().click();

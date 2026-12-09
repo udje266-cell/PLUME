@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { confirmDialog, promptDialog } from './ui/ConfirmHost';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Cropper from 'react-easy-crop';
@@ -1208,8 +1209,8 @@ export default function WriteView({
                             <div key={tome.id} className="flex items-center gap-1.5 bg-[#FBF7EF] dark:bg-[#1E1814] rounded-full px-3 py-1.5">
                               <span className="text-[11px] font-bold text-gray-800 dark:text-gray-100">{tome.title}</span>
                               <span className="text-[9px] font-mono text-gray-400">{t('tomes.chapterCount', { count })}</span>
-                              <button onClick={() => { const nt = window.prompt(t('tomes.renamePrompt'), tome.title); if (nt && nt.trim()) onRenameTome(story.id, tome.id, nt.trim()); }} className="text-gray-400 hover:text-[#7C3AED]" title={t('tomes.rename')}><Edit className="w-3 h-3" /></button>
-                              <button onClick={() => { if (window.confirm(t('tomes.deleteConfirm', { title: tome.title }))) onDeleteTome(story.id, tome.id); }} className="text-gray-400 hover:text-red-500" title={t('common:delete')}><Trash2 className="w-3 h-3" /></button>
+                              <button type="button" onClick={async () => { const nt = await promptDialog(t('tomes.renamePrompt'), tome.title); if (nt && nt.trim()) onRenameTome(story.id, tome.id, nt.trim()); }} className="min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-500 hover:text-[#7C3AED]" title={t('tomes.rename')} aria-label={t('tomes.rename')}><Edit className="w-4 h-4" /></button>
+                              <button type="button" onClick={async () => { if (await confirmDialog(t('tomes.deleteConfirm', { title: tome.title }), { danger: true })) onDeleteTome(story.id, tome.id); }} className="min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-500 hover:text-red-500" title={t('common:delete')} aria-label={t('common:delete')}><Trash2 className="w-4 h-4" /></button>
                             </div>
                           );
                         })}
@@ -1283,7 +1284,7 @@ export default function WriteView({
                         chapter.scheduledAt && Date.parse(chapter.scheduledAt) > Date.now() ? (
                           <button
                             type="button"
-                            onClick={() => { if (window.confirm(t('chapterStatus.cancelScheduleConfirm'))) onUpdateChapter(story.id, chapter.id, { scheduledAt: null }); }}
+                            onClick={async () => { if (await confirmDialog(t('chapterStatus.cancelScheduleConfirm'))) onUpdateChapter(story.id, chapter.id, { scheduledAt: null }); }}
                             title={t('chapterStatus.cancelSchedule')}
                             className="min-h-[44px] px-3 rounded-full bg-[#FFF3CC] text-[#6B4A06] text-[12px] font-bold flex items-center gap-1.5"
                           >
@@ -1305,8 +1306,8 @@ export default function WriteView({
                       {!chapter.isPublished ? (
                         <button
                           id={`btn-publish-chapter-${chapter.id}`}
-                          onClick={() => {
-                            if (window.confirm(story.status === 'Publié'
+                          onClick={async () => {
+                            if (await confirmDialog(story.status === 'Publié'
                               ? t('chapterStatus.publishConfirm')
                               : t('chapterStatus.publishConfirmDraftStory'))) {
                               onUpdateChapter(story.id, chapter.id, { isPublished: true });
@@ -1319,7 +1320,7 @@ export default function WriteView({
                         </button>
                       ) : (
                         <button
-                          onClick={() => { if (window.confirm(t('chapterStatus.unpublishConfirm'))) onUpdateChapter(story.id, chapter.id, { isPublished: false }); }}
+                          onClick={async () => { if (await confirmDialog(t('chapterStatus.unpublishConfirm'))) onUpdateChapter(story.id, chapter.id, { isPublished: false }); }}
                           title={t('chapterStatus.unpublish')}
                           className="min-h-[44px] px-3 rounded-full bg-[#EBE4FB] text-[#241A14] text-[12px] font-extrabold transition"
                         >

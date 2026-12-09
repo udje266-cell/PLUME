@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { confirmDialog } from '../ui/ConfirmHost';
 import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { authHeaders } from '../../utils/auth';
@@ -27,8 +28,8 @@ export default function DeleteAccountControls({ ctx, triggerClassName, triggerLa
     setShowStatusToast(msg);
   };
 
-  const handleStart = () => {
-    if (!window.confirm(t('data.deleteConfirm'))) return;
+  const handleStart = async () => {
+    if (!(await confirmDialog(t('data.deleteConfirm'), { danger: true }))) return;
     setCredential('');
     setIsConfirming(true);
   };

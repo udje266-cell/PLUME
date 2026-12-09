@@ -124,7 +124,7 @@ export default function MonthlyRecap({ username }: { username: string }) {
   const bg = {
     intro: 'from-[#7C3AED] to-[#4C1D95]',
     reading: 'from-[#6A2FCF] to-[#2A1659]',
-    writing: 'from-[#B07A12] via-[#7C3AED] to-[#4C1D95]',
+    writing: 'from-[#7A5208] via-[#6A2FCF] to-[#4C1D95]',
     community: 'from-[#BE185D] to-[#6A2FCF]',
     card: 'from-[#F5F2FD] to-[#EBE4FB]',
   }[current || 'intro'];
@@ -162,7 +162,7 @@ export default function MonthlyRecap({ username }: { username: string }) {
 
           {current === 'reading' && (
             <div className="space-y-7">
-              <p className="flex items-center justify-center gap-2 text-[15px] font-bold uppercase tracking-wide opacity-80"><BookOpen className="w-5 h-5" aria-hidden />{t('recap.readingTitle')}</p>
+              <p className="flex items-center justify-center gap-2 text-[15px] font-bold uppercase tracking-wide opacity-90"><BookOpen className="w-5 h-5" aria-hidden />{t('recap.readingTitle')}</p>
               <Big value={data!.reading.chaptersRead} label={t('recap.chaptersRead', { count: data!.reading.chaptersRead })} />
               <div>
                 <Row value={data!.reading.storiesStarted} label={t('recap.storiesStarted')} />
@@ -172,7 +172,7 @@ export default function MonthlyRecap({ username }: { username: string }) {
               {data!.reading.topStory && (
                 <div className="flex items-center gap-3 rounded-2xl bg-white/12 p-3">
                   {data!.reading.topStory.cover && <img src={data!.reading.topStory.cover} alt="" className="w-12 h-16 rounded-lg object-cover" />}
-                  <div className="min-w-0"><p className="text-[12px] opacity-80">{t('recap.topStory')}</p><p className="font-serif text-[18px] font-bold truncate">{data!.reading.topStory.title}</p></div>
+                  <div className="min-w-0"><p className="text-[12px] opacity-90">{t('recap.topStory')}</p><p className="font-serif text-[18px] font-bold truncate">{data!.reading.topStory.title}</p></div>
                 </div>
               )}
             </div>
@@ -180,7 +180,7 @@ export default function MonthlyRecap({ username }: { username: string }) {
 
           {current === 'writing' && (
             <div className="space-y-7">
-              <p className="flex items-center justify-center gap-2 text-[15px] font-bold uppercase tracking-wide opacity-80"><PenTool className="w-5 h-5" aria-hidden />{t('recap.writingTitle')}</p>
+              <p className="flex items-center justify-center gap-2 text-[15px] font-bold uppercase tracking-wide opacity-90"><PenTool className="w-5 h-5" aria-hidden />{t('recap.writingTitle')}</p>
               <Big value={data!.writing.wordsWritten} label={t('recap.wordsWritten')} />
               <div>
                 <Row value={data!.writing.chaptersPublished} label={t('recap.chaptersPublished')} />
@@ -193,7 +193,7 @@ export default function MonthlyRecap({ username }: { username: string }) {
 
           {current === 'community' && (
             <div className="space-y-7">
-              <p className="flex items-center justify-center gap-2 text-[15px] font-bold uppercase tracking-wide opacity-80"><Heart className="w-5 h-5" aria-hidden />{t('recap.communityTitle')}</p>
+              <p className="flex items-center justify-center gap-2 text-[15px] font-bold uppercase tracking-wide opacity-90"><Heart className="w-5 h-5" aria-hidden />{t('recap.communityTitle')}</p>
               <Big value={data!.community.commentsPosted} label={t('recap.commentsPosted')} />
               <div><Row value={data!.community.likesGiven} label={t('recap.likesGiven')} /></div>
             </div>

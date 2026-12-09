@@ -45,10 +45,10 @@ function TrophyRow({ t, onOpen }: { t: Trophy; onOpen: () => void }) {
       <TrophyMedal tier={t.tier} size="md" art={t.key} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <span className={`truncate text-[14px] font-bold ${t.tier ? 'text-[#241A14] dark:text-[#FAF8FD]' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>{t.title}</span>
+          <span className={`line-clamp-2 text-[14px] font-bold ${t.tier ? 'text-[#241A14] dark:text-[#FAF8FD]' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>{t.title}</span>
           <TierPips t={t} />
         </span>
-        <span className="block text-[12px] leading-snug text-[#6B5A48] dark:text-[#B8A992] truncate">{!t.tier ? t.hint : t.nextTier ? t.goalDesc : t.desc}</span>
+        <span className="block text-[12px] leading-snug text-[#6B5A48] dark:text-[#B8A992] line-clamp-2">{!t.tier ? t.hint : t.nextTier ? t.goalDesc : t.desc}</span>
         {t.nextTier ? (
           <span className="mt-1.5 flex items-center gap-2">
             <ProgressBar t={t} />
@@ -165,7 +165,7 @@ export default function TrophyBoard({ trophies, defaultCategory, categories = ['
               role="tab"
               aria-selected={category === c}
               onClick={() => setCategory(c)}
-              className={`flex items-center justify-center gap-1.5 min-h-[40px] rounded-full text-[13px] font-bold transition ${
+              className={`flex items-center justify-center gap-1.5 min-h-[44px] rounded-full text-[13px] font-bold transition ${
                 category === c ? 'bg-white dark:bg-[#14100D] text-[#6A2FCF] dark:text-[#D7C9F7] shadow-sm' : 'text-[#6B5A48] dark:text-[#B8A992]'
               }`}
             >

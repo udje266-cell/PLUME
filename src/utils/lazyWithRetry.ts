@@ -47,7 +47,12 @@ function reloadOnce(): boolean {
 /** Mémorise les imports pour pouvoir les PRÉCHARGER en tâche de fond. */
 const preloaders: Array<() => Promise<unknown>> = [];
 
-export function lazyWithRetry<T extends ComponentType<any>>(importer: Importer<{ default: T }>): LazyExoticComponent<T> {
+export interface LazyOptions {
+  /** false : ecran lourd ou rare, jamais precharge en tache de fond. */
+  preload?: boolean;
+}
+
+export function lazyWithRetry<T extends ComponentType<any>>(importer: Importer<{ default: T }>, options: LazyOptions = {}): LazyExoticComponent<T> {
   let pending: Promise<{ default: T }> | null = null;
   const load = () => {
     if (!pending) {
@@ -62,7 +67,7 @@ export function lazyWithRetry<T extends ComponentType<any>>(importer: Importer<{
     }
     return pending;
   };
-  preloaders.push(load);
+  if (options.preload !== false) preloaders.push(load);
   return lazy(load);
 }
 

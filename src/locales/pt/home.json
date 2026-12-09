@@ -48,7 +48,9 @@
     "all": "Tudo",
     "emptyGenre": "Ainda não há histórias deste gênero.",
     "emptyAll": "As primeiras histórias chegam em breve. Seu próximo favorito espera por você aqui.",
-    "loading": "A carregar histórias…"
+    "loading": "A carregar histórias…",
+    "emptyExplore": "Explorar histórias",
+    "emptyWrite": "Escrever minha primeira história"
   },
   "trending": {
     "title": "Em alta"

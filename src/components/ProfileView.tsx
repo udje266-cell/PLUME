@@ -1,4 +1,5 @@
 import LiveReadingProgress from './LiveReadingProgress';
+import { confirmDialog } from './ui/ConfirmHost';
 import { shareStoryNative, profileShareUrl } from '../utils/share';
 import ProfileReadingSharing from './ProfileReadingSharing';
 /**
@@ -1511,14 +1512,14 @@ const user = freshViewedUser || freshCurrentUser;
       await navigator.clipboard.writeText(`${text} ${profileShareUrl(user.id)}`); setShowStatusToast(tp('hero.shareCopied'));
     } catch { /* partage indisponible */ }
   };
-  const handleToggleBlock = () => {
+  const handleToggleBlock = async () => {
     const isBlocked = (currentUser.blockedUsers || []).includes(user.id);
     if (isBlocked) {
       onBlockUser?.(user.id, false);
       setShowStatusToast(tp('toast.unblocked', { name: user.username }));
       return;
     }
-    if (!window.confirm(tp('confirm.block', { name: user.username }))) return;
+    if (!(await confirmDialog(tp('confirm.block', { name: user.username }), { danger: true }))) return;
     onBlockUser?.(user.id, true);
     setShowStatusToast(tp('toast.blocked', { name: user.username }));
   };

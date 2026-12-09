@@ -74,7 +74,7 @@ export default function RewardsSection({ ctx }: { ctx: LegacySettingsCtx }) {
             setShowStatusToast?.(t('rewards.banners.saved'));
           }}
         />
-        <p className="text-[11px] text-[#8A7A6A] pt-1">{t('rewards.banners.credit')}</p>
+        <p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] pt-1">{t('rewards.banners.credit')}</p>
       </section>
     </div>
   );

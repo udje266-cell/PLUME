@@ -112,12 +112,12 @@ export default function BugReportSheet() {
         />
         {shot ? (
           <label className="flex items-center gap-3 rounded-2xl border border-[#ECE7F3] dark:border-[#3A2F27] p-2 cursor-pointer">
-            <img src={shot} alt={t('bug.shotAlt')} className={`w-14 h-24 object-cover object-top rounded-lg border border-[#ECE7F3] ${attach ? '' : 'opacity-40'}`} />
+            <img src={shot} alt={t('bug.shotAlt')} className={`w-14 h-24 object-cover object-top rounded-lg border border-[#ECE7F3] dark:border-[#3A2F27] ${attach ? '' : 'opacity-40'}`} />
             <span className="flex-1 text-[13px] font-semibold text-[#241A14] dark:text-[#F1E8DA]">{t('bug.attach')}</span>
             <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} className="w-5 h-5 accent-[#7C3AED]" />
           </label>
         ) : (
-          <p className="flex items-center gap-2 text-[12px] text-[#8A7A6A]"><ImageOff className="w-4 h-4" aria-hidden />{t('bug.noShot')}</p>
+          <p className="flex items-center gap-2 text-[12px] text-[#6B5A48] dark:text-[#B8A992]"><ImageOff className="w-4 h-4" aria-hidden />{t('bug.noShot')}</p>
         )}
         <button type="button" onClick={send} disabled={sending} className="w-full min-h-[48px] rounded-full bg-[#7C3AED] text-white font-bold disabled:opacity-60">
           {sending ? t('bug.sending') : t('bug.send')}

@@ -84,6 +84,7 @@ export default function HomeView({
   onToggleFavorite,
   onViewProfile,
   onOpenLibrary,
+  onStartWriting,
   onOpenPersonalLibrary,
 }: HomeViewProps) {
   const { t } = useTranslation('home');
@@ -467,7 +468,14 @@ export default function HomeView({
         <section aria-label={t('forYou.title')}>
           {sectionHead(t('forYou.title'), () => onOpenLibrary?.())}
           {/* Filtres par genre retires de l'accueil (demande produit). */}
-          {visibleBooks.length ? bookGrid(visibleBooks) : isLoading ? <BookGridSkeleton label={t('forYou.loading')} /> : <div className="rounded-[20px] bg-[#F3EFF9] p-6 text-center text-[14px] text-[#6B5A48] dark:bg-[#1E1814] dark:text-[#B8A992]">{publishedStories.length ? t('forYou.emptyGenre') : t('forYou.emptyAll')}</div>}
+          {visibleBooks.length ? bookGrid(visibleBooks) : isLoading ? <BookGridSkeleton label={t('forYou.loading')} /> : <div className="rounded-[20px] bg-[#F3EFF9] p-6 text-center text-[14px] text-[#6B5A48] dark:bg-[#1E1814] dark:text-[#B8A992] space-y-4">
+            <p>{publishedStories.length ? t('forYou.emptyGenre') : t('forYou.emptyAll')}</p>
+            {/* Premier pas : ne jamais laisser un nouveau compte devant une page vide. */}
+            <div className="flex flex-wrap justify-center gap-2">
+              <button type="button" onClick={() => onOpenLibrary?.()} className="min-h-[44px] px-5 rounded-full bg-[#7C3AED] text-white font-bold">{t('forYou.emptyExplore')}</button>
+              {onStartWriting && <button type="button" onClick={onStartWriting} className="min-h-[44px] px-5 rounded-full border border-[#7C3AED] text-[#5626A8] dark:text-[#D7C9F7] font-bold">{t('forYou.emptyWrite')}</button>}
+            </div>
+          </div>}
         </section>
 
         {featuredStory && trendingStories.length > 0 && <section aria-label={t('trending.title')}>

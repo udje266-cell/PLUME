@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { confirmDialog } from './ui/ConfirmHost';
 import { createPortal } from 'react-dom';
 import { Image, Lock, ShieldAlert, Trash2, UserRound, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -24,10 +25,10 @@ export default function ConversationMenu({ name, userId, blocked, onClose, onBac
         <button type="button" onClick={() => { onClose(); onProfile(); }} className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-[#F5F2FD] dark:hover:bg-white/5 text-sm font-semibold min-h-[44px]"><UserRound className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />{group ? t('menu.clubSettings') : t('menu.viewProfile', { name })}</button>
         <button type="button" onClick={() => { onClose(); onBackground(); }} className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-[#F5F2FD] dark:hover:bg-white/5 text-sm font-semibold min-h-[44px]"><Image className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />{t('bg.title')}</button>
         {!group && userId && <>
-          <button type="button" disabled={busy} onClick={() => { if (blocked || window.confirm(t('menu.blockConfirm', { name }))) void run(onBlock); }} className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-[#F5F2FD] dark:hover:bg-white/5 text-sm font-semibold min-h-[44px] disabled:opacity-50"><Lock className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />{blocked ? t('menu.unblock') : t('menu.block')}</button>
+          <button type="button" disabled={busy} onClick={async () => { if (blocked || await confirmDialog(t('menu.blockConfirm', { name }), { danger: true })) void run(onBlock); }} className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-[#F5F2FD] dark:hover:bg-white/5 text-sm font-semibold min-h-[44px] disabled:opacity-50"><Lock className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />{blocked ? t('menu.unblock') : t('menu.block')}</button>
           <button type="button" onClick={() => setReporting(true)} className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-[#F5F2FD] dark:hover:bg-white/5 text-sm font-semibold min-h-[44px]"><ShieldAlert className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />{t('menu.report')}</button>
         </>}
-        {!group && <button type="button" id="delete-conversation-btn" disabled={busy} onClick={() => { if (window.confirm(t('menu.deleteConfirm', { name }))) void run(onDelete); }} className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-[#9B78EA]/15 text-sm font-semibold min-h-[44px] text-[#B3261E] dark:text-[#FF8A70] disabled:opacity-50"><Trash2 className="w-4 h-4" />{t('menu.delete')}</button>}
+        {!group && <button type="button" id="delete-conversation-btn" disabled={busy} onClick={async () => { if (await confirmDialog(t('menu.deleteConfirm', { name }), { danger: true })) void run(onDelete); }} className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-[#9B78EA]/15 text-sm font-semibold min-h-[44px] text-[#B3261E] dark:text-[#FF8A70] disabled:opacity-50"><Trash2 className="w-4 h-4" />{t('menu.delete')}</button>}
       </div>}
     </section>
   </div>, document.body);

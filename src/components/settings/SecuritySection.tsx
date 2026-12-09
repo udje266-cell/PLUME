@@ -4,6 +4,7 @@
  * handlers restent dans ProfileView et arrivent via `ctx` (aucune logique perdue).
  */
 
+import { confirmDialog } from '../ui/ConfirmHost';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logoutAllDevices } from '../../utils/logoutAll';
@@ -28,7 +29,7 @@ export default function SecuritySection({ ctx }: { ctx: LegacySettingsCtx }) {
   const { t } = useTranslation('settings');
   const [loggingOutAll, setLoggingOutAll] = useState(false);
   const handleLogoutAll = async () => {
-    if (loggingOutAll || !window.confirm(t('security.logoutAllConfirm'))) return;
+    if (loggingOutAll || !(await confirmDialog(t('security.logoutAllConfirm')))) return;
     setLoggingOutAll(true);
     try {
       await logoutAllDevices();

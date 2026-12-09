@@ -48,7 +48,9 @@
     "all": "All",
     "emptyGenre": "No stories in this genre yet.",
     "emptyAll": "The first stories are coming soon. Your next favorite is waiting here.",
-    "loading": "Loading stories…"
+    "loading": "Loading stories…",
+    "emptyExplore": "Explore stories",
+    "emptyWrite": "Write my first story"
   },
   "trending": {
     "title": "Trending"

@@ -4,6 +4,7 @@
  * handlers restent dans ProfileView et arrivent via `ctx` (aucune logique perdue).
  */
 
+import { confirmDialog } from '../ui/ConfirmHost';
 import { authHeaders } from '../../utils/auth';
 
 import { useTranslation } from 'react-i18next';
@@ -110,7 +111,7 @@ export default function ReadingSection({ ctx }: { ctx: LegacySettingsCtx }) {
                           <label className="text-[11px] font-bold text-[#4A3B2F] uppercase tracking-wider block font-mono">{t('reading.history')}</label>
                           <button
                             onClick={async () => {
-                              if (!window.confirm(t('reading.clearConfirm'))) return;
+                              if (!(await confirmDialog(t('reading.clearConfirm'), { danger: true }))) return;
                               try {
                                 const res = await fetch('/api/me/history', { method: 'DELETE', headers: authHeaders() });
                                 if (!res.ok && res.status !== 204) throw new Error(`history ${res.status}`);

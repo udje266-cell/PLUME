@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import compression from 'compression';
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
@@ -1572,6 +1573,8 @@ export async function createServerInstance() {
     }
   }
 
+  // Compression gzip des reponses (JSON, JS, CSS) : ~3 fois moins de donnees.
+  app.use(compression());
   app.use(express.json({ limit: '10mb' }));
 
   // ── CORS HTTP (en plus de la config Socket.io) ─────────────────────────────
@@ -3331,7 +3334,17 @@ export async function createServerInstance() {
       const isAdmin = isAdminUser(req.user);
       const pagination = parsePagination(req);
       if (pagination.take === undefined) pagination.take = 500;
-      const users = await prisma.user.findMany({ include: { followers: true, following: true, blockedUsers: true }, orderBy: { createdAt: 'desc' }, ...pagination });
+      // Listes legeres : seuls les identifiants des abonnes/suivis (pas les
+      // lignes completes), les blocages uniquement pour SOI (jamais pour autrui).
+      const users = await prisma.user.findMany({
+        include: {
+          followers: { select: { followerId: true } },
+          following: { select: { followingId: true } },
+          blockedUsers: { where: { blockerId: req.user.id }, select: { blockedId: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        ...pagination,
+      });
       res.json(users.map((u) => serializeUser(u, isAdmin || u.id === req.user.id, req.user.id)));
     } catch (error) {
       console.error('[PLUME] Erreur lors du chargement des utilisateurs :', error);
@@ -8185,7 +8198,14 @@ export async function createServerInstance() {
     } else {
       console.log('Mode production : Service des fichiers statiques depuis "dist"...');
       const distPath = process.cwd().endsWith('dist') ? process.cwd() : path.resolve(process.cwd(), 'dist');
-      app.use(express.static(distPath));
+      // Fichiers versionnes (/assets/*-hash.js) : cache d'un an, immuable.
+      // index.html : toujours revalide (sinon une mise a jour reste invisible).
+      app.use(express.static(distPath, {
+        setHeaders: (res, filePath) => {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          else if (filePath.endsWith('.html') || filePath.endsWith('sw.js')) res.setHeader('Cache-Control', 'no-cache');
+        },
+      }));
       app.get('*', (req, res) => {
         // Route API inconnue : 404 JSON (pas index.html en 200).
         if (isApiPath(req.path)) return res.status(404).json({ error: 'Route introuvable.' });

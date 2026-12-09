@@ -48,7 +48,9 @@
     "all": "Alle",
     "emptyGenre": "Noch keine Geschichten in diesem Genre.",
     "emptyAll": "Die ersten Geschichten kommen bald. Dein nächster Lieblingsroman wartet hier.",
-    "loading": "Geschichten werden geladen…"
+    "loading": "Geschichten werden geladen…",
+    "emptyExplore": "Geschichten entdecken",
+    "emptyWrite": "Meine erste Geschichte schreiben"
   },
   "trending": {
     "title": "Im Trend"

@@ -4,6 +4,7 @@
  * handlers restent dans ProfileView et arrivent via `ctx` (aucune logique perdue).
  */
 
+import { confirmDialog } from '../ui/ConfirmHost';
 import { Save, Check, Sliders, KeyRound, LogOut } from 'lucide-react';
 
 import { UserRole } from '../../types';
@@ -312,8 +313,8 @@ export default function AccountSection({ ctx }: { ctx: LegacySettingsCtx }) {
                       </div>
                       <button
                         id="settings-logout-btn"
-                        onClick={() => {
-                          if (window.confirm(t('account.logoutConfirm'))) {
+                        onClick={async () => {
+                          if (await confirmDialog(t('account.logoutConfirm'))) {
                             setIsSettingsOpen(false);
                             onLogout?.();
                           }
