@@ -15,6 +15,13 @@ import { showToast } from './native';
 
 export const SHOP_OPEN_EVENT = 'plume:open-shop';
 const FOUND_EVENT = 'plume:shop-found';
+
+/** Le secret est propre a chaque compte, meme sur un telephone partage. */
+function foundKey(): string {
+  let id = '';
+  try { id = JSON.parse(localStorage.getItem('plume_current_user') || '{}')?.id || ''; } catch { id = ''; }
+  return `plume_shop_found:${id || 'anon'}`;
+}
 const TAPS_NEEDED = 7;
 const TAP_WINDOW_MS = 900;
 const LONG_PRESS_MS = 1600;
@@ -22,8 +29,8 @@ const LONG_PRESS_MS = 1600;
 export function openSecretShop(): void {
   let first = false;
   try {
-    first = localStorage.getItem('plume_shop_found') !== '1';
-    localStorage.setItem('plume_shop_found', '1');
+    first = localStorage.getItem(foundKey()) !== '1';
+    localStorage.setItem(foundKey(), '1');
   } catch { /* stockage indisponible */ }
   if (first) {
     showToast(i18n.t('misc:shop.secret.found'));
@@ -66,12 +73,14 @@ export function useSecretLongPress() {
   };
 }
 
-/** Le secret a-t-il deja ete decouvert sur cet appareil ? */
+/** Le compte connecte a-t-il deja decouvert le secret ? */
 export function useShopFound(): boolean {
-  const read = () => { try { return localStorage.getItem('plume_shop_found') === '1'; } catch { return false; } };
-  const [found, setFound] = useState(read);
+  const read = () => { try { return localStorage.getItem(foundKey()) === '1'; } catch { return false; } };
+  // Relu a chaque rendu : changer de compte change aussitot la reponse.
+  const [, setTick] = useState(0);
+  const found = read();
   useEffect(() => {
-    const on = () => setFound(read());
+    const on = () => setTick((n) => n + 1);
     window.addEventListener(FOUND_EVENT, on);
     return () => window.removeEventListener(FOUND_EVENT, on);
   }, []);
