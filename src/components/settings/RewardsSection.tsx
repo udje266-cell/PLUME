@@ -11,7 +11,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Crown } from 'lucide-react';
 import type { LegacySettingsCtx } from './types';
+import { authHeaders } from '../../utils/auth';
 import { SettingsCard, SettingsNote } from './ui';
+import CommentBannerPicker from './CommentBannerPicker';
+import { setCachedLegendFlair } from '../../utils/legendFlair';
 
 const SWITCH = 'appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer';
 
@@ -22,7 +25,15 @@ export default function RewardsSection({ ctx }: { ctx: LegacySettingsCtx }) {
 
   const toggle = (on: boolean) => {
     setEnabled(on);
-    onUpdateProfile?.({ legendFlairEnabled: on });
+    const saved = onUpdateProfile?.({ legendFlairEnabled: on });
+    // Effet coupe : immediat. Reactive : le serveur dit s'il y a une legende.
+    if (!on) setCachedLegendFlair(currentUser.id, false);
+    else Promise.resolve(saved).finally(() => {
+      fetch(`/api/users/${encodeURIComponent(currentUser.id)}/legendary`, { headers: authHeaders() })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { flair?: boolean } | null) => setCachedLegendFlair(currentUser.id, d?.flair === true))
+        .catch(() => {});
+    });
     setShowStatusToast?.(on ? t('rewards.flair.on') : t('rewards.flair.off'));
   };
 
@@ -50,6 +61,21 @@ export default function RewardsSection({ ctx }: { ctx: LegacySettingsCtx }) {
         </div>
       </SettingsCard>
       <SettingsNote>{t('rewards.flair.note')}</SettingsNote>
+
+      <section className="space-y-2 pt-2">
+        <h3 className="font-serif text-lg font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('rewards.banners.title')}</h3>
+        <SettingsNote>{t('rewards.banners.desc')}</SettingsNote>
+        <CommentBannerPicker
+          trophies={ctx.myTrophies || []}
+          hasLegend={!!ctx.hasLegend}
+          selected={currentUser?.commentBanner ?? null}
+          onSelect={(id) => {
+            onUpdateProfile?.({ commentBanner: id });
+            setShowStatusToast?.(t('rewards.banners.saved'));
+          }}
+        />
+        <p className="text-[11px] text-[#8A7A6A] pt-1">{t('rewards.banners.credit')}</p>
+      </section>
     </div>
   );
 }

@@ -418,6 +418,32 @@
       "on": "Goldener Rahmen an",
       "off": "Goldener Rahmen aus",
       "note": "Der Effekt erscheint nur, wenn du mindestens eine Legende besitzt. Besucher deines Profils sehen deine Wahl."
+    },
+    "banners": {
+      "title": "Kommentar-Banner",
+      "desc": "Ein animiertes Banner erscheint hinter deinen Kommentaren. Verdiene Trophäen, um mehr freizuschalten.",
+      "none": "Kein Banner",
+      "unlocked": "Freigeschaltet",
+      "needTrophy": "Freigeschaltet mit: {{trophy}} · {{tier}}",
+      "needAnyGold": "Freigeschaltet mit einer beliebigen Gold-Trophäe",
+      "needLegend": "Nur für Legenden-Besitzer",
+      "saved": "Banner gespeichert",
+      "credit": "Animationen: Noto Animated Emoji von Google (CC BY 4.0).",
+      "newBanner": "Neues Banner freigeschaltet: {{name}}",
+      "names": {
+        "library": "Lebendige Bibliothek",
+        "stardust": "Sternenstaub",
+        "vividInk": "Lebendige Tinte",
+        "writersHand": "Schreiberhand",
+        "shootingStar": "Sternschnuppe",
+        "midnight": "Mitternachtsmond",
+        "dawn": "Morgenröte",
+        "hearts": "Schwebende Herzen",
+        "flame": "Schreiberflamme",
+        "galaxy": "Galaxie der Genres",
+        "goldMedal": "Goldglanz",
+        "crown": "Legendäre Aura"
+      }
     }
   }
 }

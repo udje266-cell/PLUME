@@ -71,6 +71,8 @@ export interface User {
   showcaseEnabled?: boolean;
   /** Cadre dore + nom en or des detenteurs de legende (true par defaut). */
   legendFlairEnabled?: boolean;
+  /** Banniere animee de ses commentaires (catalogue utils/commentBanners). */
+  commentBanner?: string | null;
   // Statistiques de progression des succes (UserStats), persistees serveur.
   stats?: Record<string, number>;
   // Le compte possède-t-il un mot de passe ? (faux pour les comptes Google tant
@@ -113,6 +115,7 @@ export interface CommentReply {
   avatar: string;
   content: string;
   date: string;
+  commentBanner?: string | null;
 }
 
 export interface Comment {
@@ -129,6 +132,8 @@ export interface Comment {
   replies: CommentReply[];
   likedByMe?: boolean;
   likedBy?: string[];
+  /** Banniere animee choisie par l'auteur du commentaire. */
+  commentBanner?: string | null;
 }
 
 export interface Story {

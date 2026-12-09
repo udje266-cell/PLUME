@@ -53,6 +53,8 @@ export function canUserWrite(user?: { role?: string } | null): boolean {
   return user?.role === 'Auteur' || user?.role === 'Administrateur';
 }
 
+const NOTIF_AUTO_READ_MS = 1200;
+
 export default function MainNavigation({
   activeTab,
   onChangeTab,
@@ -124,6 +126,15 @@ export default function MainNavigation({
       window.removeEventListener(MENU_EVENTS.openNotifications, onNotifs);
     };
   }, [onChangeTab, onToggleDarkMode]);
+  // Ouvrir le panneau = notifications LUES (court delai : on voit encore
+  // lesquelles etaient nouvelles au moment de l'ouverture).
+  const markReadRef = React.useRef(onMarkNotificationsRead);
+  markReadRef.current = onMarkNotificationsRead;
+  useEffect(() => {
+    if (!isNotificationsOpen) return;
+    const id = window.setTimeout(() => markReadRef.current?.('all'), NOTIF_AUTO_READ_MS);
+    return () => window.clearTimeout(id);
+  }, [isNotificationsOpen]);
   const countFor = (types: AppNotification['type'][] | null) =>
     types ? notifications.filter((n) => types.includes(n.type)).length : notifications.length;
 

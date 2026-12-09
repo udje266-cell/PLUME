@@ -1,6 +1,8 @@
 import React, { useRef, useEffect } from 'react';
 import { UserStats, hydrateUserStats, getUserStats, saveUserStats } from '../utils/achievements';
 import { computeTrophies, takeTiersToAnnounce, tierLabel, type TrophyTier } from '../utils/trophies';
+import { takeNewBanners } from '../utils/commentBanners';
+import i18n from '../i18n';
 
 const TIER_TO_RARITY: Record<TrophyTier, string> = { bronze: 'commun', silver: 'rare', gold: 'epic' };
 import { authHeaders } from './serverSync';
@@ -49,7 +51,20 @@ export function useAchievementStats({ currentUser, setUnlockedToasts }: UseAchie
 
     // Paliers de trophees nouvellement atteints (bronze -> argent -> or).
     // Un palier n'est annonce qu'UNE fois par compte (registre persistant).
-    takeTiersToAnnounce(currentUser.id, computeTrophies(nextStats, currentUser.role === 'Administrateur')).forEach((tr) => {
+    const nextTrophies = computeTrophies(nextStats, currentUser.role === 'Administrateur');
+    // Bannieres de commentaire debloquees par ces paliers (annoncees une fois).
+    takeNewBanners(currentUser.id, nextTrophies, false).forEach((b) => {
+      const toastId = `banner_${b.id}_${Date.now()}`;
+      setUnlockedToasts(prev => [...prev, {
+        id: toastId,
+        title: String(i18n.t('settings:rewards.banners.newBanner', { name: i18n.t(`settings:rewards.banners.names.${b.id}`) })),
+        rarity: 'rare',
+        category: 'lecteur',
+        realDesc: String(i18n.t('settings:rewards.banners.desc')),
+      }]);
+      setTimeout(() => setUnlockedToasts(prev => prev.filter(t => t.id !== toastId)), 6000);
+    });
+    takeTiersToAnnounce(currentUser.id, nextTrophies).forEach((tr) => {
       if (!tr.tier) return;
       const toastId = `${tr.id}_${tr.tier}_${Date.now()}_${Math.random()}`;
       setUnlockedToasts(prev => [...prev, {

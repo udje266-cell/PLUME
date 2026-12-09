@@ -84,6 +84,7 @@ import {
   adminProjection,
   type UnlockMap,
 } from './src/server/legendary';
+import { COMMENT_BANNER_IDS } from './src/utils/commentBanners';
 
 // Garde-fou : une promesse rejetée non gérée (ex. erreur Prisma dans un handler
 // sans try/catch) ne doit jamais faire planter le process en production.
@@ -197,12 +198,21 @@ function validateBirthDate(birthDate: unknown): string | null {
 // participant de conversation…). N'expose JAMAIS passwordHash / email / birthDate
 // / flagReason / xpMeta. À utiliser dans les `include` Prisma renvoyés/émis au
 // client à la place des inclusions brutes d'utilisateurs (qui fuitent tout).
+function readLegendUnlocks(raw: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) if (typeof v === 'string') out[k] = v;
+  }
+  return out;
+}
+
 const SAFE_USER_SELECT = {
   id: true,
   username: true,
   avatar: true,
   isVerified: true,
   bio: true,
+  commentBanner: true,
 } as const;
 
 // includePrivate : n'inclure email/birthDate (données personnelles) que pour
@@ -335,6 +345,7 @@ function serializeComment(comment: any) {
     ...comment,
     username: user?.username || comment.username || '',
     avatar: user?.avatar || comment.avatar || '',
+    commentBanner: user?.commentBanner ?? null,
     date: comment.createdAt ? new Date(comment.createdAt).toISOString() : undefined,
     // Liste REELLE des likers (comme pour les récits) : chaque client affiche le
     // même compte et sait si SON cœur est allumé, sur tous les appareils.
@@ -347,6 +358,7 @@ function serializeComment(comment: any) {
             ...reply,
             username: replyUser?.username || '',
             avatar: replyUser?.avatar || '',
+            commentBanner: replyUser?.commentBanner ?? null,
             date: reply.createdAt ? new Date(reply.createdAt).toISOString() : undefined,
           };
         })
@@ -3506,6 +3518,11 @@ export async function createServerInstance() {
         if (birthErr) return res.status(400).json({ error: birthErr, field: 'birthDate' });
       }
 
+      // Banniere « couronne » : reservee aux detenteurs d'une legende (verifie ici).
+      if (user.commentBanner === 'crown') {
+        const legends = publicProjection(migrateUnlocks(readLegendUnlocks((existing as any).legendaryUnlocks)).unlocks);
+        if (!legends.length) return res.status(403).json({ error: 'Banniere reservee aux detenteurs d\'une legende.', field: 'commentBanner' });
+      }
       const badPref = invalidPreferenceField(user);
       if (badPref) return res.status(400).json({ error: 'Préférence invalide.', field: badPref });
 
@@ -3541,6 +3558,8 @@ export async function createServerInstance() {
         showcase: user.showcase === undefined ? undefined : (Array.isArray(user.showcase) ? user.showcase.slice(0, 3) : null),
         showcaseEnabled: typeof user.showcaseEnabled === 'boolean' ? user.showcaseEnabled : undefined,
         legendFlairEnabled: typeof user.legendFlairEnabled === 'boolean' ? user.legendFlairEnabled : undefined,
+        // Banniere de commentaire : id du catalogue uniquement (null = aucune).
+        commentBanner: user.commentBanner === null ? null : (typeof user.commentBanner === 'string' && COMMENT_BANNER_IDS.includes(user.commentBanner) ? user.commentBanner : undefined),
         // Statistiques de succes : objet de compteurs (UserStats). On n'ecrase
         // que si un objet est fourni (jamais avec autre chose).
         // Schéma borné (compteurs numériques finis, nombre de clés limité) ;
@@ -7155,10 +7174,12 @@ export async function createServerInstance() {
     try {
       const u = await prisma.user.findUnique({
         where: { id: req.params.id },
-        select: { legendaryUnlocks: true },
+        select: { legendaryUnlocks: true, legendFlairEnabled: true },
       });
       if (!u) return res.status(404).json({ error: 'Utilisateur introuvable.' });
-      res.json({ legendaries: await withRarity(publicProjection(migrateUnlocks(readUnlockMap(u.legendaryUnlocks)).unlocks)) });
+      const legendaries = await withRarity(publicProjection(migrateUnlocks(readUnlockMap(u.legendaryUnlocks)).unlocks));
+      // flair : cadre dore + nom en or (au moins une legende ET effet active).
+      res.json({ legendaries, flair: legendaries.length > 0 && u.legendFlairEnabled !== false });
     } catch (error) {
       console.error('[LEGENDARY:public]', error);
       res.status(500).json({ error: 'Erreur lors de la lecture des legendes.' });

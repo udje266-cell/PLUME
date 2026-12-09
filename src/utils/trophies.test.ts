@@ -76,3 +76,20 @@ describe('annonce unique des paliers', () => {
     expect(takeTiersToAnnounce(uid, computeTrophies({ ...INITIAL_STATS, chaptersRead: 12 }))).toEqual([]);
   });
 });
+
+import { takeNewBanners, isBannerUnlocked, COMMENT_BANNERS } from './commentBanners';
+
+describe('bannieres de commentaire', () => {
+  it('debloque selon le palier requis et n annonce qu une fois', () => {
+    const uid = `b_${Math.random()}`;
+    expect(takeNewBanners(uid, computeTrophies({ ...INITIAL_STATS }), false)).toEqual([]);
+    const fresh = takeNewBanners(uid, computeTrophies({ ...INITIAL_STATS, likesGiven: 5 }), false);
+    expect(fresh.map((b) => b.id)).toEqual(['stardust']);
+    expect(takeNewBanners(uid, computeTrophies({ ...INITIAL_STATS, likesGiven: 6 }), false)).toEqual([]);
+  });
+  it('la couronne exige une legende', () => {
+    const crown = COMMENT_BANNERS.find((b) => b.id === 'crown')!;
+    expect(isBannerUnlocked(crown, [], false)).toBe(false);
+    expect(isBannerUnlocked(crown, [], true)).toBe(true);
+  });
+});

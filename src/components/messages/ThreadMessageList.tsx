@@ -1,4 +1,5 @@
 import SharedChatContent from '../SharedChatContent';
+import LegendName from '../LegendName';
 import { CHAT_SHARE_PREFIX } from '../../utils/chatContent';
 import { messagePreview } from '../../utils/inbox';
 import { formatDate } from '../../i18n/format';
@@ -98,9 +99,7 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                               alt={msg.senderName}
                               className="w-3.5 h-3.5 rounded-full object-cover ring-1 ring-[#9B78EA]/20"
                             />
-                            <span className="text-[11px] font-sans font-extrabold text-[#7C3AED] dark:text-[#B9A2F1]">
-                              {msg.senderName}
-                            </span>
+                            <LegendName userId={msg.senderId} name={msg.senderName} baseClassName="text-[11px] font-sans font-extrabold" className="text-[#7C3AED] dark:text-[#B9A2F1]" />
                           </div>
                         )}
 

@@ -1,4 +1,5 @@
 import { formatNumber } from '../../i18n/format';
+import LegendName from '../LegendName';
 import React from 'react';
 import { ArrowLeft, Info, MoreVertical, Phone, BookOpen } from 'lucide-react';
 import { User, ReadingGroup } from '../../types';
@@ -77,7 +78,7 @@ export default function ThreadHeader({ closeThread, activeGroupId, setShowGroupS
                       onClick={() => { if (!partnerIsGhost) onViewProfile?.(interlocutor.id); }}
                       className="text-lg font-serif font-bold tracking-[-0.02em] text-[#241A14] dark:text-[#F1E8DA] leading-none flex items-center cursor-pointer hover:opacity-70 transition"
                     >
-                      <span className="truncate max-w-[145px] sm:max-w-[200px]">{interlocutor.username}</span>
+                      <LegendName userId={interlocutor.id} name={interlocutor.username} baseClassName="truncate max-w-[145px] sm:max-w-[200px]" />
                       {interlocutor.isVerified && <VerifiedBadge size="xs" className="ms-1" />}
                     </h4>
                     <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] font-semibold mt-1">

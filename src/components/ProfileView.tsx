@@ -89,6 +89,7 @@ import {
 import { computeTrophies, markTrophiesSeen, tierLabel, type TrophyTier } from '../utils/trophies';
 import TrophyBoard from './trophies/TrophyBoard';
 import TrophyMedal from './trophies/TrophyMedal';
+import { useLegendFlair } from '../utils/legendFlair';
 
 interface ProfileViewProps {
   currentUser: User;
@@ -782,7 +783,8 @@ const user = freshViewedUser || freshCurrentUser;
       .catch(() => { if (!cancelled) setViewedLegendIds(null); });
     return () => { cancelled = true; };
   }, [isOwnProfile, user.id]);
-  const isLegendProfile = isOwnProfile ? myLegends.length > 0 : (viewedLegendIds?.length ?? 0) > 0;
+  // Nom en or + cadre dore : statut mis en cache (affiche des le 1er rendu).
+  const legendFlair = useLegendFlair(user.id);
   const unlockedTrophies = useMemo(() => myTrophies.filter((t) => t.tier !== null), [myTrophies]);
   type ShowcaseOption = { id: string; title: string; tier: TrophyTier | null; desc: string; legend?: true };
   const showcaseOptions: ShowcaseOption[] = useMemo(() => [...myLegends, ...unlockedTrophies], [myLegends, unlockedTrophies]);
@@ -1787,7 +1789,7 @@ const user = freshViewedUser || freshCurrentUser;
         onBannerError={() => setProfileBanner(DEFAULT_BANNER)}
         handle={toHandle(user.username)}
         verifiedBadge={user.isVerified ? <VerifiedBadge size="md" /> : null}
-        isLegend={isLegendProfile && (isOwnProfile ? currentUser.legendFlairEnabled !== false : user.legendFlairEnabled !== false)}
+        isLegend={legendFlair}
         counts={{ following: followingCount, followers: followersCount, friends: friendsCount, likes: canSeeMentions ? totalLikes : null }}
         onCountClick={(kind) => setActiveUserListModal(kind)}
         avatar={<ProfileAvatar user={user} className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#EBE4FB] text-[#241A14]" />}
@@ -3085,7 +3087,7 @@ const user = freshViewedUser || freshCurrentUser;
       {isSettingsOpen && (
         <SettingsView
           currentUser={currentUser}
-          ctx={{ confirmNewPassword, currentPassword, currentUser, emailChanged, emailLockedUntil, emailOtpCode, emailOtpSent, enablePush, expandedLegalSection, fmtDate, handleChangePassword, handleCreatePassword, handleSaveProfile, helpProblemText, isAdmin, isChangingPassword, isOwnProfile, isSavingPassword, isSavingProfile, localBio, localEmail, localUsername, newPassword, newPwd, newPwdConfirm, notifCats, onLogout, onUpdateProfile, profileDirty, pushPerm, pwdBusy, pwdMsg, renderBlockedList, selectedRoleType, setConfirmNewPassword, setCurrentPassword, setEmailOtpCode, setEmailOtpSent, setExpandedLegalSection, setHelpProblemText, setIsChangingPassword, setIsSettingsOpen, setLocalBio, setLocalEmail, setLocalUsername, setNewPassword, setNewPwd, setNewPwdConfirm, setSelectedRoleType, setShowRoleChangeConfirm, setShowStatusToast, showcaseEnabled, soundCfg, stories, toggleNotifCat, toggleShowcaseEnabled, toggleSoundType, totalLikes, totalReads, totalViews, updateSound, usernameLockedUntil }}
+          ctx={{ myTrophies, hasLegend: myLegends.length > 0, confirmNewPassword, currentPassword, currentUser, emailChanged, emailLockedUntil, emailOtpCode, emailOtpSent, enablePush, expandedLegalSection, fmtDate, handleChangePassword, handleCreatePassword, handleSaveProfile, helpProblemText, isAdmin, isChangingPassword, isOwnProfile, isSavingPassword, isSavingProfile, localBio, localEmail, localUsername, newPassword, newPwd, newPwdConfirm, notifCats, onLogout, onUpdateProfile, profileDirty, pushPerm, pwdBusy, pwdMsg, renderBlockedList, selectedRoleType, setConfirmNewPassword, setCurrentPassword, setEmailOtpCode, setEmailOtpSent, setExpandedLegalSection, setHelpProblemText, setIsChangingPassword, setIsSettingsOpen, setLocalBio, setLocalEmail, setLocalUsername, setNewPassword, setNewPwd, setNewPwdConfirm, setSelectedRoleType, setShowRoleChangeConfirm, setShowStatusToast, showcaseEnabled, soundCfg, stories, toggleNotifCat, toggleShowcaseEnabled, toggleSoundType, totalLikes, totalReads, totalViews, updateSound, usernameLockedUntil }}
           initialSection={settingsInitialSection}
           themeMode={themeMode}
           onSetThemeMode={onSetThemeMode}

@@ -418,6 +418,32 @@
       "on": "Marco dorado activado",
       "off": "Marco dorado desactivado",
       "note": "El efecto solo aparece si tienes al menos una leyenda. Los visitantes de tu perfil ven tu elección."
+    },
+    "banners": {
+      "title": "Banners de comentario",
+      "desc": "Un banner animado aparece detrás de tus comentarios. Gana trofeos para desbloquear más.",
+      "none": "Sin banner",
+      "unlocked": "Desbloqueado",
+      "needTrophy": "Se desbloquea con: {{trophy}} · {{tier}}",
+      "needAnyGold": "Se desbloquea con cualquier trofeo de oro",
+      "needLegend": "Reservado a quienes tienen una leyenda",
+      "saved": "Banner guardado",
+      "credit": "Animaciones: Noto Animated Emoji de Google (CC BY 4.0).",
+      "newBanner": "Nuevo banner desbloqueado: {{name}}",
+      "names": {
+        "library": "Biblioteca viva",
+        "stardust": "Polvo de estrellas",
+        "vividInk": "Tinta viva",
+        "writersHand": "Mano de escritor",
+        "shootingStar": "Estrella fugaz",
+        "midnight": "Luna de medianoche",
+        "dawn": "Aurora",
+        "hearts": "Corazones flotantes",
+        "flame": "Llama de escritor",
+        "galaxy": "Galaxia de géneros",
+        "goldMedal": "Reflejo de oro",
+        "crown": "Aura legendaria"
+      }
     }
   }
 }

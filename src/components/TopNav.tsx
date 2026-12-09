@@ -47,6 +47,14 @@ export default function TopNav({
   const canWrite = canUserWrite(currentUser);
   const isAdmin = currentUser.role === 'Administrateur';
   const [notifOpen, setNotifOpen] = useState(false);
+  // Ouvrir le panneau = notifications LUES (apres un court delai).
+  const markReadRef = useRef(onMarkNotificationsRead);
+  markReadRef.current = onMarkNotificationsRead;
+  useEffect(() => {
+    if (!notifOpen) return;
+    const id = window.setTimeout(() => markReadRef.current?.('all'), 1200);
+    return () => window.clearTimeout(id);
+  }, [notifOpen]);
   const notifRef = useRef<HTMLDivElement>(null);
 
   const unreadNotifs = notifications.filter((n) => !n.read).length;

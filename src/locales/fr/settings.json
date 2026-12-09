@@ -418,6 +418,32 @@
       "on": "Cadre doré activé",
       "off": "Cadre doré désactivé",
       "note": "L'effet n'apparaît que si tu possèdes au moins une légende. Les visiteurs de ton profil voient ton choix."
+    },
+    "banners": {
+      "title": "Bannières de commentaire",
+      "desc": "Une bannière animée s'affiche derrière tes commentaires. Gagne des trophées pour en débloquer.",
+      "none": "Aucune bannière",
+      "unlocked": "Débloquée",
+      "needTrophy": "Débloquée avec : {{trophy}} · {{tier}}",
+      "needAnyGold": "Débloquée avec n'importe quel trophée en or",
+      "needLegend": "Réservée aux détenteurs d'une légende",
+      "saved": "Bannière enregistrée",
+      "credit": "Animations : Noto Animated Emoji de Google (CC BY 4.0).",
+      "newBanner": "Nouvelle bannière débloquée : {{name}}",
+      "names": {
+        "library": "Bibliothèque vivante",
+        "stardust": "Poussière d'étoiles",
+        "vividInk": "Encre vive",
+        "writersHand": "Main d'écrivain",
+        "shootingStar": "Étoile filante",
+        "midnight": "Lune de minuit",
+        "dawn": "Aurore",
+        "hearts": "Cœurs flottants",
+        "flame": "Flamme d'écrivain",
+        "galaxy": "Galaxie des genres",
+        "goldMedal": "Reflet d'or",
+        "crown": "Aura légendaire"
+      }
     }
   }
 }

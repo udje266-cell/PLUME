@@ -1,4 +1,5 @@
 import { loadScopedQuotes, quotesKeyFor } from '../utils/savedQuotesStorage';
+import CommentBannerFrame from './rewards/CommentBannerFrame';
 import { escapeText, sanitizeInlineHtml, plainFromHtml, contentToParagraphs } from '../utils/chapterParagraphs';
 import LiveReadingProgress from './LiveReadingProgress';
 import ReaderToast, { useReaderToast } from './ReaderToast';
@@ -3248,7 +3249,7 @@ export default function ReadingView({
                 </div>
               ) : (
                 drawerComments.map((com) => (
-                  <div key={com.id} className="p-4 bg-[#FBF7EF] dark:bg-[#1E1814] rounded-[18px] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27] text-start space-y-2">
+                  <CommentBannerFrame key={com.id} bannerId={com.commentBanner} className="p-4 rounded-[18px] text-start space-y-2" plainClassName="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27]">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2">
                         <img
@@ -3321,10 +3322,12 @@ export default function ReadingView({
                     {com.replies.length > 0 && (
                       <div className="ms-4 ps-3 border-s-[1.5px] border-[#ECE7F3]/40 dark:border-[#3A2F27] space-y-2 mt-2 pt-1">
                         {com.replies.map((rep) => (
-                          <div key={rep.id} className="text-start text-[13px] space-y-0.5">
-                            <span className="font-bold">{rep.username}</span>
-                            <p className="text-[#6B5A48] dark:text-[#B8A992]">{rep.content}</p>
-                          </div>
+                          <CommentBannerFrame key={rep.id} bannerId={rep.commentBanner} className="text-start text-[13px] space-y-0.5 rounded-xl" plainClassName="">
+                            <div className={rep.commentBanner ? 'p-2' : ''}>
+                              <span className="font-bold">{rep.username}</span>
+                              <p className="text-[#6B5A48] dark:text-[#B8A992]">{rep.content}</p>
+                            </div>
+                          </CommentBannerFrame>
                         ))}
                       </div>
                     )}
@@ -3349,7 +3352,7 @@ export default function ReadingView({
                       </div>
                     )}
 
-                  </div>
+                  </CommentBannerFrame>
                 ))
               )}
             </div>

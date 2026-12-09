@@ -418,6 +418,32 @@
       "on": "Golden frame on",
       "off": "Golden frame off",
       "note": "The effect only appears if you hold at least one legend. Visitors to your profile see your choice."
+    },
+    "banners": {
+      "title": "Comment banners",
+      "desc": "An animated banner shows behind your comments. Earn trophies to unlock more.",
+      "none": "No banner",
+      "unlocked": "Unlocked",
+      "needTrophy": "Unlocked with: {{trophy}} · {{tier}}",
+      "needAnyGold": "Unlocked with any gold trophy",
+      "needLegend": "Reserved for legend holders",
+      "saved": "Banner saved",
+      "credit": "Animations: Noto Animated Emoji by Google (CC BY 4.0).",
+      "newBanner": "New banner unlocked: {{name}}",
+      "names": {
+        "library": "Living library",
+        "stardust": "Stardust",
+        "vividInk": "Vivid ink",
+        "writersHand": "Writer's hand",
+        "shootingStar": "Shooting star",
+        "midnight": "Midnight moon",
+        "dawn": "Dawn",
+        "hearts": "Floating hearts",
+        "flame": "Writer's flame",
+        "galaxy": "Galaxy of genres",
+        "goldMedal": "Golden gleam",
+        "crown": "Legendary aura"
+      }
     }
   }
 }
