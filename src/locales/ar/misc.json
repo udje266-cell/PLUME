@@ -84,11 +84,7 @@
     "failedRetry": "تعذّر تسجيل الدخول عبر Google. أعد المحاولة.",
     "noToken": "لم يُرجع Google أي رمز.",
     "cancelled": "أُلغي تسجيل الدخول.",
-    "offline": "لا يوجد اتصال بالإنترنت.",
-    "inAppTitle": "تسجيل الدخول عبر Google لا يعمل داخل متصفح TikTok أو Instagram أو Snapchat.",
-    "inAppHint": "اضغط ⋯ في الأعلى ثم «فتح في المتصفح» (Safari أو Chrome). أو سجّل ببريدك الإلكتروني.",
-    "inAppCopy": "نسخ الرابط",
-    "inAppCopied": "تم نسخ الرابط، الصقه في Safari أو Chrome"
+    "offline": "لا يوجد اتصال بالإنترنت."
   },
   "verified": {
     "label": "حساب موثّق",

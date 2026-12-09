@@ -84,11 +84,7 @@
     "failedRetry": "Google-Anmeldung fehlgeschlagen. Versuch es erneut.",
     "noToken": "Google hat kein Token zurückgegeben.",
     "cancelled": "Anmeldung abgebrochen.",
-    "offline": "Keine Internetverbindung.",
-    "inAppTitle": "Die Google-Anmeldung funktioniert nicht im Browser von TikTok, Instagram oder Snapchat.",
-    "inAppHint": "Tippe oben auf ⋯ und dann auf „Im Browser öffnen“ (Safari oder Chrome). Oder registriere dich mit deiner E-Mail.",
-    "inAppCopy": "Link kopieren",
-    "inAppCopied": "Link kopiert, füge ihn in Safari oder Chrome ein"
+    "offline": "Keine Internetverbindung."
   },
   "verified": {
     "label": "Verifiziertes Konto",
