@@ -5,9 +5,7 @@
  * BANNIERES DE COMMENTAIRE animees, debloquees par les trophees. Partage
  * client/serveur (le serveur valide l'identifiant choisi).
  *
- * Animations : courtes videos d'ambiance Mixkit (licence Mixkit Stock Video
- * Free), recompressees en boucle de 6 s dans public/banners/<id>.mp4 (+ .jpg
- * pour l'image fixe).
+ * Visuels : scenes dessinees et animees en SVG (utils/bannerScenes.ts).
  */
 
 import type { TrophyTier } from './trophies';

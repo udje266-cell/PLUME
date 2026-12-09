@@ -35,8 +35,6 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/socket.io/')) return;
   // Telechargement de l'APK (redirection externe) : jamais intercepte ni mis en cache.
   if (url.pathname.startsWith('/telecharger/')) return;
-  // Videos de bannieres : requetes partielles (Range) gerees par le navigateur.
-  if (url.pathname.startsWith('/banners/')) return;
 
   if (req.mode === 'navigate') {
     event.respondWith(

@@ -309,3 +309,23 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 }
 .plume-banner-content button:hover, .plume-banner-content a:hover { opacity: 0.85; }
 .plume-banner-content [class*="border-dashed"] { border-color: rgba(255, 255, 255, 0.35) !important; }
+
+/* Bannieres de commentaire dessinees */
+/* animations des dessins */
+@keyframes plume-ban-rise{from{transform:translateY(0)}to{transform:translateY(-260px)}}
+@keyframes plume-ban-drift{from{transform:translateX(-120px)}to{transform:translateX(720px)}}
+@keyframes plume-ban-twinkle{0%,100%{opacity:.2}50%{opacity:1}}
+@keyframes plume-ban-flip{0%{transform:scaleX(1)}50%{transform:scaleX(0)}100%{transform:scaleX(-1)}}
+@keyframes plume-ban-sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes plume-ban-flick{0%,100%{transform:scale(1,1)}50%{transform:scale(.92,1.08)}}
+@keyframes plume-ban-sunup{from{transform:translateY(60px)}to{transform:translateY(0)}}
+@keyframes plume-ban-spin{to{transform:rotate(360deg)}}
+@keyframes plume-ban-write{from{stroke-dashoffset:900}to{stroke-dashoffset:0}}
+@keyframes plume-ban-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes plume-ban-shine{from{transform:translateX(-300px) skewX(-20deg)}to{transform:translateX(800px) skewX(-20deg)}}
+@keyframes plume-ban-drop{0%{transform:translateY(-40px);opacity:0}20%{opacity:1}100%{transform:translateY(120px);opacity:0}}
+@keyframes plume-ban-grow{0%,100%{r:40}50%{r:70}}
+
+.plume-banner-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -20; }
+.plume-banner-art.is-paused * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .plume-banner-art * { animation: none !important; } }
