@@ -149,9 +149,9 @@
   },
   "stats": {
     "reads": "Lectures",
-    "readsDesc": "Cumul de chapitres lus",
+    "readsDesc": "Visites de lecture (1 par lecteur toutes les 6 h)",
     "views": "Vues",
-    "viewsDesc": "Cumul des visites de fiches",
+    "viewsDesc": "Ouvertures de la fiche de tes œuvres",
     "ratio": "Lectures / vues",
     "ratioDesc": "Chapitres lus par visite de fiche",
     "favorites": "Favoris",
@@ -159,18 +159,24 @@
     "comments": "Commentaires",
     "commentsDesc": "Retours de lecteurs",
     "followers": "Abonnés",
-    "followersDesc": "Communauté consolidée"
+    "followersDesc": "Communauté consolidée",
+    "uniqueReaders": "Lecteurs uniques",
+    "uniqueReadersDesc": "Personnes ayant ouvert au moins un chapitre",
+    "completion": "Lu jusqu'au bout",
+    "completionDesc": "Lecteurs du 1er chapitre arrivés au dernier",
+    "notEnough": "Pas encore assez de lecteurs (5 minimum)"
   },
   "funnel": {
     "title": "Parcours de lecture par chapitre",
-    "desc": "Lecteurs ayant lu chaque chapitre <b>en entier</b> — là où la barre chute, c'est là qu'on décroche.",
+    "desc": "Lecteurs ayant <b>ouvert</b> puis <b>fini</b> chaque chapitre — là où la barre chute, c'est là qu'on décroche.",
     "minutes": "{{n}} min",
     "seconds": "{{n}} s",
     "summary": "Lecteurs : {{readers}} · complétion {{completion}} %",
     "ch": "Ch. {{n}}",
     "fullReads": "Lectures : {{count}}",
     "drop": "décrochage",
-    "legend": "« démarrages → terminés » par chapitre + temps de lecture moyen (télémétrie récente). Le repère <b>décrochage</b> marque le chapitre où le plus de lecteurs s'arrêtent. Sans assez de données, on affiche les lectures complètes."
+    "legend": "« démarrages → terminés » par chapitre + temps de lecture moyen (télémétrie récente). Le repère <b>décrochage</b> marque le chapitre où le plus de lecteurs s'arrêtent. Sans assez de données, on affiche les lectures complètes.",
+    "summaryNoRate": "Lecteurs : {{readers}} · pas encore assez de données"
   },
   "resonance": {
     "title": "Résonance par manuscrit",

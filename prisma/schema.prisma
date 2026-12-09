@@ -562,6 +562,7 @@ model ReadingHistory {
 
   @@index([userId])
   @@index([storyId])
+  @@index([chapterId, userId])
 }
 
 model BlockedUser {

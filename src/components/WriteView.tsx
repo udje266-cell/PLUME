@@ -231,7 +231,7 @@ export default function WriteView({
   // Statistiques SERVEUR par chapitre (lectures complètes via ChapterRead +
   // taux de complétion) — chargées à l'ouverture de l'onglet Statistiques.
   interface AuthorStatsChapter { id: string; title: string; order: number; opens: number; fullReads: number; starters?: number; finishers?: number; avgReadSec?: number }
-  interface AuthorStatsStory { id: string; title: string; status: string; views: number; readers: number; completion: number; chapters: AuthorStatsChapter[] }
+  interface AuthorStatsStory { id: string; title: string; status: string; views: number; readers: number; completion: number | null; chapters: AuthorStatsChapter[] }
   const [authorStats, setAuthorStats] = useState<AuthorStatsStory[] | null>(null);
   // Saisie du titre d'un nouveau tome (atelier). Fermé par défaut : l'auteur
   // n'y touche que s'il veut structurer son œuvre en volumes.
@@ -552,7 +552,19 @@ export default function WriteView({
   const totalViews = userStories.reduce((acc, current) => acc + current.views, 0);
   const totalReads = userStories.reduce((acc, current) => acc + current.reads, 0);
   const totalLikes = userStories.reduce((acc, current) => acc + current.likes, 0);
-  const readRatio = totalViews > 0 ? Math.round((totalReads / totalViews) * 100) : 0;
+  // Chiffres FIABLES calcules par le serveur (auteur exclu) : lecteurs uniques
+  // et part des lecteurs qui vont jusqu'au bout (null : pas assez de lecteurs).
+  const uniqueReaders = authorStats ? authorStats.reduce((acc, st) => acc + (st.readers || 0), 0) : null;
+  const completionAll = (() => {
+    if (!authorStats) return null;
+    let started = 0; let finished = 0;
+    for (const st of authorStats) {
+      if (!st.chapters.length || st.completion === null) continue;
+      started += st.chapters[0].starters || 0;
+      finished += st.chapters[st.chapters.length - 1].finishers || 0;
+    }
+    return started >= 5 ? Math.min(100, Math.round((finished / started) * 100)) : null;
+  })();
   
   // Retrieve comments specifically for this author's books
   const myBookIds = userStories.map(s => s.id);
@@ -1466,23 +1478,35 @@ export default function WriteView({
                     {/* Lecteurs uniques */}
                     <div className="rounded-[20px] bg-[#F6F2FB] dark:bg-[#1E1814] p-4 flex flex-col justify-between min-h-[110px]">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">{t('stats.views')}</span>
+                        <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">{t('stats.uniqueReaders')}</span>
                         <Compass className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
                       </div>
                       <div>
-                        <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">{formatNumber(totalViews)}</p>
-                        <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5">{t('stats.viewsDesc')}</p>
+                        <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">{uniqueReaders === null ? '…' : formatNumber(uniqueReaders)}</p>
+                        <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5">{t('stats.uniqueReadersDesc')}</p>
                       </div>
                     </div>
 
                     {/* Taux de complétion */}
                     <div className="rounded-[20px] bg-[#F6F2FB] dark:bg-[#1E1814] p-4 flex flex-col justify-between min-h-[110px]">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">{t('stats.ratio')}</span>
+                        <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">{t('stats.completion')}</span>
                       </div>
                       <div>
-                        <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">{formatNumber(readRatio / 100, { style: 'percent' })}</p>
-                        <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5">{t('stats.ratioDesc')}</p>
+                        <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">{completionAll === null ? '—' : formatNumber(completionAll / 100, { style: 'percent' })}</p>
+                        <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5">{completionAll === null ? t('stats.notEnough') : t('stats.completionDesc')}</p>
+                      </div>
+                    </div>
+
+                    {/* Vues de fiche */}
+                    <div className="rounded-[20px] bg-[#F6F2FB] dark:bg-[#1E1814] p-4 flex flex-col justify-between min-h-[110px]">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">{t('stats.views')}</span>
+                        <Eye className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />
+                      </div>
+                      <div>
+                        <p className="font-serif text-[34px] font-bold leading-none tracking-[-0.03em] text-[#241A14] dark:text-[#F1E8DA]">{formatNumber(totalViews)}</p>
+                        <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] mt-1.5">{t('stats.viewsDesc')}</p>
                       </div>
                     </div>
 
@@ -1564,7 +1588,9 @@ export default function WriteView({
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-serif text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">{s.title}</span>
                               <span className="text-[9px] text-gray-400 whitespace-nowrap">
-                                {t('funnel.summary', { readers: formatNumber(s.readers), completion: s.completion })}
+                                {s.completion === null
+                                  ? t('funnel.summaryNoRate', { readers: formatNumber(s.readers) })
+                                  : t('funnel.summary', { readers: formatNumber(s.readers), completion: s.completion })}
                               </span>
                             </div>
                             <div className="space-y-1">

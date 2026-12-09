@@ -149,9 +149,9 @@
   },
   "stats": {
     "reads": "Leituras",
-    "readsDesc": "Total de capítulos lidos",
+    "readsDesc": "Visitas de leitura (1 por leitor a cada 6 h)",
     "views": "Visualizações",
-    "viewsDesc": "Total de visitas às páginas",
+    "viewsDesc": "Aberturas da ficha das suas obras",
     "ratio": "Leituras / visualizações",
     "ratioDesc": "Capítulos lidos por visita",
     "favorites": "Favoritos",
@@ -159,18 +159,24 @@
     "comments": "Comentários",
     "commentsDesc": "Retorno dos leitores",
     "followers": "Seguidores",
-    "followersDesc": "Sua comunidade"
+    "followersDesc": "Sua comunidade",
+    "uniqueReaders": "Leitores únicos",
+    "uniqueReadersDesc": "Pessoas que abriram ao menos um capítulo",
+    "completion": "Lido até o fim",
+    "completionDesc": "Leitores do capítulo 1 que chegaram ao último",
+    "notEnough": "Ainda não há leitores suficientes (mínimo 5)"
   },
   "funnel": {
     "title": "Percurso de leitura por capítulo",
-    "desc": "Leitores que leram cada capítulo <b>por inteiro</b> — onde a barra cai é onde as pessoas desistem.",
+    "desc": "Leitores que <b>abriram</b> e depois <b>terminaram</b> cada capítulo — onde a barra cai, é onde se desiste.",
     "minutes": "{{n}} min",
     "seconds": "{{n}} s",
     "summary": "Leitores: {{readers}} · conclusão {{completion}}%",
     "ch": "Cap. {{n}}",
     "fullReads": "Leituras: {{count}}",
     "drop": "desistência",
-    "legend": "“iniciados → concluídos” por capítulo + tempo médio de leitura (telemetria recente). O marcador <b>desistência</b> indica o capítulo onde mais leitores param. Sem dados suficientes, mostramos as leituras completas."
+    "legend": "“iniciados → concluídos” por capítulo + tempo médio de leitura (telemetria recente). O marcador <b>desistência</b> indica o capítulo onde mais leitores param. Sem dados suficientes, mostramos as leituras completas.",
+    "summaryNoRate": "Leitores: {{readers}} · dados ainda insuficientes"
   },
   "resonance": {
     "title": "Alcance por manuscrito",

@@ -7025,15 +7025,24 @@ export async function createServerInstance() {
         select: { id: true },
       });
       // XP lecteur : +10 à la PREMIÈRE lecture d'un chapitre (jamais rejouable).
+      // « Lectures » du RECIT : une fois par lecteur et par 6 h, QUEL QUE SOIT le
+      // chapitre (avant : +1 par chapitre ouvert, 10 chapitres = 10 lectures).
+      const storyAlreadyCounted = await prisma.readingHistory.findFirst({
+        where: { userId: req.user.id, storyId: req.params.id, createdAt: { gte: since } },
+        select: { id: true },
+      });
       const everReadChapter = chapterId
         ? await prisma.readingHistory.findFirst({ where: { userId: req.user.id, storyId: req.params.id, chapterId }, select: { id: true } })
         : await prisma.readingHistory.findFirst({ where: { userId: req.user.id, storyId: req.params.id }, select: { id: true } });
       const history = await prisma.readingHistory.create({ data: { userId: req.user.id, storyId: req.params.id, chapterId } });
       // L'auteur qui relit son œuvre garde son historique (reprise de lecture)
       // mais n'incrémente NI les compteurs publics NI son XP lecteur.
-      if (!alreadyCounted && !isSelfRead) {
-        await prisma.story.update({ where: { id: req.params.id }, data: { reads: { increment: 1 }, views: { increment: 1 } } }).catch(() => null);
-        if (chapterId) await prisma.chapter.update({ where: { id: chapterId }, data: { reads: { increment: 1 }, views: { increment: 1 } } }).catch(() => null);
+      // Les « vues » (ouverture de la fiche) sont comptees a part : /view.
+      if (!storyAlreadyCounted && !isSelfRead) {
+        await prisma.story.update({ where: { id: req.params.id }, data: { reads: { increment: 1 } } }).catch(() => null);
+      }
+      if (!alreadyCounted && !isSelfRead && chapterId) {
+        await prisma.chapter.update({ where: { id: chapterId }, data: { reads: { increment: 1 }, views: { increment: 1 } } }).catch(() => null);
       }
       if (!everReadChapter && !isSelfRead) awardXp(req.user.id, 'reader', XP.readChapter).catch(() => {});
       res.status(201).json(history);
@@ -7043,11 +7052,35 @@ export async function createServerInstance() {
     }
   });
 
+  // VUE de la fiche d'un recit (page de presentation ouverte) : une fois par
+  // visiteur et par 6 h, jamais l'auteur. Distincte des lectures de chapitres.
+  app.post('/api/stories/:id/view', requireAuth, async (req: any, res) => {
+    try {
+      const story = await prisma.story.findUnique({ where: { id: req.params.id }, select: { authorId: true, status: true } });
+      if (!story || story.status !== 'PUBLIE') return res.status(204).end();
+      if (story.authorId === req.user.id) return res.status(204).end();
+      const since = new Date(Date.now() - 6 * 60 * 60 * 1000);
+      const recent = await prisma.readingEvent.findFirst({
+        where: { userId: req.user.id, storyId: req.params.id, type: 'story_view', createdAt: { gte: since } },
+        select: { id: true },
+      });
+      if (!recent) {
+        await prisma.readingEvent.create({ data: { userId: req.user.id, storyId: req.params.id, type: 'story_view' } });
+        await prisma.story.update({ where: { id: req.params.id }, data: { views: { increment: 1 } } });
+      }
+      res.status(204).end();
+    } catch (error) {
+      console.error('[STORY-VIEW]', error);
+      res.status(204).end();
+    }
+  });
+
   // ----- Tableau de bord AUTEUR -----
   // La vérité sur la lecture : ouvertures ET lectures complètes par chapitre
   // (table ChapterRead = défilé jusqu'au bout), lecteurs distincts, taux de
   // complétion (lecteurs du dernier chapitre / lecteurs du premier). C'est ce
   // que les compteurs bruts (vues/likes) ne disent jamais : OÙ on décroche.
+  const MIN_READERS_FOR_RATE = 5;
   app.get('/api/me/author-stats', requireAuth, async (req: any, res) => {
     try {
       const stories = await prisma.story.findMany({
@@ -7060,15 +7093,12 @@ export async function createServerInstance() {
         take: 100,
       });
       const chapterIds = stories.flatMap((s) => s.chapters.map((c) => c.id));
-      // Lectures COMPLÈTES par chapitre.
-      const fullReads = chapterIds.length
-        ? await prisma.chapterRead.groupBy({ by: ['chapterId'], where: { chapterId: { in: chapterIds } }, _count: { chapterId: true } })
-        : [];
-      const fullMap = new Map(fullReads.map((r: any) => [r.chapterId, r._count.chapterId]));
       // Lecteurs DISTINCTS par récit (au moins un chapitre lu en entier).
       const storyIds = stories.map((s) => s.id);
+      // Lecteurs UNIQUES : toute personne (hors auteur) ayant OUVERT au moins un
+      // chapitre — pas seulement ceux qui en ont fini un.
       const readerRows = storyIds.length
-        ? await prisma.chapterRead.findMany({ where: { storyId: { in: storyIds } }, select: { storyId: true, userId: true }, distinct: ['storyId', 'userId'] })
+        ? await prisma.readingHistory.findMany({ where: { storyId: { in: storyIds }, userId: { not: req.user.id }, chapterId: { not: null } }, select: { storyId: true, userId: true }, distinct: ['storyId', 'userId'] })
         : [];
       const readersByStory = new Map<string, number>();
       for (const r of readerRows) readersByStory.set(r.storyId, (readersByStory.get(r.storyId) || 0) + 1);
@@ -7081,23 +7111,31 @@ export async function createServerInstance() {
       const dwellSumByCh = new Map<string, number>();
       const dwellCntByCh = new Map<string, number>();
       const dwellByChUser = new Map<string, number>();
+      // Qui OUVRE / qui FINIT chaque chapitre : sources fiables (historique de
+      // lecture et lectures completes), auteur exclu.
+      const openRows = chapterIds.length
+        ? await prisma.readingHistory.findMany({ where: { chapterId: { in: chapterIds }, userId: { not: req.user.id } }, select: { chapterId: true, userId: true }, distinct: ['chapterId', 'userId'] })
+        : [];
+      const finishRows = chapterIds.length
+        ? await prisma.chapterRead.findMany({ where: { chapterId: { in: chapterIds }, userId: { not: req.user.id } }, select: { chapterId: true, userId: true } })
+        : [];
+      const addSet = (m: Map<string, Set<string>>, ch: string, uid: string) => { if (!m.has(ch)) m.set(ch, new Set()); m.get(ch)!.add(uid); };
+      for (const r of openRows) if (r.chapterId) addSet(startersByCh, r.chapterId, r.userId);
+      for (const r of finishRows) addSet(finishersByCh, r.chapterId, r.userId);
       if (chapterIds.length) {
         const evs = await prisma.readingEvent.findMany({
-          where: { chapterId: { in: chapterIds }, type: { in: ['read_start', 'read_end'] } },
+          where: { chapterId: { in: chapterIds }, type: 'read_end', userId: { not: req.user.id } },
           select: { chapterId: true, userId: true, type: true, payload: true },
           take: 200_000,
         });
-        const addTo = (m: Map<string, Set<string>>, ch: string, uid: string) => { if (!m.has(ch)) m.set(ch, new Set()); m.get(ch)!.add(uid); };
         for (const e of evs) {
           if (!e.chapterId) continue;
-          if (e.type === 'read_start') addTo(startersByCh, e.chapterId, e.userId);
-          else if (e.type === 'read_end') {
+          if (e.type === 'read_end') {
             const p: any = e.payload || {};
             const pct = typeof p.percent === 'number' ? p.percent : 0;
             const d = typeof p.dwellMs === 'number' ? p.dwellMs : 0;
             const wpm = typeof p.wpm === 'number' ? p.wpm : 0;
             const botLike = wpm > 1500 || (d < 800 && pct > 40);
-            if (pct >= 85) addTo(finishersByCh, e.chapterId, e.userId);
             // Une session de lecture émet PLUSIEURS read_end (pause, arrière-plan…) :
             // on CUMULE le temps par lecteur, puis on fait la moyenne par lecteur
             // (avant : moyenne par événement → « 4 s » pour un chapitre de 45 min).
@@ -7124,24 +7162,21 @@ export async function createServerInstance() {
             title: c.title,
             order: c.order,
             opens: c.views || 0,
-            fullReads: fullMap.get(c.id) || 0,
+            fullReads: finishersByCh.get(c.id)?.size || 0,
             // Enrichissement télémétrie (0 tant que peu de données).
             starters: startersByCh.get(c.id)?.size || 0,
             finishers: finishersByCh.get(c.id)?.size || 0,
             avgReadSec: dc > 0 ? Math.round((dwellSumByCh.get(c.id) || 0) / dc) : 0,
           };
         });
-        const firstReads = chapters[0]?.fullReads || 0;
-        const lastReads = chapters.length ? chapters[chapters.length - 1].fullReads : 0;
-        // Complétion : parmi ceux qui ont VRAIMENT lu le début, combien vont au bout.
-        // Avec assez de télémétrie, on mesure les lecteurs RÉELS : ceux qui
-        // commencent le 1er chapitre vs ceux qui terminent le dernier (sinon une
-        // œuvre d'un seul chapitre affichait toujours 100 %).
+        // Complétion (une seule méthode) : lecteurs ayant FINI le dernier chapitre
+        // / lecteurs ayant OUVERT le premier. Sous 5 lecteurs : pas assez de
+        // données (null) plutôt qu'un pourcentage trompeur.
         const firstStarters = chapters[0]?.starters || 0;
         const lastFinishers = chapters.length ? chapters[chapters.length - 1].finishers : 0;
-        const completion = firstStarters >= 3
+        const completion = firstStarters >= MIN_READERS_FOR_RATE
           ? Math.min(100, Math.round((lastFinishers / firstStarters) * 100))
-          : (firstReads > 0 ? Math.round((lastReads / firstReads) * 100) : 0);
+          : null;
         return {
           id: s.id,
           title: s.title,
@@ -7156,6 +7191,75 @@ export async function createServerInstance() {
     } catch (error) {
       console.error('[AUTHOR-STATS]', error);
       res.status(500).json({ error: "Erreur lors du calcul des statistiques d'auteur" });
+    }
+  });
+
+  // ── RECAP MENSUEL (« Ton mois sur PLUME ») ──────────────────────────────────
+  // Chiffres d'un mois calendaire (UTC) pour le membre connecte : lecture,
+  // ecriture, communaute. Lectures de SES propres oeuvres exclues.
+  app.get('/api/me/recap', requireAuth, async (req: any, res) => {
+    try {
+      const raw = String(req.query.month || '');
+      const now = new Date();
+      const m = /^(\d{4})-(\d{2})$/.exec(raw);
+      const year = m ? Number(m[1]) : now.getUTCFullYear();
+      const month = m ? Number(m[2]) - 1 : now.getUTCMonth();
+      if (month < 0 || month > 11) return res.status(400).json({ error: 'Mois invalide.' });
+      const start = new Date(Date.UTC(year, month, 1));
+      const end = new Date(Date.UTC(year, month + 1, 1));
+      const inMonth = { gte: start, lt: end };
+      const uid = req.user.id;
+
+      const reads = await prisma.chapterRead.findMany({
+        where: { userId: uid, createdAt: inMonth, story: { authorId: { not: uid } } },
+        select: { storyId: true, chapterId: true },
+      });
+      const storyIds = Array.from(new Set(reads.map((r) => r.storyId)));
+      const stories = storyIds.length ? await prisma.story.findMany({
+        where: { id: { in: storyIds } },
+        select: { id: true, title: true, genre: true, cover: true, chapters: { where: { isPublished: true }, orderBy: { order: 'desc' }, take: 1, select: { id: true } } },
+      }) : [];
+      const readChapterIds = new Set(reads.map((r) => r.chapterId));
+      const perStory = new Map<string, number>();
+      for (const r of reads) perStory.set(r.storyId, (perStory.get(r.storyId) || 0) + 1);
+      const perGenre = new Map<string, number>();
+      for (const st of stories) if (st.genre) perGenre.set(st.genre, (perGenre.get(st.genre) || 0) + (perStory.get(st.id) || 0));
+      const topStoryRow = [...perStory.entries()].sort((a, b) => b[1] - a[1])[0];
+      const topStory = topStoryRow ? stories.find((st) => st.id === topStoryRow[0]) : null;
+      const topGenre = [...perGenre.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+      const storiesFinished = stories.filter((st) => st.chapters[0] && readChapterIds.has(st.chapters[0].id)).length;
+
+      const [commentsPosted, likesGiven, writing, chaptersPublished, readsReceived, newFollowers, likesReceived] = await Promise.all([
+        prisma.comment.count({ where: { userId: uid, createdAt: inMonth } }),
+        prisma.storyLike.count({ where: { userId: uid, createdAt: inMonth } }),
+        prisma.writingActivity.aggregate({ where: { userId: uid, at: inMonth }, _sum: { words: true } }),
+        prisma.chapter.count({ where: { story: { authorId: uid }, isPublished: true, publishedAt: inMonth } }),
+        prisma.chapterRead.count({ where: { story: { authorId: uid }, userId: { not: uid }, createdAt: inMonth } }),
+        prisma.follow.count({ where: { followingId: uid, createdAt: inMonth } }),
+        prisma.storyLike.count({ where: { story: { authorId: uid }, userId: { not: uid }, createdAt: inMonth } }),
+      ]);
+
+      res.json({
+        month: `${year}-${String(month + 1).padStart(2, '0')}`,
+        reading: {
+          chaptersRead: reads.length,
+          storiesFinished,
+          storiesStarted: storyIds.length,
+          topGenre,
+          topStory: topStory ? { id: topStory.id, title: topStory.title, cover: topStory.cover || null } : null,
+        },
+        writing: {
+          wordsWritten: writing._sum.words || 0,
+          chaptersPublished,
+          readsReceived,
+          likesReceived,
+          newFollowers,
+        },
+        community: { commentsPosted, likesGiven },
+      });
+    } catch (error) {
+      console.error('[RECAP]', error);
+      res.status(500).json({ error: 'Erreur lors du calcul du recap.' });
     }
   });
 

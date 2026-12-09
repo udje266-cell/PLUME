@@ -149,9 +149,9 @@
   },
   "stats": {
     "reads": "Lesungen",
-    "readsDesc": "Gelesene Kapitel insgesamt",
+    "readsDesc": "Lesebesuche (1 pro Leser alle 6 Std.)",
     "views": "Aufrufe",
-    "viewsDesc": "Aufrufe der Werkseiten insgesamt",
+    "viewsDesc": "Aufrufe der Seiten deiner Werke",
     "ratio": "Lesungen / Aufrufe",
     "ratioDesc": "Gelesene Kapitel pro Seitenaufruf",
     "favorites": "Favoriten",
@@ -159,18 +159,24 @@
     "comments": "Kommentare",
     "commentsDesc": "Leserfeedback",
     "followers": "Follower",
-    "followersDesc": "Deine Community"
+    "followersDesc": "Deine Community",
+    "uniqueReaders": "Einzelne Leser",
+    "uniqueReadersDesc": "Personen, die mindestens ein Kapitel geöffnet haben",
+    "completion": "Bis zum Ende gelesen",
+    "completionDesc": "Leser von Kapitel 1, die das letzte erreicht haben",
+    "notEnough": "Noch nicht genug Leser (mindestens 5)"
   },
   "funnel": {
     "title": "Leseverlauf pro Kapitel",
-    "desc": "Leser, die jedes Kapitel <b>vollständig</b> gelesen haben – wo der Balken abfällt, steigen sie aus.",
+    "desc": "Leser, die jedes Kapitel <b>geöffnet</b> und dann <b>beendet</b> haben – wo der Balken fällt, steigen Leser aus.",
     "minutes": "{{n}} Min.",
     "seconds": "{{n}} s",
     "summary": "Leser: {{readers}} · Abschluss {{completion}} %",
     "ch": "Kap. {{n}}",
     "fullReads": "Lesungen: {{count}}",
     "drop": "Ausstieg",
-    "legend": "„begonnen → beendet“ pro Kapitel + durchschnittliche Lesezeit (aktuelle Telemetrie). Die Markierung <b>Ausstieg</b> zeigt das Kapitel, an dem die meisten Leser aufhören. Ohne genug Daten werden vollständige Lesungen angezeigt."
+    "legend": "„begonnen → beendet“ pro Kapitel + durchschnittliche Lesezeit (aktuelle Telemetrie). Die Markierung <b>Ausstieg</b> zeigt das Kapitel, an dem die meisten Leser aufhören. Ohne genug Daten werden vollständige Lesungen angezeigt.",
+    "summaryNoRate": "Leser: {{readers}} · noch nicht genug Daten"
   },
   "resonance": {
     "title": "Resonanz pro Manuskript",

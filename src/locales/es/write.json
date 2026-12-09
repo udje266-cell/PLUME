@@ -149,9 +149,9 @@
   },
   "stats": {
     "reads": "Lecturas",
-    "readsDesc": "Total de capítulos leídos",
+    "readsDesc": "Visitas de lectura (1 por lector cada 6 h)",
     "views": "Vistas",
-    "viewsDesc": "Total de visitas a las fichas",
+    "viewsDesc": "Aperturas de la ficha de tus obras",
     "ratio": "Lecturas / vistas",
     "ratioDesc": "Capítulos leídos por visita",
     "favorites": "Favoritos",
@@ -159,18 +159,24 @@
     "comments": "Comentarios",
     "commentsDesc": "Opiniones de lectores",
     "followers": "Seguidores",
-    "followersDesc": "Tu comunidad"
+    "followersDesc": "Tu comunidad",
+    "uniqueReaders": "Lectores únicos",
+    "uniqueReadersDesc": "Personas que abrieron al menos un capítulo",
+    "completion": "Leído hasta el final",
+    "completionDesc": "Lectores del capítulo 1 que llegaron al último",
+    "notEnough": "Aún no hay suficientes lectores (5 mínimo)"
   },
   "funnel": {
     "title": "Recorrido de lectura por capítulo",
-    "desc": "Lectores que leyeron cada capítulo <b>completo</b>: donde cae la barra, es donde se abandona.",
+    "desc": "Lectores que <b>abrieron</b> y luego <b>terminaron</b> cada capítulo: donde la barra cae, ahí se abandona.",
     "minutes": "{{n}} min",
     "seconds": "{{n}} s",
     "summary": "Lectores: {{readers}} · finalización {{completion}} %",
     "ch": "Cap. {{n}}",
     "fullReads": "Lecturas: {{count}}",
     "drop": "abandono",
-    "legend": "«iniciados → terminados» por capítulo + tiempo medio de lectura (telemetría reciente). La marca <b>abandono</b> señala el capítulo donde más lectores se detienen. Sin datos suficientes, se muestran las lecturas completas."
+    "legend": "«iniciados → terminados» por capítulo + tiempo medio de lectura (telemetría reciente). La marca <b>abandono</b> señala el capítulo donde más lectores se detienen. Sin datos suficientes, se muestran las lecturas completas.",
+    "summaryNoRate": "Lectores: {{readers}} · aún sin datos suficientes"
   },
   "resonance": {
     "title": "Alcance por manuscrito",

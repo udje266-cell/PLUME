@@ -71,6 +71,12 @@ export default function StoryDetailView({
   const startedChapterId = progress
     ? (progress.chapterIndex > 0 || (progress.percent || 0) > 0 ? (story.chapters || [])[progress.chapterIndex]?.id : undefined)
     : serverChapterId || undefined;
+  // Une « vue » de la fiche (comptee par le serveur : 1 par visiteur / 6 h,
+  // jamais l'auteur).
+  useEffect(() => {
+    if (story.authorId === currentUser.id) return;
+    fetch(`/api/stories/${encodeURIComponent(story.id)}/view`, { method: 'POST', headers: authHeaders() }).catch(() => {});
+  }, [story.id, story.authorId, currentUser.id]);
   const startedIndex = Math.max(0, chapters.findIndex((c) => c.id === startedChapterId));
   const hasStarted = !!startedChapterId && chapters.some((c) => c.id === startedChapterId);
   const genres = (Array.isArray(story.genres) && story.genres.length ? story.genres : [story.genre]).filter(Boolean);

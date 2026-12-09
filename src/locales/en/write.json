@@ -149,9 +149,9 @@
   },
   "stats": {
     "reads": "Reads",
-    "readsDesc": "Total chapters read",
+    "readsDesc": "Reading visits (1 per reader every 6 h)",
     "views": "Views",
-    "viewsDesc": "Total story page visits",
+    "viewsDesc": "Opens of your stories' pages",
     "ratio": "Reads / views",
     "ratioDesc": "Chapters read per page visit",
     "favorites": "Favorites",
@@ -159,18 +159,24 @@
     "comments": "Comments",
     "commentsDesc": "Reader feedback",
     "followers": "Followers",
-    "followersDesc": "Your community"
+    "followersDesc": "Your community",
+    "uniqueReaders": "Unique readers",
+    "uniqueReadersDesc": "People who opened at least one chapter",
+    "completion": "Read to the end",
+    "completionDesc": "Chapter 1 readers who reached the last chapter",
+    "notEnough": "Not enough readers yet (5 minimum)"
   },
   "funnel": {
     "title": "Reading journey by chapter",
-    "desc": "Readers who read each chapter <b>in full</b> — where the bar drops is where people stop.",
+    "desc": "Readers who <b>opened</b> then <b>finished</b> each chapter — where the bar drops is where readers leave.",
     "minutes": "{{n}} min",
     "seconds": "{{n}}s",
     "summary": "Readers: {{readers}} · completion {{completion}}%",
     "ch": "Ch. {{n}}",
     "fullReads": "Reads: {{count}}",
     "drop": "drop-off",
-    "legend": "“started → finished” per chapter + average reading time (recent telemetry). The <b>drop-off</b> marker shows the chapter where most readers stop. Without enough data, full reads are shown."
+    "legend": "“started → finished” per chapter + average reading time (recent telemetry). The <b>drop-off</b> marker shows the chapter where most readers stop. Without enough data, full reads are shown.",
+    "summaryNoRate": "Readers: {{readers}} · not enough data yet"
   },
   "resonance": {
     "title": "Reach by manuscript",
