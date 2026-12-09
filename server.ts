@@ -2621,6 +2621,14 @@ export async function createServerInstance() {
     ]);
   });
 
+  // Telechargement direct de l'APK Android (testeurs, hors Play Store). Le
+  // workflow android-release publie le dernier APK signe dans la release
+  // GitHub « apk-latest » (depot public) ; ce lien stable y redirige toujours.
+  app.get('/telecharger/android', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.redirect(302, 'https://github.com/udje266-cell/PLUME/releases/download/apk-latest/PLUME.apk');
+  });
+
   app.get('/api/info', (_req, res) => {
     res.json({ appName: 'PLUME Platform', version: '1.0.0' });
   });

@@ -19,6 +19,7 @@ import DiscoverSection from './lateralMenu/DiscoverSection';
 import { MENU_EVENTS, emitMenuEvent, useMenuContext, type MenuTab } from './lateralMenu/menuBridge';
 import { APP_VERSION as DEFAULT_APP_VERSION } from '../appVersion';
 import { canUserWrite } from './MainNavigation';
+import ApkDownloadLink from './ApkDownloadLink';
 
 interface LateralMenuProps {
   isOpen: boolean;
@@ -199,6 +200,7 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
             <button type="button" onClick={act(() => emitMenuEvent(MENU_EVENTS.openSettings, { section: 'privacy' }))} className={`${rowBase} ${rowIdle}`}>
               <Lock className="w-5 h-5 shrink-0" aria-hidden /><span>{t('menu.privacy')}</span>
             </button>
+            <ApkDownloadLink variant="row" className={`${rowBase} ${rowIdle}`} />
             <button
               id="sidebar-help-btn"
               type="button"

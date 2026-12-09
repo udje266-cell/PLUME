@@ -35,5 +35,9 @@
     "reader": "Lecteur",
     "author": "Auteur",
     "admin": "Administrateur"
+  },
+  "apkDownload": {
+    "label": "Télécharger l'appli Android",
+    "hint": "APK pour Android — installation directe"
   }
 }

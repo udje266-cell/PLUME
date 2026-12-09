@@ -40,6 +40,8 @@ jobs:
   build:
     needs: ci
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -123,3 +125,20 @@ jobs:
           name: PLUME-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      # Lien de telechargement public et stable pour le site web :
+      # /telecharger/android -> releases/download/apk-latest/PLUME.apk.
+      # La release « apk-latest » est recreee a chaque build (tag deplace sur
+      # le commit courant), l'APK y est donc toujours le plus recent.
+      - name: Publier l'APK sur la release « apk-latest » (telechargement site web)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/PLUME.apk"
+          gh release delete apk-latest --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+          gh release create apk-latest "$RUNNER_TEMP/PLUME.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "PLUME - derniere version Android" \
+            --notes "APK signe genere automatiquement (commit $GITHUB_SHA). A installer directement sur Android." \
+            --latest

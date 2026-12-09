@@ -11,6 +11,7 @@ import { apiPost } from '../utils/api';
 import { calculateAge } from '../utils/age';
 import Logo from './Logo';
 import GoogleSignInButton from './GoogleSignInButton';
+import ApkDownloadLink from './ApkDownloadLink';
 import LanguagePicker from './LanguagePicker';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -972,6 +973,8 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
           </div>
         )}
       </div>
+
+      <ApkDownloadLink className="mt-6 w-full max-w-sm" />
 
       {/* Liens légaux (requis stores) */}
       <p className="mt-6 max-w-sm text-[12px] leading-relaxed text-[#6B5A48] dark:text-[#B8A992] text-center">

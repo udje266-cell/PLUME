@@ -8,6 +8,7 @@
 
 import { Feather, LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import ApkDownloadLink from './ApkDownloadLink';
 
 type Tab = 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements';
 
@@ -62,6 +63,7 @@ export default function SiteFooter({ onChangeTab, canWrite, onLogout }: SiteFoot
           <ul className="space-y-2 text-xs text-[#3A2F27] dark:text-[#EDE6DC]">
             <li><span className="text-[#8A7A6A]">{t('footer.rules')}</span></li>
             <li><a href="/privacy.html" target="_blank" rel="noopener noreferrer" className="hover:text-[#7C3AED] dark:hover:text-[#B9A2F1] transition">{t('footer.privacy')}</a></li>
+            <li><ApkDownloadLink variant="text" /></li>
             <li><a href="/terms.html" target="_blank" rel="noopener noreferrer" className="hover:text-[#7C3AED] dark:hover:text-[#B9A2F1] transition">{t('footer.terms')}</a></li>
             {onLogout && (
               <li className="pt-1.5">
