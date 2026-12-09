@@ -375,7 +375,8 @@
       "steps": "Paliers",
       "tabReader": "Lecteur",
       "tabAuthor": "Auteur",
-      "allDone": "Bravo, tous les paliers sont atteints !"
+      "allDone": "Bravo, tous les paliers sont atteints !",
+      "secretHint": "Objectif secret : continue à explorer PLUME pour le découvrir."
     },
     "items": {
       "firstPage": {

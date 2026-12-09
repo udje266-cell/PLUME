@@ -375,7 +375,8 @@
       "steps": "Tiers",
       "tabReader": "Reader",
       "tabAuthor": "Author",
-      "allDone": "Well done, every tier reached!"
+      "allDone": "Well done, every tier reached!",
+      "secretHint": "Secret goal: keep exploring PLUME to reveal it."
     },
     "items": {
       "firstPage": {

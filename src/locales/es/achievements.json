@@ -375,7 +375,8 @@
       "steps": "Niveles",
       "tabReader": "Lector",
       "tabAuthor": "Autor",
-      "allDone": "¡Bravo, todos los niveles conseguidos!"
+      "allDone": "¡Bravo, todos los niveles conseguidos!",
+      "secretHint": "Objetivo secreto: sigue explorando PLUME para descubrirlo."
     },
     "items": {
       "firstPage": {

@@ -375,7 +375,8 @@
       "steps": "Stufen",
       "tabReader": "Leser",
       "tabAuthor": "Autor",
-      "allDone": "Bravo, alle Stufen erreicht!"
+      "allDone": "Bravo, alle Stufen erreicht!",
+      "secretHint": "Geheimes Ziel: Entdecke PLUME weiter, um es zu enthüllen."
     },
     "items": {
       "firstPage": {

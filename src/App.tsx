@@ -488,7 +488,7 @@ export default function App() {
                   )}
 
                   {activeTab === 'achievements' && (
-                    <AchievementsView currentUser={currentUser} authorActivity={authorActivity} />
+                    <AchievementsView currentUser={currentUser} stories={allowedStories} authorActivity={authorActivity} />
                   )}
 
                   {activeTab === 'write' && currentUser?.role !== 'Lecteur' && (

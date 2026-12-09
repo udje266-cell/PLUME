@@ -375,7 +375,8 @@
       "steps": "المستويات",
       "tabReader": "قارئ",
       "tabAuthor": "كاتب",
-      "allDone": "أحسنت، بلغت كل المستويات!"
+      "allDone": "أحسنت، بلغت كل المستويات!",
+      "secretHint": "هدف سري: واصل استكشاف PLUME لتكتشفه."
     },
     "items": {
       "firstPage": {

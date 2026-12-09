@@ -48,13 +48,15 @@ function TrophyRow({ t, onOpen }: { t: Trophy; onOpen: () => void }) {
           <span className={`truncate text-[14px] font-bold ${t.tier ? 'text-[#241A14] dark:text-[#FAF8FD]' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>{t.title}</span>
           <TierPips t={t} />
         </span>
-        <span className="block text-[12px] leading-snug text-[#6B5A48] dark:text-[#B8A992] truncate">{t.nextTier ? t.goalDesc : t.desc}</span>
+        <span className="block text-[12px] leading-snug text-[#6B5A48] dark:text-[#B8A992] truncate">{!t.tier ? tx('trophies.ui.secretHint') : t.nextTier ? t.goalDesc : t.desc}</span>
         {t.nextTier ? (
           <span className="mt-1.5 flex items-center gap-2">
             <ProgressBar t={t} />
-            <span className="shrink-0 text-[11px] font-semibold tabular-nums text-[#6B5A48] dark:text-[#B8A992]">
-              {tx('trophies.ui.progress', { value: fmt(Math.min(t.value, t.target)), target: fmt(t.target) })}
-            </span>
+            {t.tier && (
+              <span className="shrink-0 text-[11px] font-semibold tabular-nums text-[#6B5A48] dark:text-[#B8A992]">
+                {tx('trophies.ui.progress', { value: fmt(Math.min(t.value, t.target)), target: fmt(t.target) })}
+              </span>
+            )}
           </span>
         ) : (
           <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#6A2FCF] dark:text-[#B9A2F1]">
@@ -93,13 +95,13 @@ function TrophyDetail({ t, onClose }: { t: Trophy; onClose: () => void }) {
         <p className="mt-1 text-[13px] font-bold text-[#6A2FCF] dark:text-[#B9A2F1]">
           {t.tier ? tierLabel(t.tier) : tx('trophies.ui.locked')}
         </p>
-        <p className="mt-2 text-sm text-[#6B5A48] dark:text-[#B8A992]">{t.tier ? t.desc : t.goalDesc}</p>
+        <p className="mt-2 text-sm text-[#6B5A48] dark:text-[#B8A992]">{t.tier ? t.desc : tx('trophies.ui.secretHint')}</p>
         <ul className="mt-4 space-y-2 text-start">
           {t.steps.map((s) => (
             <li key={s.tier} className="flex items-center gap-3 rounded-xl bg-white dark:bg-[#1E1814] px-3 py-2">
               <TrophyMedal tier={s.reached ? s.tier : null} size="sm" ghostTier={s.tier} />
               <span className="flex-1 text-[13px] font-semibold text-[#241A14] dark:text-[#FAF8FD]">{tierLabel(s.tier)}</span>
-              <span className="text-[12px] tabular-nums text-[#6B5A48] dark:text-[#B8A992]">{s.threshold.toLocaleString(i18n.language)}</span>
+              <span className="text-[12px] tabular-nums text-[#6B5A48] dark:text-[#B8A992]">{t.tier ? s.threshold.toLocaleString(i18n.language) : '???'}</span>
               {s.reached ? <Check className="w-4 h-4 text-[#7C3AED]" aria-hidden /> : <Lock className="w-4 h-4 text-[#B9A2F1]" aria-hidden />}
             </li>
           ))}
@@ -108,7 +110,7 @@ function TrophyDetail({ t, onClose }: { t: Trophy; onClose: () => void }) {
           <div className="mt-4 space-y-1.5">
             <ProgressBar t={t} />
             <p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992]">
-              {tx('trophies.ui.nextTier', { tier: tierLabel(t.nextTier) })} · {tx('trophies.ui.progress', { value: Math.min(t.value, t.target).toLocaleString(i18n.language), target: t.target.toLocaleString(i18n.language) })}
+              {tx('trophies.ui.nextTier', { tier: tierLabel(t.nextTier) })}{t.tier ? ` · ${tx('trophies.ui.progress', { value: Math.min(t.value, t.target).toLocaleString(i18n.language), target: t.target.toLocaleString(i18n.language) })}` : ''}
             </p>
           </div>
         )}

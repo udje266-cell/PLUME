@@ -27,6 +27,7 @@ import {
   Users, 
   Trash2,
   BookmarkCheck,
+  Crown,
   ShieldAlert,
   Grid,
   Heart,
@@ -749,8 +750,27 @@ const user = freshViewedUser || freshCurrentUser;
     return computeTrophies(uStats, currentUser.role === 'Administrateur');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser.id, currentUser.role, currentUser.username, stories, authorActivity, i18n.language]);
+  // Legendes DEBLOQUEES du compte : elles aussi peuvent aller en vitrine.
+  const [myLegends, setMyLegends] = useState<Array<{ id: string; title: string; tier: null; desc: string; legend: true }>>([]);
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/me/legendary', { headers: authHeaders() })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data: unknown) => {
+        if (cancelled) return;
+        const obj = data as { legendaries?: unknown[]; secrets?: unknown[]; trophies?: unknown[] } | null;
+        const list = Array.isArray(data) ? data : [...(obj?.legendaries || []), ...(obj?.secrets || []), ...(obj?.trophies || [])];
+        setMyLegends((list as Array<{ id: string; name: string; description: string; unlocked?: boolean }>)
+          .filter((l) => l.unlocked !== false)
+          .map((l) => ({ id: `l_${l.id}`, title: l.name, tier: null, desc: l.description, legend: true as const })));
+      })
+      .catch(() => { /* hors ligne : pas de legendes proposees */ });
+    return () => { cancelled = true; };
+  }, [currentUser.id]);
   const unlockedTrophies = useMemo(() => myTrophies.filter((t) => t.tier !== null), [myTrophies]);
-  const trophyById = (id: string | null) => (id ? unlockedTrophies.find((t) => t.id === id) || null : null);
+  type ShowcaseOption = { id: string; title: string; tier: TrophyTier | null; desc: string; legend?: true };
+  const showcaseOptions: ShowcaseOption[] = useMemo(() => [...myLegends, ...unlockedTrophies], [myLegends, unlockedTrophies]);
+  const trophyById = (id: string | null): ShowcaseOption | null => (id ? showcaseOptions.find((t) => t.id === id) || null : null);
   // Titre affiche (et stocke dans le snapshot serveur) : « Titre · Palier ».
   const trophyDisplayTitle = (t: { title: string; tier: TrophyTier | null }) => (t.tier ? `${t.title} · ${tierLabel(t.tier)}` : t.title);
   const resolveAchTitle = (id: string | null) => {
@@ -758,7 +778,7 @@ const user = freshViewedUser || freshCurrentUser;
     return t ? trophyDisplayTitle(t) : (id || '');
   };
   // Titre d'un emplacement de vitrine recu du serveur (anciens succes : titre localise).
-  const showcaseSnapshotTitle = (snap: { id: string; title: string }) => (snap.id.startsWith('t_') ? snap.title : achievementTitleById(snap.id, snap.title));
+  const showcaseSnapshotTitle = (snap: { id: string; title: string }) => (snap.id.startsWith('t_') || snap.id.startsWith('l_') ? snap.title : achievementTitleById(snap.id, snap.title));
 
   // Étagère à 3 trophées mis en avant sur le profil (choisis par l'utilisateur).
   // Source de vérité : le serveur (currentUser.showcase, visible par TOUS les
@@ -2057,7 +2077,7 @@ const user = freshViewedUser || freshCurrentUser;
             // Mon profil : ouvre l'étagère (dans le volet replié) et le choix du trophée.
             onClick={() => { if (pickable) setPickerSlot(slot); }}
             className={`rounded-md border-[1.5px] px-2 py-3 min-h-[64px] flex flex-col sm:flex-row items-center gap-1.5 text-center sm:text-start ${slot === 1 ? 'rotate-2' : slot === 0 ? '-rotate-2' : 'rotate-1'} ${pickable ? 'cursor-pointer active:scale-95 transition' : 'cursor-default'} ${snapshot ? 'border-[#ECE7F3] bg-[#EBE4FB] shadow-[0_2px_12px_rgba(124,58,237,0.08)]' : 'border-dashed border-[#CDBFAE] dark:border-[#3A2F27] bg-[#EFE6D6] dark:bg-[#14100D]'}`}>
-            {own?.tier ? <TrophyMedal tier={own.tier} size="sm" /> : <Trophy className={`w-5 h-5 shrink-0 ${snapshot ? 'text-[#241A14]' : 'text-[#8A7A68]'}`} />}
+            {own?.legend ? <Crown className="w-5 h-5 shrink-0 text-[#6A2FCF]" /> : own?.tier ? <TrophyMedal tier={own.tier} size="sm" /> : <Trophy className={`w-5 h-5 shrink-0 ${snapshot ? 'text-[#241A14]' : 'text-[#8A7A68]'}`} />}
             <span className={`text-xs font-extrabold leading-snug ${snapshot ? 'text-[#241A14]' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>{snapshot ? slotTitle : (isOwnProfile ? tp('showcase.pick') : tp('showcase.empty'))}</span>
           </button>;
         })}
@@ -2093,11 +2113,11 @@ const user = freshViewedUser || freshCurrentUser;
                 <button type="button" onClick={() => setShowcaseSlot(pickerSlot, null)} className="text-red-500 text-xs font-bold min-h-[40px] px-2">{tp('showcase.remove')}</button>
               )}
             </div>
-            {unlockedTrophies.length === 0 ? (
+            {showcaseOptions.length === 0 ? (
               <p className="text-sm text-[#8A7A6A] py-8 px-4 text-center">{tp('showcase.noneUnlocked')}</p>
             ) : (
               <div className="grid grid-cols-1 gap-1.5 overflow-y-auto px-4 pt-1" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
-                {unlockedTrophies.map((tr) => {
+                {showcaseOptions.map((tr) => {
                   const taken = showcase.includes(tr.id) && showcase[pickerSlot] !== tr.id;
                   return (
                     <button
@@ -2107,7 +2127,9 @@ const user = freshViewedUser || freshCurrentUser;
                       onClick={() => setShowcaseSlot(pickerSlot, tr.id)}
                       className={`flex items-center gap-3 p-2.5 rounded-xl text-start shrink-0 ${taken ? 'opacity-40' : 'hover:bg-[#8656E6]/10 active:bg-[#8656E6]/15'} ${showcase[pickerSlot] === tr.id ? 'bg-[#EBE4FB] dark:bg-[#1E1814]' : ''}`}
                     >
-                      <TrophyMedal tier={tr.tier} size="sm" />
+                      {tr.legend
+                        ? <span className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center bg-gradient-to-br from-[#B9A2F1] to-[#5626A8] text-white" aria-hidden><Crown className="w-4 h-4" /></span>
+                        : <TrophyMedal tier={tr.tier} size="sm" />}
                       <span className="min-w-0 flex-1">
                         <span className="block text-[13px] font-bold text-[#14100D] dark:text-white truncate">{trophyDisplayTitle(tr)}</span>
                         <span className="block text-[11px] text-[#8A7A6A] truncate">{tr.desc}</span>
