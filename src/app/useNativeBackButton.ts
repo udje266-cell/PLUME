@@ -39,7 +39,16 @@ export function useNativeBackButton({ isSidebarOpen, setIsSidebarOpen, selectedS
       //    listes...) : on la ferme comme un toucher sur son fond, au lieu de
       //    changer d'ecran derriere elle.
       const dialogs = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]'))
-        .filter((d) => d.offsetParent !== null || d.getClientRects().length > 0);
+        .filter((d) => {
+          // Uniquement une fenetre REELLEMENT a l'ecran (le menu lateral reste
+          // monte, hors champ, quand il est ferme).
+          if (d.closest('[aria-hidden="true"], [inert]')) return false;
+          const r = d.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) return false;
+          if (r.right <= 0 || r.left >= window.innerWidth || r.bottom <= 0 || r.top >= window.innerHeight) return false;
+          const cs = getComputedStyle(d);
+          return cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05;
+        });
       const top = dialogs[dialogs.length - 1];
       // Si la meme fenetre est toujours la apres un premier retour (fond non
       // cliquable), on ne bloque pas : on passe au comportement global.
