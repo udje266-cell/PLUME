@@ -1,4 +1,6 @@
 import { loadScopedQuotes, quotesKeyFor } from '../utils/savedQuotesStorage';
+import CommentAuthor from './rewards/CommentAuthor';
+import LegendName from './LegendName';
 import CommentBannerFrame from './rewards/CommentBannerFrame';
 import { escapeText, sanitizeInlineHtml, plainFromHtml, contentToParagraphs } from '../utils/chapterParagraphs';
 import LiveReadingProgress from './LiveReadingProgress';
@@ -3252,10 +3254,12 @@ export default function ReadingView({
                   <CommentBannerFrame key={com.id} bannerId={com.commentBanner} className="p-4 rounded-[18px] text-start space-y-2" plainClassName="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27]">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2">
-                        <img
-                          src={com.avatar}
-                          alt={com.username}
-                          onClick={() => {
+                        <CommentAuthor
+                          userId={com.userId}
+                          username={com.username}
+                          avatar={com.avatar}
+                          title={t('author.viewProfile')}
+                          onOpen={() => {
                             if (onViewProfile) {
                               onViewProfile(com.userId);
                             } else {
@@ -3263,24 +3267,7 @@ export default function ReadingView({
                             }
                             setIsCommentsOpen(false);
                           }}
-                          className="w-8 h-8 rounded-full object-cover border border-[#ECE7F3] dark:border-[#3A2F27] cursor-pointer hover:scale-105 transition-transform"
-                          referrerPolicy="no-referrer"
-                          title={t('author.viewProfile')}
                         />
-                        <span 
-                          onClick={() => {
-                            if (onViewProfile) {
-                              onViewProfile(com.userId);
-                            } else {
-                              onOpenDiscussion(com.userId);
-                            }
-                            setIsCommentsOpen(false);
-                          }}
-                          className="text-[14px] font-bold hover:text-[#7C3AED] dark:hover:text-[#B9A2F1] hover:underline underline-offset-4 cursor-pointer transition-colors"
-                          title={t('author.viewProfile')}
-                        >
-                          {com.username}
-                        </span>
                       </div>
                       <span className="plume-hand text-[16px] text-[#8A7A68]">
                         {formatDate(com.date)}
@@ -3324,7 +3311,7 @@ export default function ReadingView({
                         {com.replies.map((rep) => (
                           <CommentBannerFrame key={rep.id} bannerId={rep.commentBanner} className="text-start text-[13px] space-y-0.5 rounded-xl" plainClassName="">
                             <div className={rep.commentBanner ? 'p-2' : ''}>
-                              <span className="font-bold">{rep.username}</span>
+                              <LegendName userId={rep.userId} name={rep.username} baseClassName="font-bold" />
                               <p className="text-[#6B5A48] dark:text-[#B8A992]">{rep.content}</p>
                             </div>
                           </CommentBannerFrame>

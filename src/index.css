@@ -353,3 +353,6 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 .dark .plume-museum-floor { background: #5626A8; }
 @keyframes plume-museum-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .plume-museum-obj { animation: none; } }
+
+/* Nom en or des legendes : prioritaire sur le texte blanc des bannieres. */
+.plume-banner-content .plume-legend-name { color: transparent !important; text-shadow: none; }
