@@ -445,7 +445,12 @@
         "crown": "Aura légendaire",
         "banner_forest": "Forêt enchantée",
         "banner_ocean": "Océan nocturne",
-        "banner_golden_library": "Bibliothèque dorée"
+        "banner_golden_library": "Bibliothèque dorée",
+        "banner_owl": "Hibou lecteur",
+        "banner_library": "Bibliothèque enchantée",
+        "banner_dragon": "Dragon endormi",
+        "banner_cat": "Chat magicien",
+        "banner_fox": "Renard rêveur"
       },
       "needShop": "Disponible dans la boutique"
     }

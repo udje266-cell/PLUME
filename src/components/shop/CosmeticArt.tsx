@@ -45,6 +45,11 @@ export const NAME_COLOR_CLASS: Record<string, string> = {
   name_aurora: 'plume-name-aurora',
   name_amethyst: 'plume-name-amethyst',
   name_ember: 'plume-name-ember',
+  name_owl: 'plume-name-owl',
+  name_library: 'plume-name-library',
+  name_dragon: 'plume-name-dragon',
+  name_cat: 'plume-name-cat',
+  name_fox: 'plume-name-fox',
   style_handwritten: 'plume-style-handwritten',
   style_calligraphy: 'plume-style-calligraphy',
   style_typewriter: 'plume-style-typewriter',
@@ -77,8 +82,84 @@ export function Nameplate({ plate }: { plate: string | null | undefined }) {
   );
 }
 
+type FxSpot = { t: 'glow' | 'book' | 'zzz' | 'spark'; x: number; y: number; s?: number };
+interface ImageFrame {
+  /** Centre et rayon du trou (fractions de la largeur de l'image). */
+  cx: number; cy: number; r: number;
+  /** Points animes poses sur l'illustration. */
+  fx: FxSpot[];
+}
+
+/** Decorations ILLUSTREES (public/cosmetics/frames/<id>.webp) + animations. */
+export const IMAGE_FRAMES: Record<string, ImageFrame> = {
+  frame_owl: { cx: 0.493, cy: 0.530, r: 0.272, fx: [
+    { t: 'glow', x: 0.17, y: 0.47, s: 0.13 }, { t: 'glow', x: 0.86, y: 0.55, s: 0.08 }, { t: 'glow', x: 0.74, y: 0.10, s: 0.10 },
+    { t: 'book', x: 0.48, y: 0.79 }, { t: 'zzz', x: 0.52, y: 0.05 },
+    { t: 'spark', x: 0.30, y: 0.12 }, { t: 'spark', x: 0.93, y: 0.30 }, { t: 'spark', x: 0.06, y: 0.70 }, { t: 'spark', x: 0.67, y: 0.72 },
+  ] },
+  frame_library: { cx: 0.493, cy: 0.467, r: 0.322, fx: [
+    { t: 'glow', x: 0.21, y: 0.21, s: 0.10 }, { t: 'glow', x: 0.81, y: 0.21, s: 0.10 }, { t: 'glow', x: 0.50, y: 0.08, s: 0.12 },
+    { t: 'glow', x: 0.09, y: 0.55, s: 0.07 }, { t: 'glow', x: 0.89, y: 0.55, s: 0.08 }, { t: 'glow', x: 0.90, y: 0.24, s: 0.06 },
+    { t: 'book', x: 0.50, y: 0.79 },
+    { t: 'spark', x: 0.36, y: 0.06 }, { t: 'spark', x: 0.64, y: 0.06 }, { t: 'spark', x: 0.70, y: 0.78 }, { t: 'spark', x: 0.25, y: 0.76 },
+  ] },
+  frame_dragon: { cx: 0.507, cy: 0.515, r: 0.278, fx: [
+    { t: 'glow', x: 0.17, y: 0.43, s: 0.12 }, { t: 'glow', x: 0.14, y: 0.75, s: 0.07 },
+    { t: 'book', x: 0.48, y: 0.77 }, { t: 'zzz', x: 0.32, y: 0.10 },
+    { t: 'spark', x: 0.70, y: 0.06 }, { t: 'spark', x: 0.88, y: 0.38 }, { t: 'spark', x: 0.24, y: 0.55 }, { t: 'spark', x: 0.72, y: 0.70 },
+  ] },
+  frame_cat: { cx: 0.474, cy: 0.518, r: 0.262, fx: [
+    { t: 'glow', x: 0.15, y: 0.49, s: 0.12 }, { t: 'glow', x: 0.17, y: 0.69, s: 0.09 }, { t: 'glow', x: 0.78, y: 0.50, s: 0.06 },
+    { t: 'book', x: 0.47, y: 0.78 }, { t: 'zzz', x: 0.40, y: 0.11 },
+    { t: 'spark', x: 0.22, y: 0.16 }, { t: 'spark', x: 0.90, y: 0.62 }, { t: 'spark', x: 0.08, y: 0.60 }, { t: 'spark', x: 0.66, y: 0.84 },
+  ] },
+  frame_fox: { cx: 0.499, cy: 0.548, r: 0.285, fx: [
+    { t: 'glow', x: 0.15, y: 0.36, s: 0.10 }, { t: 'glow', x: 0.17, y: 0.73, s: 0.09 },
+    { t: 'book', x: 0.45, y: 0.85 }, { t: 'zzz', x: 0.40, y: 0.12 },
+    { t: 'spark', x: 0.54, y: 0.30 }, { t: 'spark', x: 0.93, y: 0.52 }, { t: 'spark', x: 0.07, y: 0.62 }, { t: 'spark', x: 0.70, y: 0.88 },
+  ] },
+};
+
+function FxLayer({ fx }: { fx: FxSpot[] }) {
+  return (
+    <>
+      {fx.map((f, i) => {
+        const pos: React.CSSProperties = { left: `${f.x * 100}%`, top: `${f.y * 100}%`, animationDelay: `${-i * 0.37}s` };
+        if (f.t === 'glow') return <span key={i} className="plume-dfx-glow" style={{ ...pos, width: `${(f.s || 0.1) * 100}%`, height: `${(f.s || 0.1) * 100}%` }} />;
+        if (f.t === 'spark') return <span key={i} className="plume-dfx-spark" style={pos}>✦</span>;
+        if (f.t === 'zzz') return (
+          <span key={i} className="plume-dfx-zzz" style={pos}>
+            <i>z</i><i>z</i><i>Z</i>
+          </span>
+        );
+        return (
+          <span key={i} className="plume-dfx-book" style={pos}>
+            {Array.from({ length: 6 }, (_, k) => <i key={k} style={{ left: `${(k - 2.5) * 30}%`, animationDelay: `${-k * 0.45}s` }} />)}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
 /** Cadre dessine autour d'un avatar : a placer dans un parent `relative`. */
 export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
+  const img = frame ? IMAGE_FRAMES[frame] : null;
+  if (img && frame) {
+    // Taille et position calculees pour que le TROU de l'illustration tombe
+    // exactement sur le rond de la photo.
+    const size = 100 / (2 * img.r);
+    return (
+      <span
+        aria-hidden="true"
+        className="plume-image-frame pointer-events-none absolute z-10"
+        style={{ width: `${size}%`, height: `${size}%`, left: `${50 - img.cx * size}%`, top: `${50 - img.cy * size}%` }}
+      >
+        <img src={`/cosmetics/frames/${frame}.webp`} alt="" draggable={false} className="plume-avatar-frame absolute inset-0 w-full h-full" />
+        <FxLayer fx={img.fx} />
+      </span>
+    );
+  }
   const art = frame ? FRAME_ART[frame] : null;
   if (!art) return null;
   return (

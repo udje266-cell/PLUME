@@ -33,6 +33,11 @@ export const COMMENT_BANNERS: CommentBannerDef[] = [
   { id: 'banner_forest', unlock: 'shop' },
   { id: 'banner_ocean', unlock: 'shop' },
   { id: 'banner_golden_library', unlock: 'shop' },
+  { id: 'banner_owl', unlock: 'shop' },
+  { id: 'banner_library', unlock: 'shop' },
+  { id: 'banner_dragon', unlock: 'shop' },
+  { id: 'banner_cat', unlock: 'shop' },
+  { id: 'banner_fox', unlock: 'shop' },
 ];
 
 export const COMMENT_BANNER_IDS = COMMENT_BANNERS.map((b) => b.id);
@@ -88,3 +93,6 @@ export function takeNewBanners(
   if (fresh.length) writeSeen(userId, [...seen, ...fresh.map((b) => b.id)]);
   return fresh;
 }
+
+/** Bannieres ILLUSTREES (image 4:1 en en-tete du commentaire, public/cosmetics/banners). */
+export const IMAGE_BANNERS = new Set(['banner_owl', 'banner_library', 'banner_dragon', 'banner_cat', 'banner_fox']);

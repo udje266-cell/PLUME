@@ -445,7 +445,12 @@
         "crown": "Legendary aura",
         "banner_forest": "Enchanted forest",
         "banner_ocean": "Night ocean",
-        "banner_golden_library": "Golden library"
+        "banner_golden_library": "Golden library",
+        "banner_owl": "Reading owl",
+        "banner_library": "Enchanted library",
+        "banner_dragon": "Sleeping dragon",
+        "banner_cat": "Wizard cat",
+        "banner_fox": "Dreaming fox"
       },
       "needShop": "Available in the shop"
     }

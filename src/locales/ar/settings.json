@@ -445,7 +445,12 @@
         "crown": "هالة أسطورية",
         "banner_forest": "غابة مسحورة",
         "banner_ocean": "محيط ليلي",
-        "banner_golden_library": "مكتبة ذهبية"
+        "banner_golden_library": "مكتبة ذهبية",
+        "banner_owl": "البومة القارئة",
+        "banner_library": "المكتبة المسحورة",
+        "banner_dragon": "التنين النائم",
+        "banner_cat": "القط الساحر",
+        "banner_fox": "الثعلب الحالم"
       },
       "needShop": "متاحة في المتجر"
     }

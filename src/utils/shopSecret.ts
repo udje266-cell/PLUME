@@ -9,11 +9,12 @@
  * Des murmures guident celui qui s'approche du secret.
  */
 
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import i18n from '../i18n';
 import { showToast } from './native';
 
 export const SHOP_OPEN_EVENT = 'plume:open-shop';
+const FOUND_EVENT = 'plume:shop-found';
 const TAPS_NEEDED = 7;
 const TAP_WINDOW_MS = 900;
 const LONG_PRESS_MS = 1600;
@@ -24,7 +25,10 @@ export function openSecretShop(): void {
     first = localStorage.getItem('plume_shop_found') !== '1';
     localStorage.setItem('plume_shop_found', '1');
   } catch { /* stockage indisponible */ }
-  if (first) showToast(i18n.t('misc:shop.secret.found'));
+  if (first) {
+    showToast(i18n.t('misc:shop.secret.found'));
+    window.dispatchEvent(new Event(FOUND_EVENT));
+  }
   window.dispatchEvent(new Event(SHOP_OPEN_EVENT));
 }
 
@@ -60,4 +64,16 @@ export function useSecretLongPress() {
     /** A appeler dans onClick : ignore le clic qui termine un appui long. */
     consumedLongPress: () => { const f = fired.current; fired.current = false; return f; },
   };
+}
+
+/** Le secret a-t-il deja ete decouvert sur cet appareil ? */
+export function useShopFound(): boolean {
+  const read = () => { try { return localStorage.getItem('plume_shop_found') === '1'; } catch { return false; } };
+  const [found, setFound] = useState(read);
+  useEffect(() => {
+    const on = () => setFound(read());
+    window.addEventListener(FOUND_EVENT, on);
+    return () => window.removeEventListener(FOUND_EVENT, on);
+  }, []);
+  return found;
 }

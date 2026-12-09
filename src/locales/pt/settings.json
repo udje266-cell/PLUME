@@ -445,7 +445,12 @@
         "crown": "Aura lendária",
         "banner_forest": "Floresta encantada",
         "banner_ocean": "Oceano noturno",
-        "banner_golden_library": "Biblioteca dourada"
+        "banner_golden_library": "Biblioteca dourada",
+        "banner_owl": "Coruja leitora",
+        "banner_library": "Biblioteca encantada",
+        "banner_dragon": "Dragão adormecido",
+        "banner_cat": "Gato mago",
+        "banner_fox": "Raposa sonhadora"
       },
       "needShop": "Disponível na loja"
     }

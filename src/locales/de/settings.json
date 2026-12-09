@@ -445,7 +445,12 @@
         "crown": "Legendäre Aura",
         "banner_forest": "Verzauberter Wald",
         "banner_ocean": "Nächtlicher Ozean",
-        "banner_golden_library": "Goldene Bibliothek"
+        "banner_golden_library": "Goldene Bibliothek",
+        "banner_owl": "Lesende Eule",
+        "banner_library": "Verzauberte Bibliothek",
+        "banner_dragon": "Schlafender Drache",
+        "banner_cat": "Zauberkatze",
+        "banner_fox": "Träumender Fuchs"
       },
       "needShop": "Im Shop erhältlich"
     }

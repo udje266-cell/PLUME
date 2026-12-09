@@ -20,6 +20,7 @@ import { setCachedCosmetics } from '../../utils/legendFlair';
 import { READER_THEMES } from '../../utils/readerPrefs';
 import { AvatarFrame, ProfileEffect, NAME_COLOR_CLASS, Nameplate } from './CosmeticArt';
 import BannerArt from '../rewards/BannerArt';
+import { IMAGE_BANNERS } from '../../utils/commentBanners';
 import i18n from '../../i18n';
 
 export { SHOP_OPEN_EVENT as SHOP_EVENT } from '../../utils/shopSecret';
@@ -65,6 +66,7 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
     case 'effect':
       return <div className="absolute inset-0 bg-gradient-to-b from-[#2A1659] to-[#140F2B]"><ProfileEffect effect={item.id} /></div>;
     case 'banner':
+      if (IMAGE_BANNERS.has(item.id)) return <img src={`/cosmetics/banners/${item.id}.webp`} alt="" className="absolute inset-0 w-full h-full object-cover plume-banner-img" />;
       return <div className="absolute inset-0 isolate overflow-hidden"><BannerArt id={item.id} /></div>;
     case 'nameplate':
       return (
