@@ -57,7 +57,8 @@ test("changement de compte ne montre pas l'ancien profil", async ({ page }) => {
   await page.getByRole('button', { name: 'Auteur', exact: true }).click();
   await page.getByRole('button', { name: /Voir le profil/ }).click();
   await expect(page.locator(`#profile-follow-action-${story.authorId}`)).toBeVisible();
-  await page.locator('#sidebar-toggle-btn').click();
+  // Profil immersif : plus d'en-tete, on ouvre le menu lateral par son evenement.
+  await page.evaluate(() => window.dispatchEvent(new Event('plume:open-sidebar')));
   await page.getByRole('button', { name: 'Déconnexion' }).click();
   await page.locator('#sidebar-logout-btn').click();
   await expect(page.getByRole('button', { name: 'Se connecter', exact: true })).toBeVisible();

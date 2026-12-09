@@ -84,6 +84,13 @@ export default function MainNavigation({
   const unreadCount = notifications.filter((notification) => !notification.read).length;
 
   // Pont vers le volet lateral (rendu par App sans ces props).
+  // Ouverture du menu lateral depuis un ecran sans en-tete (profil immersif).
+  useEffect(() => {
+    const open = () => onOpenSidebar();
+    window.addEventListener('plume:open-sidebar', open);
+    return () => window.removeEventListener('plume:open-sidebar', open);
+  }, [onOpenSidebar]);
+
   useEffect(() => {
     publishMenuContext({
       activeTab,
