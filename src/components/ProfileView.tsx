@@ -1,4 +1,5 @@
 import LiveReadingProgress from './LiveReadingProgress';
+import { shareStoryNative, appBaseUrl } from '../utils/share';
 import ProfileReadingSharing from './ProfileReadingSharing';
 /**
  * @license
@@ -1473,9 +1474,9 @@ const user = freshViewedUser || freshCurrentUser;
   const handleShareProfile = async () => {
     const text = tp('hero.shareText', { name: user.username, handle: toHandle(user.username) });
     try {
-      if (navigator.share) await navigator.share({ title: user.username, text });
-      else if (navigator.clipboard) { await navigator.clipboard.writeText(text); setShowStatusToast(tp('hero.shareCopied')); }
-    } catch { /* partage annule par l'utilisateur */ }
+      if (await shareStoryNative({ title: user.username, text: `${text} ${appBaseUrl()}`, url: appBaseUrl() })) return;
+      await navigator.clipboard.writeText(`${text} ${appBaseUrl()}`); setShowStatusToast(tp('hero.shareCopied'));
+    } catch { /* partage indisponible */ }
   };
   const handleToggleBlock = () => {
     const isBlocked = (currentUser.blockedUsers || []).includes(user.id);

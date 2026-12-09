@@ -59,15 +59,28 @@ export function groupInviteUrl(code: string): string {
  * ou si l'utilisateur a annulé / une erreur est survenue (l'appelant peut alors
  * afficher son propre repli).
  */
-export async function shareStoryNative(data: { title: string; text: string; url: string }): Promise<boolean> {
+export async function shareStoryNative(data: { title: string; text: string; url?: string }): Promise<boolean> {
+  // App Android/iOS : la WebView n'a pas navigator.share -> feuille de partage
+  // native du telephone (WhatsApp, SMS, Instagram...) via le plugin Capacitor.
+  try {
+    const { Capacitor } = await import('@capacitor/core');
+    if (Capacitor.isNativePlatform()) {
+      const { Share } = await import('@capacitor/share');
+      await Share.share({ title: data.title, text: data.text, url: data.url, dialogTitle: data.title });
+      return true;
+    }
+  } catch (err) {
+    // Annulation par l'utilisateur : on ne bascule pas sur la copie.
+    if (/cancel/i.test(String((err as Error)?.message || err))) return true;
+  }
   const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
   if (typeof nav.share !== 'function') return false;
   try {
     await nav.share({ title: data.title, text: data.text, url: data.url });
     return true;
-  } catch {
-    // AbortError (annulation) ou indisponibilité : repli géré par l'appelant.
-    return false;
+  } catch (err) {
+    // AbortError = partage annule : rien a faire ; sinon repli de l'appelant.
+    return err instanceof DOMException && err.name === 'AbortError';
   }
 }
 

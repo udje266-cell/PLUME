@@ -10,6 +10,7 @@ import { authHeaders } from '../utils/auth';
 import { useTranslation } from 'react-i18next';
 import ReaderToast, { useReaderToast } from './ReaderToast';
 import AuthorPreviewSheet from './AuthorPreviewSheet';
+import { shareStoryNative, storyShareUrl } from '../utils/share';
 import { formatNumber } from '../i18n/format';
 import { labelGenre, labelStatus } from '../i18n/taxonomy';
 
@@ -91,16 +92,14 @@ export default function StoryDetailView({
   const readCount = chapters.filter((c) => readChapters.includes(c.id)).length;
   const firstIndex = (story.chapters || []).findIndex((c) => c.id === chapters[0]?.id);
   const handleShare = async () => {
-    const data = { title: story.title, text: t('shareText', { title: story.title, author: story.authorName }) };
+    const url = storyShareUrl(story.id);
+    const data = { title: story.title, text: t('shareText', { title: story.title, author: story.authorName }), url };
+    if (await shareStoryNative(data)) return;
     try {
-      if (navigator.share) await navigator.share(data);
-      else if (navigator.clipboard) {
-        await navigator.clipboard.writeText(data.text);
-        showToast(t('shareCopied'));
-      } else showToast(t('shareFailed'), 'error');
-    } catch (err) {
-      // Partage annule par l'utilisateur : silencieux ; sinon on previent.
-      if (!(err instanceof DOMException && err.name === 'AbortError')) showToast(t('shareFailed'), 'error');
+      await navigator.clipboard.writeText(`${data.text} ${url}`);
+      showToast(t('shareCopied'));
+    } catch {
+      showToast(t('shareFailed'), 'error');
     }
   };
   const pill = 'flex min-h-[44px] items-center gap-1.5 rounded-full bg-white dark:bg-[#1E1814] px-4 text-[13px] font-bold text-[#241A14] dark:text-[#F1E8DA] shadow-[0_1px_6px_rgba(124,58,237,0.08)] transition hover:bg-[#F5F2FD] dark:hover:bg-[#2A221C]';
