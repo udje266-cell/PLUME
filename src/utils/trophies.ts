@@ -44,6 +44,8 @@ export interface Trophy {
   desc: string;
   /** Objectif du palier suivant (= desc si termine). */
   goalDesc: string;
+  /** Description d'ambiance, sans objectif chiffre (trophee verrouille). */
+  hint: string;
   /** Tous les paliers du trophee, avec leur seuil. */
   steps: Array<{ tier: TrophyTier; threshold: number; reached: boolean }>;
 }
@@ -118,6 +120,7 @@ export function evaluateTrophy(def: TrophyDef, stats: Partial<UserStats>, allUnl
     progress,
     desc: describe(reachedThreshold),
     goalDesc: describe(target),
+    hint: tr(`trophies.items.${def.key}.hint`),
     steps: def.thresholds.map((threshold, i) => ({ tier: tiers[i], threshold, reached: value >= threshold })),
   };
 }

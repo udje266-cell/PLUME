@@ -384,108 +384,132 @@
     "items": {
       "firstPage": {
         "title": "Erste Seite",
-        "desc": "Lies dein erstes Kapitel."
+        "desc": "Lies dein erstes Kapitel.",
+        "hint": "Jede große Reise beginnt mit einer ersten Seite."
       },
       "pageEater": {
         "title": "Seitenverschlinger",
-        "desc": "Lies {{value}} Kapitel."
+        "desc": "Lies {{value}} Kapitel.",
+        "hint": "Für alle, die nie beim nächsten Kapitel aufhören können."
       },
       "theEnd": {
         "title": "Bis zum „Ende“",
         "desc_one": "Lies {{value}} Geschichte komplett.",
-        "desc_other": "Lies {{value}} Geschichten komplett."
+        "desc_other": "Lies {{value}} Geschichten komplett.",
+        "hint": "Die seltene Freude, eine Geschichte zu Ende zu lesen."
       },
       "genreExplorer": {
         "title": "Genre-Entdecker",
-        "desc": "Lies Geschichten aus {{value}} verschiedenen Genres."
+        "desc": "Lies Geschichten aus {{value}} verschiedenen Genres.",
+        "hint": "Für neugierige Leser, die von Genre zu Genre reisen."
       },
       "critic": {
         "title": "Salonkritiker",
         "desc_one": "Schreibe {{value}} Kommentar(e).",
-        "desc_other": "Schreibe {{value}} Kommentar(e)."
+        "desc_other": "Schreibe {{value}} Kommentar(e).",
+        "hint": "Autoren lieben es zu lesen, was du denkst."
       },
       "starSower": {
         "title": "Sternensäer",
-        "desc": "Vergib {{value}} Likes."
+        "desc": "Vergib {{value}} Likes.",
+        "hint": "Sterne an die verteilen, die schreiben."
       },
       "collector": {
         "title": "Sammler",
         "desc_one": "Füge {{value}} Geschichte zu deinen Favoriten hinzu.",
-        "desc_other": "Füge {{value}} Geschichten zu deinen Favoriten hinzu."
+        "desc_other": "Füge {{value}} Geschichten zu deinen Favoriten hinzu.",
+        "hint": "Die Geschichten bewahren, die du liebst."
       },
       "loyalReader": {
         "title": "Treuer Leser",
         "desc_one": "Folge {{value}} Autor.",
-        "desc_other": "Folge {{value}} Autoren."
+        "desc_other": "Folge {{value}} Autoren.",
+        "hint": "Den Federn folgen, die dich bewegen."
       },
       "regular": {
         "title": "PLUME-Stammgast",
-        "desc": "Lies an {{value}} Tagen."
+        "desc": "Lies an {{value}} Tagen.",
+        "hint": "Immer wieder zu PLUME zurückkehren."
       },
       "published": {
         "title": "Veröffentlichte Feder",
         "desc_one": "Veröffentliche {{value}} Kapitel.",
-        "desc_other": "Veröffentliche {{value}} Kapitel."
+        "desc_other": "Veröffentliche {{value}} Kapitel.",
+        "hint": "Den Mut haben, seine Worte mit der Welt zu teilen."
       },
       "endlessInk": {
         "title": "Unerschöpfliche Tinte",
-        "desc": "Schreibe {{value}} Wörter."
+        "desc": "Schreibe {{value}} Wörter.",
+        "hint": "Eine Tinte, die nie trocknet."
       },
       "worldBuilder": {
         "title": "Weltenbauer",
         "desc_one": "Erstelle {{value}} Geschichte.",
-        "desc_other": "Erstelle {{value}} Geschichten."
+        "desc_other": "Erstelle {{value}} Geschichten.",
+        "hint": "Welten erschaffen, eine Geschichte nach der anderen."
       },
       "coverArt": {
         "title": "Schönes Cover",
         "desc_one": "Gib {{value}} Geschichte ein Cover.",
-        "desc_other": "Gib {{value}} Geschichten ein Cover."
+        "desc_other": "Gib {{value}} Geschichten ein Cover.",
+        "hint": "Seine Geschichten in ein schönes Cover kleiden."
       },
       "hook": {
         "title": "Starker Aufhänger",
-        "desc": "Schreibe die Zusammenfassung einer deiner Geschichten."
+        "desc": "Schreibe die Zusammenfassung einer deiner Geschichten.",
+        "hint": "Schon mit den ersten Zeilen fesseln."
       },
       "juggler": {
         "title": "Mehrere Geschichten zugleich",
-        "desc": "Führe {{value}} Geschichten gleichzeitig."
+        "desc": "Führe {{value}} Geschichten gleichzeitig.",
+        "hint": "Mehrere Abenteuer gleichzeitig führen."
       },
       "readAgain": {
         "title": "Gelesen und wiedergelesen",
-        "desc": "Erreiche {{value}} Lesungen deiner Geschichten."
+        "desc": "Erreiche {{value}} Lesungen deiner Geschichten.",
+        "hint": "Geschichten, die Leser nicht mehr loslassen."
       },
       "heartsWon": {
         "title": "Eroberte Herzen",
-        "desc": "Erhalte {{value}} Likes."
+        "desc": "Erhalte {{value}} Likes.",
+        "hint": "Die Herzen deiner Leser berühren."
       },
       "innerCircle": {
         "title": "Treuer Kreis",
         "desc_one": "Sammle {{value}} Follower.",
-        "desc_other": "Sammle {{value}} Follower."
+        "desc_other": "Sammle {{value}} Follower.",
+        "hint": "Einen treuen Kreis um dich versammeln."
       },
       "debates": {
         "title": "Lebhafte Debatten",
         "desc_one": "Erhalte {{value}} Kommentar(e).",
-        "desc_other": "Erhalte {{value}} Kommentar(e)."
+        "desc_other": "Erhalte {{value}} Kommentar(e).",
+        "hint": "Geschichten, über die man spricht."
       },
       "carryingVoice": {
         "title": "Eine Stimme, die trägt",
-        "desc": "Bring {{value}} verschiedene Leser zum Reagieren."
+        "desc": "Bring {{value}} verschiedene Leser zum Reagieren.",
+        "hint": "Eine Stimme, die bei vielen Lesern nachklingt."
       },
       "ritual": {
         "title": "Schreibritual",
-        "desc": "Schreibe an {{value}} Tagen."
+        "desc": "Schreibe an {{value}} Tagen.",
+        "hint": "Das Schreiben zu einem festen Termin machen."
       },
       "streak": {
         "title": "Unermüdlich",
-        "desc": "Schreibe {{value}} Tage am Stück."
+        "desc": "Schreibe {{value}} Tage am Stück.",
+        "hint": "Schreiben, ohne je den Faden zu verlieren."
       },
       "dawn": {
         "title": "Feder der Morgenröte",
-        "desc": "Schreibe früh am Morgen ({{value}}-mal)."
+        "desc": "Schreibe früh am Morgen ({{value}}-mal).",
+        "hint": "Die Inspiration des ersten Tageslichts."
       },
       "midnight": {
         "title": "Mitternachtsfeder",
-        "desc": "Schreibe spät in der Nacht ({{value}}-mal)."
+        "desc": "Schreibe spät in der Nacht ({{value}}-mal).",
+        "hint": "Worte, die entstehen, wenn alles schläft."
       }
     }
   }

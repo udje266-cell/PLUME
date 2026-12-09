@@ -384,108 +384,132 @@
     "items": {
       "firstPage": {
         "title": "First page",
-        "desc": "Read your first chapter."
+        "desc": "Read your first chapter.",
+        "hint": "Every great journey starts with a first page."
       },
       "pageEater": {
         "title": "Page devourer",
-        "desc": "Read {{value}} chapters."
+        "desc": "Read {{value}} chapters.",
+        "hint": "For those who can never stop at the next chapter."
       },
       "theEnd": {
         "title": "Until “The End”",
         "desc_one": "Finish {{value}} story.",
-        "desc_other": "Finish {{value}} stories."
+        "desc_other": "Finish {{value}} stories.",
+        "hint": "The rare joy of reaching the end of a story."
       },
       "genreExplorer": {
         "title": "Genre explorer",
-        "desc": "Read stories from {{value}} different genres."
+        "desc": "Read stories from {{value}} different genres.",
+        "hint": "For curious readers who travel from genre to genre."
       },
       "critic": {
         "title": "Armchair critic",
         "desc_one": "Post {{value}} comment.",
-        "desc_other": "Post {{value}} comments."
+        "desc_other": "Post {{value}} comments.",
+        "hint": "Authors love to read what you think."
       },
       "starSower": {
         "title": "Star sower",
-        "desc": "Give {{value}} likes."
+        "desc": "Give {{value}} likes.",
+        "hint": "Handing out stars to those who write."
       },
       "collector": {
         "title": "Collector",
         "desc_one": "Add {{value}} story to your favorites.",
-        "desc_other": "Add {{value}} stories to your favorites."
+        "desc_other": "Add {{value}} stories to your favorites.",
+        "hint": "Treasuring the stories you love."
       },
       "loyalReader": {
         "title": "Loyal reader",
         "desc_one": "Follow {{value}} author.",
-        "desc_other": "Follow {{value}} authors."
+        "desc_other": "Follow {{value}} authors.",
+        "hint": "Following the writers who move you."
       },
       "regular": {
         "title": "PLUME regular",
-        "desc": "Come back to read on {{value}} days."
+        "desc": "Come back to read on {{value}} days.",
+        "hint": "Coming back to PLUME again and again."
       },
       "published": {
         "title": "Published quill",
         "desc_one": "Publish {{value}} chapter.",
-        "desc_other": "Publish {{value}} chapters."
+        "desc_other": "Publish {{value}} chapters.",
+        "hint": "Daring to share your words with the world."
       },
       "endlessInk": {
         "title": "Endless ink",
-        "desc": "Write {{value}} words."
+        "desc": "Write {{value}} words.",
+        "hint": "An ink that never dries."
       },
       "worldBuilder": {
         "title": "World builder",
         "desc_one": "Create {{value}} story.",
-        "desc_other": "Create {{value}} stories."
+        "desc_other": "Create {{value}} stories.",
+        "hint": "Giving birth to worlds, one story at a time."
       },
       "coverArt": {
         "title": "Cover art",
         "desc_one": "Add a cover to {{value}} story.",
-        "desc_other": "Add a cover to {{value}} stories."
+        "desc_other": "Add a cover to {{value}} stories.",
+        "hint": "Dressing your stories in a beautiful cover."
       },
       "hook": {
         "title": "Great hook",
-        "desc": "Write the summary of one of your stories."
+        "desc": "Write the summary of one of your stories.",
+        "hint": "Hooking readers from the very first lines."
       },
       "juggler": {
         "title": "Many tales at once",
-        "desc": "Run {{value}} stories at the same time."
+        "desc": "Run {{value}} stories at the same time.",
+        "hint": "Leading several adventures at once."
       },
       "readAgain": {
         "title": "Read and reread",
-        "desc": "Reach {{value}} reads on your stories."
+        "desc": "Reach {{value}} reads on your stories.",
+        "hint": "Stories readers can't put down."
       },
       "heartsWon": {
         "title": "Hearts won",
-        "desc": "Receive {{value}} likes."
+        "desc": "Receive {{value}} likes.",
+        "hint": "Touching the hearts of those who read you."
       },
       "innerCircle": {
         "title": "Inner circle",
         "desc_one": "Gather {{value}} follower.",
-        "desc_other": "Gather {{value}} followers."
+        "desc_other": "Gather {{value}} followers.",
+        "hint": "Gathering a loyal circle around you."
       },
       "debates": {
         "title": "Lively debates",
         "desc_one": "Receive {{value}} comment.",
-        "desc_other": "Receive {{value}} comments."
+        "desc_other": "Receive {{value}} comments.",
+        "hint": "Stories that get people talking."
       },
       "carryingVoice": {
         "title": "A voice that carries",
-        "desc": "Get reactions from {{value}} different readers."
+        "desc": "Get reactions from {{value}} different readers.",
+        "hint": "A voice that resonates with many readers."
       },
       "ritual": {
         "title": "Writing ritual",
-        "desc": "Write on {{value}} days."
+        "desc": "Write on {{value}} days.",
+        "hint": "Making writing a regular appointment."
       },
       "streak": {
         "title": "Relentless",
-        "desc": "Write {{value}} days in a row."
+        "desc": "Write {{value}} days in a row.",
+        "hint": "Writing without ever losing the thread."
       },
       "dawn": {
         "title": "Dawn quill",
-        "desc": "Write early in the morning ({{value}} times)."
+        "desc": "Write early in the morning ({{value}} times).",
+        "hint": "Inspiration at first light."
       },
       "midnight": {
         "title": "Midnight quill",
-        "desc": "Write late at night ({{value}} times)."
+        "desc": "Write late at night ({{value}} times).",
+        "hint": "Words born while everyone sleeps."
       }
     }
   }

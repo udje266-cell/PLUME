@@ -48,7 +48,7 @@ function TrophyRow({ t, onOpen }: { t: Trophy; onOpen: () => void }) {
           <span className={`truncate text-[14px] font-bold ${t.tier ? 'text-[#241A14] dark:text-[#FAF8FD]' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>{t.title}</span>
           <TierPips t={t} />
         </span>
-        <span className="block text-[12px] leading-snug text-[#6B5A48] dark:text-[#B8A992] truncate">{!t.tier ? tx('trophies.ui.secretHint') : t.nextTier ? t.goalDesc : t.desc}</span>
+        <span className="block text-[12px] leading-snug text-[#6B5A48] dark:text-[#B8A992] truncate">{!t.tier ? t.hint : t.nextTier ? t.goalDesc : t.desc}</span>
         {t.nextTier ? (
           <span className="mt-1.5 flex items-center gap-2">
             <ProgressBar t={t} />
@@ -95,7 +95,7 @@ function TrophyDetail({ t, onClose }: { t: Trophy; onClose: () => void }) {
         <p className="mt-1 text-[13px] font-bold text-[#6A2FCF] dark:text-[#B9A2F1]">
           {t.tier ? tierLabel(t.tier) : tx('trophies.ui.locked')}
         </p>
-        <p className="mt-2 text-sm text-[#6B5A48] dark:text-[#B8A992]">{t.tier ? t.desc : tx('trophies.ui.secretHint')}</p>
+        <p className="mt-2 text-sm text-[#6B5A48] dark:text-[#B8A992]">{t.tier ? t.desc : t.hint}</p>
         <ul className="mt-4 space-y-2 text-start">
           {t.steps.map((s) => (
             <li key={s.tier} className="flex items-center gap-3 rounded-xl bg-white dark:bg-[#1E1814] px-3 py-2">

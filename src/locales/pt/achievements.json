@@ -384,108 +384,132 @@
     "items": {
       "firstPage": {
         "title": "Primeira página",
-        "desc": "Leia seu primeiro capítulo."
+        "desc": "Leia seu primeiro capítulo.",
+        "hint": "Toda grande viagem começa com uma primeira página."
       },
       "pageEater": {
         "title": "Devorador de páginas",
-        "desc": "Leia {{value}} capítulos."
+        "desc": "Leia {{value}} capítulos.",
+        "hint": "Para quem nunca consegue parar no próximo capítulo."
       },
       "theEnd": {
         "title": "Até o «fim»",
         "desc_one": "Termine {{value}} história por completo.",
-        "desc_other": "Termine {{value}} histórias por completo."
+        "desc_other": "Termine {{value}} histórias por completo.",
+        "hint": "O raro prazer de chegar ao fim de uma história."
       },
       "genreExplorer": {
         "title": "Explorador de gêneros",
-        "desc": "Leia histórias de {{value}} gêneros diferentes."
+        "desc": "Leia histórias de {{value}} gêneros diferentes.",
+        "hint": "Para leitores curiosos que viajam de gênero em gênero."
       },
       "critic": {
         "title": "Crítico de sofá",
         "desc_one": "Publique {{value}} comentário.",
-        "desc_other": "Publique {{value}} comentários."
+        "desc_other": "Publique {{value}} comentários.",
+        "hint": "Os autores adoram ler o que você pensa."
       },
       "starSower": {
         "title": "Semeador de estrelas",
-        "desc": "Dê {{value}} curtidas."
+        "desc": "Dê {{value}} curtidas.",
+        "hint": "Distribuir estrelas a quem escreve."
       },
       "collector": {
         "title": "Colecionador",
         "desc_one": "Adicione {{value}} história aos favoritos.",
-        "desc_other": "Adicione {{value}} histórias aos favoritos."
+        "desc_other": "Adicione {{value}} histórias aos favoritos.",
+        "hint": "Guardar com carinho as histórias que você ama."
       },
       "loyalReader": {
         "title": "Leitor fiel",
         "desc_one": "Siga {{value}} autor.",
-        "desc_other": "Siga {{value}} autores."
+        "desc_other": "Siga {{value}} autores.",
+        "hint": "Seguir as penas que te emocionam."
       },
       "regular": {
         "title": "Frequentador do PLUME",
-        "desc": "Volte para ler durante {{value}} dias."
+        "desc": "Volte para ler durante {{value}} dias.",
+        "hint": "Voltar ao PLUME de novo e de novo."
       },
       "published": {
         "title": "Pena publicada",
         "desc_one": "Publique {{value}} capítulo.",
-        "desc_other": "Publique {{value}} capítulos."
+        "desc_other": "Publique {{value}} capítulos.",
+        "hint": "Ousar compartilhar suas palavras com o mundo."
       },
       "endlessInk": {
         "title": "Tinta inesgotável",
-        "desc": "Escreva {{value}} palavras."
+        "desc": "Escreva {{value}} palavras.",
+        "hint": "Uma tinta que nunca seca."
       },
       "worldBuilder": {
         "title": "Construtor de mundos",
         "desc_one": "Crie {{value}} história.",
-        "desc_other": "Crie {{value}} histórias."
+        "desc_other": "Crie {{value}} histórias.",
+        "hint": "Dar vida a mundos, uma história após a outra."
       },
       "coverArt": {
         "title": "Bela capa",
         "desc_one": "Adicione uma capa a {{value}} história.",
-        "desc_other": "Adicione uma capa a {{value}} histórias."
+        "desc_other": "Adicione uma capa a {{value}} histórias.",
+        "hint": "Vestir suas histórias com uma bela capa."
       },
       "hook": {
         "title": "Gancho caprichado",
-        "desc": "Escreva o resumo de uma de suas histórias."
+        "desc": "Escreva o resumo de uma de suas histórias.",
+        "hint": "Prender o leitor desde as primeiras linhas."
       },
       "juggler": {
         "title": "Várias histórias ao mesmo tempo",
-        "desc": "Conduza {{value}} histórias ao mesmo tempo."
+        "desc": "Conduza {{value}} histórias ao mesmo tempo.",
+        "hint": "Conduzir várias aventuras ao mesmo tempo."
       },
       "readAgain": {
         "title": "Lido e relido",
-        "desc": "Alcance {{value}} leituras nas suas histórias."
+        "desc": "Alcance {{value}} leituras nas suas histórias.",
+        "hint": "Histórias que os leitores não largam."
       },
       "heartsWon": {
         "title": "Corações conquistados",
-        "desc": "Receba {{value}} curtidas."
+        "desc": "Receba {{value}} curtidas.",
+        "hint": "Tocar o coração de quem te lê."
       },
       "innerCircle": {
         "title": "Círculo fiel",
         "desc_one": "Reúna {{value}} seguidor.",
-        "desc_other": "Reúna {{value}} seguidores."
+        "desc_other": "Reúna {{value}} seguidores.",
+        "hint": "Reunir ao seu redor um círculo fiel."
       },
       "debates": {
         "title": "Debates animados",
         "desc_one": "Receba {{value}} comentário.",
-        "desc_other": "Receba {{value}} comentários."
+        "desc_other": "Receba {{value}} comentários.",
+        "hint": "Histórias que dão o que falar."
       },
       "carryingVoice": {
         "title": "Uma voz que alcança",
-        "desc": "Faça {{value}} leitores diferentes reagirem."
+        "desc": "Faça {{value}} leitores diferentes reagirem.",
+        "hint": "Uma voz que ecoa em muitos leitores."
       },
       "ritual": {
         "title": "Ritual de escrita",
-        "desc": "Escreva durante {{value}} dias."
+        "desc": "Escreva durante {{value}} dias.",
+        "hint": "Fazer da escrita um encontro marcado."
       },
       "streak": {
         "title": "Sem parar",
-        "desc": "Escreva {{value}} dias seguidos."
+        "desc": "Escreva {{value}} dias seguidos.",
+        "hint": "Escrever sem nunca perder o fio."
       },
       "dawn": {
         "title": "Pena da aurora",
-        "desc": "Escreva de manhã cedo ({{value}} vezes)."
+        "desc": "Escreva de manhã cedo ({{value}} vezes).",
+        "hint": "A inspiração das primeiras luzes do dia."
       },
       "midnight": {
         "title": "Pena da meia-noite",
-        "desc": "Escreva tarde da noite ({{value}} vezes)."
+        "desc": "Escreva tarde da noite ({{value}} vezes).",
+        "hint": "As palavras que nascem quando tudo dorme."
       }
     }
   }
