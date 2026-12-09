@@ -120,3 +120,58 @@ export function chapterEditGapMs(c: ChapterDates): number {
   if (!c.contentUpdatedAt) return 0;
   return Math.max(0, new Date(c.contentUpdatedAt).getTime() - chapterPublishTime(c));
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Plus longue serie de jours CONSECUTIFS (UTC) contenant au moins un evenement. */
+export function longestDailyStreak(eventTimestamps: number[]): number {
+  if (!eventTimestamps.length) return 0;
+  const days = Array.from(new Set(eventTimestamps.map((t) => Math.floor(t / DAY_MS)))).sort((a, b) => a - b);
+  let best = 1;
+  let run = 1;
+  for (let i = 1; i < days.length; i++) {
+    run = days[i] === days[i - 1] + 1 ? run + 1 : 1;
+    if (run > best) best = run;
+  }
+  return best;
+}
+
+/** Au moins `perGenre` œuvres terminees dans CHACUN des genres. */
+export function completedInEveryGenre(countByGenre: Map<string, number>, allGenres: string[], perGenre: number): boolean {
+  const norm = (g: string) => g.trim().toLowerCase();
+  const counts = new Map<string, number>();
+  for (const [g, n] of countByGenre) counts.set(norm(g), (counts.get(norm(g)) || 0) + n);
+  return allGenres.every((g) => (counts.get(norm(g)) || 0) >= perGenre);
+}
+
+/**
+ * Presence MENSUELLE sans trou : compte cree depuis au moins `minYears` ans ET
+ * au moins une activite dans chaque mois calendaire (UTC) depuis l'inscription
+ * jusqu'au mois precedent inclus.
+ */
+export function hasMonthlyPresence(createdAtMs: number, nowMs: number, activityTimestamps: number[], minYears: number): boolean {
+  if (yearsBetween(createdAtMs, nowMs) < minYears) return false;
+  const monthKey = (t: number) => { const d = new Date(t); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+  const active = new Set(activityTimestamps.map(monthKey));
+  const first = monthKey(createdAtMs);
+  const last = monthKey(nowMs) - 1;
+  for (let m = first; m <= last; m++) if (!active.has(m)) return false;
+  return true;
+}
+
+export interface SagaWork { complete: boolean; publishedChapters: number }
+
+/** Saga : un meme marqueur partage par >= minWorks œuvres TERMINEES totalisant >= minChapters chapitres. */
+export function hasGreatSaga(worksByMarker: SagaWork[][], minWorks: number, minChapters: number): boolean {
+  return worksByMarker.some((works) => {
+    const done = works.filter((w) => w.complete);
+    return done.length >= minWorks && done.reduce((sum, w) => sum + w.publishedChapters, 0) >= minChapters;
+  });
+}
+
+export interface FlawlessCandidate { publishedChapters: number; maxEditGapMs: number; complete: boolean; likes: number }
+
+/** Œuvre terminee, longue, jamais retouchee apres publication ET plebiscitee. */
+export function hasAcclaimedFlawlessWork(works: FlawlessCandidate[], minChapters: number, toleranceMs: number, minLikes: number): boolean {
+  return works.some((w) => w.complete && w.publishedChapters >= minChapters && w.maxEditGapMs <= toleranceMs && w.likes >= minLikes);
+}

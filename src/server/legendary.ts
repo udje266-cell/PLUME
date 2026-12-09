@@ -35,9 +35,15 @@ import {
   coversAllGenres,
   hasCompletedOldWork,
   hasWeeklyStreak,
-  hasFlawlessWork,
   hasLivingUniverse,
   yearsBetween,
+  longestDailyStreak,
+  completedInEveryGenre,
+  hasMonthlyPresence,
+  hasGreatSaga,
+  hasAcclaimedFlawlessWork,
+  type SagaWork,
+  type FlawlessCandidate,
   chapterPublishTime,
   chapterEditGapMs,
 } from './legendaryLogic';
@@ -122,6 +128,14 @@ interface ReaderAggregate {
   readGenres: Set<string>;
   distinctCommentedStories: number;
   libraryCount: number;
+  chaptersReadCount: number;
+  readTimestamps: number[];
+  completedPerGenre: Map<string, number>;
+  /** Commentaires d'au moins LONG_COMMENT_MIN caracteres. */
+  longComments: number;
+  longCommentedStories: number;
+  /** Lectures + commentaires (presence mensuelle). */
+  activityTimestamps: number[];
 }
 
 interface AuthorAggregate {
@@ -132,13 +146,19 @@ interface AuthorAggregate {
   flawlessWorks: { publishedChapters: number; maxEditGapMs: number; complete: boolean }[];
   likesReceived: number;
   distinctReaders: number;
+  worksByMarker: SagaWork[][];
+  acclaimedCandidates: FlawlessCandidate[];
+  /** Lectures de l'œuvre la plus lue. */
+  topWorkReads: number;
 }
 
 async function buildReaderAggregate(userId: string): Promise<ReaderAggregate> {
   const reads = await prisma.chapterRead.findMany({
     where: { userId },
-    select: { storyId: true, chapterId: true },
+    select: { storyId: true, chapterId: true, createdAt: true },
   });
+  const readTimestamps = reads.map((r) => new Date(r.createdAt).getTime());
+  const completedPerGenre = new Map<string, number>();
   const readChapterIds = new Set(reads.map((r) => r.chapterId));
   const readStoryIds = Array.from(new Set(reads.map((r) => r.storyId)));
 
@@ -162,16 +182,21 @@ async function buildReaderAggregate(userId: string): Promise<ReaderAggregate> {
       const last = s.chapters[s.chapters.length - 1];
       if (last && readChapterIds.has(last.id)) {
         completedStoryIds.push(s.id);
-        if (s.genre) completedGenres.add(s.genre);
+        if (s.genre) {
+          completedGenres.add(s.genre);
+          completedPerGenre.set(s.genre, (completedPerGenre.get(s.genre) || 0) + 1);
+        }
         completedStartTimestamps.push(new Date(s.createdAt).getTime());
       }
     }
   }
 
   // Œuvres DISTINCTES commentees.
-  const commented = await prisma.comment.findMany({
-    where: { userId }, select: { storyId: true }, distinct: ['storyId'],
+  const myComments = await prisma.comment.findMany({
+    where: { userId }, select: { storyId: true, content: true, createdAt: true },
   });
+  const commented = Array.from(new Set(myComments.map((c) => c.storyId)));
+  const long = myComments.filter((c) => (c.content || '').trim().length >= LONG_COMMENT_MIN);
 
   // Bibliotheque = favoris + entrees de listes de lecture (œuvres distinctes).
   const [favs, listEntries] = await Promise.all([
@@ -190,6 +215,12 @@ async function buildReaderAggregate(userId: string): Promise<ReaderAggregate> {
     readGenres,
     distinctCommentedStories: commented.length,
     libraryCount: library.size,
+    chaptersReadCount: reads.length,
+    readTimestamps,
+    completedPerGenre,
+    longComments: long.length,
+    longCommentedStories: new Set(long.map((c) => c.storyId)).size,
+    activityTimestamps: [...readTimestamps, ...myComments.map((c) => new Date(c.createdAt).getTime())],
   };
 }
 
@@ -197,7 +228,7 @@ async function buildAuthorAggregate(userId: string): Promise<AuthorAggregate> {
   const stories = await prisma.story.findMany({
     where: { authorId: userId },
     select: {
-      id: true, status: true, tags: true, views: true,
+      id: true, status: true, tags: true, views: true, reads: true,
       _count: { select: { likes: true } },
       chapters: { where: { isPublished: true }, select: { createdAt: true, publishedAt: true, contentUpdatedAt: true } },
     },
@@ -209,6 +240,9 @@ async function buildAuthorAggregate(userId: string): Promise<AuthorAggregate> {
   let likesReceived = 0;
   const markerCounts = new Map<string, number>();
   const flawlessWorks: { publishedChapters: number; maxEditGapMs: number; complete: boolean }[] = [];
+  const acclaimedCandidates: FlawlessCandidate[] = [];
+  const sagaByMarker = new Map<string, SagaWork[]>();
+  let topWorkReads = 0;
 
   for (const s of stories) {
     likesReceived += s._count?.likes || 0;
@@ -223,13 +257,18 @@ async function buildAuthorAggregate(userId: string): Promise<AuthorAggregate> {
       if (gap > maxEditGapMs) maxEditGapMs = gap;
     }
     flawlessWorks.push({ publishedChapters: s.chapters.length, maxEditGapMs, complete: isComplete });
+    acclaimedCandidates.push({ publishedChapters: s.chapters.length, maxEditGapMs, complete: isComplete, likes: s._count?.likes || 0 });
+    topWorkReads = Math.max(topWorkReads, Number(s.reads) || 0, Number(s.views) || 0);
 
     // Marqueurs d'univers = tags partages entre œuvres.
     let tags: string[] = [];
     try { tags = Array.isArray(JSON.parse(s.tags || '[]')) ? JSON.parse(s.tags || '[]') : []; } catch { tags = []; }
     for (const t of tags) {
       const key = String(t).trim().toLowerCase();
-      if (key) markerCounts.set(key, (markerCounts.get(key) || 0) + 1);
+      if (key) {
+        markerCounts.set(key, (markerCounts.get(key) || 0) + 1);
+        sagaByMarker.set(key, [...(sagaByMarker.get(key) || []), { complete: isComplete, publishedChapters: s.chapters.length }]);
+      }
     }
   }
 
@@ -251,12 +290,17 @@ async function buildAuthorAggregate(userId: string): Promise<AuthorAggregate> {
     flawlessWorks,
     likesReceived,
     distinctReaders,
+    worksByMarker: Array.from(sagaByMarker.values()),
+    acclaimedCandidates,
+    topWorkReads,
   };
 }
 
 // Tolerance d'edition pour « Le Sans Faute » : brouillon publie et non re-edite
 // longtemps apres (absorbe la meme session brouillon->publication). ~2 jours.
 const FLAWLESS_TOLERANCE_MS = 2 * 24 * 60 * 60 * 1000;
+// Commentaire « reel » pour Le Mecene.
+const LONG_COMMENT_MIN = 200;
 
 // ── REGISTRE DES TROPHEES ───────────────────────────────────────────────────
 // Ajouter un trophee = ajouter une entree ici. Rien d'autre a modifier.
@@ -270,26 +314,74 @@ export const LEGENDARY_DEFS: LegendaryDef[] = [
     category: 'reader',
     secret: false,
     publicDescription: "Explorer l'archipel dans toute sa diversité, sans laisser un seul horizon inconnu.",
-    flavor: "A parcouru chaque territoire littéraire de PLUME et n'a laissé aucun genre inexploré.",
-    adminCondition: `Terminer au moins une œuvre dans CHACUN des ${ALL_GENRES.length} genres disponibles (${ALL_GENRES.join(', ')}). Œuvre "terminee" = dernier chapitre publie lu en entier.`,
+    flavor: 'A parcouru chaque territoire littéraire de PLUME, encore et encore, sans en négliger aucun.',
+    adminCondition: `Terminer au moins 3 œuvres dans CHACUN des ${ALL_GENRES.length} genres (${ALL_GENRES.join(', ')}).`,
     evaluate: async (ctx) => {
       const r = await ctx.reader();
-      return coversAllGenres(r.completedGenres, ALL_GENRES);
+      return completedInEveryGenre(r.completedPerGenre, ALL_GENRES, 3);
     },
   },
   {
-    id: 'reader_voyageur_temps',
-    name: 'Le Voyageur du Temps',
+    id: 'reader_grand_devoreur',
+    name: 'Le Grand Dévoreur',
+    icon: '🌊',
+    rarity: 'legendaire',
+    category: 'reader',
+    secret: false,
+    publicDescription: "Engloutir des océans de pages, bien au-delà de ce qu'un lecteur ordinaire imagine.",
+    flavor: 'A dévoré une bibliothèque entière, chapitre après chapitre.',
+    adminCondition: 'Lire 2 000 chapitres (lectures de chapitre distinctes enregistrees).',
+    evaluate: async (ctx) => {
+      const r = await ctx.reader();
+      return r.chaptersReadCount >= 2000;
+    },
+  },
+  {
+    id: 'reader_flamme_eternelle',
+    name: 'La Flamme Éternelle',
+    icon: '🕯️',
+    rarity: 'legendaire',
+    category: 'reader',
+    secret: false,
+    publicDescription: 'Ne jamais laisser passer un jour sans ouvrir un livre.',
+    flavor: 'A lu chaque jour pendant une année entière, sans jamais faillir.',
+    adminCondition: 'Lire au moins un chapitre CHAQUE jour pendant 365 jours consecutifs (UTC).',
+    evaluate: async (ctx) => {
+      const r = await ctx.reader();
+      return longestDailyStreak(r.readTimestamps) >= 365;
+    },
+  },
+  {
+    id: 'reader_mecene',
+    name: 'Le Mécène',
+    icon: '🎭',
+    rarity: 'legendaire',
+    category: 'reader',
+    secret: false,
+    publicDescription: 'Porter les auteurs par des mots sincères, encore et encore.',
+    flavor: "A soutenu d'innombrables auteurs par des retours longs et sincères.",
+    adminCondition: `Publier au moins 300 commentaires de ${LONG_COMMENT_MIN} caracteres ou plus, sur au moins 100 œuvres differentes.`,
+    evaluate: async (ctx) => {
+      const r = await ctx.reader();
+      return r.longComments >= 300 && r.longCommentedStories >= 100;
+    },
+  },
+  {
+    id: 'reader_gardien_temps',
+    name: 'Le Gardien du Temps',
     icon: '⏳',
     rarity: 'legendaire',
     category: 'reader',
     secret: false,
-    publicDescription: "Remonter le fil du temps jusqu'aux récits des premières heures de l'archipel.",
-    flavor: "A achevé une œuvre née il y a bien longtemps, quand l'archipel n'était qu'une jeune légende.",
-    adminCondition: 'Terminer une œuvre dont la publication a commence il y a au moins 5 ans (story.createdAt >= 5 ans).',
+    publicDescription: "Veiller sur l'archipel, saison après saison, sans jamais s'absenter.",
+    flavor: 'Fidèle parmi les fidèles : présent chaque mois depuis des années.',
+    adminCondition: 'Compte cree depuis au moins 3 ans ET au moins une lecture ou un commentaire CHAQUE mois depuis l\'inscription (aucun mois vide).',
     evaluate: async (ctx) => {
       const r = await ctx.reader();
-      return hasCompletedOldWork(r.completedStartTimestamps, ctx.nowMs, 5);
+      const u = await ctx.user();
+      if (!u) return false;
+      const a = await ctx.author();
+      return hasMonthlyPresence(new Date(u.createdAt).getTime(), ctx.nowMs, [...r.activityTimestamps, ...a.publishTimestamps], 3);
     },
   },
 
@@ -303,10 +395,10 @@ export const LEGENDARY_DEFS: LegendaryDef[] = [
     secret: false,
     publicDescription: "Ne jamais laisser la flamme s'éteindre, saison après saison, sans la moindre interruption.",
     flavor: "N'a jamais rompu le rythme : une flamme d'écriture entretenue sans faille pendant des années.",
-    adminCondition: 'Publier au moins un chapitre CHAQUE semaine pendant 3 annees consecutives sans interruption (aucune semaine vide sur une fenetre glissante de 3 ans).',
+    adminCondition: 'Publier au moins un chapitre CHAQUE semaine pendant 2 annees consecutives sans interruption.',
     evaluate: async (ctx) => {
       const a = await ctx.author();
-      return hasWeeklyStreak(a.publishTimestamps, 3);
+      return hasWeeklyStreak(a.publishTimestamps, 2);
     },
   },
   {
@@ -316,12 +408,12 @@ export const LEGENDARY_DEFS: LegendaryDef[] = [
     rarity: 'legendaire',
     category: 'author',
     secret: false,
-    publicDescription: "Tisser plusieurs récits en un seul univers, reliés par un fil invisible mais cohérent.",
-    flavor: "A donné naissance à un univers vivant, où plusieurs œuvres se répondent et se complètent.",
-    adminCondition: "Creer un univers d'au moins 3 œuvres reliees par un marqueur commun (tag partage entre >= 3 œuvres).",
+    publicDescription: 'Tisser plusieurs récits en un seul univers, reliés par un fil invisible mais cohérent.',
+    flavor: 'A donné naissance à une saga immense, où chaque œuvre répond aux autres.',
+    adminCondition: 'Une saga : au moins 5 œuvres TERMINEES partageant un meme marqueur (tag), totalisant au moins 100 chapitres publies.',
     evaluate: async (ctx) => {
       const a = await ctx.author();
-      return hasLivingUniverse(a.worksPerMarker, 3);
+      return hasGreatSaga(a.worksByMarker, 5, 100);
     },
   },
   {
@@ -332,11 +424,26 @@ export const LEGENDARY_DEFS: LegendaryDef[] = [
     category: 'author',
     secret: false,
     publicDescription: "Écrire juste, du premier coup, et n'avoir jamais eu à corriger l'œuvre achevée.",
-    flavor: "A publié une œuvre complète d'une seule traite, sans jamais retoucher un seul chapitre.",
-    adminCondition: `Publier une œuvre COMPLETE (statut publie, >= 3 chapitres) dont aucun chapitre n'a ete modifie apres publication (ecart updatedAt-createdAt <= ${FLAWLESS_TOLERANCE_MS} ms pour chaque chapitre). Proxy : sans champ publishedAt, on tolere la meme session brouillon->publication.`,
+    flavor: "A publié une longue œuvre d'une seule traite, sans jamais la retoucher, et le public l'a adorée.",
+    adminCondition: `Une œuvre TERMINEE d'au moins 30 chapitres, jamais modifiee apres publication (tolerance ${FLAWLESS_TOLERANCE_MS} ms par chapitre), avec au moins 100 j'aime.`,
     evaluate: async (ctx) => {
       const a = await ctx.author();
-      return hasFlawlessWork(a.flawlessWorks, 3, FLAWLESS_TOLERANCE_MS);
+      return hasAcclaimedFlawlessWork(a.acclaimedCandidates, 30, FLAWLESS_TOLERANCE_MS, 100);
+    },
+  },
+  {
+    id: 'author_phenomene',
+    name: 'Le Phénomène',
+    icon: '💫',
+    rarity: 'legendaire',
+    category: 'author',
+    secret: false,
+    publicDescription: "Écrire l'histoire dont tout l'archipel parle.",
+    flavor: 'A écrit une œuvre lue par une foule immense : un véritable phénomène.',
+    adminCondition: 'Une seule œuvre atteignant 100 000 lectures.',
+    evaluate: async (ctx) => {
+      const a = await ctx.author();
+      return a.topWorkReads >= 100000;
     },
   },
 
