@@ -1,0 +1,1 @@
+ALTER TABLE "User" ADD COLUMN "legendFlairEnabled" BOOLEAN NOT NULL DEFAULT true;

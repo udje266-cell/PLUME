@@ -7,7 +7,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft, ChevronRight, Search, X, User as UserIcon, UserCircle2, Lock, Bell, BookOpen,
-  PenTool, Palette, Globe, Database, LifeBuoy, FileText, ShieldCheck, Info,
+  PenTool, Palette, Globe, Database, LifeBuoy, FileText, ShieldCheck, Info, Award,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '../../types';
@@ -27,6 +27,7 @@ import HelpSection from './HelpSection';
 import TermsSection from './TermsSection';
 import PrivacyPolicySection from './PrivacyPolicySection';
 import AboutSection from './AboutSection';
+import RewardsSection from './RewardsSection';
 
 interface SectionDef {
   id: SettingsSectionId;
@@ -48,6 +49,7 @@ const SECTIONS: SectionDef[] = [
   { id: 'account', icon: UserIcon, group: 'account' },
   { id: 'public-profile', icon: UserCircle2, group: 'account' },
   { id: 'privacy', icon: Lock, group: 'account' },
+  { id: 'rewards', icon: Award, group: 'preferences' },
   { id: 'notifications', icon: Bell, group: 'preferences' },
   { id: 'reading', icon: BookOpen, group: 'preferences' },
   { id: 'write', icon: PenTool, group: 'preferences', authorOnly: true },
@@ -134,6 +136,7 @@ export default function SettingsView({
       case 'account': return <AccountSection ctx={ctx} />;
       case 'public-profile': return <PublicProfileSection currentUser={currentUser} onOpenSection={open} onClose={onClose} />;
       case 'privacy': return <><PrivacySection ctx={ctx} /><SecuritySection ctx={ctx} /></>;
+      case 'rewards': return <RewardsSection ctx={ctx} />;
       case 'notifications': return <NotificationsSection ctx={ctx} />;
       case 'reading': return <ReadingSection ctx={ctx} />;
       case 'write': return <WritingSection ctx={ctx} />;

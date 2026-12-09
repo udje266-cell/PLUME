@@ -75,6 +75,11 @@
       "title": "Sobre",
       "desc": "Versão do app",
       "keywords": "sobre versão aplicativo plume"
+    },
+    "rewards": {
+      "title": "Recompensas",
+      "desc": "Efeitos dos seus troféus e lendas",
+      "keywords": "recompensas troféus lendas moldura dourada nome dourado efeito perfil"
     }
   },
   "about": {
@@ -405,5 +410,14 @@
     "logoutConfirm": "Sair do PLUME neste aparelho?",
     "dangerZone": "Zona de perigo",
     "dangerDesc": "Todos os seus dados do Plume serão apagados para sempre."
+  },
+  "rewards": {
+    "flair": {
+      "label": "Moldura dourada e nome em ouro",
+      "desc": "Quando você tem uma lenda, seu perfil exibe uma moldura dourada animada ao redor da foto e seu nome em ouro.",
+      "on": "Moldura dourada ativada",
+      "off": "Moldura dourada desativada",
+      "note": "O efeito só aparece se você tiver pelo menos uma lenda. Os visitantes do seu perfil veem sua escolha."
+    }
   }
 }

@@ -69,6 +69,8 @@ export interface User {
   showcase?: { id: string; title: string }[];
   // Vitrine affichee aux autres (false : le serveur ne sert pas showcase aux tiers).
   showcaseEnabled?: boolean;
+  /** Cadre dore + nom en or des detenteurs de legende (true par defaut). */
+  legendFlairEnabled?: boolean;
   // Statistiques de progression des succes (UserStats), persistees serveur.
   stats?: Record<string, number>;
   // Le compte possède-t-il un mot de passe ? (faux pour les comptes Google tant

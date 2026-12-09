@@ -3534,6 +3534,7 @@ export async function createServerInstance() {
         confirmDeleteStory: user.confirmDeleteStory,
         showcase: user.showcase === undefined ? undefined : (Array.isArray(user.showcase) ? user.showcase.slice(0, 3) : null),
         showcaseEnabled: typeof user.showcaseEnabled === 'boolean' ? user.showcaseEnabled : undefined,
+        legendFlairEnabled: typeof user.legendFlairEnabled === 'boolean' ? user.legendFlairEnabled : undefined,
         // Statistiques de succes : objet de compteurs (UserStats). On n'ecrase
         // que si un objet est fourni (jamais avec autre chose).
         // Schéma borné (compteurs numériques finis, nombre de clés limité) ;

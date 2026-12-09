@@ -75,6 +75,11 @@
       "title": "About",
       "desc": "App version",
       "keywords": "about version app plume"
+    },
+    "rewards": {
+      "title": "Rewards",
+      "desc": "Effects of your trophies and legends",
+      "keywords": "rewards trophies legends golden frame gold name profile effect"
     }
   },
   "about": {
@@ -405,5 +410,14 @@
     "logoutConfirm": "Sign out of PLUME on this device?",
     "dangerZone": "Danger zone",
     "dangerDesc": "All your Plume data will be erased forever."
+  },
+  "rewards": {
+    "flair": {
+      "label": "Golden frame and gold name",
+      "desc": "When you hold a legend, your profile shows an animated golden frame around your photo and your name in gold.",
+      "on": "Golden frame on",
+      "off": "Golden frame off",
+      "note": "The effect only appears if you hold at least one legend. Visitors to your profile see your choice."
+    }
   }
 }

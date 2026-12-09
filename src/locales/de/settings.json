@@ -75,6 +75,11 @@
       "title": "Über",
       "desc": "App-Version",
       "keywords": "über Version App plume"
+    },
+    "rewards": {
+      "title": "Belohnungen",
+      "desc": "Effekte deiner Trophäen und Legenden",
+      "keywords": "belohnungen trophäen legenden goldener rahmen goldener name profil effekt"
     }
   },
   "about": {
@@ -405,5 +410,14 @@
     "logoutConfirm": "Auf diesem Gerät von PLUME abmelden?",
     "dangerZone": "Gefahrenzone",
     "dangerDesc": "Alle deine Plume-Daten werden für immer gelöscht."
+  },
+  "rewards": {
+    "flair": {
+      "label": "Goldener Rahmen und goldener Name",
+      "desc": "Wenn du eine Legende besitzt, zeigt dein Profil einen animierten goldenen Rahmen um dein Foto und deinen Namen in Gold.",
+      "on": "Goldener Rahmen an",
+      "off": "Goldener Rahmen aus",
+      "note": "Der Effekt erscheint nur, wenn du mindestens eine Legende besitzt. Besucher deines Profils sehen deine Wahl."
+    }
   }
 }

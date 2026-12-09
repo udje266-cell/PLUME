@@ -75,6 +75,11 @@
       "title": "Acerca de",
       "desc": "Versión de la app",
       "keywords": "acerca de versión aplicación plume"
+    },
+    "rewards": {
+      "title": "Recompensas",
+      "desc": "Efectos de tus trofeos y leyendas",
+      "keywords": "recompensas trofeos leyendas marco dorado nombre dorado efecto perfil"
     }
   },
   "about": {
@@ -405,5 +410,14 @@
     "logoutConfirm": "¿Cerrar sesión en PLUME en este dispositivo?",
     "dangerZone": "Zona de peligro",
     "dangerDesc": "Todos tus datos de Plume se borrarán para siempre."
+  },
+  "rewards": {
+    "flair": {
+      "label": "Marco dorado y nombre en oro",
+      "desc": "Cuando tienes una leyenda, tu perfil muestra un marco dorado animado alrededor de tu foto y tu nombre en oro.",
+      "on": "Marco dorado activado",
+      "off": "Marco dorado desactivado",
+      "note": "El efecto solo aparece si tienes al menos una leyenda. Los visitantes de tu perfil ven tu elección."
+    }
   }
 }

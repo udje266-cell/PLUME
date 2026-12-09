@@ -11,6 +11,7 @@ export type SettingsSectionId =
   | 'account'
   | 'public-profile'
   | 'privacy'
+  | 'rewards'
   | 'notifications'
   | 'reading'
   | 'write'
@@ -25,6 +26,6 @@ export type SettingsSectionId =
 export type ThemeMode = 'light' | 'dark' | 'system';
 
 export const SETTINGS_SECTION_IDS: readonly SettingsSectionId[] = [
-  'account', 'public-profile', 'privacy', 'notifications', 'reading', 'write', 'appearance',
+  'account', 'public-profile', 'privacy', 'rewards', 'notifications', 'reading', 'write', 'appearance',
   'language', 'data', 'help', 'terms', 'privacy-policy', 'about',
 ];

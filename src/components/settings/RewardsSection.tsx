@@ -1,0 +1,55 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Paramètres > Récompenses : effets visuels liés aux trophées. Le cadre doré
+ * animé et le nom en or des détenteurs de légende s'activent ici ; le choix
+ * est enregistré côté serveur (les visiteurs le respectent aussi).
+ */
+
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Crown } from 'lucide-react';
+import type { LegacySettingsCtx } from './types';
+import { SettingsCard, SettingsNote } from './ui';
+
+const SWITCH = 'appearance-none shrink-0 w-11 h-6 rounded-full border border-[#ECE7F3] dark:border-[#3A2F27] bg-[#EAE0CE] dark:bg-[#2A221C] checked:bg-[#7C3AED] dark:checked:bg-[#B9A2F1] bg-no-repeat bg-[radial-gradient(circle_at_10px_50%,#FBF7EF_7px,transparent_7.5px)] checked:bg-[radial-gradient(circle_at_calc(100%-10px)_50%,#FBF7EF_7px,transparent_7.5px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 cursor-pointer';
+
+export default function RewardsSection({ ctx }: { ctx: LegacySettingsCtx }) {
+  const { t } = useTranslation('settings');
+  const { currentUser, onUpdateProfile, setShowStatusToast } = ctx;
+  const [enabled, setEnabled] = useState<boolean>(currentUser?.legendFlairEnabled !== false);
+
+  const toggle = (on: boolean) => {
+    setEnabled(on);
+    onUpdateProfile?.({ legendFlairEnabled: on });
+    setShowStatusToast?.(on ? t('rewards.flair.on') : t('rewards.flair.off'));
+  };
+
+  return (
+    <div className="space-y-4">
+      <SettingsCard>
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center bg-gradient-to-br from-[#FFE9A8] via-[#E8B23A] to-[#B07A12] text-white" aria-hidden>
+              <Crown className="w-5 h-5" />
+            </span>
+            <div className="space-y-0.5">
+              <label htmlFor="rewards-legend-flair" className="text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] block">{t('rewards.flair.label')}</label>
+              <span className="text-xs text-[#6B5A48] dark:text-[#B8A992] block">{t('rewards.flair.desc')}</span>
+            </div>
+          </div>
+          <input
+            id="rewards-legend-flair"
+            type="checkbox"
+            role="switch"
+            checked={enabled}
+            onChange={(e) => toggle(e.target.checked)}
+            className={SWITCH}
+          />
+        </div>
+      </SettingsCard>
+      <SettingsNote>{t('rewards.flair.note')}</SettingsNote>
+    </div>
+  );
+}

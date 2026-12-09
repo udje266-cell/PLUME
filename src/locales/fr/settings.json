@@ -75,6 +75,11 @@
       "title": "À propos",
       "desc": "Version de l’application",
       "keywords": "à propos version application plume"
+    },
+    "rewards": {
+      "title": "Récompenses",
+      "desc": "Effets de tes trophées et légendes",
+      "keywords": "récompenses trophées légendes cadre doré nom en or effet profil"
     }
   },
   "about": {
@@ -405,5 +410,14 @@
     "logoutConfirm": "Te déconnecter de PLUME sur cet appareil ?",
     "dangerZone": "Zone dangereuse",
     "dangerDesc": "Toutes tes données Plume seront effacées pour toujours."
+  },
+  "rewards": {
+    "flair": {
+      "label": "Cadre doré et nom en or",
+      "desc": "Quand tu détiens une légende, ton profil affiche un cadre doré animé autour de ta photo et ton nom en or.",
+      "on": "Cadre doré activé",
+      "off": "Cadre doré désactivé",
+      "note": "L'effet n'apparaît que si tu possèdes au moins une légende. Les visiteurs de ton profil voient ton choix."
+    }
   }
 }
