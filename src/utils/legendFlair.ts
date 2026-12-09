@@ -16,9 +16,10 @@ export interface Cosmetics {
   frame: string | null;
   effect: string | null;
   nameColor: string | null;
+  nameplate: string | null;
 }
 
-const EMPTY: Cosmetics = { flair: false, frame: null, effect: null, nameColor: null };
+const EMPTY: Cosmetics = { flair: false, frame: null, effect: null, nameColor: null, nameplate: null };
 const memory = new Map<string, Cosmetics>();
 const inflight = new Map<string, Promise<Cosmetics>>();
 const fetchedAt = new Map<string, number>();
@@ -72,6 +73,7 @@ function fetchCosmetics(userId: string, force = false): Promise<Cosmetics> {
         frame: data?.cosmetics?.frame || null,
         effect: data?.cosmetics?.effect || null,
         nameColor: data?.cosmetics?.nameColor || null,
+        nameplate: data?.cosmetics?.nameplate || null,
       };
       store(userId, c);
       return c;

@@ -1,3 +1,13 @@
+// Polices des styles de nom (boutique) : seuls les caracteres latins ; un
+// fichier n'est telecharge que si un pseudo l'utilise.
+import '@fontsource/caveat/latin-700.css';
+import '@fontsource/great-vibes/latin-400.css';
+import '@fontsource/special-elite/latin-400.css';
+import '@fontsource/unifrakturmaguntia/latin-400.css';
+import '@fontsource/fredoka/latin-600.css';
+import '@fontsource/cinzel-decorative/latin-700.css';
+import '@fontsource/press-start-2p/latin-400.css';
+import '@fontsource/pacifico/latin-400.css';
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 // Patche window.fetch (base URL du backend + token d'auth) AVANT tout appel API.

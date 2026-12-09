@@ -167,10 +167,11 @@
       "frame": "Frames",
       "effect": "Profile effects",
       "banner": "Banners",
-      "nameColor": "Name colors",
+      "nameColor": "Name styles",
       "readerTheme": "Reader themes",
       "pack": "Bundles",
-      "mine": "My items"
+      "mine": "My items",
+      "nameplate": "Nameplates"
     },
     "rotations": {
       "r0": "Night of Fireflies",
@@ -215,7 +216,27 @@
       "theme_starry": "Starry night",
       "theme_washi": "Japanese paper",
       "pack_fireflies": "Night of Fireflies bundle",
-      "pack_amethyst": "Amethyst bundle"
+      "pack_amethyst": "Amethyst bundle",
+      "style_handwritten": "Handwritten · Aurora",
+      "style_calligraphy": "Calligraphy · Amethyst",
+      "style_typewriter": "Typewriter",
+      "style_gothic": "Gothic · Neon",
+      "style_rounded": "Rounded · Wave",
+      "style_medieval": "Medieval",
+      "style_retro": "Retro · Ember",
+      "style_lagoon": "Pacific · Lagoon",
+      "plate_library": "Library",
+      "plate_rain": "Rain on the window",
+      "plate_lavender": "Lavender field",
+      "plate_ink": "Flowing ink",
+      "plate_stars": "Sea of stars",
+      "plate_embers": "Embers"
+    },
+    "secret": {
+      "w1": "One more…",
+      "w2": "Something stirs…",
+      "w3": "A feather trembles…",
+      "found": "You found the Feather Shop. Keep the secret… ✨"
     }
   }
 }

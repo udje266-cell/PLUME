@@ -10,7 +10,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Home, Compass, LibraryBig, PenTool, MessageSquare, Bell, Trophy, ShieldCheck,
-  Settings, Lock, HelpCircle, Moon, Sun, LogOut, X, ChevronRight, Bug, CalendarHeart, ShoppingBag,
+  Settings, Lock, HelpCircle, Moon, Sun, LogOut, X, ChevronRight, Bug, CalendarHeart,
 } from 'lucide-react';
 import { showToast } from '../utils/native';
 import { Trans, useTranslation } from 'react-i18next';
@@ -22,7 +22,7 @@ import { canUserWrite } from './MainNavigation';
 import ApkDownloadLink from './ApkDownloadLink';
 import { BUG_REPORT_EVENT } from './support/BugReportSheet';
 import { RECAP_EVENT } from './recap/MonthlyRecap';
-import { SHOP_EVENT } from './shop/ShopView';
+import { useSecretTaps } from '../utils/shopSecret';
 
 interface LateralMenuProps {
   isOpen: boolean;
@@ -52,6 +52,7 @@ function Badge({ count }: { count: number }) {
 
 export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFilter, onLogout }: LateralMenuProps) {
   const { t } = useTranslation('nav');
+  const secretTap = useSecretTaps();
   const rtl = isRtl(getCurrentLanguage());
   const ctx = useMenuContext();
   const panelRef = useRef<HTMLElement>(null);
@@ -204,9 +205,6 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
               <Lock className="w-5 h-5 shrink-0" aria-hidden /><span>{t('menu.privacy')}</span>
             </button>
             <ApkDownloadLink variant="row" className={`${rowBase} ${rowIdle}`} />
-            <button type="button" id="sidebar-shop-btn" onClick={act(() => window.dispatchEvent(new Event(SHOP_EVENT)))} className={`${rowBase} ${rowIdle}`}>
-              <ShoppingBag className="w-5 h-5 shrink-0" aria-hidden /><span>{t('menu.shop')}</span>
-            </button>
             <button type="button" id="sidebar-recap-btn" onClick={act(() => window.dispatchEvent(new Event(RECAP_EVENT)))} className={`${rowBase} ${rowIdle}`}>
               <CalendarHeart className="w-5 h-5 shrink-0" aria-hidden /><span>{t('menu.recap')}</span>
             </button>
@@ -242,7 +240,8 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
               </button>
             )}
           </div>
-          <p className="px-6 pb-4 text-[12px] text-[#9A8F86] dark:text-[#8C7F72]">PLUME · {t('common:version', { version: APP_VERSION })}</p>
+          {/* Le numero de version garde un secret… */}
+          <p className="px-6 pb-4 text-[12px] text-[#9A8F86] dark:text-[#8C7F72] select-none" onClick={secretTap}>PLUME · {t('common:version', { version: APP_VERSION })}</p>
         </div>
       </aside>
     </>

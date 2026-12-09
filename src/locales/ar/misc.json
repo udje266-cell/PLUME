@@ -167,10 +167,11 @@
       "frame": "إطارات",
       "effect": "مؤثرات الملف",
       "banner": "لافتات",
-      "nameColor": "ألوان الاسم",
+      "nameColor": "أنماط الاسم",
       "readerTheme": "سمات القراءة",
       "pack": "حزم",
-      "mine": "عناصري"
+      "mine": "عناصري",
+      "nameplate": "لوحات الاسم"
     },
     "rotations": {
       "r0": "ليلة اليراعات",
@@ -215,7 +216,27 @@
       "theme_starry": "ليلة مرصّعة بالنجوم",
       "theme_washi": "ورق ياباني",
       "pack_fireflies": "حزمة ليلة اليراعات",
-      "pack_amethyst": "حزمة الجمشت"
+      "pack_amethyst": "حزمة الجمشت",
+      "style_handwritten": "خط اليد · الشفق",
+      "style_calligraphy": "خط مزخرف · الجمشت",
+      "style_typewriter": "الآلة الكاتبة",
+      "style_gothic": "قوطي · نيون",
+      "style_rounded": "مستدير · موجة",
+      "style_medieval": "قروسطي",
+      "style_retro": "كلاسيكي · جمر",
+      "style_lagoon": "الهادئ · بحيرة",
+      "plate_library": "مكتبة",
+      "plate_rain": "مطر على النافذة",
+      "plate_lavender": "حقل خزامى",
+      "plate_ink": "حبر يسيل",
+      "plate_stars": "بحر النجوم",
+      "plate_embers": "جمر"
+    },
+    "secret": {
+      "w1": "لمسة أخرى…",
+      "w2": "شيء ما يستيقظ…",
+      "w3": "ريشة ترتجف…",
+      "found": "وجدت متجر الريش. احفظ السر… ✨"
     }
   }
 }

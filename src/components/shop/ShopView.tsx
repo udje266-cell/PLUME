@@ -18,11 +18,12 @@ import { SHOP_ITEMS, type ShopItem, type ShopCategory, type EquipSlot } from '..
 import { refreshShop, setShopState, useShop } from '../../utils/shopStore';
 import { setCachedCosmetics } from '../../utils/legendFlair';
 import { READER_THEMES } from '../../utils/readerPrefs';
-import { AvatarFrame, ProfileEffect, NAME_COLOR_CLASS } from './CosmeticArt';
+import { AvatarFrame, ProfileEffect, NAME_COLOR_CLASS, Nameplate } from './CosmeticArt';
 import BannerArt from '../rewards/BannerArt';
 import i18n from '../../i18n';
 
-export const SHOP_EVENT = 'plume:open-shop';
+export { SHOP_OPEN_EVENT as SHOP_EVENT } from '../../utils/shopSecret';
+import { SHOP_OPEN_EVENT as SHOP_EVENT } from '../../utils/shopSecret';
 
 interface Challenge { id: string; period: 'day' | 'week'; target: number; reward: number; progress: number; claimed: boolean }
 interface ChallengesState {
@@ -65,6 +66,14 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
       return <div className="absolute inset-0 bg-gradient-to-b from-[#2A1659] to-[#140F2B]"><ProfileEffect effect={item.id} /></div>;
     case 'banner':
       return <div className="absolute inset-0 isolate overflow-hidden"><BannerArt id={item.id} /></div>;
+    case 'nameplate':
+      return (
+        <div className="absolute inset-0 isolate overflow-hidden flex items-center gap-2 px-3 plume-plate-row is-active">
+          <Nameplate plate={item.id} />
+          <span className="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-[#C4B5FD] to-[#7C3AED] text-white font-serif font-bold flex items-center justify-center">{initial}</span>
+          <span className="text-start leading-tight"><b className="block text-[14px] text-[#241A14] dark:text-[#F1E8DA]">Hyde</b><span className="text-[11px] text-[#6B5A48] dark:text-[#B8A992]">Chapitre 8 ?</span></span>
+        </div>
+      );
     case 'nameColor':
       return <span className={`font-serif font-extrabold ${large ? 'text-4xl' : 'text-2xl'} ${NAME_COLOR_CLASS[item.id]}`}>Hyde</span>;
     case 'readerTheme': {
@@ -91,7 +100,7 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
   }
 }
 
-const CATS: Array<ShopCategory | 'all' | 'mine'> = ['all', 'frame', 'effect', 'banner', 'nameColor', 'readerTheme', 'pack', 'mine'];
+const CATS: Array<ShopCategory | 'all' | 'mine'> = ['all', 'frame', 'effect', 'banner', 'nameplate', 'nameColor', 'readerTheme', 'pack', 'mine'];
 
 export default function ShopView({ userId, initial }: { userId: string; initial: string }) {
   const { t } = useTranslation('misc');
@@ -162,7 +171,7 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
       if (shop) setShopState({ ...shop, equipped: d.equipped });
-      if (slot === 'frame' || slot === 'effect' || slot === 'nameColor') setCachedCosmetics(userId, { [slot]: itemId });
+      if (slot === 'frame' || slot === 'effect' || slot === 'nameColor' || slot === 'nameplate') setCachedCosmetics(userId, { [slot]: itemId });
       showToast(itemId ? t('shop.equipped') : t('shop.unequipped'));
     } catch (e) {
       showToast((e as Error).message);

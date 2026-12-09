@@ -391,3 +391,43 @@ html.dark body { background: #14100D; color: #F1E8DA; }
   .plume-frame-spin, .plume-twinkle, .plume-fx-petal, .plume-fx-snow, .plume-fx-ember, .plume-fx-star, .plume-fx-firefly,
   .plume-name-aurora, .plume-name-amethyst, .plume-name-ember { animation: none; }
 }
+
+/* PLAQUES DE NOM : fixes dans les listes, animees au toucher / survol. */
+.plume-plate * { animation-play-state: paused; }
+.plume-plate-row:hover .plume-plate *, .plume-plate-row:active .plume-plate *, .plume-plate-row:focus-within .plume-plate *, .plume-plate-row.is-active .plume-plate * { animation-play-state: running; }
+.plume-plate-fade { background: linear-gradient(90deg, rgba(250,248,253,.94) 0%, rgba(250,248,253,.6) 45%, rgba(250,248,253,0) 78%); }
+.dark .plume-plate-fade { background: linear-gradient(90deg, rgba(20,16,13,.94) 0%, rgba(20,16,13,.55) 45%, rgba(20,16,13,0) 78%); }
+.plume-plate-fall { animation: plume-plate-fall 1s linear infinite; }
+.plume-plate-sway { animation: plume-plate-sway 2.5s ease-in-out infinite; }
+.plume-plate-ink { animation: plume-plate-ink 2.5s ease-in-out infinite; }
+.plume-plate-rise { animation: plume-plate-rise 2.5s linear infinite; }
+.plume-plate-glow { animation: plume-fx-twinkle 3s ease-in-out infinite; }
+@keyframes plume-plate-fall { from { transform: translateY(-20px); } to { transform: translateY(90px); } }
+@keyframes plume-plate-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes plume-plate-ink { from { stroke-dashoffset: 80; } to { stroke-dashoffset: 0; } }
+@keyframes plume-plate-rise { from { transform: translateY(20px); opacity: 1; } to { transform: translateY(-80px); opacity: 0; } }
+
+/* STYLES DE NOM : police + effet. */
+.plume-style-handwritten { font-family: 'Caveat', cursive !important; font-weight: 700; font-size: 1.15em; background-image: linear-gradient(90deg, #F472B6, #C084FC, #38BDF8, #F472B6); }
+.plume-style-calligraphy { font-family: 'Great Vibes', cursive !important; font-weight: 400; font-size: 1.2em; background-image: linear-gradient(90deg, #7C3AED, #C4B5FD, #7C3AED); }
+.plume-style-retro { font-family: 'Press Start 2P', monospace !important; font-weight: 400; font-size: .62em; background-image: linear-gradient(90deg, #F97316, #E11D48, #F97316); }
+.plume-style-lagoon { font-family: 'Pacifico', cursive !important; font-weight: 400; background-image: linear-gradient(90deg, #14B8A6, #38BDF8, #14B8A6); }
+.plume-style-handwritten, .plume-style-calligraphy, .plume-style-retro, .plume-style-lagoon { background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: plume-legend-shine 4s linear infinite; }
+.plume-style-typewriter { font-family: 'Special Elite', monospace !important; font-weight: 400; color: #241A14; }
+.dark .plume-style-typewriter { color: #F1E8DA; }
+.plume-style-gothic { font-family: 'UnifrakturMaguntia', serif !important; font-weight: 400; color: #F5D0FE !important; text-shadow: 0 0 6px #C026D3, 0 0 14px #A855F7; animation: plume-style-neon 2s ease-in-out infinite; }
+.plume-style-rounded { font-family: 'Fredoka', sans-serif !important; font-weight: 600; color: #7C3AED !important; display: inline-block; animation: plume-style-bob 1.6s ease-in-out infinite; }
+.dark .plume-style-rounded { color: #B9A2F1 !important; }
+.plume-style-medieval { font-family: 'Cinzel Decorative', serif !important; font-weight: 700; font-size: .9em; color: #8A5B07 !important; position: relative; }
+.dark .plume-style-medieval { color: #E8B23A !important; }
+@keyframes plume-style-neon { 0%, 100% { text-shadow: 0 0 6px #C026D3, 0 0 14px #A855F7; } 50% { text-shadow: 0 0 10px #E879F9, 0 0 26px #C084FC; } }
+@keyframes plume-style-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.1em); } }
+.plume-banner-content [class*="plume-style-"] { text-shadow: none; }
+.plume-banner-content .plume-style-handwritten, .plume-banner-content .plume-style-calligraphy, .plume-banner-content .plume-style-retro, .plume-banner-content .plume-style-lagoon { color: transparent !important; }
+@media (prefers-reduced-motion: reduce) {
+  .plume-plate *, .plume-style-handwritten, .plume-style-calligraphy, .plume-style-retro, .plume-style-lagoon, .plume-style-gothic, .plume-style-rounded { animation: none !important; }
+}
+
+/* L'anneau d'un cadre deborde volontairement de l'avatar (118 %) : il echappe
+   a la regle globale « max-width: 100 % » des images et SVG. */
+.plume-avatar-frame { max-width: none; }

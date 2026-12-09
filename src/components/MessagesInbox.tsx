@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { NameplateFor } from './shop/CosmeticArt';
 import LegendName from './LegendName';
 import { BookOpen, CheckCheck, ChevronRight, Compass, Feather, Loader2, MessageSquare, PencilLine, Pin, PinOff, Plus, Search, Users, X } from 'lucide-react';
 import type { Conversation, ReadingGroup, User } from '../types';
@@ -66,7 +67,8 @@ export default function MessagesInbox(props: Props) {
     const last = lastVisibleMessage(conversation, hiddenMessages);
     const incoming = isIncomingRequest(conversation, user.id);
     const active = conversation.id === activeConversationId && !activeGroupId;
-    return <article key={conversation.id} data-conversation-id={conversation.id} className={`group flex items-center gap-2 sm:gap-3 px-3 py-3 transition-colors ${active ? 'bg-[#EBE4FB] dark:bg-[#7C3AED]/25' : 'hover:bg-[#F5F2FD] dark:hover:bg-white/[0.04]'}`}>
+    return <article key={conversation.id} data-conversation-id={conversation.id} className={`group plume-plate-row relative isolate overflow-hidden flex items-center gap-2 sm:gap-3 px-3 py-3 transition-colors ${active ? 'is-active ' : ''}${active ? 'bg-[#EBE4FB] dark:bg-[#7C3AED]/25' : 'hover:bg-[#F5F2FD] dark:hover:bg-white/[0.04]'}`}>
+      <NameplateFor userId={partner?.id} />
       <button type="button" aria-label={t('menu.viewProfile', { name })} disabled={!partner} onClick={() => partner && onViewProfile?.(partner.id)} className="relative shrink-0 rounded-full">
         <Avatar key={partner?.avatar || name} name={name} src={partner?.avatar} />
         {partner && onlineIds.has(partner.id) && <span aria-label={t('online')} className="absolute bottom-0 end-0 h-2.5 w-2.5 rounded-full border-2 border-[#FAF8FD] dark:border-[#1E1814] bg-emerald-600" />}

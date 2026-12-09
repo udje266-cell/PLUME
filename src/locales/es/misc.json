@@ -167,10 +167,11 @@
       "frame": "Marcos",
       "effect": "Efectos de perfil",
       "banner": "Banners",
-      "nameColor": "Colores de nombre",
+      "nameColor": "Estilos de nombre",
       "readerTheme": "Temas de lectura",
       "pack": "Packs",
-      "mine": "Mis artículos"
+      "mine": "Mis artículos",
+      "nameplate": "Placas de nombre"
     },
     "rotations": {
       "r0": "Noche de Luciérnagas",
@@ -215,7 +216,27 @@
       "theme_starry": "Noche estrellada",
       "theme_washi": "Papel japonés",
       "pack_fireflies": "Pack Noche de Luciérnagas",
-      "pack_amethyst": "Pack Amatista"
+      "pack_amethyst": "Pack Amatista",
+      "style_handwritten": "Manuscrita · Aurora",
+      "style_calligraphy": "Caligrafía · Amatista",
+      "style_typewriter": "Máquina de escribir",
+      "style_gothic": "Gótica · Neón",
+      "style_rounded": "Redondeada · Ola",
+      "style_medieval": "Medieval",
+      "style_retro": "Retro · Brasa",
+      "style_lagoon": "Pacífico · Laguna",
+      "plate_library": "Biblioteca",
+      "plate_rain": "Lluvia en la ventana",
+      "plate_lavender": "Campo de lavanda",
+      "plate_ink": "Tinta que fluye",
+      "plate_stars": "Mar de estrellas",
+      "plate_embers": "Brasas"
+    },
+    "secret": {
+      "w1": "Un gesto más…",
+      "w2": "Algo despierta…",
+      "w3": "Una pluma tiembla…",
+      "found": "Encontraste la Tienda de las Plumas. Guarda el secreto… ✨"
     }
   }
 }

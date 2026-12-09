@@ -167,10 +167,11 @@
       "frame": "Molduras",
       "effect": "Efeitos de perfil",
       "banner": "Banners",
-      "nameColor": "Cores de nome",
+      "nameColor": "Estilos de nome",
       "readerTheme": "Temas de leitura",
       "pack": "Pacotes",
-      "mine": "Meus itens"
+      "mine": "Meus itens",
+      "nameplate": "Placas de nome"
     },
     "rotations": {
       "r0": "Noite dos Vaga-lumes",
@@ -215,7 +216,27 @@
       "theme_starry": "Noite estrelada",
       "theme_washi": "Papel japonês",
       "pack_fireflies": "Pacote Noite dos Vaga-lumes",
-      "pack_amethyst": "Pacote Ametista"
+      "pack_amethyst": "Pacote Ametista",
+      "style_handwritten": "Manuscrita · Aurora",
+      "style_calligraphy": "Caligrafia · Ametista",
+      "style_typewriter": "Máquina de escrever",
+      "style_gothic": "Gótica · Neon",
+      "style_rounded": "Arredondada · Onda",
+      "style_medieval": "Medieval",
+      "style_retro": "Retrô · Brasa",
+      "style_lagoon": "Pacífico · Lagoa",
+      "plate_library": "Biblioteca",
+      "plate_rain": "Chuva na janela",
+      "plate_lavender": "Campo de lavanda",
+      "plate_ink": "Tinta que escorre",
+      "plate_stars": "Mar de estrelas",
+      "plate_embers": "Brasas"
+    },
+    "secret": {
+      "w1": "Mais um gesto…",
+      "w2": "Algo desperta…",
+      "w3": "Uma pena estremece…",
+      "found": "Você encontrou a Loja das Plumas. Guarde o segredo… ✨"
     }
   }
 }

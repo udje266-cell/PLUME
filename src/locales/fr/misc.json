@@ -167,10 +167,11 @@
       "frame": "Cadres",
       "effect": "Effets de profil",
       "banner": "Bannières",
-      "nameColor": "Couleurs de pseudo",
+      "nameColor": "Styles de nom",
       "readerTheme": "Thèmes de liseuse",
       "pack": "Packs",
-      "mine": "Mes articles"
+      "mine": "Mes articles",
+      "nameplate": "Plaques de nom"
     },
     "rotations": {
       "r0": "Nuit des Lucioles",
@@ -215,7 +216,27 @@
       "theme_starry": "Nuit étoilée",
       "theme_washi": "Papier japonais",
       "pack_fireflies": "Pack Nuit des Lucioles",
-      "pack_amethyst": "Pack Améthyste"
+      "pack_amethyst": "Pack Améthyste",
+      "style_handwritten": "Manuscrite · Aurore",
+      "style_calligraphy": "Calligraphie · Améthyste",
+      "style_typewriter": "Machine à écrire",
+      "style_gothic": "Gothique · Néon",
+      "style_rounded": "Arrondie · Vague",
+      "style_medieval": "Médiévale",
+      "style_retro": "Rétro · Braise",
+      "style_lagoon": "Pacifique · Lagon",
+      "plate_library": "Bibliothèque",
+      "plate_rain": "Pluie sur la vitre",
+      "plate_lavender": "Champ de lavande",
+      "plate_ink": "Encre qui coule",
+      "plate_stars": "Mer d'étoiles",
+      "plate_embers": "Braises"
+    },
+    "secret": {
+      "w1": "Encore un geste…",
+      "w2": "Quelque chose s'éveille…",
+      "w3": "Une plume frémit…",
+      "found": "Tu as trouvé la Boutique des Plumes. Garde le secret… ✨"
     }
   }
 }

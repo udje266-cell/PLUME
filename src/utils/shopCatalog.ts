@@ -11,7 +11,7 @@
  *   est a l'affiche (voir featuredRotation).
  */
 
-export type ShopCategory = 'frame' | 'effect' | 'banner' | 'nameColor' | 'readerTheme' | 'pack';
+export type ShopCategory = 'frame' | 'effect' | 'banner' | 'nameplate' | 'nameColor' | 'readerTheme' | 'pack';
 
 export interface ShopItem {
   id: string;
@@ -48,6 +48,22 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'name_aurora', category: 'nameColor', price: 2000 },
   { id: 'name_amethyst', category: 'nameColor', price: 1800 },
   { id: 'name_ember', category: 'nameColor', price: 2000 },
+  // Styles de nom (police + effet) : meme case que les couleurs de pseudo.
+  { id: 'style_handwritten', category: 'nameColor', price: 2200 },
+  { id: 'style_calligraphy', category: 'nameColor', price: 2400 },
+  { id: 'style_typewriter', category: 'nameColor', price: 2000 },
+  { id: 'style_gothic', category: 'nameColor', price: 2600 },
+  { id: 'style_rounded', category: 'nameColor', price: 1800 },
+  { id: 'style_medieval', category: 'nameColor', price: 3000, exclusive: true },
+  { id: 'style_retro', category: 'nameColor', price: 2400 },
+  { id: 'style_lagoon', category: 'nameColor', price: 2200 },
+  // Plaques de nom (bandeau illustre derriere le pseudo dans les listes)
+  { id: 'plate_library', category: 'nameplate', price: 2500 },
+  { id: 'plate_rain', category: 'nameplate', price: 2000 },
+  { id: 'plate_lavender', category: 'nameplate', price: 2200 },
+  { id: 'plate_ink', category: 'nameplate', price: 2000 },
+  { id: 'plate_stars', category: 'nameplate', price: 3500, exclusive: true },
+  { id: 'plate_embers', category: 'nameplate', price: 2800 },
   // Themes de liseuse
   { id: 'theme_parchment', category: 'readerTheme', price: 1500 },
   { id: 'theme_starry', category: 'readerTheme', price: 1500 },
@@ -60,7 +76,7 @@ export const SHOP_ITEMS: ShopItem[] = [
 export const SHOP_ITEM_BY_ID = new Map(SHOP_ITEMS.map((i) => [i.id, i]));
 
 /** Categories equipables (une seule a la fois par categorie). */
-export const EQUIP_SLOTS = ['frame', 'effect', 'banner', 'nameColor', 'readerTheme'] as const;
+export const EQUIP_SLOTS = ['frame', 'effect', 'banner', 'nameplate', 'nameColor', 'readerTheme'] as const;
 export type EquipSlot = (typeof EQUIP_SLOTS)[number];
 export type Equipped = Partial<Record<EquipSlot, string | null>>;
 

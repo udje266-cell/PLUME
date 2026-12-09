@@ -167,10 +167,11 @@
       "frame": "Rahmen",
       "effect": "Profileffekte",
       "banner": "Banner",
-      "nameColor": "Namensfarben",
+      "nameColor": "Namensstile",
       "readerTheme": "Lesethemen",
       "pack": "Pakete",
-      "mine": "Meine Artikel"
+      "mine": "Meine Artikel",
+      "nameplate": "Namensschilder"
     },
     "rotations": {
       "r0": "Nacht der Glühwürmchen",
@@ -215,7 +216,27 @@
       "theme_starry": "Sternennacht",
       "theme_washi": "Japanpapier",
       "pack_fireflies": "Paket Nacht der Glühwürmchen",
-      "pack_amethyst": "Paket Amethyst"
+      "pack_amethyst": "Paket Amethyst",
+      "style_handwritten": "Handschrift · Polarlicht",
+      "style_calligraphy": "Kalligrafie · Amethyst",
+      "style_typewriter": "Schreibmaschine",
+      "style_gothic": "Gotisch · Neon",
+      "style_rounded": "Rund · Welle",
+      "style_medieval": "Mittelalterlich",
+      "style_retro": "Retro · Glut",
+      "style_lagoon": "Pazifik · Lagune",
+      "plate_library": "Bibliothek",
+      "plate_rain": "Regen am Fenster",
+      "plate_lavender": "Lavendelfeld",
+      "plate_ink": "Fließende Tinte",
+      "plate_stars": "Sternenmeer",
+      "plate_embers": "Glut"
+    },
+    "secret": {
+      "w1": "Noch einmal…",
+      "w2": "Etwas erwacht…",
+      "w3": "Eine Feder erzittert…",
+      "found": "Du hast den Federladen gefunden. Bewahre das Geheimnis… ✨"
     }
   }
 }
