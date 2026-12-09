@@ -329,3 +329,27 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 .plume-banner-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -20; }
 .plume-banner-art.is-paused * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .plume-banner-art * { animation: none !important; } }
+
+/* VITRINE DU PROFIL : cabinet de musee aux couleurs de PLUME (lavande,
+   violet du logo, touche d'or), version sombre assortie. */
+.plume-museum { border-radius: 22px; overflow: hidden; background: linear-gradient(180deg, #F5F2FD 0%, #EBE4FB 100%); border: 1px solid #ECE7F3; padding: 18px 12px 0; }
+.dark .plume-museum { background: linear-gradient(180deg, #1E1814 0%, #241A33 100%); border-color: #3A2F27; }
+.plume-museum-cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.plume-museum-case { position: relative; height: 172px; border: 1.5px solid #D7C9F7; border-bottom: none; border-radius: 16px 16px 0 0; background: linear-gradient(160deg, rgba(255,255,255,.85), rgba(255,255,255,.35) 55%); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 6px 8px; overflow: hidden; box-shadow: inset 0 1px 0 #fff; }
+.dark .plume-museum-case { border-color: #5626A8; background: linear-gradient(160deg, rgba(185,162,241,.14), rgba(185,162,241,.03) 55%); box-shadow: none; }
+.plume-museum-case.is-center { height: 194px; border-color: #B9A2F1; }
+.plume-museum-case::before { content: ""; position: absolute; top: 0; left: 50%; width: 130%; height: 100%; transform: translateX(-50%); background: radial-gradient(42% 55% at 50% 0, rgba(124,58,237,.18), transparent 72%); pointer-events: none; }
+.plume-museum-case.is-center::before { background: radial-gradient(42% 55% at 50% 0, rgba(232,178,58,.30), transparent 72%); }
+.plume-museum-case.is-empty { border-style: dashed; }
+.plume-museum-case.is-empty::before { opacity: .35; }
+.plume-museum-obj { position: relative; display: grid; place-items: center; filter: drop-shadow(0 8px 10px rgba(106,47,207,.25)); animation: plume-museum-float 3s ease-in-out infinite; }
+.plume-museum-ped { width: 72%; height: 20px; margin-top: 8px; background: linear-gradient(#FFFFFF, #E6DCF8); border: 1px solid #D7C9F7; border-radius: 6px 6px 2px 2px; }
+.dark .plume-museum-ped { background: linear-gradient(#3A2F4D, #241A33); border-color: #5626A8; }
+.plume-museum-plaque { width: 100%; margin-top: 6px; background: #7C3AED; color: #fff; padding: 4px 5px; border-radius: 8px; font-family: var(--font-serif, Fraunces, Georgia, serif); font-weight: 700; font-size: 11px; line-height: 1.15; text-align: center; box-shadow: 0 2px 8px rgba(124,58,237,.25); hyphens: auto; }
+.plume-museum-case.is-center .plume-museum-plaque { background: linear-gradient(135deg, #6A2FCF, #7C3AED 55%, #9B78EA); }
+.plume-museum-case.plume-museum-legend .plume-museum-plaque { background: linear-gradient(135deg, #B07A12, #E8B23A); color: #2A1B05; }
+.plume-museum-empty { color: #9B78EA; font-size: 28px; font-weight: 800; text-align: center; padding-bottom: 30px; }
+.plume-museum-floor { height: 12px; background: #D7C9F7; margin: 0 -12px; }
+.dark .plume-museum-floor { background: #5626A8; }
+@keyframes plume-museum-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .plume-museum-obj { animation: none; } }

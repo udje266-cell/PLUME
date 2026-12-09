@@ -754,7 +754,7 @@ const user = freshViewedUser || freshCurrentUser;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser.id, currentUser.role, currentUser.username, stories, authorActivity, i18n.language]);
   // Legendes DEBLOQUEES du compte : elles aussi peuvent aller en vitrine.
-  const [myLegends, setMyLegends] = useState<Array<{ id: string; title: string; tier: null; desc: string; legend: true }>>([]);
+  const [myLegends, setMyLegends] = useState<Array<{ id: string; title: string; tier: null; desc: string; legend: true; icon?: string }>>([]);
   useEffect(() => {
     let cancelled = false;
     fetch('/api/me/legendary', { headers: authHeaders() })
@@ -763,15 +763,15 @@ const user = freshViewedUser || freshCurrentUser;
         if (cancelled) return;
         const obj = data as { legendaries?: unknown[]; secrets?: unknown[]; trophies?: unknown[] } | null;
         const list = Array.isArray(data) ? data : [...(obj?.legendaries || []), ...(obj?.secrets || []), ...(obj?.trophies || [])];
-        setMyLegends((list as Array<{ id: string; name: string; description: string; unlocked?: boolean }>)
+        setMyLegends((list as Array<{ id: string; name: string; description: string; unlocked?: boolean; icon?: string }>)
           .filter((l) => l.unlocked !== false)
-          .map((l) => ({ id: `l_${l.id}`, title: l.name, tier: null, desc: l.description, legend: true as const })));
+          .map((l) => ({ id: `l_${l.id}`, title: l.name, tier: null, desc: l.description, legend: true as const, icon: l.icon })));
       })
       .catch(() => { /* hors ligne : pas de legendes proposees */ });
     return () => { cancelled = true; };
   }, [currentUser.id]);
   // Legendes du profil AFFICHE (autre membre) : cadre dore + filtre de sa vitrine.
-  const [viewedLegends, setViewedLegends] = useState<Array<{ id: string; name: string; description: string }> | null>(null);
+  const [viewedLegends, setViewedLegends] = useState<Array<{ id: string; name: string; description: string; icon?: string }> | null>(null);
   const viewedLegendIds = viewedLegends ? viewedLegends.map((l) => l.id) : null;
   // Trophee de vitrine ouvert par un visiteur (detail + description).
   const [openedShowcase, setOpenedShowcase] = useState<{ title: string; desc: string; tier: TrophyTier | null; legend: boolean } | null>(null);
@@ -780,8 +780,8 @@ const user = freshViewedUser || freshCurrentUser;
     let cancelled = false;
     fetch(`/api/users/${encodeURIComponent(user.id)}/legendary`, { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : null))
-      .then((data: { legendaries?: Array<{ id: string; name: string; description: string }> } | null) => {
-        if (!cancelled) setViewedLegends((data?.legendaries || []).map((l) => ({ id: `l_${l.id}`, name: l.name, description: l.description })));
+      .then((data: { legendaries?: Array<{ id: string; name: string; description: string; icon?: string }> } | null) => {
+        if (!cancelled) setViewedLegends((data?.legendaries || []).map((l) => ({ id: `l_${l.id}`, name: l.name, description: l.description, icon: l.icon })));
       })
       .catch(() => { if (!cancelled) setViewedLegends(null); });
     return () => { cancelled = true; };
@@ -789,7 +789,7 @@ const user = freshViewedUser || freshCurrentUser;
   // Nom en or + cadre dore : statut mis en cache (affiche des le 1er rendu).
   const legendFlair = useLegendFlair(user.id);
   const unlockedTrophies = useMemo(() => myTrophies.filter((t) => t.tier !== null), [myTrophies]);
-  type ShowcaseOption = { id: string; title: string; tier: TrophyTier | null; desc: string; legend?: true };
+  type ShowcaseOption = { id: string; title: string; tier: TrophyTier | null; desc: string; legend?: true; icon?: string };
   const showcaseOptions: ShowcaseOption[] = useMemo(() => [...myLegends, ...unlockedTrophies], [myLegends, unlockedTrophies]);
   const trophyById = (id: string | null): ShowcaseOption | null => (id ? showcaseOptions.find((t) => t.id === id) || null : null);
   // Titre affiche (et stocke dans le snapshot serveur) : « Titre · Palier ».
@@ -2086,7 +2086,10 @@ const user = freshViewedUser || freshCurrentUser;
         );
       })()}
 
-      <div className="grid grid-cols-3 gap-2" aria-label={tp('showcase.aria')}>
+      {/* VITRINE « cabinet de musee » : trois niches de verre eclairees,
+          la niche centrale plus haute. */}
+      <div className="plume-museum" aria-label={tp('showcase.aria')}>
+        <div className="plume-museum-cases">
         {[0, 1, 2].map(slot => {
           // Mon profil : je peux TOUJOURS choisir mes trophees (la confidentialite
           // ne masque la vitrine qu'aux autres visiteurs).
@@ -2108,14 +2111,38 @@ const user = freshViewedUser || freshCurrentUser;
             const d = describeShowcaseTrophy(theirs.id, theirs.title, (theirs as { tier?: string | null }).tier);
             setOpenedShowcase(d ? { ...d, legend: false } : { title: showcaseSnapshotTitle(theirs), desc: '', tier: null, legend: false });
           };
+          // Visuel expose dans la niche : icone de legende ou medaille du palier.
+          const theirsInfo = theirs && !theirs.id.startsWith('l_') ? describeShowcaseTrophy(theirs.id, theirs.title, (theirs as { tier?: string | null }).tier) : null;
+          const legendIcon = own?.legend ? own.icon : theirs?.id.startsWith('l_') ? viewedLegends?.find((x) => x.id === theirs.id)?.icon : undefined;
+          const isLegendSlot = !!own?.legend || !!theirs?.id.startsWith('l_');
+          const medalTier = own?.tier ?? theirsInfo?.tier ?? null;
+          const plateTitle = own ? own.title : theirsInfo ? theirsInfo.title : theirs ? showcaseSnapshotTitle(theirs) : '';
+          const plateSub = isLegendSlot ? tp('showcase.legendLabel') : medalTier ? tierLabel(medalTier) : '';
           return <button key={slot} type="button" disabled={!pickable && !theirs}
             // Mon profil : choix du trophee. Profil d'autrui : sa description.
             onClick={() => { if (pickable) setPickerSlot(slot); else openTheirs(); }}
-            className={`rounded-md border-[1.5px] px-2 py-3 min-h-[64px] flex flex-col sm:flex-row items-center gap-1.5 text-center sm:text-start ${slot === 1 ? 'rotate-2' : slot === 0 ? '-rotate-2' : 'rotate-1'} ${pickable || theirs ? 'cursor-pointer active:scale-95 transition' : 'cursor-default'} ${snapshot ? 'border-[#ECE7F3] bg-[#EBE4FB] shadow-[0_2px_12px_rgba(124,58,237,0.08)]' : 'border-dashed border-[#CDBFAE] dark:border-[#3A2F27] bg-[#EFE6D6] dark:bg-[#14100D]'}`}>
-            {own?.legend ? <Crown className="w-5 h-5 shrink-0 text-[#6A2FCF]" /> : own?.tier ? <TrophyMedal tier={own.tier} size="sm" /> : <Trophy className={`w-5 h-5 shrink-0 ${snapshot ? 'text-[#241A14]' : 'text-[#8A7A68]'}`} />}
-            <span className={`text-xs font-extrabold leading-snug ${snapshot ? 'text-[#241A14]' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>{snapshot ? slotTitle : (isOwnProfile ? tp('showcase.pick') : tp('showcase.empty'))}</span>
+            aria-label={snapshot ? slotTitle : (isOwnProfile ? tp('showcase.pick') : tp('showcase.empty'))}
+            className={`plume-museum-case ${slot === 1 ? 'is-center' : ''} ${snapshot ? '' : 'is-empty'} ${isLegendSlot ? 'plume-museum-legend' : ''} ${pickable || theirs ? 'cursor-pointer active:scale-[0.97] transition' : 'cursor-default'}`}>
+            {snapshot ? (
+              <>
+                <span className="plume-museum-obj" style={{ animationDelay: `${slot * 0.5}s` }}>
+                  {isLegendSlot
+                    ? <span className="text-[40px] leading-none">{legendIcon || '👑'}</span>
+                    : medalTier ? <TrophyMedal tier={medalTier} size="md" /> : <Trophy className="w-9 h-9 text-[#7C3AED]" />}
+                </span>
+                <span className="plume-museum-ped" aria-hidden />
+                <span className="plume-museum-plaque">
+                  <span className="block line-clamp-2 break-words">{plateTitle}</span>
+                  {plateSub && <span className="block text-[9px] font-bold opacity-80">{plateSub}</span>}
+                </span>
+              </>
+            ) : (
+              <span className="plume-museum-empty">{isOwnProfile ? '+' : ''}<span className="block text-[11px] font-bold">{isOwnProfile ? tp('showcase.pick') : tp('showcase.empty')}</span></span>
+            )}
           </button>;
         })}
+        </div>
+        <div className="plume-museum-floor" aria-hidden />
       </div>
       <details ref={parcoursDetailsRef} className="group/parcours border-t-[1.5px] border-dashed border-[#CDBFAE] dark:border-[#3A2F27] pt-2">
         <summary className="list-none cursor-pointer flex items-center gap-2 min-h-[44px] text-sm font-bold text-[#241A14] dark:text-[#F1E8DA] underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
