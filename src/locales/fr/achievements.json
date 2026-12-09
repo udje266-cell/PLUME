@@ -347,5 +347,142 @@
       "hint": "Continue d’explorer, de lire et d’interagir sur PLUME.",
       "hintAuthor": "Continue de créer et de partager tes œuvres sur PLUME."
     }
+  },
+  "trophies": {
+    "tiers": {
+      "bronze": "Bronze",
+      "silver": "Argent",
+      "gold": "Or"
+    },
+    "themes": {
+      "reading": "Lecture",
+      "community": "Communauté",
+      "writing": "Écriture",
+      "audience": "Public",
+      "routine": "Régularité"
+    },
+    "ui": {
+      "title": "Trophées",
+      "subtitle": "Ta collection de lecteur et d'auteur",
+      "nearest": "Presque débloqués",
+      "tiersReached": "{{reached}} / {{total}} paliers",
+      "locked": "Verrouillé",
+      "completed": "Terminé",
+      "nextTier": "Prochain palier : {{tier}}",
+      "progress": "{{value}} / {{target}}",
+      "empty": "Commence à lire ou à écrire pour remporter tes premiers trophées.",
+      "close": "Fermer",
+      "steps": "Paliers",
+      "tabReader": "Lecteur",
+      "tabAuthor": "Auteur",
+      "allDone": "Bravo, tous les paliers sont atteints !"
+    },
+    "items": {
+      "firstPage": {
+        "title": "Première page",
+        "desc": "Lis ton premier chapitre."
+      },
+      "pageEater": {
+        "title": "Dévoreur de pages",
+        "desc": "Lis {{value}} chapitres."
+      },
+      "theEnd": {
+        "title": "Jusqu'au mot « fin »",
+        "desc_one": "Termine {{value}} histoire en entier.",
+        "desc_other": "Termine {{value}} histoires en entier."
+      },
+      "genreExplorer": {
+        "title": "Explorateur de genres",
+        "desc": "Lis des histoires de {{value}} genres différents."
+      },
+      "critic": {
+        "title": "Critique de salon",
+        "desc_one": "Publie {{value}} commentaire.",
+        "desc_other": "Publie {{value}} commentaires."
+      },
+      "starSower": {
+        "title": "Semeur d'étoiles",
+        "desc": "Donne {{value}} j'aime."
+      },
+      "collector": {
+        "title": "Collectionneur",
+        "desc_one": "Ajoute {{value}} histoire à tes favoris.",
+        "desc_other": "Ajoute {{value}} histoires à tes favoris."
+      },
+      "loyalReader": {
+        "title": "Lecteur fidèle",
+        "desc_one": "Suis {{value}} auteur.",
+        "desc_other": "Suis {{value}} auteurs."
+      },
+      "regular": {
+        "title": "Habitué de PLUME",
+        "desc": "Reviens lire pendant {{value}} jours."
+      },
+      "published": {
+        "title": "Plume publiée",
+        "desc_one": "Publie {{value}} chapitre.",
+        "desc_other": "Publie {{value}} chapitres."
+      },
+      "endlessInk": {
+        "title": "Encre intarissable",
+        "desc": "Écris {{value}} mots."
+      },
+      "worldBuilder": {
+        "title": "Bâtisseur de mondes",
+        "desc_one": "Crée {{value}} histoire.",
+        "desc_other": "Crée {{value}} histoires."
+      },
+      "coverArt": {
+        "title": "Belle couverture",
+        "desc_one": "Ajoute une couverture à {{value}} histoire.",
+        "desc_other": "Ajoute une couverture à {{value}} histoires."
+      },
+      "hook": {
+        "title": "Accroche soignée",
+        "desc": "Rédige le résumé d'une de tes histoires."
+      },
+      "juggler": {
+        "title": "Plusieurs récits de front",
+        "desc": "Mène {{value}} histoires en même temps."
+      },
+      "readAgain": {
+        "title": "Lu et relu",
+        "desc": "Atteins {{value}} lectures sur tes histoires."
+      },
+      "heartsWon": {
+        "title": "Cœurs conquis",
+        "desc": "Reçois {{value}} j'aime."
+      },
+      "innerCircle": {
+        "title": "Cercle de fidèles",
+        "desc_one": "Rassemble {{value}} abonné.",
+        "desc_other": "Rassemble {{value}} abonnés."
+      },
+      "debates": {
+        "title": "Débats animés",
+        "desc_one": "Reçois {{value}} commentaire.",
+        "desc_other": "Reçois {{value}} commentaires."
+      },
+      "carryingVoice": {
+        "title": "Une voix qui porte",
+        "desc": "Fais réagir {{value}} lecteurs différents."
+      },
+      "ritual": {
+        "title": "Rituel d'écriture",
+        "desc": "Écris pendant {{value}} jours."
+      },
+      "streak": {
+        "title": "Sans relâche",
+        "desc": "Écris {{value}} jours d'affilée."
+      },
+      "dawn": {
+        "title": "Plume de l'aube",
+        "desc": "Écris tôt le matin ({{value}} fois)."
+      },
+      "midnight": {
+        "title": "Plume de minuit",
+        "desc": "Écris tard dans la nuit ({{value}} fois)."
+      }
+    }
   }
 }

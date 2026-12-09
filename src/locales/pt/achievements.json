@@ -347,5 +347,142 @@
       "hint": "Continue explorando, lendo e interagindo na PLUME.",
       "hintAuthor": "Continue criando e compartilhando suas obras na PLUME."
     }
+  },
+  "trophies": {
+    "tiers": {
+      "bronze": "Bronze",
+      "silver": "Prata",
+      "gold": "Ouro"
+    },
+    "themes": {
+      "reading": "Leitura",
+      "community": "Comunidade",
+      "writing": "Escrita",
+      "audience": "Público",
+      "routine": "Constância"
+    },
+    "ui": {
+      "title": "Troféus",
+      "subtitle": "Sua coleção de leitor e autor",
+      "nearest": "Quase lá",
+      "tiersReached": "{{reached}} / {{total}} níveis",
+      "locked": "Bloqueado",
+      "completed": "Concluído",
+      "nextTier": "Próximo nível: {{tier}}",
+      "progress": "{{value}} / {{target}}",
+      "empty": "Comece a ler ou escrever para ganhar seus primeiros troféus.",
+      "close": "Fechar",
+      "steps": "Níveis",
+      "tabReader": "Leitor",
+      "tabAuthor": "Autor",
+      "allDone": "Parabéns, todos os níveis alcançados!"
+    },
+    "items": {
+      "firstPage": {
+        "title": "Primeira página",
+        "desc": "Leia seu primeiro capítulo."
+      },
+      "pageEater": {
+        "title": "Devorador de páginas",
+        "desc": "Leia {{value}} capítulos."
+      },
+      "theEnd": {
+        "title": "Até o «fim»",
+        "desc_one": "Termine {{value}} história por completo.",
+        "desc_other": "Termine {{value}} histórias por completo."
+      },
+      "genreExplorer": {
+        "title": "Explorador de gêneros",
+        "desc": "Leia histórias de {{value}} gêneros diferentes."
+      },
+      "critic": {
+        "title": "Crítico de sofá",
+        "desc_one": "Publique {{value}} comentário.",
+        "desc_other": "Publique {{value}} comentários."
+      },
+      "starSower": {
+        "title": "Semeador de estrelas",
+        "desc": "Dê {{value}} curtidas."
+      },
+      "collector": {
+        "title": "Colecionador",
+        "desc_one": "Adicione {{value}} história aos favoritos.",
+        "desc_other": "Adicione {{value}} histórias aos favoritos."
+      },
+      "loyalReader": {
+        "title": "Leitor fiel",
+        "desc_one": "Siga {{value}} autor.",
+        "desc_other": "Siga {{value}} autores."
+      },
+      "regular": {
+        "title": "Frequentador do PLUME",
+        "desc": "Volte para ler durante {{value}} dias."
+      },
+      "published": {
+        "title": "Pena publicada",
+        "desc_one": "Publique {{value}} capítulo.",
+        "desc_other": "Publique {{value}} capítulos."
+      },
+      "endlessInk": {
+        "title": "Tinta inesgotável",
+        "desc": "Escreva {{value}} palavras."
+      },
+      "worldBuilder": {
+        "title": "Construtor de mundos",
+        "desc_one": "Crie {{value}} história.",
+        "desc_other": "Crie {{value}} histórias."
+      },
+      "coverArt": {
+        "title": "Bela capa",
+        "desc_one": "Adicione uma capa a {{value}} história.",
+        "desc_other": "Adicione uma capa a {{value}} histórias."
+      },
+      "hook": {
+        "title": "Gancho caprichado",
+        "desc": "Escreva o resumo de uma de suas histórias."
+      },
+      "juggler": {
+        "title": "Várias histórias ao mesmo tempo",
+        "desc": "Conduza {{value}} histórias ao mesmo tempo."
+      },
+      "readAgain": {
+        "title": "Lido e relido",
+        "desc": "Alcance {{value}} leituras nas suas histórias."
+      },
+      "heartsWon": {
+        "title": "Corações conquistados",
+        "desc": "Receba {{value}} curtidas."
+      },
+      "innerCircle": {
+        "title": "Círculo fiel",
+        "desc_one": "Reúna {{value}} seguidor.",
+        "desc_other": "Reúna {{value}} seguidores."
+      },
+      "debates": {
+        "title": "Debates animados",
+        "desc_one": "Receba {{value}} comentário.",
+        "desc_other": "Receba {{value}} comentários."
+      },
+      "carryingVoice": {
+        "title": "Uma voz que alcança",
+        "desc": "Faça {{value}} leitores diferentes reagirem."
+      },
+      "ritual": {
+        "title": "Ritual de escrita",
+        "desc": "Escreva durante {{value}} dias."
+      },
+      "streak": {
+        "title": "Sem parar",
+        "desc": "Escreva {{value}} dias seguidos."
+      },
+      "dawn": {
+        "title": "Pena da aurora",
+        "desc": "Escreva de manhã cedo ({{value}} vezes)."
+      },
+      "midnight": {
+        "title": "Pena da meia-noite",
+        "desc": "Escreva tarde da noite ({{value}} vezes)."
+      }
+    }
   }
 }

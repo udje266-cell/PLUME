@@ -1,5 +1,8 @@
 import React, { useRef, useEffect } from 'react';
-import { UserStats, hydrateUserStats, getUserStats, generateAuthorAchievements, generateReaderAchievements, saveUserStats } from '../utils/achievements';
+import { UserStats, hydrateUserStats, getUserStats, saveUserStats } from '../utils/achievements';
+import { newlyReachedTiers, tierLabel, type TrophyTier } from '../utils/trophies';
+
+const TIER_TO_RARITY: Record<TrophyTier, string> = { bronze: 'commun', silver: 'rare', gold: 'epic' };
 import { authHeaders } from './serverSync';
 import { type User } from '../types';
 
@@ -39,10 +42,6 @@ export function useAchievementStats({ currentUser, setUnlockedToasts }: UseAchie
     if (!currentUser || !currentUser.id) return;
 
     const oldStats = { ...getUserStats(currentUser.id, currentUser.role, currentUser.username) };
-    
-    // Get list of already unlocked IDs BEFORE update
-    const prevAuthorUnlockedIds = generateAuthorAchievements(oldStats, currentUser.id).filter(a => a.isUnlocked).map(a => a.id);
-    const prevReaderUnlockedIds = generateReaderAchievements(oldStats, currentUser.id).filter(a => a.isUnlocked).map(a => a.id);
 
     // Perform state updates
     const nextStats = getUserStats(currentUser.id, currentUser.role, currentUser.username);
@@ -50,33 +49,22 @@ export function useAchievementStats({ currentUser, setUnlockedToasts }: UseAchie
     saveUserStats(currentUser.id, nextStats);
     pushStatsToServer(currentUser.id, nextStats);
 
-    // Get list of unlocked achievements AFTER update
-    const nextAuthorAchievements = generateAuthorAchievements(nextStats, currentUser.id);
-    const nextReaderAchievements = generateReaderAchievements(nextStats, currentUser.id);
-
-    // Detect newly unlocked
-    const newlyUnlockedAuthor = nextAuthorAchievements.filter(a => a.isUnlocked && !prevAuthorUnlockedIds.includes(a.id));
-    const newlyUnlockedReader = nextReaderAchievements.filter(a => a.isUnlocked && !prevReaderUnlockedIds.includes(a.id));
-
-    // Queue toasts for each newly unlocked achievements
-    const allNewlyUnlocked = [...newlyUnlockedAuthor, ...newlyUnlockedReader];
-    if (allNewlyUnlocked.length > 0) {
-      allNewlyUnlocked.forEach(ach => {
-        const toastId = `${ach.id}_${Date.now()}_${Math.random()}`;
-        const newToast = {
-          id: toastId,
-          title: ach.title,
-          rarity: ach.rarity,
-          category: ach.category === 'author' ? 'auteur' : 'lecteur',
-          realDesc: ach.realDesc
-        };
-        setUnlockedToasts(prev => [...prev, newToast]);
-        // Automatically hide toast after 5 seconds
-        setTimeout(() => {
-          setUnlockedToasts(prev => prev.filter(t => t.id !== toastId));
-        }, 5000);
-      });
-    }
+    // Paliers de trophees nouvellement atteints (bronze -> argent -> or).
+    newlyReachedTiers(oldStats, nextStats).forEach((tr) => {
+      if (!tr.tier) return;
+      const toastId = `${tr.id}_${tr.tier}_${Date.now()}_${Math.random()}`;
+      setUnlockedToasts(prev => [...prev, {
+        id: toastId,
+        title: `${tr.title} · ${tierLabel(tr.tier!)}`,
+        rarity: TIER_TO_RARITY[tr.tier!],
+        category: tr.category === 'author' ? 'auteur' : 'lecteur',
+        realDesc: tr.desc,
+      }]);
+      // Automatically hide toast after 5 seconds
+      setTimeout(() => {
+        setUnlockedToasts(prev => prev.filter(t => t.id !== toastId));
+      }, 5000);
+    });
 
     // La certification est désormais décidée par le serveur (rôle Auteur +
     // accomplissements réels en base) et renvoyée via /api/auth/me et les réponses

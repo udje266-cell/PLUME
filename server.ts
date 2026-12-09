@@ -3474,14 +3474,19 @@ export async function createServerInstance() {
       }
       // Images (URL ou base64) plafonnées : la base ne stocke pas des dizaines
       // de Mo resservis ensuite à tous les clients.
-      if (typeof user.avatar === 'string' && user.avatar.length > IMAGE_FIELD_MAX) {
+      // Seules les images MODIFIEES sont revalidees : une banniere deja en base
+      // (ancien format) ne doit pas faire echouer l'enregistrement d'un autre
+      // champ (vitrine de trophees, bio...).
+      const avatarChanging = typeof user.avatar === 'string' && user.avatar !== (existing.avatar || '');
+      const bannerChanging = typeof user.banner === 'string' && user.banner !== (existing.banner || '');
+      if (avatarChanging && user.avatar.length > IMAGE_FIELD_MAX) {
         return res.status(400).json({ error: 'Image de profil trop lourde (2 Mo maximum).' });
       }
-      if (typeof user.banner === 'string' && user.banner.length > IMAGE_FIELD_MAX) {
+      if (bannerChanging && user.banner.length > IMAGE_FIELD_MAX) {
         return res.status(400).json({ error: 'Bannière trop lourde (2 Mo maximum).' });
       }
       // Bannière : data:image, https, et vidéo seulement depuis le Cloudinary de ce cloud.
-      if (typeof user.banner === 'string' && user.banner
+      if (bannerChanging && user.banner
         && !isAcceptableBannerUrl(user.banner, process.env.VITE_CLOUDINARY_CLOUD_NAME || process.env.CLOUDINARY_CLOUD_NAME || '')) {
         return res.status(400).json({ error: 'Bannière invalide.', field: 'banner' });
       }

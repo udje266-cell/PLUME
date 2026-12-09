@@ -347,5 +347,142 @@
       "hint": "واصل الاستكشاف والقراءة والتفاعل على PLUME.",
       "hintAuthor": "واصل إبداع أعمالك ومشاركتها على PLUME."
     }
+  },
+  "trophies": {
+    "tiers": {
+      "bronze": "برونزي",
+      "silver": "فضي",
+      "gold": "ذهبي"
+    },
+    "themes": {
+      "reading": "القراءة",
+      "community": "المجتمع",
+      "writing": "الكتابة",
+      "audience": "الجمهور",
+      "routine": "المواظبة"
+    },
+    "ui": {
+      "title": "الجوائز",
+      "subtitle": "مجموعتك كقارئ وكاتب",
+      "nearest": "على وشك الفتح",
+      "tiersReached": "{{reached}} / {{total}} مستويات",
+      "locked": "مقفل",
+      "completed": "مكتمل",
+      "nextTier": "المستوى التالي: {{tier}}",
+      "progress": "{{value}} / {{target}}",
+      "empty": "ابدأ القراءة أو الكتابة لتربح جوائزك الأولى.",
+      "close": "إغلاق",
+      "steps": "المستويات",
+      "tabReader": "قارئ",
+      "tabAuthor": "كاتب",
+      "allDone": "أحسنت، بلغت كل المستويات!"
+    },
+    "items": {
+      "firstPage": {
+        "title": "الصفحة الأولى",
+        "desc": "اقرأ فصلك الأول."
+      },
+      "pageEater": {
+        "title": "ملتهم الصفحات",
+        "desc": "اقرأ {{value}} فصلًا."
+      },
+      "theEnd": {
+        "title": "حتى كلمة «النهاية»",
+        "desc_one": "أكمل قراءة {{value}} قصة.",
+        "desc_other": "أكمل قراءة {{value}} قصة."
+      },
+      "genreExplorer": {
+        "title": "مستكشف الأنواع",
+        "desc": "اقرأ قصصًا من {{value}} أنواع مختلفة."
+      },
+      "critic": {
+        "title": "ناقد الصالون",
+        "desc_one": "انشر {{value}} تعليقًا.",
+        "desc_other": "انشر {{value}} تعليقًا."
+      },
+      "starSower": {
+        "title": "زارع النجوم",
+        "desc": "امنح {{value}} إعجابًا."
+      },
+      "collector": {
+        "title": "الجامع",
+        "desc_one": "أضف {{value}} قصة إلى مفضلتك.",
+        "desc_other": "أضف {{value}} قصة إلى مفضلتك."
+      },
+      "loyalReader": {
+        "title": "قارئ وفي",
+        "desc_one": "تابع {{value}} كاتبًا.",
+        "desc_other": "تابع {{value}} كاتبًا."
+      },
+      "regular": {
+        "title": "من رواد PLUME",
+        "desc": "عد للقراءة خلال {{value}} يومًا."
+      },
+      "published": {
+        "title": "ريشة منشورة",
+        "desc_one": "انشر {{value}} فصلًا.",
+        "desc_other": "انشر {{value}} فصلًا."
+      },
+      "endlessInk": {
+        "title": "حبر لا ينضب",
+        "desc": "اكتب {{value}} كلمة."
+      },
+      "worldBuilder": {
+        "title": "باني العوالم",
+        "desc_one": "أنشئ {{value}} قصة.",
+        "desc_other": "أنشئ {{value}} قصة."
+      },
+      "coverArt": {
+        "title": "غلاف جميل",
+        "desc_one": "أضف غلافًا إلى {{value}} قصة.",
+        "desc_other": "أضف غلافًا إلى {{value}} قصة."
+      },
+      "hook": {
+        "title": "مقدمة جذابة",
+        "desc": "اكتب ملخص إحدى قصصك."
+      },
+      "juggler": {
+        "title": "عدة قصص معًا",
+        "desc": "اكتب {{value}} قصص في الوقت نفسه."
+      },
+      "readAgain": {
+        "title": "مقروء ومعاد قراءته",
+        "desc": "اجمع {{value}} قراءة لقصصك."
+      },
+      "heartsWon": {
+        "title": "قلوب مكسوبة",
+        "desc": "احصل على {{value}} إعجابًا."
+      },
+      "innerCircle": {
+        "title": "دائرة الأوفياء",
+        "desc_one": "اجمع {{value}} متابعًا.",
+        "desc_other": "اجمع {{value}} متابعًا."
+      },
+      "debates": {
+        "title": "نقاشات حيّة",
+        "desc_one": "احصل على {{value}} تعليقًا.",
+        "desc_other": "احصل على {{value}} تعليقًا."
+      },
+      "carryingVoice": {
+        "title": "صوت مسموع",
+        "desc": "اجعل {{value}} قارئًا مختلفًا يتفاعلون."
+      },
+      "ritual": {
+        "title": "طقس الكتابة",
+        "desc": "اكتب خلال {{value}} يومًا."
+      },
+      "streak": {
+        "title": "بلا توقف",
+        "desc": "اكتب {{value}} أيام متتالية."
+      },
+      "dawn": {
+        "title": "ريشة الفجر",
+        "desc": "اكتب في الصباح الباكر ({{value}} مرات)."
+      },
+      "midnight": {
+        "title": "ريشة منتصف الليل",
+        "desc": "اكتب في وقت متأخر من الليل ({{value}} مرات)."
+      }
+    }
   }
 }

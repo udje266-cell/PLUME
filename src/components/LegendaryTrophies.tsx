@@ -52,7 +52,7 @@ function TrophyCard({ t, onClick }: { t: LegendaryTrophy; onClick: () => void })
       </h4>
       <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] leading-snug line-clamp-3">{t.description}</p>
       {!locked && t.unlockedDate && (
-        <span className="text-[11px] font-mono text-[#6B5A48] dark:text-[#B8A992] mt-auto pt-1">{tr('ui.unlockedOn', { date: formatUnlockDate(t.unlockedDate) })}</span>
+        <span className="text-[11px] italic text-[#6B5A48] dark:text-[#B8A992] mt-auto pt-1">{tr('ui.unlockedOn', { date: formatUnlockDate(t.unlockedDate) })}</span>
       )}
     </button>
   );
@@ -144,7 +144,7 @@ export default function LegendaryTrophies({ mode, userId, compact }: Props) {
               </p>
             )}
             {selected.unlockedDate && (
-              <p className="text-[11px] font-mono text-[#6B5A48] dark:text-[#B8A992] mt-3">{tr('ui.unlockedOn', { date: formatUnlockDate(selected.unlockedDate) })}</p>
+              <p className="text-[11px] italic text-[#6B5A48] dark:text-[#B8A992] mt-3">{tr('ui.unlockedOn', { date: formatUnlockDate(selected.unlockedDate) })}</p>
             )}
             <button onClick={() => setSelected(null)} className="mt-5 w-full py-2.5 rounded-xl bg-[#7C3AED] text-white text-xs font-bold whitespace-nowrap">{tr('ui.close')}</button>
           </div>

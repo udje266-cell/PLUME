@@ -347,5 +347,142 @@
       "hint": "Keep exploring, reading and interacting on PLUME.",
       "hintAuthor": "Keep creating and sharing your works on PLUME."
     }
+  },
+  "trophies": {
+    "tiers": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold"
+    },
+    "themes": {
+      "reading": "Reading",
+      "community": "Community",
+      "writing": "Writing",
+      "audience": "Audience",
+      "routine": "Consistency"
+    },
+    "ui": {
+      "title": "Trophies",
+      "subtitle": "Your reader and author collection",
+      "nearest": "Almost there",
+      "tiersReached": "{{reached}} / {{total}} tiers",
+      "locked": "Locked",
+      "completed": "Completed",
+      "nextTier": "Next tier: {{tier}}",
+      "progress": "{{value}} / {{target}}",
+      "empty": "Start reading or writing to earn your first trophies.",
+      "close": "Close",
+      "steps": "Tiers",
+      "tabReader": "Reader",
+      "tabAuthor": "Author",
+      "allDone": "Well done, every tier reached!"
+    },
+    "items": {
+      "firstPage": {
+        "title": "First page",
+        "desc": "Read your first chapter."
+      },
+      "pageEater": {
+        "title": "Page devourer",
+        "desc": "Read {{value}} chapters."
+      },
+      "theEnd": {
+        "title": "Until “The End”",
+        "desc_one": "Finish {{value}} story.",
+        "desc_other": "Finish {{value}} stories."
+      },
+      "genreExplorer": {
+        "title": "Genre explorer",
+        "desc": "Read stories from {{value}} different genres."
+      },
+      "critic": {
+        "title": "Armchair critic",
+        "desc_one": "Post {{value}} comment.",
+        "desc_other": "Post {{value}} comments."
+      },
+      "starSower": {
+        "title": "Star sower",
+        "desc": "Give {{value}} likes."
+      },
+      "collector": {
+        "title": "Collector",
+        "desc_one": "Add {{value}} story to your favorites.",
+        "desc_other": "Add {{value}} stories to your favorites."
+      },
+      "loyalReader": {
+        "title": "Loyal reader",
+        "desc_one": "Follow {{value}} author.",
+        "desc_other": "Follow {{value}} authors."
+      },
+      "regular": {
+        "title": "PLUME regular",
+        "desc": "Come back to read on {{value}} days."
+      },
+      "published": {
+        "title": "Published quill",
+        "desc_one": "Publish {{value}} chapter.",
+        "desc_other": "Publish {{value}} chapters."
+      },
+      "endlessInk": {
+        "title": "Endless ink",
+        "desc": "Write {{value}} words."
+      },
+      "worldBuilder": {
+        "title": "World builder",
+        "desc_one": "Create {{value}} story.",
+        "desc_other": "Create {{value}} stories."
+      },
+      "coverArt": {
+        "title": "Cover art",
+        "desc_one": "Add a cover to {{value}} story.",
+        "desc_other": "Add a cover to {{value}} stories."
+      },
+      "hook": {
+        "title": "Great hook",
+        "desc": "Write the summary of one of your stories."
+      },
+      "juggler": {
+        "title": "Many tales at once",
+        "desc": "Run {{value}} stories at the same time."
+      },
+      "readAgain": {
+        "title": "Read and reread",
+        "desc": "Reach {{value}} reads on your stories."
+      },
+      "heartsWon": {
+        "title": "Hearts won",
+        "desc": "Receive {{value}} likes."
+      },
+      "innerCircle": {
+        "title": "Inner circle",
+        "desc_one": "Gather {{value}} follower.",
+        "desc_other": "Gather {{value}} followers."
+      },
+      "debates": {
+        "title": "Lively debates",
+        "desc_one": "Receive {{value}} comment.",
+        "desc_other": "Receive {{value}} comments."
+      },
+      "carryingVoice": {
+        "title": "A voice that carries",
+        "desc": "Get reactions from {{value}} different readers."
+      },
+      "ritual": {
+        "title": "Writing ritual",
+        "desc": "Write on {{value}} days."
+      },
+      "streak": {
+        "title": "Relentless",
+        "desc": "Write {{value}} days in a row."
+      },
+      "dawn": {
+        "title": "Dawn quill",
+        "desc": "Write early in the morning ({{value}} times)."
+      },
+      "midnight": {
+        "title": "Midnight quill",
+        "desc": "Write late at night ({{value}} times)."
+      }
+    }
   }
 }

@@ -79,20 +79,15 @@ import type { SettingsSectionId, ThemeMode } from './settings/types';
 import {
 
   getUserStats,
-  INITIAL_STATS,
-  generateReaderAchievements,
-  generateAuthorAchievements,
-  countAndEvaluateCertification,
   realAuthorStats,
   statsWithRealAuthorData,
   type AuthorActivityStats,
-  getAchievementEnigma,
-  localizeAchievement,
   achievementTitleById,
-  formatUnlockDate,
-  UserStats,
-  Achievement
+  type UserStats,
 } from '../utils/achievements';
+import { computeTrophies, tierLabel, type TrophyTier } from '../utils/trophies';
+import TrophyBoard from './trophies/TrophyBoard';
+import TrophyMedal from './trophies/TrophyMedal';
 
 interface ProfileViewProps {
   currentUser: User;
@@ -747,36 +742,23 @@ const user = freshViewedUser || freshCurrentUser;
 
   const [storyToDelete, setStoryToDelete] = useState<Story | null>(null);
   const [showAllAchievements, setShowAllAchievements] = useState(false);
-  // Onglet par défaut selon le rôle : un Auteur ne voit que ses défis d'auteur,
-  // un Lecteur que ses défis de lecteur (les onglets sont aussi gatés par rôle).
-  const [achievementsTab, setAchievementsTab] = useState<'reader' | 'author'>(
-    currentUser.role === 'Auteur' ? 'author' : 'reader'
-  );
-  const [achievementsSearch, setAchievementsSearch] = useState('');
-  // Badge sélectionné pour afficher son énigme (clic sur n'importe quel trophée,
-  // y compris les badges cachés qui conservent leur apparence « ??? »).
-  const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
-
-  // Liste complète des accomplissements de l'utilisateur courant (pour résoudre
-  // les titres des trophées mis en vitrine et alimenter le sélecteur).
-  // Calculé une seule fois par changement d'entrée (et non à chaque rendu).
-  const myAchievementsByKind = useMemo(() => {
+  // Trophees a paliers de l'utilisateur courant (vitrine + liste complete).
+  // Calcules une seule fois par changement d'entree (et non a chaque rendu).
+  const myTrophies = useMemo(() => {
     const uStats = statsWithRealAuthorData(getUserStats(currentUser.id, currentUser.role, currentUser.username), realAuthorStats(stories, currentUser.id), authorActivity);
-    const ownerAllUnlocked = currentUser.role === 'Administrateur';
-    return {
-      reader: generateReaderAchievements(uStats, currentUser.id, ownerAllUnlocked),
-      author: generateAuthorAchievements(uStats, currentUser.id, ownerAllUnlocked),
-    };
-  }, [currentUser.id, currentUser.role, currentUser.username, stories, authorActivity]);
-  const myAchievementsList = useMemo(
-    () => [...myAchievementsByKind.reader, ...myAchievementsByKind.author],
-    [myAchievementsByKind],
-  );
-  // Dénominateurs des onglets dérivés du catalogue (et non codés en dur).
-  const readerAchievementCount = useMemo(() => generateReaderAchievements(INITIAL_STATS).length, []);
-  const authorAchievementCount = useMemo(() => generateAuthorAchievements(INITIAL_STATS).length, []);
-  // Titre FRANCAIS source : stocke dans le snapshot serveur de la vitrine.
-  const resolveAchTitle = (id: string | null) => (id ? (myAchievementsList.find((a) => a.id === id)?.title || id) : '');
+    return computeTrophies(uStats, currentUser.role === 'Administrateur');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser.id, currentUser.role, currentUser.username, stories, authorActivity, i18n.language]);
+  const unlockedTrophies = useMemo(() => myTrophies.filter((t) => t.tier !== null), [myTrophies]);
+  const trophyById = (id: string | null) => (id ? unlockedTrophies.find((t) => t.id === id) || null : null);
+  // Titre affiche (et stocke dans le snapshot serveur) : « Titre · Palier ».
+  const trophyDisplayTitle = (t: { title: string; tier: TrophyTier | null }) => (t.tier ? `${t.title} · ${tierLabel(t.tier)}` : t.title);
+  const resolveAchTitle = (id: string | null) => {
+    const t = trophyById(id);
+    return t ? trophyDisplayTitle(t) : (id || '');
+  };
+  // Titre d'un emplacement de vitrine recu du serveur (anciens succes : titre localise).
+  const showcaseSnapshotTitle = (snap: { id: string; title: string }) => (snap.id.startsWith('t_') ? snap.title : achievementTitleById(snap.id, snap.title));
 
   // Étagère à 3 trophées mis en avant sur le profil (choisis par l'utilisateur).
   // Source de vérité : le serveur (currentUser.showcase, visible par TOUS les
@@ -857,13 +839,12 @@ const user = freshViewedUser || freshCurrentUser;
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      if (selectedAchievement) setSelectedAchievement(null);
       else if (activeUserListModal) setActiveUserListModal(null);
       else if (showAllAchievements) setShowAllAchievements(false);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [selectedAchievement, activeUserListModal, showAllAchievements]);
+  }, [activeUserListModal, showAllAchievements]);
   // Création d'un mot de passe (comptes créés via Google, sans mot de passe).
   const [newPwd, setNewPwd] = useState('');
   const [newPwdConfirm, setNewPwdConfirm] = useState('');
@@ -2065,16 +2046,19 @@ const user = freshViewedUser || freshCurrentUser;
 
       <div className="grid grid-cols-3 gap-2" aria-label={tp('showcase.aria')}>
         {[0, 1, 2].map(slot => {
-          const snapshot = isOwnProfile && showcaseEnabled
-            ? myAchievementsList.find(a => a.id === showcase[slot] && a.isUnlocked)
-            : !isOwnProfile ? user.showcase?.[slot] : null;
-          const pickable = isOwnProfile && showcaseEnabled;
+          // Mon profil : je peux TOUJOURS choisir mes trophees (la confidentialite
+          // ne masque la vitrine qu'aux autres visiteurs).
+          const own = isOwnProfile ? trophyById(showcase[slot]) : null;
+          const theirs = !isOwnProfile ? user.showcase?.[slot] : null;
+          const snapshot = own || theirs;
+          const slotTitle = own ? trophyDisplayTitle(own) : theirs ? showcaseSnapshotTitle(theirs) : '';
+          const pickable = isOwnProfile;
           return <button key={slot} type="button" disabled={!pickable}
             // Mon profil : ouvre l'étagère (dans le volet replié) et le choix du trophée.
-            onClick={() => { if (!pickable) return; if (parcoursDetailsRef.current) parcoursDetailsRef.current.open = true; setPickerSlot(slot); }}
+            onClick={() => { if (pickable) setPickerSlot(slot); }}
             className={`rounded-md border-[1.5px] px-2 py-3 min-h-[64px] flex flex-col sm:flex-row items-center gap-1.5 text-center sm:text-start ${slot === 1 ? 'rotate-2' : slot === 0 ? '-rotate-2' : 'rotate-1'} ${pickable ? 'cursor-pointer active:scale-95 transition' : 'cursor-default'} ${snapshot ? 'border-[#ECE7F3] bg-[#EBE4FB] shadow-[0_2px_12px_rgba(124,58,237,0.08)]' : 'border-dashed border-[#CDBFAE] dark:border-[#3A2F27] bg-[#EFE6D6] dark:bg-[#14100D]'}`}>
-            <Trophy className={`w-5 h-5 shrink-0 ${snapshot ? 'text-[#241A14]' : 'text-[#8A7A68]'}`} />
-            <span className={`text-xs font-extrabold leading-snug ${snapshot ? 'text-[#241A14]' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>{snapshot ? achievementTitleById(snapshot.id, snapshot.title) : (isOwnProfile ? tp('showcase.pick') : tp('showcase.empty'))}</span>
+            {own?.tier ? <TrophyMedal tier={own.tier} size="sm" /> : <Trophy className={`w-5 h-5 shrink-0 ${snapshot ? 'text-[#241A14]' : 'text-[#8A7A68]'}`} />}
+            <span className={`text-xs font-extrabold leading-snug ${snapshot ? 'text-[#241A14]' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>{snapshot ? slotTitle : (isOwnProfile ? tp('showcase.pick') : tp('showcase.empty'))}</span>
           </button>;
         })}
       </div>
@@ -2098,123 +2082,44 @@ const user = freshViewedUser || freshCurrentUser;
         </div>
       )}
 
-      {/* ÉTAGÈRE À TROPHÉES : 3 succès mis en avant, choisis par l'utilisateur. */}
-      {isOwnProfile && showcaseEnabled && (() => {
-        const allAch = myAchievementsList;
-        const unlocked = allAch.filter((a) => a.isUnlocked);
-        const byId = (id: string | null) => (id ? allAch.find((a) => a.id === id) || null : null);
-
-        return (
-          <div className="p-4 rounded-2xl space-y-3 font-sans text-start bg-[#FAF8FD]/70 dark:bg-white/[0.03]">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center space-x-2 rtl:space-x-reverse">
-                <Trophy className="w-4 h-4 text-[#8656E6] shrink-0" />
-                <span className="font-bold text-[10px] uppercase tracking-wider text-[#3A2F27] dark:text-[#D7C9F7]">{tp('showcase.myTrophies')}</span>
+      {/* Choix d'un trophee pour un emplacement de la vitrine (parmi les
+          trophees obtenus). PORTAL : passe au-dessus de la barre du bas. */}
+      {isOwnProfile && pickerSlot !== null && createPortal(
+        <div className="fixed inset-0 z-[2147483000] bg-black/60 flex items-end sm:items-center justify-center p-3 sm:p-4" onClick={() => setPickerSlot(null)}>
+          <div role="dialog" aria-modal="true" aria-label={tp('showcase.chooseTitle')} className="w-full max-w-md bg-[#FAF8FD] dark:bg-[#14100D] rounded-3xl overflow-hidden flex flex-col max-h-[80vh]" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between p-4 pb-2 shrink-0">
+              <h3 className="font-serif font-bold text-xl tracking-[-0.02em]">{tp('showcase.chooseTitle')}</h3>
+              {showcase[pickerSlot] && (
+                <button type="button" onClick={() => setShowcaseSlot(pickerSlot, null)} className="text-red-500 text-xs font-bold min-h-[40px] px-2">{tp('showcase.remove')}</button>
+              )}
+            </div>
+            {unlockedTrophies.length === 0 ? (
+              <p className="text-sm text-[#8A7A6A] py-8 px-4 text-center">{tp('showcase.noneUnlocked')}</p>
+            ) : (
+              <div className="grid grid-cols-1 gap-1.5 overflow-y-auto px-4 pt-1" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
+                {unlockedTrophies.map((tr) => {
+                  const taken = showcase.includes(tr.id) && showcase[pickerSlot] !== tr.id;
+                  return (
+                    <button
+                      key={tr.id}
+                      type="button"
+                      disabled={taken}
+                      onClick={() => setShowcaseSlot(pickerSlot, tr.id)}
+                      className={`flex items-center gap-3 p-2.5 rounded-xl text-start shrink-0 ${taken ? 'opacity-40' : 'hover:bg-[#8656E6]/10 active:bg-[#8656E6]/15'} ${showcase[pickerSlot] === tr.id ? 'bg-[#EBE4FB] dark:bg-[#1E1814]' : ''}`}
+                    >
+                      <TrophyMedal tier={tr.tier} size="sm" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[13px] font-bold text-[#14100D] dark:text-white truncate">{trophyDisplayTitle(tr)}</span>
+                        <span className="block text-[11px] text-[#8A7A6A] truncate">{tr.desc}</span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-              {isOwnProfile && <span className="text-[9px] text-[#8A7A6A]">{tp('showcase.tapToPick')}</span>}
-            </div>
-
-            {/* Étagère à 3 emplacements */}
-            <div className="grid grid-cols-3 gap-2">
-              {[0, 1, 2].map((slot) => {
-                const ach = byId(showcase[slot]);
-                return (
-                  <button
-                    key={slot}
-                    type="button"
-                    disabled={!isOwnProfile}
-                    onClick={() => isOwnProfile && setPickerSlot(slot)}
-                    className={`relative aspect-square rounded-2xl border flex flex-col items-center justify-center p-2 text-center transition ${
-                      ach
-                        ? 'border-[#9B78EA]/50 bg-[#9B78EA]/15'
-                        : 'border-dashed border-[#D7C9F7] dark:border-[#3A2F27] bg-[#FAF8FD] dark:bg-[#1E1814]/40'
-                    } ${isOwnProfile ? 'active:scale-95' : ''}`}
-                  >
-                    {ach ? (
-                      <>
-                        <Trophy className="w-6 h-6 text-[#8656E6] mb-1" />
-                        <span className="text-[9px] font-black text-[#1E1814] dark:text-[#F5F2FD] leading-tight line-clamp-2">{achievementTitleById(ach.id, ach.title)}</span>
-                      </>
-                    ) : (
-                      <span className="text-2xl text-[#D7C9F7] dark:text-[#3A2F27] font-black">+</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Sélecteur de trophée (parmi les succès débloqués). Rendu via un
-                PORTAL pour passer AU-DESSUS de la barre de navigation du bas
-                (sinon les derniers trophées passaient dessous et n'étaient pas
-                cliquables → la sélection ne se sauvegardait pas). */}
-            {pickerSlot !== null && createPortal(
-              <div className="fixed inset-0 z-[2147483000] bg-black/60 flex items-end sm:items-center justify-center p-3 sm:p-4" onClick={() => setPickerSlot(null)}>
-                <div className="w-full max-w-md bg-[#FAF8FD] dark:bg-[#14100D] rounded-3xl overflow-hidden flex flex-col max-h-[80vh] shadow-[0_2px_10px_rgba(124,58,237,0.10)]" onClick={(e) => e.stopPropagation()}>
-                  <div className="flex items-center justify-between p-4 pb-2 shrink-0">
-                    <h3 className="font-serif font-bold text-xl tracking-[-0.02em]">{tp('showcase.chooseTitle')}</h3>
-                    {showcase[pickerSlot] && (
-                      <button onClick={() => setShowcaseSlot(pickerSlot, null)} className="text-red-500 text-xs font-bold">{tp('showcase.remove')}</button>
-                    )}
-                  </div>
-                  {unlocked.length === 0 ? (
-                    <p className="text-sm text-[#8A7A6A] py-8 px-4 text-center">{tp('showcase.noneUnlocked')}</p>
-                  ) : (
-                    <div className="grid grid-cols-1 gap-1.5 overflow-y-auto px-4 pt-1" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
-                      {unlocked.map((a) => (
-                        <button
-                          key={a.id}
-                          onClick={() => setShowcaseSlot(pickerSlot, a.id)}
-                          className="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-[#8656E6]/10 active:bg-[#8656E6]/15 text-start shrink-0"
-                        >
-                          <Trophy className="w-4 h-4 text-[#8656E6] shrink-0" />
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-xs font-black text-[#14100D] dark:text-white truncate">{localizeAchievement(a).title}</span>
-                            <span className="block text-[10px] text-[#8A7A6A] truncate">{localizeAchievement(a).realDesc}</span>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>,
-              document.body,
             )}
           </div>
-        );
-      })()}
-
-      {/* Vitrine de trophées d'un AUTRE utilisateur (lecture seule, snapshots serveur). */}
-      {!isOwnProfile && Array.isArray(user.showcase) && user.showcase.length > 0 && (
-        <div className="p-4 rounded-2xl space-y-3 font-sans text-start bg-[#FAF8FD]/70 dark:bg-white/[0.03]">
-          <div className="flex items-center space-x-2 rtl:space-x-reverse">
-            <Trophy className="w-4 h-4 text-[#8656E6] shrink-0" />
-            <span className="font-bold text-[10px] uppercase tracking-wider text-[#3A2F27] dark:text-[#D7C9F7]">{tp('showcase.theirTrophies')}</span>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {[0, 1, 2].map((slot) => {
-              const ach = user.showcase?.[slot];
-              return (
-                <div
-                  key={slot}
-                  className={`relative aspect-square rounded-2xl border flex flex-col items-center justify-center p-2 text-center ${
-                    ach
-                      ? 'border-[#9B78EA]/50 bg-[#9B78EA]/15'
-                      : 'border-dashed border-[#D7C9F7] dark:border-[#3A2F27] bg-[#FAF8FD] dark:bg-[#1E1814]/40'
-                  }`}
-                >
-                  {ach ? (
-                    <>
-                      <Trophy className="w-6 h-6 text-[#8656E6] mb-1" />
-                      <span className="text-[9px] font-black text-[#1E1814] dark:text-[#F5F2FD] leading-tight line-clamp-2">{achievementTitleById(ach.id, ach.title)}</span>
-                    </>
-                  ) : (
-                    <span className="text-2xl text-[#D7C9F7] dark:text-[#3A2F27] font-black">·</span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
         {/* LIVRES LUS ET LIVRES ÉCRITS DISPLAY */}
@@ -2975,551 +2880,24 @@ const user = freshViewedUser || freshCurrentUser;
         </div>
       )}
 
-      {/* 9. DETAILED ACCOMPLISHMENTS VIEW OVERLAY */}
-      {showAllAchievements && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in font-sans"
-          onClick={() => { setShowAllAchievements(false); setAchievementsSearch(''); }}
-        >
-          <div
-            role="dialog" aria-modal="true" aria-label={tp('showcase.myTrophies')} onKeyDown={event => { if (event.key === 'Escape') setShowAllAchievements(false); }}
-            className="bg-[#FAF8FD] dark:bg-[#14100D] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-3xl max-w-2xl w-full p-6 shadow-[0_2px_10px_rgba(124,58,237,0.10)] relative flex flex-col max-h-[90vh]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={() => {
-                setShowAllAchievements(false);
-                setAchievementsSearch('');
-              }}
-              className="absolute top-5 end-5 text-[#8A7A6A] hover:text-[#4A3B2F] dark:hover:text-[#ECE7F3] text-lg transition font-black cursor-pointer focus:outline-none"
-              title={tp('common:close')} aria-label={tp('trophies.closeAria')}
-            >
-              ✕
-            </button>
-
-            {/* Header section with Trophy logo */}
-            <div className="flex items-start space-x-3 rtl:space-x-reverse pb-4 border-b border-[#ECE7F3] dark:border-[#3A2F27]">
-              <div className="p-3 bg-[#8656E6]/10 text-[#7C3AED] dark:text-[#9B78EA] rounded-2xl shrink-0">
-                <Trophy className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="font-serif font-black text-lg text-[#14100D] dark:text-[#FAF8FD] leading-tight">
-                  {tp('showcase.myTrophies')}
-                </h3>
-                <p className="text-[11px] text-[#6B5A48] dark:text-[#8A7A6A] leading-snug mt-1">
-                  {tp('trophies.intro')}
-                </p>
-              </div>
+      {/* 9. TOUS MES TROPHEES (paliers bronze / argent / or) */}
+      {showAllAchievements && createPortal(
+        <div className="fixed inset-0 z-[2147482000] flex items-end sm:items-center justify-center sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in font-sans" onClick={() => setShowAllAchievements(false)}>
+          <div role="dialog" aria-modal="true" aria-label={tp('showcase.myTrophies')} onClick={(e) => e.stopPropagation()}
+            className="bg-[#FAF8FD] dark:bg-[#14100D] w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl flex flex-col max-h-[92vh]">
+            <div className="flex items-center justify-between px-5 pt-5 pb-3 shrink-0">
+              <h2 className="font-serif text-2xl font-bold text-[#241A14] dark:text-[#FAF8FD]">{tp('showcase.myTrophies')}</h2>
+              <button type="button" onClick={() => setShowAllAchievements(false)} aria-label={tp('common:close')} className="w-10 h-10 rounded-full flex items-center justify-center text-[#6B5A48] hover:bg-[#EBE4FB]">✕</button>
             </div>
-
-            {/* Subtabs navigation & Search */}
-            <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[#ECE7F3] dark:border-[#3A2F27]">
-              <div className="flex bg-[#F5F2FD] dark:bg-[#1E1814] p-1 rounded-xl text-[10px] font-bold self-start sm:self-auto uppercase tracking-wide">
-                {currentUser.role !== 'Auteur' && (
-                  <button
-                    onClick={() => {
-                      setAchievementsTab('reader');
-                      setAchievementsSearch('');
-                    }}
-                    className={`px-3 py-1.5 rounded-lg transition-all focus:outline-none cursor-pointer ${
-                      achievementsTab === 'reader'
-                        ? 'bg-[#6A2FCF] text-white shadow-xs'
-                        : 'text-[#6B5A48] hover:text-[#1E1814] dark:hover:text-[#D7C9F7]'
-                    }`}
-                  >
-                    {tp('trophies.tabReader', { count: readerAchievementCount })}
-                  </button>
-                )}
-                {currentUser.role !== 'Lecteur' && (
-                  <button
-                    onClick={() => {
-                      setAchievementsTab('author');
-                      setAchievementsSearch('');
-                    }}
-                    className={`px-3 py-1.5 rounded-lg transition-all focus:outline-none cursor-pointer ${
-                      achievementsTab === 'author'
-                        ? 'bg-[#6A2FCF] text-white shadow-xs'
-                        : 'text-[#6B5A48] hover:text-[#1E1814] dark:hover:text-[#D7C9F7]'
-                    }`}
-                  >
-                    {tp('trophies.tabAuthor', { count: authorAchievementCount })}
-                  </button>
-                )}
-              </div>
-
-              {/* Simple search bar (only for search filters on list tabs) */}
-              {(
-                <div className="relative w-full sm:w-48">
-                  <input
-                    type="text"
-                    placeholder={tp('trophies.search')}
-                    value={achievementsSearch}
-                    onChange={(e) => setAchievementsSearch(e.target.value)}
-                    className="w-full ps-7 pe-3 py-1.5 bg-[#F5F2FD] dark:bg-[#14100D] border border-[#ECE7F3]/50 dark:border-[#3A2F27]/80 rounded-xl text-xs text-[#1E1814] dark:text-[#ECE7F3] placeholder-[#8A7A6A] focus:outline-none focus:border-[#8656E6]"
-                  />
-                  <div className="absolute start-2.5 top-2.5 text-[#8A7A6A]">
-                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Main Interactive Content container */}
-            <div className="flex-1 overflow-y-auto py-4 space-y-4 pe-1 min-h-[250px]">
-              
-
-              {(() => {
-                const isReaderMode = achievementsTab === 'reader';
-                const list = (isReaderMode ? myAchievementsByKind.reader : myAchievementsByKind.author).map(localizeAchievement);
-                
-                const unlockedList = list.filter(a => a.isUnlocked);
-                const pct = list.length ? Math.round((unlockedList.length / list.length) * 100) : 0;
-                const remainingCount = list.length - unlockedList.length;
-
-                // Automatic certification threshold checks
-                const requiredToCertify = isReaderMode ? 100 : 80;
-                // En mode auteur, le statut « certifié » suit le badge serveur
-                // (source de vérité), pas le seuil calculé localement.
-                const isCertified = isReaderMode ? unlockedList.length >= requiredToCertify : currentUser.isVerified;
-
-                // Calculate rarity distributions
-                const countByRarity = (r: 'commun' | 'rare' | 'epic' | 'mythic') => {
-                  const sublist = list.filter(a => a.rarity === r);
-                  const total = sublist.length;
-                  const unlocked = sublist.filter(a => a.isUnlocked).length;
-                  const percent = total ? Math.round((unlocked / total) * 100) : 0;
-                  return { unlocked, total, percent };
-                };
-
-                const communStats = countByRarity('commun');
-                const rareStats = countByRarity('rare');
-                const epicStats = countByRarity('epic');
-                const mythicStats = countByRarity('mythic');
-
-                // Get recently obtained trophies
-                const recentTrophies = [...unlockedList].reverse().slice(0, 3);
-
-                // apply filter search. On MASQUE désormais TOUS les succès NON
-                // obtenus (compteur global toujours visible en tête via
-                // unlockedList.length / list.length). Seuls les débloqués
-                // s'affichent, avec ou sans recherche.
-                const query = achievementsSearch.toLowerCase().trim();
-                const filteredList = unlockedList.filter(ach => {
-                  if (!query) return true;
-                  return ach.title.toLowerCase().includes(query) || ach.realDesc.toLowerCase().includes(query);
-                });
-
-                return (
-                  <div className="space-y-4 text-start">
-                    {/* Dashboard Metrics Header */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {/* Percent and quick check */}
-                      <div className="p-4 bg-[#FAF8FD] dark:bg-[#1E1814] rounded-3xl border border-[#ECE7F3]/50 dark:border-[#3A2F27] flex items-center justify-between">
-                        <div className="space-y-1">
-                          <span className="text-[10px] uppercase tracking-wider font-extrabold text-[#8A7A6A]">{tp('trophies.globalProgress')}</span>
-                          <div className="flex items-baseline space-x-1 rtl:space-x-reverse">
-                            <span className="text-3xl font-serif font-black text-black dark:text-white leading-none">{pct}%</span>
-                            <span className="text-xs text-[#8656E6] font-mono font-bold">({unlockedList.length} / {list.length})</span>
-                          </div>
-                          <p className="text-[10px] text-[#6B5A48]">
-                            {tp('trophies.earnedRemaining', { earned: unlockedList.length, remaining: remainingCount })}
-                          </p>
-                        </div>
-                        {/* Circle progress overlay */}
-                        <div className="relative w-14 h-14 shrink-0 flex items-center justify-center font-mono text-xs font-black text-[#7C3AED] dark:text-[#9B78EA] bg-[#8656E6]/5 rounded-full border border-[#8656E6]/10">
-                          {pct}%
-                        </div>
-                      </div>
-
-                      {/* Certification and Badge style */}
-                      <div className="p-4 bg-[#FAF8FD] dark:bg-[#1E1814] rounded-3xl border border-[#ECE7F3]/50 dark:border-[#3A2F27] flex flex-col justify-center">
-                        {isReaderMode ? (
-                          <div className="space-y-1">
-                            <span className="text-xs font-serif font-black text-[#7C3AED] dark:text-[#9B78EA] flex items-center">
-                              {tp('trophies.readingTitle')}
-                            </span>
-                            <p className="text-[10px] text-[#6B5A48] leading-snug">
-                              {tp('trophies.readingText')}
-                            </p>
-                          </div>
-                        ) : isCertified ? (
-                          <div className="space-y-1">
-                            <span className="text-xs font-serif font-black text-[#7C3AED] dark:text-[#9B78EA] flex items-center">
-                              {tp('trophies.certified')}
-                            </span>
-                            <p className="text-[10px] text-[#6B5A48] leading-snug">
-                              {tp('trophies.certifiedText')}
-                            </p>
-                          </div>
-                        ) : (
-                          <div className="space-y-1">
-                            <span className="text-xs font-serif font-black text-[#8A7A6A] flex items-center">
-                              {tp('trophies.notCertified')}
-                            </span>
-                            <p className="text-[10px] text-[#6B5A48] leading-snug">
-                              {tp('trophies.required', { required: requiredToCertify, left: Math.max(0, requiredToCertify - unlockedList.length) })}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Rarity distribution panel */}
-                    <div className="p-4 bg-[#FAF8FD] dark:bg-[#1E1814] rounded-3xl border border-[#ECE7F3]/50 dark:border-[#5626A8]/15 space-y-3">
-                      <span className="text-[10px] font-bold text-[#6B5A48] dark:text-[#8A7A6A] uppercase tracking-widest block border-b border-[#ECE7F3] dark:border-[#3A2F27] pb-1">
-                        {tp('trophies.byRarity')}
-                      </span>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <div className="p-2.5 bg-[#F5F2FD] dark:bg-[#14100D] rounded-2xl border border-[#ECE7F3]/50 dark:border-[#5626A8]/15 text-center">
-                          <span className="text-[8.5px] uppercase font-bold text-[#8A7A6A] dark:text-[#6B5A48]">{tp('trophies.commonShare')}</span>
-                          <div className="text-xs font-mono font-black text-[#1E1814] dark:text-[#F5F2FD] mt-1">
-                            {communStats.unlocked} / {communStats.total}
-                          </div>
-                          <span className="text-[8.5px] font-mono text-[#8656E6]/90">({communStats.percent}%)</span>
-                        </div>
-                        <div className="p-2.5 bg-[#8656E6]/5 rounded-2xl border border-[#8656E6]/10 text-center">
-                          <span className="text-[8.5px] uppercase font-bold text-[#9B78EA]">{tp('achievements:rarity.rare')}</span>
-                          <div className="text-xs font-mono font-black text-[#7C3AED] dark:text-[#9B78EA] mt-1">
-                            {rareStats.unlocked} / {rareStats.total}
-                          </div>
-                          <span className="text-[8.5px] font-mono text-[#8656E6]/90">({rareStats.percent}%)</span>
-                        </div>
-                        <div className="p-2.5 bg-[#6A2FCF]/10 rounded-2xl border border-[#6A2FCF]/20 text-center">
-                          <span className="text-[8.5px] uppercase font-bold text-[#B9A2F1]">{tp('achievements:rarity.epic')}</span>
-                          <div className="text-xs font-mono font-black text-[#8656E6] dark:text-[#D7C9F7] mt-1">
-                            {epicStats.unlocked} / {epicStats.total}
-                          </div>
-                          <span className="text-[8.5px] font-mono text-[#8656E6]/90">({epicStats.percent}%)</span>
-                        </div>
-                        <div className="p-2.5 bg-black rounded-2xl border border-[#8656E6]/30 text-center">
-                          <span className="text-[8.5px] uppercase font-extrabold text-white">{tp('achievements:rarity.mythic')}</span>
-                          <div className="text-xs font-mono font-black text-[#8656E6] dark:text-[#9B78EA] mt-1 animate-pulse">
-                            {mythicStats.unlocked} / {mythicStats.total}
-                          </div>
-                          <span className="text-[8.5px] font-mono text-[#8656E6]">({mythicStats.percent}%)</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Recently obtained achievements (Derniers Trophées obtenus) */}
-                    {recentTrophies.length > 0 && (
-                      <div className="p-4 bg-[#FAF8FD] dark:bg-[#1E1814] rounded-3xl border border-[#ECE7F3]/40 dark:border-[#5626A8]/15 space-y-2">
-                        <span className="text-[10px] font-bold text-[#8A7A6A] uppercase tracking-wider block">
-                          {tp('trophies.recent')}
-                        </span>
-                        <div className="flex flex-col sm:flex-row gap-2">
-                          {recentTrophies.map(t => {
-                            let rarityBadge = tp('achievements:rarity.commun');
-                            let cardStyle = "bg-[#F5F2FD] dark:bg-[#14100D] text-[#6B5A48] dark:text-[#6B5A48] border-[#ECE7F3] dark:border-[#5626A8]/15";
-                            if (t.rarity === 'rare') {
-                              rarityBadge = tp('achievements:rarity.rare');
-                              cardStyle = "bg-[#8656E6]/5 text-[#7C3AED] dark:text-[#9B78EA] border-[#8656E6]/10";
-                            } else if (t.rarity === 'epic') {
-                              rarityBadge = tp('achievements:rarity.epic');
-                              cardStyle = "bg-[#7C3AED] text-white border-[#7C3AED]";
-                            } else if (t.rarity === 'mythic') {
-                              rarityBadge = tp('achievements:rarity.mythic');
-                              cardStyle = "bg-black text-[#9B78EA] border-[#8656E6]/45 shadow-sm";
-                            }
-                            
-                            return (
-                              <div key={t.id} className={`flex-1 p-2.5 rounded-2xl border flex items-center justify-between text-xs font-sans ${cardStyle}`}>
-                                <div className="space-y-0.5 min-w-0">
-                                  <div className="flex items-center space-x-1.5 rtl:space-x-reverse min-w-0">
-                                    <span className="font-serif font-black truncate">{t.title}</span>
-                                    <span className="text-[7.5px] uppercase font-bold shrink-0 opacity-80">{rarityBadge}</span>
-                                  </div>
-                                  <p className="text-[8.5px] opacity-75 truncate">{t.realDesc}</p>
-                                </div>
-                                <span className="px-1.5 py-0.5 rounded-md bg-black/10 dark:bg-white/10 shrink-0 ms-1" aria-hidden="true">
-                                  <Trophy className="w-3 h-3" />
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Results count indicator */}
-                    {query && (
-                      <p className="text-[10px] text-[#8A7A6A] ps-1">
-                        {tp('trophies.searchResults', { query: achievementsSearch, count: filteredList.length })}
-                      </p>
-                    )}
-
-                    {/* Grille de trophées et d'accomplissements */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                      {filteredList.map((ach) => {
-                        const isUnlocked = ach.isUnlocked;
-                        const isSimple = ach.difficulty === 'facile';
-                        
-                        // If easy & Locked: it is a hidden/mysterious achievement!
-                        // Reste caché (« ??? ») mais devient cliquable pour révéler son énigme.
-                        if (isSimple && !isUnlocked) {
-                          return (
-                            <button
-                              type="button"
-                              key={ach.id}
-                              onClick={() => setSelectedAchievement(ach)}
-                              title={tp('trophies.revealRiddle')}
-                              className="p-3 rounded-2xl bg-[#FAF8FD]/70 dark:bg-[#1E1814] border border-dashed border-[#ECE7F3] dark:border-[#5626A8]/15 opacity-70 hover:opacity-100 hover:border-[#9B78EA]/40 flex items-center space-x-3 rtl:space-x-reverse text-start font-sans transition-all duration-300 cursor-pointer w-full"
-                            >
-                              <div className="p-2.5 bg-[#ECE7F3] dark:bg-[#14100D] text-[#6B5A48] dark:text-[#6B5A48] rounded-2xl shrink-0 border border-[#ECE7F3]/20">
-                                <Lock className="w-4 h-4 text-[#8A7A6A]" />
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center justify-between">
-                                  <span className="text-xs font-serif font-black text-[#8A7A6A] tracking-wide">???</span>
-                                  <span className="text-[7.5px] bg-[#F5F2FD] dark:bg-[#14100D] text-[#8A7A6A] px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">{tp('achievements:rarity.commun')}</span>
-                                </div>
-                                <p className="text-[9.5px] text-[#8656E6] dark:text-[#9B78EA] leading-normal mt-0.5 flex items-center gap-1">
-                                  <KeyRound className="w-2.5 h-2.5 shrink-0" />
-                                  {tp('trophies.riddleToFind')}
-                                </p>
-                              </div>
-                            </button>
-                          );
-                        }
-
-                        // If difficult & Locked: shown as mysterious but name/presence is revealed!
-                        if (!isSimple && !isUnlocked) {
-                          let rarityBadge = tp('achievements:rarity.rare');
-                          let colorStyle = "bg-[#8656E6]/5 text-[#7C3AED] dark:text-[#9B78EA] border-[#8656E6]/10";
-                          if (ach.rarity === 'epic') {
-                            rarityBadge = tp('achievements:rarity.epic');
-                            colorStyle = "bg-[#6A2FCF]/5 text-[#8656E6] border-[#6A2FCF]/10";
-                          } else if (ach.rarity === 'mythic') {
-                            rarityBadge = tp('achievements:rarity.mythic');
-                            colorStyle = "bg-black/35 text-white border-[#8656E6]/20 shadow-xs";
-                          }
-
-                          return (
-                            <button
-                              type="button"
-                              key={ach.id}
-                              onClick={() => setSelectedAchievement(ach)}
-                              title={tp('trophies.revealRiddle')}
-                              className={`p-3 rounded-2xl border flex items-center space-x-3 rtl:space-x-reverse text-start font-sans transition-all duration-300 hover:scale-[1.01] cursor-pointer w-full ${colorStyle}`}
-                            >
-                              <div className="p-2.5 bg-[#8656E6]/10 rounded-2xl shrink-0">
-                                <Lock className="w-4 h-4" />
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center justify-between">
-                                  <span className="text-xs font-serif font-black tracking-wide line-clamp-1">{ach.title}</span>
-                                  <span className="text-[7.5px] bg-black/10 dark:bg-white/10 px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">{rarityBadge}</span>
-                                </div>
-                                <p className="text-[9.5px] leading-normal mt-0.5 opacity-90 italic pe-2 flex items-center gap-1">
-                                  <KeyRound className="w-2.5 h-2.5 shrink-0" />
-                                  {tp('trophies.riddleToFind')}
-                                </p>
-                              </div>
-                            </button>
-                          );
-                        }
-
-                        // Unlocked achievements: Full detailed gorgeous layout!
-                        let rarityBadge = tp('achievements:rarity.commun');
-                        let cardStyle = "bg-[#FAF8FD] dark:bg-[#1E1814] border-[#D7C9F7] dark:border-[#5626A8]/15 text-[#14100D] dark:text-[#F5F2FD]";
-                        let glowClass = "";
-                        let iconClass = "bg-[#ECE7F3] text-[#3A2F27] dark:bg-[#1E1814] dark:text-[#D7C9F7]";
-
-                        if (ach.rarity === 'rare') {
-                          rarityBadge = tp('achievements:rarity.rare');
-                          cardStyle = "bg-[#8656E6]/5 border-[#8656E6]/20 dark:bg-[#5626A8]/10 text-[#14100D] dark:text-[#FAF8FD]";
-                          iconClass = "bg-[#8656E6]/15 text-[#7C3AED] dark:text-[#B9A2F1]";
-                        } else if (ach.rarity === 'epic') {
-                          rarityBadge = tp('achievements:rarity.epic');
-                          cardStyle = "bg-[#5626A8] text-white border-[#6A2FCF]";
-                          glowClass = "shadow-[0_2px_10px_rgba(124,58,237,0.10)] shadow-[#5626A8]/25";
-                          iconClass = "bg-[#7C3AED] text-white";
-                        } else if (ach.rarity === 'mythic') {
-                          rarityBadge = tp('achievements:rarity.mythic');
-                          cardStyle = "bg-black text-white border-[#8656E6]/40 relative overflow-hidden";
-                          glowClass = "shadow-[0_2px_10px_rgba(124,58,237,0.10)] shadow-[#5626A8]/50 border-s-4 border-s-purple-500";
-                          iconClass = "bg-[#8656E6] text-white animate-pulse";
-                        }
-
-                        return (
-                          <button
-                            type="button"
-                            key={ach.id}
-                            onClick={() => setSelectedAchievement(ach)}
-                            title={tp('trophies.seeDetail')}
-                            className={`p-3 rounded-2xl border flex items-center space-x-3 rtl:space-x-reverse text-start font-sans transition hover:scale-[1.01] duration-150 cursor-pointer w-full ${cardStyle} ${glowClass}`}
-                          >
-                            <div className={`p-2.5 rounded-2xl shrink-0 shadow-xs ${iconClass}`}>
-                              {achievementsTab === 'author' ? <PenTool className="w-4 h-4" /> : <BookOpen className="w-4 h-4" />}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-1">
-                                <span className="text-xs font-serif font-black tracking-wide leading-none">{ach.title}</span>
-                                <span className={`text-[7px] font-mono font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider shrink-0 bg-black/10 text-[#3A2F27] dark:text-[#D7C9F7] border border-black/10`}>
-                                  {rarityBadge}
-                                </span>
-                              </div>
-                              <p className="text-[9.5px] leading-relaxed mt-1 opacity-90">{ach.realDesc}</p>
-                              {ach.unlockedDate && (
-                                <p className="text-[8.5px] text-[#8A7A6A] font-mono mt-0.5">
-                                  {tp('trophies.earnedOn', { date: formatUnlockDate(ach.unlockedDate) })}
-                                </p>
-                              )}
-                            </div>
-                          </button>
-                        );
-                      })}
-
-                      {filteredList.length === 0 && (
-                        <div className="col-span-2 py-8 text-center text-[#8A7A6A] text-xs">
-                          {tp('trophies.noMatch')}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
-
-            </div>
-
-            {/* CONFIDENTIAL ADMINISTRATOR FLAG SECTION */}
-            {(() => {
-              const isAdminView = currentUser.role === 'Administrateur';
-              if (!isAdminView) return null;
-
-              return (
-                <div className="mt-4 p-4 bg-[#5626A8]/20 border border-[#8656E6]/25 rounded-2xl space-y-2 text-start">
-                  <div className="flex items-center space-x-1.5 rtl:space-x-reverse text-[#9B78EA] dark:text-[#B9A2F1] font-bold text-xs uppercase tracking-wider">
-                    <Award className="w-4 h-4 text-[#9B78EA]" />
-                    <span>{tp('trophies.adminTitle')}</span>
-                  </div>
-                  <div className="text-[10.5px] text-[#D7C9F7] space-y-1 leading-normal">
-                    <p>
-                      <Trans t={tp} i18nKey="trophies.adminAnalyzed" values={{ name: currentUser.username, role: displayRole(currentUser.role) }} components={{ b: <strong className="text-white font-black" /> }} />
-                    </p>
-                    <p>
-                      {tp('trophies.adminCompliance')}{' '}
-                      {currentUser.isVerified ? (
-                        <span className="text-[#9B78EA] font-bold bg-[#9B78EA]/10 px-2 py-0.5 rounded-full text-[9px] uppercase border border-[#8656E6]/20">
-                          {tp('trophies.adminCertified')}
-                        </span>
-                      ) : currentUser.role === 'Auteur' ? (
-                        <span className="text-[#8A7A6A] font-bold bg-black/40 px-2 py-0.5 rounded-full text-[9px] uppercase border border-[#5626A8]/20">
-                          {tp('trophies.adminNotCertified')}
-                        </span>
-                      ) : (
-                        <span className="text-[#8A7A6A] font-bold bg-black/40 px-2 py-0.5 rounded-full text-[9px] uppercase border border-[#5626A8]/20">
-                          {tp('trophies.adminNotApplicable')}
-                        </span>
-                      )}
-                    </p>
-                    {currentUser.role === 'Auteur' && (
-                      <p className="text-[#9B78EA] text-[10px] bg-[#5626A8]/20 p-2 rounded-lg border border-[#5626A8]/25 mt-1">
-                        {tp('trophies.adminNote')}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              );
-            })()}
-
-            {/* Bottom Actions footer */}
-            <div className="mt-5 pt-3 border-t border-[#ECE7F3] dark:border-[#3A2F27] flex items-center justify-end font-sans">
-              <button
-                onClick={() => {
-                  setShowAllAchievements(false);
-                  setAchievementsSearch('');
-                }}
-                className="min-h-[44px] px-5 rounded-xl text-xs font-black uppercase tracking-wider whitespace-nowrap transition cursor-pointer text-center bg-[#7C3AED] hover:bg-[#5626A8] text-white"
-              >
-                {tp('common:close')}
-              </button>
+            <div className="overflow-y-auto px-5 text-start" style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}>
+              <TrophyBoard trophies={myTrophies} defaultCategory={currentUser.role === 'Auteur' ? 'author' : 'reader'} />
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {/* 9bis. ÉNIGME D'UN BADGE (clic sur n'importe quel trophée) */}
-      {selectedAchievement && (() => {
-        const ach = selectedAchievement;
-        const enigma = getAchievementEnigma(ach);
-        const isUnlocked = ach.isUnlocked;
-        const isHidden = ach.difficulty === 'facile' && !isUnlocked; // badge caché
-        const rarityLabel = tp(`achievements:rarity.${ach.rarity}`);
-        // Pour un badge caché, on n'affiche jamais son vrai titre.
-        const displayTitle = isUnlocked || ach.difficulty === 'difficile' ? ach.title : tp('enigma.mysteryBadge');
-
-        return (
-          <div
-            className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in font-sans"
-            onClick={() => setSelectedAchievement(null)}
-          >
-            <div
-              className="bg-white dark:bg-[#15151F] border border-[#ECE7F3] dark:border-[#3A2F27] rounded-3xl max-w-sm w-full p-6 shadow-[0_2px_10px_rgba(124,58,237,0.10)] relative text-start"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedAchievement(null)}
-                className="absolute top-0 end-1 p-1.5 rounded-full text-[#8A7A6A] hover:text-[#7C3AED] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814] transition"
-                title={tp('common:close')}
-                aria-label={tp('common:close')}
-              >
-                <X className="w-4 h-4" />
-              </button>
-
-              <div className="flex items-center gap-2.5 mb-3">
-                <div className={`p-2.5 rounded-2xl shrink-0 ${isUnlocked ? 'bg-[#7C3AED] text-white' : 'bg-[#8656E6]/10 text-[#7C3AED] dark:text-[#9B78EA]'}`}>
-                  {isUnlocked ? <Trophy className="w-5 h-5" /> : <KeyRound className="w-5 h-5" />}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[10px] uppercase tracking-widest font-black text-[#8656E6]">
-                    {isUnlocked ? tp('enigma.unlocked') : tp('enigma.title')}
-                  </p>
-                  <h3 className="text-sm font-serif font-black text-[#14100D] dark:text-white leading-tight line-clamp-2">
-                    {displayTitle}
-                  </h3>
-                </div>
-              </div>
-
-              <span className="inline-block text-[8px] bg-[#8656E6]/10 text-[#7C3AED] dark:text-[#B9A2F1] px-2 py-0.5 rounded-full font-black uppercase tracking-wider mb-3">
-                {`${rarityLabel}${isHidden ? tp('enigma.hidden') : ''}`}
-              </span>
-
-              {isUnlocked ? (
-                <div className="space-y-2">
-                  <p className="text-xs text-[#3A2F27] dark:text-[#ECE7F3] leading-relaxed">{ach.realDesc}</p>
-                  {ach.unlockedDate && (
-                    <p className="text-[10px] text-[#8A7A6A] font-mono">{tp('trophies.earnedOn', { date: formatUnlockDate(ach.unlockedDate) })}</p>
-                  )}
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {/* L'énigme : citation poétique */}
-                  <blockquote className="text-[13px] font-serif italic text-[#1E1814] dark:text-[#F5F2FD] leading-relaxed border-s-2 border-[#8656E6]/50 ps-3">
-                    {enigma.riddle}
-                  </blockquote>
-                  {/* L'indice d'action qui aide à progresser */}
-                  <div className="flex items-start gap-2 bg-[#8656E6]/5 border border-[#8656E6]/15 rounded-xl p-3">
-                    <Sparkles className="w-3.5 h-3.5 text-[#8656E6] shrink-0 mt-0.5" />
-                    <div>
-                      <p className="text-[9px] uppercase tracking-wider font-black text-[#8656E6] mb-0.5">{tp('enigma.hint')}</p>
-                      <p className="text-[11px] text-[#3A2F27] dark:text-[#ECE7F3] leading-snug">{enigma.hint}</p>
-                    </div>
-                  </div>
-                  {isHidden && (
-                    <p className="text-[9.5px] text-[#8A7A6A] italic leading-snug">
-                      {tp('enigma.secret')}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        );
-      })()}
 
       {/* 10. EDIT STORY METADATA OVERLAY MODAL */}
       {editingStoryMeta && (
