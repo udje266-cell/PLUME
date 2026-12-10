@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
 import type { RealtimeNotificationToast } from '../notificationMapping';
@@ -13,11 +14,13 @@ type ToastStackProps = {
 
 export default function ToastStack({ realtimeToasts, appToasts, unlockedToasts, onDismissRealtime, onDismissApp, onDismissUnlocked }: ToastStackProps) {
   const { t } = useTranslation('app');
-  return (
+  // Rendu dans <body> au-dessus de TOUT (volet lateral, feuilles, boutique) :
+  // un message ne doit jamais etre cache derriere un panneau ouvert.
+  return createPortal(
     <>
       {/* TOASTS : notification temps reel en haut, trophees + messages en bas.
           Centres horizontalement, jamais hors de l'ecran (marge 16px). */}
-      <div className="fixed left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-3 w-[calc(100vw-32px)] max-w-sm pointer-events-none font-sans" style={{ top: 'calc(16px + env(safe-area-inset-top))' }} aria-live="polite">
+      <div className="fixed left-1/2 -translate-x-1/2 z-[2147483600] flex flex-col gap-3 w-[calc(100vw-32px)] max-w-sm pointer-events-none font-sans" style={{ top: 'calc(16px + env(safe-area-inset-top))' }} aria-live="polite">
         {realtimeToasts.map((toast) => (
           <div
             key={toast.id}
@@ -44,7 +47,7 @@ export default function ToastStack({ realtimeToasts, appToasts, unlockedToasts, 
         ))}
       </div>
 
-      <div className="fixed left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-3 w-[calc(100vw-32px)] max-w-sm pointer-events-none font-sans" style={{ bottom: 'calc(96px + env(safe-area-inset-bottom))' }} aria-live="polite">
+      <div className="fixed left-1/2 -translate-x-1/2 z-[2147483600] flex flex-col gap-3 w-[calc(100vw-32px)] max-w-sm pointer-events-none font-sans" style={{ bottom: 'calc(96px + env(safe-area-inset-bottom))' }} aria-live="polite">
         {appToasts.map((toastItem) => (
           <div key={toastItem.id} role="status" className="px-4 py-3 rounded-2xl border-[1.5px] bg-[#241A14] dark:bg-[#F5F2FD] border-transparent text-[#FAF8FD] dark:text-[#241A14] shadow-[0_4px_16px_rgba(36,26,20,0.18)] flex items-center gap-3 pointer-events-auto animate-slide-up w-full">
             <p className="flex-1 min-w-0 text-[13px] leading-snug break-words">{toastItem.message}</p>
@@ -78,6 +81,7 @@ export default function ToastStack({ realtimeToasts, appToasts, unlockedToasts, 
           );
         })}
       </div>
-    </>
+    </>,
+    document.body,
   );
 }

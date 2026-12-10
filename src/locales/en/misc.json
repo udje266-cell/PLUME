@@ -289,7 +289,11 @@
       "frame_crown": "Authors' Crown",
       "banner_crown": "Authors' Crown",
       "name_crown": "Authors' Crown",
-      "pack_crown": "Authors' Crown bundle"
+      "pack_crown": "Authors' Crown bundle",
+      "frame_merchant": "Merchant's Key",
+      "banner_merchant": "Merchant's Key",
+      "name_merchant": "Merchant's Key",
+      "theme_merchant": "Merchant's Key"
     },
     "secret": {
       "w1": "One more…",
@@ -298,7 +302,8 @@
       "found": "You found the Feather Shop. Keep the secret… ✨",
       "bonus": "Well done, you found the secret shop! +{{n}} Feathers to celebrate.",
       "sign": "The silence has answered you… stop asking.",
-      "fail": "The silence stays mute… try again later."
+      "fail": "The silence stays mute… try again later.",
+      "gift": "The Merchant gives you his key: frame, banner, name style and reader theme."
     },
     "packIncludes_one": "This bundle includes {{count}} item",
     "packIncludes_other": "This bundle includes {{count}} items",

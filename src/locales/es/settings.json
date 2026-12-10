@@ -460,7 +460,8 @@
         "banner_phoenix": "Fénix de Pluma",
         "banner_celestial": "Biblioteca celeste",
         "banner_rosace": "Rosetón de cristal",
-        "banner_crown": "Corona de los Autores"
+        "banner_crown": "Corona de los Autores",
+        "banner_merchant": "Llave del Mercader"
       },
       "needShop": "Disponible en la tienda"
     }

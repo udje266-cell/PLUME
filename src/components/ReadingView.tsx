@@ -58,7 +58,7 @@ import { Story, Chapter, Comment, User } from '../types';
 import { downloadBook, isDownloaded, removeDownload } from '../utils/offline';
 import { CHAPTER_READ_PERCENT, getBookProgress, saveBookProgress, getScrollParent, buildParaMeta, bookPercentFromParagraph, chapterParaFraction, paragraphFromChapterFraction } from '../utils/readingProgress';
 import { authHeaders } from '../utils/auth';
-import { ReaderPrefs, DEFAULT_READER_PREFS, sanitizeReaderPrefs, resolveTheme, fontCss, MARGIN_PX, PARA_GAP_EM } from '../utils/readerPrefs';
+import { ReaderPrefs, DEFAULT_READER_PREFS, sanitizeReaderPrefs, resolveTheme, fontCss, MARGIN_PX, PARA_GAP_EM, themeBackground } from '../utils/readerPrefs';
 import ReaderSettingsSheet from './ReaderSettingsSheet';
 import { sanitizePremiumVoice, effectivePremiumVoice, shouldTryPremium, choosePlaybackMode, narratorById, type PremiumVoiceChoice, type PremiumAudioInfo } from '../utils/premiumVoice';
 import { fetchPremiumAudio, peekPremiumAudio, preloadPremium, releasePreloaded, playPremium, stopPremium, setPremiumRate, requestPremiumAudio } from './reader/premiumPlayer';
@@ -1864,7 +1864,7 @@ export default function ReadingView({
     let el: HTMLElement | null = readerRootRef.current?.parentElement || null;
     while (el && el !== document.documentElement) {
       touched.push({ el, prev: el.style.background });
-      el.style.background = T.bg;
+      el.style.background = themeBackground(T);
       el = el.parentElement;
     }
     return () => { touched.forEach(({ el, prev }) => { el.style.background = prev; }); };
@@ -2437,7 +2437,7 @@ export default function ReadingView({
   })();
 
   return (
-    <div ref={readerRootRef} className={`min-h-screen pb-24 transition-colors duration-500 ${T.dark ? 'dark' : ''}`} style={{ background: T.bg, color: T.fg }}>
+    <div ref={readerRootRef} className={`min-h-screen pb-24 transition-colors duration-500 ${T.dark ? 'dark' : ''}`} style={{ background: themeBackground(T), color: T.fg }}>
       <PiperDownloadBanner download={piperDownload} />
       {!isImmersive && <div className="max-w-3xl mx-auto px-3"><LiveReadingProgress storyId={story.id} excludeUserId={currentUser.id} /></div>}
       {/* Lettrine du premier paragraphe (style liseuse douce). */}

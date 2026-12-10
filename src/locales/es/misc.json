@@ -289,7 +289,11 @@
       "frame_crown": "Corona de los Autores",
       "banner_crown": "Corona de los Autores",
       "name_crown": "Corona de los Autores",
-      "pack_crown": "Pack Corona de los Autores"
+      "pack_crown": "Pack Corona de los Autores",
+      "frame_merchant": "Llave del Mercader",
+      "banner_merchant": "Llave del Mercader",
+      "name_merchant": "Llave del Mercader",
+      "theme_merchant": "Llave del Mercader"
     },
     "secret": {
       "w1": "Un gesto más…",
@@ -298,7 +302,8 @@
       "found": "Encontraste la Tienda de las Plumas. Guarda el secreto… ✨",
       "bonus": "¡Bravo, encontraste la tienda secreta! +{{n}} Plumas para celebrarlo.",
       "sign": "El silencio te ha respondido… deja de preguntar.",
-      "fail": "El silencio sigue mudo… inténtalo más tarde."
+      "fail": "El silencio sigue mudo… inténtalo más tarde.",
+      "gift": "El Mercader te ofrece su llave: marco, banner, nombre y tema de lectura."
     },
     "packIncludes_one": "El pack incluye {{count}} objeto",
     "packIncludes_other": "El pack incluye {{count}} objetos",

@@ -289,7 +289,11 @@
       "frame_crown": "Krone der Autoren",
       "banner_crown": "Krone der Autoren",
       "name_crown": "Krone der Autoren",
-      "pack_crown": "Paket Krone der Autoren"
+      "pack_crown": "Paket Krone der Autoren",
+      "frame_merchant": "Schlüssel des Händlers",
+      "banner_merchant": "Schlüssel des Händlers",
+      "name_merchant": "Schlüssel des Händlers",
+      "theme_merchant": "Schlüssel des Händlers"
     },
     "secret": {
       "w1": "Noch einmal…",
@@ -298,7 +302,8 @@
       "found": "Du hast den Federladen gefunden. Bewahre das Geheimnis… ✨",
       "bonus": "Bravo, du hast den geheimen Laden gefunden! +{{n}} Federn zur Feier.",
       "sign": "Die Stille hat dir geantwortet… hör auf zu fragen.",
-      "fail": "Die Stille bleibt stumm… versuch es später."
+      "fail": "Die Stille bleibt stumm… versuch es später.",
+      "gift": "Der Händler schenkt dir seinen Schlüssel: Rahmen, Banner, Name und Lesethema."
     },
     "packIncludes_one": "Das Paket enthält {{count}} Objekt",
     "packIncludes_other": "Das Paket enthält {{count}} Objekte",

@@ -20,13 +20,23 @@ export interface ShopItem {
   exclusive?: boolean;
   /** Numero de rotation hebdomadaire (article limite). */
   rotation?: number;
+  /** Offert (jamais vendu) : pack du Marchand, donne a la decouverte de la boutique. */
+  granted?: boolean;
   /** Pack : articles inclus. */
   contents?: string[];
 }
 
 // Catalogue vide : les articles seront refaits plus tard (les anciens sont
 // dans l'historique git). Le reste (Plumes, defis, ecran) reste en place.
+/** Pack offert a la premiere decouverte de la boutique. */
+export const MERCHANT_PACK = ['frame_merchant', 'banner_merchant', 'name_merchant', 'theme_merchant'];
+
 export const SHOP_ITEMS: ShopItem[] = [
+  // Pack du Marchand (offert, jamais en vente)
+  { id: 'frame_merchant', category: 'frame', price: 0, granted: true },
+  { id: 'banner_merchant', category: 'banner', price: 0, granted: true },
+  { id: 'name_merchant', category: 'nameColor', price: 0, granted: true },
+  { id: 'theme_merchant', category: 'readerTheme', price: 0, granted: true },
   // 1. Encre & Plume
   { id: 'frame_ink', category: 'frame', price: 4500 },
   { id: 'banner_ink', category: 'banner', price: 3000 },
@@ -108,5 +118,6 @@ export function weekEndsAt(now: number = Date.now()): number {
 
 /** L'article est-il en vente maintenant ? */
 export function isOnSale(item: ShopItem, now: number = Date.now()): boolean {
+  if (item.granted) return false;
   return item.rotation === undefined || item.rotation === featuredRotation(now);
 }

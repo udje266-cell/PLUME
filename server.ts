@@ -86,7 +86,7 @@ import {
   type UnlockMap,
 } from './src/server/legendary';
 import { COMMENT_BANNER_IDS } from './src/utils/commentBanners';
-import { SHOP_ITEMS, SHOP_ITEM_BY_ID, EQUIP_SLOTS, isOnSale, featuredRotation, weekEndsAt, type EquipSlot, type Equipped } from './src/utils/shopCatalog';
+import { MERCHANT_PACK, SHOP_ITEMS, SHOP_ITEM_BY_ID, EQUIP_SLOTS, isOnSale, featuredRotation, weekEndsAt, type EquipSlot, type Equipped } from './src/utils/shopCatalog';
 import { activeChallenges, challengeProgress, dayKey, weekKey, weekNumber, monthlyChallengeTotal, monthlyUnlocked, STREAK_WEEKS, STREAK_BONUS, type ChallengeDef } from './src/server/challenges';
 
 // Garde-fou : une promesse rejetée non gérée (ex. erreur Prisma dans un handler
@@ -7567,8 +7567,12 @@ export async function createServerInstance() {
         where: { id: req.user.id, shopBonusAt: null },
         data: { shopBonusAt: now, plumes: { increment: SHOP_DISCOVERY_BONUS } },
       });
+      // Pack du Marchand : offert a chaque decouvreur (sans doublon possible).
+      if (found.count === 1) {
+        await prisma.userItem.createMany({ data: MERCHANT_PACK.map((itemId) => ({ userId: req.user.id, itemId })), skipDuplicates: true });
+      }
       const me = await prisma.user.findUnique({ where: { id: req.user.id }, select: { plumes: true } });
-      res.json({ first: found.count === 1, granted: bonus.count === 1, bonus: bonus.count === 1 ? SHOP_DISCOVERY_BONUS : 0, plumes: me?.plumes ?? 0 });
+      res.json({ first: found.count === 1, pack: found.count === 1, granted: bonus.count === 1, bonus: bonus.count === 1 ? SHOP_DISCOVERY_BONUS : 0, plumes: me?.plumes ?? 0 });
     } catch (error) {
       console.error('[SHOP:discover]', error);
       res.status(500).json({ error: 'Erreur lors de la decouverte de la boutique.' });

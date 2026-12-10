@@ -30,9 +30,10 @@ export function openSecretShop(): void {
   // bonus une seule fois, meme si l'acces a ete remis a zero).
   fetch('/api/shop/discover', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' } })
     .then((r) => (r.ok ? r.json() : null))
-    .then((d: { first?: boolean; granted?: boolean; bonus?: number } | null) => {
+    .then((d: { first?: boolean; pack?: boolean; granted?: boolean; bonus?: number } | null) => {
       if (d?.first) {
         showToast(i18n.t('misc:shop.secret.found'));
+        if (d.pack) window.setTimeout(() => showToast(i18n.t('misc:shop.secret.gift')), 2600);
         window.dispatchEvent(new Event(FOUND_EVENT));
       }
       if (d?.granted) {
@@ -102,6 +103,8 @@ export function useSecretLongPress() {
       cancel();
       timer.current = window.setTimeout(() => {
         fired.current = true;
+        // Seule vibration de l'appui : pile a la 15e seconde.
+        try { navigator.vibrate?.([30, 60, 90]); } catch { /* sans vibreur */ }
         // Le marchand ne recoit que ceux qui ont accompli le premier acte.
         fetchSecret().then((st) => { if (st?.tapsDone) openSecretShop(); });
       }, LONG_PRESS_MS);

@@ -42,6 +42,7 @@ export const NAME_COLOR_CLASS: Record<string, string> = {
   name_pages: 'plume-name-pages',
   name_candle: 'plume-name-candle',
   name_herb: 'plume-name-herb',
+  name_merchant: 'plume-name-merchant',
   name_grimoire: 'plume-name-grimoire',
   name_phoenix: 'plume-name-phoenix',
   name_celestial: 'plume-name-celestial',
@@ -70,7 +71,7 @@ interface MovingPart {
   poly: string;
   /** Point de pivot (% de l'image). */
   origin: string;
-  anim: 'wag' | 'quill' | 'drip' | 'twinkle' | 'flutter' | 'flicker' | 'leaf' | 'sprig' | 'wingL' | 'wingR' | 'float' | 'pendulum' | 'bob' | 'tilt';
+  anim: 'wag' | 'quill' | 'drip' | 'twinkle' | 'flutter' | 'flicker' | 'leaf' | 'sprig' | 'wingL' | 'wingR' | 'float' | 'pendulum' | 'bob' | 'tilt' | 'lantern' | 'glint';
   /** Garde le dessin de base dessous (le morceau ne fait que grandir/briller). */
   overlay?: boolean;
 }
@@ -137,6 +138,14 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
   frame_herb: { cx: 0.492, cy: 0.512, r: 0.382, fx: [{ t: 'petal', x: 0.2, y: 0.72 }], parts: [
     { poly: '75.5% 15%, 88% 15%, 88% 25%, 75.5% 25%', origin: '76.5% 24%', anim: 'leaf' },
     { poly: '3% 56%, 38% 56%, 38% 91%, 3% 91%', origin: '21% 89%', anim: 'sprig' },
+  ] },
+  // Cle du Marchand (offert) : la lanterne se balance, sa flamme violette
+  // respire, la cle luit, un reflet dore parcourt l'anneau.
+  frame_merchant: { cx: 0.482, cy: 0.494, r: 0.385, shine: true, fx: [
+    { t: 'glow', x: 0.19, y: 0.37, s: 0.14 }, { t: 'spark', x: 0.12, y: 0.41 }, { t: 'spark', x: 0.24, y: 0.21 }, { t: 'spark', x: 0.86, y: 0.6 }, { t: 'spark', x: 0.12, y: 0.47 }, { t: 'spark', x: 0.83, y: 0.62 },
+  ], parts: [
+    { poly: '11% 10%, 27% 10%, 27% 49%, 11% 49%', origin: '19% 11%', anim: 'lantern' },
+    { poly: '66% 65%, 93% 65%, 93% 94%, 66% 94%', origin: '80% 80%', anim: 'glint', overlay: true },
   ] },
   // ===== Collection d'or =====
   // Grimoire royal : runes et gemmes qui s'allument, lettres qui s'envolent.

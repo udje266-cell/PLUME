@@ -289,7 +289,11 @@
       "frame_crown": "Coroa dos Autores",
       "banner_crown": "Coroa dos Autores",
       "name_crown": "Coroa dos Autores",
-      "pack_crown": "Pacote Coroa dos Autores"
+      "pack_crown": "Pacote Coroa dos Autores",
+      "frame_merchant": "Chave do Mercador",
+      "banner_merchant": "Chave do Mercador",
+      "name_merchant": "Chave do Mercador",
+      "theme_merchant": "Chave do Mercador"
     },
     "secret": {
       "w1": "Mais um gesto…",
@@ -298,7 +302,8 @@
       "found": "Você encontrou a Loja das Plumas. Guarde o segredo… ✨",
       "bonus": "Parabéns, encontraste a loja secreta! +{{n}} Plumas para celebrar.",
       "sign": "O silêncio respondeu-te… deixa de perguntar.",
-      "fail": "O silêncio continua mudo… tenta mais tarde."
+      "fail": "O silêncio continua mudo… tenta mais tarde.",
+      "gift": "O Mercador oferece-te a sua chave: moldura, banner, nome e tema de leitura."
     },
     "packIncludes_one": "O pacote inclui {{count}} item",
     "packIncludes_other": "O pacote inclui {{count}} itens",

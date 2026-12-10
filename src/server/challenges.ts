@@ -24,9 +24,9 @@ export interface ChallengeDef {
   minChars?: number;
 }
 
-/** Recompense d'un defi du jour ; un defi de la semaine rapporte 3 fois plus. */
-export const DAILY_REWARD = 60;
-export const WEEKLY_REWARD = DAILY_REWARD * 3;
+/** Recompenses : 40 Plumes par defi du jour, 140 par defi de la semaine. */
+export const DAILY_REWARD = 40;
+export const WEEKLY_REWARD = 140;
 
 export const DAILY_POOL: ChallengeDef[] = [
   { id: 'd_read2', period: 'day', metric: 'chaptersRead', target: 2, reward: DAILY_REWARD },

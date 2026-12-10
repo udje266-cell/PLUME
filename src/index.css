@@ -622,3 +622,13 @@ html, body { touch-action: manipulation; }
 [dir="rtl"] .plume-msg-sent { transform-origin: bottom left; }
 @keyframes plume-msg-sent { 0% { opacity: 0; transform: translateY(42px) scale(.86); filter: blur(2px); } 60% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .plume-msg-sent { animation: none; } }
+
+/* Cle du Marchand. */
+.plume-dpart-lantern { animation: plume-dpart-lantern 3.2s ease-in-out infinite; }
+@keyframes plume-dpart-lantern { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.plume-dpart-glint { animation: plume-dpart-glint 4s ease-in-out infinite; }
+@keyframes plume-dpart-glint { 0%, 70%, 100% { filter: brightness(1); } 80% { filter: brightness(1.22) drop-shadow(0 0 3px rgba(255, 220, 130, .7)); } }
+.plume-name-merchant { font-family: 'Cinzel Decorative', Georgia, serif !important; font-weight: 700; font-size: .95em; background-image: linear-gradient(100deg, #8A5B07 0%, #E8B23A 38%, #FFF1C2 50%, #E8B23A 62%, #8A5B07 100%); background-size: 240% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; filter: drop-shadow(0 0 3px rgba(167, 139, 250, .55)); animation: plume-name-moon 4.5s ease-in-out infinite; }
+.plume-name-merchant::after { content: ' ⚿'; font-family: system-ui, sans-serif; font-size: .75em; }
+.plume-banner-content .plume-name-merchant, .plume-banner-paper .plume-name-merchant { color: transparent !important; text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .plume-dpart-lantern, .plume-dpart-glint, .plume-name-merchant { animation: none; } }

@@ -7,7 +7,8 @@ describe('boutique', () => {
     const now = Date.UTC(2026, 11, 10);
     const rot = featuredRotation(now);
     for (const item of SHOP_ITEMS) {
-      if (item.rotation === undefined) expect(isOnSale(item, now)).toBe(true);
+      if (item.granted) expect(isOnSale(item, now)).toBe(false);
+      else if (item.rotation === undefined) expect(isOnSale(item, now)).toBe(true);
       else expect(isOnSale(item, now)).toBe(item.rotation === rot);
     }
   });
@@ -20,7 +21,7 @@ describe('boutique', () => {
 
   it('tous les articles ont un prix eleve et des packs coherents', () => {
     for (const item of SHOP_ITEMS) {
-      expect(item.price).toBeGreaterThanOrEqual(1200);
+      if (!item.granted) expect(item.price).toBeGreaterThanOrEqual(1200);
       for (const c of item.contents || []) expect(SHOP_ITEMS.some((i) => i.id === c)).toBe(true);
     }
   });
@@ -50,11 +51,11 @@ describe('defis', () => {
 });
 
 describe('defis : quantite et recompenses', () => {
-  it('donne 5 defis du jour et 10 de la semaine, la semaine rapportant 3 fois plus', () => {
+  it('donne 5 defis du jour et 10 de la semaine, 40 Plumes par jour et 140 par semaine', () => {
     const r = activeChallenges(Date.UTC(2026, 11, 10), true);
     expect(r.daily).toHaveLength(5);
     expect(r.weekly).toHaveLength(10);
-    for (const d of DAILY_POOL) expect(d.reward).toBe(60);
-    for (const w of WEEKLY_POOL) expect(w.reward).toBe(180);
+    for (const d of DAILY_POOL) expect(d.reward).toBe(40);
+    for (const w of WEEKLY_POOL) expect(w.reward).toBe(140);
   });
 });

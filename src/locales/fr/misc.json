@@ -289,7 +289,11 @@
       "frame_crown": "Couronne des Auteurs",
       "banner_crown": "Couronne des Auteurs",
       "name_crown": "Couronne des Auteurs",
-      "pack_crown": "Pack Couronne des Auteurs"
+      "pack_crown": "Pack Couronne des Auteurs",
+      "frame_merchant": "Clé du Marchand",
+      "banner_merchant": "Clé du Marchand",
+      "name_merchant": "Clé du Marchand",
+      "theme_merchant": "Clé du Marchand"
     },
     "secret": {
       "w1": "Encore un geste…",
@@ -298,7 +302,8 @@
       "found": "Tu as trouvé la Boutique des Plumes. Garde le secret… ✨",
       "bonus": "Bravo, tu as trouvé la boutique secrète ! +{{n}} Plumes pour fêter ça.",
       "sign": "Le silence t'a répondu… cesse de questionner.",
-      "fail": "Le silence reste muet… réessaie plus tard."
+      "fail": "Le silence reste muet… réessaie plus tard.",
+      "gift": "Le Marchand t'offre sa clé : cadre, bannière, pseudo et thème de liseuse."
     },
     "packIncludes_one": "Le pack comprend {{count}} objet",
     "packIncludes_other": "Le pack comprend {{count}} objets",

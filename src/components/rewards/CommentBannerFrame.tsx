@@ -34,7 +34,7 @@ export default function CommentBannerFrame({ bannerId, className, plainClassName
         style={{ backgroundColor: NIGHT_BANNER_BOTTOM[banner.id], backgroundImage: NIGHT_BANNER_SKY[banner.id] ? `url(${NIGHT_BANNER_SKY[banner.id]})` : RICH_BANNER_FX[banner.id]?.parts ? 'none' : `url(/cosmetics/banners/${banner.id}.webp)`, backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: 'top center' }}
       >
         <NightSky id={banner.id} />
-        <div aria-hidden className="w-full" style={{ paddingTop: RICH_BANNER_FX[banner.id] ? 'calc(15.5% - 12px)' : 'calc(12% - 12px)' }} />
+        <div aria-hidden className="w-full" style={{ paddingTop: banner.id === 'banner_merchant' ? 'calc(18% - 12px)' : RICH_BANNER_FX[banner.id] ? 'calc(15.5% - 12px)' : 'calc(12% - 12px)' }} />
         <div className={`relative ${LIGHT_FULL_BANNERS.has(banner.id) ? 'plume-banner-paper' : 'plume-banner-content'} ${spacing}`}>{children}</div>
       </div>
     );

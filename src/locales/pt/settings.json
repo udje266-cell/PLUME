@@ -460,7 +460,8 @@
         "banner_phoenix": "Fénix de Pluma",
         "banner_celestial": "Biblioteca celeste",
         "banner_rosace": "Rosácea de vidro",
-        "banner_crown": "Coroa dos Autores"
+        "banner_crown": "Coroa dos Autores",
+        "banner_merchant": "Chave do Mercador"
       },
       "needShop": "Disponível na loja"
     }

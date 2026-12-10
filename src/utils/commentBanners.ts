@@ -39,6 +39,7 @@ export const COMMENT_BANNERS: CommentBannerDef[] = [
   { id: 'banner_pages', unlock: 'shop' },
   { id: 'banner_candle', unlock: 'shop' },
   { id: 'banner_herb', unlock: 'shop' },
+  { id: 'banner_merchant', unlock: 'shop' },
   { id: 'banner_grimoire', unlock: 'shop' },
   { id: 'banner_phoenix', unlock: 'shop' },
   { id: 'banner_celestial', unlock: 'shop' },
@@ -107,10 +108,10 @@ export function takeNewBanners(
 /** Bannieres ILLUSTREES (image 4:1 en en-tete du commentaire, public/cosmetics/banners). */
 /** Bannieres sur papier clair : trait qui s'ecrit en tete, texte a l'encre. */
 /** Bannieres de nuit : ciel plein cadre, etoiles qui scintillent, etoile filante. */
-export const NIGHT_BANNERS = new Set(['banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown']);
+export const NIGHT_BANNERS = new Set(['banner_merchant', 'banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown']);
 /** Couleur du bas de l'image (prolonge le decor sous le texte). */
 export const NIGHT_BANNER_BOTTOM: Record<string, string> = {
-  banner_moon: '#5800D2', banner_candle: '#2F0F04',
+  banner_merchant: '#10011C', banner_moon: '#5800D2', banner_candle: '#2F0F04',
   banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD',
 };
 /** Bannieres plein cadre CLAIRES : texte a l'encre sombre. */
@@ -124,6 +125,11 @@ export const LIGHT_FULL_BANNERS = new Set(['banner_crown']);
 export interface RichBannerPart { poly: string; origin: string; anim: 'sway' | 'flap' | 'bob' | 'drift' | 'hue' }
 export interface RichBannerFx { sparks?: Array<[number, number]>; glows?: Array<[number, number, number]>; embers?: boolean; rays?: number[]; sweep?: boolean; letters?: [number, number]; dust?: boolean; bird?: boolean; shoot?: boolean; parts?: RichBannerPart[] }
 export const RICH_BANNER_FX: Record<string, RichBannerFx> = {
+  // Cle du Marchand : lanterne qui se balance, cle qui flotte, la lumiere
+  // de la porte entrouverte respire, poussiere doree sur le fil.
+  banner_merchant: { glows: [[8, 26, 14], [89, 30, 26], [79, 21, 8]], sparks: [[15, 9], [27, 14], [64, 28], [72, 25], [77, 19], [83, 27]], dust: true, sweep: true, parts: [
+    { poly: '0% 0%, 12% 0%, 12% 46%, 0% 46%', origin: '8% 0%', anim: 'sway' },
+  ] },
   // Grimoire : le sceau se balance, le livre rayonne et laisse s'envoler ses lettres.
   banner_grimoire: { sparks: [[49, 22], [20, 13], [62, 16]], glows: [[86, 20, 22], [49, 22, 8]], letters: [86, 16], dust: true, parts: [
     { poly: '0% 0%, 17% 0%, 17% 56%, 0% 56%', origin: '9% 6%', anim: 'sway' },

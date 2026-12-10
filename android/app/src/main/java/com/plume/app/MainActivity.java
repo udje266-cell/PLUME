@@ -17,6 +17,13 @@ public class MainActivity extends BridgeActivity {
     super.onCreate(savedInstanceState);
     // Activite recreee (rotation, memoire) : la notification a deja ete traitee.
     if (savedInstanceState == null) handleNotificationIntent(getIntent());
+    // Pas de vibration automatique d'Android sur un appui long : l'appli
+    // vibre elle-meme seulement quand il le faut (ex. secret du logo a 15 s).
+    try {
+      if (getBridge() != null && getBridge().getWebView() != null) {
+        getBridge().getWebView().setHapticFeedbackEnabled(false);
+      }
+    } catch (Exception ignored) {}
   }
 
   @Override
