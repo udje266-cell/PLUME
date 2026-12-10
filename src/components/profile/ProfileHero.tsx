@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AvatarFrame, ProfileEffect, NAME_COLOR_CLASS, framePhotoScale } from '../shop/CosmeticArt';
+import { AvatarFrame, NAME_COLOR_CLASS, framePhotoScale } from '../shop/CosmeticArt';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Edit, Image as ImageIcon, Lock, Menu, MoreHorizontal, Share2 } from 'lucide-react';
 import type { User } from '../../types';
@@ -65,7 +65,6 @@ interface Props {
   isLegend?: boolean;
   /** Cosmetiques de la boutique (cadre, effet sur la banniere, couleur du pseudo). */
   frame?: string | null;
-  effect?: string | null;
   nameColor?: string | null;
 }
 
@@ -150,7 +149,6 @@ export default function ProfileHero(props: Props) {
             )}
           </div>
         </div>
-        <ProfileEffect effect={props.effect} />
         {props.bannerOverlay}
       </div>
 

@@ -1807,7 +1807,6 @@ const user = freshViewedUser || freshCurrentUser;
         verifiedBadge={user.isVerified ? <VerifiedBadge size="md" /> : null}
         isLegend={legendFlair}
         frame={cosmetics.frame}
-        effect={cosmetics.effect}
         nameColor={cosmetics.nameColor}
         counts={{ following: followingCount, followers: followersCount, friends: friendsCount, likes: canSeeMentions ? totalLikes : null }}
         onCountClick={(kind) => setActiveUserListModal(kind)}

@@ -11,7 +11,7 @@
  *   est a l'affiche (voir featuredRotation).
  */
 
-export type ShopCategory = 'frame' | 'effect' | 'banner' | 'nameplate' | 'nameColor' | 'readerTheme' | 'pack';
+export type ShopCategory = 'frame' | 'banner' | 'nameplate' | 'nameColor' | 'readerTheme' | 'pack';
 
 export interface ShopItem {
   id: string;
@@ -31,7 +31,7 @@ export const SHOP_ITEMS: ShopItem[] = [];
 export const SHOP_ITEM_BY_ID = new Map(SHOP_ITEMS.map((i) => [i.id, i]));
 
 /** Categories equipables (une seule a la fois par categorie). */
-export const EQUIP_SLOTS = ['frame', 'effect', 'banner', 'nameplate', 'nameColor', 'readerTheme'] as const;
+export const EQUIP_SLOTS = ['frame', 'banner', 'nameplate', 'nameColor', 'readerTheme'] as const;
 export type EquipSlot = (typeof EQUIP_SLOTS)[number];
 export type Equipped = Partial<Record<EquipSlot, string | null>>;
 

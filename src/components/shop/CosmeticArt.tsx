@@ -220,24 +220,6 @@ export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
   );
 }
 
-const PARTICLE: Record<string, { n: number; style: (i: number) => React.CSSProperties; className: string }> = {
-  effect_petals: { n: 14, className: 'plume-fx-petal', style: (i) => ({ left: `${(i * 7.3) % 100}%`, animationDuration: `${5 + (i % 4)}s`, animationDelay: `${-i * 0.7}s` }) },
-  effect_stars: { n: 26, className: 'plume-fx-star', style: (i) => ({ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 100}%`, animationDelay: `${-i * 0.3}s` }) },
-  effect_fireflies: { n: 18, className: 'plume-fx-firefly', style: (i) => ({ left: `${(i * 29) % 100}%`, top: `${(i * 41) % 100}%`, animationDelay: `${-i * 0.4}s` }) },
-  effect_snow: { n: 24, className: 'plume-fx-snow', style: (i) => ({ left: `${(i * 4.3) % 100}%`, animationDuration: `${6 + (i % 5)}s`, animationDelay: `${-i * 0.5}s` }) },
-  effect_embers: { n: 18, className: 'plume-fx-ember', style: (i) => ({ left: `${(i * 5.7) % 100}%`, animationDuration: `${4 + (i % 4)}s`, animationDelay: `${-i * 0.45}s` }) },
-};
-
-/** Effet de profil : particules animees par-dessus la banniere. */
-export function ProfileEffect({ effect }: { effect: string | null | undefined }) {
-  const fx = effect ? PARTICLE[effect] : null;
-  if (!fx) return null;
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-[5]">
-      {Array.from({ length: fx.n }, (_, i) => <span key={i} className={fx.className} style={fx.style(i)} />)}
-    </div>
-  );
-}
 
 /** Plaque de nom equipee par un membre (chargee depuis son apparence publique). */
 export function NameplateFor({ userId }: { userId: string | null | undefined }) {

@@ -18,7 +18,7 @@ import { SHOP_ITEMS, type ShopItem, type ShopCategory, type EquipSlot } from '..
 import { refreshShop, setShopState, useShop } from '../../utils/shopStore';
 import { setCachedCosmetics } from '../../utils/legendFlair';
 import { READER_THEMES } from '../../utils/readerPrefs';
-import { AvatarFrame, ProfileEffect, NAME_COLOR_CLASS, Nameplate, framePhotoScale } from './CosmeticArt';
+import { AvatarFrame, NAME_COLOR_CLASS, Nameplate, framePhotoScale } from './CosmeticArt';
 import BannerArt from '../rewards/BannerArt';
 import { IMAGE_BANNERS } from '../../utils/commentBanners';
 import i18n from '../../i18n';
@@ -68,8 +68,6 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
   );
   switch (item.category) {
     case 'frame': return avatar(item.id);
-    case 'effect':
-      return <div className="absolute inset-0 bg-gradient-to-b from-[#2A1659] to-[#140F2B]"><ProfileEffect effect={item.id} /></div>;
     case 'banner':
       if (IMAGE_BANNERS.has(item.id)) return <img src={`/cosmetics/banners/${item.id}.webp`} alt="" className="absolute inset-0 w-full h-full object-cover plume-banner-img" />;
       return <div className="absolute inset-0 isolate overflow-hidden"><BannerArt id={item.id} /></div>;
@@ -95,19 +93,13 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
     }
     case 'pack': {
       const frame = item.contents?.find((c) => c.startsWith('frame_'));
-      const effect = item.contents?.find((c) => c.startsWith('effect_'));
-      return (
-        <>
-          {effect && <div className="absolute inset-0 bg-gradient-to-b from-[#2A1659] to-[#140F2B]"><ProfileEffect effect={effect} /></div>}
-          <div className="relative">{avatar(frame)}</div>
-        </>
-      );
+      return <div className="relative">{avatar(frame)}</div>;
     }
     default: return null;
   }
 }
 
-const CATS: Array<ShopCategory | 'all' | 'mine'> = ['all', 'frame', 'effect', 'banner', 'nameplate', 'nameColor', 'readerTheme', 'pack', 'mine'];
+const CATS: Array<ShopCategory | 'all' | 'mine'> = ['all', 'frame', 'banner', 'nameplate', 'nameColor', 'readerTheme', 'pack', 'mine'];
 
 export default function ShopView({ userId, initial }: { userId: string; initial: string }) {
   const { t } = useTranslation('misc');
@@ -178,7 +170,7 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
       if (shop) setShopState({ ...shop, equipped: d.equipped });
-      if (slot === 'frame' || slot === 'effect' || slot === 'nameColor' || slot === 'nameplate') setCachedCosmetics(userId, { [slot]: itemId });
+      if (slot === 'frame' || slot === 'nameColor' || slot === 'nameplate') setCachedCosmetics(userId, { [slot]: itemId });
       showToast(itemId ? t('shop.equipped') : t('shop.unequipped'));
     } catch (e) {
       showToast((e as Error).message);
