@@ -42,6 +42,11 @@ export const NAME_COLOR_CLASS: Record<string, string> = {
   name_pages: 'plume-name-pages',
   name_candle: 'plume-name-candle',
   name_herb: 'plume-name-herb',
+  name_grimoire: 'plume-name-grimoire',
+  name_phoenix: 'plume-name-phoenix',
+  name_celestial: 'plume-name-celestial',
+  name_rosace: 'plume-name-rosace',
+  name_crown: 'plume-name-crown',
   name_owl: 'plume-name-owl',
   name_library: 'plume-name-library',
   name_dragon: 'plume-name-dragon',
@@ -65,7 +70,7 @@ interface MovingPart {
   poly: string;
   /** Point de pivot (% de l'image). */
   origin: string;
-  anim: 'wag' | 'quill' | 'drip' | 'twinkle' | 'flutter' | 'flicker' | 'leaf' | 'sprig';
+  anim: 'wag' | 'quill' | 'drip' | 'twinkle' | 'flutter' | 'flicker' | 'leaf' | 'sprig' | 'wingL' | 'wingR';
   /** Garde le dessin de base dessous (le morceau ne fait que grandir/briller). */
   overlay?: boolean;
 }
@@ -77,7 +82,7 @@ interface ImageFrame {
   /** Morceaux decoupes et animes separement. */
   parts?: MovingPart[];
   /** Reflet dore qui balaie le dessin (suit sa forme exacte). */
-  shine?: boolean;
+  shine?: boolean | 'glass';
   /** Tout le decor glisse doucement autour du rond (le cercle reste en place). */
   sway?: boolean;
 }
@@ -132,6 +137,34 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
   frame_herb: { cx: 0.492, cy: 0.512, r: 0.382, fx: [{ t: 'petal', x: 0.2, y: 0.72 }], parts: [
     { poly: '75.5% 15%, 88% 15%, 88% 25%, 75.5% 25%', origin: '76.5% 24%', anim: 'leaf' },
     { poly: '3% 56%, 38% 56%, 38% 91%, 3% 91%', origin: '21% 89%', anim: 'sprig' },
+  ] },
+  // ===== Collection d'or =====
+  // Grimoire royal : runes et gemmes qui s'allument, lettres qui s'envolent.
+  frame_grimoire: { cx: 0.497, cy: 0.461, r: 0.287, shine: true, fx: [
+    { t: 'spark', x: 0.49, y: 0.165 }, { t: 'spark', x: 0.155, y: 0.465 }, { t: 'spark', x: 0.845, y: 0.465 },
+    { t: 'glow', x: 0.49, y: 0.165, s: 0.08 }, { t: 'glow', x: 0.5, y: 0.765, s: 0.12 }, { t: 'book', x: 0.5, y: 0.04 },
+  ] },
+  // Phenix de Plume : ailes qui battent, braises qui montent, lueur de feu.
+  frame_phoenix: { cx: 0.484, cy: 0.541, r: 0.314, shine: true, fx: [
+    { t: 'glow', x: 0.5, y: 0.13, s: 0.2 }, { t: 'book', x: 0.5, y: 0.1 }, { t: 'book', x: 0.15, y: 0.3 }, { t: 'book', x: 0.85, y: 0.3 },
+    { t: 'spark', x: 0.36, y: 0.12 }, { t: 'spark', x: 0.66, y: 0.1 }, { t: 'spark', x: 0.5, y: 0.93 },
+  ], parts: [
+    { poly: '0% 0%, 38% 0%, 38% 27%, 20% 33%, 0% 30%', origin: '40% 22%', anim: 'wingL' },
+    { poly: '62% 0%, 100% 0%, 100% 30%, 80% 33%, 62% 27%', origin: '60% 22%', anim: 'wingR' },
+  ] },
+  // Bibliotheque celeste : planetes et etoiles qui pulsent, lueur du livre.
+  frame_celestial: { cx: 0.491, cy: 0.507, r: 0.319, shine: true, fx: [
+    { t: 'glow', x: 0.5, y: 0.1, s: 0.14 }, { t: 'glow', x: 0.19, y: 0.16, s: 0.07 }, { t: 'glow', x: 0.8, y: 0.18, s: 0.07 }, { t: 'glow', x: 0.93, y: 0.63, s: 0.07 },
+    { t: 'spark', x: 0.5, y: 0.02 }, { t: 'spark', x: 0.67, y: 0.19 }, { t: 'spark', x: 0.16, y: 0.34 }, { t: 'spark', x: 0.84, y: 0.36 }, { t: 'spark', x: 0.66, y: 0.84 }, { t: 'spark', x: 0.27, y: 0.69 },
+  ] },
+  // Rosace de verre : la lumiere traverse le vitrail en couleurs.
+  frame_rosace: { cx: 0.497, cy: 0.499, r: 0.329, shine: 'glass', fx: [
+    { t: 'spark', x: 0.5, y: 0.08 }, { t: 'spark', x: 0.5, y: 0.92 }, { t: 'spark', x: 0.12, y: 0.5 }, { t: 'spark', x: 0.88, y: 0.5 },
+  ] },
+  // Couronne des Auteurs : diamants qui etincellent, reflet royal.
+  frame_crown: { cx: 0.499, cy: 0.476, r: 0.318, shine: true, fx: [
+    { t: 'spark', x: 0.155, y: 0.27 }, { t: 'spark', x: 0.1, y: 0.47 }, { t: 'spark', x: 0.135, y: 0.64 }, { t: 'spark', x: 0.845, y: 0.27 }, { t: 'spark', x: 0.9, y: 0.47 }, { t: 'spark', x: 0.865, y: 0.64 },
+    { t: 'spark', x: 0.5, y: 0.04 }, { t: 'glow', x: 0.5, y: 0.1, s: 0.12 }, { t: 'spark', x: 0.5, y: 0.89 },
   ] },
   // Encre & Plume : anneau a l'encre au trait fin, plume qui se balance sur sa
   // pointe, gouttes d'encre qui perlent, reflet dore sur les rubans.
@@ -229,7 +262,7 @@ export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
         ))}
         {img.shine && (
           <div
-            className="plume-dshine absolute inset-0"
+            className={`plume-dshine${img.shine === 'glass' ? ' plume-dshine-glass' : ''} absolute inset-0`}
             style={{ WebkitMaskImage: `url(${src})`, maskImage: `url(${src})` } as React.CSSProperties}
           />
         )}

@@ -455,7 +455,12 @@
         "banner_moon": "Clair de Lune",
         "banner_pages": "Pages volantes",
         "banner_candle": "Bougie",
-        "banner_herb": "Herbier"
+        "banner_herb": "Herbier",
+        "banner_grimoire": "Grimoire royal",
+        "banner_phoenix": "Phénix de Plume",
+        "banner_celestial": "Bibliothèque céleste",
+        "banner_rosace": "Rosace de verre",
+        "banner_crown": "Couronne des Auteurs"
       },
       "needShop": "Disponible dans la boutique"
     }

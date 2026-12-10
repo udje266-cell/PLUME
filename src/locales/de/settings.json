@@ -455,7 +455,12 @@
         "banner_moon": "Mondschein",
         "banner_pages": "Fliegende Seiten",
         "banner_candle": "Kerzenschein",
-        "banner_herb": "Herbarium"
+        "banner_herb": "Herbarium",
+        "banner_grimoire": "Königliches Grimoire",
+        "banner_phoenix": "Federphönix",
+        "banner_celestial": "Himmlische Bibliothek",
+        "banner_rosace": "Glasrosette",
+        "banner_crown": "Krone der Autoren"
       },
       "needShop": "Im Shop erhältlich"
     }

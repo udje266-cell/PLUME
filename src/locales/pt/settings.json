@@ -455,7 +455,12 @@
         "banner_moon": "Luar",
         "banner_pages": "Páginas ao vento",
         "banner_candle": "Vela",
-        "banner_herb": "Herbário"
+        "banner_herb": "Herbário",
+        "banner_grimoire": "Grimório real",
+        "banner_phoenix": "Fénix de Pluma",
+        "banner_celestial": "Biblioteca celeste",
+        "banner_rosace": "Rosácea de vidro",
+        "banner_crown": "Coroa dos Autores"
       },
       "needShop": "Disponível na loja"
     }

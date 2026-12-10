@@ -455,7 +455,12 @@
         "banner_moon": "Moonlight",
         "banner_pages": "Flying Pages",
         "banner_candle": "Candlelight",
-        "banner_herb": "Herbarium"
+        "banner_herb": "Herbarium",
+        "banner_grimoire": "Royal Grimoire",
+        "banner_phoenix": "Feather Phoenix",
+        "banner_celestial": "Celestial Library",
+        "banner_rosace": "Glass Rose Window",
+        "banner_crown": "Authors' Crown"
       },
       "needShop": "Available in the shop"
     }

@@ -39,6 +39,11 @@ export const COMMENT_BANNERS: CommentBannerDef[] = [
   { id: 'banner_pages', unlock: 'shop' },
   { id: 'banner_candle', unlock: 'shop' },
   { id: 'banner_herb', unlock: 'shop' },
+  { id: 'banner_grimoire', unlock: 'shop' },
+  { id: 'banner_phoenix', unlock: 'shop' },
+  { id: 'banner_celestial', unlock: 'shop' },
+  { id: 'banner_rosace', unlock: 'shop' },
+  { id: 'banner_crown', unlock: 'shop' },
   { id: 'banner_library', unlock: 'shop' },
   { id: 'banner_dragon', unlock: 'shop' },
   { id: 'banner_cat', unlock: 'shop' },
@@ -102,9 +107,26 @@ export function takeNewBanners(
 /** Bannieres ILLUSTREES (image 4:1 en en-tete du commentaire, public/cosmetics/banners). */
 /** Bannieres sur papier clair : trait qui s'ecrit en tete, texte a l'encre. */
 /** Bannieres de nuit : ciel plein cadre, etoiles qui scintillent, etoile filante. */
-export const NIGHT_BANNERS = new Set(['banner_moon', 'banner_candle']);
-/** Couleur du bas de l'image (prolonge le ciel sous le texte). */
-export const NIGHT_BANNER_BOTTOM: Record<string, string> = { banner_moon: '#5800D2', banner_candle: '#2F0F04' };
+export const NIGHT_BANNERS = new Set(['banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown']);
+/** Couleur du bas de l'image (prolonge le decor sous le texte). */
+export const NIGHT_BANNER_BOTTOM: Record<string, string> = {
+  banner_moon: '#5800D2', banner_candle: '#2F0F04',
+  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD',
+};
+/** Bannieres plein cadre CLAIRES : texte a l'encre sombre. */
+export const LIGHT_FULL_BANNERS = new Set(['banner_crown']);
+/**
+ * Effets poses sur les bannieres de la Collection d'or (positions en % de
+ * l'image 3:1) : etincelles, halos, braises, rayons, reflet qui balaie.
+ */
+export interface RichBannerFx { sparks?: Array<[number, number]>; glows?: Array<[number, number, number]>; embers?: boolean; rays?: number[]; sweep?: boolean; letters?: [number, number] }
+export const RICH_BANNER_FX: Record<string, RichBannerFx> = {
+  banner_grimoire: { sparks: [[49, 22], [20, 13], [62, 16]], glows: [[86, 20, 22], [10, 22, 12]], letters: [86, 16], sweep: true },
+  banner_phoenix: { glows: [[90, 18, 26]], embers: true, sweep: true },
+  banner_celestial: { sparks: [[4, 7], [4, 27], [48, 13], [71, 24], [20, 10], [57, 8]], glows: [[88, 16, 20], [48, 13, 10]], sweep: true },
+  banner_rosace: { rays: [16, 32, 50, 68, 84], sparks: [[50, 18], [31, 17], [66, 17]], sweep: true },
+  banner_crown: { sparks: [[52, 10], [48, 8], [55, 8], [46, 30]], sweep: true },
+};
 export const PAPER_BANNERS = new Set(['banner_ink', 'banner_pages', 'banner_herb']);
 /** Reglages des bannieres papier : fond, proportions du bandeau, avion. */
 export const PAPER_BANNER_STYLE: Record<string, { paper: string; ratio: number; plane?: boolean; petals?: boolean }> = {

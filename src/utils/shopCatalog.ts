@@ -52,6 +52,31 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'banner_herb', category: 'banner', price: 3000 },
   { id: 'name_herb', category: 'nameColor', price: 2500 },
   { id: 'pack_herb', category: 'pack', price: 9600, contents: ['frame_herb', 'banner_herb', 'name_herb'] },
+  // Collection d'or : Grimoire royal
+  { id: 'frame_grimoire', category: 'frame', price: 9000, exclusive: true },
+  { id: 'banner_grimoire', category: 'banner', price: 6000, exclusive: true },
+  { id: 'name_grimoire', category: 'nameColor', price: 5000, exclusive: true },
+  { id: 'pack_grimoire', category: 'pack', price: 19000, exclusive: true, contents: ['frame_grimoire', 'banner_grimoire', 'name_grimoire'] },
+  // Collection d'or : Phenix de Plume
+  { id: 'frame_phoenix', category: 'frame', price: 9000, exclusive: true },
+  { id: 'banner_phoenix', category: 'banner', price: 6000, exclusive: true },
+  { id: 'name_phoenix', category: 'nameColor', price: 5000, exclusive: true },
+  { id: 'pack_phoenix', category: 'pack', price: 19000, exclusive: true, contents: ['frame_phoenix', 'banner_phoenix', 'name_phoenix'] },
+  // Collection d'or : Bibliotheque celeste
+  { id: 'frame_celestial', category: 'frame', price: 9000, exclusive: true },
+  { id: 'banner_celestial', category: 'banner', price: 6000, exclusive: true },
+  { id: 'name_celestial', category: 'nameColor', price: 5000, exclusive: true },
+  { id: 'pack_celestial', category: 'pack', price: 19000, exclusive: true, contents: ['frame_celestial', 'banner_celestial', 'name_celestial'] },
+  // Collection d'or : Rosace de verre
+  { id: 'frame_rosace', category: 'frame', price: 9000, exclusive: true },
+  { id: 'banner_rosace', category: 'banner', price: 6000, exclusive: true },
+  { id: 'name_rosace', category: 'nameColor', price: 5000, exclusive: true },
+  { id: 'pack_rosace', category: 'pack', price: 19000, exclusive: true, contents: ['frame_rosace', 'banner_rosace', 'name_rosace'] },
+  // Collection d'or : Couronne des Auteurs
+  { id: 'frame_crown', category: 'frame', price: 9000, exclusive: true },
+  { id: 'banner_crown', category: 'banner', price: 6000, exclusive: true },
+  { id: 'name_crown', category: 'nameColor', price: 5000, exclusive: true },
+  { id: 'pack_crown', category: 'pack', price: 19000, exclusive: true, contents: ['frame_crown', 'banner_crown', 'name_crown'] },
 ];
 
 export const SHOP_ITEM_BY_ID = new Map(SHOP_ITEMS.map((i) => [i.id, i]));

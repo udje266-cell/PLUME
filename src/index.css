@@ -540,3 +540,35 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 .plume-banner-content .plume-name-candle, .plume-banner-content .plume-name-herb { color: transparent !important; text-shadow: none; }
 @keyframes plume-name-herb { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .plume-dpart-flicker, .plume-candle-flame, .plume-candle-halo, .plume-candle-smoke, .plume-dpart-leaf, .plume-dpart-sprig, .plume-dfx-petals i, .plume-paper-petal, .plume-name-candle, .plume-name-herb { animation: none; } .plume-candle-smoke, .plume-dfx-petals, .plume-paper-petal { display: none; } }
+
+/* ===== Collection d'or ===== */
+.plume-dshine-glass { background: linear-gradient(115deg, transparent 36%, rgba(255, 120, 220, .7) 44%, rgba(255, 240, 170, .95) 50%, rgba(120, 170, 255, .75) 56%, transparent 64%); background-size: 300% 300%; animation-duration: 4.5s; }
+.plume-dpart-wingL { animation: plume-dpart-wingL 3.4s ease-in-out infinite; }
+.plume-dpart-wingR { animation: plume-dpart-wingR 3.4s ease-in-out infinite; }
+@keyframes plume-dpart-wingL { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(-4deg) translateY(-1%); } }
+@keyframes plume-dpart-wingR { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(4deg) translateY(-1%); } }
+.plume-rich-glow { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 120, .45) 0%, rgba(255, 190, 80, .15) 40%, transparent 68%); mix-blend-mode: screen; animation: plume-candle-halo 3.4s ease-in-out infinite; }
+.plume-rich-ray { position: absolute; top: 24%; width: 9%; height: 60%; transform: translateX(-50%) skewX(-8deg); background: linear-gradient(180deg, rgba(255, 220, 160, .28), transparent); mix-blend-mode: screen; filter: blur(4px); animation: plume-rich-ray 4.2s ease-in-out infinite; }
+@keyframes plume-rich-ray { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
+.plume-rich-letter { position: absolute; font-family: 'Great Vibes', cursive; font-size: 14px; color: #FFE7A0; text-shadow: 0 0 6px rgba(255, 200, 80, .9); opacity: 0; animation: plume-rich-letter 4s ease-out infinite; }
+@keyframes plume-rich-letter { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-14px, -40px) rotate(-20deg); } }
+.plume-rich-ember { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #FFC94D; box-shadow: 0 0 6px #FF9A1F; opacity: 0; animation: plume-rich-ember 5.5s linear infinite; }
+@keyframes plume-rich-ember { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-90px, -18px); } }
+.plume-rich-sweep { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255, 244, 210, .35) 50%, transparent 60%); background-size: 300% 100%; mix-blend-mode: screen; animation: plume-rich-sweep 6s ease-in-out infinite; }
+@keyframes plume-rich-sweep { 0% { background-position: 120% 0; } 45%, 100% { background-position: -20% 0; } }
+/* Pseudos de la Collection d'or. */
+.plume-name-grimoire, .plume-name-phoenix, .plume-name-celestial, .plume-name-rosace, .plume-name-crown { -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+.plume-name-grimoire { font-family: 'Cinzel Decorative', Georgia, serif !important; font-weight: 700; font-size: .95em; background-image: linear-gradient(100deg, #8A5B07 0%, #E8B23A 30%, #FFF1C2 45%, #E8B23A 55%, #6A2FCF 80%, #8A5B07 100%); background-size: 260% 100%; animation: plume-name-ink 5s ease-in-out infinite; }
+.plume-name-phoenix { font-weight: 800; background-image: linear-gradient(90deg, #FFD36B, #FF8A1F, #C026D3, #7C3AED, #FF8A1F, #FFD36B); background-size: 300% 100%; filter: drop-shadow(0 0 4px rgba(255, 140, 30, .45)); animation: plume-name-phoenix 4s linear infinite; }
+@keyframes plume-name-phoenix { from { background-position: 0 0; } to { background-position: 300% 0; } }
+.plume-name-celestial { font-weight: 800; letter-spacing: .03em; background-image: linear-gradient(100deg, #1E1B6B 0%, #5B4BD6 35%, #FFE9A8 50%, #5B4BD6 65%, #1E1B6B 100%); background-size: 240% 100%; animation: plume-name-moon 5s ease-in-out infinite; }
+.dark .plume-name-celestial, .plume-banner-content .plume-name-celestial { background-image: linear-gradient(100deg, #A5B4FC 0%, #C4B5FD 35%, #FFE9A8 50%, #C4B5FD 65%, #A5B4FC 100%); }
+.plume-name-rosace { font-weight: 800; background-image: linear-gradient(90deg, #7C3AED, #2563EB, #E8B23A, #C026D3, #7C3AED); background-size: 400% 100%; animation: plume-name-phoenix 7s linear infinite; }
+.dark .plume-name-rosace, .plume-banner-content .plume-name-rosace { background-image: linear-gradient(90deg, #C4B5FD, #93C5FD, #FDE68A, #F0ABFC, #C4B5FD); }
+.plume-name-crown { font-family: 'Cinzel Decorative', Georgia, serif !important; font-weight: 700; font-size: .95em; background-image: linear-gradient(100deg, #8A5B07 0%, #E8B23A 35%, #FFF6D5 50%, #E8B23A 65%, #8A5B07 100%); background-size: 240% 100%; filter: drop-shadow(0 1px 0 rgba(106, 47, 207, .55)); animation: plume-name-moon 4.5s ease-in-out infinite; }
+.plume-name-crown::after { content: ' ♛'; font-family: system-ui, sans-serif; font-size: .7em; }
+.plume-banner-content .plume-name-grimoire, .plume-banner-content .plume-name-phoenix, .plume-banner-content .plume-name-celestial, .plume-banner-content .plume-name-rosace, .plume-banner-content .plume-name-crown,
+.plume-banner-paper .plume-name-grimoire, .plume-banner-paper .plume-name-phoenix, .plume-banner-paper .plume-name-celestial, .plume-banner-paper .plume-name-rosace, .plume-banner-paper .plume-name-crown { color: transparent !important; text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .plume-dpart-wingL, .plume-dpart-wingR, .plume-rich-glow, .plume-rich-ray, .plume-rich-letter, .plume-rich-ember, .plume-rich-sweep, .plume-name-grimoire, .plume-name-phoenix, .plume-name-celestial, .plume-name-rosace, .plume-name-crown { animation: none; } .plume-rich-letter, .plume-rich-ember { display: none; } }
+.dark .plume-name-grimoire, .plume-banner-content .plume-name-grimoire { background-image: linear-gradient(100deg, #E8B23A 0%, #FFE7A3 30%, #FFF6D5 45%, #FFE7A3 55%, #C4B5FD 80%, #E8B23A 100%) !important; }
+.plume-banner-paper .plume-name-crown { filter: drop-shadow(0 1px 0 rgba(60, 30, 5, .6)); }

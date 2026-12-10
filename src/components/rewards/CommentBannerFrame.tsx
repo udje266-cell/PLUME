@@ -8,8 +8,9 @@
  */
 
 import type React from 'react';
-import { commentBannerById, IMAGE_BANNERS, NIGHT_BANNERS, NIGHT_BANNER_BOTTOM, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
+import { commentBannerById, IMAGE_BANNERS, NIGHT_BANNERS, NIGHT_BANNER_BOTTOM, LIGHT_FULL_BANNERS, RICH_BANNER_FX, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
 import BannerArt from './BannerArt';
+import type { RichBannerFx as RichBannerFxT } from '../../utils/commentBanners';
 
 interface Props {
   bannerId?: string | null;
@@ -33,8 +34,8 @@ export default function CommentBannerFrame({ bannerId, className, plainClassName
         style={{ backgroundColor: NIGHT_BANNER_BOTTOM[banner.id], backgroundImage: `url(/cosmetics/banners/${banner.id}.webp)`, backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: 'top center' }}
       >
         <NightSky id={banner.id} />
-        <div aria-hidden className="w-full" style={{ paddingTop: 'calc(12% - 12px)' }} />
-        <div className={`relative plume-banner-content ${spacing}`}>{children}</div>
+        <div aria-hidden className="w-full" style={{ paddingTop: RICH_BANNER_FX[banner.id] ? 'calc(15.5% - 12px)' : 'calc(12% - 12px)' }} />
+        <div className={`relative ${LIGHT_FULL_BANNERS.has(banner.id) ? 'plume-banner-paper' : 'plume-banner-content'} ${spacing}`}>{children}</div>
       </div>
     );
   }
@@ -91,6 +92,7 @@ const NIGHT_STARS: Array<[number, number, number]> = [
 /** Scintillements + etoile filante + halo de lune poses sur le ciel. */
 export function NightSky({ id }: { id: string }) {
   if (id === 'banner_candle') return <CandleLights />;
+  if (RICH_BANNER_FX[id]) return <RichFx fx={RICH_BANNER_FX[id]} />;
   return (
     <div aria-hidden className="absolute inset-x-0 top-0 aspect-[3/1] -z-10 pointer-events-none">
       {NIGHT_STARS.map(([x, y, d]) => (
@@ -126,6 +128,20 @@ function CandleLights() {
         <span key={x} className="plume-candle-flame" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-d}s` }} />
       ))}
       <span className="plume-candle-smoke" style={{ left: '82.5%', top: '6%' }} />
+    </div>
+  );
+}
+
+/** Effets des bannieres de la Collection d'or. */
+function RichFx({ fx }: { fx: RichBannerFxT }) {
+  return (
+    <div aria-hidden className="absolute inset-x-0 top-0 aspect-[3/1] -z-10 pointer-events-none overflow-hidden">
+      {fx.glows?.map(([x, y, s], i) => <span key={`g${i}`} className="plume-rich-glow" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%`, animationDelay: `${-i * 1.3}s` }} />)}
+      {fx.rays?.map((x, i) => <span key={`r${i}`} className="plume-rich-ray" style={{ left: `${x}%`, animationDelay: `${-i * 0.9}s` }} />)}
+      {fx.sparks?.map(([x, y], i) => <span key={`s${i}`} className="plume-night-star" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-i * 0.7}s` }} />)}
+      {fx.letters && [0, 1, 2, 3, 4].map((k) => <span key={`l${k}`} className="plume-rich-letter" style={{ left: `${fx.letters![0] + (k - 2) * 2.2}%`, top: `${fx.letters![1]}%`, animationDelay: `${-k * 0.8}s` }}>{'Aeqlr'[k]}</span>)}
+      {fx.embers && Array.from({ length: 10 }, (_, k) => <span key={`e${k}`} className="plume-rich-ember" style={{ left: `${30 + k * 6.5}%`, top: `${10 + (k % 4) * 6}%`, animationDelay: `${-k * 0.55}s` }} />)}
+      {fx.sweep && <span className="plume-rich-sweep" />}
     </div>
   );
 }
