@@ -8,6 +8,8 @@
  */
 
 import { useShop } from '../../utils/shopStore';
+import { useShopFound } from '../../utils/shopSecret';
+import { SHOP_ITEM_BY_ID } from '../../utils/shopCatalog';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Lock } from 'lucide-react';
@@ -29,6 +31,14 @@ export default function CommentBannerPicker({ trophies, hasLegend, selected, onS
 
   const shop = useShop();
   const owned = shop?.owned || [];
+  const shopFound = useShopFound();
+  // Bannieres de la boutique : seulement celles encore vendues, et invisibles
+  // tant que la boutique n'a pas ete decouverte (sauf si deja possedees).
+  const visible = COMMENT_BANNERS.filter((def) => {
+    if (def.unlock !== 'shop') return true;
+    if (owned.includes(def.id)) return true;
+    return shopFound && SHOP_ITEM_BY_ID.has(def.id);
+  });
   const howTo = (def: CommentBannerDef): string => {
     if (def.unlock === 'shop') return t('rewards.banners.needShop');
     if (def.unlock === 'legend') return t('rewards.banners.needLegend');
@@ -48,7 +58,7 @@ export default function CommentBannerPicker({ trophies, hasLegend, selected, onS
         {t('rewards.banners.none')}
         {current === null && <Check className="w-4 h-4" aria-hidden />}
       </button>
-      {COMMENT_BANNERS.map((def) => {
+      {visible.map((def) => {
         const unlocked = isBannerUnlocked(def, trophies, hasLegend, owned);
         const active = current === def.id;
         return (
