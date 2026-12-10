@@ -19,7 +19,10 @@ export const SHOP_OPEN_EVENT = 'plume:open-shop';
 const FOUND_EVENT = 'plume:shop-found';
 
 const TAPS_NEEDED = 7;
-const TAP_WINDOW_MS = 900;
+/** Temps max entre deux touches pour qu'elles comptent dans la meme serie. */
+const TAP_WINDOW_MS = 1400;
+/** Pause apres la derniere touche avant de juger la serie. */
+const TAP_JUDGE_MS = 1500;
 const LONG_PRESS_MS = 15_000;
 
 export function openSecretShop(): void {
@@ -53,7 +56,7 @@ export function fetchSecret(): Promise<SecretState | null> {
  * est juge quand les touches s'arretent : 6 ou 8 touches ne font rien. L'acte
  * est enregistre par le serveur pour ce compte seulement.
  */
-export function useSecretTaps(): () => void {
+export function useSecretTaps(): (e?: { currentTarget?: EventTarget | null }) => void {
   const count = useRef(0);
   const last = useRef(0);
   const timer = useRef<number | null>(null);
@@ -62,7 +65,12 @@ export function useSecretTaps(): () => void {
     count.current = 0;
     if (n !== TAPS_NEEDED) return;
     fetch('/api/secret/taps', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' } })
-      .then((r) => (r.ok ? r.json() : null))
+      .then(async (r) => {
+        if (r.ok) return r.json();
+        const e = await r.json().catch(() => ({}));
+        showToast(e.error || i18n.t('misc:shop.secret.fail'));
+        return null;
+      })
       .then((d: (SecretState & { first?: boolean }) | null) => {
         if (!d) return;
         showToast(i18n.t('misc:shop.secret.sign'));
@@ -70,12 +78,16 @@ export function useSecretTaps(): () => void {
       })
       .catch(() => {});
   };
-  return () => {
+  return (e?: { currentTarget?: EventTarget | null }) => {
     const now = Date.now();
     count.current = now - last.current < TAP_WINDOW_MS ? count.current + 1 : 1;
     last.current = now;
+    // Petit frisson a chaque touche (sans jamais reveler le nombre).
+    const el = e?.currentTarget as HTMLElement | null | undefined;
+    if (el?.animate) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 160 });
+    try { navigator.vibrate?.(8); } catch { /* sans vibreur */ }
     if (timer.current) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(judge, TAP_WINDOW_MS);
+    timer.current = window.setTimeout(judge, TAP_JUDGE_MS);
   };
 }
 

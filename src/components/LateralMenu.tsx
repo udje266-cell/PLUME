@@ -254,7 +254,7 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
             )}
           </div>
           {/* Le numero de version garde un secret… */}
-          <p className="px-6 pb-4 text-[12px] text-[#9A8F86] dark:text-[#8C7F72] select-none" onClick={secretTap}>PLUME · {t('common:version', { version: APP_VERSION })}</p>
+          <p className="inline-block px-6 pb-4 text-[12px] text-[#9A8F86] dark:text-[#8C7F72] select-none cursor-default" onClick={secretTap}>PLUME · {t('common:version', { version: APP_VERSION })}</p>
         </div>
       </aside>
     </>

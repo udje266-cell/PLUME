@@ -297,7 +297,8 @@
       "w3": "Une plume frémit…",
       "found": "Tu as trouvé la Boutique des Plumes. Garde le secret… ✨",
       "bonus": "Bravo, tu as trouvé la boutique secrète ! +{{n}} Plumes pour fêter ça.",
-      "sign": "Le silence t'a répondu… cesse de questionner."
+      "sign": "Le silence t'a répondu… cesse de questionner.",
+      "fail": "Le silence reste muet… réessaie plus tard."
     },
     "packIncludes_one": "Le pack comprend {{count}} objet",
     "packIncludes_other": "Le pack comprend {{count}} objets",

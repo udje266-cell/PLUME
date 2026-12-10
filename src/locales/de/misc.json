@@ -297,7 +297,8 @@
       "w3": "Eine Feder erzittert…",
       "found": "Du hast den Federladen gefunden. Bewahre das Geheimnis… ✨",
       "bonus": "Bravo, du hast den geheimen Laden gefunden! +{{n}} Federn zur Feier.",
-      "sign": "Die Stille hat dir geantwortet… hör auf zu fragen."
+      "sign": "Die Stille hat dir geantwortet… hör auf zu fragen.",
+      "fail": "Die Stille bleibt stumm… versuch es später."
     },
     "packIncludes_one": "Das Paket enthält {{count}} Objekt",
     "packIncludes_other": "Das Paket enthält {{count}} Objekte",

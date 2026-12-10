@@ -297,7 +297,8 @@
       "w3": "Uma pena estremece…",
       "found": "Você encontrou a Loja das Plumas. Guarde o segredo… ✨",
       "bonus": "Parabéns, encontraste a loja secreta! +{{n}} Plumas para celebrar.",
-      "sign": "O silêncio respondeu-te… deixa de perguntar."
+      "sign": "O silêncio respondeu-te… deixa de perguntar.",
+      "fail": "O silêncio continua mudo… tenta mais tarde."
     },
     "packIncludes_one": "O pacote inclui {{count}} item",
     "packIncludes_other": "O pacote inclui {{count}} itens",

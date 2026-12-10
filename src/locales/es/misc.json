@@ -297,7 +297,8 @@
       "w3": "Una pluma tiembla…",
       "found": "Encontraste la Tienda de las Plumas. Guarda el secreto… ✨",
       "bonus": "¡Bravo, encontraste la tienda secreta! +{{n}} Plumas para celebrarlo.",
-      "sign": "El silencio te ha respondido… deja de preguntar."
+      "sign": "El silencio te ha respondido… deja de preguntar.",
+      "fail": "El silencio sigue mudo… inténtalo más tarde."
     },
     "packIncludes_one": "El pack incluye {{count}} objeto",
     "packIncludes_other": "El pack incluye {{count}} objetos",

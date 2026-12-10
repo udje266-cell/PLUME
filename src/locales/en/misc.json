@@ -297,7 +297,8 @@
       "w3": "A feather trembles…",
       "found": "You found the Feather Shop. Keep the secret… ✨",
       "bonus": "Well done, you found the secret shop! +{{n}} Feathers to celebrate.",
-      "sign": "The silence has answered you… stop asking."
+      "sign": "The silence has answered you… stop asking.",
+      "fail": "The silence stays mute… try again later."
     },
     "packIncludes_one": "This bundle includes {{count}} item",
     "packIncludes_other": "This bundle includes {{count}} items",
