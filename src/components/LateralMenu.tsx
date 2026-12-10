@@ -62,13 +62,19 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
   const [dragX, setDragX] = useState(0);
   const [confirmLogout, setConfirmLogout] = useState(false);
 
+  // onClose change a chaque rendu du parent : on le lit via une ref pour que
+  // l'effet ne se relance PAS (il remettait le focus en haut et faisait
+  // remonter le volet pendant qu'on le faisait defiler).
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   // Echap, piege de focus, focus initial et restitution.
   useEffect(() => {
     if (!isOpen) { setConfirmLogout(false); return; }
     const previous = document.activeElement as HTMLElement | null;
-    panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { onClose(); return; }
+      if (e.key === 'Escape') { onCloseRef.current(); return; }
       if (e.key !== 'Tab' || !panelRef.current) return;
       const nodes = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
       if (nodes.length === 0) return;
@@ -78,8 +84,8 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('keydown', onKey); previous?.focus?.(); };
-  }, [isOpen, onClose]);
+    return () => { document.removeEventListener('keydown', onKey); previous?.focus?.({ preventScroll: true }); };
+  }, [isOpen]);
 
   const go = (tab: MenuTab) => { emitMenuEvent(MENU_EVENTS.navigate, { tab }); onClose(); };
   const act = (fn: () => void) => () => { fn(); onClose(); };
