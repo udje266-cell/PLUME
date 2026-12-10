@@ -264,6 +264,12 @@
       "w2": "Something stirs…",
       "w3": "A feather trembles…",
       "found": "You found the Feather Shop. Keep the secret… ✨"
-    }
+    },
+    "packIncludes_one": "This bundle includes {{count}} item",
+    "packIncludes_other": "This bundle includes {{count}} items",
+    "buyPack": "Buy the bundle · {{n}}",
+    "preview": "Preview on profile and comments",
+    "previewComment": "What a chapter! Can't wait for the next one.",
+    "alsoInPack": "Also in the {{name}}"
   }
 }

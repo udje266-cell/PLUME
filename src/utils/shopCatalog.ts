@@ -28,30 +28,30 @@ export interface ShopItem {
 // dans l'historique git). Le reste (Plumes, defis, ecran) reste en place.
 export const SHOP_ITEMS: ShopItem[] = [
   // 1. Encre & Plume
-  { id: 'frame_ink', category: 'frame', price: 3000 },
-  { id: 'banner_ink', category: 'banner', price: 2200 },
-  { id: 'name_ink', category: 'nameColor', price: 1800 },
-  { id: 'pack_ink', category: 'pack', price: 5800, contents: ['frame_ink', 'banner_ink', 'name_ink'] },
+  { id: 'frame_ink', category: 'frame', price: 4500 },
+  { id: 'banner_ink', category: 'banner', price: 3000 },
+  { id: 'name_ink', category: 'nameColor', price: 2500 },
+  { id: 'pack_ink', category: 'pack', price: 9600, contents: ['frame_ink', 'banner_ink', 'name_ink'] },
   // 2. Clair de Lune
-  { id: 'frame_moon', category: 'frame', price: 3000 },
-  { id: 'banner_moon', category: 'banner', price: 2200 },
-  { id: 'name_moon', category: 'nameColor', price: 1800 },
-  { id: 'pack_moon', category: 'pack', price: 5800, contents: ['frame_moon', 'banner_moon', 'name_moon'] },
+  { id: 'frame_moon', category: 'frame', price: 4500 },
+  { id: 'banner_moon', category: 'banner', price: 3000 },
+  { id: 'name_moon', category: 'nameColor', price: 2500 },
+  { id: 'pack_moon', category: 'pack', price: 9600, contents: ['frame_moon', 'banner_moon', 'name_moon'] },
   // 3. Pages volantes
-  { id: 'frame_pages', category: 'frame', price: 3000 },
-  { id: 'banner_pages', category: 'banner', price: 2200 },
-  { id: 'name_pages', category: 'nameColor', price: 1800 },
-  { id: 'pack_pages', category: 'pack', price: 5800, contents: ['frame_pages', 'banner_pages', 'name_pages'] },
+  { id: 'frame_pages', category: 'frame', price: 4500 },
+  { id: 'banner_pages', category: 'banner', price: 3000 },
+  { id: 'name_pages', category: 'nameColor', price: 2500 },
+  { id: 'pack_pages', category: 'pack', price: 9600, contents: ['frame_pages', 'banner_pages', 'name_pages'] },
   // 4. Bougie
-  { id: 'frame_candle', category: 'frame', price: 3000 },
-  { id: 'banner_candle', category: 'banner', price: 2200 },
-  { id: 'name_candle', category: 'nameColor', price: 1800 },
-  { id: 'pack_candle', category: 'pack', price: 5800, contents: ['frame_candle', 'banner_candle', 'name_candle'] },
+  { id: 'frame_candle', category: 'frame', price: 4500 },
+  { id: 'banner_candle', category: 'banner', price: 3000 },
+  { id: 'name_candle', category: 'nameColor', price: 2500 },
+  { id: 'pack_candle', category: 'pack', price: 9600, contents: ['frame_candle', 'banner_candle', 'name_candle'] },
   // 5. Herbier
-  { id: 'frame_herb', category: 'frame', price: 3000 },
-  { id: 'banner_herb', category: 'banner', price: 2200 },
-  { id: 'name_herb', category: 'nameColor', price: 1800 },
-  { id: 'pack_herb', category: 'pack', price: 5800, contents: ['frame_herb', 'banner_herb', 'name_herb'] },
+  { id: 'frame_herb', category: 'frame', price: 4500 },
+  { id: 'banner_herb', category: 'banner', price: 3000 },
+  { id: 'name_herb', category: 'nameColor', price: 2500 },
+  { id: 'pack_herb', category: 'pack', price: 9600, contents: ['frame_herb', 'banner_herb', 'name_herb'] },
 ];
 
 export const SHOP_ITEM_BY_ID = new Map(SHOP_ITEMS.map((i) => [i.id, i]));

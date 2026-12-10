@@ -264,6 +264,12 @@
       "w2": "Algo despierta…",
       "w3": "Una pluma tiembla…",
       "found": "Encontraste la Tienda de las Plumas. Guarda el secreto… ✨"
-    }
+    },
+    "packIncludes_one": "El pack incluye {{count}} objeto",
+    "packIncludes_other": "El pack incluye {{count}} objetos",
+    "buyPack": "Comprar el lote · {{n}}",
+    "preview": "Vista previa en el perfil y los comentarios",
+    "previewComment": "¡Qué capítulo! Quiero leer el siguiente.",
+    "alsoInPack": "También en el {{name}}"
   }
 }

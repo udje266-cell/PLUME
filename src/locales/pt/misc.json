@@ -264,6 +264,12 @@
       "w2": "Algo desperta…",
       "w3": "Uma pena estremece…",
       "found": "Você encontrou a Loja das Plumas. Guarde o segredo… ✨"
-    }
+    },
+    "packIncludes_one": "O pacote inclui {{count}} item",
+    "packIncludes_other": "O pacote inclui {{count}} itens",
+    "buyPack": "Comprar o pacote · {{n}}",
+    "preview": "Pré-visualização no perfil e nos comentários",
+    "previewComment": "Que capítulo! Mal posso esperar pelo próximo.",
+    "alsoInPack": "Também no {{name}}"
   }
 }

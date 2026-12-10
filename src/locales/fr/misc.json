@@ -264,6 +264,12 @@
       "w2": "Quelque chose s'éveille…",
       "w3": "Une plume frémit…",
       "found": "Tu as trouvé la Boutique des Plumes. Garde le secret… ✨"
-    }
+    },
+    "packIncludes_one": "Le pack comprend {{count}} objet",
+    "packIncludes_other": "Le pack comprend {{count}} objets",
+    "buyPack": "Acheter le lot · {{n}}",
+    "preview": "Aperçu sur le profil et les commentaires",
+    "previewComment": "Quel chapitre ! J'ai hâte de lire la suite.",
+    "alsoInPack": "Aussi dans le {{name}}"
   }
 }

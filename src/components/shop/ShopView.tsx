@@ -14,14 +14,14 @@ import { X, Check, Lock, Sparkles, Flame } from 'lucide-react';
 import { authHeaders } from '../../utils/auth';
 import { showToast } from '../../utils/native';
 import { useAndroidBack } from '../../utils/backButton';
-import { SHOP_ITEMS, type ShopItem, type ShopCategory, type EquipSlot } from '../../utils/shopCatalog';
+import { SHOP_ITEMS, SHOP_ITEM_BY_ID, type ShopItem, type ShopCategory, type EquipSlot } from '../../utils/shopCatalog';
 import { refreshShop, setShopState, useShop } from '../../utils/shopStore';
 import { setCachedCosmetics } from '../../utils/legendFlair';
 import { READER_THEMES } from '../../utils/readerPrefs';
 import { AvatarFrame, NAME_COLOR_CLASS, framePhotoScale } from './CosmeticArt';
 import BannerArt from '../rewards/BannerArt';
 import { IMAGE_BANNERS, NIGHT_BANNERS, NIGHT_BANNER_BOTTOM, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
-import { NightSky, PaperHeader } from '../rewards/CommentBannerFrame';
+import CommentBannerFrame, { NightSky, PaperHeader } from '../rewards/CommentBannerFrame';
 import i18n from '../../i18n';
 
 export { SHOP_OPEN_EVENT as SHOP_EVENT } from '../../utils/shopSecret';
@@ -102,6 +102,42 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
   }
 }
 
+/**
+ * Apercu « en vrai » : le profil (cadre + pseudo) et un commentaire (banniere
+ * + pseudo). Pour un pack, tout est porte ensemble ; un element du pack peut
+ * etre isole en le touchant.
+ */
+function LivePreview({ item, focus, initial }: { item: ShopItem; focus: ShopItem | null; initial: string }) {
+  const { t } = useTranslation('misc');
+  const parts = focus ? [focus] : item.contents ? item.contents.map((c) => SHOP_ITEM_BY_ID.get(c)).filter(Boolean) as ShopItem[] : [item];
+  const pick = (cat: string) => parts.find((p) => p.category === cat)?.id || null;
+  const frame = pick('frame');
+  const banner = pick('banner');
+  const nameColor = pick('nameColor');
+  if (!frame && !banner && !nameColor) {
+    return <div className="relative h-48 rounded-[18px] bg-[#F5F2FD] dark:bg-[#221A2E] overflow-hidden flex items-center justify-center"><ItemPreview item={focus || item} large initial={initial} /></div>;
+  }
+  const nameCls = nameColor ? NAME_COLOR_CLASS[nameColor] : 'text-[#241A14] dark:text-[#F1E8DA]';
+  return (
+    <div className="rounded-[18px] bg-[#F5F2FD] dark:bg-[#221A2E] p-4 space-y-3" aria-label={t('shop.preview')}>
+      <div className="flex items-center gap-4">
+        <div className="relative w-20 h-20 shrink-0">
+          <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#C4B5FD] to-[#7C3AED] text-white font-serif font-bold text-2xl flex items-center justify-center" style={{ transform: `scale(${framePhotoScale(frame)})` }}>{initial}</div>
+          <AvatarFrame frame={frame} />
+        </div>
+        <div className="min-w-0">
+          <p className={`font-serif text-[24px] font-extrabold leading-tight truncate ${nameCls}`}>Hyde</p>
+          <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992]">@hyde</p>
+        </div>
+      </div>
+      <CommentBannerFrame bannerId={banner} className="p-3 rounded-[14px] text-start space-y-1.5" plainClassName="bg-white dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27]">
+        <p className={`text-[14px] font-bold ${nameCls}`}>Hyde</p>
+        <p className="text-[13px] text-[#241A14] dark:text-[#F1E8DA]">{t('shop.previewComment')}</p>
+      </CommentBannerFrame>
+    </div>
+  );
+}
+
 const CATS: Array<ShopCategory | 'all' | 'mine'> = ['all', 'frame', 'banner', 'nameColor', 'readerTheme', 'pack', 'mine'];
 
 export default function ShopView({ userId, initial }: { userId: string; initial: string }) {
@@ -109,6 +145,8 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
   const [open, setOpen] = useState(false);
   const [cat, setCat] = useState<(typeof CATS)[number]>('all');
   const [selected, setSelected] = useState<ShopItem | null>(null);
+  // Pack : element mis en avant dans l'apercu (null = tout le pack).
+  const [focusId, setFocusId] = useState<string | null>(null);
   const [challenges, setChallenges] = useState<ChallengesState | null>(null);
   const [busy, setBusy] = useState(false);
   const shop = useShop();
@@ -205,7 +243,7 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
     const isOwned = owned.has(item.id);
     const equipped = item.category !== 'pack' && shop?.equipped?.[item.category as EquipSlot] === item.id;
     return (
-      <button key={item.id} type="button" onClick={() => setSelected(item)} className="text-start rounded-[20px] overflow-hidden bg-white dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] flex flex-col active:scale-[0.98] transition">
+      <button key={item.id} type="button" onClick={() => { setFocusId(null); setSelected(item); }} className="text-start rounded-[20px] overflow-hidden bg-white dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] flex flex-col active:scale-[0.98] transition">
         <span className="relative h-32 flex items-center justify-center bg-[#F5F2FD] dark:bg-[#221A2E] overflow-hidden">
           <ItemPreview item={item} initial={initial} />
           {item.exclusive && <span className="absolute top-2 start-2 rounded-full bg-gradient-to-r from-[#B07A12] to-[#E8B23A] text-[#2A1B05] text-[11px] font-extrabold px-2 py-0.5">{t('shop.goldCollection')}</span>}
@@ -293,12 +331,44 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
         const isEquipped = !!slot && shop?.equipped?.[slot] === item.id;
         const lockedGold = !!item.exclusive && !monthUnlocked;
         const canBuy = !isOwned && !lockedGold && plumes >= item.price && onSale.has(item.id);
+        const packFull = (item.contents || []).reduce((n, c) => n + (SHOP_ITEM_BY_ID.get(c)?.price || 0), 0);
+        const focusItem = item.contents ? (focusId ? SHOP_ITEM_BY_ID.get(focusId) || null : null) : null;
+        const packOf = item.contents ? null : SHOP_ITEMS.find((p) => p.contents?.includes(item.id)) || null;
         return (
           <div className="fixed inset-0 z-10 bg-black/55 flex items-end sm:items-center justify-center p-3" onClick={() => setSelected(null)}>
             <div role="dialog" aria-modal="true" aria-label={t(`shop.items.${item.id}`)} className="w-full max-w-md rounded-[26px] bg-[#FAF8FD] dark:bg-[#14100D] p-5" style={{ marginBottom: 'env(safe-area-inset-bottom)' }} onClick={(e) => e.stopPropagation()}>
-              <div className="relative h-48 rounded-[18px] bg-[#F5F2FD] dark:bg-[#221A2E] overflow-hidden flex items-center justify-center"><ItemPreview item={item} large initial={initial} /></div>
-              <h3 className="font-serif text-2xl font-extrabold mt-3 text-[#241A14] dark:text-[#F1E8DA]">{t(`shop.items.${item.id}`)}</h3>
-              <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992]">{t(`shop.cats.${item.category}`)}{item.contents ? ` · ${item.contents.map((c) => t(`shop.items.${c}`)).join(' + ')}` : ''}</p>
+              <LivePreview item={item} focus={focusItem} initial={initial} />
+              {item.contents && (
+                <>
+                  <h3 className="font-serif text-2xl font-extrabold mt-3 text-[#241A14] dark:text-[#F1E8DA]">{t(`shop.items.${item.id}`)}</h3>
+                  <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992]">{t('shop.packIncludes', { count: item.contents.length })}</p>
+                  <div className="mt-2 flex gap-2" role="tablist">
+                    {item.contents.map((cid) => {
+                      const ci = SHOP_ITEM_BY_ID.get(cid);
+                      if (!ci) return null;
+                      return (
+                        <button key={cid} type="button" role="tab" aria-selected={focusItem?.id === cid} onClick={() => setFocusId(focusItem?.id === cid ? null : cid)} aria-label={t(`shop.items.${cid}`)}
+                          className={`relative w-[72px] h-[56px] rounded-xl overflow-hidden bg-[#F5F2FD] dark:bg-[#221A2E] flex items-center justify-center border-2 ${focusItem?.id === cid ? 'border-[#7C3AED]' : 'border-transparent'}`}>
+                          <span className="absolute inset-0 flex items-center justify-center scale-[0.55] origin-center"><ItemPreview item={ci} initial={initial} /></span>
+                          {owned.has(cid) && <Check className="absolute top-1 end-1 w-3.5 h-3.5 text-[#7C3AED]" aria-hidden />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {focusItem && <p className="mt-2 text-[14px] font-semibold text-[#241A14] dark:text-[#F1E8DA]">{t(`shop.items.${focusItem.id}`)} <span className="font-normal text-[#6B5A48] dark:text-[#B8A992]">– {t(`shop.cats.${focusItem.category}`)}</span></p>}
+                  <p className="mt-2 flex items-center gap-2 text-[16px]">
+                    <s className="text-[#8A7A6A] dark:text-[#8A7A6A]">{fmt(packFull)}</s>
+                    <span className="flex items-center gap-1 font-extrabold text-[#241A14] dark:text-[#F1E8DA]">{fmt(item.price)} <PlumeCoin className="w-4 h-4" /></span>
+                    <span className="rounded-full bg-[#E9F7EE] text-[#1F7A43] text-[12px] font-bold px-2 py-0.5">-{fmt(packFull - item.price)}</span>
+                  </p>
+                </>
+              )}
+              {!item.contents && (
+                <>
+                  <h3 className="font-serif text-2xl font-extrabold mt-3 text-[#241A14] dark:text-[#F1E8DA]">{t(`shop.items.${item.id}`)}</h3>
+                  <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992]">{t(`shop.cats.${item.category}`)}{packOf ? ` · ${t('shop.alsoInPack', { name: t(`shop.items.${packOf.id}`) })}` : ''}</p>
+                </>
+              )}
               {item.exclusive && <p className="mt-2 text-[13px] font-bold text-[#8A5B07] dark:text-[#E8B23A] flex items-center gap-1">{lockedGold ? <Lock className="w-4 h-4" aria-hidden /> : <Check className="w-4 h-4" aria-hidden />}{lockedGold ? t('shop.goldLocked') : t('shop.goldUnlocked')}</p>}
               {item.rotation !== undefined && <p className="mt-1 text-[13px] font-bold text-[#E11D48]">{t('shop.limitedDesc')}</p>}
               {isOwned ? (
@@ -309,7 +379,7 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
                 )
               ) : (
                 <button type="button" disabled={busy || !canBuy} onClick={() => buy(item)} className="mt-4 w-full min-h-[50px] rounded-full bg-[#7C3AED] text-white font-extrabold flex items-center justify-center gap-1.5 disabled:bg-[#CFC4E6] disabled:text-[#5E5478]">
-                  {lockedGold ? t('shop.lockedButton') : plumes >= item.price ? <>{t('shop.buyFor', { n: fmt(item.price) })} <PlumeCoin className="w-5 h-5" /></> : <>{t('shop.missing', { n: fmt(item.price - plumes) })} <PlumeCoin className="w-5 h-5" /></>}
+                  {lockedGold ? t('shop.lockedButton') : plumes >= item.price ? <>{t(item.contents ? 'shop.buyPack' : 'shop.buyFor', { n: fmt(item.price) })} <PlumeCoin className="w-5 h-5" /></> : <>{t('shop.missing', { n: fmt(item.price - plumes) })} <PlumeCoin className="w-5 h-5" /></>}
                 </button>
               )}
               <button type="button" onClick={() => setSelected(null)} className="mt-2 w-full min-h-[44px] rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('shop.close')}</button>

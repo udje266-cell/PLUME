@@ -264,6 +264,12 @@
       "w2": "Etwas erwacht…",
       "w3": "Eine Feder erzittert…",
       "found": "Du hast den Federladen gefunden. Bewahre das Geheimnis… ✨"
-    }
+    },
+    "packIncludes_one": "Das Paket enthält {{count}} Objekt",
+    "packIncludes_other": "Das Paket enthält {{count}} Objekte",
+    "buyPack": "Paket kaufen · {{n}}",
+    "preview": "Vorschau auf Profil und Kommentaren",
+    "previewComment": "Was für ein Kapitel! Ich freue mich aufs nächste.",
+    "alsoInPack": "Auch im {{name}}"
   }
 }
