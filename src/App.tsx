@@ -230,7 +230,17 @@ export default function App() {
 
   const { handleToggleUserVerification, handleToggleUserFeatured, handleToggleStoryFeatured, handleBanUser, handleUnbanUser, handleDeleteStory, handleDismissFlag, handleDismissUserFlag } = useAdminActions({ allUsers, fetchOrThrow, setAllUsers, currentUser, setCurrentUser, setStories, reportAuthorWriteFailure, t, stories, comments, setComments, refreshCurrentUser });
 
-  const { handleLogout } = useLogout({ setIsAuthenticated, setCurrentUser, setConversations, setGroupMessages, setGroups, setGroupReads, setNotifications, setRealtimeToasts, setOnlineUserIds, setTypingUserIds, setRecordingUserIds, setGroupTyping, setGroupRecording, typingTimeoutsRef, recordingTimeoutsRef, groupTypingTimeoutsRef, groupRecordingTimeoutsRef });
+  const { handleLogout: logoutSession } = useLogout({ setIsAuthenticated, setCurrentUser, setConversations, setGroupMessages, setGroups, setGroupReads, setNotifications, setRealtimeToasts, setOnlineUserIds, setTypingUserIds, setRecordingUserIds, setGroupTyping, setGroupRecording, typingTimeoutsRef, recordingTimeoutsRef, groupTypingTimeoutsRef, groupRecordingTimeoutsRef });
+  // Deconnexion : on repart TOUJOURS sur l'accueil, sans rien d'ouvert, pour
+  // que le compte suivant ne retombe pas sur la page du precedent.
+  const handleLogout = () => {
+    logoutSession();
+    setActiveTab('home');
+    setSelectedStoryForReading(null);
+    setSelectedStoryForDetail(null);
+    setViewedUser(null);
+    setIsSidebarOpen(false);
+  };
 
   useFetchInterceptor({ isAuthenticatedRef, sessionProbeAtRef, setSessionExpired });
 
