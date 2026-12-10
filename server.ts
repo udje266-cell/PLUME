@@ -7543,7 +7543,8 @@ export async function createServerInstance() {
       // durable (la boutique ne disparait plus, meme apres une remise a zero).
       prisma.userItem.findUnique({ where: { userId_itemId: { userId, itemId: 'frame_merchant' } } }),
     ]);
-    const found = !!me?.shopDiscoveredAt || !!pack;
+    // L'administrateur garde toujours l'acces a la boutique.
+    const found = !!me?.shopDiscoveredAt || !!pack || isAdminUser(me);
     return { unlocked: weeklyDone >= SECRET_WEEKLY_NEEDED, tapsDone: !!me?.secretTapsAt || found, found, admin: isAdminUser(me) };
   };
   app.get('/api/secret', requireAuth, async (req: any, res) => {
