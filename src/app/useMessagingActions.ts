@@ -60,7 +60,7 @@ export function useMessagingActions({ currentUser, setConversations, t, setActiv
                 ? Math.max(0, c.requestMessagesLeft - 1)
                 : c.requestMessagesLeft,
               // Dedoublonne si le message definitif est deja arrive (rafraichissement).
-              messages: mergeMessageLists(c.messages.filter(m => m.id !== tempMsgId), [{ ...savedMsg, date: savedMsg.createdAt }])
+              messages: mergeMessageLists(c.messages.filter(m => m.id !== tempMsgId), [{ ...savedMsg, date: savedMsg.createdAt, clientKey: tempMsgId }])
             };
           }
           return c;

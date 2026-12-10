@@ -189,6 +189,8 @@ export interface Story {
 
 export interface Message {
   id: string;
+  /** Cle d'affichage stable (message provisoire puis definitif). */
+  clientKey?: string;
   senderId: string;
   senderName?: string;
   senderAvatar?: string;
@@ -325,6 +327,8 @@ export interface GroupReaction {
 
 export interface GroupMessage {
   id: string;
+  /** Cle d'affichage stable (message provisoire puis definitif). */
+  clientKey?: string;
   groupId: string;
   senderId: string;
   senderName: string;

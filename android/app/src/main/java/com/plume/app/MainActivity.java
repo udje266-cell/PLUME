@@ -15,7 +15,8 @@ public class MainActivity extends BridgeActivity {
   @Override
   public void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
-    handleNotificationIntent(getIntent());
+    // Activite recreee (rotation, memoire) : la notification a deja ete traitee.
+    if (savedInstanceState == null) handleNotificationIntent(getIntent());
   }
 
   @Override
@@ -27,8 +28,14 @@ public class MainActivity extends BridgeActivity {
 
   private void handleNotificationIntent(Intent intent) {
     if (intent == null) return;
+    // Relance depuis les applis recentes : Android rejoue l'intent d'origine
+    // (celui de la notification). On l'ignore pour revenir sur l'accueil.
+    if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
     final String conversationId = intent.getStringExtra("conversationId");
     if (conversationId == null || conversationId.isEmpty()) return;
+    // Consommee une seule fois : une recreation de l'activite ne la rejoue pas.
+    intent.removeExtra("conversationId");
+    setIntent(intent);
 
     final String idJs = jsString(conversationId);
     final String js =

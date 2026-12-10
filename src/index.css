@@ -616,3 +616,9 @@ html, body { touch-action: manipulation; }
 .plume-rb-bird { transform-origin: 80% 50%; animation: plume-rb-bird 1.6s ease-in-out infinite; }
 @keyframes plume-rb-bird { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5%) rotate(-1deg); } }
 @media (prefers-reduced-motion: reduce) { .plume-rb-flight, .plume-rb-bird { animation: none; } }
+
+/* Envoi d'un message : la bulle monte depuis la zone de saisie, grandit et se pose. */
+.plume-msg-sent { animation: plume-msg-sent .42s cubic-bezier(.2, .9, .25, 1.15) both; transform-origin: bottom right; }
+[dir="rtl"] .plume-msg-sent { transform-origin: bottom left; }
+@keyframes plume-msg-sent { 0% { opacity: 0; transform: translateY(42px) scale(.86); filter: blur(2px); } 60% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .plume-msg-sent { animation: none; } }

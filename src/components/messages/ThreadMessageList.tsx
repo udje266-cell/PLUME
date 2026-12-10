@@ -35,6 +35,12 @@ export interface ThreadMessageListProps {
   reactDirectMessage: (message: Message, emoji: string) => Promise<void>;
 }
 
+/** Message que je viens d'envoyer : il « s'envole » depuis la zone de saisie. */
+const JUST_SENT_MS = 2500;
+function justSent(msg: { date: string }, mine: boolean): boolean {
+  return mine && Date.now() - Date.parse(msg.date) < JUST_SENT_MS;
+}
+
 export default function ThreadMessageList({ activeGroupId, activeGroupMessages, deletedForMe, currentUser, startLongPress, cancelLongPress, setActionMsg, stories, openStory, groupRenderOpts, groupReadByAll, reactGroupMsg, threadMessages, interlocutor, customStickers, setCustomStickers, onSyncStickers, reactionBusy, reactDirectMessage }: ThreadMessageListProps) {
   const { t } = useTranslation('messages');
   return (
@@ -62,7 +68,7 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                   // Message supprimé pour tout le monde.
                   if (msg.deletedForEveryone) {
                     return (
-                      <React.Fragment key={msg.id}>{dateSep}
+                      <React.Fragment key={msg.clientKey || msg.id}>{dateSep}
                       <div className={`flex ${isSentByMe ? 'justify-end' : 'justify-start'} animate-fade-in`}>
                         <div className="max-w-[80%] px-3 py-1.5 rounded-xl bg-[#EBE4FB]/60 dark:bg-[#3A2F27]/60 text-[#8A7A68] dark:text-[#8A7A68] italic text-xs flex items-center gap-1.5">
                           <Trash2 className="w-3 h-3" /> {t('deleted.this')}
@@ -75,7 +81,7 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                   const repliedMsg = msg.replyToId ? activeGroupMessages.find((m) => m.id === msg.replyToId) : null;
 
                   return (
-                    <React.Fragment key={msg.id}>{dateSep}
+                    <React.Fragment key={msg.clientKey || msg.id}>{dateSep}
                     <div
                       id={`gmsg-${msg.id}`}
                       className={`flex ${isSentByMe ? 'justify-end' : 'justify-start'} animate-fade-in scroll-mt-24`}
@@ -199,7 +205,7 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                   // Message supprimé pour tout le monde.
                   if (msg.deletedForEveryone) {
                     return (
-                      <React.Fragment key={msg.id}>{dateSep}
+                      <React.Fragment key={msg.clientKey || msg.id}>{dateSep}
                       <div className={`flex ${isSentByMe ? 'justify-end' : 'justify-start'} animate-fade-in`}>
                         <div className="max-w-[80%] px-3 py-1.5 rounded-xl bg-[#EBE4FB]/60 dark:bg-[#3A2F27]/60 text-[#8A7A68] dark:text-[#8A7A68] italic text-xs flex items-center gap-1.5">
                           <Trash2 className="w-3 h-3" /> {t('deleted.this')}
@@ -213,8 +219,8 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                   if (sticker) {
                     const savable = !isSentByMe && isStickerUrl(sticker) && !customStickers.includes(sticker);
                     return (
-                      <React.Fragment key={msg.id}>{dateSep}
-                      <div id={`dmsg-${msg.id}`} data-message-id={msg.id} className={`flex flex-col ${isSentByMe ? 'items-end' : 'items-start'} animate-fade-in`}>
+                      <React.Fragment key={msg.clientKey || msg.id}>{dateSep}
+                      <div id={`dmsg-${msg.id}`} data-message-id={msg.id} className={`flex flex-col ${isSentByMe ? 'items-end' : 'items-start'} ${justSent(msg, isSentByMe) ? 'plume-msg-sent' : 'animate-fade-in'}`}>
                         <div
                           className="relative group"
                           onTouchStart={() => startLongPress(msg)}
@@ -254,9 +260,9 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
 
                   const repliedMsg = msg.replyToId ? threadMessages.find((m) => m.id === msg.replyToId) || msg.replyTo : null;
                   return (
-                    <React.Fragment key={msg.id}>{dateSep}
+                    <React.Fragment key={msg.clientKey || msg.id}>{dateSep}
                     <div id={`dmsg-${msg.id}`} data-message-id={msg.id}
-                      className={`group flex ${isSentByMe ? 'justify-end' : 'justify-start'} animate-fade-in`}
+                      className={`group flex ${isSentByMe ? 'justify-end' : 'justify-start'} ${justSent(msg, isSentByMe) ? 'plume-msg-sent' : 'animate-fade-in'}`}
                     >
                       <div
                         onTouchStart={() => startLongPress(msg)}

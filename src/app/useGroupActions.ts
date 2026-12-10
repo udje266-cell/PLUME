@@ -109,7 +109,7 @@ export function useGroupActions({ isAuthenticated, authHeaders, setGroups, setGr
         return false;
       }
       const msg: GroupMessage = await res.json();
-      setGroupMessages((prev) => mergeIncomingGroupMessage(prev, { ...msg, clientId: tempId }));
+      setGroupMessages((prev) => mergeIncomingGroupMessage(prev, { ...msg, clientId: tempId, clientKey: tempId }));
       setGroups((prev) => prev.map((g) => (g.id === groupId ? { ...g, lastMessage: msg.content, lastMessageDate: msg.date } : g)));
       return true;
     } catch (e) {

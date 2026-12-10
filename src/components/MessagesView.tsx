@@ -528,6 +528,13 @@ export default function MessagesView({
     const content = pendingShare ? encodeChatShare({ ...pendingShare, ...(text ? { caption: text } : {}) }) : text;
     if (content.length > 2000) { setThreadError(t('errors.messageTooLong')); return; }
     setSendingMessage(true); setThreadError('');
+    // Le texte quitte la zone de saisie DES l'envoi (comme une messagerie) ;
+    // il y revient seulement si l'envoi echoue.
+    const draft = { messageText, pendingShare, replyTo, editingMsg, spoilerMode, announceNext };
+    const restoreDraft = () => {
+      setMessageText(draft.messageText); setPendingShare(draft.pendingShare); setReplyTo(draft.replyTo); setEditingMsg(draft.editingMsg); setSpoilerMode(draft.spoilerMode); setAnnounceNext(draft.announceNext);
+    };
+    setMessageText(''); setPendingShare(null); setReplyTo(null); setEditingMsg(null); setSpoilerMode(false); setAnnounceNext(false); setShowAttachments(false); setMentionActive(false); setStoryTagActive(false);
     try {
       let saved = true;
       if (editingMsg) {
@@ -537,10 +544,9 @@ export default function MessagesView({
       } else if (activeGroupId) saved = await onSendGroupMessage(activeGroupId, content, replyTo?.id || null, announceNext && isGroupAdminPlus);
       else saved = await onSendMessage(activeConversationId, content, replyTo?.id || null);
       if (composingThreadRef.current !== target) return;
-      if (!saved) { setThreadError(t('errors.sendFailed')); return; }
-      setMessageText(''); setPendingShare(null); setReplyTo(null); setEditingMsg(null); setSpoilerMode(false); setAnnounceNext(false); setShowAttachments(false); setMentionActive(false); setStoryTagActive(false);
+      if (!saved) { setThreadError(t('errors.sendFailed')); restoreDraft(); return; }
       if (!activeGroupId && interlocutor) { clearTimeout(typingStopRef.current); onTyping?.(interlocutor.id, false); }
-    } catch { if (composingThreadRef.current === target) setThreadError(t('errors.sendFailed')); }
+    } catch { if (composingThreadRef.current === target) { setThreadError(t('errors.sendFailed')); restoreDraft(); } }
     finally { if (composingThreadRef.current === target) setSendingMessage(false); }
   };
 
