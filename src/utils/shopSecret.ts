@@ -26,7 +26,7 @@ function foundKey(): string {
 }
 const TAPS_NEEDED = 7;
 const TAP_WINDOW_MS = 900;
-const LONG_PRESS_MS = 1600;
+const LONG_PRESS_MS = 15_000;
 
 export function openSecretShop(): void {
   let first = false;
@@ -42,17 +42,41 @@ export function openSecretShop(): void {
   window.dispatchEvent(new Event(SHOP_OPEN_EVENT));
 }
 
-/** Toucher N fois de suite (rapidement) pour ouvrir la boutique. */
+export interface SecretState { unlocked: boolean; tapsDone: boolean }
+export const SECRET_EVENT = 'plume:secret-changed';
+
+export function fetchSecret(): Promise<SecretState | null> {
+  return fetch('/api/secret', { headers: authHeaders() }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+}
+
+/**
+ * PREMIER ACTE : toucher EXACTEMENT 7 fois la version de l'appli. Le compte
+ * est juge quand les touches s'arretent : 6 ou 8 touches ne font rien. L'acte
+ * est enregistre par le serveur pour ce compte seulement.
+ */
 export function useSecretTaps(): () => void {
   const count = useRef(0);
   const last = useRef(0);
+  const timer = useRef<number | null>(null);
+  const judge = () => {
+    const n = count.current;
+    count.current = 0;
+    if (n !== TAPS_NEEDED) return;
+    fetch('/api/secret/taps', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: (SecretState & { first?: boolean }) | null) => {
+        if (!d) return;
+        showToast(i18n.t('misc:shop.secret.sign'));
+        window.dispatchEvent(new Event(SECRET_EVENT));
+      })
+      .catch(() => {});
+  };
   return () => {
     const now = Date.now();
     count.current = now - last.current < TAP_WINDOW_MS ? count.current + 1 : 1;
     last.current = now;
-    const left = TAPS_NEEDED - count.current;
-    if (left <= 0) { count.current = 0; openSecretShop(); return; }
-    if (left <= 3) showToast(i18n.t(`misc:shop.secret.w${left}`));
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(judge, TAP_WINDOW_MS);
   };
 }
 
@@ -65,7 +89,11 @@ export function useSecretLongPress() {
     onPointerDown: () => {
       fired.current = false;
       cancel();
-      timer.current = window.setTimeout(() => { fired.current = true; openSecretShop(); }, LONG_PRESS_MS);
+      timer.current = window.setTimeout(() => {
+        fired.current = true;
+        // Le marchand ne recoit que ceux qui ont accompli le premier acte.
+        fetchSecret().then((st) => { if (st?.tapsDone) openSecretShop(); });
+      }, LONG_PRESS_MS);
     },
     onPointerUp: cancel,
     onPointerLeave: cancel,

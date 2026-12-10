@@ -296,7 +296,8 @@
       "w2": "Algo despierta…",
       "w3": "Una pluma tiembla…",
       "found": "Encontraste la Tienda de las Plumas. Guarda el secreto… ✨",
-      "bonus": "¡Bravo, encontraste la tienda secreta! +{{n}} Plumas para celebrarlo."
+      "bonus": "¡Bravo, encontraste la tienda secreta! +{{n}} Plumas para celebrarlo.",
+      "sign": "El silencio te ha respondido… deja de preguntar."
     },
     "packIncludes_one": "El pack incluye {{count}} objeto",
     "packIncludes_other": "El pack incluye {{count}} objetos",
@@ -307,6 +308,15 @@
     "legendHint": "Todos buscan lo que es visible. Sin embargo, algunas cosas esperan a quienes saben mirar.",
     "challengesTitle": "Retos",
     "challengesSubtitle": "Completa retos para ganar Plumas.",
-    "claim": "Reclamar"
+    "claim": "Reclamar",
+    "secretTab": "Secreto",
+    "fragment1Title": "Fragmento secreto I — La puerta sin plano",
+    "fragment1": "Existe una puerta que los arquitectos nunca dibujaron.\n\nPara despertarla, primero debes interrogar la identidad de quien te recibe. Pero no le hagas la pregunta una sola vez: insiste hasta que el silencio acabe respondiéndote.\n\nCuando aparezca la señal esperada, deja de preguntar.",
+    "fragment2Title": "Fragmento secreto II — El símbolo inmóvil",
+    "fragment2": "En el corazón de este mundo duerme un símbolo. Todos lo ven, todos lo reconocen, pero pocos comprenden lo que oculta.\n\nNo intentes descifrarlo ni moverlo.\n\nSimplemente préstale tu atención.\n\nDeben pasar quince latidos. Ni catorce. Ni dieciséis.\n\nNo rompas el vínculo antes de que el tiempo termine su obra.\n\nPorque hay secretos que solo se revelan a quienes saben permanecer inmóviles ante lo evidente.\n\nY cuando el silencio termine...",
+    "fragment2End": "Puede que el mercader sepa que eres digno de conocerlo.",
+    "fragmentLocked": "Otro fragmento espera a que se cumpla el primer acto…",
+    "tabDay": "Día",
+    "tabWeek": "Semana"
   }
 }

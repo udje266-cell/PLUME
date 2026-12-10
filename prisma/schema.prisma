@@ -93,6 +93,8 @@ model User {
   plumes              Int     @default(0)
   // Decouverte de la boutique secrete (bonus de bienvenue verse une fois).
   shopDiscoveredAt    DateTime?
+  // Premier acte secret accompli (7 touches sur la version de l'appli).
+  secretTapsAt        DateTime?
   equipped            Json?
   challengeClaims     ChallengeClaim[]
   shopItems           UserItem[]

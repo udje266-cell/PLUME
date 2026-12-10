@@ -296,7 +296,8 @@
       "w2": "Algo desperta…",
       "w3": "Uma pena estremece…",
       "found": "Você encontrou a Loja das Plumas. Guarde o segredo… ✨",
-      "bonus": "Parabéns, encontraste a loja secreta! +{{n}} Plumas para celebrar."
+      "bonus": "Parabéns, encontraste a loja secreta! +{{n}} Plumas para celebrar.",
+      "sign": "O silêncio respondeu-te… deixa de perguntar."
     },
     "packIncludes_one": "O pacote inclui {{count}} item",
     "packIncludes_other": "O pacote inclui {{count}} itens",
@@ -307,6 +308,15 @@
     "legendHint": "Todos procuram o que é visível. Mas algumas coisas esperam por quem sabe olhar.",
     "challengesTitle": "Desafios",
     "challengesSubtitle": "Conclui desafios para ganhar Plumas.",
-    "claim": "Receber"
+    "claim": "Receber",
+    "secretTab": "Segredo",
+    "fragment1Title": "Fragmento secreto I — A porta sem planta",
+    "fragment1": "Existe uma porta que os arquitetos nunca desenharam.\n\nPara a despertar, é preciso primeiro interrogar a identidade de quem te acolhe. Mas não lhe faças a pergunta uma só vez: insiste até que o silêncio acabe por te responder.\n\nQuando o sinal esperado se manifestar, deixa de perguntar.",
+    "fragment2Title": "Fragmento secreto II — O símbolo imóvel",
+    "fragment2": "No coração deste mundo dorme um símbolo. Visto por todos, reconhecido por cada um, mas raros são os que compreendem o que ele esconde.\n\nNão procures decifrá-lo nem movê-lo.\n\nDá-lhe simplesmente a tua atenção.\n\nQuinze batimentos devem passar. Nem catorze. Nem dezasseis.\n\nNão quebres o laço antes que o tempo termine a sua obra.\n\nPois há segredos que só se revelam a quem sabe ficar imóvel diante do evidente.\n\nE quando o silêncio terminar...",
+    "fragment2End": "O mercador talvez saiba que és digno de o conhecer.",
+    "fragmentLocked": "Outro fragmento espera que o primeiro ato seja cumprido…",
+    "tabDay": "Dia",
+    "tabWeek": "Semana"
   }
 }

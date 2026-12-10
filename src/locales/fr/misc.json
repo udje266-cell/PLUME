@@ -296,7 +296,8 @@
       "w2": "Quelque chose s'éveille…",
       "w3": "Une plume frémit…",
       "found": "Tu as trouvé la Boutique des Plumes. Garde le secret… ✨",
-      "bonus": "Bravo, tu as trouvé la boutique secrète ! +{{n}} Plumes pour fêter ça."
+      "bonus": "Bravo, tu as trouvé la boutique secrète ! +{{n}} Plumes pour fêter ça.",
+      "sign": "Le silence t'a répondu… cesse de questionner."
     },
     "packIncludes_one": "Le pack comprend {{count}} objet",
     "packIncludes_other": "Le pack comprend {{count}} objets",
@@ -307,6 +308,15 @@
     "legendHint": "Tout le monde cherche ce qui est visible. Pourtant, certaines choses attendent ceux qui savent regarder.",
     "challengesTitle": "Défis",
     "challengesSubtitle": "Réussis des défis pour gagner des Plumes.",
-    "claim": "Récupérer"
+    "claim": "Récupérer",
+    "secretTab": "Secret",
+    "fragment1Title": "Fragment secret I — La porte sans plan",
+    "fragment1": "Il existe une porte que les architectes n'ont jamais dessinée.\n\nPour l'éveiller, il faut d'abord interroger l'identité de celui qui t'accueille. Mais ne lui pose pas la question une seule fois : insiste jusqu'à ce que le silence finisse par te répondre.\n\nLorsque le signe attendu se manifestera, cesse de questionner.",
+    "fragment2Title": "Fragment secret II — Le symbole immobile",
+    "fragment2": "Au cœur de ce monde sommeille un symbole. Il est vu par tous, reconnu par chacun, mais rares sont ceux qui comprennent ce qu'il dissimule.\n\nNe cherche ni à le déchiffrer, ni à le déplacer.\n\nAccorde-lui simplement ton attention.\n\nQuinze battements doivent s'écouler. Pas quatorze. Pas seize.\n\nNe romps pas le lien avant que le temps ait achevé son œuvre.\n\nCar il est des secrets qui ne se révèlent qu'à ceux qui savent rester immobiles devant l'évidence.\n\nEt lorsque le silence prendra fin...",
+    "fragment2End": "Le marchand saura peut-être que tu es digne de le rencontrer.",
+    "fragmentLocked": "Un autre fragment attend que le premier acte soit accompli…",
+    "tabDay": "Jour",
+    "tabWeek": "Semaine"
   }
 }

@@ -296,7 +296,8 @@
       "w2": "Etwas erwacht…",
       "w3": "Eine Feder erzittert…",
       "found": "Du hast den Federladen gefunden. Bewahre das Geheimnis… ✨",
-      "bonus": "Bravo, du hast den geheimen Laden gefunden! +{{n}} Federn zur Feier."
+      "bonus": "Bravo, du hast den geheimen Laden gefunden! +{{n}} Federn zur Feier.",
+      "sign": "Die Stille hat dir geantwortet… hör auf zu fragen."
     },
     "packIncludes_one": "Das Paket enthält {{count}} Objekt",
     "packIncludes_other": "Das Paket enthält {{count}} Objekte",
@@ -307,6 +308,15 @@
     "legendHint": "Alle suchen nach dem, was sichtbar ist. Doch manche Dinge warten auf die, die zu schauen wissen.",
     "challengesTitle": "Challenges",
     "challengesSubtitle": "Schließe Challenges ab, um Federn zu verdienen.",
-    "claim": "Abholen"
+    "claim": "Abholen",
+    "secretTab": "Geheimnis",
+    "fragment1Title": "Geheimes Fragment I — Die ungezeichnete Tür",
+    "fragment1": "Es gibt eine Tür, die die Architekten nie gezeichnet haben.\n\nUm sie zu wecken, musst du zuerst die Identität dessen befragen, der dich empfängt. Doch stell die Frage nicht nur einmal: beharre, bis die Stille dir schließlich antwortet.\n\nWenn das erwartete Zeichen erscheint, hör auf zu fragen.",
+    "fragment2Title": "Geheimes Fragment II — Das reglose Symbol",
+    "fragment2": "Im Herzen dieser Welt schläft ein Symbol. Von allen gesehen, von jedem erkannt, doch nur wenige verstehen, was es verbirgt.\n\nVersuche weder, es zu entziffern, noch es zu bewegen.\n\nSchenke ihm einfach deine Aufmerksamkeit.\n\nFünfzehn Herzschläge müssen vergehen. Nicht vierzehn. Nicht sechzehn.\n\nLöse die Verbindung nicht, bevor die Zeit ihr Werk vollendet hat.\n\nDenn manche Geheimnisse offenbaren sich nur denen, die vor dem Offensichtlichen reglos bleiben können.\n\nUnd wenn die Stille endet...",
+    "fragment2End": "Vielleicht weiß der Händler dann, dass du würdig bist, ihm zu begegnen.",
+    "fragmentLocked": "Ein weiteres Fragment wartet auf den ersten Akt…",
+    "tabDay": "Tag",
+    "tabWeek": "Woche"
   }
 }

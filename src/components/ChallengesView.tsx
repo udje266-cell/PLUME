@@ -10,7 +10,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Flame, Target, Sun, CalendarRange } from 'lucide-react';
+import { Check, Flame, Target, Sun, CalendarRange, KeyRound, Lock } from 'lucide-react';
+import { fetchSecret, SECRET_EVENT, type SecretState } from '../utils/shopSecret';
 import { authHeaders } from '../utils/auth';
 import { showToast } from '../utils/native';
 import { refreshShop } from '../utils/shopStore';
@@ -40,7 +41,8 @@ function timeLeft(iso: string, t: (k: string, o?: Record<string, unknown>) => st
 
 export default function ChallengesView() {
   const active = true;
-  const [tab, setTab] = useState<'day' | 'week'>('day');
+  const [tab, setTab] = useState<'day' | 'week' | 'secret'>('day');
+  const [secret, setSecret] = useState<SecretState | null>(null);
   const { t } = useTranslation('misc');
   const [state, setState] = useState<ChallengesState | null>(null);
   const [busy, setBusy] = useState(false);
@@ -49,6 +51,13 @@ export default function ChallengesView() {
     .then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) setState(d); }).catch(() => {}), []);
 
   useEffect(() => { if (active) load(); }, [active, load]);
+  // Onglet « Secret » : propre a chaque compte, mis a jour apres le premier acte.
+  useEffect(() => {
+    const refresh = () => { fetchSecret().then((s) => { if (s) setSecret(s); }); };
+    refresh();
+    window.addEventListener(SECRET_EVENT, refresh);
+    return () => window.removeEventListener(SECRET_EVENT, refresh);
+  }, [state?.month.claimed]);
 
   // Les defis changent a minuit et en fin de semaine : rechargement a cet instant.
   const nextRenewal = state ? Math.min(Date.parse(state.dayEndsAt), Date.parse(state.weekEndsAt)) : 0;
@@ -115,30 +124,50 @@ export default function ChallengesView() {
   return (
     <div className="px-4 lg:px-10 xl:px-16 py-4 space-y-5 animate-fade-in pb-28 max-w-3xl">
       {header}
-      <div className="grid grid-cols-2 gap-1 bg-[#F5F2FD] dark:bg-[#1E1814] p-1 rounded-full" role="tablist">
-        {(['day', 'week'] as const).map((k) => (
+      <div className={`grid ${secret?.unlocked ? 'grid-cols-3' : 'grid-cols-2'} gap-1 bg-[#F5F2FD] dark:bg-[#1E1814] p-1 rounded-full`} role="tablist">
+        {(secret?.unlocked ? (['day', 'week', 'secret'] as const) : (['day', 'week'] as const)).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
             className={`flex items-center justify-center gap-1.5 min-h-[44px] rounded-full text-[13px] font-bold transition ${tab === k ? 'bg-white dark:bg-[#14100D] text-[#6A2FCF] dark:text-[#D7C9F7] shadow-sm' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>
-            {k === 'day' ? <Sun className="w-4 h-4" aria-hidden /> : <CalendarRange className="w-4 h-4" aria-hidden />}
-            {t(k === 'day' ? 'shop.daily' : 'shop.weekly')}
+            {k === 'day' ? <Sun className="w-4 h-4" aria-hidden /> : k === 'week' ? <CalendarRange className="w-4 h-4" aria-hidden /> : <KeyRound className="w-4 h-4" aria-hidden />}
+            {t(k === 'day' ? 'shop.tabDay' : k === 'week' ? 'shop.tabWeek' : 'shop.secretTab')}
           </button>
         ))}
       </div>
-      <div className="flex items-center justify-between text-[13px] text-[#6B5A48] dark:text-[#B8A992]">
-        <span>{t('shop.renews', { left: timeLeft(tab === 'day' ? state.dayEndsAt : state.weekEndsAt, t) })}</span>
-        <span className="font-bold text-[#241A14] dark:text-[#F1E8DA]">{fmt(doneCount)} / {fmt(list.length)}</span>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">{list.map(card)}</div>
-      <div className="rounded-[20px] bg-[#F5F2FD] dark:bg-[#221A2E] p-4 space-y-2">
-        <p className="text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('shop.month', { claimed: state.month.claimed, total: state.month.total })}</p>
-        <div className="relative h-2.5 rounded-full bg-[#D7C9F7] dark:bg-[#3A2F27] overflow-hidden">
-          <div className="h-full bg-[#7C3AED] rounded-full" style={{ width: `${Math.min(100, (state.month.claimed / Math.max(1, state.month.total)) * 100)}%` }} />
-          <span className="absolute top-0 bottom-0 start-1/2 w-0.5 bg-[#E8B23A]" aria-hidden />
+      {tab === 'secret' && secret?.unlocked ? (
+        <div className="space-y-4">
+          <SecretFragment title={t('shop.fragment1Title')} body={t('shop.fragment1')} />
+          {secret.tapsDone
+            ? <SecretFragment title={t('shop.fragment2Title')} body={t('shop.fragment2')} end={t('shop.fragment2End')} />
+            : <p className="flex items-center gap-2 rounded-[20px] border-[1.5px] border-dashed border-[#D7C9F7] dark:border-[#3A2F27] p-4 text-[14px] italic text-[#6B5A48] dark:text-[#B8A992]"><Lock className="w-4 h-4 shrink-0" aria-hidden />{t('shop.fragmentLocked')}</p>}
         </div>
-        <p className="flex items-center gap-1 text-[12px] font-semibold text-[#6B5A48] dark:text-[#B8A992]"><Flame className="w-4 h-4 text-[#F97316]" aria-hidden />{t('shop.streak', { n: state.streak, weeks: state.streakWeeks, bonus: fmt(state.streakBonus) })}</p>
-      </div>
-      {/* Indice : la legende d'une boutique cachee. */}
-      <p className="plume-hand text-center text-[19px] leading-snug text-[#7C5CC4] dark:text-[#B9A2F1] px-4 pt-2">{t('shop.legendHint')}</p>
+      ) : (
+        <>
+      <div className="flex items-center justify-between text-[13px] text-[#6B5A48] dark:text-[#B8A992]">
+            <span>{t('shop.renews', { left: timeLeft(tab === 'day' ? state.dayEndsAt : state.weekEndsAt, t) })}</span>
+            <span className="font-bold text-[#241A14] dark:text-[#F1E8DA]">{fmt(doneCount)} / {fmt(list.length)}</span>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">{list.map(card)}</div>
+          <div className="rounded-[20px] bg-[#F5F2FD] dark:bg-[#221A2E] p-4 space-y-2">
+            <p className="text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('shop.month', { claimed: state.month.claimed, total: state.month.total })}</p>
+            <div className="relative h-2.5 rounded-full bg-[#D7C9F7] dark:bg-[#3A2F27] overflow-hidden">
+              <div className="h-full bg-[#7C3AED] rounded-full" style={{ width: `${Math.min(100, (state.month.claimed / Math.max(1, state.month.total)) * 100)}%` }} />
+              <span className="absolute top-0 bottom-0 start-1/2 w-0.5 bg-[#E8B23A]" aria-hidden />
+            </div>
+            <p className="flex items-center gap-1 text-[12px] font-semibold text-[#6B5A48] dark:text-[#B8A992]"><Flame className="w-4 h-4 text-[#F97316]" aria-hidden />{t('shop.streak', { n: state.streak, weeks: state.streakWeeks, bonus: fmt(state.streakBonus) })}</p>
+          </div>
+        </>
+      )}
     </div>
+  );
+}
+
+/** Fragment de la legende : parchemin sombre, texte en italique. */
+function SecretFragment({ title, body, end }: { title: string; body: string; end?: string }) {
+  return (
+    <article className="rounded-[22px] p-5 bg-gradient-to-b from-[#1F1430] to-[#140C1C] border-[1.5px] border-[#B07A12]/40 shadow-[0_6px_24px_rgba(20,10,40,0.35)] text-[#EDE4FF]">
+      <h2 className="font-serif text-[20px] font-bold text-[#E8B23A] mb-3">{title}</h2>
+      {body.split('\n\n').map((para, i) => <p key={i} className="font-serif text-[15px] leading-relaxed mb-3 last:mb-0">{para}</p>)}
+      {end && <p className="mt-4 font-serif text-[16px] font-bold italic text-[#FFE7A3]">{end}</p>}
+    </article>
   );
 }

@@ -296,7 +296,8 @@
       "w2": "Something stirs…",
       "w3": "A feather trembles…",
       "found": "You found the Feather Shop. Keep the secret… ✨",
-      "bonus": "Well done, you found the secret shop! +{{n}} Feathers to celebrate."
+      "bonus": "Well done, you found the secret shop! +{{n}} Feathers to celebrate.",
+      "sign": "The silence has answered you… stop asking."
     },
     "packIncludes_one": "This bundle includes {{count}} item",
     "packIncludes_other": "This bundle includes {{count}} items",
@@ -307,6 +308,15 @@
     "legendHint": "Everyone looks for what is visible. Yet some things wait for those who know how to look.",
     "challengesTitle": "Challenges",
     "challengesSubtitle": "Complete challenges to earn Feathers.",
-    "claim": "Claim"
+    "claim": "Claim",
+    "secretTab": "Secret",
+    "fragment1Title": "Secret fragment I — The unplanned door",
+    "fragment1": "There is a door the architects never drew.\n\nTo awaken it, you must first question the identity of the one who welcomes you. But do not ask only once: insist until the silence finally answers you.\n\nWhen the expected sign appears, stop asking.",
+    "fragment2Title": "Secret fragment II — The still symbol",
+    "fragment2": "At the heart of this world sleeps a symbol. Seen by all, recognized by everyone, yet few understand what it hides.\n\nDo not try to decipher it, nor to move it.\n\nSimply give it your attention.\n\nFifteen heartbeats must pass. Not fourteen. Not sixteen.\n\nDo not break the bond before time has finished its work.\n\nFor some secrets reveal themselves only to those who can stay still before the obvious.\n\nAnd when the silence ends...",
+    "fragment2End": "The merchant may know you are worthy of meeting him.",
+    "fragmentLocked": "Another fragment awaits the first act…",
+    "tabDay": "Daily",
+    "tabWeek": "Weekly"
   }
 }

@@ -7531,6 +7531,33 @@ export async function createServerInstance() {
   // Bonus de decouverte de la boutique secrete : verse UNE seule fois par
   // compte (mise a jour conditionnelle atomique, sans course possible).
   const SHOP_DISCOVERY_BONUS = 5000;
+  // ===== Le secret de la boutique (propre a chaque compte) =====
+  // Onglet « Secret » des 4 defis de la semaine reussis (au total) ;
+  // fragment II une fois le premier acte (7 touches sur la version) accompli.
+  const SECRET_WEEKLY_NEEDED = 4;
+  const secretState = async (userId: string) => {
+    const [weeklyDone, me] = await Promise.all([
+      prisma.challengeClaim.count({ where: { userId, challengeId: { startsWith: 'w_' } } }),
+      prisma.user.findUnique({ where: { id: userId }, select: { secretTapsAt: true } }),
+    ]);
+    return { unlocked: weeklyDone >= SECRET_WEEKLY_NEEDED, tapsDone: !!me?.secretTapsAt };
+  };
+  app.get('/api/secret', requireAuth, async (req: any, res) => {
+    try { res.json(await secretState(req.user.id)); } catch (error) {
+      console.error('[SECRET]', error);
+      res.status(500).json({ error: 'Erreur.' });
+    }
+  });
+  app.post('/api/secret/taps', requireAuth, contentLimiter, async (req: any, res) => {
+    try {
+      const r = await prisma.user.updateMany({ where: { id: req.user.id, secretTapsAt: null }, data: { secretTapsAt: new Date() } });
+      res.json({ first: r.count === 1, ...(await secretState(req.user.id)) });
+    } catch (error) {
+      console.error('[SECRET:taps]', error);
+      res.status(500).json({ error: 'Erreur.' });
+    }
+  });
+
   app.post('/api/shop/discover', requireAuth, contentLimiter, async (req: any, res) => {
     try {
       const r = await prisma.user.updateMany({
