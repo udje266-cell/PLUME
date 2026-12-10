@@ -32,5 +32,7 @@
     "followers": "المتابعون: {{count}}",
     "noBio": "لم يكتب هذا المؤلف نبذة بعد.",
     "viewProfile": "عرض الملف الشخصي"
-  }
+  },
+  "chapterReads_one": "{{n}} قراءة",
+  "chapterReads_other": "{{n}} قراءة"
 }

@@ -32,5 +32,7 @@
     "followers": "Abonnés : {{count}}",
     "noBio": "Cet auteur n'a pas encore écrit de bio.",
     "viewProfile": "Voir le profil"
-  }
+  },
+  "chapterReads_one": "{{n}} lecture",
+  "chapterReads_other": "{{n}} lectures"
 }

@@ -234,7 +234,14 @@ export default function StoryDetailView({
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className={`block text-[14px] font-semibold truncate ${isCurrent ? 'text-[#7C3AED] dark:text-[#B9A2F1]' : ''}`}>{t('chapterTitle', { n: formatNumber(idx + 1), title: ch.title })}</span>
-                            <span className="block text-[12px] text-[#9A8F86]">{isCurrent ? t('inProgressTime', { time: formatMinutes(chapterMinutes(ch)) }) : t('readTime', { time: formatMinutes(chapterMinutes(ch)) })}</span>
+                            <span className="flex items-center gap-1.5 text-[12px] text-[#9A8F86]">
+                              <span className="truncate">{isCurrent ? t('inProgressTime', { time: formatMinutes(chapterMinutes(ch)) }) : t('readTime', { time: formatMinutes(chapterMinutes(ch)) })}</span>
+                              <span aria-hidden>·</span>
+                              <span className="flex shrink-0 items-center gap-1" title={t('chapterReads', { count: ch.reads || 0, n: formatNumber(ch.reads || 0) })}>
+                                <Eye className="w-3 h-3" aria-hidden />
+                                <span>{t('chapterReads', { count: ch.reads || 0, n: formatNumber(ch.reads || 0) })}</span>
+                              </span>
+                            </span>
                           </span>
                           <ChevronRight className="rtl:rotate-180 w-5 h-5 shrink-0 text-[#B9A2F1]" />
                         </button>
