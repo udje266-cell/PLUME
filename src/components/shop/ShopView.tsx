@@ -138,12 +138,13 @@ function LivePreview({ item, focus, initial }: { item: ShopItem; focus: ShopItem
   );
 }
 
-const CATS: Array<ShopCategory | 'all' | 'mine'> = ['all', 'frame', 'banner', 'nameColor', 'readerTheme', 'pack', 'mine'];
+// Les packs d'abord (rayon par defaut) ; plus de rayon « Tout ».
+const CATS: Array<ShopCategory | 'mine'> = ['pack', 'frame', 'banner', 'nameColor', 'readerTheme', 'mine'];
 
 export default function ShopView({ userId, initial }: { userId: string; initial: string }) {
   const { t } = useTranslation('misc');
   const [open, setOpen] = useState(false);
-  const [cat, setCat] = useState<(typeof CATS)[number]>('all');
+  const [cat, setCat] = useState<(typeof CATS)[number]>('pack');
   const [selected, setSelected] = useState<ShopItem | null>(null);
   // Pack : element mis en avant dans l'apercu (null = tout le pack).
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -155,7 +156,7 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
     .then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) setChallenges(d); }).catch(() => {});
 
   useEffect(() => {
-    const onOpen = () => { setOpen(true); setCat('all'); setSelected(null); refreshShop(); loadChallenges(); };
+    const onOpen = () => { setOpen(true); setCat('pack'); setSelected(null); refreshShop(); loadChallenges(); };
     window.addEventListener(SHOP_EVENT, onOpen);
     return () => window.removeEventListener(SHOP_EVENT, onOpen);
   }, []);
@@ -175,7 +176,7 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
   const list = SHOP_ITEMS.filter((i) => {
     if (cat === 'mine') return owned.has(i.id) && i.category !== 'pack';
     if (!onSale.has(i.id)) return false;
-    return cat === 'all' || i.category === cat;
+    return i.category === cat;
   });
 
   const claim = async (c: Challenge) => {
