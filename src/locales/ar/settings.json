@@ -450,7 +450,10 @@
         "banner_library": "المكتبة المسحورة",
         "banner_dragon": "التنين النائم",
         "banner_cat": "القط الساحر",
-        "banner_fox": "الثعلب الحالم"
+        "banner_fox": "الثعلب الحالم",
+        "banner_ink": "الحبر والريشة",
+        "banner_moon": "ضوء القمر",
+        "banner_pages": "صفحات طائرة"
       },
       "needShop": "متاحة في المتجر"
     }

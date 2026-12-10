@@ -169,8 +169,7 @@
       "nameColor": "Styles de nom",
       "readerTheme": "Thèmes de liseuse",
       "pack": "Packs",
-      "mine": "Mes articles",
-      "nameplate": "Plaques de nom"
+      "mine": "Mes articles"
     },
     "rotations": {
       "r0": "Nuit des Lucioles",
@@ -219,12 +218,6 @@
       "style_medieval": "Médiévale",
       "style_retro": "Rétro · Braise",
       "style_lagoon": "Pacifique · Lagon",
-      "plate_library": "Bibliothèque",
-      "plate_rain": "Pluie sur la vitre",
-      "plate_lavender": "Champ de lavande",
-      "plate_ink": "Encre qui coule",
-      "plate_stars": "Mer d'étoiles",
-      "plate_embers": "Braises",
       "frame_owl": "Hibou lecteur",
       "frame_library": "Bibliothèque enchantée",
       "frame_dragon": "Dragon endormi",
@@ -244,7 +237,19 @@
       "pack_library": "Pack Bibliothèque enchantée",
       "pack_dragon": "Pack Dragon endormi",
       "pack_cat": "Pack Chat magicien",
-      "pack_fox": "Pack Renard rêveur"
+      "pack_fox": "Pack Renard rêveur",
+      "frame_ink": "Encre & Plume",
+      "banner_ink": "Encre & Plume",
+      "name_ink": "Encre & Plume",
+      "pack_ink": "Pack Encre & Plume",
+      "frame_moon": "Clair de Lune",
+      "banner_moon": "Clair de Lune",
+      "name_moon": "Clair de Lune",
+      "pack_moon": "Pack Clair de Lune",
+      "frame_pages": "Pages volantes",
+      "banner_pages": "Pages volantes",
+      "name_pages": "Pages volantes",
+      "pack_pages": "Pack Pages volantes"
     },
     "secret": {
       "w1": "Encore un geste…",

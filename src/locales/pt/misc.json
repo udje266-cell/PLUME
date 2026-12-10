@@ -169,8 +169,7 @@
       "nameColor": "Estilos de nome",
       "readerTheme": "Temas de leitura",
       "pack": "Pacotes",
-      "mine": "Meus itens",
-      "nameplate": "Placas de nome"
+      "mine": "Meus itens"
     },
     "rotations": {
       "r0": "Noite dos Vaga-lumes",
@@ -219,12 +218,6 @@
       "style_medieval": "Medieval",
       "style_retro": "Retrô · Brasa",
       "style_lagoon": "Pacífico · Lagoa",
-      "plate_library": "Biblioteca",
-      "plate_rain": "Chuva na janela",
-      "plate_lavender": "Campo de lavanda",
-      "plate_ink": "Tinta que escorre",
-      "plate_stars": "Mar de estrelas",
-      "plate_embers": "Brasas",
       "frame_owl": "Coruja leitora",
       "frame_library": "Biblioteca encantada",
       "frame_dragon": "Dragão adormecido",
@@ -244,7 +237,19 @@
       "pack_library": "Pacote Biblioteca encantada",
       "pack_dragon": "Pacote Dragão adormecido",
       "pack_cat": "Pacote Gato mago",
-      "pack_fox": "Pacote Raposa sonhadora"
+      "pack_fox": "Pacote Raposa sonhadora",
+      "frame_ink": "Tinta e Pena",
+      "banner_ink": "Tinta e Pena",
+      "name_ink": "Tinta e Pena",
+      "pack_ink": "Pacote Tinta e Pena",
+      "frame_moon": "Luar",
+      "banner_moon": "Luar",
+      "name_moon": "Luar",
+      "pack_moon": "Pacote Luar",
+      "frame_pages": "Páginas ao vento",
+      "banner_pages": "Páginas ao vento",
+      "name_pages": "Páginas ao vento",
+      "pack_pages": "Pacote Páginas ao vento"
     },
     "secret": {
       "w1": "Mais um gesto…",

@@ -31,20 +31,15 @@ export const FRAME_ART: Record<string, string> = {
   frame_ember: ring(`<circle cx="50" cy="50" r="46" fill="none" stroke="#C2410C" stroke-width="4" class="plume-frame-glow-ember"/>${around(10, 47, (x, y, i) => `<circle cx="${x}" cy="${y}" r="2" fill="#FDBA74" class="plume-twinkle" style="animation-delay:${-i * 0.25}s"/>`)}`),
 };
 
-export const NAMEPLATE_ART: Record<string, string> = {
-  plate_library: `<rect width="400" height="70" fill="#2A1659"/><rect x="150" y="12" width="12" height="46" rx="1.5" fill="#7C3AED"/><rect x="166" y="16" width="12" height="42" rx="1.5" fill="#B07A12"/><rect x="182" y="20" width="12" height="38" rx="1.5" fill="#5626A8"/><rect x="198" y="12" width="12" height="46" rx="1.5" fill="#E8B23A"/><rect x="214" y="16" width="12" height="42" rx="1.5" fill="#9B78EA"/><rect x="230" y="20" width="12" height="38" rx="1.5" fill="#7C3AED"/><rect x="246" y="12" width="12" height="46" rx="1.5" fill="#B07A12"/><rect x="262" y="16" width="12" height="42" rx="1.5" fill="#5626A8"/><rect x="278" y="20" width="12" height="38" rx="1.5" fill="#E8B23A"/><rect x="294" y="12" width="12" height="46" rx="1.5" fill="#9B78EA"/><rect x="310" y="16" width="12" height="42" rx="1.5" fill="#7C3AED"/><rect x="326" y="20" width="12" height="38" rx="1.5" fill="#B07A12"/><rect x="342" y="12" width="12" height="46" rx="1.5" fill="#5626A8"/><rect x="358" y="16" width="12" height="42" rx="1.5" fill="#E8B23A"/><rect x="374" y="20" width="12" height="38" rx="1.5" fill="#9B78EA"/><rect x="390" y="12" width="12" height="46" rx="1.5" fill="#7C3AED"/><rect x="140" y="58" width="260" height="5" fill="#B07A12"/><circle cx="330" cy="20" r="30" fill="#E8B23A" opacity=".18" class="plume-plate-glow"/>`,
-  plate_rain: `<rect width="400" height="70" fill="#1E293B"/><rect x="250" y="8" width="60" height="40" rx="3" fill="#FDE68A" opacity=".25"/><rect x="0" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:0.8s;animation-delay:0.0s"/><rect x="41" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.1s;animation-delay:-0.1s"/><rect x="82" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.4s;animation-delay:-0.2s"/><rect x="123" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:0.8s;animation-delay:-0.3s"/><rect x="164" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.1s;animation-delay:-0.4s"/><rect x="205" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.4s;animation-delay:-0.5s"/><rect x="246" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:0.8s;animation-delay:-0.6s"/><rect x="287" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.1s;animation-delay:-0.7s"/><rect x="328" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.4s;animation-delay:-0.8s"/><rect x="369" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:0.8s;animation-delay:-0.9s"/><rect x="10" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.1s;animation-delay:-1.0s"/><rect x="51" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.4s;animation-delay:-1.1s"/><rect x="92" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:0.8s;animation-delay:-1.2s"/><rect x="133" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.1s;animation-delay:-1.3s"/><rect x="174" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.4s;animation-delay:-1.4s"/><rect x="215" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:0.8s;animation-delay:-1.5s"/><rect x="256" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.1s;animation-delay:-1.6s"/><rect x="297" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.4s;animation-delay:-1.7s"/><rect x="338" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:0.8s;animation-delay:-1.8s"/><rect x="379" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.1s;animation-delay:-1.9s"/><rect x="20" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.4s;animation-delay:-2.0s"/><rect x="61" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:0.8s;animation-delay:-2.1s"/><rect x="102" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.1s;animation-delay:-2.2s"/><rect x="143" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.4s;animation-delay:-2.3s"/><rect x="184" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:0.8s;animation-delay:-2.4s"/><rect x="225" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.1s;animation-delay:-2.5s"/><rect x="266" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:1.4s;animation-delay:-2.6s"/><rect x="307" y="0" width="1.5" height="12" fill="#93C5FD" opacity=".7" class="plume-plate-fall" style="animation-duration:0.8s;animation-delay:-2.7s"/>`,
-  plate_lavender: `<rect width="400" height="70" fill="#E9D5FF"/><circle cx="350" cy="16" r="12" fill="#FEF3C7"/><g class="plume-plate-sway" style="transform-origin:140px 70px;animation-duration:2s;animation-delay:0.0s"><path d="M140 70 V34" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="140" cy="34" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:149px 70px;animation-duration:3s;animation-delay:-0.2s"><path d="M149 70 V39" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="149" cy="39" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:158px 70px;animation-duration:4s;animation-delay:-0.4s"><path d="M158 70 V44" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="158" cy="44" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:167px 70px;animation-duration:2s;animation-delay:-0.6s"><path d="M167 70 V49" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="167" cy="49" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:176px 70px;animation-duration:3s;animation-delay:-0.8s"><path d="M176 70 V34" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="176" cy="34" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:185px 70px;animation-duration:4s;animation-delay:-1.0s"><path d="M185 70 V39" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="185" cy="39" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:194px 70px;animation-duration:2s;animation-delay:-1.2s"><path d="M194 70 V44" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="194" cy="44" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:203px 70px;animation-duration:3s;animation-delay:-1.4s"><path d="M203 70 V49" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="203" cy="49" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:212px 70px;animation-duration:4s;animation-delay:-1.6s"><path d="M212 70 V34" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="212" cy="34" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:221px 70px;animation-duration:2s;animation-delay:-1.8s"><path d="M221 70 V39" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="221" cy="39" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:230px 70px;animation-duration:3s;animation-delay:-2.0s"><path d="M230 70 V44" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="230" cy="44" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:239px 70px;animation-duration:4s;animation-delay:-2.2s"><path d="M239 70 V49" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="239" cy="49" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:248px 70px;animation-duration:2s;animation-delay:-2.4s"><path d="M248 70 V34" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="248" cy="34" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:257px 70px;animation-duration:3s;animation-delay:-2.6s"><path d="M257 70 V39" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="257" cy="39" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:266px 70px;animation-duration:4s;animation-delay:-2.8s"><path d="M266 70 V44" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="266" cy="44" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:275px 70px;animation-duration:2s;animation-delay:-3.0s"><path d="M275 70 V49" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="275" cy="49" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:284px 70px;animation-duration:3s;animation-delay:-3.2s"><path d="M284 70 V34" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="284" cy="34" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:293px 70px;animation-duration:4s;animation-delay:-3.4s"><path d="M293 70 V39" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="293" cy="39" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:302px 70px;animation-duration:2s;animation-delay:-3.6s"><path d="M302 70 V44" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="302" cy="44" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:311px 70px;animation-duration:3s;animation-delay:-3.8s"><path d="M311 70 V49" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="311" cy="49" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:320px 70px;animation-duration:4s;animation-delay:-4.0s"><path d="M320 70 V34" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="320" cy="34" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:329px 70px;animation-duration:2s;animation-delay:-4.2s"><path d="M329 70 V39" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="329" cy="39" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:338px 70px;animation-duration:3s;animation-delay:-4.4s"><path d="M338 70 V44" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="338" cy="44" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:347px 70px;animation-duration:4s;animation-delay:-4.6s"><path d="M347 70 V49" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="347" cy="49" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:356px 70px;animation-duration:2s;animation-delay:-4.8s"><path d="M356 70 V34" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="356" cy="34" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:365px 70px;animation-duration:3s;animation-delay:-5.0s"><path d="M365 70 V39" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="365" cy="39" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:374px 70px;animation-duration:4s;animation-delay:-5.2s"><path d="M374 70 V44" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="374" cy="44" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:383px 70px;animation-duration:2s;animation-delay:-5.4s"><path d="M383 70 V49" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="383" cy="49" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:392px 70px;animation-duration:3s;animation-delay:-5.6s"><path d="M392 70 V34" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="392" cy="34" rx="2.5" ry="6" fill="#8B5CF6"/></g><g class="plume-plate-sway" style="transform-origin:401px 70px;animation-duration:4s;animation-delay:-5.8s"><path d="M401 70 V39" stroke="#4D7C0F" stroke-width="1.5"/><ellipse cx="401" cy="39" rx="2.5" ry="6" fill="#8B5CF6"/></g>`,
-  plate_ink: `<rect width="400" height="70" fill="#F5F2FD"/><path d="M170 0 Q180 30 168 70" stroke="#5626A8" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="80" class="plume-plate-ink" style="animation-duration:2s;animation-delay:0.0s"/><path d="M210 0 Q220 30 208 70" stroke="#5626A8" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="80" class="plume-plate-ink" style="animation-duration:3s;animation-delay:-0.4s"/><path d="M250 0 Q260 30 248 70" stroke="#5626A8" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="80" class="plume-plate-ink" style="animation-duration:4s;animation-delay:-0.8s"/><path d="M290 0 Q300 30 288 70" stroke="#5626A8" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="80" class="plume-plate-ink" style="animation-duration:2s;animation-delay:-1.2s"/><path d="M330 0 Q340 30 328 70" stroke="#5626A8" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="80" class="plume-plate-ink" style="animation-duration:3s;animation-delay:-1.6s"/><path d="M370 0 Q380 30 368 70" stroke="#5626A8" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="80" class="plume-plate-ink" style="animation-duration:4s;animation-delay:-2.0s"/>`,
-  plate_stars: `<rect width="400" height="70" fill="#0D0A24"/><circle cx="0" cy="0" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:0.00s"/><circle cx="53" cy="37" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-0.15s"/><circle cx="106" cy="4" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-0.30s"/><circle cx="159" cy="41" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-0.45s"/><circle cx="212" cy="8" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-0.60s"/><circle cx="265" cy="45" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-0.75s"/><circle cx="318" cy="12" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-0.90s"/><circle cx="371" cy="49" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-1.05s"/><circle cx="24" cy="16" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-1.20s"/><circle cx="77" cy="53" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-1.35s"/><circle cx="130" cy="20" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-1.50s"/><circle cx="183" cy="57" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-1.65s"/><circle cx="236" cy="24" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-1.80s"/><circle cx="289" cy="61" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-1.95s"/><circle cx="342" cy="28" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-2.10s"/><circle cx="395" cy="65" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-2.25s"/><circle cx="48" cy="32" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-2.40s"/><circle cx="101" cy="69" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-2.55s"/><circle cx="154" cy="36" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-2.70s"/><circle cx="207" cy="3" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-2.85s"/><circle cx="260" cy="40" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-3.00s"/><circle cx="313" cy="7" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-3.15s"/><circle cx="366" cy="44" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-3.30s"/><circle cx="19" cy="11" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-3.45s"/><circle cx="72" cy="48" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-3.60s"/><circle cx="125" cy="15" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-3.75s"/><circle cx="178" cy="52" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-3.90s"/><circle cx="231" cy="19" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-4.05s"/><circle cx="284" cy="56" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-4.20s"/><circle cx="337" cy="23" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-4.35s"/><circle cx="390" cy="60" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-4.50s"/><circle cx="43" cy="27" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-4.65s"/><circle cx="96" cy="64" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-4.80s"/><circle cx="149" cy="31" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-4.95s"/><circle cx="202" cy="68" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-5.10s"/><circle cx="255" cy="35" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-5.25s"/><circle cx="308" cy="2" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-5.40s"/><circle cx="361" cy="39" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-5.55s"/><circle cx="14" cy="6" r="0.8" fill="#fff" class="plume-twinkle" style="animation-delay:-5.70s"/><circle cx="67" cy="43" r="1.8" fill="#fff" class="plume-twinkle" style="animation-delay:-5.85s"/>`,
-  plate_embers: `<rect width="400" height="70" fill="#1A0F14"/><ellipse cx="320" cy="80" rx="120" ry="30" fill="#F97316" opacity=".35"/><circle cx="180" cy="70" r="1.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:2s;animation-delay:0.0s"/><circle cx="203" cy="70" r="2.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:3s;animation-delay:-0.3s"/><circle cx="226" cy="70" r="1.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:4s;animation-delay:-0.6s"/><circle cx="249" cy="70" r="2.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:2s;animation-delay:-0.9s"/><circle cx="272" cy="70" r="1.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:3s;animation-delay:-1.2s"/><circle cx="295" cy="70" r="2.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:4s;animation-delay:-1.5s"/><circle cx="318" cy="70" r="1.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:2s;animation-delay:-1.8s"/><circle cx="341" cy="70" r="2.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:3s;animation-delay:-2.1s"/><circle cx="364" cy="70" r="1.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:4s;animation-delay:-2.4s"/><circle cx="387" cy="70" r="2.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:2s;animation-delay:-2.7s"/><circle cx="190" cy="70" r="1.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:3s;animation-delay:-3.0s"/><circle cx="213" cy="70" r="2.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:4s;animation-delay:-3.3s"/><circle cx="236" cy="70" r="1.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:2s;animation-delay:-3.6s"/><circle cx="259" cy="70" r="2.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:3s;animation-delay:-3.9s"/><circle cx="282" cy="70" r="1.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:4s;animation-delay:-4.2s"/><circle cx="305" cy="70" r="2.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:2s;animation-delay:-4.5s"/><circle cx="328" cy="70" r="1.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:3s;animation-delay:-4.8s"/><circle cx="351" cy="70" r="2.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:4s;animation-delay:-5.1s"/><circle cx="374" cy="70" r="1.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:2s;animation-delay:-5.4s"/><circle cx="397" cy="70" r="2.5" fill="#FDBA74" class="plume-plate-rise" style="animation-duration:3s;animation-delay:-5.7s"/>`,
-};
 
 /** Couleurs et styles de pseudo : classe CSS (voir index.css). */
 export const NAME_COLOR_CLASS: Record<string, string> = {
   name_aurora: 'plume-name-aurora',
   name_amethyst: 'plume-name-amethyst',
   name_ember: 'plume-name-ember',
+  name_ink: 'plume-name-ink',
+  name_moon: 'plume-name-moon',
+  name_pages: 'plume-name-pages',
   name_owl: 'plume-name-owl',
   name_library: 'plume-name-library',
   name_dragon: 'plume-name-dragon',
@@ -60,27 +55,6 @@ export const NAME_COLOR_CLASS: Record<string, string> = {
   style_lagoon: 'plume-style-lagoon',
 };
 
-/**
- * Plaque de nom : bandeau illustre derriere une ligne (liste de messages,
- * abonnes...). A placer dans un parent `relative isolate overflow-hidden`
- * portant la classe `plume-plate-row` ; l'animation ne joue qu'au toucher.
- */
-export function Nameplate({ plate }: { plate: string | null | undefined }) {
-  const art = plate ? NAMEPLATE_ART[plate] : null;
-  if (!art) return null;
-  return (
-    <span aria-hidden="true" className="plume-plate pointer-events-none absolute inset-0 -z-10">
-      <svg
-        viewBox="0 0 400 70"
-        preserveAspectRatio="xMaxYMid slice"
-        className="w-full h-full block"
-        // Dessin statique defini ci-dessus.
-        dangerouslySetInnerHTML={{ __html: art }}
-      />
-      <span className="plume-plate-fade absolute inset-0" />
-    </span>
-  );
-}
 
 type FxSpot = { t: 'glow' | 'book' | 'zzz' | 'spark'; x: number; y: number; s?: number };
 /** Morceau de l'illustration decoupe puis anime (queue, personnage qui glisse...). */
@@ -89,14 +63,19 @@ interface MovingPart {
   poly: string;
   /** Point de pivot (% de l'image). */
   origin: string;
-  anim: 'wag';
+  anim: 'wag' | 'quill' | 'drip' | 'twinkle' | 'flutter';
+  /** Garde le dessin de base dessous (le morceau ne fait que grandir/briller). */
+  overlay?: boolean;
 }
 interface ImageFrame {
   /** Centre et rayon du trou (fractions de la largeur de l'image). */
   cx: number; cy: number; r: number;
   /** Points animes poses sur l'illustration. */
   fx: FxSpot[];
-  part?: MovingPart;
+  /** Morceaux decoupes et animes separement. */
+  parts?: MovingPart[];
+  /** Reflet dore qui balaie le dessin (suit sa forme exacte). */
+  shine?: boolean;
   /** Tout le decor glisse doucement autour du rond (le cercle reste en place). */
   sway?: boolean;
 }
@@ -118,7 +97,7 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
     { t: 'glow', x: 0.17, y: 0.43, s: 0.12 }, { t: 'glow', x: 0.14, y: 0.75, s: 0.07 },
     { t: 'book', x: 0.47, y: 0.80 },
     { t: 'spark', x: 0.70, y: 0.06 }, { t: 'spark', x: 0.88, y: 0.38 }, { t: 'spark', x: 0.24, y: 0.55 }, { t: 'spark', x: 0.72, y: 0.70 },
-  ], part: { poly: '70% 27%, 82% 27%, 82% 38%, 76% 41%, 67% 41%, 67% 34%', origin: '79% 29%', anim: 'wag' } },
+  ], parts: [{ poly: '70% 27%, 82% 27%, 82% 38%, 76% 41%, 67% 41%, 67% 34%', origin: '79% 29%', anim: 'wag' }] },
   frame_cat: { cx: 0.478, cy: 0.497, r: 0.26, fx: [
     { t: 'glow', x: 0.15, y: 0.49, s: 0.12 }, { t: 'glow', x: 0.17, y: 0.69, s: 0.09 }, { t: 'glow', x: 0.78, y: 0.50, s: 0.06 },
     { t: 'book', x: 0.46, y: 0.80 },
@@ -129,12 +108,32 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
     { t: 'book', x: 0.45, y: 0.85 }, { t: 'zzz', x: 0.40, y: 0.12 },
     { t: 'spark', x: 0.54, y: 0.30 }, { t: 'spark', x: 0.93, y: 0.52 }, { t: 'spark', x: 0.07, y: 0.62 }, { t: 'spark', x: 0.70, y: 0.88 },
   ], sway: true },
+  // Clair de Lune : etoiles qui scintillent, lune qui luit, reflet argente.
+  frame_moon: { cx: 0.491, cy: 0.509, r: 0.405, shine: true, fx: [{ t: 'glow', x: 0.24, y: 0.14, s: 0.2 }, { t: 'spark', x: 0.327, y: 0.094 }, { t: 'spark', x: 0.822, y: 0.185 }, { t: 'spark', x: 0.056, y: 0.515 }, { t: 'spark', x: 0.942, y: 0.56 }, { t: 'spark', x: 0.478, y: 0.925 }], parts: [
+    { poly: '29% 5%, 36.5% 5%, 36.5% 13.5%, 29% 13.5%', origin: '32.7% 9.4%', anim: 'twinkle', overlay: true },
+    { poly: '78.5% 14.5%, 86% 14.5%, 86% 22.5%, 78.5% 22.5%', origin: '82.2% 18.5%', anim: 'twinkle', overlay: true },
+    { poly: '2% 47.5%, 9% 47.5%, 9% 55.5%, 2% 55.5%', origin: '5.6% 51.5%', anim: 'twinkle', overlay: true },
+    { poly: '91% 52.5%, 97.5% 52.5%, 97.5% 59.5%, 91% 59.5%', origin: '94.2% 56%', anim: 'twinkle', overlay: true },
+    { poly: '44% 88%, 51.5% 88%, 51.5% 96.5%, 44% 96.5%', origin: '47.8% 92.5%', anim: 'twinkle', overlay: true },
+  ] },
+  // Pages volantes : les feuilles flottent au vent, paillettes du livre ouvert.
+  frame_pages: { cx: 0.477, cy: 0.53, r: 0.37, fx: [{ t: 'book', x: 0.5, y: 0.13 }, { t: 'spark', x: 0.3, y: 0.05 }, { t: 'spark', x: 0.7, y: 0.04 }], parts: [
+    { poly: '76% 11%, 86.5% 11%, 86.5% 25%, 76% 25%', origin: '81% 18%', anim: 'flutter' },
+    { poly: '82.5% 23%, 96.5% 23%, 96.5% 34%, 82.5% 34%', origin: '89% 28%', anim: 'flutter' },
+    { poly: '83% 38%, 96.5% 38%, 96.5% 48.5%, 83% 48.5%', origin: '90% 43%', anim: 'flutter' },
+  ] },
+  // Encre & Plume : anneau a l'encre au trait fin, plume qui se balance sur sa
+  // pointe, gouttes d'encre qui perlent, reflet dore sur les rubans.
+  frame_ink: { cx: 0.495, cy: 0.508, r: 0.40, fx: [], shine: true, parts: [
+    { poly: '96% 1%, 97% 10%, 81% 26%, 77% 34%, 74.5% 33%, 75.5% 26%, 79% 18%, 87% 6%', origin: '76% 33%', anim: 'quill' },
+    { poly: '9% 78.5%, 20% 78.5%, 20% 95.5%, 9% 95.5%', origin: '14% 80%', anim: 'drip' },
+  ] },
 };
 
 /** Masque qui retire du dessin de base la zone animee (evite le double). */
-function partHoleMask(poly: string): React.CSSProperties {
-  const pts = poly.split(',').map((p) => p.trim().replace(/%/g, '').split(/\s+/).join(',')).join(' ');
-  const svg = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><polygon points='${pts}'/></svg>`)}")`;
+function partHoleMask(polys: string[]): React.CSSProperties {
+  const shapes = polys.map((poly) => `<polygon points='${poly.split(',').map((p) => p.trim().replace(/%/g, '').split(/\s+/).join(',')).join(' ')}'/>`).join('');
+  const svg = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'>${shapes}</svg>`)}")`;
   return {
     WebkitMaskImage: `${svg}, linear-gradient(#000,#000)`, maskImage: `${svg}, linear-gradient(#000,#000)`,
     WebkitMaskSize: '100% 100%', maskSize: '100% 100%',
@@ -176,7 +175,15 @@ const RING_BAND = 0.03;
 /** Facteur a appliquer a la photo quand ce cadre est porte (1 = taille normale). */
 export function framePhotoScale(frame: string | null | undefined): number {
   const img = frame ? IMAGE_FRAMES[frame] : null;
-  return img ? IMAGE_FRAME_FOOTPRINT * 2 * (img.r + RING_BAND) : 1;
+  return img ? frameFootprint(img) * 2 * (img.r + RING_BAND) : 1;
+}
+
+/**
+ * Taille du decor par rapport au rond de profil : 1,3 au plus, moins quand le
+ * dessin est deja serre autour du trou (la photo garde alors sa taille).
+ */
+function frameFootprint(img: ImageFrame): number {
+  return Math.min(IMAGE_FRAME_FOOTPRINT, 1 / (2 * (img.r + RING_BAND)));
 }
 
 export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
@@ -184,7 +191,8 @@ export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
   if (img && frame) {
     // Taille et position calculees pour que le TROU de l'illustration tombe
     // exactement sur le rond de la photo.
-    const size = IMAGE_FRAME_FOOTPRINT * 100;
+    const size = frameFootprint(img) * 100;
+    const src = `/cosmetics/frames/${frame}.webp`;
     return (
       <span
         aria-hidden="true"
@@ -192,15 +200,21 @@ export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
         style={{ width: `${size}%`, height: `${size}%`, left: `${50 - img.cx * size}%`, top: `${50 - img.cy * size}%`, transformOrigin: `${img.cx * 100}% ${img.cy * 100}%` }}
       >
         <img
-          src={`/cosmetics/frames/${frame}.webp`} alt="" draggable={false}
+          src={src} alt="" draggable={false}
           className="plume-avatar-frame absolute inset-0 w-full h-full"
-          style={img.part ? partHoleMask(img.part.poly) : undefined}
+          style={img.parts?.some((p) => !p.overlay) ? partHoleMask(img.parts.filter((p) => !p.overlay).map((p) => p.poly)) : undefined}
         />
-        {img.part && (
+        {img.parts?.map((part, i) => (
           <img
-            src={`/cosmetics/frames/${frame}.webp`} alt="" draggable={false}
-            className={`plume-avatar-frame plume-dpart-${img.part.anim} absolute inset-0 w-full h-full`}
-            style={{ clipPath: `polygon(${img.part.poly})`, transformOrigin: img.part.origin }}
+            key={part.poly} src={src} alt="" draggable={false}
+            className={`plume-avatar-frame plume-dpart-${part.anim} absolute inset-0 w-full h-full`}
+            style={{ clipPath: `polygon(${part.poly})`, transformOrigin: part.origin, animationDelay: `${-i * 0.9}s` }}
+          />
+        ))}
+        {img.shine && (
+          <div
+            className="plume-dshine absolute inset-0"
+            style={{ WebkitMaskImage: `url(${src})`, maskImage: `url(${src})` } as React.CSSProperties}
           />
         )}
         <FxLayer fx={img.fx} />
@@ -221,8 +235,3 @@ export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
 }
 
 
-/** Plaque de nom equipee par un membre (chargee depuis son apparence publique). */
-export function NameplateFor({ userId }: { userId: string | null | undefined }) {
-  const c = useCosmetics(userId);
-  return <Nameplate plate={c.nameplate} />;
-}

@@ -169,8 +169,7 @@
       "nameColor": "أنماط الاسم",
       "readerTheme": "سمات القراءة",
       "pack": "حزم",
-      "mine": "عناصري",
-      "nameplate": "لوحات الاسم"
+      "mine": "عناصري"
     },
     "rotations": {
       "r0": "ليلة اليراعات",
@@ -219,12 +218,6 @@
       "style_medieval": "قروسطي",
       "style_retro": "كلاسيكي · جمر",
       "style_lagoon": "الهادئ · بحيرة",
-      "plate_library": "مكتبة",
-      "plate_rain": "مطر على النافذة",
-      "plate_lavender": "حقل خزامى",
-      "plate_ink": "حبر يسيل",
-      "plate_stars": "بحر النجوم",
-      "plate_embers": "جمر",
       "frame_owl": "البومة القارئة",
       "frame_library": "المكتبة المسحورة",
       "frame_dragon": "التنين النائم",
@@ -244,7 +237,19 @@
       "pack_library": "حزمة المكتبة المسحورة",
       "pack_dragon": "حزمة التنين النائم",
       "pack_cat": "حزمة القط الساحر",
-      "pack_fox": "حزمة الثعلب الحالم"
+      "pack_fox": "حزمة الثعلب الحالم",
+      "frame_ink": "الحبر والريشة",
+      "banner_ink": "الحبر والريشة",
+      "name_ink": "الحبر والريشة",
+      "pack_ink": "حزمة الحبر والريشة",
+      "frame_moon": "ضوء القمر",
+      "banner_moon": "ضوء القمر",
+      "name_moon": "ضوء القمر",
+      "pack_moon": "حزمة ضوء القمر",
+      "frame_pages": "صفحات طائرة",
+      "banner_pages": "صفحات طائرة",
+      "name_pages": "صفحات طائرة",
+      "pack_pages": "حزمة الصفحات الطائرة"
     },
     "secret": {
       "w1": "لمسة أخرى…",

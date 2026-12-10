@@ -169,8 +169,7 @@
       "nameColor": "Name styles",
       "readerTheme": "Reader themes",
       "pack": "Bundles",
-      "mine": "My items",
-      "nameplate": "Nameplates"
+      "mine": "My items"
     },
     "rotations": {
       "r0": "Night of Fireflies",
@@ -219,12 +218,6 @@
       "style_medieval": "Medieval",
       "style_retro": "Retro · Ember",
       "style_lagoon": "Pacific · Lagoon",
-      "plate_library": "Library",
-      "plate_rain": "Rain on the window",
-      "plate_lavender": "Lavender field",
-      "plate_ink": "Flowing ink",
-      "plate_stars": "Sea of stars",
-      "plate_embers": "Embers",
       "frame_owl": "Reading owl",
       "frame_library": "Enchanted library",
       "frame_dragon": "Sleeping dragon",
@@ -244,7 +237,19 @@
       "pack_library": "Enchanted library bundle",
       "pack_dragon": "Sleeping dragon bundle",
       "pack_cat": "Wizard cat bundle",
-      "pack_fox": "Dreaming fox bundle"
+      "pack_fox": "Dreaming fox bundle",
+      "frame_ink": "Ink & Quill",
+      "banner_ink": "Ink & Quill",
+      "name_ink": "Ink & Quill",
+      "pack_ink": "Ink & Quill bundle",
+      "frame_moon": "Moonlight",
+      "banner_moon": "Moonlight",
+      "name_moon": "Moonlight",
+      "pack_moon": "Moonlight bundle",
+      "frame_pages": "Flying Pages",
+      "banner_pages": "Flying Pages",
+      "name_pages": "Flying Pages",
+      "pack_pages": "Flying Pages bundle"
     },
     "secret": {
       "w1": "One more…",

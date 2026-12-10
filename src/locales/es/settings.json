@@ -450,7 +450,10 @@
         "banner_library": "Biblioteca encantada",
         "banner_dragon": "Dragón dormido",
         "banner_cat": "Gato mago",
-        "banner_fox": "Zorro soñador"
+        "banner_fox": "Zorro soñador",
+        "banner_ink": "Tinta y Pluma",
+        "banner_moon": "Claro de Luna",
+        "banner_pages": "Páginas al viento"
       },
       "needShop": "Disponible en la tienda"
     }

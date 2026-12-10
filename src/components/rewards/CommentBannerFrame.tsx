@@ -8,7 +8,7 @@
  */
 
 import type React from 'react';
-import { commentBannerById, IMAGE_BANNERS } from '../../utils/commentBanners';
+import { commentBannerById, IMAGE_BANNERS, NIGHT_BANNERS, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
 import BannerArt from './BannerArt';
 
 interface Props {
@@ -22,6 +22,39 @@ interface Props {
 export default function CommentBannerFrame({ bannerId, className, plainClassName, children }: Props) {
   const banner = commentBannerById(bannerId);
   if (!banner) return <div className={`${className} ${plainClassName}`}>{children}</div>;
+  // Banniere de NUIT : le ciel remplit la carte (ancre en haut), etoiles qui
+  // scintillent aux bons endroits et etoile filante de temps en temps.
+  if (NIGHT_BANNERS.has(banner.id)) {
+    const spacing = (className.match(/(^|\s)space-y-\S+/g) || []).join(' ');
+    const outer = className.replace(/(^|\s)space-y-\S+/g, ' ');
+    return (
+      <div
+        className={`${outer} relative overflow-hidden isolate border-[1.5px] border-[#C9CDE8]/25 shadow-[0_4px_18px_rgba(10,8,40,0.45)]`}
+        style={{ backgroundColor: '#5800D2', backgroundImage: `url(/cosmetics/banners/${banner.id}.webp)`, backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: 'top center' }}
+      >
+        <NightSky />
+        <div aria-hidden className="w-full" style={{ paddingTop: 'calc(12% - 12px)' }} />
+        <div className={`relative plume-banner-content ${spacing}`}>{children}</div>
+      </div>
+    );
+  }
+  // Banniere sur PAPIER : toute la carte est du papier, le bandeau s'ecrit
+  // (ou se deroule) en tete, le texte est ecrit a l'encre.
+  if (PAPER_BANNERS.has(banner.id)) {
+    const spacing = (className.match(/(^|\s)space-y-\S+/g) || []).join(' ');
+    const outer = className.replace(/(^|\s)space-y-\S+/g, ' ');
+    const st = PAPER_BANNER_STYLE[banner.id];
+    return (
+      <div
+        className={`${outer} relative overflow-hidden isolate border-[1.5px] border-[#B07A12]/35 shadow-[0_4px_18px_rgba(20,16,13,0.18)]`}
+        style={{ background: st.paper }}
+      >
+        <PaperHeader id={banner.id} />
+        <div aria-hidden className="w-full" style={{ paddingTop: `calc(${st.ratio * 100}% - 14px)` }} />
+        <div className={`relative plume-banner-paper ${spacing}`}>{children}</div>
+      </div>
+    );
+  }
   // Banniere ILLUSTREE (4:1) : bandeau en en-tete, texte dessous sur un fond
   // nuit assorti (l'image n'est jamais deformee).
   if (IMAGE_BANNERS.has(banner.id)) {
@@ -45,6 +78,36 @@ export default function CommentBannerFrame({ bannerId, className, plainClassName
       <BannerArt id={banner.id} />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-black/25 to-black/55" />
       <div className={`relative plume-banner-content ${spacing}`}>{children}</div>
+    </div>
+  );
+}
+
+// Etoiles de la banniere « Clair de Lune » (positions en % de l'image 3:1,
+// recalculees pour une carte ancree en haut et etiree en largeur).
+const NIGHT_STARS: Array<[number, number, number]> = [
+  [3.1, 14.7, 0], [15.5, 9.3, 1.1], [29.4, 12.4, 2.3], [46.3, 17.2, 0.6], [70.4, 15.1, 1.7], [80, 9.7, 2.9], [97.4, 10.8, 0.3],
+];
+
+/** Scintillements + etoile filante + halo de lune poses sur le ciel. */
+export function NightSky() {
+  return (
+    <div aria-hidden className="absolute inset-x-0 top-0 aspect-[3/1] -z-10 pointer-events-none">
+      {NIGHT_STARS.map(([x, y, d]) => (
+        <span key={x} className="plume-night-star" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-d}s` }} />
+      ))}
+      <span className="plume-night-moon" style={{ left: '91.5%', top: '14%' }} />
+      <span className="plume-night-shoot" />
+    </div>
+  );
+}
+
+/** Bandeau d'une banniere papier : trait qui s'ecrit, avion qui s'envole. */
+export function PaperHeader({ id }: { id: string }) {
+  const st = PAPER_BANNER_STYLE[id];
+  return (
+    <div aria-hidden className="absolute top-0 inset-x-0 -z-10 pointer-events-none" style={{ aspectRatio: `${1 / st.ratio}` }}>
+      <img src={`/cosmetics/banners/${id}.webp`} alt="" draggable={false} className="absolute inset-0 w-full h-full plume-banner-img plume-ink-write" />
+      {st.plane && <img src={`/cosmetics/banners/${id}_plane.webp`} alt="" draggable={false} className="plume-paper-plane absolute plume-banner-img" />}
     </div>
   );
 }

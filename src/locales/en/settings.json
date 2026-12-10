@@ -450,7 +450,10 @@
         "banner_library": "Enchanted library",
         "banner_dragon": "Sleeping dragon",
         "banner_cat": "Wizard cat",
-        "banner_fox": "Dreaming fox"
+        "banner_fox": "Dreaming fox",
+        "banner_ink": "Ink & Quill",
+        "banner_moon": "Moonlight",
+        "banner_pages": "Flying Pages"
       },
       "needShop": "Available in the shop"
     }

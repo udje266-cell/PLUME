@@ -450,7 +450,10 @@
         "banner_library": "Verzauberte Bibliothek",
         "banner_dragon": "Schlafender Drache",
         "banner_cat": "Zauberkatze",
-        "banner_fox": "Träumender Fuchs"
+        "banner_fox": "Träumender Fuchs",
+        "banner_ink": "Tinte & Feder",
+        "banner_moon": "Mondschein",
+        "banner_pages": "Fliegende Seiten"
       },
       "needShop": "Im Shop erhältlich"
     }

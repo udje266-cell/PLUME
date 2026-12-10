@@ -385,19 +385,6 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 }
 
 /* PLAQUES DE NOM : fixes dans les listes, animees au toucher / survol. */
-.plume-plate * { animation-play-state: paused; }
-.plume-plate-row:hover .plume-plate *, .plume-plate-row:active .plume-plate *, .plume-plate-row:focus-within .plume-plate *, .plume-plate-row.is-active .plume-plate * { animation-play-state: running; }
-.plume-plate-fade { background: linear-gradient(90deg, rgba(250,248,253,.94) 0%, rgba(250,248,253,.6) 45%, rgba(250,248,253,0) 78%); }
-.dark .plume-plate-fade { background: linear-gradient(90deg, rgba(20,16,13,.94) 0%, rgba(20,16,13,.55) 45%, rgba(20,16,13,0) 78%); }
-.plume-plate-fall { animation: plume-plate-fall 1s linear infinite; }
-.plume-plate-sway { animation: plume-plate-sway 2.5s ease-in-out infinite; }
-.plume-plate-ink { animation: plume-plate-ink 2.5s ease-in-out infinite; }
-.plume-plate-rise { animation: plume-plate-rise 2.5s linear infinite; }
-.plume-plate-glow { animation: plume-fx-twinkle 3s ease-in-out infinite; }
-@keyframes plume-plate-fall { from { transform: translateY(-20px); } to { transform: translateY(90px); } }
-@keyframes plume-plate-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
-@keyframes plume-plate-ink { from { stroke-dashoffset: 80; } to { stroke-dashoffset: 0; } }
-@keyframes plume-plate-rise { from { transform: translateY(20px); opacity: 1; } to { transform: translateY(-80px); opacity: 0; } }
 
 /* STYLES DE NOM : police + effet. */
 .plume-style-handwritten { font-family: 'Caveat', cursive !important; font-weight: 700; font-size: 1.15em; background-image: linear-gradient(90deg, #F472B6, #C084FC, #38BDF8, #F472B6); }
@@ -417,7 +404,7 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 .plume-banner-content [class*="plume-style-"] { text-shadow: none; }
 .plume-banner-content .plume-style-handwritten, .plume-banner-content .plume-style-calligraphy, .plume-banner-content .plume-style-retro, .plume-banner-content .plume-style-lagoon { color: transparent !important; }
 @media (prefers-reduced-motion: reduce) {
-  .plume-plate *, .plume-style-handwritten, .plume-style-calligraphy, .plume-style-retro, .plume-style-lagoon, .plume-style-gothic, .plume-style-rounded { animation: none !important; }
+  .plume-style-handwritten, .plume-style-calligraphy, .plume-style-retro, .plume-style-lagoon, .plume-style-gothic, .plume-style-rounded { animation: none !important; }
 }
 
 /* L'anneau d'un cadre deborde volontairement de l'avatar (118 %) : il echappe
@@ -467,3 +454,56 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 
 /* Illustrations dans les chapitres (editeur + lecture). */
 .plume-chapter-img, .plume-editor img { display: block; max-width: 100%; max-height: 70vh; height: auto; margin: 0.6em auto; border-radius: 12px; box-shadow: 0 6px 20px rgba(36, 26, 20, 0.15); }
+
+/* Encre & Plume : plume qui se balance, encre qui perle, reflet dore. */
+.plume-dpart-quill { animation: plume-dpart-quill 4.2s ease-in-out infinite; }
+@keyframes plume-dpart-quill { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg) translateY(-1%); } }
+.plume-dpart-drip { animation: plume-dpart-drip 3.6s cubic-bezier(.5, 0, .75, .4) infinite; }
+@keyframes plume-dpart-drip { 0%, 15% { transform: translateY(-3%) scaleY(.94); opacity: 0; } 30% { transform: translateY(0) scaleY(1); opacity: 1; } 75% { transform: translateY(1%); opacity: 1; } 100% { transform: translateY(5%); opacity: 0; } }
+.plume-dshine { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; background: linear-gradient(115deg, transparent 38%, rgba(255, 236, 170, .95) 48%, rgba(255, 255, 255, .9) 50%, rgba(255, 236, 170, .95) 52%, transparent 62%); background-size: 300% 300%; mix-blend-mode: screen; animation: plume-dshine 5.5s ease-in-out infinite; }
+@keyframes plume-dshine { 0% { background-position: 110% 110%; } 45%, 100% { background-position: -10% -10%; } }
+@media (prefers-reduced-motion: reduce) { .plume-dpart-quill, .plume-dpart-drip, .plume-dshine { animation: none; } .plume-dshine { display: none; } }
+
+/* Banniere papier : texte a l'encre, trait qui s'ecrit jusqu'a la plume. */
+.plume-banner-paper, .plume-banner-paper * { color: #2A1F3D !important; text-shadow: none; }
+.plume-banner-paper button, .plume-banner-paper button * { color: #6A2FCF !important; }
+.plume-banner-paper [class*="border-dashed"] { border-color: rgba(124, 58, 237, 0.3) !important; }
+.plume-banner-paper .plume-legend-name, .plume-banner-paper [class*="plume-name-"], .plume-banner-paper [class*="plume-style-"] { color: transparent !important; }
+.plume-ink-write { -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%); mask-image: linear-gradient(90deg, #000 45%, transparent 55%); -webkit-mask-size: 225% 100%; mask-size: 225% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; animation: plume-ink-write 10s cubic-bezier(.45, .05, .35, 1) infinite; }
+@keyframes plume-ink-write { 0% { -webkit-mask-position: 100% 0; mask-position: 100% 0; opacity: 1; } 28% { -webkit-mask-position: 0 0; mask-position: 0 0; } 88% { -webkit-mask-position: 0 0; mask-position: 0 0; opacity: 1; } 96% { -webkit-mask-position: 0 0; mask-position: 0 0; opacity: 0; } 100% { -webkit-mask-position: 100% 0; mask-position: 100% 0; opacity: 0; } }
+/* Pseudo Encre & Plume : encre violette calligraphiee, eclat dore qui passe. */
+.plume-name-ink { font-family: 'Great Vibes', cursive !important; font-weight: 400; font-size: 1.25em; letter-spacing: .01em; background-image: linear-gradient(100deg, #3B1A78 0%, #7C3AED 38%, #E8B23A 48%, #FFF1C2 50%, #E8B23A 52%, #7C3AED 62%, #3B1A78 100%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: plume-name-ink 6s ease-in-out infinite; }
+.dark .plume-name-ink { background-image: linear-gradient(100deg, #B9A2F1 0%, #D7C9F7 38%, #E8B23A 48%, #FFF1C2 50%, #E8B23A 52%, #D7C9F7 62%, #B9A2F1 100%); }
+.plume-banner-content .plume-name-ink { color: transparent !important; text-shadow: none; }
+@keyframes plume-name-ink { 0%, 55% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .plume-ink-write, .plume-name-ink { animation: none; -webkit-mask-image: none; mask-image: none; } }
+.plume-banner-paper .plume-name-ink { background-image: linear-gradient(100deg, #3B1A78 0%, #7C3AED 38%, #E8B23A 48%, #FFF1C2 50%, #E8B23A 52%, #7C3AED 62%, #3B1A78 100%) !important; }
+
+/* Clair de Lune : etoiles du cadre qui scintillent. */
+.plume-dpart-twinkle { animation: plume-dpart-twinkle 3.2s ease-in-out infinite; }
+@keyframes plume-dpart-twinkle { 0%, 100% { filter: brightness(1); } 45% { filter: brightness(1.45) saturate(1.2); } }
+/* Banniere de nuit. */
+.plume-night-star { position: absolute; width: 10px; height: 10px; transform: translate(-50%, -50%); background: radial-gradient(circle, #FFF6D5 0 18%, rgba(255, 214, 102, .65) 30%, transparent 70%); border-radius: 50%; animation: plume-night-star 3s ease-in-out infinite; }
+@keyframes plume-night-star { 0%, 100% { opacity: .15; transform: translate(-50%, -50%) scale(.6); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.5); } }
+.plume-night-moon { position: absolute; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 120, .38) 0%, rgba(255, 214, 120, .12) 40%, transparent 68%); animation: plume-night-moon 4.5s ease-in-out infinite; }
+@keyframes plume-night-moon { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.plume-night-shoot { position: absolute; top: 4%; left: 78%; width: 16%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 236, 170, 0), #FFE9A8 85%, #fff); transform: rotate(160deg); transform-origin: right center; opacity: 0; animation: plume-night-shoot 7s ease-in infinite; }
+@keyframes plume-night-shoot { 0%, 70% { opacity: 0; transform: translate(0, 0) rotate(160deg); } 72% { opacity: 1; } 84% { opacity: 0; transform: translate(-260%, 90%) rotate(160deg); } 100% { opacity: 0; } }
+/* Pseudo Clair de Lune : argent de lune vers or pale, lueur douce. */
+.plume-name-moon { background-image: linear-gradient(100deg, #8E9BC8 0%, #E6E9F7 35%, #FFE9A8 50%, #E6E9F7 65%, #8E9BC8 100%); background-size: 240% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; letter-spacing: .02em; filter: drop-shadow(0 0 4px rgba(180, 190, 255, .45)); animation: plume-name-moon 5s ease-in-out infinite; }
+:root:not(.dark) .plume-name-moon:not(.plume-banner-content *) { background-image: linear-gradient(100deg, #2B2F6B 0%, #5A63A8 35%, #B07A12 50%, #5A63A8 65%, #2B2F6B 100%); filter: none; }
+.plume-banner-content .plume-name-moon, .plume-banner-paper .plume-name-moon { color: transparent !important; text-shadow: none; }
+@keyframes plume-name-moon { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .plume-dpart-twinkle, .plume-night-star, .plume-night-moon, .plume-night-shoot, .plume-name-moon { animation: none; } .plume-night-shoot { display: none; } }
+
+/* Pages volantes : feuilles qui flottent, avion de papier qui s'envole. */
+.plume-dpart-flutter { animation: plume-dpart-flutter 3.8s ease-in-out infinite; }
+@keyframes plume-dpart-flutter { 0%, 100% { transform: translate(0, 0) rotate(0); } 30% { transform: translate(1.2%, -1.4%) rotate(-7deg); } 65% { transform: translate(-.6%, .8%) rotate(5deg); } }
+.plume-paper-plane { left: 86.3%; top: 6%; width: 7.1%; animation: plume-paper-plane 10s ease-in-out infinite; }
+@keyframes plume-paper-plane { 0%, 30% { transform: translate(0, 0) rotate(0); opacity: 1; } 45% { transform: translate(40%, -35%) rotate(-8deg); } 58% { transform: translate(180%, -90%) rotate(-14deg); opacity: 0; } 59%, 82% { transform: translate(-260%, 40%) rotate(0); opacity: 0; } 92%, 100% { transform: translate(0, 0) rotate(0); opacity: 1; } }
+/* Pseudo Pages volantes : encre sepia de machine a ecrire, lettres qui se posent. */
+.plume-name-pages { font-family: 'Courier Prime', 'Courier New', ui-monospace, monospace !important; font-weight: 700; letter-spacing: .01em; background-image: linear-gradient(90deg, #5B3A1E 0%, #7C3AED 50%, #5B3A1E 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: plume-name-pages 6s ease-in-out infinite; }
+.dark .plume-name-pages { background-image: linear-gradient(90deg, #E9D8C0 0%, #C4B5FD 50%, #E9D8C0 100%); }
+.plume-banner-paper .plume-name-pages { background-image: linear-gradient(90deg, #5B3A1E 0%, #7C3AED 50%, #5B3A1E 100%) !important; }
+@keyframes plume-name-pages { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .plume-dpart-flutter, .plume-paper-plane, .plume-name-pages { animation: none; } }

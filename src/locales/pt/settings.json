@@ -450,7 +450,10 @@
         "banner_library": "Biblioteca encantada",
         "banner_dragon": "Dragão adormecido",
         "banner_cat": "Gato mago",
-        "banner_fox": "Raposa sonhadora"
+        "banner_fox": "Raposa sonhadora",
+        "banner_ink": "Tinta e Pena",
+        "banner_moon": "Luar",
+        "banner_pages": "Páginas ao vento"
       },
       "needShop": "Disponível na loja"
     }

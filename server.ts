@@ -7666,7 +7666,7 @@ export async function createServerInstance() {
       // flair : cadre dore + nom en or (au moins une legende ET effet active).
       // Cosmetiques equipes (boutique), visibles par tous.
       const eq = readEquipped(u.equipped);
-      res.json({ legendaries, flair, cosmetics: { frame: eq.frame || null, nameColor: eq.nameColor || null, nameplate: eq.nameplate || null } });
+      res.json({ legendaries, flair, cosmetics: { frame: eq.frame || null, nameColor: eq.nameColor || null } });
     } catch (error) {
       console.error('[LEGENDARY:public]', error);
       res.status(500).json({ error: 'Erreur lors de la lecture des legendes.' });

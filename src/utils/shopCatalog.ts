@@ -11,7 +11,7 @@
  *   est a l'affiche (voir featuredRotation).
  */
 
-export type ShopCategory = 'frame' | 'banner' | 'nameplate' | 'nameColor' | 'readerTheme' | 'pack';
+export type ShopCategory = 'frame' | 'banner' | 'nameColor' | 'readerTheme' | 'pack';
 
 export interface ShopItem {
   id: string;
@@ -26,12 +26,28 @@ export interface ShopItem {
 
 // Catalogue vide : les articles seront refaits plus tard (les anciens sont
 // dans l'historique git). Le reste (Plumes, defis, ecran) reste en place.
-export const SHOP_ITEMS: ShopItem[] = [];
+export const SHOP_ITEMS: ShopItem[] = [
+  // 1. Encre & Plume
+  { id: 'frame_ink', category: 'frame', price: 3000 },
+  { id: 'banner_ink', category: 'banner', price: 2200 },
+  { id: 'name_ink', category: 'nameColor', price: 1800 },
+  { id: 'pack_ink', category: 'pack', price: 5800, contents: ['frame_ink', 'banner_ink', 'name_ink'] },
+  // 2. Clair de Lune
+  { id: 'frame_moon', category: 'frame', price: 3000 },
+  { id: 'banner_moon', category: 'banner', price: 2200 },
+  { id: 'name_moon', category: 'nameColor', price: 1800 },
+  { id: 'pack_moon', category: 'pack', price: 5800, contents: ['frame_moon', 'banner_moon', 'name_moon'] },
+  // 3. Pages volantes
+  { id: 'frame_pages', category: 'frame', price: 3000 },
+  { id: 'banner_pages', category: 'banner', price: 2200 },
+  { id: 'name_pages', category: 'nameColor', price: 1800 },
+  { id: 'pack_pages', category: 'pack', price: 5800, contents: ['frame_pages', 'banner_pages', 'name_pages'] },
+];
 
 export const SHOP_ITEM_BY_ID = new Map(SHOP_ITEMS.map((i) => [i.id, i]));
 
 /** Categories equipables (une seule a la fois par categorie). */
-export const EQUIP_SLOTS = ['frame', 'banner', 'nameplate', 'nameColor', 'readerTheme'] as const;
+export const EQUIP_SLOTS = ['frame', 'banner', 'nameColor', 'readerTheme'] as const;
 export type EquipSlot = (typeof EQUIP_SLOTS)[number];
 export type Equipped = Partial<Record<EquipSlot, string | null>>;
 

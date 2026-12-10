@@ -450,7 +450,10 @@
         "banner_library": "Bibliothèque enchantée",
         "banner_dragon": "Dragon endormi",
         "banner_cat": "Chat magicien",
-        "banner_fox": "Renard rêveur"
+        "banner_fox": "Renard rêveur",
+        "banner_ink": "Encre & Plume",
+        "banner_moon": "Clair de Lune",
+        "banner_pages": "Pages volantes"
       },
       "needShop": "Disponible dans la boutique"
     }

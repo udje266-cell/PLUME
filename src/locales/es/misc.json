@@ -169,8 +169,7 @@
       "nameColor": "Estilos de nombre",
       "readerTheme": "Temas de lectura",
       "pack": "Packs",
-      "mine": "Mis artículos",
-      "nameplate": "Placas de nombre"
+      "mine": "Mis artículos"
     },
     "rotations": {
       "r0": "Noche de Luciérnagas",
@@ -219,12 +218,6 @@
       "style_medieval": "Medieval",
       "style_retro": "Retro · Brasa",
       "style_lagoon": "Pacífico · Laguna",
-      "plate_library": "Biblioteca",
-      "plate_rain": "Lluvia en la ventana",
-      "plate_lavender": "Campo de lavanda",
-      "plate_ink": "Tinta que fluye",
-      "plate_stars": "Mar de estrellas",
-      "plate_embers": "Brasas",
       "frame_owl": "Búho lector",
       "frame_library": "Biblioteca encantada",
       "frame_dragon": "Dragón dormido",
@@ -244,7 +237,19 @@
       "pack_library": "Pack Biblioteca encantada",
       "pack_dragon": "Pack Dragón dormido",
       "pack_cat": "Pack Gato mago",
-      "pack_fox": "Pack Zorro soñador"
+      "pack_fox": "Pack Zorro soñador",
+      "frame_ink": "Tinta y Pluma",
+      "banner_ink": "Tinta y Pluma",
+      "name_ink": "Tinta y Pluma",
+      "pack_ink": "Pack Tinta y Pluma",
+      "frame_moon": "Claro de Luna",
+      "banner_moon": "Claro de Luna",
+      "name_moon": "Claro de Luna",
+      "pack_moon": "Pack Claro de Luna",
+      "frame_pages": "Páginas al viento",
+      "banner_pages": "Páginas al viento",
+      "name_pages": "Páginas al viento",
+      "pack_pages": "Pack Páginas al viento"
     },
     "secret": {
       "w1": "Un gesto más…",

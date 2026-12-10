@@ -169,8 +169,7 @@
       "nameColor": "Namensstile",
       "readerTheme": "Lesethemen",
       "pack": "Pakete",
-      "mine": "Meine Artikel",
-      "nameplate": "Namensschilder"
+      "mine": "Meine Artikel"
     },
     "rotations": {
       "r0": "Nacht der Glühwürmchen",
@@ -219,12 +218,6 @@
       "style_medieval": "Mittelalterlich",
       "style_retro": "Retro · Glut",
       "style_lagoon": "Pazifik · Lagune",
-      "plate_library": "Bibliothek",
-      "plate_rain": "Regen am Fenster",
-      "plate_lavender": "Lavendelfeld",
-      "plate_ink": "Fließende Tinte",
-      "plate_stars": "Sternenmeer",
-      "plate_embers": "Glut",
       "frame_owl": "Lesende Eule",
       "frame_library": "Verzauberte Bibliothek",
       "frame_dragon": "Schlafender Drache",
@@ -244,7 +237,19 @@
       "pack_library": "Paket Verzauberte Bibliothek",
       "pack_dragon": "Paket Schlafender Drache",
       "pack_cat": "Paket Zauberkatze",
-      "pack_fox": "Paket Träumender Fuchs"
+      "pack_fox": "Paket Träumender Fuchs",
+      "frame_ink": "Tinte & Feder",
+      "banner_ink": "Tinte & Feder",
+      "name_ink": "Tinte & Feder",
+      "pack_ink": "Paket Tinte & Feder",
+      "frame_moon": "Mondschein",
+      "banner_moon": "Mondschein",
+      "name_moon": "Mondschein",
+      "pack_moon": "Paket Mondschein",
+      "frame_pages": "Fliegende Seiten",
+      "banner_pages": "Fliegende Seiten",
+      "name_pages": "Fliegende Seiten",
+      "pack_pages": "Paket Fliegende Seiten"
     },
     "secret": {
       "w1": "Noch einmal…",

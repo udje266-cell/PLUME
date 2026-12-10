@@ -18,9 +18,10 @@ import { SHOP_ITEMS, type ShopItem, type ShopCategory, type EquipSlot } from '..
 import { refreshShop, setShopState, useShop } from '../../utils/shopStore';
 import { setCachedCosmetics } from '../../utils/legendFlair';
 import { READER_THEMES } from '../../utils/readerPrefs';
-import { AvatarFrame, NAME_COLOR_CLASS, Nameplate, framePhotoScale } from './CosmeticArt';
+import { AvatarFrame, NAME_COLOR_CLASS, framePhotoScale } from './CosmeticArt';
 import BannerArt from '../rewards/BannerArt';
-import { IMAGE_BANNERS } from '../../utils/commentBanners';
+import { IMAGE_BANNERS, NIGHT_BANNERS, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
+import { NightSky, PaperHeader } from '../rewards/CommentBannerFrame';
 import i18n from '../../i18n';
 
 export { SHOP_OPEN_EVENT as SHOP_EVENT } from '../../utils/shopSecret';
@@ -69,16 +70,18 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
   switch (item.category) {
     case 'frame': return avatar(item.id);
     case 'banner':
-      if (IMAGE_BANNERS.has(item.id)) return <img src={`/cosmetics/banners/${item.id}.webp`} alt="" className="absolute inset-0 w-full h-full object-cover plume-banner-img" />;
-      return <div className="absolute inset-0 isolate overflow-hidden"><BannerArt id={item.id} /></div>;
-    case 'nameplate':
-      return (
-        <div className="absolute inset-0 isolate overflow-hidden flex items-center gap-2 px-3 plume-plate-row is-active">
-          <Nameplate plate={item.id} />
-          <span className="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-[#C4B5FD] to-[#7C3AED] text-white font-serif font-bold flex items-center justify-center">{initial}</span>
-          <span className="text-start leading-tight"><b className="block text-[14px] text-[#241A14] dark:text-[#F1E8DA]">Hyde</b><span className="text-[11px] text-[#6B5A48] dark:text-[#B8A992]">Chapitre 8 ?</span></span>
+      if (NIGHT_BANNERS.has(item.id)) return (
+        <div className="absolute inset-0 isolate overflow-hidden" style={{ backgroundImage: `url(/cosmetics/banners/${item.id}.webp)`, backgroundSize: 'cover', backgroundPosition: 'top center' }}>
+          <NightSky />
         </div>
       );
+      if (PAPER_BANNERS.has(item.id)) return (
+        <div className="absolute inset-0 isolate overflow-hidden" style={{ background: PAPER_BANNER_STYLE[item.id].paper }}>
+          <PaperHeader id={item.id} />
+        </div>
+      );
+      if (IMAGE_BANNERS.has(item.id)) return <img src={`/cosmetics/banners/${item.id}.webp`} alt="" className="absolute inset-0 w-full h-full object-cover plume-banner-img" />;
+      return <div className="absolute inset-0 isolate overflow-hidden"><BannerArt id={item.id} /></div>;
     case 'nameColor':
       return <span className={`font-serif font-extrabold ${large ? 'text-4xl' : 'text-2xl'} ${NAME_COLOR_CLASS[item.id]}`}>Hyde</span>;
     case 'readerTheme': {
@@ -99,7 +102,7 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
   }
 }
 
-const CATS: Array<ShopCategory | 'all' | 'mine'> = ['all', 'frame', 'banner', 'nameplate', 'nameColor', 'readerTheme', 'pack', 'mine'];
+const CATS: Array<ShopCategory | 'all' | 'mine'> = ['all', 'frame', 'banner', 'nameColor', 'readerTheme', 'pack', 'mine'];
 
 export default function ShopView({ userId, initial }: { userId: string; initial: string }) {
   const { t } = useTranslation('misc');
@@ -170,7 +173,7 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
       if (shop) setShopState({ ...shop, equipped: d.equipped });
-      if (slot === 'frame' || slot === 'nameColor' || slot === 'nameplate') setCachedCosmetics(userId, { [slot]: itemId });
+      if (slot === 'frame' || slot === 'nameColor') setCachedCosmetics(userId, { [slot]: itemId });
       showToast(itemId ? t('shop.equipped') : t('shop.unequipped'));
     } catch (e) {
       showToast((e as Error).message);
