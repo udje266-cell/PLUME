@@ -36,8 +36,8 @@ import { formatDate } from '../i18n/format';
 import { publishMenuContext, MENU_EVENTS, type MenuTab } from './lateralMenu/menuBridge';
 
 interface MainNavigationProps {
-  activeTab: 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements';
-  onChangeTab: (tab: 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements') => void;
+  activeTab: 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements' | 'challenges';
+  onChangeTab: (tab: 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements' | 'challenges') => void;
   currentUser: User;
   onOpenSidebar: () => void;
   darkMode: boolean;

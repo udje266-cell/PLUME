@@ -32,7 +32,5 @@
     "followers": "Followers: {{count}}",
     "noBio": "This author hasn't written a bio yet.",
     "viewProfile": "View profile"
-  },
-  "chapterReads_one": "{{n}} read",
-  "chapterReads_other": "{{n}} reads"
+  }
 }

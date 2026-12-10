@@ -594,3 +594,25 @@ html, body { touch-action: manipulation; }
 .plume-dfx-orbit b { bottom: -3px; left: 30%; width: 6px; height: 6px; background: radial-gradient(circle at 35% 35%, #E9D5FF, #7C3AED 70%); box-shadow: 0 0 6px rgba(167, 139, 250, .9); }
 @keyframes plume-dfx-orbit { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .plume-dpart-float, .plume-dpart-pendulum, .plume-dpart-bob, .plume-dpart-tilt, .plume-dfx-orbit { animation: none; } }
+
+/* Bannieres de la Collection d'or : morceaux du dessin animes. */
+.plume-rbpart-sway { animation: plume-rb-sway 3.8s ease-in-out infinite; }
+@keyframes plume-rb-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.plume-rbpart-bob { animation: plume-rb-bob 3.6s ease-in-out infinite; }
+@keyframes plume-rb-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4%) rotate(-1.5deg); } }
+.plume-rbpart-flap { animation: plume-rb-flap 2.8s ease-in-out infinite; }
+@keyframes plume-rb-flap { 0%, 100% { transform: rotate(0) scaleY(1); } 40% { transform: rotate(-4deg) scaleY(.94); } 60% { transform: rotate(-2deg) scaleY(.97); } }
+.plume-rbpart-drift { animation: plume-rb-drift 5s ease-in-out infinite; }
+@keyframes plume-rb-drift { 0%, 100% { transform: translate(0, 0) skewY(0); } 50% { transform: translate(-1%, 2%) skewY(-1.5deg); } }
+.plume-rbpart-hue { animation: plume-rb-hue 8s ease-in-out infinite; }
+@keyframes plume-rb-hue { 0%, 100% { filter: hue-rotate(0) brightness(1); } 33% { filter: hue-rotate(-25deg) brightness(1.15); } 66% { filter: hue-rotate(25deg) brightness(1.08); } }
+.plume-rich-dust { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #FFE9A8; box-shadow: 0 0 5px rgba(255, 220, 140, .9); opacity: 0; animation: plume-rich-dust 7s ease-in-out infinite; }
+@keyframes plume-rich-dust { 0% { opacity: 0; transform: translate(0, 0); } 25% { opacity: .9; } 75% { opacity: .6; } 100% { opacity: 0; transform: translate(18px, 26px); } }
+@media (prefers-reduced-motion: reduce) { [class*="plume-rbpart-"], .plume-rich-dust { animation: none; } .plume-rich-dust { display: none; } }
+
+/* Phenix : il vole de gauche a droite en continu, sa traine derriere lui. */
+.plume-rb-flight { animation: plume-rb-flight 9s linear infinite; }
+@keyframes plume-rb-flight { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+.plume-rb-bird { transform-origin: 80% 50%; animation: plume-rb-bird 1.6s ease-in-out infinite; }
+@keyframes plume-rb-bird { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5%) rotate(-1deg); } }
+@media (prefers-reduced-motion: reduce) { .plume-rb-flight, .plume-rb-bird { animation: none; } }

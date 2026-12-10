@@ -5,7 +5,7 @@
  */
 import { useSyncExternalStore } from 'react';
 
-export type MenuTab = 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements';
+export type MenuTab = 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements' | 'challenges';
 
 export interface MenuContextSnapshot {
   activeTab: MenuTab;

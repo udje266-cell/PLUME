@@ -10,8 +10,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Home, Compass, LibraryBig, PenTool, MessageSquare, Bell, Trophy, ShieldCheck,
-  Settings, Lock, HelpCircle, Moon, Sun, LogOut, X, ChevronRight, Bug, CalendarHeart, Feather,
-} from 'lucide-react';
+  Settings, Lock, HelpCircle, Moon, Sun, LogOut, X, ChevronRight, Bug, CalendarHeart, Feather, Target } from 'lucide-react';
 import { showToast } from '../utils/native';
 import { Trans, useTranslation } from 'react-i18next';
 import { getCurrentLanguage, isRtl } from '../i18n';
@@ -101,6 +100,7 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
     ...(canWrite ? [{ tab: 'write' as MenuTab, label: t('menu.workshop'), Icon: PenTool }] : []),
     { tab: 'messages', label: t('menu.messages'), Icon: MessageSquare, badge: ctx.unreadMessages },
     { tab: 'achievements', label: t('menu.achievements'), Icon: Trophy },
+    { tab: 'challenges', label: t('menu.challenges'), Icon: Target },
   ];
 
   const touchStartY = useRef<number | null>(null);

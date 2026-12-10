@@ -10,7 +10,7 @@ import { Feather, LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import ApkDownloadLink from './ApkDownloadLink';
 
-type Tab = 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements';
+type Tab = 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements' | 'challenges';
 
 interface SiteFooterProps {
   onChangeTab: (tab: Tab) => void;

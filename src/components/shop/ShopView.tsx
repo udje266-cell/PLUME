@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { X, Check, Lock, Sparkles, Flame } from 'lucide-react';
+import { X, Check, Lock, Sparkles } from 'lucide-react';
 import { authHeaders } from '../../utils/auth';
 import { showToast } from '../../utils/native';
 import { useAndroidBack } from '../../utils/backButton';
@@ -20,30 +20,17 @@ import { setCachedCosmetics } from '../../utils/legendFlair';
 import { READER_THEMES } from '../../utils/readerPrefs';
 import { AvatarFrame, NAME_COLOR_CLASS, framePhotoScale } from './CosmeticArt';
 import BannerArt from '../rewards/BannerArt';
-import { IMAGE_BANNERS, NIGHT_BANNERS, NIGHT_BANNER_BOTTOM, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
+import { IMAGE_BANNERS, NIGHT_BANNERS, NIGHT_BANNER_BOTTOM, NIGHT_BANNER_SKY, RICH_BANNER_FX, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
 import CommentBannerFrame, { NightSky, PaperHeader } from '../rewards/CommentBannerFrame';
 import i18n from '../../i18n';
+import { PlumeCoin } from './PlumeCoin';
+export { PlumeCoin } from './PlumeCoin';
 
 export { SHOP_OPEN_EVENT as SHOP_EVENT } from '../../utils/shopSecret';
 import { SHOP_OPEN_EVENT as SHOP_EVENT } from '../../utils/shopSecret';
 
-interface Challenge { id: string; period: 'day' | 'week'; target: number; reward: number; progress: number; claimed: boolean }
-interface ChallengesState {
-  plumes: number; daily: Challenge[]; weekly: Challenge; weeklies?: Challenge[]; dayEndsAt: string; weekEndsAt: string;
-  month: { claimed: number; total: number; unlocked: boolean }; streak: number; streakWeeks: number; streakBonus: number;
-}
-
 const fmt = (n: number) => n.toLocaleString(i18n.language);
 
-export function PlumeCoin({ className = 'w-5 h-5' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <circle cx="16" cy="16" r="15" fill="#7C3AED" />
-      <path d="M21 7 C13 9 10 15 9.5 23 L11.5 23 C12 19 13 16 15 14 C14 17 14 19 14.5 21 C19 19 22 14 21 7Z" fill="#fff" />
-      <path d="M9 25 L13 18" stroke="#FDE68A" strokeWidth="1.6" />
-    </svg>
-  );
-}
 
 function timeLeft(iso: string, t: (k: string, o?: Record<string, unknown>) => string): string {
   const ms = Math.max(0, new Date(iso).getTime() - Date.now());
@@ -71,7 +58,7 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
     case 'frame': return avatar(item.id);
     case 'banner':
       if (NIGHT_BANNERS.has(item.id)) return (
-        <div className="absolute inset-0 isolate overflow-hidden" style={{ backgroundColor: NIGHT_BANNER_BOTTOM[item.id], backgroundImage: `url(/cosmetics/banners/${item.id}.webp)`, backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: 'top center' }}>
+        <div className="absolute inset-0 isolate overflow-hidden" style={{ backgroundColor: NIGHT_BANNER_BOTTOM[item.id], backgroundImage: NIGHT_BANNER_SKY[item.id] ? `url(${NIGHT_BANNER_SKY[item.id]})` : RICH_BANNER_FX[item.id]?.parts ? 'none' : `url(/cosmetics/banners/${item.id}.webp)`, backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: 'top center' }}>
           <NightSky id={item.id} />
         </div>
       );
@@ -141,7 +128,6 @@ function LivePreview({ item, focus, initial }: { item: ShopItem; focus: ShopItem
 // Les packs d'abord (rayon par defaut) ; plus de rayon « Tout ».
 const CATS: Array<ShopCategory | 'mine'> = ['pack', 'frame', 'banner', 'nameColor', 'readerTheme', 'mine'];
 
-const CHALLENGES_REFRESH_MS = 20_000;
 
 export default function ShopView({ userId, initial }: { userId: string; initial: string }) {
   const { t } = useTranslation('misc');
@@ -150,29 +136,17 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
   const [selected, setSelected] = useState<ShopItem | null>(null);
   // Pack : element mis en avant dans l'apercu (null = tout le pack).
   const [focusId, setFocusId] = useState<string | null>(null);
-  const [challenges, setChallenges] = useState<ChallengesState | null>(null);
+
   const [busy, setBusy] = useState(false);
   const shop = useShop();
 
-  const loadChallenges = () => fetch('/api/challenges', { headers: authHeaders() })
-    .then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) setChallenges(d); }).catch(() => {});
 
   useEffect(() => {
-    const onOpen = () => { setOpen(true); setCat('pack'); setSelected(null); refreshShop(); loadChallenges(); };
+    const onOpen = () => { setOpen(true); setCat('pack'); setSelected(null); refreshShop(); };
     window.addEventListener(SHOP_EVENT, onOpen);
     return () => window.removeEventListener(SHOP_EVENT, onOpen);
   }, []);
-  // Progression des defis actualisee toute seule tant que la boutique est
-  // ouverte (et des qu'on revient sur l'appli) : pas besoin de la rouvrir.
-  useEffect(() => {
-    if (!open) return;
-    const tick = () => { if (document.visibilityState === 'visible') { loadChallenges(); refreshShop(); } };
-    const id = window.setInterval(tick, CHALLENGES_REFRESH_MS);
-    document.addEventListener('visibilitychange', tick);
-    window.addEventListener('focus', tick);
-    return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', tick); window.removeEventListener('focus', tick); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+
   useAndroidBack(() => {
     if (selected) { setSelected(null); return true; }
     if (open) { setOpen(false); return true; }
@@ -183,8 +157,8 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
   const onSale = useMemo(() => new Set(shop?.onSale || []), [shop]);
   if (!open) return null;
 
-  const plumes = challenges?.plumes ?? shop?.plumes ?? 0;
-  const monthUnlocked = shop?.month.unlocked ?? challenges?.month.unlocked ?? false;
+  const plumes = shop?.plumes ?? 0;
+  const monthUnlocked = shop?.month.unlocked ?? false;
   const featured = SHOP_ITEMS.filter((i) => i.rotation !== undefined && onSale.has(i.id));
   const list = SHOP_ITEMS.filter((i) => {
     if (cat === 'mine') return owned.has(i.id) && i.category !== 'pack';
@@ -192,18 +166,6 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
     return i.category === cat;
   });
 
-  const claim = async (c: Challenge) => {
-    setBusy(true);
-    try {
-      const r = await fetch('/api/challenges/claim', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ id: c.id }) });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
-      showToast(d.bonus ? t('shop.claimedBonus', { n: fmt(d.reward), bonus: fmt(d.bonus) }) : t('shop.claimed', { n: fmt(d.reward) }));
-      await Promise.all([loadChallenges(), refreshShop()]);
-    } catch (e) {
-      showToast((e as Error).message);
-    } finally { setBusy(false); }
-  };
 
   const buy = async (item: ShopItem) => {
     setBusy(true);
@@ -212,7 +174,7 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
       showToast(t('shop.bought', { name: t(`shop.items.${item.id}`) }));
-      await Promise.all([refreshShop(), loadChallenges()]);
+      await refreshShop();
     } catch (e) {
       showToast((e as Error).message);
     } finally { setBusy(false); }
@@ -232,26 +194,6 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
     } finally { setBusy(false); }
   };
 
-  const ChallengeRow = ({ c }: { c: Challenge }) => {
-    const done = c.progress >= c.target;
-    return (
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5 border-t border-[#ECE7F3] dark:border-[#3A2F27] first:border-t-0">
-        <span className={`w-7 h-7 rounded-full border-2 flex items-center justify-center ${c.claimed ? 'bg-[#7C3AED] border-[#7C3AED] text-white' : 'border-[#D7C9F7]'}`}>{c.claimed && <Check className="w-4 h-4" aria-hidden />}</span>
-        <span className="min-w-0">
-          <span className="block text-[14px] font-semibold text-[#241A14] dark:text-[#F1E8DA]">{t(`shop.challenges.${c.id}`, { n: fmt(c.target) })}</span>
-          <span className="mt-1 block h-1.5 rounded-full bg-[#EBE4FB] dark:bg-[#2A221C] overflow-hidden"><span className="block h-full bg-[#7C3AED] rounded-full" style={{ width: `${(c.progress / c.target) * 100}%` }} /></span>
-          <span className="text-[11px] text-[#6B5A48] dark:text-[#B8A992]">{fmt(c.progress)} / {fmt(c.target)}</span>
-        </span>
-        {c.claimed ? (
-          <span className="text-[12px] font-bold text-[#7C3AED] dark:text-[#B9A2F1]">{t('shop.done')}</span>
-        ) : done ? (
-          <button type="button" disabled={busy} onClick={() => claim(c)} className="min-h-[40px] px-3 rounded-full bg-[#7C3AED] text-white text-[13px] font-bold flex items-center gap-1 disabled:opacity-60">+{fmt(c.reward)} <PlumeCoin className="w-4 h-4" /></button>
-        ) : (
-          <span className="flex items-center gap-1 text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">+{fmt(c.reward)} <PlumeCoin className="w-4 h-4" /></span>
-        )}
-      </div>
-    );
-  };
 
   const itemCard = (item: ShopItem) => {
     const isOwned = owned.has(item.id);
@@ -283,28 +225,7 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
         </header>
         <p className="-mt-3 text-[14px] text-[#6B5A48] dark:text-[#B8A992]">{t('shop.subtitle')}</p>
 
-        <div className="grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
-          {/* Defis */}
-          <aside className="rounded-[22px] bg-white dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] p-4 h-fit">
-            <h2 className="font-serif text-xl font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('shop.daily')}</h2>
-            {challenges && <p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] mb-1">{t('shop.renews', { left: timeLeft(challenges.dayEndsAt, t) })}</p>}
-            {challenges ? challenges.daily.map((c) => <ChallengeRow key={c.id} c={c} />) : <p className="text-[13px] text-[#6B5A48] py-3">{t('shop.loading')}</p>}
-            <h2 className="font-serif text-xl font-bold text-[#241A14] dark:text-[#F1E8DA] mt-4">{t('shop.weekly')}</h2>
-            {challenges && <p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] mb-1">{t('shop.renews', { left: timeLeft(challenges.weekEndsAt, t) })}</p>}
-            {challenges && (challenges.weeklies || [challenges.weekly]).map((c) => <ChallengeRow key={c.id} c={c} />)}
-            {challenges && (
-              <div className="mt-4 rounded-2xl bg-[#F5F2FD] dark:bg-[#221A2E] p-3 space-y-2">
-                <p className="text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('shop.month', { claimed: challenges.month.claimed, total: challenges.month.total })}</p>
-                <div className="relative h-2.5 rounded-full bg-[#D7C9F7] dark:bg-[#3A2F27] overflow-hidden">
-                  <div className="h-full bg-[#7C3AED] rounded-full" style={{ width: `${Math.min(100, (challenges.month.claimed / Math.max(1, challenges.month.total)) * 100)}%` }} />
-                  <span className="absolute top-0 bottom-0 start-1/2 w-0.5 bg-[#E8B23A]" aria-hidden />
-                </div>
-                <p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{challenges.month.unlocked ? t('shop.goldUnlocked') : t('shop.goldLocked')}</p>
-                <p className="flex items-center gap-1 text-[12px] font-semibold text-[#6B5A48] dark:text-[#B8A992]"><Flame className="w-4 h-4 text-[#F97316]" aria-hidden />{t('shop.streak', { n: challenges.streak, weeks: challenges.streakWeeks, bonus: fmt(challenges.streakBonus) })}</p>
-              </div>
-            )}
-          </aside>
-
+        <div className="grid gap-5">
           <main className="space-y-4 min-w-0">
             {featured.length > 0 && (
               <section className="relative overflow-hidden rounded-[26px] p-5 text-white bg-[radial-gradient(120%_90%_at_80%_10%,#5b2a86,#1b1036_70%)] min-h-[200px] grid sm:grid-cols-2 gap-4 items-center">

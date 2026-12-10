@@ -8,7 +8,7 @@
  */
 
 import type React from 'react';
-import { commentBannerById, IMAGE_BANNERS, NIGHT_BANNERS, NIGHT_BANNER_BOTTOM, LIGHT_FULL_BANNERS, RICH_BANNER_FX, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
+import { commentBannerById, IMAGE_BANNERS, NIGHT_BANNERS, NIGHT_BANNER_BOTTOM, NIGHT_BANNER_SKY, LIGHT_FULL_BANNERS, RICH_BANNER_FX, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
 import BannerArt from './BannerArt';
 import type { RichBannerFx as RichBannerFxT } from '../../utils/commentBanners';
 
@@ -31,7 +31,7 @@ export default function CommentBannerFrame({ bannerId, className, plainClassName
     return (
       <div
         className={`${outer} relative overflow-hidden isolate border-[1.5px] border-[#C9CDE8]/25 shadow-[0_4px_18px_rgba(10,8,40,0.45)]`}
-        style={{ backgroundColor: NIGHT_BANNER_BOTTOM[banner.id], backgroundImage: `url(/cosmetics/banners/${banner.id}.webp)`, backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: 'top center' }}
+        style={{ backgroundColor: NIGHT_BANNER_BOTTOM[banner.id], backgroundImage: NIGHT_BANNER_SKY[banner.id] ? `url(${NIGHT_BANNER_SKY[banner.id]})` : RICH_BANNER_FX[banner.id]?.parts ? 'none' : `url(/cosmetics/banners/${banner.id}.webp)`, backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: 'top center' }}
       >
         <NightSky id={banner.id} />
         <div aria-hidden className="w-full" style={{ paddingTop: RICH_BANNER_FX[banner.id] ? 'calc(15.5% - 12px)' : 'calc(12% - 12px)' }} />
@@ -92,7 +92,7 @@ const NIGHT_STARS: Array<[number, number, number]> = [
 /** Scintillements + etoile filante + halo de lune poses sur le ciel. */
 export function NightSky({ id }: { id: string }) {
   if (id === 'banner_candle') return <CandleLights />;
-  if (RICH_BANNER_FX[id]) return <RichFx fx={RICH_BANNER_FX[id]} />;
+  if (RICH_BANNER_FX[id]) return <RichFx id={id} fx={RICH_BANNER_FX[id]} />;
   return (
     <div aria-hidden className="absolute inset-x-0 top-0 aspect-[3/1] -z-10 pointer-events-none">
       {NIGHT_STARS.map(([x, y, d]) => (
@@ -133,9 +133,20 @@ function CandleLights() {
 }
 
 /** Effets des bannieres de la Collection d'or. */
-function RichFx({ fx }: { fx: RichBannerFxT }) {
+function RichFx({ id, fx }: { id: string; fx: RichBannerFxT }) {
   return (
     <div aria-hidden className="absolute inset-x-0 top-0 aspect-[3/1] -z-10 pointer-events-none overflow-hidden">
+      {fx.parts && <img src={`/cosmetics/banners/${id}.webp`} alt="" draggable={false} className="absolute inset-0 w-full h-full plume-banner-img" style={holeMask(fx.parts.map((p) => p.poly))} />}
+      {fx.parts?.map((p, i) => (
+        <img key={p.poly} src={`/cosmetics/banners/${id}.webp`} alt="" draggable={false} className={`absolute inset-0 w-full h-full plume-banner-img plume-rbpart-${p.anim}`} style={{ clipPath: `polygon(${p.poly})`, transformOrigin: p.origin, animationDelay: `${-i * 0.8}s` }} />
+      ))}
+      {fx.bird && (
+        <span className="plume-rb-flight absolute top-0 inset-x-0" style={{ aspectRatio: '6 / 1' }}>
+          <img src={`/cosmetics/banners/${id}_bird.webp`} alt="" draggable={false} className="plume-rb-bird absolute inset-0 w-full h-full plume-banner-img" />
+        </span>
+      )}
+      {fx.shoot && <span className="plume-night-shoot" />}
+      {fx.dust && Array.from({ length: 12 }, (_, k) => <span key={`d${k}`} className="plume-rich-dust" style={{ left: `${(k * 8.3 + 3) % 100}%`, top: `${12 + (k * 13) % 34}%`, animationDelay: `${-k * 0.9}s` }} />)}
       {fx.glows?.map(([x, y, s], i) => <span key={`g${i}`} className="plume-rich-glow" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%`, animationDelay: `${-i * 1.3}s` }} />)}
       {fx.rays?.map((x, i) => <span key={`r${i}`} className="plume-rich-ray" style={{ left: `${x}%`, animationDelay: `${-i * 0.9}s` }} />)}
       {fx.sparks?.map(([x, y], i) => <span key={`s${i}`} className="plume-night-star" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-i * 0.7}s` }} />)}
@@ -144,4 +155,15 @@ function RichFx({ fx }: { fx: RichBannerFxT }) {
       {fx.sweep && <span className="plume-rich-sweep" />}
     </div>
   );
+}
+
+/** Retire du dessin de base les zones animees (sinon on verrait double). */
+function holeMask(polys: string[]): React.CSSProperties {
+  const shapes = polys.map((poly) => `<polygon points='${poly.split(',').map((p) => p.trim().replace(/%/g, '').split(/\s+/).join(',')).join(' ')}'/>`).join('');
+  const svg = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'>${shapes}</svg>`)}")`;
+  return {
+    WebkitMaskImage: `${svg}, linear-gradient(#000,#000)`, maskImage: `${svg}, linear-gradient(#000,#000)`,
+    WebkitMaskSize: '100% 100%', maskSize: '100% 100%',
+    WebkitMaskComposite: 'xor', maskComposite: 'exclude',
+  } as React.CSSProperties;
 }

@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { formatDate } from '../i18n/format';
 import { canUserWrite } from './MainNavigation';
 
-type Tab = 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements';
+type Tab = 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements' | 'challenges';
 
 interface TopNavProps {
   activeTab: Tab;

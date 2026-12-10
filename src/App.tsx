@@ -26,6 +26,7 @@ const MessagesView = lazyWithRetry(() => import('./components/MessagesView'));
 const ProfileView = lazyWithRetry(() => import('./components/ProfileView'));
 const AdminDashboard = lazyWithRetry(() => import('./components/AdminDashboard'), { preload: false });
 const AchievementsView = lazyWithRetry(() => import('./components/AchievementsView'), { preload: false });
+const ChallengesView = lazyWithRetry(() => import('./components/ChallengesView'), { preload: false });
 const LibraryView = lazyWithRetry(() => import('./components/LibraryView'));
 import AuthView from './components/AuthView';
 import PullToRefresh from './components/PullToRefresh';
@@ -502,6 +503,8 @@ export default function App() {
                       onViewProfile={handleViewUserProfile}
                     />
                   )}
+
+                  {activeTab === 'challenges' && currentUser && <ChallengesView />}
 
                   {activeTab === 'achievements' && (
                     <AchievementsView currentUser={currentUser} stories={allowedStories} authorActivity={authorActivity} />

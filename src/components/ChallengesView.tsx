@@ -1,0 +1,144 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * DEFIS du jour et de la semaine (dans le volet lateral). La progression est
+ * calculee par le serveur ; la liste se recharge d'elle-meme a minuit et a la
+ * fin de la semaine, quand les defis changent. Un indice en bas laisse deviner
+ * qu'une boutique secrete existe.
+ */
+
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Check, Flame, Target, Sun, CalendarRange } from 'lucide-react';
+import { authHeaders } from '../utils/auth';
+import { showToast } from '../utils/native';
+import { refreshShop } from '../utils/shopStore';
+import i18n from '../i18n';
+import { PlumeCoin } from './shop/PlumeCoin';
+
+interface Challenge { id: string; period: 'day' | 'week'; target: number; reward: number; progress: number; claimed: boolean }
+export interface ChallengesState {
+  plumes: number; daily: Challenge[]; weekly: Challenge; weeklies?: Challenge[]; dayEndsAt: string; weekEndsAt: string;
+  month: { claimed: number; total: number; unlocked: boolean }; streak: number; streakWeeks: number; streakBonus: number;
+}
+
+/** Petite marge apres minuit pour que le serveur soit deja sur le nouveau jour. */
+const RENEWAL_MARGIN_MS = 1500;
+/** setTimeout ne supporte pas plus de ~24,8 jours. */
+const MAX_TIMEOUT_MS = 2_000_000_000;
+
+const fmt = (n: number) => n.toLocaleString(i18n.language);
+
+function timeLeft(iso: string, t: (k: string, o?: Record<string, unknown>) => string): string {
+  const ms = Math.max(0, new Date(iso).getTime() - Date.now());
+  const d = Math.floor(ms / 86_400_000);
+  const h = Math.floor((ms % 86_400_000) / 3_600_000);
+  const m = Math.floor((ms % 3_600_000) / 60_000);
+  return d > 0 ? t('shop.leftDays', { d, h }) : t('shop.leftHours', { h, m });
+}
+
+export default function ChallengesView() {
+  const active = true;
+  const [tab, setTab] = useState<'day' | 'week'>('day');
+  const { t } = useTranslation('misc');
+  const [state, setState] = useState<ChallengesState | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(() => fetch('/api/challenges', { headers: authHeaders() })
+    .then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) setState(d); }).catch(() => {}), []);
+
+  useEffect(() => { if (active) load(); }, [active, load]);
+
+  // Les defis changent a minuit et en fin de semaine : rechargement a cet instant.
+  const nextRenewal = state ? Math.min(Date.parse(state.dayEndsAt), Date.parse(state.weekEndsAt)) : 0;
+  useEffect(() => {
+    if (!active || !nextRenewal) return;
+    const wait = Math.max(1000, nextRenewal - Date.now() + RENEWAL_MARGIN_MS);
+    const id = window.setTimeout(() => { load(); refreshShop(); }, Math.min(wait, MAX_TIMEOUT_MS));
+    return () => window.clearTimeout(id);
+  }, [active, nextRenewal, load]);
+
+  const claim = async (c: Challenge) => {
+    setBusy(true);
+    try {
+      const r = await fetch('/api/challenges/claim', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ id: c.id }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+      showToast(d.bonus ? t('shop.claimedBonus', { n: fmt(d.reward), bonus: fmt(d.bonus) }) : t('shop.claimed', { n: fmt(d.reward) }));
+      await Promise.all([load(), refreshShop()]);
+    } catch (e) {
+      showToast((e as Error).message);
+    } finally { setBusy(false); }
+  };
+
+  const card = (c: Challenge) => {
+    const done = c.progress >= c.target;
+    return (
+      <div key={c.id} className={`rounded-[20px] border-[1.5px] p-4 flex flex-col gap-2.5 ${c.claimed ? 'bg-[#F5F2FD] dark:bg-[#221A2E] border-[#D7C9F7] dark:border-[#3A2F27]' : 'bg-white dark:bg-[#1E1814] border-[#ECE7F3] dark:border-[#3A2F27]'}`}>
+        <div className="flex items-start gap-3">
+          <span className={`mt-0.5 w-7 h-7 shrink-0 rounded-full border-2 flex items-center justify-center ${c.claimed ? 'bg-[#7C3AED] border-[#7C3AED] text-white' : done ? 'border-[#7C3AED]' : 'border-[#D7C9F7]'}`}>{c.claimed && <Check className="w-4 h-4" aria-hidden />}</span>
+          <p className="flex-1 text-[15px] font-semibold leading-snug text-[#241A14] dark:text-[#F1E8DA]">{t(`shop.challenges.${c.id}`, { n: fmt(c.target) })}</p>
+        </div>
+        <div className="h-2 rounded-full bg-[#EBE4FB] dark:bg-[#2A221C] overflow-hidden"><div className="h-full bg-[#7C3AED] rounded-full transition-[width]" style={{ width: `${(c.progress / c.target) * 100}%` }} /></div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{fmt(c.progress)} / {fmt(c.target)}</span>
+          {c.claimed ? (
+            <span className="text-[13px] font-bold text-[#7C3AED] dark:text-[#B9A2F1]">{t('shop.done')}</span>
+          ) : done ? (
+            <button type="button" disabled={busy} onClick={() => claim(c)} className="min-h-[40px] px-3.5 rounded-full bg-[#7C3AED] text-white text-[13px] font-bold flex items-center gap-1 disabled:opacity-60">{t('shop.claim')} +{fmt(c.reward)} <PlumeCoin className="w-4 h-4" /></button>
+          ) : (
+            <span className="flex items-center gap-1 text-[13px] font-bold text-[#6B5A48] dark:text-[#B8A992]">+{fmt(c.reward)} <PlumeCoin className="w-4 h-4" /></span>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const header = (
+    <header className="flex items-center gap-3">
+      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#9B78EA] to-[#6A2FCF] flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.25)]">
+        <Target className="w-5 h-5 text-white" aria-hidden />
+      </div>
+      <div className="flex-1">
+        <h1 className="font-serif text-2xl font-bold tracking-tight text-[#241A14] dark:text-[#FAF8FD]">{t('shop.challengesTitle')}</h1>
+        <p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('shop.challengesSubtitle')}</p>
+      </div>
+      {state && <span className="flex items-center gap-1.5 rounded-full border-[1.5px] border-[#D7C9F7] bg-white dark:bg-[#1E1814] ps-1.5 pe-3 py-1 font-extrabold text-[16px] text-[#241A14] dark:text-[#F1E8DA]"><PlumeCoin className="w-6 h-6" />{fmt(state.plumes)}</span>}
+    </header>
+  );
+
+  if (!state) return <div className="px-4 lg:px-10 py-4 space-y-5 max-w-3xl">{header}<p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992]">{t('shop.loading')}</p></div>;
+  const weeklies = state.weeklies || [state.weekly];
+  const list = tab === 'day' ? state.daily : weeklies;
+  const doneCount = list.filter((c) => c.claimed).length;
+  return (
+    <div className="px-4 lg:px-10 xl:px-16 py-4 space-y-5 animate-fade-in pb-28 max-w-3xl">
+      {header}
+      <div className="grid grid-cols-2 gap-1 bg-[#F5F2FD] dark:bg-[#1E1814] p-1 rounded-full" role="tablist">
+        {(['day', 'week'] as const).map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+            className={`flex items-center justify-center gap-1.5 min-h-[44px] rounded-full text-[13px] font-bold transition ${tab === k ? 'bg-white dark:bg-[#14100D] text-[#6A2FCF] dark:text-[#D7C9F7] shadow-sm' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>
+            {k === 'day' ? <Sun className="w-4 h-4" aria-hidden /> : <CalendarRange className="w-4 h-4" aria-hidden />}
+            {t(k === 'day' ? 'shop.daily' : 'shop.weekly')}
+          </button>
+        ))}
+      </div>
+      <div className="flex items-center justify-between text-[13px] text-[#6B5A48] dark:text-[#B8A992]">
+        <span>{t('shop.renews', { left: timeLeft(tab === 'day' ? state.dayEndsAt : state.weekEndsAt, t) })}</span>
+        <span className="font-bold text-[#241A14] dark:text-[#F1E8DA]">{fmt(doneCount)} / {fmt(list.length)}</span>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">{list.map(card)}</div>
+      <div className="rounded-[20px] bg-[#F5F2FD] dark:bg-[#221A2E] p-4 space-y-2">
+        <p className="text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('shop.month', { claimed: state.month.claimed, total: state.month.total })}</p>
+        <div className="relative h-2.5 rounded-full bg-[#D7C9F7] dark:bg-[#3A2F27] overflow-hidden">
+          <div className="h-full bg-[#7C3AED] rounded-full" style={{ width: `${Math.min(100, (state.month.claimed / Math.max(1, state.month.total)) * 100)}%` }} />
+          <span className="absolute top-0 bottom-0 start-1/2 w-0.5 bg-[#E8B23A]" aria-hidden />
+        </div>
+        <p className="flex items-center gap-1 text-[12px] font-semibold text-[#6B5A48] dark:text-[#B8A992]"><Flame className="w-4 h-4 text-[#F97316]" aria-hidden />{t('shop.streak', { n: state.streak, weeks: state.streakWeeks, bonus: fmt(state.streakBonus) })}</p>
+      </div>
+      {/* Indice : la legende d'une boutique cachee. */}
+      <p className="plume-hand text-center text-[19px] leading-snug text-[#7C5CC4] dark:text-[#B9A2F1] px-4 pt-2">{t('shop.legendHint')}</p>
+    </div>
+  );
+}

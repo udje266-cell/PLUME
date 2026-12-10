@@ -114,18 +114,37 @@ export const NIGHT_BANNER_BOTTOM: Record<string, string> = {
   banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD',
 };
 /** Bannieres plein cadre CLAIRES : texte a l'encre sombre. */
+/** Fond propre (sans le personnage, qui est anime a part). */
+export const NIGHT_BANNER_SKY: Record<string, string> = { banner_phoenix: '/cosmetics/banners/banner_phoenix_sky.webp' };
 export const LIGHT_FULL_BANNERS = new Set(['banner_crown']);
 /**
  * Effets poses sur les bannieres de la Collection d'or (positions en % de
  * l'image 3:1) : etincelles, halos, braises, rayons, reflet qui balaie.
  */
-export interface RichBannerFx { sparks?: Array<[number, number]>; glows?: Array<[number, number, number]>; embers?: boolean; rays?: number[]; sweep?: boolean; letters?: [number, number] }
+export interface RichBannerPart { poly: string; origin: string; anim: 'sway' | 'flap' | 'bob' | 'drift' | 'hue' }
+export interface RichBannerFx { sparks?: Array<[number, number]>; glows?: Array<[number, number, number]>; embers?: boolean; rays?: number[]; sweep?: boolean; letters?: [number, number]; dust?: boolean; bird?: boolean; shoot?: boolean; parts?: RichBannerPart[] }
 export const RICH_BANNER_FX: Record<string, RichBannerFx> = {
-  banner_grimoire: { sparks: [[49, 22], [20, 13], [62, 16]], glows: [[86, 20, 22], [10, 22, 12]], letters: [86, 16], sweep: true },
-  banner_phoenix: { glows: [[90, 18, 26]], embers: true, sweep: true },
-  banner_celestial: { sparks: [[4, 7], [4, 27], [48, 13], [71, 24], [20, 10], [57, 8]], glows: [[88, 16, 20], [48, 13, 10]], sweep: true },
-  banner_rosace: { rays: [16, 32, 50, 68, 84], sparks: [[50, 18], [31, 17], [66, 17]], sweep: true },
-  banner_crown: { sparks: [[52, 10], [48, 8], [55, 8], [46, 30]], sweep: true },
+  // Grimoire : le sceau se balance, le livre rayonne et laisse s'envoler ses lettres.
+  banner_grimoire: { sparks: [[49, 22], [20, 13], [62, 16]], glows: [[86, 20, 22], [49, 22, 8]], letters: [86, 16], dust: true, parts: [
+    { poly: '0% 0%, 17% 0%, 17% 56%, 0% 56%', origin: '9% 6%', anim: 'sway' },
+    { poly: '73% 0%, 100% 0%, 100% 42%, 73% 42%', origin: '86% 30%', anim: 'bob' },
+  ] },
+  // Phenix : les ailes battent, la traine ondule, les braises s'envolent.
+  banner_phoenix: { embers: true, dust: true, bird: true },
+  // Bibliotheque celeste : les livres flottent, les etoiles scintillent, une etoile file.
+  banner_celestial: { sparks: [[4, 7], [4, 27], [48, 13], [71, 24], [20, 10], [57, 8]], glows: [[88, 16, 20], [48, 13, 10]], shoot: true, parts: [
+    { poly: '4% 0%, 19% 0%, 19% 26%, 4% 26%', origin: '11% 20%', anim: 'bob' },
+    { poly: '25.5% 9%, 33.5% 9%, 33.5% 24%, 25.5% 24%', origin: '29% 20%', anim: 'bob' },
+    { poly: '54.5% 7%, 61.5% 7%, 61.5% 21%, 54.5% 21%', origin: '58% 18%', anim: 'bob' },
+  ] },
+  // Rosace : les couleurs du vitrail changent, les rayons respirent, poussiere dans la lumiere.
+  banner_rosace: { rays: [16, 32, 50, 68, 84], sparks: [[50, 18], [31, 17], [66, 17]], dust: true, parts: [
+    { poly: '5% 0%, 95% 0%, 95% 38%, 5% 38%', origin: '50% 20%', anim: 'hue' },
+  ] },
+  // Couronne : la couronne se balance, reflet royal sur la guirlande.
+  banner_crown: { sparks: [[52, 10], [48, 8], [55, 8], [46, 30]], sweep: true, parts: [
+    { poly: '43.5% 0%, 56.5% 0%, 56.5% 19%, 43.5% 19%', origin: '50% 19%', anim: 'sway' },
+  ] },
 };
 export const PAPER_BANNERS = new Set(['banner_ink', 'banner_pages', 'banner_herb']);
 /** Reglages des bannieres papier : fond, proportions du bandeau, avion. */
