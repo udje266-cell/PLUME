@@ -412,6 +412,11 @@ class WebAudioSoundSynth {
   }
 }
 
+/** Commentaires + reponses : chaque message compte. */
+function countWithReplies(list: { replies?: unknown[] }[]): number {
+  return list.reduce((n, c) => n + 1 + (c.replies?.length || 0), 0);
+}
+
 export default function ReadingView({
   story,
   onBack,
@@ -3211,7 +3216,7 @@ export default function ReadingView({
                 className="flex items-center justify-center space-x-2 min-h-[48px] px-4 bg-[#9B78EA] text-[#241A14] border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] rounded-full text-[13px] font-extrabold transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>{t('bottom.comments', { count: formatNumber(chapterComments.length) })}</span>
+                <span>{t('bottom.comments', { count: formatNumber(countWithReplies(chapterComments)) })}</span>
               </button>
             </div>
           )}
@@ -3236,7 +3241,7 @@ export default function ReadingView({
               <div className="min-w-0 flex-1 text-start">
                 <span className="plume-hand text-[18px] text-[#6A2FCF] dark:text-[#9B78EA] -rotate-1 inline-block leading-none">{commentParagraph === null ? t('comments.aboutChapter') : t('comments.paragraphN', { n: commentParagraph + 1 })}</span>
                 <h3 className="font-serif font-bold text-[22px] tracking-[-0.03em] mt-0.5">
-                  {t('comments.title', { count: formatNumber(drawerComments.length) })}
+                  {t('comments.title', { count: formatNumber(countWithReplies(drawerComments)) })}
                 </h3>
                 {commentParagraph !== null && (
                   <>
