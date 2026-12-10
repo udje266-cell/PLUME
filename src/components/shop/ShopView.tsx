@@ -141,6 +141,8 @@ function LivePreview({ item, focus, initial }: { item: ShopItem; focus: ShopItem
 // Les packs d'abord (rayon par defaut) ; plus de rayon « Tout ».
 const CATS: Array<ShopCategory | 'mine'> = ['pack', 'frame', 'banner', 'nameColor', 'readerTheme', 'mine'];
 
+const CHALLENGES_REFRESH_MS = 20_000;
+
 export default function ShopView({ userId, initial }: { userId: string; initial: string }) {
   const { t } = useTranslation('misc');
   const [open, setOpen] = useState(false);
@@ -160,6 +162,17 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
     window.addEventListener(SHOP_EVENT, onOpen);
     return () => window.removeEventListener(SHOP_EVENT, onOpen);
   }, []);
+  // Progression des defis actualisee toute seule tant que la boutique est
+  // ouverte (et des qu'on revient sur l'appli) : pas besoin de la rouvrir.
+  useEffect(() => {
+    if (!open) return;
+    const tick = () => { if (document.visibilityState === 'visible') { loadChallenges(); refreshShop(); } };
+    const id = window.setInterval(tick, CHALLENGES_REFRESH_MS);
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('focus', tick);
+    return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', tick); window.removeEventListener('focus', tick); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
   useAndroidBack(() => {
     if (selected) { setSelected(null); return true; }
     if (open) { setOpen(false); return true; }
