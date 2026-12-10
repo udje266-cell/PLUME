@@ -572,3 +572,6 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 @media (prefers-reduced-motion: reduce) { .plume-dpart-wingL, .plume-dpart-wingR, .plume-rich-glow, .plume-rich-ray, .plume-rich-letter, .plume-rich-ember, .plume-rich-sweep, .plume-name-grimoire, .plume-name-phoenix, .plume-name-celestial, .plume-name-rosace, .plume-name-crown { animation: none; } .plume-rich-letter, .plume-rich-ember { display: none; } }
 .dark .plume-name-grimoire, .plume-banner-content .plume-name-grimoire { background-image: linear-gradient(100deg, #E8B23A 0%, #FFE7A3 30%, #FFF6D5 45%, #FFE7A3 55%, #C4B5FD 80%, #E8B23A 100%) !important; }
 .plume-banner-paper .plume-name-crown { filter: drop-shadow(0 1px 0 rgba(60, 30, 5, .6)); }
+
+/* Application : pas de zoom au double-tap (le pincement est bloque par le viewport). */
+html, body { touch-action: manipulation; }

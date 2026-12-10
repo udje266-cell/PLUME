@@ -95,3 +95,6 @@ function renderApp() {
     showFatal(String(e?.stack || e?.message || e));
   }
 }
+
+// iOS (PWA) ignore user-scalable=no : on bloque le pincement a la main.
+document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
