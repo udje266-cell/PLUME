@@ -31,6 +31,7 @@ export function openSecretShop(): void {
   fetch('/api/shop/discover', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' } })
     .then((r) => (r.ok ? r.json() : null))
     .then((d: { first?: boolean; pack?: boolean; granted?: boolean; bonus?: number } | null) => {
+      if (d) { writeFoundCache(); window.dispatchEvent(new Event(FOUND_EVENT)); }
       if (d?.first) {
         showToast(i18n.t('misc:shop.secret.found'));
         if (d.pack) window.setTimeout(() => showToast(i18n.t('misc:shop.secret.gift')), 2600);
@@ -120,15 +121,34 @@ export function useSecretLongPress() {
 
 /** Le compte connecte a-t-il deja decouvert le secret ? */
 export function useShopFound(): boolean {
-  // Source de verite : le serveur (acces propre a chaque compte).
-  const [found, setFound] = useState(false);
+  // Une fois decouverte, la boutique reste A JAMAIS dans le volet : le serveur
+  // fait foi, et le telephone garde aussi la trace (par compte) pour qu'elle
+  // ne disparaisse jamais, meme hors ligne ou pendant une mise a jour.
+  const [found, setFound] = useState<boolean>(() => readFoundCache());
   useEffect(() => {
-    const refresh = () => { fetchSecret().then((st) => setFound(!!st?.found)); };
+    const refresh = () => {
+      if (readFoundCache()) setFound(true);
+      fetchSecret().then((st) => { if (st?.found) { writeFoundCache(); setFound(true); } });
+    };
     refresh();
     window.addEventListener(FOUND_EVENT, refresh);
     window.addEventListener(SECRET_EVENT, refresh);
     return () => { window.removeEventListener(FOUND_EVENT, refresh); window.removeEventListener(SECRET_EVENT, refresh); };
   }, []);
   return found;
+}
+
+function foundCacheKey(): string {
+  let id = '';
+  try { id = JSON.parse(localStorage.getItem('plume_current_user') || '{}')?.id || ''; } catch { id = ''; }
+  return id ? `plume_shop_found_forever:${id}` : '';
+}
+function readFoundCache(): boolean {
+  const k = foundCacheKey();
+  try { return !!k && localStorage.getItem(k) === '1'; } catch { return false; }
+}
+function writeFoundCache(): void {
+  const k = foundCacheKey();
+  try { if (k) localStorage.setItem(k, '1'); } catch { /* stockage indisponible */ }
 }
 
