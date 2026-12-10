@@ -7543,6 +7543,23 @@ export async function createServerInstance() {
     }
   });
 
+  // ADMIN : comptes ayant decouvert la boutique secrete (plus recents d'abord).
+  app.get('/api/admin/shop-discoverers', requireAuth, async (req: any, res) => {
+    if (!isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite.' });
+    try {
+      const users = await prisma.user.findMany({
+        where: { shopDiscoveredAt: { not: null } },
+        orderBy: { shopDiscoveredAt: 'desc' },
+        take: 500,
+        select: { id: true, username: true, avatar: true, shopDiscoveredAt: true, plumes: true, _count: { select: { shopItems: true } } },
+      });
+      res.json({ discoverers: users.map((u) => ({ id: u.id, username: u.username, avatar: u.avatar, discoveredAt: u.shopDiscoveredAt, plumes: u.plumes, items: u._count.shopItems })) });
+    } catch (error) {
+      console.error('[ADMIN:shop-discoverers]', error);
+      res.status(500).json({ error: 'Erreur lors du chargement.' });
+    }
+  });
+
   app.post('/api/shop/buy', requireAuth, contentLimiter, async (req: any, res) => {
     try {
       const now = Date.now();

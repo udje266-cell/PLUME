@@ -54,5 +54,16 @@
     "reactivate": "Réactiver",
     "ban": "Bannir",
     "banConfirm": "Suspendre @{{username}} de PLUME ? (réversible)"
+  },
+  "shopDiscoverers": {
+    "title": "Boutique découverte",
+    "hint": "Comptes qui ont trouvé la boutique secrète (enregistré depuis la mise à jour du bonus).",
+    "error": "Impossible de charger la liste.",
+    "loading": "Chargement…",
+    "empty": "Personne n'a encore trouvé la boutique.",
+    "on": "le {{date}}",
+    "plumes": "{{n}} Plumes",
+    "items_one": "{{n}} objet",
+    "items_other": "{{n}} objets"
   }
 }

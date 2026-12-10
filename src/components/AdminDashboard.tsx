@@ -27,6 +27,7 @@ import { VerifiedBadge } from './VerifiedBadge';
 import { showToast } from '../utils/native';
 import { formatNumber } from '../i18n/format';
 import { labelGenre } from '../i18n/taxonomy';
+import ShopDiscoverers from './admin/ShopDiscoverers';
 
 interface AdminDashboardProps {
   currentUser: User;
@@ -123,6 +124,9 @@ export default function AdminDashboard({
         </div>
 
       </div>
+
+      {/* Comptes qui ont decouvert la boutique secrete. */}
+      <ShopDiscoverers />
 
       {/* Navigation Tabs between Moderation and Users */}
       <div ref={segmentRef} className="flex flex-wrap gap-2 scroll-mt-4">

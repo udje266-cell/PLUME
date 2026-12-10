@@ -54,5 +54,16 @@
     "reactivate": "Reaktivieren",
     "ban": "Sperren",
     "banConfirm": "@{{username}} von PLUME sperren? (umkehrbar)"
+  },
+  "shopDiscoverers": {
+    "title": "Laden entdeckt",
+    "hint": "Konten, die den geheimen Laden gefunden haben (erfasst seit dem Bonus-Update).",
+    "error": "Liste konnte nicht geladen werden.",
+    "loading": "Wird geladen…",
+    "empty": "Noch niemand hat den Laden gefunden.",
+    "on": "am {{date}}",
+    "plumes": "{{n}} Federn",
+    "items_one": "{{n}} Objekt",
+    "items_other": "{{n}} Objekte"
   }
 }

@@ -54,5 +54,16 @@
     "reactivate": "Reactivate",
     "ban": "Ban",
     "banConfirm": "Suspend @{{username}} from PLUME? (reversible)"
+  },
+  "shopDiscoverers": {
+    "title": "Shop discovered",
+    "hint": "Accounts that found the secret shop (recorded since the bonus update).",
+    "error": "Couldn't load the list.",
+    "loading": "Loading…",
+    "empty": "Nobody has found the shop yet.",
+    "on": "on {{date}}",
+    "plumes": "{{n}} Feathers",
+    "items_one": "{{n}} item",
+    "items_other": "{{n}} items"
   }
 }
