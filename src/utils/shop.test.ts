@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { SHOP_ITEMS, isOnSale, featuredRotation, weekEndsAt } from './shopCatalog';
-import { activeChallenges, monthlyChallengeTotal, monthlyUnlocked, DAILY_COUNT } from '../server/challenges';
+import { activeChallenges, monthlyChallengeTotal, monthlyUnlocked, DAILY_COUNT, DAILY_POOL, WEEKLY_POOL } from '../server/challenges';
 
 describe('boutique', () => {
   it('ne met en vente que la rotation de la semaine pour les articles limites', () => {
@@ -36,14 +36,25 @@ describe('defis', () => {
     for (let d = 0; d < 30; d++) {
       const r = activeChallenges(now + d * 86_400_000, false);
       expect(r.daily.some((c) => c.writer)).toBe(false);
-      expect(r.weekly.writer).toBeFalsy();
+      expect(r.weekly.some((c) => c.writer)).toBe(false);
+      expect(r.weekly).toHaveLength(10);
     }
   });
 
   it('exige PLUS de la moitie des defis du mois', () => {
     const total = monthlyChallengeTotal(2026, 11); // decembre 2026
-    expect(total).toBe(31 * DAILY_COUNT + 4);
+    expect(total).toBe(31 * DAILY_COUNT + 4 * 10);
     expect(monthlyUnlocked(Math.floor(total / 2), total)).toBe(false);
     expect(monthlyUnlocked(Math.floor(total / 2) + 1, total)).toBe(true);
+  });
+});
+
+describe('defis : quantite et recompenses', () => {
+  it('donne 5 defis du jour et 10 de la semaine, la semaine rapportant 3 fois plus', () => {
+    const r = activeChallenges(Date.UTC(2026, 11, 10), true);
+    expect(r.daily).toHaveLength(5);
+    expect(r.weekly).toHaveLength(10);
+    for (const d of DAILY_POOL) expect(d.reward).toBe(60);
+    for (const w of WEEKLY_POOL) expect(w.reward).toBe(180);
   });
 });

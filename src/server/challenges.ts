@@ -24,25 +24,44 @@ export interface ChallengeDef {
   minChars?: number;
 }
 
+/** Recompense d'un defi du jour ; un defi de la semaine rapporte 3 fois plus. */
+export const DAILY_REWARD = 60;
+export const WEEKLY_REWARD = DAILY_REWARD * 3;
+
 export const DAILY_POOL: ChallengeDef[] = [
-  { id: 'd_read2', period: 'day', metric: 'chaptersRead', target: 2, reward: 40 },
-  { id: 'd_read4', period: 'day', metric: 'chaptersRead', target: 4, reward: 60 },
-  { id: 'd_comment', period: 'day', metric: 'longComments', target: 1, reward: 40, minChars: 50 },
-  { id: 'd_like3', period: 'day', metric: 'likesGiven', target: 3, reward: 40 },
-  { id: 'd_fav', period: 'day', metric: 'favoritesAdded', target: 1, reward: 40 },
-  { id: 'd_follow', period: 'day', metric: 'follows', target: 1, reward: 40 },
-  { id: 'd_write300', period: 'day', metric: 'wordsWritten', target: 300, reward: 60, writer: true },
+  { id: 'd_read2', period: 'day', metric: 'chaptersRead', target: 2, reward: DAILY_REWARD },
+  { id: 'd_read4', period: 'day', metric: 'chaptersRead', target: 4, reward: DAILY_REWARD },
+  { id: 'd_comment', period: 'day', metric: 'longComments', target: 1, reward: DAILY_REWARD, minChars: 50 },
+  { id: 'd_comment2', period: 'day', metric: 'longComments', target: 2, reward: DAILY_REWARD, minChars: 30 },
+  { id: 'd_like3', period: 'day', metric: 'likesGiven', target: 3, reward: DAILY_REWARD },
+  { id: 'd_like5', period: 'day', metric: 'likesGiven', target: 5, reward: DAILY_REWARD },
+  { id: 'd_fav', period: 'day', metric: 'favoritesAdded', target: 1, reward: DAILY_REWARD },
+  { id: 'd_follow', period: 'day', metric: 'follows', target: 1, reward: DAILY_REWARD },
+  { id: 'd_write300', period: 'day', metric: 'wordsWritten', target: 300, reward: DAILY_REWARD, writer: true },
+  { id: 'd_write600', period: 'day', metric: 'wordsWritten', target: 600, reward: DAILY_REWARD, writer: true },
 ];
 
+// Defis de la semaine : bien plus longs que ceux du jour (un lecteur en a
+// toujours 10, un auteur pioche aussi dans les defis d'ecriture).
 export const WEEKLY_POOL: ChallengeDef[] = [
-  { id: 'w_finish', period: 'week', metric: 'storiesFinished', target: 1, reward: 350 },
-  { id: 'w_read15', period: 'week', metric: 'chaptersRead', target: 15, reward: 350 },
-  { id: 'w_comments5', period: 'week', metric: 'longComments', target: 5, reward: 350, minChars: 100 },
-  { id: 'w_write2000', period: 'week', metric: 'wordsWritten', target: 2000, reward: 350, writer: true },
-  { id: 'w_publish2', period: 'week', metric: 'chaptersPublished', target: 2, reward: 350, writer: true },
+  { id: 'w_finish', period: 'week', metric: 'storiesFinished', target: 1, reward: WEEKLY_REWARD },
+  { id: 'w_finish2', period: 'week', metric: 'storiesFinished', target: 2, reward: WEEKLY_REWARD },
+  { id: 'w_read15', period: 'week', metric: 'chaptersRead', target: 15, reward: WEEKLY_REWARD },
+  { id: 'w_read30', period: 'week', metric: 'chaptersRead', target: 30, reward: WEEKLY_REWARD },
+  { id: 'w_read50', period: 'week', metric: 'chaptersRead', target: 50, reward: WEEKLY_REWARD },
+  { id: 'w_comments5', period: 'week', metric: 'longComments', target: 5, reward: WEEKLY_REWARD, minChars: 100 },
+  { id: 'w_comments10', period: 'week', metric: 'longComments', target: 10, reward: WEEKLY_REWARD, minChars: 50 },
+  { id: 'w_likes15', period: 'week', metric: 'likesGiven', target: 15, reward: WEEKLY_REWARD },
+  { id: 'w_favs5', period: 'week', metric: 'favoritesAdded', target: 5, reward: WEEKLY_REWARD },
+  { id: 'w_follows3', period: 'week', metric: 'follows', target: 3, reward: WEEKLY_REWARD },
+  { id: 'w_write2000', period: 'week', metric: 'wordsWritten', target: 2000, reward: WEEKLY_REWARD, writer: true },
+  { id: 'w_write5000', period: 'week', metric: 'wordsWritten', target: 5000, reward: WEEKLY_REWARD, writer: true },
+  { id: 'w_publish2', period: 'week', metric: 'chaptersPublished', target: 2, reward: WEEKLY_REWARD, writer: true },
+  { id: 'w_publish4', period: 'week', metric: 'chaptersPublished', target: 4, reward: WEEKLY_REWARD, writer: true },
 ];
 
-export const DAILY_COUNT = 3;
+export const DAILY_COUNT = 5;
+export const WEEKLY_COUNT = 10;
 export const STREAK_WEEKS = 4;
 export const STREAK_BONUS = 500;
 
@@ -71,10 +90,10 @@ function pick<T>(pool: T[], n: number, seed: string): T[] {
 }
 
 /** Defis actifs pour un membre (les lecteurs n'ont pas de defis d'ecriture). */
-export function activeChallenges(now: number, canWrite: boolean): { daily: ChallengeDef[]; weekly: ChallengeDef } {
+export function activeChallenges(now: number, canWrite: boolean): { daily: ChallengeDef[]; weekly: ChallengeDef[] } {
   const dPool = DAILY_POOL.filter((c) => canWrite || !c.writer);
   const wPool = WEEKLY_POOL.filter((c) => canWrite || !c.writer);
-  return { daily: pick(dPool, DAILY_COUNT, `d${dayKey(now)}`), weekly: pick(wPool, 1, `w${weekKey(now)}`)[0] };
+  return { daily: pick(dPool, DAILY_COUNT, `d${dayKey(now)}`), weekly: pick(wPool, WEEKLY_COUNT, `w${weekKey(now)}`) };
 }
 
 /** Progression reelle d'un defi sur sa periode. */
@@ -113,12 +132,12 @@ export async function challengeProgress(userId: string, def: ChallengeDef, now: 
   }
 }
 
-/** Nombre de defis possibles dans le mois (3 par jour + 1 par semaine commencee dans le mois). */
+/** Nombre de defis possibles dans le mois (5 par jour + 10 par semaine commencee dans le mois). */
 export function monthlyChallengeTotal(year: number, month: number): number {
   const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   let weeks = 0;
   for (let d = 1; d <= days; d++) if (new Date(Date.UTC(year, month, d)).getUTCDay() === 1) weeks += 1;
-  return days * DAILY_COUNT + weeks;
+  return days * DAILY_COUNT + weeks * WEEKLY_COUNT;
 }
 
 /** Plus de la moitie des defis du mois reussis ? (Collection d'or) */

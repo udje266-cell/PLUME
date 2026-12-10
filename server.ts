@@ -7448,7 +7448,9 @@ export async function createServerInstance() {
       res.json({
         plumes: me.plumes,
         daily: await Promise.all(daily.map(describe)),
-        weekly: await describe(weekly),
+        // `weekly` (un seul) reste pour les anciennes versions de l'appli.
+        weekly: await describe(weekly[0]),
+        weeklies: await Promise.all(weekly.map(describe)),
         dayEndsAt: new Date(new Date(dayKey(now) + 'T00:00:00Z').getTime() + 24 * 3600 * 1000).toISOString(),
         weekEndsAt: new Date(weekEndsAt(now)).toISOString(),
         month: await monthClaims(req.user.id, now),
@@ -7467,7 +7469,7 @@ export async function createServerInstance() {
       const me = await prisma.user.findUnique({ where: { id: req.user.id }, select: { role: true } });
       if (!me) return res.status(404).json({ error: 'Utilisateur introuvable.' });
       const { daily, weekly } = activeChallenges(now, canWriteRole(me.role));
-      const def = [...daily, weekly].find((c) => c.id === String(req.body?.id || ''));
+      const def = [...daily, ...weekly].find((c) => c.id === String(req.body?.id || ''));
       if (!def) return res.status(400).json({ error: 'Defi inconnu ou expire.' });
       const progress = await challengeProgress(req.user.id, def, now);
       if (progress < def.target) return res.status(400).json({ error: 'Defi pas encore reussi.' });

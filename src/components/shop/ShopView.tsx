@@ -29,7 +29,7 @@ import { SHOP_OPEN_EVENT as SHOP_EVENT } from '../../utils/shopSecret';
 
 interface Challenge { id: string; period: 'day' | 'week'; target: number; reward: number; progress: number; claimed: boolean }
 interface ChallengesState {
-  plumes: number; daily: Challenge[]; weekly: Challenge; dayEndsAt: string; weekEndsAt: string;
+  plumes: number; daily: Challenge[]; weekly: Challenge; weeklies?: Challenge[]; dayEndsAt: string; weekEndsAt: string;
   month: { claimed: number; total: number; unlocked: boolean }; streak: number; streakWeeks: number; streakBonus: number;
 }
 
@@ -278,7 +278,7 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
             {challenges ? challenges.daily.map((c) => <ChallengeRow key={c.id} c={c} />) : <p className="text-[13px] text-[#6B5A48] py-3">{t('shop.loading')}</p>}
             <h2 className="font-serif text-xl font-bold text-[#241A14] dark:text-[#F1E8DA] mt-4">{t('shop.weekly')}</h2>
             {challenges && <p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992] mb-1">{t('shop.renews', { left: timeLeft(challenges.weekEndsAt, t) })}</p>}
-            {challenges && <ChallengeRow c={challenges.weekly} />}
+            {challenges && (challenges.weeklies || [challenges.weekly]).map((c) => <ChallengeRow key={c.id} c={c} />)}
             {challenges && (
               <div className="mt-4 rounded-2xl bg-[#F5F2FD] dark:bg-[#221A2E] p-3 space-y-2">
                 <p className="text-[14px] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('shop.month', { claimed: challenges.month.claimed, total: challenges.month.total })}</p>

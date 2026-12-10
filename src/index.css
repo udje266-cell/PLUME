@@ -575,3 +575,22 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 
 /* Application : pas de zoom au double-tap (le pincement est bloque par le viewport). */
 html, body { touch-action: manipulation; }
+
+/* Collection d'or : mouvements propres a chaque cadre. */
+@keyframes plume-dpart-wingL { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-7deg) translateY(-1.5%); } 55% { transform: rotate(-5deg) translateY(-1%); } }
+@keyframes plume-dpart-wingR { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(7deg) translateY(-1.5%); } 55% { transform: rotate(5deg) translateY(-1%); } }
+.plume-dpart-float { animation: plume-dpart-float 4s ease-in-out infinite; }
+@keyframes plume-dpart-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6%) rotate(-1deg); } }
+.plume-dpart-pendulum { animation: plume-dpart-pendulum 3.6s ease-in-out infinite; }
+@keyframes plume-dpart-pendulum { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(3.5deg); } }
+.plume-dpart-bob { animation: plume-dpart-bob 3.4s ease-in-out infinite; }
+@keyframes plume-dpart-bob { 0%, 100% { transform: rotate(0) translateY(0); } 30% { transform: rotate(-4deg) translateY(-1%); } 60% { transform: rotate(3deg) translateY(-.5%); } }
+.plume-dpart-tilt { animation: plume-dpart-tilt 5s ease-in-out infinite; }
+@keyframes plume-dpart-tilt { 0%, 100% { transform: rotate(0) translateY(0); } 25% { transform: rotate(-3deg) translateY(-1%); } 75% { transform: rotate(3deg) translateY(-1%); } }
+/* Bibliotheque celeste : une orbite doree tourne autour de la photo. */
+.plume-dfx-orbit { border-radius: 50%; border: 1px dashed rgba(232, 178, 58, .55); animation: plume-dfx-orbit 14s linear infinite; }
+.plume-dfx-orbit i, .plume-dfx-orbit b { position: absolute; border-radius: 50%; }
+.plume-dfx-orbit i { top: -4px; left: 50%; width: 8px; height: 8px; margin-left: -4px; background: radial-gradient(circle at 35% 35%, #FFF1C2, #E8B23A 60%, #8A5B07); box-shadow: 0 0 8px rgba(255, 214, 120, .9); }
+.plume-dfx-orbit b { bottom: -3px; left: 30%; width: 6px; height: 6px; background: radial-gradient(circle at 35% 35%, #E9D5FF, #7C3AED 70%); box-shadow: 0 0 6px rgba(167, 139, 250, .9); }
+@keyframes plume-dfx-orbit { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .plume-dpart-float, .plume-dpart-pendulum, .plume-dpart-bob, .plume-dpart-tilt, .plume-dfx-orbit { animation: none; } }

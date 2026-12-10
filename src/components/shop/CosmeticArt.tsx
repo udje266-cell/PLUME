@@ -63,14 +63,14 @@ export const NAME_COLOR_CLASS: Record<string, string> = {
 };
 
 
-type FxSpot = { t: 'glow' | 'book' | 'zzz' | 'spark' | 'petal'; x: number; y: number; s?: number };
+type FxSpot = { t: 'glow' | 'book' | 'zzz' | 'spark' | 'petal' | 'orbit'; x: number; y: number; s?: number };
 /** Morceau de l'illustration decoupe puis anime (queue, personnage qui glisse...). */
 interface MovingPart {
   /** Polygone en % de l'image. */
   poly: string;
   /** Point de pivot (% de l'image). */
   origin: string;
-  anim: 'wag' | 'quill' | 'drip' | 'twinkle' | 'flutter' | 'flicker' | 'leaf' | 'sprig' | 'wingL' | 'wingR';
+  anim: 'wag' | 'quill' | 'drip' | 'twinkle' | 'flutter' | 'flicker' | 'leaf' | 'sprig' | 'wingL' | 'wingR' | 'float' | 'pendulum' | 'bob' | 'tilt';
   /** Garde le dessin de base dessous (le morceau ne fait que grandir/briller). */
   overlay?: boolean;
 }
@@ -140,20 +140,25 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
   ] },
   // ===== Collection d'or =====
   // Grimoire royal : runes et gemmes qui s'allument, lettres qui s'envolent.
-  frame_grimoire: { cx: 0.497, cy: 0.461, r: 0.287, shine: true, fx: [
+  frame_grimoire: { cx: 0.497, cy: 0.461, r: 0.287, fx: [
     { t: 'spark', x: 0.49, y: 0.165 }, { t: 'spark', x: 0.155, y: 0.465 }, { t: 'spark', x: 0.845, y: 0.465 },
-    { t: 'glow', x: 0.49, y: 0.165, s: 0.08 }, { t: 'glow', x: 0.5, y: 0.765, s: 0.12 }, { t: 'book', x: 0.5, y: 0.04 },
+    { t: 'glow', x: 0.155, y: 0.465, s: 0.08 }, { t: 'glow', x: 0.845, y: 0.465, s: 0.08 }, { t: 'glow', x: 0.5, y: 0.05, s: 0.16 }, { t: 'book', x: 0.55, y: 0.03 },
+  ], parts: [
+    { poly: '34% 0%, 67% 0%, 67% 16.5%, 34% 16.5%', origin: '50% 16%', anim: 'float' },
+    { poly: '40% 70%, 58% 70%, 58% 96%, 40% 96%', origin: '49% 71%', anim: 'pendulum' },
   ] },
   // Phenix de Plume : ailes qui battent, braises qui montent, lueur de feu.
-  frame_phoenix: { cx: 0.484, cy: 0.541, r: 0.314, shine: true, fx: [
+  frame_phoenix: { cx: 0.484, cy: 0.541, r: 0.314, fx: [
     { t: 'glow', x: 0.5, y: 0.13, s: 0.2 }, { t: 'book', x: 0.5, y: 0.1 }, { t: 'book', x: 0.15, y: 0.3 }, { t: 'book', x: 0.85, y: 0.3 },
     { t: 'spark', x: 0.36, y: 0.12 }, { t: 'spark', x: 0.66, y: 0.1 }, { t: 'spark', x: 0.5, y: 0.93 },
   ], parts: [
     { poly: '0% 0%, 38% 0%, 38% 27%, 20% 33%, 0% 30%', origin: '40% 22%', anim: 'wingL' },
     { poly: '62% 0%, 100% 0%, 100% 30%, 80% 33%, 62% 27%', origin: '60% 22%', anim: 'wingR' },
+    { poly: '39% 1%, 61% 1%, 61% 25%, 39% 25%', origin: '50% 25%', anim: 'bob' },
   ] },
   // Bibliotheque celeste : planetes et etoiles qui pulsent, lueur du livre.
-  frame_celestial: { cx: 0.491, cy: 0.507, r: 0.319, shine: true, fx: [
+  frame_celestial: { cx: 0.491, cy: 0.507, r: 0.319, fx: [
+    { t: 'orbit', x: 0.491, y: 0.507, s: 0.93 },
     { t: 'glow', x: 0.5, y: 0.1, s: 0.14 }, { t: 'glow', x: 0.19, y: 0.16, s: 0.07 }, { t: 'glow', x: 0.8, y: 0.18, s: 0.07 }, { t: 'glow', x: 0.93, y: 0.63, s: 0.07 },
     { t: 'spark', x: 0.5, y: 0.02 }, { t: 'spark', x: 0.67, y: 0.19 }, { t: 'spark', x: 0.16, y: 0.34 }, { t: 'spark', x: 0.84, y: 0.36 }, { t: 'spark', x: 0.66, y: 0.84 }, { t: 'spark', x: 0.27, y: 0.69 },
   ] },
@@ -165,6 +170,8 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
   frame_crown: { cx: 0.499, cy: 0.476, r: 0.318, shine: true, fx: [
     { t: 'spark', x: 0.155, y: 0.27 }, { t: 'spark', x: 0.1, y: 0.47 }, { t: 'spark', x: 0.135, y: 0.64 }, { t: 'spark', x: 0.845, y: 0.27 }, { t: 'spark', x: 0.9, y: 0.47 }, { t: 'spark', x: 0.865, y: 0.64 },
     { t: 'spark', x: 0.5, y: 0.04 }, { t: 'glow', x: 0.5, y: 0.1, s: 0.12 }, { t: 'spark', x: 0.5, y: 0.89 },
+  ], parts: [
+    { poly: '33% 0%, 67% 0%, 67% 17.5%, 33% 17.5%', origin: '50% 17%', anim: 'tilt' },
   ] },
   // Encre & Plume : anneau a l'encre au trait fin, plume qui se balance sur sa
   // pointe, gouttes d'encre qui perlent, reflet dore sur les rubans.
@@ -191,6 +198,11 @@ function FxLayer({ fx }: { fx: FxSpot[] }) {
       {fx.map((f, i) => {
         const pos: React.CSSProperties = { left: `${f.x * 100}%`, top: `${f.y * 100}%`, animationDelay: `${-i * 0.37}s` };
         if (f.t === 'glow') return <span key={i} className="plume-dfx-glow" style={{ ...pos, width: `${(f.s || 0.1) * 100}%`, height: `${(f.s || 0.1) * 100}%` }} />;
+        if (f.t === 'orbit') return (
+          <span key={i} className="plume-dfx-orbit" style={{ ...pos, width: `${(f.s || 0.9) * 100}%`, height: `${(f.s || 0.9) * 100}%`, animationDelay: '0s' }}>
+            <i /><b />
+          </span>
+        );
         if (f.t === 'petal') return (
           <span key={i} className="plume-dfx-petals" style={pos}>
             {[0, 1, 2].map((k) => <i key={k} style={{ animationDelay: `${-k * 2.1}s`, left: `${k * 6 - 6}px` }} />)}
