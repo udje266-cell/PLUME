@@ -45,7 +45,7 @@ export function openSecretShop(): void {
   window.dispatchEvent(new Event(SHOP_OPEN_EVENT));
 }
 
-export interface SecretState { unlocked: boolean; tapsDone: boolean; found?: boolean }
+export interface SecretState { unlocked: boolean; tapsDone: boolean; found?: boolean; admin?: boolean }
 export const SECRET_EVENT = 'plume:secret-changed';
 
 export function fetchSecret(): Promise<SecretState | null> {

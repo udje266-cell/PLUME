@@ -7536,11 +7536,15 @@ export async function createServerInstance() {
   // fragment II une fois le premier acte (7 touches sur la version) accompli.
   const SECRET_WEEKLY_NEEDED = 4;
   const secretState = async (userId: string) => {
-    const [weeklyDone, me] = await Promise.all([
+    const [weeklyDone, me, pack] = await Promise.all([
       prisma.challengeClaim.count({ where: { userId, challengeId: { startsWith: 'w_' } } }),
-      prisma.user.findUnique({ where: { id: userId }, select: { secretTapsAt: true, shopDiscoveredAt: true } }),
+      prisma.user.findUnique({ where: { id: userId }, select: { secretTapsAt: true, shopDiscoveredAt: true, role: true } }),
+      // Le pack du Marchand n'est donne qu'a la decouverte : il en est la preuve
+      // durable (la boutique ne disparait plus, meme apres une remise a zero).
+      prisma.userItem.findUnique({ where: { userId_itemId: { userId, itemId: 'frame_merchant' } } }),
     ]);
-    return { unlocked: weeklyDone >= SECRET_WEEKLY_NEEDED, tapsDone: !!me?.secretTapsAt, found: !!me?.shopDiscoveredAt };
+    const found = !!me?.shopDiscoveredAt || !!pack;
+    return { unlocked: weeklyDone >= SECRET_WEEKLY_NEEDED, tapsDone: !!me?.secretTapsAt || found, found, admin: isAdminUser(me) };
   };
   app.get('/api/secret', requireAuth, async (req: any, res) => {
     try { res.json(await secretState(req.user.id)); } catch (error) {
@@ -7576,6 +7580,23 @@ export async function createServerInstance() {
     } catch (error) {
       console.error('[SHOP:discover]', error);
       res.status(500).json({ error: 'Erreur lors de la decouverte de la boutique.' });
+    }
+  });
+
+  // ADMIN : comptes ayant decouvert la boutique secrete (plus recents d'abord).
+  app.get('/api/admin/shop-discoverers', requireAuth, async (req: any, res) => {
+    if (!isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite.' });
+    try {
+      const users = await prisma.user.findMany({
+        where: { OR: [{ shopDiscoveredAt: { not: null } }, { shopItems: { some: { itemId: 'frame_merchant' } } }] },
+        orderBy: { shopDiscoveredAt: { sort: 'desc', nulls: 'last' } },
+        take: 500,
+        select: { id: true, username: true, avatar: true, shopDiscoveredAt: true, shopBonusAt: true, plumes: true, _count: { select: { shopItems: true } } },
+      });
+      res.json({ discoverers: users.map((u) => ({ id: u.id, username: u.username, avatar: u.avatar, discoveredAt: u.shopDiscoveredAt || u.shopBonusAt, plumes: u.plumes, items: u._count.shopItems })) });
+    } catch (error) {
+      console.error('[ADMIN:shop-discoverers]', error);
+      res.status(500).json({ error: 'Erreur lors du chargement.' });
     }
   });
 

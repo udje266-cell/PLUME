@@ -119,13 +119,16 @@ export default function ChallengesView() {
 
   if (!state) return <div className="px-4 lg:px-10 py-4 space-y-5 max-w-3xl">{header}<p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992]">{t('shop.loading')}</p></div>;
   const weeklies = state.weeklies || [state.weekly];
+  // Onglet Secret : visible une fois deverrouille, et il disparait apres la
+  // decouverte de la boutique (sauf pour l'administrateur).
+  const showSecret = !!secret?.unlocked && (!secret.found || !!secret.admin);
   const list = tab === 'day' ? state.daily : weeklies;
   const doneCount = list.filter((c) => c.claimed).length;
   return (
     <div className="px-4 lg:px-10 xl:px-16 py-4 space-y-5 animate-fade-in pb-28 max-w-3xl">
       {header}
-      <div className={`grid ${secret?.unlocked ? 'grid-cols-3' : 'grid-cols-2'} gap-1 bg-[#F5F2FD] dark:bg-[#1E1814] p-1 rounded-full`} role="tablist">
-        {(secret?.unlocked ? (['day', 'week', 'secret'] as const) : (['day', 'week'] as const)).map((k) => (
+      <div className={`grid ${showSecret ? 'grid-cols-3' : 'grid-cols-2'} gap-1 bg-[#F5F2FD] dark:bg-[#1E1814] p-1 rounded-full`} role="tablist">
+        {(showSecret ? (['day', 'week', 'secret'] as const) : (['day', 'week'] as const)).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
             className={`flex items-center justify-center gap-1.5 min-h-[44px] rounded-full text-[13px] font-bold transition ${tab === k ? 'bg-white dark:bg-[#14100D] text-[#6A2FCF] dark:text-[#D7C9F7] shadow-sm' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>
             {k === 'day' ? <Sun className="w-4 h-4" aria-hidden /> : k === 'week' ? <CalendarRange className="w-4 h-4" aria-hidden /> : <KeyRound className="w-4 h-4" aria-hidden />}
@@ -133,7 +136,7 @@ export default function ChallengesView() {
           </button>
         ))}
       </div>
-      {tab === 'secret' && secret?.unlocked ? (
+      {tab === 'secret' && showSecret && secret ? (
         <div className="space-y-4">
           <SecretFragment title={t('shop.fragment1Title')} body={t('shop.fragment1')} />
           {secret.tapsDone

@@ -16,7 +16,7 @@ interface Discoverer {
   id: string;
   username: string;
   avatar: string | null;
-  discoveredAt: string;
+  discoveredAt: string | null;
   plumes: number;
   items: number;
 }
@@ -57,7 +57,7 @@ export default function ShopDiscoverers() {
                 : <span className="w-9 h-9 rounded-full shrink-0 bg-gradient-to-br from-[#C4B5FD] to-[#7C3AED] text-white font-serif font-bold flex items-center justify-center">{d.username.charAt(0).toUpperCase()}</span>}
               <span className="min-w-0 flex-1">
                 <span className="block font-bold truncate">{d.username}</span>
-                <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('shopDiscoverers.on', { date: fmtDate(d.discoveredAt) })}</span>
+                <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{d.discoveredAt ? t('shopDiscoverers.on', { date: fmtDate(d.discoveredAt) }) : '—'}</span>
               </span>
               <span className="text-end text-[12px] text-[#6B5A48] dark:text-[#B8A992] shrink-0">
                 <span className="block font-bold text-[14px] text-[#241A14] dark:text-[#F1E8DA]">{t('shopDiscoverers.plumes', { n: formatNumber(d.plumes) })}</span>
