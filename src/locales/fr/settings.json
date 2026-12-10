@@ -464,7 +464,18 @@
         "banner_merchant": "Clé du Marchand"
       },
       "needShop": "Disponible dans la boutique"
-    }
+    },
+    "tabs": {
+      "frame": "Cadres",
+      "banner": "Bannières",
+      "nameColor": "Pseudos",
+      "readerTheme": "Liseuse"
+    },
+    "emptyFrames": "Aucun cadre pour le moment.",
+    "emptyNames": "Aucun style de pseudo pour le moment.",
+    "emptyReader": "Aucun thème de liseuse spécial pour le moment.",
+    "nameDesc": "La couleur et le style de ton pseudo, visibles partout.",
+    "readerDesc": "Le thème choisi s'applique à ta liseuse à la prochaine lecture."
   },
   "bug": {
     "title": "Signaler un bug",

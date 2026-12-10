@@ -464,7 +464,18 @@
         "banner_merchant": "Llave del Mercader"
       },
       "needShop": "Disponible en la tienda"
-    }
+    },
+    "tabs": {
+      "frame": "Marcos",
+      "banner": "Banners",
+      "nameColor": "Nombres",
+      "readerTheme": "Lector"
+    },
+    "emptyFrames": "Aún no tienes marcos.",
+    "emptyNames": "Aún no tienes estilos de nombre.",
+    "emptyReader": "Aún no tienes temas de lectura especiales.",
+    "nameDesc": "El color y estilo de tu nombre, visibles en todas partes.",
+    "readerDesc": "El tema elegido se aplica a tu lector en la próxima lectura."
   },
   "bug": {
     "title": "Informar de un error",

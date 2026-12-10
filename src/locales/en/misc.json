@@ -323,6 +323,7 @@
     "fragment2End": "The merchant may know you are worthy of meeting him.",
     "fragmentLocked": "Another fragment awaits the first act…",
     "tabDay": "Daily",
-    "tabWeek": "Weekly"
+    "tabWeek": "Weekly",
+    "noneEquipped": "None"
   }
 }

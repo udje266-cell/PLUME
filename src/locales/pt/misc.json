@@ -323,6 +323,7 @@
     "fragment2End": "O mercador talvez saiba que és digno de o conhecer.",
     "fragmentLocked": "Outro fragmento espera que o primeiro ato seja cumprido…",
     "tabDay": "Dia",
-    "tabWeek": "Semana"
+    "tabWeek": "Semana",
+    "noneEquipped": "Nenhum"
   }
 }

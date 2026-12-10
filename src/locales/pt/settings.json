@@ -464,7 +464,18 @@
         "banner_merchant": "Chave do Mercador"
       },
       "needShop": "Disponível na loja"
-    }
+    },
+    "tabs": {
+      "frame": "Molduras",
+      "banner": "Banners",
+      "nameColor": "Nomes",
+      "readerTheme": "Leitor"
+    },
+    "emptyFrames": "Ainda não tens molduras.",
+    "emptyNames": "Ainda não tens estilos de nome.",
+    "emptyReader": "Ainda não tens temas de leitura especiais.",
+    "nameDesc": "A cor e o estilo do teu nome, visíveis em todo o lado.",
+    "readerDesc": "O tema escolhido aplica-se ao teu leitor na próxima leitura."
   },
   "bug": {
     "title": "Relatar um bug",

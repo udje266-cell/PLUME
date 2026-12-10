@@ -323,6 +323,7 @@
     "fragment2End": "Vielleicht weiß der Händler dann, dass du würdig bist, ihm zu begegnen.",
     "fragmentLocked": "Ein weiteres Fragment wartet auf den ersten Akt…",
     "tabDay": "Tag",
-    "tabWeek": "Woche"
+    "tabWeek": "Woche",
+    "noneEquipped": "Keins"
   }
 }

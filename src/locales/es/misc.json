@@ -323,6 +323,7 @@
     "fragment2End": "Puede que el mercader sepa que eres digno de conocerlo.",
     "fragmentLocked": "Otro fragmento espera a que se cumpla el primer acto…",
     "tabDay": "Día",
-    "tabWeek": "Semana"
+    "tabWeek": "Semana",
+    "noneEquipped": "Ninguno"
   }
 }

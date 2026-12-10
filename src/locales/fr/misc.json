@@ -323,6 +323,7 @@
     "fragment2End": "Le marchand saura peut-être que tu es digne de le rencontrer.",
     "fragmentLocked": "Un autre fragment attend que le premier acte soit accompli…",
     "tabDay": "Jour",
-    "tabWeek": "Semaine"
+    "tabWeek": "Semaine",
+    "noneEquipped": "Aucun"
   }
 }

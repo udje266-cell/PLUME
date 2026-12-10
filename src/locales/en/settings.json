@@ -464,7 +464,18 @@
         "banner_merchant": "Merchant's Key"
       },
       "needShop": "Available in the shop"
-    }
+    },
+    "tabs": {
+      "frame": "Frames",
+      "banner": "Banners",
+      "nameColor": "Names",
+      "readerTheme": "Reader"
+    },
+    "emptyFrames": "No frames yet.",
+    "emptyNames": "No name styles yet.",
+    "emptyReader": "No special reader themes yet.",
+    "nameDesc": "Your name's color and style, visible everywhere.",
+    "readerDesc": "The chosen theme applies to your reader next time you read."
   },
   "bug": {
     "title": "Report a bug",

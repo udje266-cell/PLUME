@@ -464,7 +464,18 @@
         "banner_merchant": "Schlüssel des Händlers"
       },
       "needShop": "Im Shop erhältlich"
-    }
+    },
+    "tabs": {
+      "frame": "Rahmen",
+      "banner": "Banner",
+      "nameColor": "Namen",
+      "readerTheme": "Leser"
+    },
+    "emptyFrames": "Noch keine Rahmen.",
+    "emptyNames": "Noch keine Namensstile.",
+    "emptyReader": "Noch keine besonderen Lesethemen.",
+    "nameDesc": "Farbe und Stil deines Namens, überall sichtbar.",
+    "readerDesc": "Das gewählte Thema gilt beim nächsten Lesen."
   },
   "bug": {
     "title": "Fehler melden",
