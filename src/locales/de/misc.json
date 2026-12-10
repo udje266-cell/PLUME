@@ -263,7 +263,8 @@
       "w1": "Noch einmal…",
       "w2": "Etwas erwacht…",
       "w3": "Eine Feder erzittert…",
-      "found": "Du hast den Federladen gefunden. Bewahre das Geheimnis… ✨"
+      "found": "Du hast den Federladen gefunden. Bewahre das Geheimnis… ✨",
+      "bonus": "Bravo, du hast den geheimen Laden gefunden! +{{n}} Federn zur Feier."
     },
     "packIncludes_one": "Das Paket enthält {{count}} Objekt",
     "packIncludes_other": "Das Paket enthält {{count}} Objekte",

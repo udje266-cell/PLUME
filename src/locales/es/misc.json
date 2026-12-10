@@ -263,7 +263,8 @@
       "w1": "Un gesto más…",
       "w2": "Algo despierta…",
       "w3": "Una pluma tiembla…",
-      "found": "Encontraste la Tienda de las Plumas. Guarda el secreto… ✨"
+      "found": "Encontraste la Tienda de las Plumas. Guarda el secreto… ✨",
+      "bonus": "¡Bravo, encontraste la tienda secreta! +{{n}} Plumas para celebrarlo."
     },
     "packIncludes_one": "El pack incluye {{count}} objeto",
     "packIncludes_other": "El pack incluye {{count}} objetos",

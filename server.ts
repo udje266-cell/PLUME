@@ -7526,6 +7526,23 @@ export async function createServerInstance() {
     }
   });
 
+  // Bonus de decouverte de la boutique secrete : verse UNE seule fois par
+  // compte (mise a jour conditionnelle atomique, sans course possible).
+  const SHOP_DISCOVERY_BONUS = 5000;
+  app.post('/api/shop/discover', requireAuth, contentLimiter, async (req: any, res) => {
+    try {
+      const r = await prisma.user.updateMany({
+        where: { id: req.user.id, shopDiscoveredAt: null },
+        data: { shopDiscoveredAt: new Date(), plumes: { increment: SHOP_DISCOVERY_BONUS } },
+      });
+      const me = await prisma.user.findUnique({ where: { id: req.user.id }, select: { plumes: true } });
+      res.json({ granted: r.count === 1, bonus: r.count === 1 ? SHOP_DISCOVERY_BONUS : 0, plumes: me?.plumes ?? 0 });
+    } catch (error) {
+      console.error('[SHOP:discover]', error);
+      res.status(500).json({ error: 'Erreur lors de la decouverte de la boutique.' });
+    }
+  });
+
   app.post('/api/shop/buy', requireAuth, contentLimiter, async (req: any, res) => {
     try {
       const now = Date.now();

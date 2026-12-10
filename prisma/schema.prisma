@@ -91,6 +91,8 @@ model User {
   commentBanner       String?
   // Boutique : solde de Plumes (gagnees par les defis) et articles equipes.
   plumes              Int     @default(0)
+  // Decouverte de la boutique secrete (bonus de bienvenue verse une fois).
+  shopDiscoveredAt    DateTime?
   equipped            Json?
   challengeClaims     ChallengeClaim[]
   shopItems           UserItem[]

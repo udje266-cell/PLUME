@@ -263,7 +263,8 @@
       "w1": "One more…",
       "w2": "Something stirs…",
       "w3": "A feather trembles…",
-      "found": "You found the Feather Shop. Keep the secret… ✨"
+      "found": "You found the Feather Shop. Keep the secret… ✨",
+      "bonus": "Well done, you found the secret shop! +{{n}} Feathers to celebrate."
     },
     "packIncludes_one": "This bundle includes {{count}} item",
     "packIncludes_other": "This bundle includes {{count}} items",

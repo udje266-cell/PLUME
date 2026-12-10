@@ -12,6 +12,8 @@
 import { useEffect, useRef, useState } from 'react';
 import i18n from '../i18n';
 import { showToast } from './native';
+import { authHeaders } from './auth';
+import { refreshShop } from './shopStore';
 
 export const SHOP_OPEN_EVENT = 'plume:open-shop';
 const FOUND_EVENT = 'plume:shop-found';
@@ -35,6 +37,7 @@ export function openSecretShop(): void {
   if (first) {
     showToast(i18n.t('misc:shop.secret.found'));
     window.dispatchEvent(new Event(FOUND_EVENT));
+    claimDiscoveryBonus();
   }
   window.dispatchEvent(new Event(SHOP_OPEN_EVENT));
 }
@@ -85,4 +88,16 @@ export function useShopFound(): boolean {
     return () => window.removeEventListener(FOUND_EVENT, on);
   }, []);
   return found;
+}
+
+/** Bonus de 5000 Plumes a la premiere decouverte (le serveur ne le verse qu'une fois). */
+function claimDiscoveryBonus(): void {
+  fetch('/api/shop/discover', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d: { granted?: boolean; bonus?: number } | null) => {
+      if (!d?.granted) return;
+      showToast(i18n.t('misc:shop.secret.bonus', { n: (d.bonus || 0).toLocaleString(i18n.language) }));
+      refreshShop();
+    })
+    .catch(() => { /* reessaye a la prochaine decouverte sur un autre appareil */ });
 }
