@@ -2076,8 +2076,10 @@ const user = freshViewedUser || freshCurrentUser;
 
       {/* NIVEAUX (XP) — deux jauges séparées Lecteur / Auteur, selon le rôle */}
       {(() => {
-        const showReaderLvl = user.role !== 'Auteur';
-        const showAuthorLvl = user.role !== 'Lecteur';
+        // Un auteur est aussi lecteur : il voit ses DEUX progressions. Un
+        // lecteur voit sa jauge d'auteur des qu'il a commence a ecrire.
+        const showReaderLvl = true;
+        const showAuthorLvl = user.role !== 'Lecteur' || (user.authorXp || 0) > 0;
         const rp = levelProgress(user.readerXp || 0);
         const ap = levelProgress(user.authorXp || 0);
         const Gauge = (p: ReturnType<typeof levelProgress>, label: string, accent: string) => (
@@ -2255,7 +2257,8 @@ const user = freshViewedUser || freshCurrentUser;
           // Les administrateurs affichent à la fois lectures et écritures.
           const isMixedAccount = user.role === 'Administrateur';
 
-          const displaysRead = (isLecteurAccount || isMixedAccount) && (user.showBooksRead ?? false);
+          // Les auteurs lisent aussi : leurs lectures peuvent s'afficher.
+          const displaysRead = (isLecteurAccount || isAuteurAccount || isMixedAccount) && (user.showBooksRead ?? false);
           const displaysWritten = (isAuteurAccount || isMixedAccount) && (user.showBooksWritten ?? false);
 
           if (!displaysRead && !displaysWritten) return null;
