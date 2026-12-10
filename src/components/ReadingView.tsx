@@ -3330,6 +3330,18 @@ export default function ReadingView({
                             <div className={rep.commentBanner ? 'p-2' : ''}>
                               <LegendName userId={rep.userId} name={rep.username} baseClassName="font-bold" />
                               <p className="text-[#6B5A48] dark:text-[#B8A992]">{rep.content}</p>
+                              {/* Repondre a une reponse : meme fil, avec la mention du pseudo. */}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveReplyBox(com.id);
+                                  const tag = `@${rep.username} `;
+                                  setReplyText((prev) => ({ ...prev, [com.id]: (prev[com.id] || '').startsWith(tag) ? prev[com.id] : tag + (prev[com.id] || '') }));
+                                }}
+                                className="mt-0.5 min-h-[32px] text-[12px] font-bold text-[#7C3AED] dark:text-[#B9A2F1] hover:underline"
+                              >
+                                {t('comments.reply')}
+                              </button>
                             </div>
                           </CommentBannerFrame>
                         ))}
