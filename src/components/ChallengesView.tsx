@@ -157,6 +157,8 @@ export default function ChallengesView() {
           </div>
         </>
       )}
+      {/* Indice : disparait une fois l'onglet Secret deverrouille. */}
+      {secret && !secret.unlocked && <p className="plume-hand text-center text-[19px] leading-snug text-[#7C5CC4] dark:text-[#B9A2F1] px-4 pt-2">{t('shop.legendHint')}</p>}
     </div>
   );
 }

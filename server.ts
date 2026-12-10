@@ -7538,9 +7538,9 @@ export async function createServerInstance() {
   const secretState = async (userId: string) => {
     const [weeklyDone, me] = await Promise.all([
       prisma.challengeClaim.count({ where: { userId, challengeId: { startsWith: 'w_' } } }),
-      prisma.user.findUnique({ where: { id: userId }, select: { secretTapsAt: true } }),
+      prisma.user.findUnique({ where: { id: userId }, select: { secretTapsAt: true, shopDiscoveredAt: true } }),
     ]);
-    return { unlocked: weeklyDone >= SECRET_WEEKLY_NEEDED, tapsDone: !!me?.secretTapsAt };
+    return { unlocked: weeklyDone >= SECRET_WEEKLY_NEEDED, tapsDone: !!me?.secretTapsAt, found: !!me?.shopDiscoveredAt };
   };
   app.get('/api/secret', requireAuth, async (req: any, res) => {
     try { res.json(await secretState(req.user.id)); } catch (error) {
@@ -7560,32 +7560,18 @@ export async function createServerInstance() {
 
   app.post('/api/shop/discover', requireAuth, contentLimiter, async (req: any, res) => {
     try {
-      const r = await prisma.user.updateMany({
-        where: { id: req.user.id, shopDiscoveredAt: null },
-        data: { shopDiscoveredAt: new Date(), plumes: { increment: SHOP_DISCOVERY_BONUS } },
+      const now = new Date();
+      const found = await prisma.user.updateMany({ where: { id: req.user.id, shopDiscoveredAt: null }, data: { shopDiscoveredAt: now } });
+      // Le bonus n'est verse qu'une fois par compte, meme apres une remise a zero de l'acces.
+      const bonus = await prisma.user.updateMany({
+        where: { id: req.user.id, shopBonusAt: null },
+        data: { shopBonusAt: now, plumes: { increment: SHOP_DISCOVERY_BONUS } },
       });
       const me = await prisma.user.findUnique({ where: { id: req.user.id }, select: { plumes: true } });
-      res.json({ granted: r.count === 1, bonus: r.count === 1 ? SHOP_DISCOVERY_BONUS : 0, plumes: me?.plumes ?? 0 });
+      res.json({ first: found.count === 1, granted: bonus.count === 1, bonus: bonus.count === 1 ? SHOP_DISCOVERY_BONUS : 0, plumes: me?.plumes ?? 0 });
     } catch (error) {
       console.error('[SHOP:discover]', error);
       res.status(500).json({ error: 'Erreur lors de la decouverte de la boutique.' });
-    }
-  });
-
-  // ADMIN : comptes ayant decouvert la boutique secrete (plus recents d'abord).
-  app.get('/api/admin/shop-discoverers', requireAuth, async (req: any, res) => {
-    if (!isAdminUser(req.user)) return res.status(403).json({ error: 'Action interdite.' });
-    try {
-      const users = await prisma.user.findMany({
-        where: { shopDiscoveredAt: { not: null } },
-        orderBy: { shopDiscoveredAt: 'desc' },
-        take: 500,
-        select: { id: true, username: true, avatar: true, shopDiscoveredAt: true, plumes: true, _count: { select: { shopItems: true } } },
-      });
-      res.json({ discoverers: users.map((u) => ({ id: u.id, username: u.username, avatar: u.avatar, discoveredAt: u.shopDiscoveredAt, plumes: u.plumes, items: u._count.shopItems })) });
-    } catch (error) {
-      console.error('[ADMIN:shop-discoverers]', error);
-      res.status(500).json({ error: 'Erreur lors du chargement.' });
     }
   });
 

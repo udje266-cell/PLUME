@@ -95,6 +95,8 @@ model User {
   shopDiscoveredAt    DateTime?
   // Premier acte secret accompli (7 touches sur la version de l'appli).
   secretTapsAt        DateTime?
+  // Bonus de decouverte deja verse (n'est jamais remis a zero).
+  shopBonusAt         DateTime?
   equipped            Json?
   challengeClaims     ChallengeClaim[]
   shopItems           UserItem[]

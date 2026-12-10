@@ -18,31 +18,30 @@ import { refreshShop } from './shopStore';
 export const SHOP_OPEN_EVENT = 'plume:open-shop';
 const FOUND_EVENT = 'plume:shop-found';
 
-/** Le secret est propre a chaque compte, meme sur un telephone partage. */
-function foundKey(): string {
-  let id = '';
-  try { id = JSON.parse(localStorage.getItem('plume_current_user') || '{}')?.id || ''; } catch { id = ''; }
-  return `plume_shop_found:${id || 'anon'}`;
-}
 const TAPS_NEEDED = 7;
 const TAP_WINDOW_MS = 900;
 const LONG_PRESS_MS = 15_000;
 
 export function openSecretShop(): void {
-  let first = false;
-  try {
-    first = localStorage.getItem(foundKey()) !== '1';
-    localStorage.setItem(foundKey(), '1');
-  } catch { /* stockage indisponible */ }
-  if (first) {
-    showToast(i18n.t('misc:shop.secret.found'));
-    window.dispatchEvent(new Event(FOUND_EVENT));
-    claimDiscoveryBonus();
-  }
+  // Le serveur dit si c'est la premiere decouverte de CE compte (et verse le
+  // bonus une seule fois, meme si l'acces a ete remis a zero).
+  fetch('/api/shop/discover', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d: { first?: boolean; granted?: boolean; bonus?: number } | null) => {
+      if (d?.first) {
+        showToast(i18n.t('misc:shop.secret.found'));
+        window.dispatchEvent(new Event(FOUND_EVENT));
+      }
+      if (d?.granted) {
+        showToast(i18n.t('misc:shop.secret.bonus', { n: (d.bonus || 0).toLocaleString(i18n.language) }));
+        refreshShop();
+      }
+    })
+    .catch(() => {});
   window.dispatchEvent(new Event(SHOP_OPEN_EVENT));
 }
 
-export interface SecretState { unlocked: boolean; tapsDone: boolean }
+export interface SecretState { unlocked: boolean; tapsDone: boolean; found?: boolean }
 export const SECRET_EVENT = 'plume:secret-changed';
 
 export function fetchSecret(): Promise<SecretState | null> {
@@ -106,26 +105,15 @@ export function useSecretLongPress() {
 
 /** Le compte connecte a-t-il deja decouvert le secret ? */
 export function useShopFound(): boolean {
-  const read = () => { try { return localStorage.getItem(foundKey()) === '1'; } catch { return false; } };
-  // Relu a chaque rendu : changer de compte change aussitot la reponse.
-  const [, setTick] = useState(0);
-  const found = read();
+  // Source de verite : le serveur (acces propre a chaque compte).
+  const [found, setFound] = useState(false);
   useEffect(() => {
-    const on = () => setTick((n) => n + 1);
-    window.addEventListener(FOUND_EVENT, on);
-    return () => window.removeEventListener(FOUND_EVENT, on);
+    const refresh = () => { fetchSecret().then((st) => setFound(!!st?.found)); };
+    refresh();
+    window.addEventListener(FOUND_EVENT, refresh);
+    window.addEventListener(SECRET_EVENT, refresh);
+    return () => { window.removeEventListener(FOUND_EVENT, refresh); window.removeEventListener(SECRET_EVENT, refresh); };
   }, []);
   return found;
 }
 
-/** Bonus de 5000 Plumes a la premiere decouverte (le serveur ne le verse qu'une fois). */
-function claimDiscoveryBonus(): void {
-  fetch('/api/shop/discover', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' } })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d: { granted?: boolean; bonus?: number } | null) => {
-      if (!d?.granted) return;
-      showToast(i18n.t('misc:shop.secret.bonus', { n: (d.bonus || 0).toLocaleString(i18n.language) }));
-      refreshShop();
-    })
-    .catch(() => { /* reessaye a la prochaine decouverte sur un autre appareil */ });
-}
