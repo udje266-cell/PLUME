@@ -7564,6 +7564,11 @@ export async function createServerInstance() {
 
   app.post('/api/shop/discover', requireAuth, contentLimiter, async (req: any, res) => {
     try {
+      // Le serveur verifie lui-meme le secret : 4 defis de la semaine reussis
+      // ET le premier acte accompli (ou boutique deja trouvee). Sinon rien.
+      const st = await secretState(req.user.id);
+      const me0 = await prisma.user.findUnique({ where: { id: req.user.id }, select: { secretTapsAt: true } });
+      if (!st.found && !(st.unlocked && me0?.secretTapsAt)) return res.status(403).json({ error: 'Le marchand ne te connait pas encore.' });
       const now = new Date();
       const found = await prisma.user.updateMany({ where: { id: req.user.id, shopDiscoveredAt: null }, data: { shopDiscoveredAt: now } });
       // Le bonus n'est verse qu'une fois par compte, meme apres une remise a zero de l'acces.
