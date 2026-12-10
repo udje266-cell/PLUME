@@ -65,5 +65,99 @@
     "plumes": "{{n}} Feathers",
     "items_one": "{{n}} item",
     "items_other": "{{n}} items"
+  },
+  "mod": {
+    "title": "Moderation center",
+    "subtitle": "Every action is justified, logged and notified to the member. Private messages are only visible through the reported excerpt.",
+    "tabs": {
+      "reports": "Reports",
+      "members": "Members",
+      "appeals": "Appeals",
+      "community": "Community",
+      "audit": "Log"
+    },
+    "status": {
+      "OPEN": "To review",
+      "RESOLVED": "Resolved",
+      "DISMISSED": "Dismissed"
+    },
+    "target": {
+      "COMMENT": "Comment",
+      "REPLY": "Reply",
+      "MESSAGE": "Private message",
+      "GROUP_MESSAGE": "Group message",
+      "STORY": "Story",
+      "USER": "Profile"
+    },
+    "sanction": {
+      "WARNING": "Warn",
+      "RESTRICT_DM": "Block DMs",
+      "RESTRICT_COMMENT": "Block comments",
+      "RESTRICT_PUBLISH": "Block publishing",
+      "SUSPENSION": "Suspend",
+      "BAN": "Ban"
+    },
+    "reset": {
+      "username": "Default username",
+      "avatar": "Remove avatar",
+      "banner": "Remove banner",
+      "bio": "Clear bio"
+    },
+    "stats": {
+      "members": "Members",
+      "newMembers": "New (30 d)",
+      "stories": "Published stories",
+      "comments": "Comments (30 d)",
+      "openReports": "Open reports",
+      "reports30": "Reports (30 d)",
+      "sanctions30": "Sanctions (30 d)",
+      "openAppeals": "Open appeals"
+    },
+    "switch": {
+      "signups": "Sign-ups open",
+      "messages": "Private messages on",
+      "publishing": "Publishing on"
+    },
+    "loading": "Loading…",
+    "noReports": "No reports here.",
+    "noAppeals": "No pending appeals.",
+    "notePrompt": "Note (optional):",
+    "reasonPrompt": "Reason (required, the member will see it):",
+    "daysPrompt": "Duration in days:",
+    "removeContent": "Remove content",
+    "resolve": "Resolved",
+    "dismiss": "Dismiss",
+    "openFile": "Open file",
+    "back": "Back",
+    "memberSince": "Member since {{date}}",
+    "storiesCount": "{{n}} story(ies)",
+    "banned": "banned",
+    "sanctionsTitle": "Sanction",
+    "resetTitle": "Inappropriate profile",
+    "historyTitle": "Sanction history",
+    "none": "None.",
+    "active": "active",
+    "lift": "Lift",
+    "reportsAgainst": "Reports received ({{n}})",
+    "notesTitle": "Internal notes (hidden from the member)",
+    "addNote": "Add",
+    "searchPlaceholder": "Search a username",
+    "search": "Search",
+    "sanctionReason": "Sanction",
+    "accept": "Accept",
+    "reject": "Reject",
+    "done": "Done.",
+    "switchesTitle": "Emergency switches",
+    "switchesHint": "Use during an attack (spam, raid). Admins are never blocked.",
+    "wordsTitle": "Blocked words and links",
+    "wordsHint": "One term or domain per line. Comments and messages containing them are refused.",
+    "save": "Save",
+    "announceTitle": "Community announcement",
+    "announceTitlePh": "Title",
+    "announceBodyPh": "Announcement text",
+    "publish": "Publish",
+    "closed": "closed",
+    "close": "Close",
+    "auditHint": "Read-only log: it never contains message content."
   }
 }

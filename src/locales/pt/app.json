@@ -53,7 +53,9 @@
     "banNetwork": "Erro de conexão: não foi possível aplicar a suspensão.",
     "unbanFailed": "A reativação falhou.",
     "unbanned": "Conta reativada. O usuário pode entrar novamente.",
-    "unbanNetwork": "Erro de conexão: não foi possível aplicar a reativação."
+    "unbanNetwork": "Erro de conexão: não foi possível aplicar a reativação.",
+    "banReasonPrompt": "Motivo do banimento (o membro será avisado e poderá contestar):",
+    "removeReasonPrompt": "Motivo da remoção (o autor será avisado):"
   },
   "banner": {
     "offline": "Offline — leitura dos livros baixados disponível",

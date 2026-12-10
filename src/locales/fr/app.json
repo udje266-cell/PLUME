@@ -53,7 +53,9 @@
     "banNetwork": "Erreur de connexion : la suspension n'a pas pu être appliquée.",
     "unbanFailed": "La réactivation a échoué.",
     "unbanned": "Compte réactivé. L'utilisateur peut de nouveau se connecter.",
-    "unbanNetwork": "Erreur de connexion : la réactivation n'a pas pu être appliquée."
+    "unbanNetwork": "Erreur de connexion : la réactivation n'a pas pu être appliquée.",
+    "banReasonPrompt": "Motif du bannissement (le membre sera prévenu et pourra contester) :",
+    "removeReasonPrompt": "Motif du retrait (l'auteur sera prévenu) :"
   },
   "banner": {
     "offline": "Hors ligne — lecture des livres téléchargés disponible",

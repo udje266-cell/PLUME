@@ -208,7 +208,8 @@
     "deleteForMe": "Supprimer pour moi",
     "deleteForEveryone": "Supprimer pour tout le monde",
     "modDeleteConfirm": "Supprimer ce message pour tout le club ?",
-    "modDelete": "Supprimer (modération)"
+    "modDelete": "Supprimer (modération)",
+    "report": "Signaler"
   },
   "reactions": {
     "label": "Réactions au message",

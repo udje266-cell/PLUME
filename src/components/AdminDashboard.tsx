@@ -28,6 +28,7 @@ import { showToast } from '../utils/native';
 import { formatNumber } from '../i18n/format';
 import { labelGenre } from '../i18n/taxonomy';
 import ShopDiscoverers from './admin/ShopDiscoverers';
+import ModerationCenter from './admin/ModerationCenter';
 
 interface AdminDashboardProps {
   currentUser: User;
@@ -126,6 +127,8 @@ export default function AdminDashboard({
       </div>
 
       {/* Comptes qui ont decouvert la boutique secrete. */}
+      <ModerationCenter />
+
       <ShopDiscoverers />
 
       {/* Navigation Tabs between Moderation and Users */}

@@ -81,10 +81,13 @@ export function useAdminActions({ allUsers, fetchOrThrow, setAllUsers, currentUs
     // récits (réversible). Sans cet appel, un compte « banni » réapparaîtrait
     // au rechargement et pourrait toujours se reconnecter.
     try {
-      const res = await fetch(`/api/users/${userId}/ban`, {
+      // Bannissement = sanction motivee, journalisee et notifiee (contestable).
+      const reason = window.prompt(t('admin.banReasonPrompt')) || '';
+      if (!reason.trim()) return;
+      const res = await fetch(`/api/admin/members/${userId}/sanctions`, {
         method: 'POST',
         headers: authHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ banned: true }),
+        body: JSON.stringify({ type: 'BAN', reason }),
       });
       if (!res.ok) {
         let msg = t('admin.banFailed');
@@ -132,7 +135,11 @@ export function useAdminActions({ allUsers, fetchOrThrow, setAllUsers, currentUs
     setStories(prev => prev.filter(s => s.id !== storyId));
     setComments(prev => prev.filter(c => c.storyId !== storyId));
 
-    fetch(`/api/stories/${storyId}`, { method: 'DELETE', headers: authHeaders() })
+    // L'admin RETIRE l'histoire (masquee, reversible, l'auteur est prevenu) :
+    // il ne la detruit jamais.
+    const reason = window.prompt(t('admin.removeReasonPrompt')) || '';
+    if (!reason.trim()) { setStories(prevStories); setComments(prevComments); return; }
+    fetch(`/api/admin/content/story/${storyId}/remove`, { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ reason }) })
       .then(async (res) => {
         if (res.ok || res.status === 204) { refreshCurrentUser(); return; }
         const d = await res.json().catch(() => ({}));

@@ -13,6 +13,7 @@ import TopNav from './components/TopNav';
 import SiteFooter from './components/SiteFooter';
 import WelcomeBirthdateModal from './components/WelcomeBirthdateModal';
 import LateralMenu from './components/LateralMenu';
+import { ReportSheet, ModerationNotice, AnnouncementBanner } from './components/moderation/MemberModeration';
 // Écrans lourds chargés À LA DEMANDE (morceaux séparés, embarqués dans l'APK) :
 // l'accueil démarre sans attendre le lecteur, l'éditeur, la messagerie… Les
 // imports sont relancés en cas d'échec (WebView Android) et préchargés en
@@ -467,6 +468,7 @@ export default function App() {
               ) : (
                 /* STANDARD DIRECT VIEW SWITCHERS */
                 <>
+                  {activeTab === 'home' && <AnnouncementBanner />}
                   {activeTab === 'home' && (
                     <HomeView
                       currentUser={currentUser!}
@@ -709,6 +711,7 @@ export default function App() {
           /></Suspense>
         )}
 
+        {isAuthenticated && currentUser && <><ReportSheet /><ModerationNotice userId={currentUser.id} /></>}
         <ToastStack
           realtimeToasts={realtimeToasts}
           appToasts={appToasts}

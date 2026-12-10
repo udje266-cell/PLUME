@@ -325,5 +325,42 @@
     "tabDay": "Tag",
     "tabWeek": "Woche",
     "noneEquipped": "Keins"
+  },
+  "report": {
+    "title": "Melden",
+    "hint": "Sag uns, was nicht stimmt. Die Moderation sieht nur diesen Inhalt, nie den Rest der Unterhaltung.",
+    "details": "Details (optional)",
+    "send": "Meldung senden",
+    "cancel": "Abbrechen",
+    "sent": "Danke, deine Meldung wurde an die Moderation gesendet.",
+    "reasons": {
+      "harassment": "Belästigung",
+      "hate": "Hass oder Diskriminierung",
+      "sexual": "Sexuelle Inhalte",
+      "minors": "Gefährdung eines Minderjährigen",
+      "spam": "Spam oder Betrug",
+      "violence": "Gewalt oder Drohung",
+      "copyright": "Plagiat / Urheberrecht",
+      "other": "Sonstiges"
+    }
+  },
+  "moderation": {
+    "title": "Nachricht der Moderation",
+    "reason": "Grund",
+    "until": "Bis {{date}}",
+    "understood": "Verstanden",
+    "appeal": "Einspruch",
+    "appealPlaceholder": "Erkläre, warum du diese Entscheidung anfechtest…",
+    "sendAppeal": "Einspruch senden",
+    "appealSent": "Dein Einspruch wurde gesendet. Du erhältst eine Antwort.",
+    "closeAnnouncement": "Mitteilung schließen",
+    "types": {
+      "WARNING": "Verwarnung",
+      "RESTRICT_DM": "Private Nachrichten eingeschränkt",
+      "RESTRICT_COMMENT": "Kommentare eingeschränkt",
+      "RESTRICT_PUBLISH": "Veröffentlichung eingeschränkt",
+      "SUSPENSION": "Konto vorübergehend gesperrt",
+      "BAN": "Konto gesperrt"
+    }
   }
 }

@@ -208,7 +208,8 @@
     "deleteForMe": "Für mich löschen",
     "deleteForEveryone": "Für alle löschen",
     "modDeleteConfirm": "Diese Nachricht für den ganzen Club löschen?",
-    "modDelete": "Löschen (Moderation)"
+    "modDelete": "Löschen (Moderation)",
+    "report": "Melden"
   },
   "reactions": {
     "label": "Reaktionen auf die Nachricht",

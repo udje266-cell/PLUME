@@ -325,5 +325,42 @@
     "tabDay": "Jour",
     "tabWeek": "Semaine",
     "noneEquipped": "Aucun"
+  },
+  "report": {
+    "title": "Signaler",
+    "hint": "Dis-nous ce qui ne va pas. La modération ne verra que ce contenu, jamais le reste de la conversation.",
+    "details": "Précisions (facultatif)",
+    "send": "Envoyer le signalement",
+    "cancel": "Annuler",
+    "sent": "Merci, ton signalement a été envoyé à la modération.",
+    "reasons": {
+      "harassment": "Harcèlement",
+      "hate": "Haine ou discrimination",
+      "sexual": "Contenu sexuel",
+      "minors": "Mise en danger d'un mineur",
+      "spam": "Spam ou arnaque",
+      "violence": "Violence ou menace",
+      "copyright": "Plagiat / droit d'auteur",
+      "other": "Autre"
+    }
+  },
+  "moderation": {
+    "title": "Message de la modération",
+    "reason": "Motif",
+    "until": "Jusqu'au {{date}}",
+    "understood": "J'ai compris",
+    "appeal": "Contester",
+    "appealPlaceholder": "Explique pourquoi tu contestes cette décision…",
+    "sendAppeal": "Envoyer ma contestation",
+    "appealSent": "Ta contestation a été envoyée. Tu recevras une réponse.",
+    "closeAnnouncement": "Fermer l'annonce",
+    "types": {
+      "WARNING": "Avertissement",
+      "RESTRICT_DM": "Messages privés restreints",
+      "RESTRICT_COMMENT": "Commentaires restreints",
+      "RESTRICT_PUBLISH": "Publication restreinte",
+      "SUSPENSION": "Compte suspendu temporairement",
+      "BAN": "Compte banni"
+    }
   }
 }

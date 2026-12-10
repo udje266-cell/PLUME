@@ -4,6 +4,7 @@ import CommentAuthor from './rewards/CommentAuthor';
 import LegendName from './LegendName';
 import CommentBannerFrame from './rewards/CommentBannerFrame';
 import { escapeText, sanitizeInlineHtml, plainFromHtml, contentToParagraphs } from '../utils/chapterParagraphs';
+import { openReport } from './moderation/MemberModeration';
 import LiveReadingProgress from './LiveReadingProgress';
 import ReaderToast, { useReaderToast } from './ReaderToast';
 /**
@@ -3317,6 +3318,11 @@ export default function ReadingView({
                           {t('comments.reply')}
                         </button>
 
+                        {currentUser.id !== com.userId && (
+                          <button onClick={() => openReport('COMMENT', com.id)} className="text-[#6B5A48] dark:text-[#B8A992] hover:underline underline-offset-4 font-bold" aria-label={t('comments.report')}>
+                            {t('comments.report')}
+                          </button>
+                        )}
                         {(currentUser.id === com.userId || currentUser.id === story.authorId || currentUser.role === 'Administrateur') && (
                           <button
                             onClick={() => onDeleteComment(com.id)}

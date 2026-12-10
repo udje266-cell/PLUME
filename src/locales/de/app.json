@@ -53,7 +53,9 @@
     "banNetwork": "Verbindungsfehler: Die Sperre konnte nicht angewendet werden.",
     "unbanFailed": "Reaktivierung fehlgeschlagen.",
     "unbanned": "Konto reaktiviert. Die Person kann sich wieder anmelden.",
-    "unbanNetwork": "Verbindungsfehler: Die Reaktivierung konnte nicht angewendet werden."
+    "unbanNetwork": "Verbindungsfehler: Die Reaktivierung konnte nicht angewendet werden.",
+    "banReasonPrompt": "Grund für die Sperre (das Mitglied wird benachrichtigt und kann Einspruch erheben):",
+    "removeReasonPrompt": "Grund für die Entfernung (der Autor wird benachrichtigt):"
   },
   "banner": {
     "offline": "Offline – heruntergeladene Bücher sind lesbar",

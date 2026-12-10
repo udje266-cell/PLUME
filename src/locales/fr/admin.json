@@ -65,5 +65,99 @@
     "plumes": "{{n}} Plumes",
     "items_one": "{{n}} objet",
     "items_other": "{{n}} objets"
+  },
+  "mod": {
+    "title": "Centre de modération",
+    "subtitle": "Chaque action est motivée, journalisée et notifiée au membre. Les messages privés ne sont visibles que par l'extrait signalé.",
+    "tabs": {
+      "reports": "Signalements",
+      "members": "Membres",
+      "appeals": "Contestations",
+      "community": "Communauté",
+      "audit": "Journal"
+    },
+    "status": {
+      "OPEN": "À traiter",
+      "RESOLVED": "Résolus",
+      "DISMISSED": "Rejetés"
+    },
+    "target": {
+      "COMMENT": "Commentaire",
+      "REPLY": "Réponse",
+      "MESSAGE": "Message privé",
+      "GROUP_MESSAGE": "Message de groupe",
+      "STORY": "Histoire",
+      "USER": "Profil"
+    },
+    "sanction": {
+      "WARNING": "Avertir",
+      "RESTRICT_DM": "Bloquer les MP",
+      "RESTRICT_COMMENT": "Bloquer les commentaires",
+      "RESTRICT_PUBLISH": "Bloquer la publication",
+      "SUSPENSION": "Suspendre",
+      "BAN": "Bannir"
+    },
+    "reset": {
+      "username": "Pseudo par défaut",
+      "avatar": "Retirer l'avatar",
+      "banner": "Retirer la bannière",
+      "bio": "Vider la bio"
+    },
+    "stats": {
+      "members": "Membres",
+      "newMembers": "Nouveaux (30 j)",
+      "stories": "Histoires publiées",
+      "comments": "Commentaires (30 j)",
+      "openReports": "Signalements ouverts",
+      "reports30": "Signalements (30 j)",
+      "sanctions30": "Sanctions (30 j)",
+      "openAppeals": "Contestations ouvertes"
+    },
+    "switch": {
+      "signups": "Inscriptions ouvertes",
+      "messages": "Messages privés actifs",
+      "publishing": "Publication active"
+    },
+    "loading": "Chargement…",
+    "noReports": "Aucun signalement ici.",
+    "noAppeals": "Aucune contestation en attente.",
+    "notePrompt": "Note (facultative) :",
+    "reasonPrompt": "Motif (obligatoire, le membre le verra) :",
+    "daysPrompt": "Durée en jours :",
+    "removeContent": "Retirer le contenu",
+    "resolve": "Résolu",
+    "dismiss": "Rejeter",
+    "openFile": "Voir la fiche",
+    "back": "Retour",
+    "memberSince": "Membre depuis le {{date}}",
+    "storiesCount": "{{n}} histoire(s)",
+    "banned": "banni",
+    "sanctionsTitle": "Sanctionner",
+    "resetTitle": "Profil inapproprié",
+    "historyTitle": "Historique des sanctions",
+    "none": "Aucune.",
+    "active": "en cours",
+    "lift": "Lever",
+    "reportsAgainst": "Signalements reçus ({{n}})",
+    "notesTitle": "Notes internes (invisibles pour le membre)",
+    "addNote": "Ajouter",
+    "searchPlaceholder": "Rechercher un pseudo",
+    "search": "Rechercher",
+    "sanctionReason": "Sanction",
+    "accept": "Accepter",
+    "reject": "Refuser",
+    "done": "C'est fait.",
+    "switchesTitle": "Interrupteurs d'urgence",
+    "switchesHint": "À utiliser en cas d'attaque (spam, raid). L'admin n'est jamais bloqué.",
+    "wordsTitle": "Mots et liens interdits",
+    "wordsHint": "Un terme ou un domaine par ligne. Les commentaires et messages qui les contiennent sont refusés.",
+    "save": "Enregistrer",
+    "announceTitle": "Annonce à la communauté",
+    "announceTitlePh": "Titre",
+    "announceBodyPh": "Texte de l'annonce",
+    "publish": "Publier",
+    "closed": "fermée",
+    "close": "Fermer",
+    "auditHint": "Journal en lecture seule : il ne contient jamais le contenu des messages."
   }
 }

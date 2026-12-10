@@ -208,7 +208,8 @@
     "deleteForMe": "حذف لدي",
     "deleteForEveryone": "حذف لدى الجميع",
     "modDeleteConfirm": "حذف هذه الرسالة لدى كل أعضاء النادي؟",
-    "modDelete": "حذف (إشراف)"
+    "modDelete": "حذف (إشراف)",
+    "report": "إبلاغ"
   },
   "reactions": {
     "label": "التفاعلات مع الرسالة",

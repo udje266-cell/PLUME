@@ -1,7 +1,8 @@
 import { CHAT_REACTIONS } from '../../utils/chatContent';
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Send, Trash2, Check } from 'lucide-react';
+import { Send, Trash2, Check, Flag } from 'lucide-react';
+import { openReport } from '../moderation/MemberModeration';
 import { Message, User, ReadingGroup } from '../../types';
 import { useTranslation } from 'react-i18next';
 
@@ -49,6 +50,11 @@ export default function MessageActionsSheet({ actionMsg, setActionMsg, activeGro
             {canEdit(actionMsg) && (
               <button onClick={() => startEdit(actionMsg)} className="w-full flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-2xl hover:bg-[#F5F2FD] dark:hover:bg-white/5 text-start">
                 <Check className="w-4 h-4 text-[#7C3AED]" /><span className="text-sm font-bold">{t('actions.edit')}</span>
+              </button>
+            )}
+            {actionMsg.senderId !== currentUser.id && !actionMsg.deletedForEveryone && !String(actionMsg.id).includes('temp') && (
+              <button onClick={() => { openReport(activeGroupId ? 'GROUP_MESSAGE' : 'MESSAGE', actionMsg.id); setActionMsg(null); }} className="w-full flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-2xl hover:bg-red-500/10 text-start">
+                <Flag className="w-4 h-4 text-[#B42318]" /><span className="text-sm font-bold text-[#B42318]">{t('actions.report')}</span>
               </button>
             )}
             <button onClick={() => deleteForMe(actionMsg.id)} className="w-full flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-2xl hover:bg-[#F5F2FD] dark:hover:bg-white/5 text-start">

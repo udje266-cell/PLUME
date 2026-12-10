@@ -325,5 +325,42 @@
     "tabDay": "Día",
     "tabWeek": "Semana",
     "noneEquipped": "Ninguno"
+  },
+  "report": {
+    "title": "Denunciar",
+    "hint": "Cuéntanos qué pasa. La moderación solo verá este contenido, nunca el resto de la conversación.",
+    "details": "Detalles (opcional)",
+    "send": "Enviar denuncia",
+    "cancel": "Cancelar",
+    "sent": "Gracias, tu denuncia se ha enviado a moderación.",
+    "reasons": {
+      "harassment": "Acoso",
+      "hate": "Odio o discriminación",
+      "sexual": "Contenido sexual",
+      "minors": "Peligro para un menor",
+      "spam": "Spam o estafa",
+      "violence": "Violencia o amenaza",
+      "copyright": "Plagio / derechos de autor",
+      "other": "Otro"
+    }
+  },
+  "moderation": {
+    "title": "Mensaje de la moderación",
+    "reason": "Motivo",
+    "until": "Hasta el {{date}}",
+    "understood": "Entendido",
+    "appeal": "Recurrir",
+    "appealPlaceholder": "Explica por qué recurres esta decisión…",
+    "sendAppeal": "Enviar mi recurso",
+    "appealSent": "Tu recurso se ha enviado. Recibirás una respuesta.",
+    "closeAnnouncement": "Cerrar el anuncio",
+    "types": {
+      "WARNING": "Advertencia",
+      "RESTRICT_DM": "Mensajes privados restringidos",
+      "RESTRICT_COMMENT": "Comentarios restringidos",
+      "RESTRICT_PUBLISH": "Publicación restringida",
+      "SUSPENSION": "Cuenta suspendida temporalmente",
+      "BAN": "Cuenta expulsada"
+    }
   }
 }

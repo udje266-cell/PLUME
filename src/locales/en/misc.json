@@ -325,5 +325,42 @@
     "tabDay": "Daily",
     "tabWeek": "Weekly",
     "noneEquipped": "None"
+  },
+  "report": {
+    "title": "Report",
+    "hint": "Tell us what's wrong. Moderation only sees this content, never the rest of the conversation.",
+    "details": "Details (optional)",
+    "send": "Send report",
+    "cancel": "Cancel",
+    "sent": "Thanks, your report was sent to moderation.",
+    "reasons": {
+      "harassment": "Harassment",
+      "hate": "Hate or discrimination",
+      "sexual": "Sexual content",
+      "minors": "Endangering a minor",
+      "spam": "Spam or scam",
+      "violence": "Violence or threat",
+      "copyright": "Plagiarism / copyright",
+      "other": "Other"
+    }
+  },
+  "moderation": {
+    "title": "Message from moderation",
+    "reason": "Reason",
+    "until": "Until {{date}}",
+    "understood": "I understand",
+    "appeal": "Appeal",
+    "appealPlaceholder": "Explain why you contest this decision…",
+    "sendAppeal": "Send my appeal",
+    "appealSent": "Your appeal was sent. You will get an answer.",
+    "closeAnnouncement": "Close announcement",
+    "types": {
+      "WARNING": "Warning",
+      "RESTRICT_DM": "Private messages restricted",
+      "RESTRICT_COMMENT": "Comments restricted",
+      "RESTRICT_PUBLISH": "Publishing restricted",
+      "SUSPENSION": "Account temporarily suspended",
+      "BAN": "Account banned"
+    }
   }
 }

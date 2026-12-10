@@ -100,6 +100,8 @@ model User {
   equipped            Json?
   challengeClaims     ChallengeClaim[]
   shopItems           UserItem[]
+  sanctions           Sanction[]          @relation("SanctionTarget")
+  moderationNotes     ModerationNote[]    @relation("NoteTarget")
   // Statistiques de progression des SUCCES (UserStats) : persistees serveur pour
   // survivre au changement d'appareil / vidage de cache, et etre visibles par
   // les autres (au lieu d'etre coincees en localStorage).
@@ -185,6 +187,9 @@ model Story {
   isFlagged        Boolean @default(false)
   flagReason       String?
   featured         Boolean @default(false)
+  // Retrait par la moderation (masque, jamais detruit ; reversible).
+  removedAt        DateTime?
+  removedReason    String?
   ageRating        String  @default("ALL")
   // Mode d'organisation choisi à la création : "chapters" (liste plate, défaut,
   // = comportement historique) ou "tomes" (chapitres regroupés en volumes).
@@ -401,6 +406,8 @@ model Comment {
   commentLikes   CommentLike[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
+  // Retrait par la moderation (masque pour tous sauf la moderation).
+  removedAt      DateTime?
 
   @@index([storyId])
   @@index([chapterId])
@@ -1032,4 +1039,101 @@ model UserItem {
   createdAt DateTime @default(now())
 
   @@unique([userId, itemId])
+}
+
+// ===== Moderation =====
+/** Journal des actions d'administration (jamais de contenu de message). */
+model AdminAuditLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  action     String
+  targetType String
+  targetId   String
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([targetType, targetId])
+}
+
+/** Sanction graduee : avertissement, restriction ciblee, suspension, bannissement. */
+model Sanction {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation("SanctionTarget", fields: [userId], references: [id], onDelete: Cascade)
+  type           String
+  reason         String
+  expiresAt      DateTime?
+  liftedAt       DateTime?
+  acknowledgedAt DateTime?
+  createdBy      String
+  createdAt      DateTime  @default(now())
+  appeals        Appeal[]
+
+  @@index([userId])
+}
+
+/** Signalement d'un contenu precis (commentaire, message, histoire, profil). */
+model ContentReport {
+  id          String    @id @default(cuid())
+  reporterId  String
+  targetType  String
+  targetId    String
+  targetUserId String?
+  reason      String
+  snapshot    String?
+  status      String    @default("OPEN")
+  resolution  String?
+  resolvedBy  String?
+  resolvedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([status, createdAt])
+  @@index([targetUserId])
+}
+
+/** Contestation d'une sanction par le membre. */
+model Appeal {
+  id           String    @id @default(cuid())
+  userId       String
+  sanctionId   String
+  sanction     Sanction  @relation(fields: [sanctionId], references: [id], onDelete: Cascade)
+  text         String
+  status       String    @default("OPEN")
+  decisionNote String?
+  reviewerId   String?
+  decidedAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([status])
+}
+
+/** Note interne de moderation sur un membre (invisible pour lui). */
+model ModerationNote {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation("NoteTarget", fields: [userId], references: [id], onDelete: Cascade)
+  adminId   String
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/** Annonce affichee a toute la communaute. */
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  active    Boolean  @default(true)
+  createdBy String
+  createdAt DateTime @default(now())
+}
+
+/** Reglages d'administration (interrupteurs d'urgence, filtre de mots). */
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
 }

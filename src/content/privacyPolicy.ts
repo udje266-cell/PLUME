@@ -116,6 +116,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
     title: '5. Destinataires et sous-traitants',
     blocks: [
       { p: "Vos données publiques (pseudo, avatar, bannière, biographie, histoires publiées, commentaires, et les éléments que vos réglages rendent visibles) sont accessibles aux autres membres. Vos messages privés ne sont visibles que de leurs participants ; les administrateurs peuvent y accéder uniquement en cas de signalement ou d'obligation légale." },
+      { p: "Modération : lorsqu'un contenu est signalé, l'équipe de modération ne voit que l'extrait signalé (jamais le reste d'une conversation). Chaque décision (avertissement, restriction, suspension, retrait de contenu, bannissement) est motivée, vous est notifiée dans l'application et peut être contestée. Les actions des administrateurs sont consignées dans un journal interne, qui ne contient jamais le contenu de vos messages et est conservé au plus 12 mois. Un contenu retiré est masqué, jamais réécrit." },
       { p: "Nous faisons appel aux prestataires suivants, liés par contrat et n'agissant que sur nos instructions :" },
       { list: [
         "Render (Render Services, Inc., États-Unis) — hébergement du serveur et de l'application web, dans sa région Europe (Francfort, Allemagne).",
