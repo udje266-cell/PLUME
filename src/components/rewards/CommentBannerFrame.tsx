@@ -8,7 +8,7 @@
  */
 
 import type React from 'react';
-import { commentBannerById, IMAGE_BANNERS, NIGHT_BANNERS, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
+import { commentBannerById, IMAGE_BANNERS, NIGHT_BANNERS, NIGHT_BANNER_BOTTOM, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
 import BannerArt from './BannerArt';
 
 interface Props {
@@ -30,9 +30,9 @@ export default function CommentBannerFrame({ bannerId, className, plainClassName
     return (
       <div
         className={`${outer} relative overflow-hidden isolate border-[1.5px] border-[#C9CDE8]/25 shadow-[0_4px_18px_rgba(10,8,40,0.45)]`}
-        style={{ backgroundColor: '#5800D2', backgroundImage: `url(/cosmetics/banners/${banner.id}.webp)`, backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: 'top center' }}
+        style={{ backgroundColor: NIGHT_BANNER_BOTTOM[banner.id], backgroundImage: `url(/cosmetics/banners/${banner.id}.webp)`, backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: 'top center' }}
       >
-        <NightSky />
+        <NightSky id={banner.id} />
         <div aria-hidden className="w-full" style={{ paddingTop: 'calc(12% - 12px)' }} />
         <div className={`relative plume-banner-content ${spacing}`}>{children}</div>
       </div>
@@ -89,7 +89,8 @@ const NIGHT_STARS: Array<[number, number, number]> = [
 ];
 
 /** Scintillements + etoile filante + halo de lune poses sur le ciel. */
-export function NightSky() {
+export function NightSky({ id }: { id: string }) {
+  if (id === 'banner_candle') return <CandleLights />;
   return (
     <div aria-hidden className="absolute inset-x-0 top-0 aspect-[3/1] -z-10 pointer-events-none">
       {NIGHT_STARS.map(([x, y, d]) => (
@@ -107,7 +108,24 @@ export function PaperHeader({ id }: { id: string }) {
   return (
     <div aria-hidden className="absolute top-0 inset-x-0 -z-10 pointer-events-none" style={{ aspectRatio: `${1 / st.ratio}` }}>
       <img src={`/cosmetics/banners/${id}.webp`} alt="" draggable={false} className="absolute inset-0 w-full h-full plume-banner-img plume-ink-write" />
+      {st.petals && [0, 1, 2, 3].map((k) => <span key={k} className="plume-paper-petal" style={{ left: `${36 + k * 7}%`, animationDelay: `${-k * 1.6}s` }} />)}
       {st.plane && <img src={`/cosmetics/banners/${id}_plane.webp`} alt="" draggable={false} className="plume-paper-plane absolute plume-banner-img" />}
+    </div>
+  );
+}
+
+// Flammes de la banniere « Bougie » (positions en % de l'image 3:1).
+const CANDLE_FLAMES: Array<[number, number, number]> = [[84.4, 17.5, 0], [88.1, 23.5, 0.7], [90.65, 9.8, 1.3]];
+
+/** Flammes qui vacillent, halo chaud et volute de fumee. */
+function CandleLights() {
+  return (
+    <div aria-hidden className="absolute inset-x-0 top-0 aspect-[3/1] -z-10 pointer-events-none">
+      <span className="plume-candle-halo" style={{ left: '88%', top: '22%' }} />
+      {CANDLE_FLAMES.map(([x, y, d]) => (
+        <span key={x} className="plume-candle-flame" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-d}s` }} />
+      ))}
+      <span className="plume-candle-smoke" style={{ left: '82.5%', top: '6%' }} />
     </div>
   );
 }

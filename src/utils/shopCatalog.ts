@@ -42,6 +42,16 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'banner_pages', category: 'banner', price: 2200 },
   { id: 'name_pages', category: 'nameColor', price: 1800 },
   { id: 'pack_pages', category: 'pack', price: 5800, contents: ['frame_pages', 'banner_pages', 'name_pages'] },
+  // 4. Bougie
+  { id: 'frame_candle', category: 'frame', price: 3000 },
+  { id: 'banner_candle', category: 'banner', price: 2200 },
+  { id: 'name_candle', category: 'nameColor', price: 1800 },
+  { id: 'pack_candle', category: 'pack', price: 5800, contents: ['frame_candle', 'banner_candle', 'name_candle'] },
+  // 5. Herbier
+  { id: 'frame_herb', category: 'frame', price: 3000 },
+  { id: 'banner_herb', category: 'banner', price: 2200 },
+  { id: 'name_herb', category: 'nameColor', price: 1800 },
+  { id: 'pack_herb', category: 'pack', price: 5800, contents: ['frame_herb', 'banner_herb', 'name_herb'] },
 ];
 
 export const SHOP_ITEM_BY_ID = new Map(SHOP_ITEMS.map((i) => [i.id, i]));

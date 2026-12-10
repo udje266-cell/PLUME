@@ -453,7 +453,9 @@
         "banner_fox": "Renard rêveur",
         "banner_ink": "Encre & Plume",
         "banner_moon": "Clair de Lune",
-        "banner_pages": "Pages volantes"
+        "banner_pages": "Pages volantes",
+        "banner_candle": "Bougie",
+        "banner_herb": "Herbier"
       },
       "needShop": "Disponible dans la boutique"
     }

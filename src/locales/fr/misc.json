@@ -249,7 +249,15 @@
       "frame_pages": "Pages volantes",
       "banner_pages": "Pages volantes",
       "name_pages": "Pages volantes",
-      "pack_pages": "Pack Pages volantes"
+      "pack_pages": "Pack Pages volantes",
+      "frame_candle": "Bougie",
+      "banner_candle": "Bougie",
+      "name_candle": "Bougie",
+      "pack_candle": "Pack Bougie",
+      "frame_herb": "Herbier",
+      "banner_herb": "Herbier",
+      "name_herb": "Herbier",
+      "pack_herb": "Pack Herbier"
     },
     "secret": {
       "w1": "Encore un geste…",

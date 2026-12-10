@@ -37,6 +37,8 @@ export const COMMENT_BANNERS: CommentBannerDef[] = [
   { id: 'banner_ink', unlock: 'shop' },
   { id: 'banner_moon', unlock: 'shop' },
   { id: 'banner_pages', unlock: 'shop' },
+  { id: 'banner_candle', unlock: 'shop' },
+  { id: 'banner_herb', unlock: 'shop' },
   { id: 'banner_library', unlock: 'shop' },
   { id: 'banner_dragon', unlock: 'shop' },
   { id: 'banner_cat', unlock: 'shop' },
@@ -100,11 +102,14 @@ export function takeNewBanners(
 /** Bannieres ILLUSTREES (image 4:1 en en-tete du commentaire, public/cosmetics/banners). */
 /** Bannieres sur papier clair : trait qui s'ecrit en tete, texte a l'encre. */
 /** Bannieres de nuit : ciel plein cadre, etoiles qui scintillent, etoile filante. */
-export const NIGHT_BANNERS = new Set(['banner_moon']);
-export const PAPER_BANNERS = new Set(['banner_ink', 'banner_pages']);
+export const NIGHT_BANNERS = new Set(['banner_moon', 'banner_candle']);
+/** Couleur du bas de l'image (prolonge le ciel sous le texte). */
+export const NIGHT_BANNER_BOTTOM: Record<string, string> = { banner_moon: '#5800D2', banner_candle: '#2F0F04' };
+export const PAPER_BANNERS = new Set(['banner_ink', 'banner_pages', 'banner_herb']);
 /** Reglages des bannieres papier : fond, proportions du bandeau, avion. */
-export const PAPER_BANNER_STYLE: Record<string, { paper: string; ratio: number; plane?: boolean }> = {
+export const PAPER_BANNER_STYLE: Record<string, { paper: string; ratio: number; plane?: boolean; petals?: boolean }> = {
   banner_ink: { paper: '#FCECD7 url(/cosmetics/banners/banner_ink_paper.webp) center / cover', ratio: 260 / 1200 },
   banner_pages: { paper: '#FEF8F1', ratio: 110 / 1200, plane: true },
+  banner_herb: { paper: '#FDF6EB', ratio: 149 / 1200, petals: true },
 };
 export const IMAGE_BANNERS = new Set(['banner_owl', 'banner_library', 'banner_dragon', 'banner_cat', 'banner_fox']);

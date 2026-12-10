@@ -453,7 +453,9 @@
         "banner_fox": "Zorro soñador",
         "banner_ink": "Tinta y Pluma",
         "banner_moon": "Claro de Luna",
-        "banner_pages": "Páginas al viento"
+        "banner_pages": "Páginas al viento",
+        "banner_candle": "Vela",
+        "banner_herb": "Herbario"
       },
       "needShop": "Disponible en la tienda"
     }

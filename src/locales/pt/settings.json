@@ -453,7 +453,9 @@
         "banner_fox": "Raposa sonhadora",
         "banner_ink": "Tinta e Pena",
         "banner_moon": "Luar",
-        "banner_pages": "Páginas ao vento"
+        "banner_pages": "Páginas ao vento",
+        "banner_candle": "Vela",
+        "banner_herb": "Herbário"
       },
       "needShop": "Disponível na loja"
     }

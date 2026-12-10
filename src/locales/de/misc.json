@@ -249,7 +249,15 @@
       "frame_pages": "Fliegende Seiten",
       "banner_pages": "Fliegende Seiten",
       "name_pages": "Fliegende Seiten",
-      "pack_pages": "Paket Fliegende Seiten"
+      "pack_pages": "Paket Fliegende Seiten",
+      "frame_candle": "Kerzenschein",
+      "banner_candle": "Kerzenschein",
+      "name_candle": "Kerzenschein",
+      "pack_candle": "Paket Kerzenschein",
+      "frame_herb": "Herbarium",
+      "banner_herb": "Herbarium",
+      "name_herb": "Herbarium",
+      "pack_herb": "Paket Herbarium"
     },
     "secret": {
       "w1": "Noch einmal…",

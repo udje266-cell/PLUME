@@ -453,7 +453,9 @@
         "banner_fox": "Träumender Fuchs",
         "banner_ink": "Tinte & Feder",
         "banner_moon": "Mondschein",
-        "banner_pages": "Fliegende Seiten"
+        "banner_pages": "Fliegende Seiten",
+        "banner_candle": "Kerzenschein",
+        "banner_herb": "Herbarium"
       },
       "needShop": "Im Shop erhältlich"
     }

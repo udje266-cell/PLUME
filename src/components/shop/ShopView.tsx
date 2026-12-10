@@ -20,7 +20,7 @@ import { setCachedCosmetics } from '../../utils/legendFlair';
 import { READER_THEMES } from '../../utils/readerPrefs';
 import { AvatarFrame, NAME_COLOR_CLASS, framePhotoScale } from './CosmeticArt';
 import BannerArt from '../rewards/BannerArt';
-import { IMAGE_BANNERS, NIGHT_BANNERS, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
+import { IMAGE_BANNERS, NIGHT_BANNERS, NIGHT_BANNER_BOTTOM, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
 import { NightSky, PaperHeader } from '../rewards/CommentBannerFrame';
 import i18n from '../../i18n';
 
@@ -71,8 +71,8 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
     case 'frame': return avatar(item.id);
     case 'banner':
       if (NIGHT_BANNERS.has(item.id)) return (
-        <div className="absolute inset-0 isolate overflow-hidden" style={{ backgroundImage: `url(/cosmetics/banners/${item.id}.webp)`, backgroundSize: 'cover', backgroundPosition: 'top center' }}>
-          <NightSky />
+        <div className="absolute inset-0 isolate overflow-hidden" style={{ backgroundColor: NIGHT_BANNER_BOTTOM[item.id], backgroundImage: `url(/cosmetics/banners/${item.id}.webp)`, backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: 'top center' }}>
+          <NightSky id={item.id} />
         </div>
       );
       if (PAPER_BANNERS.has(item.id)) return (

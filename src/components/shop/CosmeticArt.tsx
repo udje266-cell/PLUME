@@ -40,6 +40,8 @@ export const NAME_COLOR_CLASS: Record<string, string> = {
   name_ink: 'plume-name-ink',
   name_moon: 'plume-name-moon',
   name_pages: 'plume-name-pages',
+  name_candle: 'plume-name-candle',
+  name_herb: 'plume-name-herb',
   name_owl: 'plume-name-owl',
   name_library: 'plume-name-library',
   name_dragon: 'plume-name-dragon',
@@ -56,14 +58,14 @@ export const NAME_COLOR_CLASS: Record<string, string> = {
 };
 
 
-type FxSpot = { t: 'glow' | 'book' | 'zzz' | 'spark'; x: number; y: number; s?: number };
+type FxSpot = { t: 'glow' | 'book' | 'zzz' | 'spark' | 'petal'; x: number; y: number; s?: number };
 /** Morceau de l'illustration decoupe puis anime (queue, personnage qui glisse...). */
 interface MovingPart {
   /** Polygone en % de l'image. */
   poly: string;
   /** Point de pivot (% de l'image). */
   origin: string;
-  anim: 'wag' | 'quill' | 'drip' | 'twinkle' | 'flutter';
+  anim: 'wag' | 'quill' | 'drip' | 'twinkle' | 'flutter' | 'flicker' | 'leaf' | 'sprig';
   /** Garde le dessin de base dessous (le morceau ne fait que grandir/briller). */
   overlay?: boolean;
 }
@@ -122,6 +124,15 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
     { poly: '82.5% 23%, 96.5% 23%, 96.5% 34%, 82.5% 34%', origin: '89% 28%', anim: 'flutter' },
     { poly: '83% 38%, 96.5% 38%, 96.5% 48.5%, 83% 48.5%', origin: '90% 43%', anim: 'flutter' },
   ] },
+  // Bougie : flamme qui vacille, halo qui respire, reflet sur le laiton.
+  frame_candle: { cx: 0.49, cy: 0.51, r: 0.403, shine: true, fx: [{ t: 'glow', x: 0.497, y: 0.77, s: 0.26 }], parts: [
+    { poly: '46.5% 74%, 52.5% 74%, 52.5% 82.5%, 46.5% 82.5%', origin: '49.6% 82%', anim: 'flicker', overlay: true },
+  ] },
+  // Herbier : feuille et brin fleuri qui bougent au vent, petales qui tombent.
+  frame_herb: { cx: 0.492, cy: 0.512, r: 0.382, fx: [{ t: 'petal', x: 0.2, y: 0.72 }], parts: [
+    { poly: '75.5% 15%, 88% 15%, 88% 25%, 75.5% 25%', origin: '76.5% 24%', anim: 'leaf' },
+    { poly: '3% 56%, 38% 56%, 38% 91%, 3% 91%', origin: '21% 89%', anim: 'sprig' },
+  ] },
   // Encre & Plume : anneau a l'encre au trait fin, plume qui se balance sur sa
   // pointe, gouttes d'encre qui perlent, reflet dore sur les rubans.
   frame_ink: { cx: 0.495, cy: 0.508, r: 0.40, fx: [], shine: true, parts: [
@@ -147,6 +158,11 @@ function FxLayer({ fx }: { fx: FxSpot[] }) {
       {fx.map((f, i) => {
         const pos: React.CSSProperties = { left: `${f.x * 100}%`, top: `${f.y * 100}%`, animationDelay: `${-i * 0.37}s` };
         if (f.t === 'glow') return <span key={i} className="plume-dfx-glow" style={{ ...pos, width: `${(f.s || 0.1) * 100}%`, height: `${(f.s || 0.1) * 100}%` }} />;
+        if (f.t === 'petal') return (
+          <span key={i} className="plume-dfx-petals" style={pos}>
+            {[0, 1, 2].map((k) => <i key={k} style={{ animationDelay: `${-k * 2.1}s`, left: `${k * 6 - 6}px` }} />)}
+          </span>
+        );
         if (f.t === 'spark') return <span key={i} className="plume-dfx-spark" style={pos}>✦</span>;
         if (f.t === 'zzz') return (
           <span key={i} className="plume-dfx-zzz" style={pos}>

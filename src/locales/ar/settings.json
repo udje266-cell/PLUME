@@ -453,7 +453,9 @@
         "banner_fox": "الثعلب الحالم",
         "banner_ink": "الحبر والريشة",
         "banner_moon": "ضوء القمر",
-        "banner_pages": "صفحات طائرة"
+        "banner_pages": "صفحات طائرة",
+        "banner_candle": "شمعة",
+        "banner_herb": "معشبة"
       },
       "needShop": "متاحة في المتجر"
     }

@@ -502,8 +502,41 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 .plume-paper-plane { left: 86.3%; top: 6%; width: 7.1%; animation: plume-paper-plane 10s ease-in-out infinite; }
 @keyframes plume-paper-plane { 0%, 30% { transform: translate(0, 0) rotate(0); opacity: 1; } 45% { transform: translate(40%, -35%) rotate(-8deg); } 58% { transform: translate(180%, -90%) rotate(-14deg); opacity: 0; } 59%, 82% { transform: translate(-260%, 40%) rotate(0); opacity: 0; } 92%, 100% { transform: translate(0, 0) rotate(0); opacity: 1; } }
 /* Pseudo Pages volantes : encre sepia de machine a ecrire, lettres qui se posent. */
-.plume-name-pages { font-family: 'Courier Prime', 'Courier New', ui-monospace, monospace !important; font-weight: 700; letter-spacing: .01em; background-image: linear-gradient(90deg, #5B3A1E 0%, #7C3AED 50%, #5B3A1E 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: plume-name-pages 6s ease-in-out infinite; }
+.plume-name-pages { font-family: 'Special Elite', 'Courier New', ui-monospace, monospace !important; font-weight: 400; letter-spacing: .01em; background-image: linear-gradient(90deg, #5B3A1E 0%, #7C3AED 50%, #5B3A1E 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: plume-name-pages 6s ease-in-out infinite; }
 .dark .plume-name-pages { background-image: linear-gradient(90deg, #E9D8C0 0%, #C4B5FD 50%, #E9D8C0 100%); }
 .plume-banner-paper .plume-name-pages { background-image: linear-gradient(90deg, #5B3A1E 0%, #7C3AED 50%, #5B3A1E 100%) !important; }
 @keyframes plume-name-pages { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .plume-dpart-flutter, .plume-paper-plane, .plume-name-pages { animation: none; } }
+
+/* Bougie : flamme du cadre qui vacille. */
+.plume-dpart-flicker { animation: plume-dpart-flicker 1.6s ease-in-out infinite; }
+@keyframes plume-dpart-flicker { 0%, 100% { transform: scale(1, 1) skewX(0); filter: brightness(1); } 25% { transform: scale(1.04, 1.1) skewX(-3deg); filter: brightness(1.15); } 50% { transform: scale(1.02, 1.03) skewX(2deg); } 75% { transform: scale(1.05, 1.12) skewX(-1deg); filter: brightness(1.2); } }
+/* Banniere Bougie : flammes, halo, fumee. */
+.plume-candle-flame { position: absolute; width: 2.2%; aspect-ratio: 1 / 1.6; transform: translate(-50%, -50%); border-radius: 50% 50% 45% 45%; background: radial-gradient(ellipse at 50% 70%, rgba(255, 250, 220, .95) 0 20%, rgba(255, 190, 80, .7) 45%, transparent 72%); mix-blend-mode: screen; animation: plume-candle-flame 1.4s ease-in-out infinite; }
+@keyframes plume-candle-flame { 0%, 100% { transform: translate(-50%, -50%) scale(1, 1); opacity: .85; } 30% { transform: translate(-52%, -54%) scale(.92, 1.15); opacity: 1; } 60% { transform: translate(-48%, -51%) scale(1.06, .96); opacity: .9; } }
+.plume-candle-halo { position: absolute; width: 30%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 160, 60, .28) 0%, rgba(255, 140, 40, .1) 40%, transparent 68%); animation: plume-candle-halo 3.2s ease-in-out infinite; }
+@keyframes plume-candle-halo { 0%, 100% { opacity: .6; transform: translate(-50%, -50%) scale(.95); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } }
+.plume-candle-smoke { position: absolute; width: 5%; aspect-ratio: 1 / 2; border-radius: 50%; background: radial-gradient(ellipse, rgba(200, 170, 150, .22), transparent 70%); filter: blur(3px); animation: plume-candle-smoke 6s ease-out infinite; }
+@keyframes plume-candle-smoke { 0% { transform: translate(0, 30%) scale(.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(-40%, -60%) scale(1.3); opacity: 0; } }
+/* Herbier : feuille et brin au vent, petales qui tombent. */
+.plume-dpart-leaf { animation: plume-dpart-leaf 4s ease-in-out infinite; }
+@keyframes plume-dpart-leaf { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+.plume-dpart-sprig { animation: plume-dpart-sprig 5s ease-in-out infinite; }
+@keyframes plume-dpart-sprig { 0%, 100% { transform: rotate(-1.8deg); } 50% { transform: rotate(2deg); } }
+.plume-dfx-petals { width: 0; height: 0; }
+.plume-dfx-petals i { position: absolute; width: 7px; height: 4.5px; border-radius: 60% 10%; background: #B79AE6; opacity: 0; animation: plume-dfx-petal 6.3s ease-in infinite; }
+@keyframes plume-dfx-petal { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 12% { opacity: .95; } 100% { opacity: 0; transform: translate(26px, 60px) rotate(260deg); } }
+.plume-paper-petal { position: absolute; top: 40%; width: 1.4%; aspect-ratio: 1.6; border-radius: 60% 10%; background: #C9A9EE; opacity: 0; animation: plume-paper-petal 6.4s ease-in infinite; }
+@keyframes plume-paper-petal { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 15% { opacity: .9; } 100% { opacity: 0; transform: translate(380%, 260%) rotate(300deg); } }
+/* Pseudo Bougie : flamme ambre qui vacille. */
+.plume-name-candle { font-family: 'Cinzel Decorative', Georgia, serif !important; font-weight: 700; font-size: .95em; background-image: linear-gradient(180deg, #FFE7A3 0%, #F59E0B 45%, #B45309 100%); -webkit-background-clip: text; background-clip: text; color: transparent !important; filter: drop-shadow(0 0 3px rgba(245, 158, 11, .45)); animation: plume-name-candle 2.4s ease-in-out infinite; }
+:root:not(.dark) .plume-name-candle { background-image: linear-gradient(180deg, #D97706 0%, #B45309 55%, #7C2D12 100%); }
+@keyframes plume-name-candle { 0%, 100% { filter: drop-shadow(0 0 2px rgba(245, 158, 11, .35)); } 40% { filter: drop-shadow(0 0 6px rgba(251, 191, 36, .7)); } 70% { filter: drop-shadow(0 0 3px rgba(245, 158, 11, .45)); } }
+/* Pseudo Herbier : vert sauge vers lavande, ecriture a la main. */
+.plume-name-herb { font-family: 'Caveat', cursive !important; font-weight: 700; font-size: 1.2em; background-image: linear-gradient(90deg, #5F7F4A 0%, #8FAE72 35%, #A78BDA 65%, #7C5CC4 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: plume-name-herb 7s ease-in-out infinite; }
+.dark .plume-name-herb { background-image: linear-gradient(90deg, #A9C98F 0%, #C8DDB5 35%, #CDB8F2 65%, #B39BEA 100%); }
+.plume-banner-paper .plume-name-herb { background-image: linear-gradient(90deg, #5F7F4A 0%, #8FAE72 35%, #A78BDA 65%, #7C5CC4 100%) !important; }
+.plume-banner-paper .plume-name-candle { background-image: linear-gradient(180deg, #D97706 0%, #B45309 55%, #7C2D12 100%) !important; }
+.plume-banner-content .plume-name-candle, .plume-banner-content .plume-name-herb { color: transparent !important; text-shadow: none; }
+@keyframes plume-name-herb { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .plume-dpart-flicker, .plume-candle-flame, .plume-candle-halo, .plume-candle-smoke, .plume-dpart-leaf, .plume-dpart-sprig, .plume-dfx-petals i, .plume-paper-petal, .plume-name-candle, .plume-name-herb { animation: none; } .plume-candle-smoke, .plume-dfx-petals, .plume-paper-petal { display: none; } }

@@ -249,7 +249,15 @@
       "frame_pages": "Flying Pages",
       "banner_pages": "Flying Pages",
       "name_pages": "Flying Pages",
-      "pack_pages": "Flying Pages bundle"
+      "pack_pages": "Flying Pages bundle",
+      "frame_candle": "Candlelight",
+      "banner_candle": "Candlelight",
+      "name_candle": "Candlelight",
+      "pack_candle": "Candlelight bundle",
+      "frame_herb": "Herbarium",
+      "banner_herb": "Herbarium",
+      "name_herb": "Herbarium",
+      "pack_herb": "Herbarium bundle"
     },
     "secret": {
       "w1": "One more…",

@@ -249,7 +249,15 @@
       "frame_pages": "صفحات طائرة",
       "banner_pages": "صفحات طائرة",
       "name_pages": "صفحات طائرة",
-      "pack_pages": "حزمة الصفحات الطائرة"
+      "pack_pages": "حزمة الصفحات الطائرة",
+      "frame_candle": "شمعة",
+      "banner_candle": "شمعة",
+      "name_candle": "شمعة",
+      "pack_candle": "حزمة الشمعة",
+      "frame_herb": "معشبة",
+      "banner_herb": "معشبة",
+      "name_herb": "معشبة",
+      "pack_herb": "حزمة المعشبة"
     },
     "secret": {
       "w1": "لمسة أخرى…",

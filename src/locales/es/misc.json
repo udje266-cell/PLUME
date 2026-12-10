@@ -249,7 +249,15 @@
       "frame_pages": "Páginas al viento",
       "banner_pages": "Páginas al viento",
       "name_pages": "Páginas al viento",
-      "pack_pages": "Pack Páginas al viento"
+      "pack_pages": "Pack Páginas al viento",
+      "frame_candle": "Vela",
+      "banner_candle": "Vela",
+      "name_candle": "Vela",
+      "pack_candle": "Pack Vela",
+      "frame_herb": "Herbario",
+      "banner_herb": "Herbario",
+      "name_herb": "Herbario",
+      "pack_herb": "Pack Herbario"
     },
     "secret": {
       "w1": "Un gesto más…",
