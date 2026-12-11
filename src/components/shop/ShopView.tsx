@@ -250,7 +250,26 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
                 <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={`shrink-0 min-h-[44px] px-4 rounded-full text-[14px] font-bold border-[1.5px] ${cat === c ? 'bg-[#7C3AED] border-[#7C3AED] text-white' : 'bg-white dark:bg-[#1E1814] border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA]'}`}>{t(`shop.cats.${c}`)}</button>
               ))}
             </div>
-            {list.length ? (
+            {list.length && cat === 'mine' ? (
+              // Mes articles : ranges par categorie, l'article equipe en tete.
+              <div className="space-y-6">
+                {(['frame', 'banner', 'nameColor', 'readerTheme'] as const).map((c) => {
+                  const group = list
+                    .filter((i) => i.category === c)
+                    .sort((a, b) => Number(shop?.equipped?.[c] === b.id) - Number(shop?.equipped?.[c] === a.id));
+                  if (!group.length) return null;
+                  return (
+                    <section key={c} aria-label={t(`shop.cats.${c}`)}>
+                      <h3 className="mb-2 flex items-baseline gap-2 font-serif text-[20px] font-bold text-[#241A14] dark:text-[#F1E8DA]">
+                        {t(`shop.cats.${c}`)}
+                        <span className="text-[13px] font-sans font-bold text-[#7C3AED] dark:text-[#B9A2F1]">{fmt(group.length)}</span>
+                      </h3>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{group.map(itemCard)}</div>
+                    </section>
+                  );
+                })}
+              </div>
+            ) : list.length ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{list.map(itemCard)}</div>
             ) : (
               <p className="text-center text-[14px] text-[#6B5A48] dark:text-[#B8A992] py-10">{cat === 'mine' ? t('shop.noneOwned') : t('shop.empty')}</p>
