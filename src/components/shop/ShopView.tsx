@@ -31,6 +31,19 @@ import { SHOP_OPEN_EVENT as SHOP_EVENT } from '../../utils/shopSecret';
 
 const fmt = (n: number) => n.toLocaleString(i18n.language);
 
+/** Photo de profil du compte connecte, pour les apercus de cadre. */
+function previewAvatar(): string {
+  try { return JSON.parse(localStorage.getItem('plume_current_user') || '{}')?.avatar || ''; } catch { return ''; }
+}
+
+/** Rond de profil de l'apercu : la vraie photo, sinon l'initiale. */
+function PreviewPhoto({ initial }: { initial: string }) {
+  const [broken, setBroken] = useState(false);
+  const src = previewAvatar();
+  if (src && !broken) return <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="w-full h-full rounded-full object-cover" />;
+  return <>{initial}</>;
+}
+
 /** Pseudo du compte connecte, pour les apercus (au lieu d'un nom fictif). */
 function previewName(): string {
   try { return JSON.parse(localStorage.getItem('plume_current_user') || '{}')?.username || 'PLUME'; } catch { return 'PLUME'; }
@@ -54,7 +67,7 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
         className="absolute inset-0 rounded-full bg-gradient-to-br from-[#C4B5FD] to-[#7C3AED] text-white font-serif font-bold flex items-center justify-center"
         style={{ transform: `scale(${framePhotoScale(frame)})` }}
       >
-        {initial}
+        <PreviewPhoto initial={initial} />
       </div>
       <AvatarFrame frame={frame} />
     </div>
@@ -114,7 +127,7 @@ function LivePreview({ item, focus, initial }: { item: ShopItem; focus: ShopItem
     <div className="rounded-[18px] bg-[#F5F2FD] dark:bg-[#221A2E] p-4 space-y-3" aria-label={t('shop.preview')}>
       <div className="flex items-center gap-4">
         <div className="relative w-20 h-20 shrink-0">
-          <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#C4B5FD] to-[#7C3AED] text-white font-serif font-bold text-2xl flex items-center justify-center" style={{ transform: `scale(${framePhotoScale(frame)})` }}>{initial}</div>
+          <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#C4B5FD] to-[#7C3AED] text-white font-serif font-bold text-2xl flex items-center justify-center" style={{ transform: `scale(${framePhotoScale(frame)})` }}><PreviewPhoto initial={initial} /></div>
           <AvatarFrame frame={frame} />
         </div>
         <div className="min-w-0">
