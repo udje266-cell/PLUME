@@ -21,6 +21,7 @@ import { useAndroidBack } from '../utils/backButton';
 import { authHeaders } from '../utils/auth';
 import { loadFeatures, useFeatures } from '../utils/features';
 import { plainFromHtml } from '../utils/chapterParagraphs';
+import { rebuildFormattedParagraphs } from '../utils/formattedSplit';
 import { sanitizeStoredHtml, CHAPTER_IMAGE_URL } from '../utils/htmlSanitize';
 import { uploadImageToCloudinary } from '../utils/uploadImage';
 import { showToast } from '../utils/native';
@@ -839,8 +840,11 @@ export default function ImmersiveEditor({
 
   const applyAIParagraphs = () => {
     if (!aiParas.length || !editorRef.current) { setAiOpen(false); return; }
-    if (!confirmFormattingLoss()) return;
-    const html = paragraphsToEditorHtml(aiParas);
+    // Le decoupage ne fait que deplacer les retours a la ligne : on reprend la
+    // mise en forme d'origine (gras, italique, souligne, barre) mot pour mot.
+    const kept = rebuildFormattedParagraphs(editorRef.current, aiParas);
+    if (!kept && !confirmFormattingLoss()) return;
+    const html = kept ? kept.map((p) => `<div>${p}</div>`).join('<div><br></div>') : paragraphsToEditorHtml(aiParas);
     editorRef.current.innerHTML = html;
     contentRef.current = html;
     setWordCount(countWords(plainTextOf(html)));
