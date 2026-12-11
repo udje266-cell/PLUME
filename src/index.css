@@ -632,3 +632,7 @@ html, body { touch-action: manipulation; }
 .plume-name-merchant::after { content: ' ⚿'; font-family: system-ui, sans-serif; font-size: .75em; }
 .plume-banner-content .plume-name-merchant, .plume-banner-paper .plume-name-merchant { color: transparent !important; text-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .plume-dpart-lantern, .plume-dpart-glint, .plume-name-merchant { animation: none; } }
+
+/* Import Word : alignement d'origine conserve dans l'editeur. */
+.plume-editor .plume-center { text-align: center; }
+.plume-editor .plume-right { text-align: right; }

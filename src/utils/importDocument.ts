@@ -50,8 +50,26 @@ export async function fileToHtml(file: File): Promise<string> {
     const arrayBuffer = await file.arrayBuffer();
     // Chargement à la demande : mammoth n'est téléchargé qu'ici.
     const mammoth = (await import('mammoth')).default;
-    const result = await mammoth.convertToHtml({ arrayBuffer });
-    const html = (result.value || '').trim();
+    // Fidelite au document Word : souligne, barre, paragraphes vides (sauts de
+    // ligne) et alignement centre/droite sont conserves tels quels.
+    const result = await mammoth.convertToHtml({ arrayBuffer }, {
+      ignoreEmptyParagraphs: false,
+      styleMap: [
+        'u => u',
+        'strike => s',
+        "p[style-name='PlumeCenter'] => p.plume-center:fresh",
+        "p[style-name='PlumeRight'] => p.plume-right:fresh",
+      ],
+      transformDocument: (mammoth as any).transforms.paragraph((p: any) => {
+        // Les titres gardent leur style ; seuls les paragraphes ordinaires recoivent l'alignement.
+        if (p.styleName && !/^normal$/i.test(p.styleName)) return p;
+        if (p.alignment === 'center') return { ...p, styleId: 'PlumeCenter', styleName: 'PlumeCenter' };
+        if (p.alignment === 'right') return { ...p, styleId: 'PlumeRight', styleName: 'PlumeRight' };
+        return p;
+      }),
+    } as any);
+    // Paragraphe vide -> ligne vide visible dans l'editeur.
+    const html = (result.value || '').replace(/<p( class="[^"]*")?><\/p>/g, '<p$1><br></p>').trim();
     if (!html) throw new Error(i18n.t('errors:import.emptyWord'));
     return html;
   }

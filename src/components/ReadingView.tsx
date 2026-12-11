@@ -2769,7 +2769,8 @@ export default function ReadingView({
                   data-paragraph-index={pIdx}
                   onClick={() => handleParagraphSelect(pIdx)}
                   style={{
-                    marginBottom: `${PARA_GAP_EM[prefs.paraSpacing]}em`,
+                    // Lignes vides du document d'origine : espace en plus, sans paragraphe fantome.
+                    marginBottom: `${PARA_GAP_EM[prefs.paraSpacing] + (para.gapAfter || 0) * 1.4}em`,
                     paddingRight: 30,
                     ...(ann?.color ? { backgroundColor: `${ann.color}2e`, boxShadow: `inset 3px 0 0 ${ann.color}`, paddingLeft: 8, borderRadius: 6 } : {}),
                     ...(isSpeaking && isPFocus ? { backgroundColor: `${T.accent}1f`, borderRadius: 6 } : {}),
@@ -2884,7 +2885,8 @@ export default function ReadingView({
                     <img src={para.image} alt="" loading="lazy" className="plume-chapter-img" />
                   ) : (
                     <p
-                      className={`whitespace-pre-wrap break-words${pIdx === 0 ? ' plume-dropcap' : ''}`}
+                      style={para.align ? { textAlign: para.align } : undefined}
+                      className={`whitespace-pre-wrap break-words${pIdx === 0 && !para.align ? ' plume-dropcap' : ''}`}
                       dangerouslySetInnerHTML={{ __html: para.html }}
                     />
                   )}
