@@ -1,3 +1,4 @@
+import { consumeDetailIntent } from '../utils/detailIntent';
 import type { TFunction } from 'i18next';
 import { readLikeMap, STORY_VIEWERS_STORAGE_KEY, mergeLikeIds, realIds, saveLikeMap } from './userStorage';
 import { Story, type User } from '../types';
@@ -113,6 +114,12 @@ export function useStoryViewing({ stories, selectedStoryForReading, currentUser,
     const freshStory = stories.find((s) => s.id === story.id) || story;
     const viewedStory = handleRecordStoryView(freshStory.id) || freshStory;
 
+    // Appui long sur le livre : toujours la fiche de lecture.
+    if (!opts?.force && consumeDetailIntent()) {
+      setSelectedStoryForDetail(viewedStory);
+      setSelectedStoryForReading(null);
+      return;
+    }
     if (!opts?.force) {
       const prog = getBookProgress(currentUser?.id, viewedStory.id);
       const alreadyStarted = !!prog && ((prog.chapterIndex || 0) > 0 || (prog.percent || 0) > 0);

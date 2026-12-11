@@ -13,6 +13,7 @@ import TopNav from './components/TopNav';
 import SiteFooter from './components/SiteFooter';
 import WelcomeBirthdateModal from './components/WelcomeBirthdateModal';
 import LateralMenu from './components/LateralMenu';
+import { installStoryLongPress } from './utils/detailIntent';
 import { ReportSheet, ModerationNotice, AnnouncementBanner } from './components/moderation/MemberModeration';
 // Écrans lourds chargés À LA DEMANDE (morceaux séparés, embarqués dans l'APK) :
 // l'accueil démarre sans attendre le lecteur, l'éditeur, la messagerie… Les
@@ -91,6 +92,8 @@ import { useProfileActions } from './app/useProfileActions';
 
 export default function App() {
   const { t } = useTranslation('app');
+  // Appui long sur un livre -> sa fiche de lecture.
+  useEffect(() => installStoryLongPress(), []);
 
   const { unlockedToasts, setUnlockedToasts, appToasts, setAppToasts } = useAppToasts();
 

@@ -31,6 +31,11 @@ import { SHOP_OPEN_EVENT as SHOP_EVENT } from '../../utils/shopSecret';
 
 const fmt = (n: number) => n.toLocaleString(i18n.language);
 
+/** Pseudo du compte connecte, pour les apercus (au lieu d'un nom fictif). */
+function previewName(): string {
+  try { return JSON.parse(localStorage.getItem('plume_current_user') || '{}')?.username || 'PLUME'; } catch { return 'PLUME'; }
+}
+
 
 function timeLeft(iso: string, t: (k: string, o?: Record<string, unknown>) => string): string {
   const ms = Math.max(0, new Date(iso).getTime() - Date.now());
@@ -70,7 +75,7 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
       if (IMAGE_BANNERS.has(item.id)) return <img src={`/cosmetics/banners/${item.id}.webp`} alt="" className="absolute inset-0 w-full h-full object-cover plume-banner-img" />;
       return <div className="absolute inset-0 isolate overflow-hidden"><BannerArt id={item.id} /></div>;
     case 'nameColor':
-      return <span className={`font-serif font-extrabold ${large ? 'text-4xl' : 'text-2xl'} ${NAME_COLOR_CLASS[item.id]}`}>Hyde</span>;
+      return <span className={`font-serif font-extrabold ${large ? 'text-4xl' : 'text-2xl'} ${NAME_COLOR_CLASS[item.id]}`}>{previewName()}</span>;
     case 'readerTheme': {
       const key = item.id.replace('theme_', '') as keyof typeof READER_THEMES;
       const th = READER_THEMES[key];
@@ -113,12 +118,12 @@ function LivePreview({ item, focus, initial }: { item: ShopItem; focus: ShopItem
           <AvatarFrame frame={frame} />
         </div>
         <div className="min-w-0">
-          <p className={`font-serif text-[24px] font-extrabold leading-tight truncate ${nameCls}`}>Hyde</p>
-          <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992]">@hyde</p>
+          <p className={`font-serif text-[24px] font-extrabold leading-tight truncate ${nameCls}`}>{previewName()}</p>
+          <p className="text-[13px] text-[#6B5A48] dark:text-[#B8A992]">@{previewName().toLowerCase().replace(/\s+/g, '_')}</p>
         </div>
       </div>
       <CommentBannerFrame bannerId={banner} className="p-3 rounded-[14px] text-start space-y-1.5" plainClassName="bg-white dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27]">
-        <p className={`text-[14px] font-bold ${nameCls}`}>Hyde</p>
+        <p className={`text-[14px] font-bold ${nameCls}`}>{previewName()}</p>
         <p className="text-[13px] text-[#241A14] dark:text-[#F1E8DA]">{t('shop.previewComment')}</p>
       </CommentBannerFrame>
     </div>
