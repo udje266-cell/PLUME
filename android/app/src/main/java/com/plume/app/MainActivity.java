@@ -2,6 +2,8 @@ package com.plume.app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -22,6 +24,9 @@ public class MainActivity extends BridgeActivity {
     try {
       if (getBridge() != null && getBridge().getWebView() != null) {
         getBridge().getWebView().setHapticFeedbackEnabled(false);
+        // Pont minimal : la page peut seulement activer/couper l'ecran
+        // securise (pas de capture ni d'enregistrement d'ecran).
+        getBridge().getWebView().addJavascriptInterface(new SecureScreen(), "PlumeSecure");
       }
     } catch (Exception ignored) {}
   }
@@ -64,5 +69,19 @@ public class MainActivity extends BridgeActivity {
 
   private static String jsString(String s) {
     return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+  }
+
+  /** Ecran securise (FLAG_SECURE) : bloque captures et enregistrements d'ecran. */
+  private class SecureScreen {
+    @JavascriptInterface
+    public void setSecure(final boolean on) {
+      runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+          else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        }
+      });
+    }
   }
 }

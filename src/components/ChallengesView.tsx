@@ -51,6 +51,15 @@ export default function ChallengesView() {
     .then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) setState(d); }).catch(() => {}), []);
 
   useEffect(() => { if (active) load(); }, [active, load]);
+  // Onglet Secret : captures et enregistrements d'ecran bloques (Android),
+  // sauf pour l'administrateur.
+  const secretOnScreen = tab === 'secret' && !!secret?.unlocked && !secret?.admin;
+  useEffect(() => {
+    const bridge = (window as unknown as { PlumeSecure?: { setSecure: (on: boolean) => void } }).PlumeSecure;
+    if (!bridge) return;
+    bridge.setSecure(secretOnScreen);
+    return () => bridge.setSecure(false);
+  }, [secretOnScreen]);
   // Onglet « Secret » : propre a chaque compte, mis a jour apres le premier acte.
   useEffect(() => {
     const refresh = () => { fetchSecret().then((s) => { if (s) setSecret(s); }); };
