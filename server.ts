@@ -7456,6 +7456,12 @@ export async function createServerInstance() {
     return out;
   };
 
+  // La Collection d'or est toujours achetable pour l'administrateur.
+  const monthClaimsFor = async (user: any, now: number) => {
+    const m = await monthClaims(user.id, now);
+    return isAdminUser(user) ? { ...m, unlocked: true } : m;
+  };
+
   app.get('/api/challenges', requireAuth, async (req: any, res) => {
     try {
       const now = Date.now();
@@ -7490,7 +7496,7 @@ export async function createServerInstance() {
         weeklies: await Promise.all(weekly.map(describe)),
         dayEndsAt: new Date(new Date(dayKey(now) + 'T00:00:00Z').getTime() + 24 * 3600 * 1000).toISOString(),
         weekEndsAt: new Date(weekEndsAt(now)).toISOString(),
-        month: await monthClaims(req.user.id, now),
+        month: await monthClaimsFor(req.user, now),
         streak, streakWeeks: STREAK_WEEKS, streakBonus: STREAK_BONUS,
       });
     } catch (error) {
@@ -7547,7 +7553,7 @@ export async function createServerInstance() {
       const [me, owned, month] = await Promise.all([
         prisma.user.findUnique({ where: { id: req.user.id }, select: { plumes: true, equipped: true } }),
         prisma.userItem.findMany({ where: { userId: req.user.id }, select: { itemId: true } }),
-        monthClaims(req.user.id, now),
+        monthClaimsFor(req.user, now),
       ]);
       if (!me) return res.status(404).json({ error: 'Utilisateur introuvable.' });
       res.json({
@@ -7649,7 +7655,7 @@ export async function createServerInstance() {
       const item = SHOP_ITEM_BY_ID.get(String(req.body?.itemId || ''));
       if (!item) return res.status(404).json({ error: 'Article introuvable.' });
       if (!isOnSale(item, now)) return res.status(400).json({ error: "Cet article n'est pas en vente cette semaine." });
-      if (item.exclusive && !(await monthClaims(req.user.id, now)).unlocked) {
+      if (item.exclusive && !(await monthClaimsFor(req.user, now)).unlocked) {
         return res.status(403).json({ error: 'Reussis plus de la moitie des defis du mois pour acheter cet article.' });
       }
       const grant = item.contents ? [item.id, ...item.contents] : [item.id];
