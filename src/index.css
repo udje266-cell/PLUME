@@ -636,3 +636,6 @@ html, body { touch-action: manipulation; }
 /* Import Word : alignement d'origine conserve dans l'editeur. */
 .plume-editor .plume-center { text-align: center; }
 .plume-editor .plume-right { text-align: right; }
+
+/* Fragments secrets : jamais imprimes. */
+@media print { .plume-secret-guard { display: none !important; } }

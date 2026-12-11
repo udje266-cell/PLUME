@@ -8,7 +8,7 @@
  * qu'une boutique secrete existe.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Flame, Target, Sun, CalendarRange, KeyRound, Lock } from 'lucide-react';
 import { fetchSecret, SECRET_EVENT, type SecretState } from '../utils/shopSecret';
@@ -146,12 +146,12 @@ export default function ChallengesView() {
         ))}
       </div>
       {tab === 'secret' && showSecret && secret ? (
-        <div className="space-y-4">
+        <SecretGuard protect={!secret.admin}>
           <SecretFragment title={t('shop.fragment1Title')} body={t('shop.fragment1')} />
           {secret.tapsDone
             ? <SecretFragment title={t('shop.fragment2Title')} body={t('shop.fragment2')} end={t('shop.fragment2End')} />
             : <p className="flex items-center gap-2 rounded-[20px] border-[1.5px] border-dashed border-[#D7C9F7] dark:border-[#3A2F27] p-4 text-[14px] italic text-[#6B5A48] dark:text-[#B8A992]"><Lock className="w-4 h-4 shrink-0" aria-hidden />{t('shop.fragmentLocked')}</p>}
-        </div>
+        </SecretGuard>
       ) : (
         <>
       <div className="flex items-center justify-between text-[13px] text-[#6B5A48] dark:text-[#B8A992]">
@@ -183,5 +183,65 @@ function SecretFragment({ title, body, end }: { title: string; body: string; end
       {body.split('\n\n').map((para, i) => <p key={i} className="font-serif text-[15px] leading-relaxed mb-3 last:mb-0">{para}</p>)}
       {end && <p className="mt-4 font-serif text-[16px] font-bold italic text-[#FFE7A3]">{end}</p>}
     </article>
+  );
+}
+
+/**
+ * Protection des fragments (iPhone / PC, ou aucun blocage systeme n'existe) :
+ *  - flou des que l'appli ou l'onglet perd le focus (outil de capture,
+ *    enregistreur, changement d'onglet) ; un toucher les revele a nouveau ;
+ *  - effacement a la touche Impr ecran, pas de selection ni d'impression ;
+ *  - filigrane discret au pseudo du compte (dissuade le partage).
+ * Sur Android, l'ecran securise bloque en plus captures et enregistrements.
+ */
+function SecretGuard({ protect, children }: { protect: boolean; children: React.ReactNode }) {
+  const { t } = useTranslation('misc');
+  const [veiled, setVeiled] = useState(false);
+  const [name] = useState<string>(() => {
+    try { return JSON.parse(localStorage.getItem('plume_current_user') || '{}')?.username || ''; } catch { return ''; }
+  });
+  useEffect(() => {
+    if (!protect) return;
+    const hide = () => setVeiled(true);
+    const onVis = () => { if (document.visibilityState !== 'visible') hide(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'PrintScreen' || (e.metaKey && e.shiftKey && ['3', '4', '5', 's', 'S'].includes(e.key))) {
+        hide();
+        try { navigator.clipboard?.writeText(''); } catch { /* sans presse-papiers */ }
+      }
+    };
+    const block = (e: Event) => e.preventDefault();
+    window.addEventListener('blur', hide);
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('keyup', onKey);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('beforeprint', hide);
+    document.addEventListener('copy', block);
+    return () => {
+      window.removeEventListener('blur', hide);
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('keyup', onKey);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('beforeprint', hide);
+      document.removeEventListener('copy', block);
+    };
+  }, [protect]);
+  if (!protect) return <div className="space-y-4">{children}</div>;
+  return (
+    <div className="relative space-y-4 select-none plume-secret-guard [-webkit-touch-callout:none]" onContextMenu={(e) => e.preventDefault()}>
+      <div className={veiled ? 'blur-xl pointer-events-none transition' : 'transition'} aria-hidden={veiled}>{children}</div>
+      {name && (
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[22px]">
+          <div className="absolute -inset-1/2 flex flex-wrap content-start gap-x-16 gap-y-20 rotate-[-24deg] opacity-[0.07] text-[22px] font-bold text-white">
+            {Array.from({ length: 60 }, (_, i) => <span key={i}>{name}</span>)}
+          </div>
+        </div>
+      )}
+      {veiled && (
+        <button type="button" onClick={() => setVeiled(false)} className="absolute inset-0 flex items-center justify-center rounded-[22px] bg-[#140C1C]/40 text-white font-bold text-[15px]">
+          {t('shop.secretTapToReveal')}
+        </button>
+      )}
+    </div>
   );
 }
