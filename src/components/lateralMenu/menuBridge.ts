@@ -10,6 +10,7 @@ export type MenuTab = 'home' | 'explore' | 'library' | 'write' | 'messages' | 'p
 export interface MenuContextSnapshot {
   activeTab: MenuTab;
   user: {
+    id: string;
     username: string;
     avatar: string;
     role: string;

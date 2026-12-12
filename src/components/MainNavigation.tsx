@@ -101,6 +101,7 @@ export default function MainNavigation({
       unreadMessages: unreadMessagesCount,
       unreadNotifications: unreadCount,
       user: {
+        id: currentUser.id,
         username: currentUser.username,
         avatar: currentUser.avatar,
         role: currentUser.role,
