@@ -758,8 +758,13 @@ export default function ReadingView({
   const [likedChapters, setLikedChapters] = useState<Set<string>>(() => new Set());
   const [chapterLikeCounts, setChapterLikeCounts] = useState<Record<string, number>>({});
   const chapterLikeBusyRef = useRef<Set<string>>(new Set());
+  // Choix faits pendant cette lecture : ils l'emportent sur la liste du serveur
+  // si celle-ci arrive en retard (sinon un « j'aime » tout juste donne
+  // semblait s'annuler).
+  const chapterLikeLocalRef = useRef<Map<string, boolean>>(new Map());
   useEffect(() => {
     let cancelled = false;
+    chapterLikeLocalRef.current = new Map();
     setLikedChapters(new Set());
     setChapterLikeCounts({});
     if (isOwnStory) return () => { cancelled = true; };
@@ -767,7 +772,9 @@ export default function ReadingView({
       .then((r) => (r.ok ? r.json() : null))
       .then((data: any) => {
         if (cancelled || !data || !Array.isArray(data.liked)) return;
-        setLikedChapters(new Set(data.liked.filter((x: unknown) => typeof x === 'string')));
+        const next = new Set<string>(data.liked.filter((x: unknown): x is string => typeof x === 'string'));
+        chapterLikeLocalRef.current.forEach((liked, id) => { if (liked) next.add(id); else next.delete(id); });
+        setLikedChapters(next);
       })
       .catch(() => {});
     return () => { cancelled = true; };
@@ -780,6 +787,7 @@ export default function ReadingView({
     const wasLiked = likedChapters.has(ch.id);
     const before = chapterLikeCount(ch);
     const apply = (liked: boolean, count: number) => {
+      chapterLikeLocalRef.current.set(ch.id, liked);
       setLikedChapters((prev) => { const next = new Set(prev); if (liked) next.add(ch.id); else next.delete(ch.id); return next; });
       setChapterLikeCounts((prev) => ({ ...prev, [ch.id]: Math.max(0, count) }));
     };
@@ -796,12 +804,6 @@ export default function ReadingView({
     }
   };
   const activeChapterLiked = likedChapters.has(activeChapter.id);
-  // Total affiche (livre + chapitres), corrige des « j'aime » faits dans cette lecture.
-  const chapterLikesDelta = Object.entries(chapterLikeCounts).reduce((sum, [id, n]) => {
-    const ch = (story.chapters || []).find((c) => c.id === id);
-    return sum + n - Math.max(0, ch?.likes || 0);
-  }, 0);
-  const totalStoryLikes = Math.max(0, (story.likes || 0) + (story.chapterLikes || 0) + chapterLikesDelta);
   // Licence : « Tous droits réservés » => copie/sélection bloquées (sauf pour
   // l'auteur), citations courtes seulement ; CC => copie avec attribution.
   const { t: tLicense } = useTranslation('license');
@@ -3009,6 +3011,20 @@ export default function ReadingView({
                 <p className="plume-hand text-[22px] text-[#6A2FCF] dark:text-[#9B78EA] -rotate-2 leading-none">
                   {t('end.chapterEnd', { n: activeChapterIndex + 1, total: story.chapters.length })}
                 </p>
+                {!isOwnStory && (
+                  <div>
+                  <button
+                    id="end-of-chapter-like"
+                    onClick={() => toggleChapterLike(activeChapter)}
+                    aria-pressed={activeChapterLiked}
+                    className={`mx-auto px-5 min-h-[44px] rounded-full border-[1.5px] text-[14px] font-extrabold transition inline-flex items-center justify-center gap-2 ${activeChapterLiked ? 'bg-[#9B78EA]/15 text-[#6A2FCF] dark:text-[#B9A2F1] border-[#9B78EA]' : 'bg-[#FBF7EF] dark:bg-transparent text-[#241A14] dark:text-[#F1E8DA] border-[#9B78EA] hover:bg-[#EBE4FB] dark:hover:bg-[#3A2F27]'}`}
+                  >
+                    <Heart className={`w-5 h-5 ${activeChapterLiked ? 'fill-[#7C3AED] text-[#7C3AED]' : 'text-[#7C3AED] dark:text-[#B9A2F1]'}`} />
+                    <span>{activeChapterLiked ? t('end.likedChapter') : t('end.likeChapter')}</span>
+                    <span className="opacity-70">{formatNumber(chapterLikeCount(activeChapter))}</span>
+                  </button>
+                  </div>
+                )}
                 <button
                   id="end-of-chapter-next"
                   onClick={() => setActiveChapterIndex(activeChapterIndex + 1)}
@@ -3019,18 +3035,6 @@ export default function ReadingView({
                   </span>
                   <ChevronRight className="rtl:rotate-180 w-4 h-4 flex-shrink-0" />
                 </button>
-                {!isOwnStory && (
-                  <button
-                    id="end-of-chapter-like"
-                    onClick={() => toggleChapterLike(activeChapter)}
-                    aria-pressed={activeChapterLiked}
-                    className={`mx-auto text-[13px] font-bold min-h-[44px] transition inline-flex items-center gap-1.5 ${activeChapterLiked ? 'text-[#6A2FCF] dark:text-[#9B78EA]' : 'text-[#6B5A48] dark:text-[#B8A992] hover:text-[#6A2FCF]'}`}
-                  >
-                    <Heart className={`w-4 h-4 ${activeChapterLiked ? 'fill-[#7C3AED] text-[#7C3AED]' : ''}`} />
-                    <span className="underline underline-offset-4">{activeChapterLiked ? t('end.likedChapter') : t('end.likeChapter')}</span>
-                    <span>· {formatNumber(chapterLikeCount(activeChapter))}</span>
-                  </button>
-                )}
               </>
             ) : (
               <>
@@ -3046,11 +3050,11 @@ export default function ReadingView({
                     id="end-of-book-chapter-like"
                     onClick={() => toggleChapterLike(activeChapter)}
                     aria-pressed={activeChapterLiked}
-                    className={`mx-auto text-[13px] font-bold min-h-[44px] transition inline-flex items-center gap-1.5 ${activeChapterLiked ? 'text-[#6A2FCF] dark:text-[#9B78EA]' : 'text-[#6B5A48] dark:text-[#B8A992] hover:text-[#6A2FCF]'}`}
+                    className={`mx-auto px-5 min-h-[44px] rounded-full border-[1.5px] text-[14px] font-extrabold transition inline-flex items-center justify-center gap-2 ${activeChapterLiked ? 'bg-[#9B78EA]/15 text-[#6A2FCF] dark:text-[#B9A2F1] border-[#9B78EA]' : 'bg-[#FBF7EF] dark:bg-transparent text-[#241A14] dark:text-[#F1E8DA] border-[#9B78EA] hover:bg-[#EBE4FB] dark:hover:bg-[#3A2F27]'}`}
                   >
-                    <Heart className={`w-4 h-4 ${activeChapterLiked ? 'fill-[#7C3AED] text-[#7C3AED]' : ''}`} />
-                    <span className="underline underline-offset-4">{activeChapterLiked ? t('end.likedChapter') : t('end.likeChapter')}</span>
-                    <span>· {formatNumber(chapterLikeCount(activeChapter))}</span>
+                    <Heart className={`w-5 h-5 ${activeChapterLiked ? 'fill-[#7C3AED] text-[#7C3AED]' : 'text-[#7C3AED] dark:text-[#B9A2F1]'}`} />
+                    <span>{activeChapterLiked ? t('end.likedChapter') : t('end.likeChapter')}</span>
+                    <span className="opacity-70">{formatNumber(chapterLikeCount(activeChapter))}</span>
                   </button>
                 )}
                 {!isOwnStory && (
@@ -3060,7 +3064,7 @@ export default function ReadingView({
                       onClick={() => onToggleStoryLike(story.id)}
                       className={`px-5 min-h-[44px] whitespace-nowrap shrink-0 rounded-full border border-[#ECE7F3] text-[13px] font-extrabold transition ${isLiked ? 'bg-[#EBE4FB] text-[#241A14]' : 'bg-[#9B78EA] text-[#241A14] shadow-[0_2px_12px_rgba(124,58,237,0.08)]'}`}
                     >
-                      {isLiked ? t('end.liked') : t('end.like')}
+                      {isLiked ? t('end.likedBook') : t('end.likeBook')}
                     </button>
                     <button
                       id="end-of-book-follow"
@@ -3174,19 +3178,23 @@ export default function ReadingView({
                   )}
                 </button>}
 
-                <button
+                {/* Coeur de la liseuse = « j'aime » du CHAPITRE en cours (le like du
+                    livre reste en fin de livre ; le total est dans la fiche). */}
+                {!isOwnStory && <button
                   id="reader-like-story-btn"
-                  onClick={() => onToggleStoryLike(story.id)}
+                  onClick={() => toggleChapterLike(activeChapter)}
+                  aria-pressed={activeChapterLiked}
                   className={`px-3 min-h-[44px] rounded-full border-[1.5px] transition-all cursor-pointer flex items-center gap-1 text-[12px] font-extrabold ${
-                    isLiked
+                    activeChapterLiked
                       ? 'bg-[#9B78EA]/15 text-[#6A2FCF] dark:text-[#9B78EA] border-[#9B78EA]'
                       : 'bg-[#FBF7EF] dark:bg-[#14100D] text-[#6B5A48] dark:text-[#B8A992] border-[#CDBFAE] dark:border-[#3A2F27] hover:text-[#6A2FCF]'
                   }`}
-                  title={isLiked ? t('actions.unlike') : t('actions.like')}
+                  title={activeChapterLiked ? t('end.likedChapter') : t('end.likeChapter')}
+                  aria-label={activeChapterLiked ? t('end.likedChapter') : t('end.likeChapter')}
                 >
-                  <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-[#7C3AED] text-[#7C3AED]' : ''}`} />
-                  <span>{formatNumber(totalStoryLikes)}</span>
-                </button>
+                  <Heart className={`w-3.5 h-3.5 ${activeChapterLiked ? 'fill-[#7C3AED] text-[#7C3AED]' : ''}`} />
+                  <span>{formatNumber(chapterLikeCount(activeChapter))}</span>
+                </button>}
 
                 <button
                   id="reader-fav-story-btn"
