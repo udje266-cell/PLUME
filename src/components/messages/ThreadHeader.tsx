@@ -2,7 +2,6 @@ import { formatNumber } from '../../i18n/format';
 import { useFeatures } from '../../utils/features';
 import LegendName from '../LegendName';
 import UserFrame from '../UserFrame';
-import { UserMessageCard } from '../shop/MessageCardArt';
 import React from 'react';
 import { ArrowLeft, Info, MoreVertical, Phone, BookOpen } from 'lucide-react';
 import { User, ReadingGroup } from '../../types';
@@ -33,7 +32,6 @@ export default function ThreadHeader({ closeThread, activeGroupId, setShowGroupS
     <>
           {/* Thread Header (passe SOUS la barre d'etat en plein ecran mobile). */}
           <div className="px-4 py-3 bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] flex items-center justify-between border-b-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] z-10 shrink-0 relative isolate" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
-            {!activeGroupId && <UserMessageCard userId={interlocutor.id} />}
             <div className="flex items-center space-x-3 min-w-0">
               {/* Back mobile button */}
               <button 
@@ -88,7 +86,7 @@ export default function ThreadHeader({ closeThread, activeGroupId, setShowGroupS
                       <LegendName userId={interlocutor.id} name={interlocutor.username} baseClassName="truncate max-w-[145px] sm:max-w-[200px]" />
                       {interlocutor.isVerified && <VerifiedBadge size="xs" className="ms-1" />}
                     </h4>
-                    <p className="plume-mcard-text text-[11px] text-[#6B5A48] dark:text-[#B8A992] font-semibold mt-1">
+                    <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] font-semibold mt-1">
                       {onlineUserIds.has(interlocutor.id) ? t('online') : t('offline')}
                     </p>
                   </div>
@@ -97,7 +95,7 @@ export default function ThreadHeader({ closeThread, activeGroupId, setShowGroupS
             </div>
 
             {/* Quick action tools - NO VIDEO: ONLY AUDIO per user's requests! */}
-            <div className="plume-mcard-chip flex items-center space-x-1 text-[#8A7A68] shrink-0">
+            <div className="flex items-center space-x-1 text-[#8A7A68] shrink-0">
               {/* Volet infos — DESKTOP xl uniquement (masque en dessous). */}
               <button
                 type="button"

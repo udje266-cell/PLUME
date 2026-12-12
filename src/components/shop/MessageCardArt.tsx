@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * CARTES DE MESSAGE (boutique) : decor pose derriere le nom d'un membre, tel
- * que les AUTRES le voient (liste des discussions, en-tete de conversation).
+ * que les AUTRES le voient (liste des discussions ; pas dans la conversation elle-meme).
  * Facon « plaque de nom » : une teinte legere sur toute la ligne et une
  * illustration animee sur la droite, qui s'efface vers la gauche pour laisser
  * le nom lisible. Illustrations dans public/cosmetics/cards, effets ci-dessous.
