@@ -37,6 +37,10 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'banner_merchant', category: 'banner', price: 0, granted: true },
   { id: 'name_merchant', category: 'nameColor', price: 0, granted: true },
   { id: 'theme_merchant', category: 'readerTheme', price: 0, granted: true },
+  // Themes de liseuse
+  { id: 'theme_parchment', category: 'readerTheme', price: 2500 },
+  { id: 'theme_starry', category: 'readerTheme', price: 2500 },
+  { id: 'theme_washi', category: 'readerTheme', price: 3750, exclusive: true },
   // Chaque pack contient aussi sa carte de message : decor pose derriere le
   // nom du membre, tel que les AUTRES le voient (liste des discussions).
   // 1. Encre & Plume
