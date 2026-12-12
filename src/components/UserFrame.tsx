@@ -22,8 +22,11 @@ interface Props {
 export default function UserFrame({ userId, children, className = '' }: Props) {
   const { frame } = useCosmetics(userId);
   if (!frame) return <>{children}</>;
+  // Taille de la photo, jamais etiree par le parent (ligne flex en `stretch`,
+  // comme dans les notifications) : sinon le cadre devient ovale.
+  const fit = `${/(^|\s)h-/.test(className) ? '' : 'h-fit'} ${/(^|\s)w-/.test(className) ? '' : 'w-fit'}`;
   return (
-    <span className={`relative inline-flex shrink-0 rounded-full ${className}`} data-user-frame={frame}>
+    <span className={`relative inline-flex shrink-0 rounded-full ${fit} ${className}`} data-user-frame={frame}>
       <span className="flex h-full w-full rounded-full" style={{ transform: `scale(${framePhotoScale(frame)})` }}>{children}</span>
       <AvatarFrame frame={frame} />
     </span>
