@@ -1,3 +1,4 @@
+import { isAnonymousAuthorId } from '../utils/anonymousAuthor';
 import type { AppTab } from './types';
 import type { TFunction } from 'i18next';
 import React, { useEffect, useRef } from 'react';
@@ -49,6 +50,8 @@ export function useProfileNavigation({ currentUser, setSelectedStoryForReading, 
   }, [currentUser?.id]);
   const handleOpenDiscussion = async (userId: string) => {
     if (!currentUser?.id || userId === currentUser.id) return;
+    // Auteur d'une histoire anonyme : aucun compte a contacter.
+    if (isAnonymousAuthorId(userId)) return;
     setSelectedStoryForReading(null); // Leave reading screen in order to view messages
     setSelectedStoryForDetail?.(null);
     // On quitte le profil consulte : sinon il restait « ouvert » en arriere-plan
@@ -104,6 +107,7 @@ export function useProfileNavigation({ currentUser, setSelectedStoryForReading, 
   };
 
   const handleViewUserProfile = (userId: string) => {
+    if (isAnonymousAuthorId(userId)) return;
     const target = allUsers.find(u => u.id === userId) || (userId === currentUser?.id ? currentUser : null);
     if (target) {
       // Hydrate les stats serveur de cet utilisateur pour afficher ses VRAIS

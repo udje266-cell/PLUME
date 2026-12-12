@@ -8,6 +8,7 @@
  * Reprend le DESIGN (structure top-bar) mais garde l'identite PLUME (violet).
  */
 
+import UserFrame from './UserFrame';
 import React, { useState, useEffect, useRef } from 'react';
 import { Home, Compass, PenTool, MessageSquare, Trophy, ShieldCheck, Search, Bell, Sun, Moon, LibraryBig } from 'lucide-react';
 import { User, AppNotification } from '../types';
@@ -181,7 +182,7 @@ export default function TopNav({
                         className={`w-full flex gap-3 px-4 py-3 text-start hover:bg-[#7C3AED]/5 transition ${!n.read ? 'bg-[#7C3AED]/5' : ''}`}
                       >
                         {n.actorAvatar
-                          ? <img src={n.actorAvatar} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" />
+                          ? <UserFrame userId={n.actorId}><img src={n.actorAvatar} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" /></UserFrame>
                           : <span className="w-9 h-9 rounded-full bg-[#7C3AED]/15 flex items-center justify-center text-[#7C3AED] shrink-0">🪶</span>}
                         <span className="min-w-0 flex-1">
                           <span className="block text-[11px] font-bold text-[#14100D] dark:text-white truncate">{notificationText(n).title}</span>
@@ -199,12 +200,14 @@ export default function TopNav({
           {/* Avatar -> profil */}
           <button onClick={() => go('profile')} className="ms-1 shrink-0 relative" aria-label={t('topNav.profile')}>
             {currentUser.avatar ? (
-              <img
+              <UserFrame userId={currentUser.id}>
+                <img
                 src={currentUser.avatar}
                 alt={currentUser.username}
                 className={`w-9 h-9 rounded-full object-cover ring-2 transition ${activeTab === 'profile' ? 'ring-[#7C3AED]' : 'ring-[#7C3AED]/20 hover:ring-[#7C3AED]/50'}`}
                 referrerPolicy="no-referrer"
               />
+              </UserFrame>
             ) : (
               <span className={`w-9 h-9 rounded-full flex items-center justify-center bg-[#EBE4FB] dark:bg-[#2A221C] text-sm font-bold text-[#5626A8] dark:text-[#D7C9F7] ring-2 transition ${activeTab === 'profile' ? 'ring-[#7C3AED]' : 'ring-[#7C3AED]/20 hover:ring-[#7C3AED]/50'}`}>
                 {currentUser.username.charAt(0).toUpperCase()}

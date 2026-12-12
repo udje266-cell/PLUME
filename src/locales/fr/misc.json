@@ -169,7 +169,8 @@
       "nameColor": "Styles de nom",
       "readerTheme": "Thèmes de liseuse",
       "pack": "Packs",
-      "mine": "Mes articles"
+      "mine": "Mes articles",
+      "messageCard": "Cartes de message"
     },
     "rotations": {
       "r0": "Nuit des Lucioles",
@@ -293,7 +294,15 @@
       "frame_merchant": "Clé du Marchand",
       "banner_merchant": "Clé du Marchand",
       "name_merchant": "Clé du Marchand",
-      "theme_merchant": "Clé du Marchand"
+      "theme_merchant": "Clé du Marchand",
+      "card_ink": "Encre de minuit",
+      "card_moon": "Clair de lune",
+      "card_pages": "Pages envolées",
+      "card_candle": "Lueur de bougie",
+      "card_herb": "Herbier",
+      "card_grimoire": "Grimoire doré",
+      "card_phoenix": "Phénix",
+      "card_celestial": "Voûte céleste"
     },
     "secret": {
       "w1": "Encore un geste…",
@@ -325,7 +334,9 @@
     "tabDay": "Jour",
     "tabWeek": "Semaine",
     "noneEquipped": "Aucun",
-    "secretTapToReveal": "Touche pour révéler le secret"
+    "secretTapToReveal": "Touche pour révéler le secret",
+    "previewMessage": "Merci pour ton dernier chapitre !",
+    "cardHint": "Ta carte décore ton nom dans la messagerie des autres membres."
   },
   "report": {
     "title": "Signaler",

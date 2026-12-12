@@ -87,6 +87,7 @@ import {
   type UnlockMap,
 } from './src/server/legendary';
 import { COMMENT_BANNER_IDS } from './src/utils/commentBanners';
+import { maskAnonymousAuthor, type AnonymityViewer } from './src/utils/anonymousAuthor';
 import { MERCHANT_PACK, SHOP_ITEMS, SHOP_ITEM_BY_ID, EQUIP_SLOTS, isOnSale, featuredRotation, weekEndsAt, type EquipSlot, type Equipped } from './src/utils/shopCatalog';
 import { activeChallenges, challengeProgress, dayKey, weekKey, weekNumber, monthlyChallengeTotal, monthlyUnlocked, STREAK_WEEKS, STREAK_BONUS, type ChallengeDef } from './src/server/challenges';
 
@@ -320,7 +321,18 @@ function anonymizeStoryLikers<T extends { likedBy?: unknown; favoritedBy?: unkno
   return requester ? s : { ...s, likedBy: [], favoritedBy: [] };
 }
 
-function serializeStory(story: any) {
+// Lecteur qui recoit l'histoire : sert a cacher l'auteur d'une publication
+// anonyme a tout le monde sauf a l'auteur lui-meme et a l'administration.
+function anonymityViewer(user: { id?: string | null; role?: string | null } | null | undefined): AnonymityViewer | null {
+  return user ? { id: user.id, isAdmin: isAdminUser(user) } : null;
+}
+
+function serializeStory(story: any, viewer?: AnonymityViewer | null) {
+  if (!story) return story;
+  return maskAnonymousAuthor(serializeStoryRaw(story), viewer);
+}
+
+function serializeStoryRaw(story: any) {
   if (!story) return story;
   const author = story.author ? serializeUser(story.author) : null;
   // Genres multiples : on renvoie TOUJOURS un tableau non vide (repli sur le
@@ -336,6 +348,7 @@ function serializeStory(story: any) {
     // Langue normalisee (code ISO) + accord de l'auteur pour la traduction auto.
     language: normalizeStoryLanguage(story.language),
     allowTranslation: story.allowTranslation !== false,
+    isAnonymous: story.isAnonymous === true,
     license: normalizeStoryLicense(story.license),
     publishDate: story.publishedAt ? new Date(story.publishedAt).toISOString().split('T')[0] : undefined,
     chapters: Array.isArray(story.chapters) ? story.chapters.map(serializeChapter) : [],
@@ -1348,9 +1361,20 @@ export async function createServerInstance() {
   // la boucle qui ramène les lecteurs (et récompense la régularité des
   // auteurs). Appelée uniquement à la TRANSITION vers « publié » d'un chapitre
   // d'un récit lui-même publié (jamais lors d'une simple re-sauvegarde).
+  // Publication anonyme : AUCUNE notification aux abonnes (elles reveleraient
+  // l'auteur). Le recit partiel transmis par certains appelants n'a pas
+  // toujours le champ : on le relit alors en base.
+  const storyIsAnonymous = async (story: any): Promise<boolean> => {
+    if (typeof story?.isAnonymous === 'boolean') return story.isAnonymous;
+    if (!story?.id) return false;
+    const row = await prisma.story.findUnique({ where: { id: story.id }, select: { isAnonymous: true } });
+    return row?.isAnonymous === true;
+  };
+
   const notifyFollowersNewChapter = async (story: any, chapter: any) => {
     try {
       if (!story || story.status !== 'PUBLIE' || !chapter?.isPublished) return;
+      if (await storyIsAnonymous(story)) return;
       const author = await prisma.user.findUnique({ where: { id: story.authorId }, select: { username: true, avatar: true } });
       const payload = {
         actorId: story.authorId,
@@ -1407,6 +1431,7 @@ export async function createServerInstance() {
   const notifyFollowersStoryPublished = async (story: any) => {
     try {
       if (!story) return;
+      if (await storyIsAnonymous(story)) return;
       const followers = await prisma.follow.findMany({
         where: { followingId: story.authorId },
         select: { followerId: true },
@@ -4373,9 +4398,9 @@ export async function createServerInstance() {
         return res.json(visible.map((s: any) => anonymizeStoryLikers(serializeStory({
           ...s,
           chapters: (s.chapters || []).map((c: any) => ({ ...c, ...(chapterStatsCache.get(c.id, chapterStamp(c)) || {}) })),
-        }), requester)));
+        }, anonymityViewer(requester)), requester)));
       }
-      res.json(visible.map((s) => anonymizeStoryLikers(serializeStory(s), requester)));
+      res.json(visible.map((s) => anonymizeStoryLikers(serializeStory(s, anonymityViewer(requester)), requester)));
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Erreur lors du chargement des histoires' });
@@ -4396,7 +4421,7 @@ export async function createServerInstance() {
       if (story.status !== 'PUBLIE' && !isOwner && !isAdmin) {
         return res.status(404).json({ error: 'Récit non trouvé' });
       }
-      res.json(anonymizeStoryLikers(serializeStory(filterDraftChapters(story, requester?.id, isAdmin)), requester));
+      res.json(anonymizeStoryLikers(serializeStory(filterDraftChapters(story, requester?.id, isAdmin), anonymityViewer(requester)), requester));
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Erreur lors du chargement du récit' });
@@ -4460,6 +4485,8 @@ export async function createServerInstance() {
           format: story.format || null,
           language: normalizeStoryLanguage(story.language),
           allowTranslation: story.allowTranslation !== false,
+          // Publication anonyme : l'auteur reste cache aux autres membres.
+          isAnonymous: story.isAnonymous === true,
           license: normalizeStoryLicense(story.license),
           tags: JSON.stringify(story.tags || []),
           status: storyStatusToPrisma(story.status),
@@ -4477,7 +4504,7 @@ export async function createServerInstance() {
       // Journal d'ecriture (non bloquant : recordWritingActivity ne leve pas).
       void recordWritingActivity(prisma, { userId: req.user.id, storyId: newStory.id, timeZone: timeZoneFromRequest(req) });
       await recomputeCertification(req.user.id);
-      res.status(201).json(serializeStory(newStory));
+      res.status(201).json(serializeStory(newStory, anonymityViewer(req.user)));
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Erreur lors de la création de l'histoire" });
@@ -4498,7 +4525,7 @@ export async function createServerInstance() {
         if (req.body?.featured !== undefined) mod.featured = Boolean(req.body.featured);
         const updated = await prisma.story.update({ where: { id: req.params.id }, data: mod, include: { author: true, chapters: { orderBy: { order: 'asc' } }, tomes: { orderBy: { order: 'asc' } }, likes: true, favorites: true } });
         await moderation.audit(req.user.id, `STORY_MODERATION:${Object.keys(mod).join(',')}`, 'STORY', existing.id);
-        return res.json(serializeStory(updated));
+        return res.json(serializeStory(updated, anonymityViewer(req.user)));
       }
       const story = req.body;
       if (tooLong(story.title, LIMITS.title) || tooLong(story.description, LIMITS.description)) {
@@ -4523,6 +4550,7 @@ export async function createServerInstance() {
         format: story.format,
         language: story.language === undefined ? undefined : normalizeStoryLanguage(story.language),
         allowTranslation: typeof story.allowTranslation === 'boolean' ? story.allowTranslation : undefined,
+        isAnonymous: typeof story.isAnonymous === 'boolean' ? story.isAnonymous : undefined,
         license: story.license === undefined ? undefined : normalizeStoryLicense(story.license),
         tags: Array.isArray(story.tags) ? JSON.stringify(story.tags) : undefined,
         status: story.status ? storyStatusToPrisma(story.status) : undefined,
@@ -4555,7 +4583,7 @@ export async function createServerInstance() {
         awardXp(existing.authorId, 'author', XP.publishStory).catch(() => {});
         notifyFollowersStoryPublished(updatedStory).catch(() => {});
       }
-      res.json(serializeStory(updatedStory));
+      res.json(serializeStory(updatedStory, anonymityViewer(req.user)));
     } catch (error) {
       console.error(error);
       res.status(404).json({ error: 'Récit non trouvé ou erreur de modification' });
@@ -7167,7 +7195,7 @@ export async function createServerInstance() {
     const isAdmin = isAdminUser(req.user);
     res.json(favorites
       .filter((f: any) => isAdmin || f.story.status === 'PUBLIE' || f.story.authorId === req.user.id)
-      .map((f: any) => serializeStory(filterDraftChapters(f.story, req.user.id, isAdmin))));
+      .map((f: any) => serializeStory(filterDraftChapters(f.story, req.user.id, isAdmin), anonymityViewer(req.user))));
   });
 
   // Reading
@@ -7195,24 +7223,33 @@ export async function createServerInstance() {
         select: { id: true },
       });
       // XP lecteur : +10 à la PREMIÈRE lecture d'un chapitre (jamais rejouable).
-      // « Lectures » du RECIT : une fois par lecteur et par 6 h, QUEL QUE SOIT le
-      // chapitre (avant : +1 par chapitre ouvert, 10 chapitres = 10 lectures).
-      const storyAlreadyCounted = await prisma.readingHistory.findFirst({
-        where: { userId: req.user.id, storyId: req.params.id, createdAt: { gte: since } },
-        select: { id: true },
-      });
       const everReadChapter = chapterId
         ? await prisma.readingHistory.findFirst({ where: { userId: req.user.id, storyId: req.params.id, chapterId }, select: { id: true } })
         : await prisma.readingHistory.findFirst({ where: { userId: req.user.id, storyId: req.params.id }, select: { id: true } });
       const history = await prisma.readingHistory.create({ data: { userId: req.user.id, storyId: req.params.id, chapterId } });
+      // « Lectures » du RECIT : +1 par lecteur et par CHAPITRE ouvert, une seule
+      // fois pour toujours (1 lecteur x 10 chapitres = 10 ; 2 lecteurs = 20).
+      // La contrainte unique (lecteur, chapitre) de ChapterView rend le
+      // comptage idempotent, meme si deux requetes arrivent en meme temps.
       // L'auteur qui relit son œuvre garde son historique (reprise de lecture)
       // mais n'incrémente NI les compteurs publics NI son XP lecteur.
       // Les « vues » (ouverture de la fiche) sont comptees a part : /view.
-      if (!storyAlreadyCounted && !isSelfRead) {
+      let firstChapterView = false;
+      if (chapterId && !isSelfRead) {
+        const created = await prisma.chapterView.createMany({
+          data: [{ userId: req.user.id, storyId: req.params.id, chapterId }],
+          skipDuplicates: true,
+        });
+        firstChapterView = (created?.count || 0) > 0;
+      }
+      if (firstChapterView) {
         await prisma.story.update({ where: { id: req.params.id }, data: { reads: { increment: 1 } } }).catch(() => null);
       }
-      if (!alreadyCounted && !isSelfRead && chapterId) {
-        await prisma.chapter.update({ where: { id: chapterId }, data: { reads: { increment: 1 }, views: { increment: 1 } } }).catch(() => null);
+      if (!isSelfRead && chapterId && (firstChapterView || !alreadyCounted)) {
+        await prisma.chapter.update({
+          where: { id: chapterId },
+          data: { ...(firstChapterView ? { reads: { increment: 1 } } : {}), ...(!alreadyCounted ? { views: { increment: 1 } } : {}) },
+        }).catch(() => null);
       }
       if (!everReadChapter && !isSelfRead) awardXp(req.user.id, 'reader', XP.readChapter).catch(() => {});
       res.status(201).json(history);
@@ -7789,7 +7826,7 @@ export async function createServerInstance() {
       // flair : cadre dore + nom en or (au moins une legende ET effet active).
       // Cosmetiques equipes (boutique), visibles par tous.
       const eq = readEquipped(u.equipped);
-      res.json({ legendaries, flair, cosmetics: { frame: eq.frame || null, nameColor: eq.nameColor || null } });
+      res.json({ legendaries, flair, cosmetics: { frame: eq.frame || null, nameColor: eq.nameColor || null, messageCard: eq.messageCard || null } });
     } catch (error) {
       console.error('[LEGENDARY:public]', error);
       res.status(500).json({ error: 'Erreur lors de la lecture des legendes.' });
@@ -7907,7 +7944,7 @@ export async function createServerInstance() {
       .filter((h: any) => h.story && (h.story.status === 'PUBLIE' || canSee(h)))
       .map((h: any) => ({
         ...h,
-        story: serializeStory(filterDraftChapters(h.story, req.user.id, isAdmin)),
+        story: serializeStory(filterDraftChapters(h.story, req.user.id, isAdmin), anonymityViewer(req.user)),
         chapter: h.chapter && (h.chapter.isPublished || canSee(h)) ? serializeChapter(h.chapter) : null,
       })));
   });

@@ -469,13 +469,16 @@
       "frame": "Cadres",
       "banner": "Bannières",
       "nameColor": "Pseudos",
-      "readerTheme": "Liseuse"
+      "readerTheme": "Liseuse",
+      "messageCard": "Cartes"
     },
     "emptyFrames": "Aucun cadre pour le moment.",
     "emptyNames": "Aucun style de pseudo pour le moment.",
     "emptyReader": "Aucun thème de liseuse spécial pour le moment.",
     "nameDesc": "La couleur et le style de ton pseudo, visibles partout.",
-    "readerDesc": "Le thème choisi s'applique à ta liseuse à la prochaine lecture."
+    "readerDesc": "Le thème choisi s'applique à ta liseuse à la prochaine lecture.",
+    "cardDesc": "La carte de message décore ton nom dans les conversations des autres membres.",
+    "emptyCards": "Tu n'as pas encore de carte de message. Elles sont dans la boutique."
   },
   "bug": {
     "title": "Signaler un bug",

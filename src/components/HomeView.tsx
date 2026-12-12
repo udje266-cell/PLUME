@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import UserFrame from './UserFrame';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { BookOpen, Download, Trash2, Star, Clock, Users, Compass, Copy, Search, X as CloseIcon, Check, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { User, Story } from '../types';
@@ -401,12 +402,14 @@ export default function HomeView({
                       className="w-full flex items-center gap-3 min-h-[56px] p-2.5 rounded-2xl bg-white dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#B9A2F1] dark:hover:border-[#8656E6] transition text-start"
                     >
                       {u.avatar ? (
-                        <img
+                        <UserFrame userId={u.id}>
+                          <img
                           src={optimizedImage(u.avatar, 64, { square: true })}
                           alt={u.username}
                           className="w-10 h-10 rounded-full object-cover shrink-0"
                           referrerPolicy="no-referrer"
                         />
+                        </UserFrame>
                       ) : (
                         <span aria-hidden="true" className="w-10 h-10 rounded-full shrink-0 flex items-center justify-center bg-[#EBE4FB] text-[#5626A8] dark:bg-[#5626A8]/40 dark:text-[#D7C9F7] font-bold">
                           {(u.username || '?').charAt(0).toUpperCase()}

@@ -1,3 +1,4 @@
+import { isAnonymousAuthorId } from '../utils/anonymousAuthor';
 import React from 'react';
 import type { TFunction } from 'i18next';
 import { User, type AppNotification } from '../types';
@@ -23,6 +24,7 @@ export function useSocialActions({ currentUser, isAuthenticated, t, setIsAuthent
   // On sauvegarde donc aussi le suivi en local, par ID utilisateur, pour que
   // Lecteur / Auteur / Administrateur gardent chacun leurs suivis après refresh.
   const handleFollowAuthor = (authorId: string) => {
+    if (isAnonymousAuthorId(authorId)) return;
     if (currentUser?.id?.startsWith("user_") || authorId?.startsWith("user_")) {
       console.error("[PLUME ERROR] Un ID commence par 'user_' ou correspond à un compte de démonstration interdit.");
     }

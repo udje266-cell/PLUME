@@ -469,13 +469,16 @@
       "frame": "Frames",
       "banner": "Banners",
       "nameColor": "Names",
-      "readerTheme": "Reader"
+      "readerTheme": "Reader",
+      "messageCard": "Cards"
     },
     "emptyFrames": "No frames yet.",
     "emptyNames": "No name styles yet.",
     "emptyReader": "No special reader themes yet.",
     "nameDesc": "Your name's color and style, visible everywhere.",
-    "readerDesc": "The chosen theme applies to your reader next time you read."
+    "readerDesc": "The chosen theme applies to your reader next time you read.",
+    "cardDesc": "Your message card decorates your name in other members' conversations.",
+    "emptyCards": "You don't have a message card yet. You'll find them in the shop."
   },
   "bug": {
     "title": "Report a bug",

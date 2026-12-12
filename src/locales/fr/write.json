@@ -90,7 +90,9 @@
     "tagsPlaceholder": "Futuriste, Voyage, Psychologie",
     "creating": "Création…",
     "saveChanges": "Enregistrer les modifications",
-    "submitCreate": "Valider et créer l’œuvre"
+    "submitCreate": "Valider et créer l’œuvre",
+    "anonymousLabel": "Publier en anonyme",
+    "anonymousHelp": "Les autres membres verront « Anonyme » à la place de ton nom et de ta photo. Toi seul sais que c'est ton histoire."
   },
   "age": {
     "all": "Tout public",
@@ -149,7 +151,7 @@
   },
   "stats": {
     "reads": "Lectures",
-    "readsDesc": "Visites de lecture (1 par lecteur toutes les 6 h)",
+    "readsDesc": "Une lecture par lecteur et par chapitre ouvert",
     "views": "Vues",
     "viewsDesc": "Ouvertures de la fiche de tes œuvres",
     "ratio": "Lectures / vues",

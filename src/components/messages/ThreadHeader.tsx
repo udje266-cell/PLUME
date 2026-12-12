@@ -1,6 +1,8 @@
 import { formatNumber } from '../../i18n/format';
 import { useFeatures } from '../../utils/features';
 import LegendName from '../LegendName';
+import UserFrame from '../UserFrame';
+import { UserMessageCard } from '../shop/MessageCardArt';
 import React from 'react';
 import { ArrowLeft, Info, MoreVertical, Phone, BookOpen } from 'lucide-react';
 import { User, ReadingGroup } from '../../types';
@@ -30,7 +32,8 @@ export default function ThreadHeader({ closeThread, activeGroupId, setShowGroupS
   return (
     <>
           {/* Thread Header (passe SOUS la barre d'etat en plein ecran mobile). */}
-          <div className="px-4 py-3 bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] flex items-center justify-between border-b-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] z-10 shrink-0" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
+          <div className="px-4 py-3 bg-[#FAF8FD] dark:bg-[#14100D] text-[#241A14] dark:text-[#F1E8DA] flex items-center justify-between border-b-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] z-10 shrink-0 relative isolate" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
+            {!activeGroupId && <UserMessageCard userId={interlocutor.id} />}
             <div className="flex items-center space-x-3 min-w-0">
               {/* Back mobile button */}
               <button 
@@ -63,13 +66,15 @@ export default function ThreadHeader({ closeThread, activeGroupId, setShowGroupS
                 // Direct Solo Chat Header Style
                 <>
                   <div className="relative shrink-0">
-                    <img
-                      src={interlocutor.avatar}
-                      alt={interlocutor.username}
-                      onClick={() => { if (!partnerIsGhost) onViewProfile?.(interlocutor.id); }}
-                      className="w-10 h-10 rounded-full object-cover border border-[#ECE7F3] dark:border-[#3A2F27] shrink-0 cursor-pointer hover:border-[#7C3AED]"
-                      referrerPolicy="no-referrer"
-                    />
+                    <UserFrame userId={interlocutor.id}>
+                      <img
+                        src={interlocutor.avatar}
+                        alt={interlocutor.username}
+                        onClick={() => { if (!partnerIsGhost) onViewProfile?.(interlocutor.id); }}
+                        className="w-10 h-10 rounded-full object-cover border border-[#ECE7F3] dark:border-[#3A2F27] shrink-0 cursor-pointer hover:border-[#7C3AED]"
+                        referrerPolicy="no-referrer"
+                      />
+                    </UserFrame>
                     {onlineUserIds.has(interlocutor.id) && (
                       <span className="absolute bottom-0 end-0 w-2.5 h-2.5 bg-emerald-600 border-2 border-[#FAF8FD] dark:border-[#14100D] rounded-full"></span>
                     )}

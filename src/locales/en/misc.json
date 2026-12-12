@@ -169,7 +169,8 @@
       "nameColor": "Name styles",
       "readerTheme": "Reader themes",
       "pack": "Bundles",
-      "mine": "My items"
+      "mine": "My items",
+      "messageCard": "Message cards"
     },
     "rotations": {
       "r0": "Night of Fireflies",
@@ -293,7 +294,15 @@
       "frame_merchant": "Merchant's Key",
       "banner_merchant": "Merchant's Key",
       "name_merchant": "Merchant's Key",
-      "theme_merchant": "Merchant's Key"
+      "theme_merchant": "Merchant's Key",
+      "card_ink": "Midnight ink",
+      "card_moon": "Moonlight",
+      "card_pages": "Flying pages",
+      "card_candle": "Candlelight",
+      "card_herb": "Herbarium",
+      "card_grimoire": "Golden grimoire",
+      "card_phoenix": "Phoenix",
+      "card_celestial": "Celestial vault"
     },
     "secret": {
       "w1": "One more…",
@@ -325,7 +334,9 @@
     "tabDay": "Daily",
     "tabWeek": "Weekly",
     "noneEquipped": "None",
-    "secretTapToReveal": "Tap to reveal the secret"
+    "secretTapToReveal": "Tap to reveal the secret",
+    "previewMessage": "Thanks for your latest chapter!",
+    "cardHint": "Your card decorates your name in other members' messages."
   },
   "report": {
     "title": "Report",

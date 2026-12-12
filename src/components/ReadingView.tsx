@@ -1,3 +1,6 @@
+import AnonymousAvatar from './AnonymousAvatar';
+import UserFrame from './UserFrame';
+import { isAnonymousAuthorId } from '../utils/anonymousAuthor';
 import { loadScopedQuotes, quotesKeyFor } from '../utils/savedQuotesStorage';
 import { useAndroidBack } from '../utils/backButton';
 import CommentAuthor from './rewards/CommentAuthor';
@@ -3057,6 +3060,7 @@ export default function ReadingView({
             <div className="mt-10 p-5 rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] flex flex-col sm:flex-row items-center justify-between gap-4">
               
               <div className="flex items-center space-x-3 text-start">
+                {isAnonymousAuthorId(story.authorId) ? <AnonymousAvatar className="w-10 h-10" iconClassName="w-4 h-4" /> : <UserFrame userId={story.authorId}>
                 <img
                   src={story.authorAvatar}
                   alt={story.authorName}
@@ -3065,6 +3069,7 @@ export default function ReadingView({
                   referrerPolicy="no-referrer"
                   title={t('author.viewProfile')}
                 />
+                </UserFrame>}
                 <div>
                   <div className="flex items-center space-x-1">
                     <span 
@@ -3083,7 +3088,7 @@ export default function ReadingView({
               </div>
 
               <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
-                <button
+                {!isAnonymousAuthorId(story.authorId) && <button
                   id="reader-follow-author-btn"
                   onClick={() => onFollowAuthor(story.authorId)}
                   className={`px-4 min-h-[44px] whitespace-nowrap shrink-0 rounded-full border border-[#ECE7F3] text-[13px] font-extrabold transition-all flex items-center space-x-1 ${
@@ -3103,7 +3108,7 @@ export default function ReadingView({
                       <span>{t('author.follow')}</span>
                     </>
                   )}
-                </button>
+                </button>}
 
                 <button
                   id="reader-like-story-btn"

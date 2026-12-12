@@ -52,6 +52,7 @@ export function useAuthorActions({ t, handleUpdateAndVerifyUserStats, currentUse
       ambiance: storyData.ambiance || 'Mystérieux',
       format: storyData.format || 'Roman Fleuve',
       language: storyData.language || 'Français',
+      isAnonymous: storyData.isAnonymous === true,
       chapters: [],
       likes: 0,
       likedBy: [],

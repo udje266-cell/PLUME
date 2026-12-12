@@ -169,7 +169,8 @@
       "nameColor": "Estilos de nome",
       "readerTheme": "Temas de leitura",
       "pack": "Pacotes",
-      "mine": "Meus itens"
+      "mine": "Meus itens",
+      "messageCard": "Cartões de mensagem"
     },
     "rotations": {
       "r0": "Noite dos Vaga-lumes",
@@ -293,7 +294,15 @@
       "frame_merchant": "Chave do Mercador",
       "banner_merchant": "Chave do Mercador",
       "name_merchant": "Chave do Mercador",
-      "theme_merchant": "Chave do Mercador"
+      "theme_merchant": "Chave do Mercador",
+      "card_ink": "Tinta da meia-noite",
+      "card_moon": "Luar",
+      "card_pages": "Páginas ao vento",
+      "card_candle": "Luz de vela",
+      "card_herb": "Herbário",
+      "card_grimoire": "Grimório dourado",
+      "card_phoenix": "Fénix",
+      "card_celestial": "Abóbada celeste"
     },
     "secret": {
       "w1": "Mais um gesto…",
@@ -325,7 +334,9 @@
     "tabDay": "Dia",
     "tabWeek": "Semana",
     "noneEquipped": "Nenhum",
-    "secretTapToReveal": "Toca para revelar o segredo"
+    "secretTapToReveal": "Toca para revelar o segredo",
+    "previewMessage": "Obrigado pelo teu último capítulo!",
+    "cardHint": "O teu cartão decora o teu nome nas mensagens dos outros membros."
   },
   "report": {
     "title": "Denunciar",

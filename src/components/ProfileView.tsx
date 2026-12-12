@@ -1396,7 +1396,7 @@ const user = freshViewedUser || freshCurrentUser;
             <div className="flex items-center justify-center space-x-1.5 rtl:space-x-reverse text-[8px] font-mono text-[#6B5A48] dark:text-[#6B5A48] mt-1">
               <span className="flex items-center">
                 <Eye className="w-2.5 h-2.5 me-0.5" />
-                {story.views}
+                {formatNumber(story.reads || 0)}
               </span>
               <span>•</span>
               <span className="flex items-center">

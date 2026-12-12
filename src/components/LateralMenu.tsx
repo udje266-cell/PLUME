@@ -7,6 +7,7 @@
  * Les donnees d'etat viennent de menuBridge (publiees par MainNavigation).
  */
 
+import UserFrame from './UserFrame';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Home, Compass, LibraryBig, PenTool, MessageSquare, Bell, Trophy, ShieldCheck,
@@ -153,7 +154,7 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
           <div className="px-4 pt-4 pb-2">
             <div className="flex items-start gap-3 p-3 rounded-[20px] bg-[#F3EFF9] dark:bg-[#1E1814]">
               {user?.avatar ? (
-                <img src={user.avatar} alt="" className="w-12 h-12 rounded-full object-cover shrink-0" />
+                <UserFrame userId={user?.id}><img src={user.avatar} alt="" className="w-12 h-12 rounded-full object-cover shrink-0" /></UserFrame>
               ) : (
                 <div className="w-12 h-12 rounded-full bg-[#D7C9F7] dark:bg-[#3A2F27] shrink-0" aria-hidden />
               )}

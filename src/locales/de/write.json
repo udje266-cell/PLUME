@@ -90,7 +90,9 @@
     "tagsPlaceholder": "Futuristisch, Reise, Psychologie",
     "creating": "Wird erstellt …",
     "saveChanges": "Änderungen speichern",
-    "submitCreate": "Werk erstellen"
+    "submitCreate": "Werk erstellen",
+    "anonymousLabel": "Anonym veröffentlichen",
+    "anonymousHelp": "Andere Mitglieder sehen „Anonym“ statt deines Namens und Fotos. Nur du weißt, dass es deine Geschichte ist."
   },
   "age": {
     "all": "Ohne Altersbeschränkung",
@@ -149,7 +151,7 @@
   },
   "stats": {
     "reads": "Lesungen",
-    "readsDesc": "Lesebesuche (1 pro Leser alle 6 Std.)",
+    "readsDesc": "Ein Lesevorgang pro Leser und geöffnetem Kapitel",
     "views": "Aufrufe",
     "viewsDesc": "Aufrufe der Seiten deiner Werke",
     "ratio": "Lesungen / Aufrufe",

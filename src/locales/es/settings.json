@@ -469,13 +469,16 @@
       "frame": "Marcos",
       "banner": "Banners",
       "nameColor": "Nombres",
-      "readerTheme": "Lector"
+      "readerTheme": "Lector",
+      "messageCard": "Tarjetas"
     },
     "emptyFrames": "Aún no tienes marcos.",
     "emptyNames": "Aún no tienes estilos de nombre.",
     "emptyReader": "Aún no tienes temas de lectura especiales.",
     "nameDesc": "El color y estilo de tu nombre, visibles en todas partes.",
-    "readerDesc": "El tema elegido se aplica a tu lector en la próxima lectura."
+    "readerDesc": "El tema elegido se aplica a tu lector en la próxima lectura.",
+    "cardDesc": "Tu tarjeta de mensaje decora tu nombre en las conversaciones de los demás miembros.",
+    "emptyCards": "Aún no tienes tarjetas de mensaje. Están en la tienda."
   },
   "bug": {
     "title": "Informar de un error",

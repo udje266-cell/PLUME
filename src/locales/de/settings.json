@@ -469,13 +469,16 @@
       "frame": "Rahmen",
       "banner": "Banner",
       "nameColor": "Namen",
-      "readerTheme": "Leser"
+      "readerTheme": "Leser",
+      "messageCard": "Karten"
     },
     "emptyFrames": "Noch keine Rahmen.",
     "emptyNames": "Noch keine Namensstile.",
     "emptyReader": "Noch keine besonderen Lesethemen.",
     "nameDesc": "Farbe und Stil deines Namens, überall sichtbar.",
-    "readerDesc": "Das gewählte Thema gilt beim nächsten Lesen."
+    "readerDesc": "Das gewählte Thema gilt beim nächsten Lesen.",
+    "cardDesc": "Deine Nachrichtenkarte schmückt deinen Namen in den Unterhaltungen anderer Mitglieder.",
+    "emptyCards": "Du hast noch keine Nachrichtenkarte. Du findest sie im Shop."
   },
   "bug": {
     "title": "Fehler melden",

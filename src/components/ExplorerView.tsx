@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import AnonymousAvatar from './AnonymousAvatar';
+import { isAnonymousAuthorId } from '../utils/anonymousAuthor';
+import UserFrame from './UserFrame';
 import React, { useState, useEffect } from 'react';
 import { 
   Search, 
@@ -443,11 +446,13 @@ export default function ExplorerView({
                 onClick={() => onViewProfile?.(u.id)}
                 className="flex items-center gap-3 rounded-[18px] border border-[#ECE7F3] dark:border-[#3A2F27] bg-white dark:bg-[#1E1814] p-3 transition hover:border-[#ECE7F3] cursor-pointer"
               >
-                <img
+                <UserFrame userId={u.id}>
+                  <img
                   src={optimizedImage(u.avatar, 64, { square: true })}
                   alt={u.username}
                   className="w-11 h-11 rounded-full object-cover border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] bg-[#F3EFF9] dark:bg-[#14100D] flex-shrink-0"
                 />
+                </UserFrame>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1">
                     <span className="text-[14px] font-bold truncate">{u.username}</span>
@@ -556,6 +561,7 @@ export default function ExplorerView({
                 
                 {/* Author consultation clickable button (Satisfies: Consulter un auteur) */}
                 <div className="flex items-center gap-1.5 w-fit">
+                  {isAnonymousAuthorId(story.authorId) ? <AnonymousAvatar /> : <UserFrame userId={story.authorId}>
                   <img 
                     src={optimizedImage(story.authorAvatar, 48, { square: true })} 
                     alt={story.authorName} 
@@ -564,6 +570,7 @@ export default function ExplorerView({
                     referrerPolicy="no-referrer"
                     title={t('profile.viewAuthor')}
                   />
+                  </UserFrame>}
                   <span 
                     onClick={() => {
                       if (onViewProfile) {
@@ -606,12 +613,14 @@ export default function ExplorerView({
               <X className="w-5 h-5" />
             </button>
 
-            <img 
+            <UserFrame userId={viewedAuthor.authorId}>
+<img 
               src={optimizedImage(viewedAuthor.authorAvatar, 96, { square: true })} 
               alt={viewedAuthor.authorName} 
               className="w-20 h-20 rounded-full object-cover border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] mx-auto"
               referrerPolicy="no-referrer"
             />
+            </UserFrame>
 
             <div>
               <h3 className="font-serif font-bold text-[22px] tracking-[-0.025em] flex items-center justify-center gap-1">

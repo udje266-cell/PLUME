@@ -19,6 +19,7 @@ import { refreshShop, setShopState, useShop } from '../../utils/shopStore';
 import { setCachedCosmetics } from '../../utils/legendFlair';
 import { READER_THEMES } from '../../utils/readerPrefs';
 import { AvatarFrame, NAME_COLOR_CLASS, framePhotoScale } from './CosmeticArt';
+import { MessageCardBackdrop } from './MessageCardArt';
 import BannerArt from '../rewards/BannerArt';
 import { IMAGE_BANNERS, NIGHT_BANNERS, NIGHT_BANNER_BOTTOM, NIGHT_BANNER_SKY, RICH_BANNER_FX, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
 import CommentBannerFrame, { NightSky, PaperHeader } from '../rewards/CommentBannerFrame';
@@ -99,12 +100,29 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
         </div>
       );
     }
+    case 'messageCard':
+      return <MessageCardRow card={item.id} initial={initial} compact={!large} />;
     case 'pack': {
       const frame = item.contents?.find((c) => c.startsWith('frame_'));
       return <div className="relative">{avatar(frame)}</div>;
     }
     default: return null;
   }
+}
+
+/** Ligne de discussion d'exemple, decoree par une carte de message. */
+function MessageCardRow({ card, initial, compact = false }: { card: string; initial: string; compact?: boolean }) {
+  const { t } = useTranslation('misc');
+  return (
+    <div className={`relative isolate overflow-hidden flex items-center gap-2 bg-white dark:bg-[#1E1814] ${compact ? 'absolute inset-x-2 top-1/2 -translate-y-1/2 rounded-xl px-2 py-2' : 'w-full rounded-[14px] px-3 py-3 border border-[#ECE7F3] dark:border-[#3A2F27]'}`}>
+      <MessageCardBackdrop card={card} />
+      <span className={`${compact ? 'w-8 h-8 text-sm' : 'w-11 h-11 text-lg'} shrink-0 rounded-full overflow-hidden bg-gradient-to-br from-[#C4B5FD] to-[#7C3AED] text-white font-serif font-bold flex items-center justify-center`}><PreviewPhoto initial={initial} /></span>
+      <span className="min-w-0 text-start">
+        <span className={`block truncate font-serif font-bold ${compact ? 'text-[12px]' : 'text-[15px]'} text-[#241A14] dark:text-[#F1E8DA]`}>{previewName()}</span>
+        <span className={`block truncate ${compact ? 'text-[10px]' : 'text-[12px]'} text-[#6B5A48] dark:text-[#B8A992]`}>{t('shop.previewMessage')}</span>
+      </span>
+    </div>
+  );
 }
 
 /**
@@ -119,6 +137,10 @@ function LivePreview({ item, focus, initial }: { item: ShopItem; focus: ShopItem
   const frame = pick('frame');
   const banner = pick('banner');
   const nameColor = pick('nameColor');
+  const card = pick('messageCard');
+  if (card) {
+    return <div className="rounded-[18px] bg-[#F5F2FD] dark:bg-[#221A2E] p-4 space-y-2" aria-label={t('shop.preview')}><MessageCardRow card={card} initial={initial} /><p className="text-[12px] text-[#6B5A48] dark:text-[#B8A992]">{t('shop.cardHint')}</p></div>;
+  }
   if (!frame && !banner && !nameColor) {
     return <div className="relative h-48 rounded-[18px] bg-[#F5F2FD] dark:bg-[#221A2E] overflow-hidden flex items-center justify-center"><ItemPreview item={focus || item} large initial={initial} /></div>;
   }
@@ -144,7 +166,7 @@ function LivePreview({ item, focus, initial }: { item: ShopItem; focus: ShopItem
 }
 
 // Les packs d'abord (rayon par defaut) ; plus de rayon « Tout ».
-const CATS: Array<ShopCategory | 'mine'> = ['pack', 'frame', 'banner', 'nameColor', 'readerTheme', 'mine'];
+const CATS: Array<ShopCategory | 'mine'> = ['pack', 'frame', 'banner', 'nameColor', 'messageCard', 'readerTheme', 'mine'];
 
 
 export default function ShopView({ userId, initial }: { userId: string; initial: string }) {
@@ -205,7 +227,7 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
       if (shop) setShopState({ ...shop, equipped: d.equipped });
-      if (slot === 'frame' || slot === 'nameColor') setCachedCosmetics(userId, { [slot]: itemId });
+      if (slot === 'frame' || slot === 'nameColor' || slot === 'messageCard') setCachedCosmetics(userId, { [slot]: itemId });
       showToast(itemId ? t('shop.equipped') : t('shop.unequipped'));
     } catch (e) {
       showToast((e as Error).message);
@@ -271,7 +293,7 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
             {list.length && cat === 'mine' ? (
               // Mes articles : ranges par categorie, l'article equipe en tete.
               <div className="space-y-6">
-                {(['frame', 'banner', 'nameColor', 'readerTheme'] as const).map((c) => {
+                {(['frame', 'banner', 'nameColor', 'messageCard', 'readerTheme'] as const).map((c) => {
                   const group = list
                     .filter((i) => i.category === c)
                     .sort((a, b) => Number(shop?.equipped?.[c] === b.id) - Number(shop?.equipped?.[c] === a.id));

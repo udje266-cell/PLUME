@@ -1,3 +1,4 @@
+import UserFrame from '../UserFrame';
 import { formatNumber } from '../../i18n/format';
 import React from 'react';
 import { createPortal } from 'react-dom';
@@ -89,11 +90,13 @@ export default function NewChatModal({ isNewChatOpen, setIsNewChatOpen, authorSe
                     onClick={() => selectDirectAuthor(userObj.id)}
                     className="w-full flex items-center space-x-3.5 p-3 rounded-2xl hover:bg-[#8656E6]/5 dark:hover:bg-[#5626A8]/15 border border-[#ECE7F3] hover:border-[#7C3AED]/20 text-start transition"
                   >
-                    <img
+                    <UserFrame userId={userObj.id}>
+                      <img
                       src={userObj.avatar}
                       alt={userObj.username}
                       className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-[#7C3AED]/5"
                     />
+                    </UserFrame>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-[#241A14] dark:text-[#F1E8DA]">{userObj.username}</span>
