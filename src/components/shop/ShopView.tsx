@@ -119,7 +119,7 @@ function MessageCardRow({ card, initial, compact = false }: { card: string; init
       <span className={`${compact ? 'w-8 h-8 text-sm' : 'w-11 h-11 text-lg'} shrink-0 rounded-full overflow-hidden bg-gradient-to-br from-[#C4B5FD] to-[#7C3AED] text-white font-serif font-bold flex items-center justify-center`}><PreviewPhoto initial={initial} /></span>
       <span className="min-w-0 text-start">
         <span className={`block truncate font-serif font-bold ${compact ? 'text-[12px]' : 'text-[15px]'} text-[#241A14] dark:text-[#F1E8DA]`}>{previewName()}</span>
-        <span className={`block truncate ${compact ? 'text-[10px]' : 'text-[12px]'} text-[#6B5A48] dark:text-[#B8A992]`}>{t('shop.previewMessage')}</span>
+        <span className={`plume-mcard-text block truncate ${compact ? 'text-[10px]' : 'text-[12px]'} text-[#6B5A48] dark:text-[#B8A992]`}>{t('shop.previewMessage')}</span>
       </span>
     </div>
   );

@@ -302,7 +302,9 @@
       "card_herb": "Herbario",
       "card_grimoire": "Grimorio dorado",
       "card_phoenix": "Fénix",
-      "card_celestial": "Bóveda celeste"
+      "card_celestial": "Bóveda celeste",
+      "card_rosace": "Luz de vitral",
+      "card_crown": "Corona de oro"
     },
     "secret": {
       "w1": "Un gesto más…",

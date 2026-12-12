@@ -302,7 +302,9 @@
       "card_herb": "Herbarium",
       "card_grimoire": "Goldenes Zauberbuch",
       "card_phoenix": "Phönix",
-      "card_celestial": "Himmelsgewölbe"
+      "card_celestial": "Himmelsgewölbe",
+      "card_rosace": "Buntglaslicht",
+      "card_crown": "Goldene Krone"
     },
     "secret": {
       "w1": "Noch einmal…",

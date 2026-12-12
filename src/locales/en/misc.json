@@ -302,7 +302,9 @@
       "card_herb": "Herbarium",
       "card_grimoire": "Golden grimoire",
       "card_phoenix": "Phoenix",
-      "card_celestial": "Celestial vault"
+      "card_celestial": "Celestial vault",
+      "card_rosace": "Stained-glass light",
+      "card_crown": "Golden crown"
     },
     "secret": {
       "w1": "One more…",

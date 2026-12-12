@@ -302,7 +302,9 @@
       "card_herb": "معشبة",
       "card_grimoire": "كتاب السحر الذهبي",
       "card_phoenix": "العنقاء",
-      "card_celestial": "القبة السماوية"
+      "card_celestial": "القبة السماوية",
+      "card_rosace": "ضوء الزجاج الملوّن",
+      "card_crown": "التاج الذهبي"
     },
     "secret": {
       "w1": "لمسة أخرى…",
