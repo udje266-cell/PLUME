@@ -169,7 +169,8 @@
       "nameColor": "Estilos de nombre",
       "readerTheme": "Temas de lectura",
       "pack": "Packs",
-      "mine": "Mis artículos"
+      "mine": "Mis artículos",
+      "messageCard": "Tarjetas de mensaje"
     },
     "rotations": {
       "r0": "Noche de Luciérnagas",
@@ -293,7 +294,15 @@
       "frame_merchant": "Llave del Mercader",
       "banner_merchant": "Llave del Mercader",
       "name_merchant": "Llave del Mercader",
-      "theme_merchant": "Llave del Mercader"
+      "theme_merchant": "Llave del Mercader",
+      "card_ink": "Tinta de medianoche",
+      "card_moon": "Claro de luna",
+      "card_pages": "Páginas al viento",
+      "card_candle": "Luz de vela",
+      "card_herb": "Herbario",
+      "card_grimoire": "Grimorio dorado",
+      "card_phoenix": "Fénix",
+      "card_celestial": "Bóveda celeste"
     },
     "secret": {
       "w1": "Un gesto más…",
@@ -325,7 +334,9 @@
     "tabDay": "Día",
     "tabWeek": "Semana",
     "noneEquipped": "Ninguno",
-    "secretTapToReveal": "Toca para revelar el secreto"
+    "secretTapToReveal": "Toca para revelar el secreto",
+    "previewMessage": "¡Gracias por tu último capítulo!",
+    "cardHint": "Tu tarjeta decora tu nombre en los mensajes de los demás miembros."
   },
   "report": {
     "title": "Denunciar",

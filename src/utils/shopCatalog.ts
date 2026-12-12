@@ -11,7 +11,7 @@
  *   est a l'affiche (voir featuredRotation).
  */
 
-export type ShopCategory = 'frame' | 'banner' | 'nameColor' | 'readerTheme' | 'pack';
+export type ShopCategory = 'frame' | 'banner' | 'nameColor' | 'readerTheme' | 'messageCard' | 'pack';
 
 export interface ShopItem {
   id: string;
@@ -87,12 +87,22 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'banner_crown', category: 'banner', price: 4500, exclusive: true },
   { id: 'name_crown', category: 'nameColor', price: 3750, exclusive: true },
   { id: 'pack_crown', category: 'pack', price: 14400, exclusive: true, contents: ['frame_crown', 'banner_crown', 'name_crown'] },
+  // Cartes de message : decor pose derriere le nom du membre, tel que les
+  // AUTRES le voient (liste des discussions, en-tete de conversation).
+  { id: 'card_ink', category: 'messageCard', price: 2000 },
+  { id: 'card_moon', category: 'messageCard', price: 2000 },
+  { id: 'card_pages', category: 'messageCard', price: 2000 },
+  { id: 'card_candle', category: 'messageCard', price: 2000 },
+  { id: 'card_herb', category: 'messageCard', price: 2000 },
+  { id: 'card_grimoire', category: 'messageCard', price: 3000, exclusive: true },
+  { id: 'card_phoenix', category: 'messageCard', price: 3000, exclusive: true },
+  { id: 'card_celestial', category: 'messageCard', price: 3000, exclusive: true },
 ];
 
 export const SHOP_ITEM_BY_ID = new Map(SHOP_ITEMS.map((i) => [i.id, i]));
 
 /** Categories equipables (une seule a la fois par categorie). */
-export const EQUIP_SLOTS = ['frame', 'banner', 'nameColor', 'readerTheme'] as const;
+export const EQUIP_SLOTS = ['frame', 'banner', 'nameColor', 'readerTheme', 'messageCard'] as const;
 export type EquipSlot = (typeof EQUIP_SLOTS)[number];
 export type Equipped = Partial<Record<EquipSlot, string | null>>;
 

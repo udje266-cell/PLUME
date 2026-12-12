@@ -68,6 +68,10 @@ vi.mock('./src/server/prisma', () => {
       },
       chapter: {
         update: vi.fn(),
+        findUnique: vi.fn(),
+      },
+      chapterView: {
+        createMany: vi.fn(),
       },
       tome: {
         findFirst: vi.fn(),
@@ -496,6 +500,63 @@ describe('API Integration Tests (Express routes)', () => {
         .expect(201);
 
       expect(vi.mocked(prisma.story.update)).not.toHaveBeenCalled();
+    });
+
+    const readChapter = async (firstTime: boolean) => {
+      vi.mocked(prisma.user.findUnique).mockResolvedValue({ id: 'me', role: 'Lecteur' } as any);
+      vi.mocked(prisma.story.findUnique).mockResolvedValue({ id: 'story-1', authorId: 'other', status: 'PUBLIE' } as any);
+      vi.mocked(prisma.chapter.findUnique).mockResolvedValue({ storyId: 'story-1', isPublished: true } as any);
+      vi.mocked(prisma.readingHistory.findFirst).mockResolvedValue(null as any);
+      vi.mocked(prisma.readingHistory.create).mockResolvedValue({ id: 'h1' } as any);
+      vi.mocked(prisma.chapterView.createMany).mockResolvedValue({ count: firstTime ? 1 : 0 } as any);
+      vi.mocked(prisma.story.update).mockResolvedValue({} as any);
+      vi.mocked(prisma.chapter.update).mockResolvedValue({} as any);
+      await request(app)
+        .post('/api/stories/story-1/read')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ chapterId: 'chap-3' })
+        .expect(201);
+    };
+
+    it('counts one read per reader for each chapter opened for the first time', async () => {
+      await readChapter(true);
+      expect(vi.mocked(prisma.chapterView.createMany)).toHaveBeenCalledWith({
+        data: [{ userId: 'me', storyId: 'story-1', chapterId: 'chap-3' }],
+        skipDuplicates: true,
+      });
+      expect(vi.mocked(prisma.story.update)).toHaveBeenCalledWith({ where: { id: 'story-1' }, data: { reads: { increment: 1 } } });
+    });
+
+    it('does not count again a chapter the reader already opened', async () => {
+      await readChapter(false);
+      expect(vi.mocked(prisma.story.update)).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Anonymous publication', () => {
+    const anonymousStory = {
+      id: 'story-anon',
+      title: 'Lettres sans nom',
+      description: '',
+      tags: '[]',
+      status: 'PUBLIE',
+      ageRating: 'ALL',
+      isAnonymous: true,
+      authorId: 'secret-author',
+      author: { id: 'secret-author', username: 'VraiNom', avatar: 'https://x/a.png', role: 'AUTEUR', createdAt: new Date('2026-01-01') },
+      chapters: [],
+      likes: [],
+      favorites: [],
+    };
+
+    it("never reveals the author of an anonymous story to visitors", async () => {
+      vi.mocked(prisma.story.findMany).mockResolvedValue([anonymousStory] as any);
+      const res = await request(app).get('/api/stories').expect(200);
+      const story = res.body[0];
+      expect(story.isAnonymous).toBe(true);
+      expect(story.authorName).toBe('Anonyme');
+      expect(JSON.stringify(story)).not.toContain('secret-author');
+      expect(JSON.stringify(story)).not.toContain('VraiNom');
     });
   });
 

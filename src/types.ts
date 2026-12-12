@@ -163,6 +163,8 @@ export interface Story {
   format: string;
   language: string;
   allowTranslation?: boolean;
+  /** Publication anonyme : l'auteur est cache aux autres membres. */
+  isAnonymous?: boolean;
   /** Licence choisie par l'auteur (defaut ALL_RIGHTS_RESERVED). */
   license?: import('./utils/storyLicense').StoryLicense;
   chapters: Chapter[];

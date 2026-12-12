@@ -90,7 +90,9 @@
     "tagsPlaceholder": "Futuristic, Travel, Psychology",
     "creating": "Creating…",
     "saveChanges": "Save changes",
-    "submitCreate": "Create the work"
+    "submitCreate": "Create the work",
+    "anonymousLabel": "Publish anonymously",
+    "anonymousHelp": "Other members will see “Anonymous” instead of your name and photo. Only you know it's your story."
   },
   "age": {
     "all": "All ages",
@@ -149,7 +151,7 @@
   },
   "stats": {
     "reads": "Reads",
-    "readsDesc": "Reading visits (1 per reader every 6 h)",
+    "readsDesc": "One read per reader for each chapter opened",
     "views": "Views",
     "viewsDesc": "Opens of your stories' pages",
     "ratio": "Reads / views",

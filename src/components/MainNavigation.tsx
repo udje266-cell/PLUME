@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import UserFrame from './UserFrame';
 import React, { useState, useEffect } from 'react';
 import { 
   Home, 
@@ -312,12 +313,14 @@ export default function MainNavigation({
                             }`}
                           >
                             {notification.actorAvatar ? (
-                              <img
+                              <UserFrame userId={notification.actorId}>
+                                <img
                                 src={notification.actorAvatar}
                                 alt={notification.actorName}
                                 className="w-10 h-10 rounded-full object-cover border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shrink-0"
                                 referrerPolicy="no-referrer"
                               />
+                              </UserFrame>
                             ) : (
                               <span aria-hidden="true" className="w-10 h-10 rounded-full bg-[#EBE4FB] text-[#5626A8] dark:bg-[#5626A8]/40 dark:text-[#D7C9F7] flex items-center justify-center font-bold shrink-0">
                                 {(notification.actorName || '?').charAt(0).toUpperCase()}
@@ -353,7 +356,7 @@ export default function MainNavigation({
 
             <button aria-label={t('header.myProfile')} onClick={() => onChangeTab('profile')} className="relative ms-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
               <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#EBE4FB] dark:bg-[#5626A8]/40 ring-2 ring-[#D7C9F7] dark:ring-[#5626A8] ring-offset-1 ring-offset-[#FAF8FD] dark:ring-offset-[#14100D]">
-              {currentUser.avatar ? <img src={currentUser.avatar} alt={currentUser.username} className="h-full w-full rounded-full object-cover" referrerPolicy="no-referrer" /> : <span className="text-sm font-bold text-[#5626A8] dark:text-[#D7C9F7]">{currentUser.username.charAt(0).toUpperCase()}</span>}
+              {currentUser.avatar ? <UserFrame userId={currentUser.id} className="h-full w-full"><img src={currentUser.avatar} alt={currentUser.username} className="h-full w-full rounded-full object-cover" referrerPolicy="no-referrer" /></UserFrame> : <span className="text-sm font-bold text-[#5626A8] dark:text-[#D7C9F7]">{currentUser.username.charAt(0).toUpperCase()}</span>}
               </span>
               {currentUser.isVerified && <span className="absolute -bottom-1 -end-1 rounded-full bg-white dark:bg-[#14100D]"><VerifiedBadge size="xs" /></span>}
             </button>

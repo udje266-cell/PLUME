@@ -169,7 +169,8 @@
       "nameColor": "أنماط الاسم",
       "readerTheme": "سمات القراءة",
       "pack": "حزم",
-      "mine": "عناصري"
+      "mine": "عناصري",
+      "messageCard": "بطاقات الرسائل"
     },
     "rotations": {
       "r0": "ليلة اليراعات",
@@ -293,7 +294,15 @@
       "frame_merchant": "مفتاح التاجر",
       "banner_merchant": "مفتاح التاجر",
       "name_merchant": "مفتاح التاجر",
-      "theme_merchant": "مفتاح التاجر"
+      "theme_merchant": "مفتاح التاجر",
+      "card_ink": "حبر منتصف الليل",
+      "card_moon": "ضوء القمر",
+      "card_pages": "صفحات متطايرة",
+      "card_candle": "ضوء الشمعة",
+      "card_herb": "معشبة",
+      "card_grimoire": "كتاب السحر الذهبي",
+      "card_phoenix": "العنقاء",
+      "card_celestial": "القبة السماوية"
     },
     "secret": {
       "w1": "لمسة أخرى…",
@@ -325,7 +334,9 @@
     "tabDay": "اليوم",
     "tabWeek": "الأسبوع",
     "noneEquipped": "لا شيء",
-    "secretTapToReveal": "المس لكشف السر"
+    "secretTapToReveal": "المس لكشف السر",
+    "previewMessage": "شكرًا على فصلك الأخير!",
+    "cardHint": "بطاقتك تزيّن اسمك في رسائل الأعضاء الآخرين."
   },
   "report": {
     "title": "إبلاغ",

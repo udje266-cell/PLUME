@@ -43,6 +43,7 @@ import { TRANSLATION_LANGUAGES, STORY_LANGUAGE_NAMES, normalizeStoryLanguage, is
 import LicensePicker from './license/LicensePicker';
 import { DEFAULT_STORY_LICENSE, normalizeStoryLicense, type StoryLicense } from '../utils/storyLicense';
 import TranslationConsentSwitch from './translation/TranslationConsentSwitch';
+import AnonymousSwitch from './AnonymousSwitch';
 import { uploadImageToCloudinary } from '../utils/uploadImage';
 import { generateCoverDataUri } from '../utils/coverImage';
 import { useAndroidBack } from '../utils/backButton';
@@ -184,6 +185,8 @@ export default function WriteView({
   const [format, setFormat] = useState(FORMATS[0]);
   const [language, setLanguage] = useState<string>('fr');
   const [allowTranslation, setAllowTranslation] = useState(true);
+  // Publication anonyme : nom et photo de l'auteur caches aux autres membres.
+  const [isAnonymous, setIsAnonymous] = useState(false);
   // Droits d'auteur : « Tous droits réservés » présélectionné.
   const [license, setLicense] = useState<StoryLicense>(DEFAULT_STORY_LICENSE);
   const [tagsInput, setTagsInput] = useState('');
@@ -301,6 +304,7 @@ export default function WriteView({
     setFormat(FORMATS[0]);
     setLanguage('fr');
     setAllowTranslation(true);
+    setIsAnonymous(false);
     setTagsInput('');
     setAgeRating('all');
     setStoryStructure('chapters');
@@ -324,6 +328,7 @@ export default function WriteView({
     setFormat(story.format || FORMATS[0]);
     setLanguage(normalizeStoryLanguage(story.language));
     setAllowTranslation(story.allowTranslation !== false);
+    setIsAnonymous(story.isAnonymous === true);
     setLicense(normalizeStoryLicense(story.license));
     setTagsInput(story.tags.join(', '));
     setAgeRating(story.ageRating || 'all');
@@ -435,6 +440,7 @@ export default function WriteView({
         format,
         language,
         allowTranslation,
+        isAnonymous,
         license,
         tags: tagsArray,
         ageRating,
@@ -465,6 +471,7 @@ export default function WriteView({
         format,
         language,
         allowTranslation,
+        isAnonymous,
         license,
         likes: 0,
         favoritesCount: 0,
@@ -508,6 +515,7 @@ export default function WriteView({
       setFormat(FORMATS[0]);
       setLanguage('fr');
     setAllowTranslation(true);
+    setIsAnonymous(false);
       setTagsInput('');
       setAgeRating('all');
       setStoryStructure('chapters');
@@ -949,6 +957,7 @@ export default function WriteView({
 
             <p className="-mt-2 text-[11px] text-[#6B5A48] dark:text-[#B8A992]">{t('form.languageHint')}</p>
             <TranslationConsentSwitch checked={allowTranslation} onChange={setAllowTranslation} />
+            <AnonymousSwitch checked={isAnonymous} onChange={setIsAnonymous} />
             <LicensePicker value={license} onChange={setLicense} />
 
             {/* MODE D'ORGANISATION : chapitres (simple) ou tomes (volumes). */}

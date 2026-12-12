@@ -169,7 +169,8 @@
       "nameColor": "Namensstile",
       "readerTheme": "Lesethemen",
       "pack": "Pakete",
-      "mine": "Meine Artikel"
+      "mine": "Meine Artikel",
+      "messageCard": "Nachrichtenkarten"
     },
     "rotations": {
       "r0": "Nacht der Glühwürmchen",
@@ -293,7 +294,15 @@
       "frame_merchant": "Schlüssel des Händlers",
       "banner_merchant": "Schlüssel des Händlers",
       "name_merchant": "Schlüssel des Händlers",
-      "theme_merchant": "Schlüssel des Händlers"
+      "theme_merchant": "Schlüssel des Händlers",
+      "card_ink": "Mitternachtstinte",
+      "card_moon": "Mondschein",
+      "card_pages": "Fliegende Seiten",
+      "card_candle": "Kerzenschein",
+      "card_herb": "Herbarium",
+      "card_grimoire": "Goldenes Zauberbuch",
+      "card_phoenix": "Phönix",
+      "card_celestial": "Himmelsgewölbe"
     },
     "secret": {
       "w1": "Noch einmal…",
@@ -325,7 +334,9 @@
     "tabDay": "Tag",
     "tabWeek": "Woche",
     "noneEquipped": "Keins",
-    "secretTapToReveal": "Tippe, um das Geheimnis zu enthüllen"
+    "secretTapToReveal": "Tippe, um das Geheimnis zu enthüllen",
+    "previewMessage": "Danke für dein neuestes Kapitel!",
+    "cardHint": "Deine Karte schmückt deinen Namen in den Nachrichten anderer Mitglieder."
   },
   "report": {
     "title": "Melden",

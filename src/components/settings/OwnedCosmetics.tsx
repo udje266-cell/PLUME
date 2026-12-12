@@ -18,7 +18,7 @@ import { ItemPreview } from '../shop/ShopView';
 
 interface Props {
   userId: string;
-  slot: Extract<EquipSlot, 'frame' | 'nameColor' | 'readerTheme'>;
+  slot: Extract<EquipSlot, 'frame' | 'nameColor' | 'readerTheme' | 'messageCard'>;
   initial: string;
   emptyText: string;
 }
@@ -47,7 +47,7 @@ export default function OwnedCosmetics({ userId, slot, initial, emptyText }: Pro
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
       if (shop) setShopState({ ...shop, equipped: d.equipped });
-      if (slot === 'frame' || slot === 'nameColor') setCachedCosmetics(userId, { [slot]: itemId });
+      if (slot === 'frame' || slot === 'nameColor' || slot === 'messageCard') setCachedCosmetics(userId, { [slot]: itemId });
       if (slot === 'readerTheme') applyReaderTheme(userId, itemId);
       showToast(itemId ? t('shop.equipped') : t('shop.unequipped'));
     } catch (e) {

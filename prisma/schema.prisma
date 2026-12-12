@@ -137,6 +137,7 @@ model User {
   readingListEntries  ReadingListEntry[]
   bookCollections     BookCollection[]
   chapterReads        ChapterRead[]
+  chapterViews        ChapterView[]
   savedQuotes         SavedQuote[]
   likes               StoryLike[]
   commentLikes        CommentLike[]
@@ -177,6 +178,8 @@ model Story {
   language         String  @default("fr")
   // L'auteur peut refuser la traduction automatique de son œuvre.
   allowTranslation Boolean @default(true)
+  // Publication anonyme : l'auteur n'est jamais montre aux autres membres.
+  isAnonymous      Boolean @default(false)
   // Licence choisie par l'auteur : ALL_RIGHTS_RESERVED (defaut), CC_BY, CC_BY_NC, CC_BY_NC_ND, CC0.
   license          String  @default("ALL_RIGHTS_RESERVED")
   tags             String  @default("[]")
@@ -208,6 +211,7 @@ model Story {
   collectionBooks   CollectionBook[]
   readingHistory    ReadingHistory[]
   chapterReads      ChapterRead[]
+  chapterViews      ChapterView[]
 
   publishedAt   DateTime?
   createdAt     DateTime        @default(now())
@@ -251,6 +255,7 @@ model Chapter {
   readingProgress      ReadingProgress[]
   readingHistory       ReadingHistory[]
   chapterReads         ChapterRead[]
+  chapterViews         ChapterView[]
   translations         ChapterTranslation[]
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
@@ -566,6 +571,24 @@ model SavedQuote {
   createdAt  DateTime @default(now())
 
   @@index([userId])
+}
+
+// VUE d'un chapitre : une ligne par lecteur et par chapitre ouvert (jamais
+// l'auteur). Le compteur public « lectures » d'une histoire = nombre de ces
+// lignes : 1 lecteur x 10 chapitres = 10 ; 2 lecteurs x 10 = 20. Relire un
+// chapitre deja ouvert ne compte plus.
+model ChapterView {
+  id        String   @id @default(cuid())
+  userId    String
+  storyId   String
+  chapterId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, chapterId])
+  @@index([storyId])
 }
 
 model ReadingHistory {

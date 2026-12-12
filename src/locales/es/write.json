@@ -90,7 +90,9 @@
     "tagsPlaceholder": "Futurista, Viaje, Psicología",
     "creating": "Creando…",
     "saveChanges": "Guardar cambios",
-    "submitCreate": "Crear la obra"
+    "submitCreate": "Crear la obra",
+    "anonymousLabel": "Publicar de forma anónima",
+    "anonymousHelp": "Los demás miembros verán «Anónimo» en lugar de tu nombre y tu foto. Solo tú sabes que es tu historia."
   },
   "age": {
     "all": "Todos los públicos",
@@ -149,7 +151,7 @@
   },
   "stats": {
     "reads": "Lecturas",
-    "readsDesc": "Visitas de lectura (1 por lector cada 6 h)",
+    "readsDesc": "Una lectura por lector y por capítulo abierto",
     "views": "Vistas",
     "viewsDesc": "Aperturas de la ficha de tus obras",
     "ratio": "Lecturas / vistas",

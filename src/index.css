@@ -639,3 +639,34 @@ html, body { touch-action: manipulation; }
 
 /* Fragments secrets : jamais imprimes. */
 @media print { .plume-secret-guard { display: none !important; } }
+
+/* ===== Cartes de message (boutique) : decor derriere le nom ===== */
+.plume-mcard { opacity: 1; }
+.plume-mcard::before { content: ''; position: absolute; inset: 0; background: var(--mcard-bg); opacity: .9; }
+.plume-mcard-art { -webkit-mask-image: linear-gradient(to left, #000 55%, transparent); mask-image: linear-gradient(to left, #000 55%, transparent); opacity: .85; }
+[dir='rtl'] .plume-mcard-art { -webkit-mask-image: linear-gradient(to right, #000 55%, transparent); mask-image: linear-gradient(to right, #000 55%, transparent); transform: scaleX(-1); }
+.plume-mcard-ink { --mcard-bg: linear-gradient(90deg, rgba(124,58,237,.06) 0%, rgba(124,58,237,.10) 35%, rgba(91,42,134,.30) 100%); }
+.plume-mcard-moon { --mcard-bg: linear-gradient(90deg, rgba(30,58,95,.05) 0%, rgba(30,58,95,.12) 35%, rgba(27,16,54,.55) 100%); }
+.plume-mcard-pages { --mcard-bg: linear-gradient(90deg, rgba(232,178,58,.05) 0%, rgba(232,178,58,.10) 40%, rgba(201,163,107,.32) 100%); }
+.plume-mcard-candle { --mcard-bg: linear-gradient(90deg, rgba(249,115,22,.04) 0%, rgba(249,115,22,.10) 40%, rgba(194,65,12,.30) 100%); }
+.plume-mcard-herb { --mcard-bg: linear-gradient(90deg, rgba(47,133,90,.05) 0%, rgba(47,133,90,.10) 40%, rgba(47,133,90,.30) 100%); }
+.plume-mcard-grimoire { --mcard-bg: linear-gradient(90deg, rgba(232,178,58,.10) 0%, rgba(124,58,237,.14) 40%, rgba(59,26,120,.45) 100%); }
+.plume-mcard-phoenix { --mcard-bg: linear-gradient(90deg, rgba(225,29,72,.05) 0%, rgba(249,115,22,.12) 40%, rgba(194,65,12,.42) 100%); }
+.plume-mcard-celestial { --mcard-bg: linear-gradient(90deg, rgba(76,29,149,.06) 0%, rgba(76,29,149,.14) 40%, rgba(30,27,75,.55) 100%); }
+.plume-mcard-grimoire::after, .plume-mcard-celestial::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255,241,194,.28) 50%, transparent 60%); background-size: 250% 100%; animation: plume-mcard-shine 5s ease-in-out infinite; }
+@keyframes plume-mcard-shine { 0% { background-position: 120% 0; } 60%, 100% { background-position: -120% 0; } }
+.plume-mcard-drop { animation: plume-mcard-drop 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes plume-mcard-drop { 0%, 100% { transform: translateY(0) scale(1); opacity: .9; } 50% { transform: translateY(-4px) scale(.85); opacity: .55; } }
+.plume-mcard-float { animation: plume-mcard-float 4.5s ease-in-out infinite; }
+@keyframes plume-mcard-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.plume-mcard-flicker { animation: plume-mcard-flicker 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes plume-mcard-flicker { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(.92, 1.08); } 60% { transform: scale(1.05, .95); } }
+.plume-mcard-glow { animation: plume-mcard-glow 2.6s ease-in-out infinite; }
+@keyframes plume-mcard-glow { 0%, 100% { opacity: .25; } 50% { opacity: .45; } }
+.plume-mcard-sway { animation: plume-mcard-sway 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 0% 50%; }
+@keyframes plume-mcard-sway { 0%, 100% { rotate: 0deg; } 50% { rotate: 8deg; } }
+.plume-mcard-ember { animation: plume-mcard-ember 2.8s linear infinite; }
+@keyframes plume-mcard-ember { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-60px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .plume-mcard *, .plume-mcard::after { animation: none !important; }
+}
