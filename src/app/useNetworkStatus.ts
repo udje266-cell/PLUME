@@ -29,9 +29,17 @@ export function useNetworkStatus({ isAuthenticated, currentUser }: UseNetworkSta
     // Suit le nombre d'actions en attente (pour le bandeau) + rejeu au démarrage.
     const off = onQueueChange(setPendingActions);
     flushQueue();
+    // Nouvel essai regulier tant qu'il reste des actions : un echec passager
+    // (serveur en cours de redemarrage) ne doit pas laisser la file bloquee
+    // jusqu'au prochain lancement de l'app.
+    const retry = window.setInterval(() => { if (queueLength() > 0) flushQueue(); }, 30_000);
+    const onVisible = () => { if (document.visibilityState === 'visible' && queueLength() > 0) flushQueue(); };
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       window.removeEventListener('online', goOnline);
       window.removeEventListener('offline', goOffline);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.clearInterval(retry);
       off();
     };
   }, []);

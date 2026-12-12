@@ -131,11 +131,15 @@ export async function flushQueue(): Promise<void> {
         });
         if (res.ok || res.status === 404 || res.status === 409) {
           done = true; // succès, ou déjà appliqué/idempotent → on retire
-        } else if (res.status === 401 || res.status === 403) {
-          // Session expirée / non autorisé MAINTENANT : on CONSERVE l'action et
-          // on s'arrête — elle sera rejouée après reconnexion. La jeter perdait
-          // silencieusement des likes/lectures quand le token expirait.
+        } else if (res.status === 401) {
+          // Session expirée : on CONSERVE l'action et on s'arrête — elle sera
+          // rejouée après reconnexion. La jeter perdait silencieusement des
+          // likes/lectures quand le token expirait.
           stop = true;
+        } else if (res.status === 403) {
+          // Refus DEFINITIF (action interdite pour ce compte) : la garder
+          // bloquait toute la file et laissait le bandeau « en attente » allume.
+          done = true;
         } else if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) {
           done = true; // erreur client définitive → on abandonne (pas de boucle)
         } else {
