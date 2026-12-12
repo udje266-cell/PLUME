@@ -166,7 +166,7 @@ export default function StoryDetailView({
             <span className="flex items-center gap-1"><BookOpen className="w-3.5 h-3.5" />{t('chapterCount', { count: formatNumber(chapters.length) })}</span>
             <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{formatMinutes(storyMinutes(story))}</span>
             <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{formatNumber(story.reads || 0)}</span>
-            <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" />{formatNumber(story.likes || 0)}</span>
+            <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" />{formatNumber((story.likes || 0) + (story.chapterLikes || 0))}</span>
             <StoryLanguageNote language={story.language} allowTranslation={story.allowTranslation} />
             <LicenseNotice license={story.license} author={story.authorName} date={story.publishDate} className="mt-1" />
           </div>

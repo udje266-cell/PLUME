@@ -93,6 +93,8 @@ export interface Chapter {
   views: number;
   viewedBy?: string[];
   reads: number;
+  /** « J'aime » recus par ce chapitre (un par lecteur). */
+  likes?: number;
   // Tome OPTIONNEL auquel appartient le chapitre (null/absent = hors tome).
   tomeId?: string | null;
   // Liste « résumé » (sans texte) : statistiques fournies par le serveur.
@@ -174,6 +176,8 @@ export interface Story {
   tomes?: Tome[];
   likes: number;
   likedBy?: string[];
+  /** Somme des « j'aime » de tous les chapitres du recit. */
+  chapterLikes?: number;
   favoritesCount: number;
   favoritedBy?: string[];
   tags: string[];

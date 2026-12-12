@@ -138,6 +138,7 @@ model User {
   bookCollections     BookCollection[]
   chapterReads        ChapterRead[]
   chapterViews        ChapterView[]
+  chapterLikes        ChapterLike[]
   savedQuotes         SavedQuote[]
   likes               StoryLike[]
   commentLikes        CommentLike[]
@@ -186,6 +187,8 @@ model Story {
   status           String  @default("BROUILLON")
   views            Int     @default(0)
   reads            Int     @default(0)
+  // Total des « j'aime » poses sur ses chapitres (un par lecteur et par chapitre).
+  chapterLikes     Int     @default(0)
   rating           Float   @default(0)
   isFlagged        Boolean @default(false)
   flagReason       String?
@@ -212,6 +215,7 @@ model Story {
   readingHistory    ReadingHistory[]
   chapterReads      ChapterRead[]
   chapterViews      ChapterView[]
+  chapterLikeRows   ChapterLike[]
 
   publishedAt   DateTime?
   createdAt     DateTime        @default(now())
@@ -245,6 +249,8 @@ model Chapter {
   isPublished          Boolean               @default(false)
   views                Int                   @default(0)
   reads                Int                   @default(0)
+  // « J'aime » du chapitre : un par lecteur (jamais l'auteur).
+  likes                Int                   @default(0)
   publishedAt          DateTime?
   // Publication programmee : le serveur publie le chapitre a cette date.
   scheduledAt          DateTime?
@@ -256,6 +262,7 @@ model Chapter {
   readingHistory       ReadingHistory[]
   chapterReads         ChapterRead[]
   chapterViews         ChapterView[]
+  chapterLikeRows      ChapterLike[]
   translations         ChapterTranslation[]
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
@@ -578,6 +585,22 @@ model SavedQuote {
 // lignes : 1 lecteur x 10 chapitres = 10 ; 2 lecteurs x 10 = 20. Relire un
 // chapitre deja ouvert ne compte plus.
 model ChapterView {
+  id        String   @id @default(cuid())
+  userId    String
+  storyId   String
+  chapterId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, chapterId])
+  @@index([storyId])
+}
+
+// « J'AIME » d'un chapitre : une ligne par lecteur et par chapitre (jamais
+// l'auteur). Les compteurs Chapter.likes et Story.chapterLikes en sont le total.
+model ChapterLike {
   id        String   @id @default(cuid())
   userId    String
   storyId   String

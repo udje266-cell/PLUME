@@ -593,6 +593,7 @@ async function deleteUserEverything(uid: string): Promise<void> {
     prisma.commentReply.deleteMany({ where: { userId: uid } }),
     prisma.comment.deleteMany({ where: { userId: uid } }),
     prisma.storyLike.deleteMany({ where: { userId: uid } }),
+    prisma.chapterLike.deleteMany({ where: { userId: uid } }),
     prisma.storyRating.deleteMany({ where: { userId: uid } }),
     prisma.favorite.deleteMany({ where: { userId: uid } }),
     prisma.readingProgress.deleteMany({ where: { userId: uid } }),
@@ -4109,7 +4110,7 @@ export async function createServerInstance() {
         where: { id: { in: ids }, isFlagged: false },
         include: {
           author: true,
-          chapters: { orderBy: { order: 'asc' }, select: { id: true, title: true, order: true, isPublished: true, publishedAt: true, views: true, reads: true, tomeId: true } },
+          chapters: { orderBy: { order: 'asc' }, select: { id: true, title: true, order: true, isPublished: true, publishedAt: true, views: true, reads: true, likes: true, tomeId: true } },
           tomes: { orderBy: { order: 'asc' } },
           likes: { select: { userId: true } },
           favorites: { select: { userId: true } },
@@ -4167,7 +4168,7 @@ export async function createServerInstance() {
           // Le fil « Pour toi » sert l'affichage de CARTES : pas besoin du contenu
           // des chapitres (le plus lourd). On ne charge que les metadonnees ->
           // payload + memoire fortement reduits (anti-DoS quand le catalogue grossit).
-          chapters: { orderBy: { order: 'asc' }, select: { id: true, title: true, order: true, isPublished: true, publishedAt: true, views: true, reads: true } },
+          chapters: { orderBy: { order: 'asc' }, select: { id: true, title: true, order: true, isPublished: true, publishedAt: true, views: true, reads: true, likes: true } },
           likes: { select: { userId: true } },
           favorites: { select: { userId: true } },
         },
@@ -7101,6 +7102,68 @@ export async function createServerInstance() {
     if (story) recomputeCertification(story.authorId).catch(() => {});
     emitStoryStats(req.params.id).catch(() => {});
     res.status(204).end();
+  });
+
+  // « J'AIME » PAR CHAPITRE : un par lecteur et par chapitre, jamais l'auteur.
+  // La ligne ChapterLike est la preuve ; Chapter.likes et Story.chapterLikes
+  // n'evoluent que si une ligne a vraiment ete creee ou supprimee.
+  const chapterForLike = async (chapterId: string, user: any) => {
+    const chapter = await prisma.chapter.findUnique({ where: { id: chapterId }, select: { id: true, storyId: true, isPublished: true, story: { select: { authorId: true } } } });
+    if (!chapter || !chapter.isPublished || !(await canAccessStory(chapter.storyId, user))) return null;
+    return chapter;
+  };
+  const chapterLikeState = async (chapterId: string, userId: string) => {
+    const [ch, mine] = await Promise.all([
+      prisma.chapter.findUnique({ where: { id: chapterId }, select: { likes: true, story: { select: { chapterLikes: true } } } }),
+      prisma.chapterLike.findUnique({ where: { userId_chapterId: { userId, chapterId } }, select: { id: true } }),
+    ]);
+    return { liked: !!mine, likes: Math.max(0, ch?.likes ?? 0), storyChapterLikes: Math.max(0, ch?.story?.chapterLikes ?? 0) };
+  };
+  app.post('/api/chapters/:id/like', requireAuth, contentLimiter, async (req: any, res) => {
+    try {
+      const chapter = await chapterForLike(req.params.id, req.user);
+      if (!chapter) return res.status(404).json({ error: 'Chapitre non trouvé' });
+      if (chapter.story.authorId === req.user.id) return res.status(403).json({ error: 'Tu ne peux pas aimer ton propre chapitre.' });
+      const created = await prisma.chapterLike.createMany({ data: [{ userId: req.user.id, storyId: chapter.storyId, chapterId: chapter.id }], skipDuplicates: true });
+      if ((created?.count || 0) > 0) {
+        await prisma.$transaction([
+          prisma.chapter.update({ where: { id: chapter.id }, data: { likes: { increment: 1 } } }),
+          prisma.story.update({ where: { id: chapter.storyId }, data: { chapterLikes: { increment: 1 } } }),
+        ]);
+      }
+      res.status(201).json(await chapterLikeState(chapter.id, req.user.id));
+    } catch (error) {
+      console.error('[CHAPTER:like]', error);
+      res.status(500).json({ error: 'Erreur lors du like' });
+    }
+  });
+  app.delete('/api/chapters/:id/like', requireAuth, contentLimiter, async (req: any, res) => {
+    try {
+      const removed = await prisma.chapterLike.deleteMany({ where: { userId: req.user.id, chapterId: req.params.id } });
+      if (removed.count > 0) {
+        const ch = await prisma.chapter.findUnique({ where: { id: req.params.id }, select: { storyId: true } });
+        if (ch) {
+          await prisma.$transaction([
+            prisma.chapter.updateMany({ where: { id: req.params.id, likes: { gt: 0 } }, data: { likes: { decrement: 1 } } }),
+            prisma.story.updateMany({ where: { id: ch.storyId, chapterLikes: { gt: 0 } }, data: { chapterLikes: { decrement: 1 } } }),
+          ]);
+        }
+      }
+      res.json(await chapterLikeState(req.params.id, req.user.id));
+    } catch (error) {
+      console.error('[CHAPTER:unlike]', error);
+      res.status(500).json({ error: 'Erreur lors du like' });
+    }
+  });
+  // Chapitres d'un recit que le lecteur connecte a aimes (pour la liseuse).
+  app.get('/api/stories/:id/chapter-likes', requireAuth, async (req: any, res) => {
+    try {
+      const rows = await prisma.chapterLike.findMany({ where: { storyId: req.params.id, userId: req.user.id }, select: { chapterId: true } });
+      res.json({ liked: rows.map((r) => r.chapterId) });
+    } catch (error) {
+      console.error('[CHAPTER:likes]', error);
+      res.status(500).json({ error: 'Erreur.' });
+    }
   });
 
   // Qui a aime : membres connectes uniquement, profils prives exclus.

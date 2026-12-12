@@ -143,6 +143,8 @@
     "nextChapterTitled": "Capítulo siguiente: {{title}}",
     "likedBook": "❤️ Te gusta este libro",
     "likeBook": "🤍 Me gusta este libro",
+    "likeChapter": "Me gusta este capítulo",
+    "likedChapter": "Te gusta este capítulo",
     "finished": "¡Terminaste «{{title}}»!",
     "thanks": "Gracias por leer hasta el final. Una palabra o un corazón para {{author}}: eso es lo que hace escribir la continuación.",
     "theAuthor": "el autor",
