@@ -653,6 +653,7 @@ html, body { touch-action: manipulation; }
 .plume-mcard-celestial { --mcard-bg: linear-gradient(90deg, rgba(37,99,235,.04) 0%, rgba(30,58,138,.10) 40%, rgba(15,23,72,.38) 100%); }
 .plume-mcard-rosace { --mcard-bg: linear-gradient(90deg, rgba(124,58,237,.04) 0%, rgba(91,33,182,.10) 40%, rgba(30,16,40,.38) 100%); }
 .plume-mcard-crown { --mcard-bg: linear-gradient(90deg, rgba(232,178,58,.05) 0%, rgba(124,58,237,.10) 40%, rgba(40,14,60,.36) 100%); }
+.plume-mcard-merchant { --mcard-bg: linear-gradient(90deg, rgba(167,139,250,.05) 0%, rgba(91,33,182,.10) 40%, rgba(40,8,64,.38) 100%); }
 /* L'illustration s'efface vers le nom : pleine a droite, transparente a gauche. */
 .plume-mcard-art { -webkit-mask-image: linear-gradient(to left, #000 0%, #000 38%, rgba(0,0,0,.55) 64%, transparent 100%); mask-image: linear-gradient(to left, #000 0%, #000 38%, rgba(0,0,0,.55) 64%, transparent 100%); }
 [dir='rtl'] .plume-mcard-art { transform: scaleX(-1); }
@@ -688,6 +689,26 @@ html, body { touch-action: manipulation; }
 /* Rayon du vitrail (rosace). */
 .plume-mcard-beam { left: 30%; top: 15%; width: 50%; height: 110%; background: linear-gradient(200deg, rgba(221,214,254,.55), rgba(196,181,253,.12) 55%, transparent 80%); clip-path: polygon(78% 0, 100% 8%, 32% 100%, 0 100%); mix-blend-mode: screen; animation: plume-mcard-beam 5.5s ease-in-out infinite; }
 @keyframes plume-mcard-beam { 0%, 100% { opacity: .35; } 50% { opacity: .85; } }
+/* Cle du Marchand : la cle detouree arrive, entre, tourne, puis se fond dans
+   la lumiere de la porte. Cle, porte et serrure partagent la meme boucle de 7 s. */
+.plume-mcard-sprite { position: absolute; display: block; max-width: none; user-select: none; will-change: transform, opacity; animation: plume-mcard-key 7s ease-in-out infinite; }
+@keyframes plume-mcard-key {
+  0% { opacity: 0; transform: translate(-30%, 8%) rotate(5deg); filter: brightness(1); }
+  10% { opacity: 1; }
+  22% { transform: translate(-25%, 3%) rotate(3deg); }
+  34% { transform: translate(-17%, 7%) rotate(4deg); }
+  48% { transform: translate(-3%, 1%) rotate(.5deg); }
+  54% { transform: translate(0, 0) rotate(0deg) scaleY(1); }
+  58% { transform: translate(0, 0) rotate(0deg) scaleY(.78); }
+  62% { transform: translate(0, 0) rotate(0deg) scaleY(1); filter: brightness(1); }
+  72% { opacity: 1; transform: translate(0, 0); filter: brightness(1.25); }
+  82% { opacity: 0; transform: translate(0, 0); filter: brightness(1.9); }
+  100% { opacity: 0; transform: translate(-30%, 8%) rotate(5deg); filter: brightness(1); }
+}
+.plume-mcard-door { width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255,214,140,.85), rgba(253,186,116,.25) 55%, transparent); mix-blend-mode: screen; opacity: .3; animation: plume-mcard-door 7s ease-in-out infinite; }
+@keyframes plume-mcard-door { 0%, 52% { opacity: .2; scale: .9; } 60% { opacity: 1; scale: 1.12; } 76% { opacity: .75; scale: 1.05; } 94%, 100% { opacity: .2; scale: .9; } }
+.plume-mcard-lock { width: 7%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 9999px; background: radial-gradient(closest-side, #FFFBEB, rgba(253,224,138,.7) 45%, transparent); mix-blend-mode: screen; opacity: 0; animation: plume-mcard-lock 7s ease-out infinite; }
+@keyframes plume-mcard-lock { 0%, 55% { opacity: 0; scale: .4; } 59% { opacity: 1; scale: 1.5; } 70% { opacity: .35; scale: 1; } 82%, 100% { opacity: 0; scale: .6; } }
 /* Lisibilite, seulement quand une carte est posee sur la ligne : un halo
    discret sous les petits textes et les icones, sans voiler l'illustration. */
 .plume-mcard ~ .plume-mcard-text, .plume-mcard ~ * .plume-mcard-text, .plume-mcard ~ .plume-mcard-chip { text-shadow: 0 0 2px #FAF8FD, 0 0 6px rgba(250,248,253,.95); }
@@ -698,5 +719,5 @@ html, body { touch-action: manipulation; }
 .dark .plume-mcard-pages .plume-mcard-img, .dark .plume-mcard-herb .plume-mcard-img { filter: brightness(.72) saturate(.95); }
 @media (prefers-reduced-motion: reduce) {
   .plume-mcard *, .plume-mcard::after { animation: none !important; }
-  .plume-mcard-p, .plume-mcard-streak { display: none !important; }
+  .plume-mcard-p, .plume-mcard-streak, .plume-mcard-lock { display: none !important; }
 }

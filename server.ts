@@ -7588,11 +7588,21 @@ export async function createServerInstance() {
     try {
       const now = Date.now();
       const [me, owned, month] = await Promise.all([
-        prisma.user.findUnique({ where: { id: req.user.id }, select: { plumes: true, equipped: true } }),
+        prisma.user.findUnique({ where: { id: req.user.id }, select: { plumes: true, equipped: true, shopDiscoveredAt: true } }),
         prisma.userItem.findMany({ where: { userId: req.user.id }, select: { itemId: true } }),
         monthClaimsFor(req.user, now),
       ]);
       if (!me) return res.status(404).json({ error: 'Utilisateur introuvable.' });
+      // Pack du Marchand complete pour les decouvreurs : un objet ajoute au pack
+      // apres coup (ex. la carte de message) leur est offert aussi, sans doublon.
+      const ownedIds = new Set(owned.map((o) => o.itemId));
+      if (me.shopDiscoveredAt || ownedIds.has('frame_merchant')) {
+        const missing = MERCHANT_PACK.filter((id) => !ownedIds.has(id));
+        if (missing.length) {
+          await prisma.userItem.createMany({ data: missing.map((itemId) => ({ userId: req.user.id, itemId })), skipDuplicates: true });
+          missing.forEach((id) => { ownedIds.add(id); owned.push({ itemId: id }); });
+        }
+      }
       res.json({
         plumes: me.plumes,
         owned: owned.map((o) => o.itemId),
