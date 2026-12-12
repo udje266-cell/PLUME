@@ -76,7 +76,7 @@ export default function MessagesInbox(props: Props) {
       </button>
       <button type="button" id={`chat-partner-select-${partner?.id || conversation.id}`} aria-label={t('inbox.open', { name })} onClick={() => onSelectConversation(conversation.id)} className="flex-1 min-w-0 text-start py-0.5">
         <span className="flex items-center gap-1.5"><LegendName userId={partner?.id} name={name} baseClassName="truncate font-serif font-bold text-[15px] tracking-[-0.02em]" className="text-[#241A14] dark:text-[#F1E8DA]" />{partner?.isVerified && <VerifiedBadge size="xs" />}</span>
-        <span className="mt-1 flex items-center gap-1 text-xs text-[#6B5A48] dark:text-[#B8A992] min-w-0">
+        <span className="plume-mcard-text mt-1 flex items-center gap-1 text-xs text-[#6B5A48] dark:text-[#B8A992] min-w-0">
           {partner && typingIds?.has(partner.id) ? <><Feather className="w-3.5 h-3.5 text-[#7C3AED] animate-feather-write shrink-0" /><span className="text-[#7C3AED] dark:text-[#B9A2F1] italic">{t('inbox.typing')}</span></> : <>
             {last?.senderId === user.id && !last.deletedForEveryone && <CheckCheck className={`w-3.5 h-3.5 shrink-0 ${last.isRead ? 'text-[#7C3AED] dark:text-[#B9A2F1]' : 'text-[#8A7A68]'}`} />}
             <span className="truncate">{last?.senderId === user.id && !last.deletedForEveryone ? t('inbox.youPrefix') : ''}{messagePreview(last)}</span>
@@ -84,7 +84,7 @@ export default function MessagesInbox(props: Props) {
         </span>
         {conversation.requestStatus === 'PENDING' && <span className="mt-1 inline-block rounded-md bg-[#9B78EA] px-1.5 py-0.5 text-[10px] font-extrabold text-[#241A14]">{incoming ? t('inbox.requestReceived') : t('inbox.requestSent')}</span>}
       </button>
-      <div className="shrink-0 flex flex-col items-end gap-1.5">
+      <div className="plume-mcard-chip shrink-0 flex flex-col items-end gap-1.5">
         <time dateTime={last?.createdAt || last?.date} className="text-[11px] font-semibold text-[#6B5A48] dark:text-[#B8A992] whitespace-nowrap">{formatInboxDate(last?.createdAt || last?.date)}</time>
         <div className="flex items-center gap-1.5">
           <Badge count={unreadMessages(conversation)} label={t('inbox.unreadCount', { count: formatNumber(unreadMessages(conversation)) })} />

@@ -302,7 +302,9 @@
       "card_herb": "Herbier",
       "card_grimoire": "Grimoire doré",
       "card_phoenix": "Phénix",
-      "card_celestial": "Voûte céleste"
+      "card_celestial": "Voûte céleste",
+      "card_rosace": "Lumière de vitrail",
+      "card_crown": "Couronne d'or"
     },
     "secret": {
       "w1": "Encore un geste…",

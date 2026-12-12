@@ -4,51 +4,154 @@
  *
  * CARTES DE MESSAGE (boutique) : decor pose derriere le nom d'un membre, tel
  * que les AUTRES le voient (liste des discussions, en-tete de conversation).
- * Facon « plaque de nom » : une teinte legere sur toute la ligne et un dessin
- * anime sur la droite, qui s'efface vers la gauche pour laisser le nom lisible.
- * Dessins statiques definis ici, aucune donnee externe.
+ * Facon « plaque de nom » : une teinte legere sur toute la ligne et une
+ * illustration animee sur la droite, qui s'efface vers la gauche pour laisser
+ * le nom lisible. Illustrations dans public/cosmetics/cards, effets ci-dessous.
  */
 
+import type { CSSProperties } from 'react';
 import { useCosmetics } from '../../utils/legendFlair';
 
-const around = (n: number, f: (i: number) => string) => Array.from({ length: n }, (_, i) => f(i)).join('');
+/** Point en % de l'illustration (format 3:1). */
+type Pt = [number, number];
 
-/** Dessins (viewBox 0 0 200 80), poses a droite de la ligne. */
-export const MESSAGE_CARD_ART: Record<string, string> = {
-  card_ink:
-    `<path d="M150 70 Q170 30 196 6 Q184 34 160 58 Z" fill="#E8B23A" opacity=".9"/>`
-    + `<path d="M150 70 L162 52" stroke="#3B1A78" stroke-width="1.5"/>`
-    + around(5, (i) => `<circle cx="${70 + i * 18}" cy="${58 - (i % 2) * 14}" r="${3 + (i % 3)}" fill="#7C3AED" class="plume-mcard-drop" style="animation-delay:${-i * 0.6}s"/>`),
-  card_moon:
-    `<path d="M168 14 A24 24 0 1 0 186 58 A19 19 0 1 1 168 14 Z" fill="#FDE68A"/>`
-    + around(7, (i) => `<circle cx="${60 + i * 19}" cy="${12 + ((i * 23) % 56)}" r="${1.4 + (i % 2)}" fill="#FFFFFF" class="plume-twinkle" style="animation-delay:${-i * 0.4}s"/>`),
-  card_pages:
-    around(4, (i) => `<g class="plume-mcard-float" style="animation-delay:${-i * 1.1}s"><rect x="${88 + i * 26}" y="${14 + (i % 2) * 26}" width="20" height="26" rx="2" fill="#FFF8EA" stroke="#C9A36B" stroke-width="1.2" transform="rotate(${-14 + i * 9} ${98 + i * 26} ${27 + (i % 2) * 26})"/><path d="M${92 + i * 26} ${22 + (i % 2) * 26} h12 M${92 + i * 26} ${27 + (i % 2) * 26} h12 M${92 + i * 26} ${32 + (i % 2) * 26} h8" stroke="#C9A36B" stroke-width="1" transform="rotate(${-14 + i * 9} ${98 + i * 26} ${27 + (i % 2) * 26})"/></g>`),
-  card_candle:
-    `<circle cx="172" cy="30" r="26" fill="#FDBA74" opacity=".35" class="plume-mcard-glow"/>`
-    + `<rect x="164" y="40" width="16" height="36" rx="3" fill="#FFF1D6" stroke="#E8B23A" stroke-width="1.2"/>`
-    + `<path d="M172 18 Q180 30 172 38 Q164 30 172 18 Z" fill="#F97316" class="plume-mcard-flicker"/>`
-    + `<path d="M172 25 Q176 31 172 36 Q168 31 172 25 Z" fill="#FDE68A" class="plume-mcard-flicker"/>`,
-  card_herb:
-    around(6, (i) => `<ellipse cx="${100 + i * 16}" cy="${30 + (i % 2) * 22}" rx="9" ry="4.5" fill="${i % 2 ? '#48BB78' : '#2F855A'}" transform="rotate(${-30 + i * 14} ${100 + i * 16} ${30 + (i % 2) * 22})" class="plume-mcard-sway" style="animation-delay:${-i * 0.5}s"/>`)
-    + `<path d="M94 70 Q140 40 198 30" fill="none" stroke="#2F855A" stroke-width="1.6"/>`,
-  card_grimoire:
-    `<rect x="4" y="4" width="192" height="72" rx="10" fill="none" stroke="#E8B23A" stroke-width="1.5" opacity=".75"/>`
-    + `<path d="M150 22 l8 18 l-8 18 l-8 -18 Z" fill="#E8B23A"/><circle cx="150" cy="40" r="3" fill="#7C3AED"/>`
-    + `<path d="M120 40 h20 M160 40 h30" stroke="#E8B23A" stroke-width="1.2"/>`,
-  card_phoenix:
-    `<path d="M150 66 Q160 40 186 26 Q176 46 196 44 Q174 58 150 66 Z" fill="#F97316"/>`
-    + `<path d="M150 66 Q150 40 166 14 Q164 40 176 34 Q164 56 150 66 Z" fill="#FBBF24"/>`
-    + around(6, (i) => `<circle cx="${96 + i * 14}" cy="72" r="1.8" fill="#FDE68A" class="plume-mcard-ember" style="animation-delay:${-i * 0.45}s"/>`),
-  card_celestial:
-    `<path d="M70 20 L104 36 L132 18 L166 44 L190 26" fill="none" stroke="#C4B5FD" stroke-width="1" opacity=".8"/>`
-    + around(5, (i) => `<circle cx="${[70, 104, 132, 166, 190][i]}" cy="${[20, 36, 18, 44, 26][i]}" r="2.6" fill="#FFFFFF" class="plume-twinkle" style="animation-delay:${-i * 0.5}s"/>`)
-    + around(6, (i) => `<circle cx="${80 + i * 20}" cy="${60 + (i % 2) * 10}" r="1" fill="#E9D5FF"/>`),
+interface Particles {
+  /** twinkle : etoile qui scintille ; rise : braise ou poussiere qui monte ;
+   *  fall : goutte qui tombe ; leaf / paper / petal : chute en flottant. */
+  kind: 'twinkle' | 'rise' | 'fall' | 'leaf' | 'paper' | 'petal';
+  n: number;
+  /** Zone de depart : x0, x1, y0, y1 (en %). */
+  area: [number, number, number, number];
+  color: string;
+  /** Taille en px (min, max). */
+  size: [number, number];
+  /** Duree d'un cycle en secondes. */
+  dur: number;
+}
+
+interface CardFx {
+  /** Centre du lent zoom (le sujet de l'illustration). */
+  origin: Pt;
+  /** Halo lumineux qui respire (bougie, lune, livre...). */
+  glow?: { at: Pt; size: number; color: string; flicker?: boolean };
+  particles?: Particles[];
+  /** Reflet dore qui traverse la carte. */
+  shine?: boolean;
+  /** Rayon de lumiere du vitrail. */
+  beam?: boolean;
+  /** Etoile filante. */
+  streak?: Pt;
+}
+
+/** Effets de chaque carte, places sur le sujet de son illustration. */
+export const MESSAGE_CARD_FX: Record<string, CardFx> = {
+  card_ink: {
+    origin: [85, 60],
+    glow: { at: [85, 72], size: 22, color: 'rgba(167,139,250,.55)' },
+    particles: [
+      { kind: 'fall', n: 4, area: [75, 79, 55, 62], color: '#6D28D9', size: [3, 5], dur: 3.4 },
+      { kind: 'twinkle', n: 5, area: [62, 98, 8, 92], color: '#F5D27A', size: [2, 3], dur: 2.6 },
+    ],
+  },
+  card_moon: {
+    origin: [92, 40],
+    glow: { at: [92, 38], size: 30, color: 'rgba(253,230,138,.45)' },
+    particles: [{ kind: 'twinkle', n: 9, area: [60, 99, 4, 75], color: '#FFFFFF', size: [2, 4], dur: 2.4 }],
+    streak: [86, 6],
+  },
+  card_pages: {
+    origin: [82, 50],
+    particles: [
+      { kind: 'paper', n: 5, area: [70, 98, 10, 70], color: '#FFF8EA', size: [7, 11], dur: 7 },
+      { kind: 'petal', n: 4, area: [72, 99, 5, 60], color: '#C4B5FD', size: [5, 7], dur: 6 },
+    ],
+  },
+  card_candle: {
+    origin: [84, 35],
+    glow: { at: [83.5, 22], size: 34, color: 'rgba(253,186,116,.6)', flicker: true },
+    particles: [{ kind: 'rise', n: 7, area: [76, 92, 25, 60], color: '#FDE68A', size: [2, 3], dur: 3.2 }],
+  },
+  card_herb: {
+    origin: [82, 50],
+    particles: [
+      { kind: 'leaf', n: 6, area: [55, 98, 0, 35], color: '#5B8C3A', size: [7, 10], dur: 7.5 },
+      { kind: 'twinkle', n: 5, area: [60, 98, 20, 90], color: '#FFF3B0', size: [2, 3], dur: 3 },
+    ],
+  },
+  card_grimoire: {
+    origin: [80, 55],
+    glow: { at: [80, 58], size: 30, color: 'rgba(253,224,138,.55)' },
+    particles: [{ kind: 'rise', n: 9, area: [72, 90, 40, 65], color: '#FCD34D', size: [2, 3], dur: 3.6 }],
+    shine: true,
+  },
+  card_phoenix: {
+    origin: [82, 35],
+    glow: { at: [82, 38], size: 38, color: 'rgba(251,146,60,.45)', flicker: true },
+    particles: [{ kind: 'rise', n: 12, area: [50, 99, 55, 100], color: '#FDBA74', size: [2, 4], dur: 3 }],
+  },
+  card_celestial: {
+    origin: [88, 45],
+    glow: { at: [90, 62], size: 24, color: 'rgba(196,181,253,.5)' },
+    particles: [{ kind: 'twinkle', n: 11, area: [62, 99, 5, 90], color: '#E0E7FF', size: [2, 4], dur: 2.2 }],
+    shine: true,
+  },
+  card_rosace: {
+    origin: [78, 32],
+    glow: { at: [78, 30], size: 30, color: 'rgba(196,181,253,.45)' },
+    particles: [{ kind: 'rise', n: 8, area: [45, 75, 45, 95], color: '#F5E1FF', size: [2, 3], dur: 6 }],
+    beam: true,
+  },
+  card_crown: {
+    origin: [83, 45],
+    glow: { at: [83, 42], size: 30, color: 'rgba(253,224,138,.5)' },
+    particles: [{ kind: 'twinkle', n: 9, area: [70, 97, 10, 70], color: '#FFF1C2', size: [2, 4], dur: 2.4 }],
+    shine: true,
+  },
 };
 
 /** Les cartes connues (un id inconnu n'affiche rien). */
 export function isMessageCard(id: string | null | undefined): id is string {
-  return !!id && id in MESSAGE_CARD_ART;
+  return !!id && id in MESSAGE_CARD_FX;
+}
+
+/** Hasard stable : memes positions a chaque rendu. */
+function seeded(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  };
+}
+
+function hash(text: string) {
+  let h = 7;
+  for (let i = 0; i < text.length; i += 1) h = (h * 31 + text.charCodeAt(i)) % 100000;
+  return h;
+}
+
+function ParticleSet({ p, seed }: { p: Particles; seed: number }) {
+  const rand = seeded(seed);
+  const flat = p.kind === 'leaf' || p.kind === 'petal';
+  return (
+    <>
+      {Array.from({ length: p.n }, (_, i) => {
+        const [x0, x1, y0, y1] = p.area;
+        const size = p.size[0] + rand() * (p.size[1] - p.size[0]);
+        const style = {
+          left: `${x0 + rand() * (x1 - x0)}%`,
+          top: `${y0 + rand() * (y1 - y0)}%`,
+          width: size,
+          height: p.kind === 'paper' ? size * 1.3 : flat ? size * 0.55 : size,
+          color: p.color,
+          animationDuration: `${p.dur * (0.8 + rand() * 0.4)}s`,
+          animationDelay: `${-rand() * p.dur}s`,
+          '--fx-dx': `${(rand() - 0.5) * 14}px`,
+          '--fx-rot': `${(rand() - 0.5) * 120}deg`,
+        } as CSSProperties;
+        return <i key={i} className={`plume-mcard-p plume-mcard-p-${p.kind}`} style={style} />;
+      })}
+    </>
+  );
 }
 
 /**
@@ -57,15 +160,27 @@ export function isMessageCard(id: string | null | undefined): id is string {
  */
 export function MessageCardBackdrop({ card }: { card: string | null | undefined }) {
   if (!isMessageCard(card)) return null;
+  const fx = MESSAGE_CARD_FX[card];
+  const seed = hash(card);
   return (
     <span aria-hidden="true" data-message-card={card} className={`plume-mcard plume-mcard-${card.replace('card_', '')} pointer-events-none absolute inset-0 -z-10 overflow-hidden`}>
-      <svg
-        viewBox="0 0 200 80"
-        preserveAspectRatio="xMaxYMid meet"
-        className="plume-mcard-art absolute inset-y-0 end-0 h-full w-[70%]"
-        // Dessin statique defini ci-dessus.
-        dangerouslySetInnerHTML={{ __html: MESSAGE_CARD_ART[card] }}
-      />
+      <span className="plume-mcard-art absolute inset-y-0 end-0 w-[78%] max-w-[22rem] overflow-hidden">
+        <span className="plume-mcard-stage" style={{ '--fx-o': `${fx.origin[0]}% ${fx.origin[1]}%` } as CSSProperties}>
+          <span className="plume-mcard-zoom">
+            <img src={`/cosmetics/cards/${card}.webp`} alt="" draggable={false} decoding="async" className="plume-mcard-img" />
+            {fx.beam && <i className="plume-mcard-beam" />}
+            {fx.glow && (
+              <i
+                className={`plume-mcard-halo${fx.glow.flicker ? ' is-flicker' : ''}`}
+                style={{ left: `${fx.glow.at[0]}%`, top: `${fx.glow.at[1]}%`, width: `${fx.glow.size}%`, background: `radial-gradient(closest-side, ${fx.glow.color}, transparent)` }}
+              />
+            )}
+            {fx.particles?.map((p, i) => <ParticleSet key={i} p={p} seed={seed + i * 101} />)}
+            {fx.streak && <i className="plume-mcard-streak" style={{ left: `${fx.streak[0]}%`, top: `${fx.streak[1]}%` }} />}
+            {fx.shine && <i className="plume-mcard-shine" />}
+          </span>
+        </span>
+      </span>
     </span>
   );
 }

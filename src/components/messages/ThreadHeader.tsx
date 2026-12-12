@@ -88,7 +88,7 @@ export default function ThreadHeader({ closeThread, activeGroupId, setShowGroupS
                       <LegendName userId={interlocutor.id} name={interlocutor.username} baseClassName="truncate max-w-[145px] sm:max-w-[200px]" />
                       {interlocutor.isVerified && <VerifiedBadge size="xs" className="ms-1" />}
                     </h4>
-                    <p className="text-[11px] text-[#6B5A48] dark:text-[#B8A992] font-semibold mt-1">
+                    <p className="plume-mcard-text text-[11px] text-[#6B5A48] dark:text-[#B8A992] font-semibold mt-1">
                       {onlineUserIds.has(interlocutor.id) ? t('online') : t('offline')}
                     </p>
                   </div>
@@ -97,7 +97,7 @@ export default function ThreadHeader({ closeThread, activeGroupId, setShowGroupS
             </div>
 
             {/* Quick action tools - NO VIDEO: ONLY AUDIO per user's requests! */}
-            <div className="flex items-center space-x-1 text-[#8A7A68] shrink-0">
+            <div className="plume-mcard-chip flex items-center space-x-1 text-[#8A7A68] shrink-0">
               {/* Volet infos — DESKTOP xl uniquement (masque en dessous). */}
               <button
                 type="button"

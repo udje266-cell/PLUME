@@ -37,66 +37,68 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'banner_merchant', category: 'banner', price: 0, granted: true },
   { id: 'name_merchant', category: 'nameColor', price: 0, granted: true },
   { id: 'theme_merchant', category: 'readerTheme', price: 0, granted: true },
+  // Chaque pack contient aussi sa carte de message : decor pose derriere le
+  // nom du membre, tel que les AUTRES le voient (discussions, en-tete).
   // 1. Encre & Plume
   { id: 'frame_ink', category: 'frame', price: 4500 },
   { id: 'banner_ink', category: 'banner', price: 3000 },
   { id: 'name_ink', category: 'nameColor', price: 2500 },
-  { id: 'pack_ink', category: 'pack', price: 9600, contents: ['frame_ink', 'banner_ink', 'name_ink'] },
+  { id: 'card_ink', category: 'messageCard', price: 3000 },
+  { id: 'pack_ink', category: 'pack', price: 12500, contents: ['frame_ink', 'banner_ink', 'name_ink', 'card_ink'] },
   // 2. Clair de Lune
   { id: 'frame_moon', category: 'frame', price: 4500 },
   { id: 'banner_moon', category: 'banner', price: 3000 },
   { id: 'name_moon', category: 'nameColor', price: 2500 },
-  { id: 'pack_moon', category: 'pack', price: 9600, contents: ['frame_moon', 'banner_moon', 'name_moon'] },
+  { id: 'card_moon', category: 'messageCard', price: 3000 },
+  { id: 'pack_moon', category: 'pack', price: 12500, contents: ['frame_moon', 'banner_moon', 'name_moon', 'card_moon'] },
   // 3. Pages volantes
   { id: 'frame_pages', category: 'frame', price: 4500 },
   { id: 'banner_pages', category: 'banner', price: 3000 },
   { id: 'name_pages', category: 'nameColor', price: 2500 },
-  { id: 'pack_pages', category: 'pack', price: 9600, contents: ['frame_pages', 'banner_pages', 'name_pages'] },
+  { id: 'card_pages', category: 'messageCard', price: 3000 },
+  { id: 'pack_pages', category: 'pack', price: 12500, contents: ['frame_pages', 'banner_pages', 'name_pages', 'card_pages'] },
   // 4. Bougie
   { id: 'frame_candle', category: 'frame', price: 4500 },
   { id: 'banner_candle', category: 'banner', price: 3000 },
   { id: 'name_candle', category: 'nameColor', price: 2500 },
-  { id: 'pack_candle', category: 'pack', price: 9600, contents: ['frame_candle', 'banner_candle', 'name_candle'] },
+  { id: 'card_candle', category: 'messageCard', price: 3000 },
+  { id: 'pack_candle', category: 'pack', price: 12500, contents: ['frame_candle', 'banner_candle', 'name_candle', 'card_candle'] },
   // 5. Herbier
   { id: 'frame_herb', category: 'frame', price: 4500 },
   { id: 'banner_herb', category: 'banner', price: 3000 },
   { id: 'name_herb', category: 'nameColor', price: 2500 },
-  { id: 'pack_herb', category: 'pack', price: 9600, contents: ['frame_herb', 'banner_herb', 'name_herb'] },
+  { id: 'card_herb', category: 'messageCard', price: 3000 },
+  { id: 'pack_herb', category: 'pack', price: 12500, contents: ['frame_herb', 'banner_herb', 'name_herb', 'card_herb'] },
   // Collection d'or : Grimoire royal
   { id: 'frame_grimoire', category: 'frame', price: 6750, exclusive: true },
   { id: 'banner_grimoire', category: 'banner', price: 4500, exclusive: true },
   { id: 'name_grimoire', category: 'nameColor', price: 3750, exclusive: true },
-  { id: 'pack_grimoire', category: 'pack', price: 14400, exclusive: true, contents: ['frame_grimoire', 'banner_grimoire', 'name_grimoire'] },
+  { id: 'card_grimoire', category: 'messageCard', price: 4500, exclusive: true },
+  { id: 'pack_grimoire', category: 'pack', price: 18700, exclusive: true, contents: ['frame_grimoire', 'banner_grimoire', 'name_grimoire', 'card_grimoire'] },
   // Collection d'or : Phenix de Plume
   { id: 'frame_phoenix', category: 'frame', price: 6750, exclusive: true },
   { id: 'banner_phoenix', category: 'banner', price: 4500, exclusive: true },
   { id: 'name_phoenix', category: 'nameColor', price: 3750, exclusive: true },
-  { id: 'pack_phoenix', category: 'pack', price: 14400, exclusive: true, contents: ['frame_phoenix', 'banner_phoenix', 'name_phoenix'] },
+  { id: 'card_phoenix', category: 'messageCard', price: 4500, exclusive: true },
+  { id: 'pack_phoenix', category: 'pack', price: 18700, exclusive: true, contents: ['frame_phoenix', 'banner_phoenix', 'name_phoenix', 'card_phoenix'] },
   // Collection d'or : Bibliotheque celeste
   { id: 'frame_celestial', category: 'frame', price: 6750, exclusive: true },
   { id: 'banner_celestial', category: 'banner', price: 4500, exclusive: true },
   { id: 'name_celestial', category: 'nameColor', price: 3750, exclusive: true },
-  { id: 'pack_celestial', category: 'pack', price: 14400, exclusive: true, contents: ['frame_celestial', 'banner_celestial', 'name_celestial'] },
+  { id: 'card_celestial', category: 'messageCard', price: 4500, exclusive: true },
+  { id: 'pack_celestial', category: 'pack', price: 18700, exclusive: true, contents: ['frame_celestial', 'banner_celestial', 'name_celestial', 'card_celestial'] },
   // Collection d'or : Rosace de verre
   { id: 'frame_rosace', category: 'frame', price: 6750, exclusive: true },
   { id: 'banner_rosace', category: 'banner', price: 4500, exclusive: true },
   { id: 'name_rosace', category: 'nameColor', price: 3750, exclusive: true },
-  { id: 'pack_rosace', category: 'pack', price: 14400, exclusive: true, contents: ['frame_rosace', 'banner_rosace', 'name_rosace'] },
+  { id: 'card_rosace', category: 'messageCard', price: 4500, exclusive: true },
+  { id: 'pack_rosace', category: 'pack', price: 18700, exclusive: true, contents: ['frame_rosace', 'banner_rosace', 'name_rosace', 'card_rosace'] },
   // Collection d'or : Couronne des Auteurs
   { id: 'frame_crown', category: 'frame', price: 6750, exclusive: true },
   { id: 'banner_crown', category: 'banner', price: 4500, exclusive: true },
   { id: 'name_crown', category: 'nameColor', price: 3750, exclusive: true },
-  { id: 'pack_crown', category: 'pack', price: 14400, exclusive: true, contents: ['frame_crown', 'banner_crown', 'name_crown'] },
-  // Cartes de message : decor pose derriere le nom du membre, tel que les
-  // AUTRES le voient (liste des discussions, en-tete de conversation).
-  { id: 'card_ink', category: 'messageCard', price: 2000 },
-  { id: 'card_moon', category: 'messageCard', price: 2000 },
-  { id: 'card_pages', category: 'messageCard', price: 2000 },
-  { id: 'card_candle', category: 'messageCard', price: 2000 },
-  { id: 'card_herb', category: 'messageCard', price: 2000 },
-  { id: 'card_grimoire', category: 'messageCard', price: 3000, exclusive: true },
-  { id: 'card_phoenix', category: 'messageCard', price: 3000, exclusive: true },
-  { id: 'card_celestial', category: 'messageCard', price: 3000, exclusive: true },
+  { id: 'card_crown', category: 'messageCard', price: 4500, exclusive: true },
+  { id: 'pack_crown', category: 'pack', price: 18700, exclusive: true, contents: ['frame_crown', 'banner_crown', 'name_crown', 'card_crown'] },
 ];
 
 export const SHOP_ITEM_BY_ID = new Map(SHOP_ITEMS.map((i) => [i.id, i]));
