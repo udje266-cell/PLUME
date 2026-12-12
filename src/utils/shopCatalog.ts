@@ -29,7 +29,7 @@ export interface ShopItem {
 // Catalogue vide : les articles seront refaits plus tard (les anciens sont
 // dans l'historique git). Le reste (Plumes, defis, ecran) reste en place.
 /** Pack offert a la premiere decouverte de la boutique. */
-export const MERCHANT_PACK = ['frame_merchant', 'banner_merchant', 'name_merchant', 'theme_merchant'];
+export const MERCHANT_PACK = ['frame_merchant', 'banner_merchant', 'name_merchant', 'theme_merchant', 'card_merchant'];
 
 export const SHOP_ITEMS: ShopItem[] = [
   // Pack du Marchand (offert, jamais en vente)
@@ -37,6 +37,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'banner_merchant', category: 'banner', price: 0, granted: true },
   { id: 'name_merchant', category: 'nameColor', price: 0, granted: true },
   { id: 'theme_merchant', category: 'readerTheme', price: 0, granted: true },
+  { id: 'card_merchant', category: 'messageCard', price: 0, granted: true },
   // Themes de liseuse
   { id: 'theme_parchment', category: 'readerTheme', price: 2500 },
   { id: 'theme_starry', category: 'readerTheme', price: 2500 },

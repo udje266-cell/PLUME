@@ -41,6 +41,11 @@ interface CardFx {
   beam?: boolean;
   /** Etoile filante. */
   streak?: Pt;
+  /** Objet detoure qui bouge par-dessus l'illustration (cle du Marchand) :
+   *  image, boite [x, y, largeur, hauteur] en %, point de pivot dans la boite. */
+  sprite?: { src: string; box: [number, number, number, number]; pivot: Pt };
+  /** Eclat synchronise avec l'objet : lumiere de la porte et de la serrure. */
+  burst?: { door: Pt; lock: Pt };
 }
 
 /** Effets de chaque carte, places sur le sujet de son illustration. */
@@ -107,6 +112,18 @@ export const MESSAGE_CARD_FX: Record<string, CardFx> = {
     particles: [{ kind: 'twinkle', n: 9, area: [70, 97, 10, 70], color: '#FFF1C2', size: [2, 4], dur: 2.4 }],
     shine: true,
   },
+  // Cle du Marchand : la cle arrive en flottant, entre dans la serrure, tourne,
+  // la porte s'illumine et la cle se fond dans la lumiere (boucle de 7 s).
+  card_merchant: {
+    origin: [84, 48],
+    glow: { at: [62, 26], size: 13, color: 'rgba(192,132,252,.75)', flicker: true },
+    particles: [
+      { kind: 'rise', n: 8, area: [78, 92, 35, 80], color: '#FCD34D', size: [2, 3], dur: 3.4 },
+      { kind: 'twinkle', n: 6, area: [66, 98, 5, 70], color: '#FFF1C2', size: [2, 3], dur: 2.6 },
+    ],
+    sprite: { src: 'card_merchant_key', box: [45.53, 37.02, 41.3, 50.55], pivot: [99.3, 23] },
+    burst: { door: [84.5, 47], lock: [87.1, 47.5] },
+  },
 };
 
 /** Les cartes connues (un id inconnu n'affiche rien). */
@@ -169,12 +186,32 @@ export function MessageCardBackdrop({ card }: { card: string | null | undefined 
           <span className="plume-mcard-zoom">
             <img src={`/cosmetics/cards/${card}.webp`} alt="" draggable={false} decoding="async" className="plume-mcard-img" />
             {fx.beam && <i className="plume-mcard-beam" />}
+            {fx.burst && (
+              <i className="plume-mcard-door" style={{ left: `${fx.burst.door[0]}%`, top: `${fx.burst.door[1]}%` }} />
+            )}
             {fx.glow && (
               <i
                 className={`plume-mcard-halo${fx.glow.flicker ? ' is-flicker' : ''}`}
                 style={{ left: `${fx.glow.at[0]}%`, top: `${fx.glow.at[1]}%`, width: `${fx.glow.size}%`, background: `radial-gradient(closest-side, ${fx.glow.color}, transparent)` }}
               />
             )}
+            {fx.sprite && (
+              <img
+                src={`/cosmetics/cards/${fx.sprite.src}.webp`}
+                alt=""
+                draggable={false}
+                decoding="async"
+                className="plume-mcard-sprite"
+                style={{
+                  left: `${fx.sprite.box[0]}%`,
+                  top: `${fx.sprite.box[1]}%`,
+                  width: `${fx.sprite.box[2]}%`,
+                  height: `${fx.sprite.box[3]}%`,
+                  transformOrigin: `${fx.sprite.pivot[0]}% ${fx.sprite.pivot[1]}%`,
+                }}
+              />
+            )}
+            {fx.burst && <i className="plume-mcard-lock" style={{ left: `${fx.burst.lock[0]}%`, top: `${fx.burst.lock[1]}%` }} />}
             {fx.particles?.map((p, i) => <ParticleSet key={i} p={p} seed={seed + i * 101} />)}
             {fx.streak && <i className="plume-mcard-streak" style={{ left: `${fx.streak[0]}%`, top: `${fx.streak[1]}%` }} />}
             {fx.shine && <i className="plume-mcard-shine" />}
