@@ -38,7 +38,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'name_merchant', category: 'nameColor', price: 0, granted: true },
   { id: 'theme_merchant', category: 'readerTheme', price: 0, granted: true },
   // Chaque pack contient aussi sa carte de message : decor pose derriere le
-  // nom du membre, tel que les AUTRES le voient (discussions, en-tete).
+  // nom du membre, tel que les AUTRES le voient (liste des discussions).
   // 1. Encre & Plume
   { id: 'frame_ink', category: 'frame', price: 4500 },
   { id: 'banner_ink', category: 'banner', price: 3000 },
