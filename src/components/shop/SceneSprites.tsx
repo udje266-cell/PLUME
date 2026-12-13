@@ -7,7 +7,7 @@ import React from 'react';
  */
 export type SpriteAnim =
   | 'spin' | 'spinRev' | 'seconds' | 'tick' | 'swing' | 'sway' | 'pulse' | 'bob' | 'drift'
-  | 'orbit' | 'sweep' | 'twinkle' | 'glow' | 'none';
+  | 'orbit' | 'sweep' | 'twinkle' | 'glow' | 'sparkle' | 'fall' | 'none';
 
 export interface SceneSprite {
   /** Chemin sans extension, relatif au dossier du decor (ex. 'frame_rouages/g1'). */

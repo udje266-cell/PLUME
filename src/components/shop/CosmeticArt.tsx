@@ -43,6 +43,7 @@ export const NAME_COLOR_CLASS: Record<string, string> = {
   name_pages: 'plume-name-pages',
   name_candle: 'plume-name-candle',
   name_herb: 'plume-name-herb',
+  name_givre: 'plume-name-givre',
   name_rouages: 'plume-name-rouages',
   name_merchant: 'plume-name-merchant',
   name_grimoire: 'plume-name-grimoire',
@@ -186,8 +187,7 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
   ], parts: [
     { poly: '33% 0%, 67% 0%, 67% 17.5%, 33% 17.5%', origin: '50% 17%', anim: 'tilt' },
   ] },
-  // Encre & Plume : anneau a l'encre au trait fin, plume qui se balance sur sa
-  // pointe, gouttes d'encre qui perlent, reflet dore sur les rubans.
+  // Rouages : les engrenages tournent, les aiguilles battent, reflet sur l'anneau.
   frame_rouages: { cx: 0.4873, cy: 0.4812, r: 0.33, fx: [], sprites: [
     { src: "frame_rouages/spring", box: [23.126, 8.134, 12.041, 12.041], anim: "swing", pivot: [49.67, 49.67], mask: true, dur: 2.4, amp: 7 },
     { src: "frame_rouages/g1", box: [2.313, 18.501, 29.027, 29.027], anim: "spin", pivot: [49.97, 49.97], mask: true, dur: 36 },
@@ -198,6 +198,29 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
     { src: "frame_rouages/handR", box: [47.049, 72.807, 20.335, 16.108], anim: "tick", pivot: [7.84, 90.1], dur: 4, delay: -1.5, amp: 4 },
     { src: "frame_rouages/pivot", box: [47.368, 86.045, 2.632, 2.632], anim: "none" },
   ] },
+  // Givre : les grands flocons tournent et scintillent, reflet sur la glace, la neige tombe des glacons.
+  frame_givre: { cx: 0.4848, cy: 0.4847, r: 0.32, fx: [], sprites: [
+    { src: 'frame_givre/flakeT', box: [40.829, -0.478, 18.501, 18.501], anim: 'spin', pivot: [50.0, 50.0], dur: 22, delay: 0 },
+    { src: 'frame_givre/flakeB', box: [39.793, 76.316, 20.415, 20.415], anim: 'spinRev', pivot: [50.0, 50.0], dur: 26, delay: -9 },
+    { src: 'frame_givre/ice', box: [0.0, 0.0, 100.0, 100.0], anim: 'sweep', mask: true, dur: 5.5, shine: 'ice' },
+    { src: 'frame_givre/spark0', box: [47.209, 5.901, 5.742, 5.742], anim: 'sparkle', dur: 2.6, delay: 0 },
+    { src: 'frame_givre/spark1', box: [47.129, 83.652, 5.742, 5.742], anim: 'sparkle', dur: 2.6, delay: -1.1 },
+    { src: 'frame_givre/spark2', box: [88.038, 45.455, 5.742, 5.742], anim: 'sparkle', dur: 2.6, delay: -0.6 },
+    { src: 'frame_givre/spark3', box: [4.466, 36.204, 5.742, 5.742], anim: 'sparkle', dur: 2.6, delay: -1.8 },
+    { src: 'frame_givre/spark4', box: [89.314, 31.818, 5.742, 5.742], anim: 'sparkle', dur: 2.6, delay: -2.4 },
+    { src: 'frame_givre/spark5', box: [35.167, 2.233, 5.742, 5.742], anim: 'sparkle', dur: 2.6, delay: -0.3 },
+    { src: 'frame_givre/spark6', box: [64.912, 18.022, 5.742, 5.742], anim: 'sparkle', dur: 2.6, delay: -1.5 },
+    { src: 'frame_givre/fall0', box: [26.555, 24.163, 3.19, 3.19], anim: 'fall', dur: 3.4, delay: 0.0, amp: 500 },
+    { src: 'frame_givre/fall1', box: [33.732, 19.617, 3.19, 3.19], anim: 'fall', dur: 3.9, delay: -0.9, amp: 520 },
+    { src: 'frame_givre/fall2', box: [58.931, 20.415, 3.19, 3.19], anim: 'fall', dur: 4.4, delay: -1.8, amp: 540 },
+    { src: 'frame_givre/fall3', box: [73.923, 39.793, 3.19, 3.19], anim: 'fall', dur: 3.4, delay: -2.7, amp: 520 },
+    { src: 'frame_givre/fall4', box: [77.352, 62.52, 3.19, 3.19], anim: 'fall', dur: 3.9, delay: -3.6, amp: 420 },
+    { src: 'frame_givre/fall5', box: [28.389, 88.676, 3.19, 3.19], anim: 'fall', dur: 4.4, delay: -4.5, amp: 300 },
+    { src: 'frame_givre/fall6', box: [69.537, 88.676, 3.19, 3.19], anim: 'fall', dur: 3.4, delay: -5.4, amp: 300 },
+    { src: 'frame_givre/fall7', box: [14.753, 55.343, 3.19, 3.19], anim: 'fall', dur: 3.9, delay: -6.3, amp: 380 },
+  ] },
+  // Encre & Plume : anneau a l'encre au trait fin, plume qui se balance sur sa
+  // pointe, gouttes d'encre qui perlent, reflet dore sur les rubans.
   frame_ink: { cx: 0.495, cy: 0.508, r: 0.40, fx: [], shine: true, parts: [
     { poly: '96% 1%, 97% 10%, 81% 26%, 77% 34%, 74.5% 33%, 75.5% 26%, 79% 18%, 87% 6%', origin: '76% 33%', anim: 'quill' },
     { poly: '9% 78.5%, 20% 78.5%, 20% 95.5%, 9% 95.5%', origin: '14% 80%', anim: 'drip' },

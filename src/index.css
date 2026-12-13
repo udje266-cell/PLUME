@@ -676,6 +676,10 @@ html, body { touch-action: manipulation; }
 @keyframes plume-mcard-rise { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--fx-dx), -46px); } }
 .plume-mcard-p-fall { border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; animation-name: plume-mcard-fall; animation-timing-function: ease-in; }
 @keyframes plume-mcard-fall { 0% { opacity: 0; transform: translateY(-4px) scale(.6); } 20% { opacity: .95; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(26px) scale(.8); } }
+.plume-mcard-p-snow { box-shadow: 0 0 4px 1px rgba(255, 255, 255, .75); animation-name: plume-mcard-snow; animation-timing-function: linear; }
+@keyframes plume-mcard-snow { 0% { opacity: 0; transform: translate(0, -6px); } 12% { opacity: .95; } 50% { transform: translate(var(--fx-dx), 22px); } 88% { opacity: .85; } 100% { opacity: 0; transform: translate(calc(var(--fx-dx) * -.5), 50px); } }
+.plume-mcard-p-bubble { background: radial-gradient(circle at 35% 32%, rgba(255, 255, 255, .95) 0 16%, transparent 30%); border: 1px solid currentColor; box-shadow: 0 0 4px currentColor; animation-name: plume-mcard-bubble; animation-timing-function: linear; }
+@keyframes plume-mcard-bubble { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 15% { opacity: .9; } 60% { transform: translate(var(--fx-dx), -30px) scale(1); } 92% { opacity: .8; } 100% { opacity: 0; transform: translate(calc(var(--fx-dx) * -.5), -52px) scale(1.15); } }
 .plume-mcard-p-leaf, .plume-mcard-p-petal { border-radius: 80% 0 80% 0; opacity: .9; animation-name: plume-mcard-drift; animation-timing-function: linear; }
 .plume-mcard-p-petal { border-radius: 60% 40% 60% 40%; }
 .plume-mcard-p-paper { border-radius: 1px; background: currentColor; box-shadow: 0 0 0 .5px rgba(201,163,107,.7), 0 1px 3px rgba(60,30,90,.25); animation-name: plume-mcard-drift; animation-timing-function: linear; }
@@ -759,7 +763,12 @@ html, body { touch-action: manipulation; }
 .plume-sx-tint-ice { --sx-c1: rgba(190, 230, 255, .55); --sx-c2: rgba(255, 255, 255, .95); }
 .plume-sx-tint-white { --sx-c1: rgba(255, 255, 255, .45); --sx-c2: rgba(255, 255, 255, .9); }
 .plume-sx-tint-aqua { --sx-c1: rgba(120, 230, 235, .5); --sx-c2: rgba(220, 255, 255, .95); }
-@media (prefers-reduced-motion: reduce) { .plume-sx > img, .plume-sx > i { animation: none !important; } .plume-sx-orbit, .plume-sx-sweep { display: none; } }
+/* Etincelle qui s'allume et s'eteint ; flocon, feuille ou bulle qui tombe (amp = distance en % de sa taille, negatif = monte). */
+.plume-sx-sparkle { opacity: 0; animation-name: plume-sx-sparkle; animation-timing-function: ease-in-out; }
+@keyframes plume-sx-sparkle { 0%, 55%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 25% { opacity: 1; transform: scale(1) rotate(45deg); } }
+.plume-sx-fall { opacity: 0; animation-name: plume-sx-fall; animation-timing-function: cubic-bezier(.4, 0, .8, .6); }
+@keyframes plume-sx-fall { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 12% { opacity: 1; } 50% { transform: translate(calc(var(--sx-amp) * .06%), calc(var(--sx-amp) * .5%)) rotate(90deg); } 85% { opacity: .9; } 100% { opacity: 0; transform: translate(calc(var(--sx-amp) * -.04%), calc(var(--sx-amp) * 1%)) rotate(200deg); } }
+@media (prefers-reduced-motion: reduce) { .plume-sx > img, .plume-sx > i { animation: none !important; } .plume-sx-orbit, .plume-sx-sweep, .plume-sx-sparkle, .plume-sx-fall { display: none; } }
 
 /* Accueil : rang des tendances en chiffre detoure violet */
 .plume-rank { -webkit-text-stroke: 2px #7C3AED; paint-order: stroke fill; }
@@ -773,3 +782,9 @@ html, body { touch-action: manipulation; }
 .plume-banner-paper .plume-name-rouages { background-image: linear-gradient(100deg, #B8862B 0%, #E8C873 50%, #8C5A1E 100%) !important; }
 @media (prefers-reduced-motion: reduce) { .plume-name-rouages { animation: none; } }
 .plume-mcard-rouages { --mcard-bg: linear-gradient(90deg, rgba(184,134,43,.05) 0%, rgba(184,134,43,.12) 40%, rgba(70,35,14,.38) 100%); }
+/* Nom Givre (milieu de gamme) */
+.plume-name-givre { font-family: 'Playfair Display', Georgia, serif; font-style: italic !important; font-weight: 700; font-size: 1.05em; background-image: linear-gradient(100deg, #3E7FB8 0%, #6FA8D6 50%, #2E6F9E 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: plume-name-shimmer 6s ease-in-out infinite; }
+.dark .plume-name-givre, .plume-banner-content .plume-name-givre { background-image: linear-gradient(100deg, #6FA8D6 0%, #E8F7FF 50%, #9ED8F0 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-banner-paper .plume-name-givre { background-image: linear-gradient(100deg, #3E7FB8 0%, #6FA8D6 50%, #2E6F9E 100%) !important; }
+@media (prefers-reduced-motion: reduce) { .plume-name-givre { animation: none; } }
+.plume-mcard-givre { --mcard-bg: linear-gradient(90deg, rgba(111,168,214,.05) 0%, rgba(158,216,240,.12) 40%, rgba(40,80,120,.32) 100%); }

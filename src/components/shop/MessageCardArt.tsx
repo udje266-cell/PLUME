@@ -18,8 +18,9 @@ type Pt = [number, number];
 
 interface Particles {
   /** twinkle : etoile qui scintille ; rise : braise ou poussiere qui monte ;
-   *  fall : goutte qui tombe ; leaf / paper / petal : chute en flottant. */
-  kind: 'twinkle' | 'rise' | 'fall' | 'leaf' | 'paper' | 'petal';
+   *  fall : goutte qui tombe ; leaf / paper / petal : chute en flottant ;
+   *  snow : flocon qui descend en dansant ; bubble : bulle qui remonte. */
+  kind: 'twinkle' | 'rise' | 'fall' | 'leaf' | 'paper' | 'petal' | 'snow' | 'bubble';
   n: number;
   /** Zone de depart : x0, x1, y0, y1 (en %). */
   area: [number, number, number, number];
@@ -137,6 +138,24 @@ export const MESSAGE_CARD_FX: Record<string, CardFx> = {
       { src: "card_rouages/hsec", box: [79.926, 27.762, 14.18, 42.541], anim: "seconds", pivot: [50.0, 50.0], dur: 60 },
       { src: "card_rouages/hub", box: [86.28, 46.823, 1.473, 4.42], anim: "none" },
       { src: "card_rouages/glass", box: [78.867, 25.691, 16.575, 48.619], anim: "sweep", mask: true, dur: 6.5, shine: "white" },
+    ],
+  },
+  card_givre: {
+    origin: [93, 34],
+    glow: { at: [93, 34], size: 22, color: 'rgba(224,242,255,.5)' },
+    particles: [
+      { kind: 'snow', n: 12, area: [56, 99, 0, 75], color: '#FFFFFF', size: [2, 4], dur: 5.5 },
+      { kind: 'snow', n: 4, area: [20, 56, 0, 60], color: '#F0F9FF', size: [2, 3], dur: 6.5 },
+    ],
+    sprites: [
+      { src: 'card_givre/flake', box: [84.162, 7.459, 17.495, 52.486], anim: 'swing', pivot: [50.0, 50.0], mask: true, dur: 7, amp: 10 },
+      { src: 'card_givre/spark0', box: [90.838, 27.486, 4.144, 12.431], anim: 'sparkle', dur: 2.8, delay: 0 },
+      { src: 'card_givre/spark1', box: [86.326, 12.431, 2.762, 8.287], anim: 'sparkle', dur: 2.8, delay: -0.9 },
+      { src: 'card_givre/spark2', box: [95.764, 46.961, 2.762, 8.287], anim: 'sparkle', dur: 2.8, delay: -1.7 },
+      { src: 'card_givre/spark3', box: [54.972, 5.801, 2.762, 8.287], anim: 'sparkle', dur: 2.8, delay: -0.5 },
+      { src: 'card_givre/spark4', box: [37.063, 86.188, 2.578, 7.735], anim: 'sparkle', dur: 2.8, delay: -1.3 },
+      { src: 'card_givre/spark5', box: [16.16, 1.519, 2.302, 6.906], anim: 'sparkle', dur: 2.8, delay: -2.1 },
+      { src: 'card_givre/spark6', box: [74.448, 38.26, 2.118, 6.354], anim: 'sparkle', dur: 2.8, delay: -0.7 },
     ],
   },
 };

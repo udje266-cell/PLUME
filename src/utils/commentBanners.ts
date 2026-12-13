@@ -50,6 +50,7 @@ export const COMMENT_BANNERS: CommentBannerDef[] = [
   { id: 'banner_dragon', unlock: 'shop' },
   { id: 'banner_cat', unlock: 'shop' },
   { id: 'banner_fox', unlock: 'shop' },
+  { id: 'banner_givre', unlock: 'shop' },
   { id: 'banner_rouages', unlock: 'shop' },
 ];
 
@@ -110,11 +111,11 @@ export function takeNewBanners(
 /** Bannieres ILLUSTREES (image 4:1 en en-tete du commentaire, public/cosmetics/banners). */
 /** Bannieres sur papier clair : trait qui s'ecrit en tete, texte a l'encre. */
 /** Bannieres de nuit : ciel plein cadre, etoiles qui scintillent, etoile filante. */
-export const NIGHT_BANNERS = new Set(['banner_merchant', 'banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown', 'banner_rouages']);
+export const NIGHT_BANNERS = new Set(['banner_merchant', 'banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown', 'banner_rouages', 'banner_givre']);
 /** Couleur du bas de l'image (prolonge le decor sous le texte). */
 export const NIGHT_BANNER_BOTTOM: Record<string, string> = {
   banner_merchant: '#10011C', banner_moon: '#5800D2', banner_candle: '#2F0F04',
-  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD', banner_rouages: '#2E150C',
+  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD', banner_givre: '#021940', banner_rouages: '#2E150C',
 };
 /** Bannieres plein cadre CLAIRES : texte a l'encre sombre. */
 /** Fond propre (sans le personnage, qui est anime a part). */
@@ -136,6 +137,35 @@ export const RICH_BANNER_FX: Record<string, RichBannerFx> = {
     { src: 'banner_rouages/flame', box: [15.193, 13.812, 4.144, 17.265], anim: 'twinkle', dur: 1.7, amp: 1.25 },
     { src: 'banner_rouages/ivyL', box: [1.934, 17.956, 9.945, 35.635], anim: 'swing', pivot: [45.37, 7.75], mask: true, dur: 5, delay: 0, amp: 1.6 },
     { src: 'banner_rouages/ivyR', box: [20.626, 23.204, 10.313, 28.177], anim: 'swing', pivot: [66.96, 9.8], mask: true, dur: 5.6, delay: -2, amp: 2.2 },
+  ] },
+  // Givre : la neige tombe doucement, les glacons brillent, les branches de
+  // sapin bougent et laissent tomber leur neige.
+  banner_givre: { sparks: [[64, 21], [71.5, 24], [21, 14]], sprites: [
+    { src: 'banner_givre/brL', box: [0.0, 0.0, 28.729, 50.967], anim: 'swing', pivot: [48.08, 0.0], mask: true, dur: 6, delay: 0, amp: 1.3 },
+    { src: 'banner_givre/brM', box: [26.519, 0.0, 25.691, 37.845], anim: 'swing', pivot: [50.9, 0.0], mask: true, dur: 5.2, delay: -1.5, amp: 1.6 },
+    { src: 'banner_givre/brR1', box: [50.0, 0.0, 30.295, 36.464], anim: 'swing', pivot: [50.76, 0.0], mask: true, dur: 5.8, delay: -3, amp: 1.4 },
+    { src: 'banner_givre/brR2', box: [78.085, 0.0, 21.915, 53.039], anim: 'swing', pivot: [55.46, 0.0], mask: true, dur: 6.4, delay: -0.8, amp: 1.2 },
+    { src: 'banner_givre/ice', box: [0.0, 0.0, 100.0, 52.486], anim: 'sweep', mask: true, dur: 6, shine: 'ice' },
+    { src: 'banner_givre/snow0', box: [3.361, 32.597, 2.026, 6.077], anim: 'fall', dur: 7.7, delay: -6.2, amp: 950 },
+    { src: 'banner_givre/snow1', box: [6.722, 17.68, 2.026, 6.077], anim: 'fall', dur: 7.6, delay: -0.0, amp: 790 },
+    { src: 'banner_givre/snow2', box: [13.674, 37.845, 2.026, 6.077], anim: 'fall', dur: 7.4, delay: -3.7, amp: 944 },
+    { src: 'banner_givre/snow3', box: [18.969, 25.138, 2.026, 6.077], anim: 'fall', dur: 5.8, delay: -3.6, amp: 783 },
+    { src: 'banner_givre/snow4', box: [25.599, 29.42, 2.026, 6.077], anim: 'fall', dur: 6.7, delay: -8.0, amp: 942 },
+    { src: 'banner_givre/snow5', box: [32.735, 34.669, 2.026, 6.077], anim: 'fall', dur: 8.0, delay: -1.7, amp: 886 },
+    { src: 'banner_givre/snow6', box: [38.904, 20.442, 2.026, 6.077], anim: 'fall', dur: 6.8, delay: -0.4, amp: 833 },
+    { src: 'banner_givre/snow7', box: [41.897, 19.89, 2.026, 6.077], anim: 'fall', dur: 6.4, delay: -7.3, amp: 854 },
+    { src: 'banner_givre/snow8', box: [50.783, 32.735, 2.026, 6.077], anim: 'fall', dur: 6.5, delay: -4.0, amp: 813 },
+    { src: 'banner_givre/snow9', box: [54.65, 42.265, 2.026, 6.077], anim: 'fall', dur: 5.6, delay: -5.5, amp: 703 },
+    { src: 'banner_givre/snow10', box: [62.983, 21.547, 2.026, 6.077], anim: 'fall', dur: 6.1, delay: -0.0, amp: 885 },
+    { src: 'banner_givre/snow11', box: [68.785, 33.702, 2.026, 6.077], anim: 'fall', dur: 5.8, delay: -7.0, amp: 746 },
+    { src: 'banner_givre/snow12', box: [72.376, 29.558, 2.026, 6.077], anim: 'fall', dur: 7.5, delay: -5.1, amp: 712 },
+    { src: 'banner_givre/snow13', box: [80.433, 28.591, 2.026, 6.077], anim: 'fall', dur: 6.6, delay: -4.1, amp: 727 },
+    { src: 'banner_givre/snow14', box: [85.958, 39.088, 2.026, 6.077], anim: 'fall', dur: 6.1, delay: -4.8, amp: 732 },
+    { src: 'banner_givre/snow15', box: [89.871, 33.564, 2.026, 6.077], anim: 'fall', dur: 6.0, delay: -1.2, amp: 816 },
+    { src: 'banner_givre/drop0', box: [6.676, 24.171, 2.762, 8.287], anim: 'fall', dur: 3.6, delay: 0.0, amp: 700 },
+    { src: 'banner_givre/drop1', box: [24.401, 16.575, 2.762, 8.287], anim: 'fall', dur: 3.6, delay: -1.7, amp: 700 },
+    { src: 'banner_givre/drop2', box: [62.845, 12.431, 2.762, 8.287], anim: 'fall', dur: 3.6, delay: -3.4, amp: 700 },
+    { src: 'banner_givre/drop3', box: [91.16, 30.387, 2.762, 8.287], anim: 'fall', dur: 3.6, delay: -5.1, amp: 700 },
   ] },
   // Cle du Marchand : lanterne qui se balance, cle qui flotte, la lumiere
   // de la porte entrouverte respire, poussiere doree sur le fil.
