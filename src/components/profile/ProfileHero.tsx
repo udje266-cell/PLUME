@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AvatarFrame, NAME_COLOR_CLASS, framePhotoScale } from '../shop/CosmeticArt';
+import { AvatarFrame, IMAGE_FRAMES, NAME_COLOR_CLASS, framePhotoScale } from '../shop/CosmeticArt';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Edit, Image as ImageIcon, Lock, Menu, MoreHorizontal, Share2 } from 'lucide-react';
 import type { User } from '../../types';
@@ -163,7 +163,9 @@ export default function ProfileHero(props: Props) {
           {props.meta}
         </div>
         <div className={`relative shrink-0 ${framePhotoScale(props.frame) < 1 ? 'mb-6 mr-2' : ''}`}>
-          <div className={`relative rounded-full p-1 ${framePhotoScale(props.frame) < 1 ? '' : props.isLegend && !props.frame ? 'plume-legend-ring' : 'bg-[#FAF8FD] shadow-[0_6px_24px_rgba(124,58,237,0.18)] dark:bg-[#14100D] dark:shadow-[0_6px_24px_rgba(0,0,0,0.5)]'}`}>
+          {/* Avec un cadre de la boutique : ni marge ni fond autour de la photo,
+              sinon un anneau sombre (mode sombre) separe la photo du cadre. */}
+          <div className={`relative rounded-full ${props.frame && IMAGE_FRAMES[props.frame] ? '' : props.isLegend && !props.frame ? 'p-1 plume-legend-ring' : 'p-1 bg-[#FAF8FD] shadow-[0_6px_24px_rgba(124,58,237,0.18)] dark:bg-[#14100D] dark:shadow-[0_6px_24px_rgba(0,0,0,0.5)]'}`}>
             {/* Cadre de la boutique cale sur le ROND de la photo (pas sur le bloc
                 qui contient aussi le bouton +). */}
             <AvatarFrame frame={props.frame} />

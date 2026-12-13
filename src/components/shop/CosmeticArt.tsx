@@ -201,7 +201,7 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
     { src: "frame_rouages/pivot", box: [47.368, 86.045, 2.632, 2.632], anim: "none" },
   ] },
   // Givre : les grands flocons tournent et scintillent, reflet sur la glace, la neige tombe des glacons.
-  frame_givre: { cx: 0.4848, cy: 0.4847, r: 0.32, fx: [], sprites: [
+  frame_givre: { cx: 0.4848, cy: 0.4847, r: 0.345, fx: [], sprites: [
     { src: 'frame_givre/flakeT', box: [40.829, -0.478, 18.501, 18.501], anim: 'spin', pivot: [50.0, 50.0], dur: 22, delay: 0 },
     { src: 'frame_givre/flakeB', box: [39.793, 76.316, 20.415, 20.415], anim: 'spinRev', pivot: [50.0, 50.0], dur: 26, delay: -9 },
     { src: 'frame_givre/ice', box: [0.0, 0.0, 100.0, 100.0], anim: 'sweep', mask: true, dur: 5.5, shine: 'ice' },
@@ -222,7 +222,7 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
     { src: 'frame_givre/fall7', box: [14.753, 55.343, 3.19, 3.19], anim: 'fall', dur: 3.9, delay: -6.3, amp: 380 },
   ] },
   // Automne : les feuilles bruissent, quelques-unes s'envolent en bas a droite, lumiere doree sur la couronne.
-  frame_automne: { cx: 0.4689, cy: 0.4609, r: 0.30, fx: [], sprites: [
+  frame_automne: { cx: 0.4689, cy: 0.4609, r: 0.35, fx: [], sprites: [
     { src: 'frame_automne/lfA', box: [3.349, 0.0, 33.732, 38.198], anim: 'swing', pivot: [57.6, 62.54], mask: true, dur: 3.6, delay: 0, amp: 2.5 },
     { src: 'frame_automne/lfB', box: [65.072, 2.791, 27.592, 22.648], anim: 'swing', pivot: [25.92, 41.64], mask: true, dur: 3.2, delay: -1.1, amp: 2.2 },
     { src: 'frame_automne/lfC', box: [-0.718, 30.622, 16.906, 17.384], anim: 'swing', pivot: [79.83, 36.05], mask: true, dur: 2.8, delay: -0.6, amp: 4 },
@@ -236,7 +236,7 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
   ] },
   // Abysses : meduse qui pulse, filaments qui ondulent, bulles qui montent,
   // perle qui scintille, reflet qui file le long du ruban d'eau.
-  frame_abysses: { cx: 0.5029, cy: 0.4752, r: 0.32, fx: [], sprites: [
+  frame_abysses: { cx: 0.5029, cy: 0.4752, r: 0.335, fx: [], sprites: [
     { src: "frame_abysses/bell", box: [68.182, 9.888, 25.12, 19.697], anim: "pulse", pivot: [49.7, 20.31], mask: true, dur: 2.6, delay: 0, amp: 5 },
     { src: "frame_abysses/tentL", box: [73.046, 25.439, 14.274, 17.464], anim: "swing", pivot: [53.39, 9.58], mask: true, dur: 3.2, delay: -0.4, amp: 4 },
     { src: "frame_abysses/tentR", box: [91.467, 26.156, 9.011, 27.033], anim: "swing", pivot: [23.17, 8.05], mask: true, dur: 3.6, delay: -1.6, amp: 4 },
