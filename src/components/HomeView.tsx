@@ -465,6 +465,11 @@ export default function HomeView({
           </AnchoredMenu>}
         </section>}
 
+        {latestReleases.length > 0 && <section aria-label={t('latest.title')}>
+          {sectionHead(t('latest.title'), () => onOpenLibrary?.())}
+          <NewReleasesRow books={latestReleases} cover={cover} onSelect={onSelectStory} onCoverError={onCoverError} />
+        </section>}
+
         <section aria-label={t('forYou.title')}>
           {sectionHead(t('forYou.title'), () => onOpenLibrary?.())}
           {/* Filtres par genre retires de l'accueil (demande produit). */}
@@ -481,11 +486,6 @@ export default function HomeView({
         {featuredStory && trendingStories.length > 0 && <section aria-label={t('trending.title')}>
           {sectionHead(t('trending.title'), () => onOpenLibrary?.())}
           <TrendingRow books={trendingRow} cover={cover} onSelect={onSelectStory} onCoverError={onCoverError} />
-        </section>}
-
-        {latestReleases.length > 0 && <section aria-label={t('latest.title')}>
-          {sectionHead(t('latest.title'), () => onOpenLibrary?.())}
-          <NewReleasesRow books={latestReleases} cover={cover} onSelect={onSelectStory} onCoverError={onCoverError} />
         </section>}
       {/* SECTION: LIVRES TÉLÉCHARGÉS (disponibles hors ligne) */}
       {offlineBooks.length > 0 && (
