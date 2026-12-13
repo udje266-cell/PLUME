@@ -778,9 +778,9 @@ html, body { touch-action: manipulation; }
 @keyframes plume-sx-swim { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 6% { opacity: 1; } 25% { transform: translate(calc(var(--sx-amp) * .25%), -18%) rotate(-3deg); } 50% { transform: translate(calc(var(--sx-amp) * .5%), 12%) rotate(2deg); } 75% { transform: translate(calc(var(--sx-amp) * .75%), -14%) rotate(-3deg); } 92% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--sx-amp) * 1%), 0) rotate(0deg); } }
 @media (prefers-reduced-motion: reduce) { .plume-sx > img, .plume-sx > i { animation: none !important; } .plume-sx-orbit, .plume-sx-sweep, .plume-sx-sparkle, .plume-sx-fall, .plume-sx-swim { display: none; } }
 
-/* Accueil : rang des tendances en chiffre detoure violet */
-.plume-rank { -webkit-text-stroke: 2px #7C3AED; paint-order: stroke fill; }
-.dark .plume-rank { -webkit-text-stroke-color: #B9A2F1; }
+/* Accueil : rang des tendances en chiffre plein, degrade violet, legerement penche */
+.plume-rank { background: linear-gradient(160deg, #7C3AED 10%, #A78BFA 55%, #E9D5FF 100%); -webkit-background-clip: text; background-clip: text; transform: skewX(-8deg); filter: drop-shadow(0 2px 3px rgba(124, 58, 237, .22)); }
+.dark .plume-rank { background-image: linear-gradient(160deg, #C4B5FD 10%, #8B5CF6 60%, #5B21B6 100%); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4)); }
 
 /* Reflet qui glisse sur les noms du milieu de gamme */
 @keyframes plume-name-shimmer { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
