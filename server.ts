@@ -518,7 +518,9 @@ async function checkOtp(
     await prisma.otp.delete({ where: { email } }).catch(() => {});
     return tooMany;
   }
-  if (!otpCodesEqual(rec.code, code)) {
+  // Espaces eventuels d'un copier-coller (le mail affiche le code espace).
+  const cleanCode = typeof code === 'string' ? code.replace(/\s/g, '') : code;
+  if (!otpCodesEqual(rec.code, cleanCode)) {
     if (bumped.attempts >= OTP_MAX_ATTEMPTS) {
       await prisma.otp.delete({ where: { email } }).catch(() => {});
       return tooMany;
