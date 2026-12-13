@@ -189,9 +189,9 @@ export default function HomeView({
   // Fil « Pour toi » calculé localement (instantané, fonctionne hors-ligne).
   const localForYou = useMemo(
     () => recommendStories(stories, currentUser, {
-      // Selection recentree : uniquement ce qui touche tes gouts, classe par
-      // pertinence (les nouveautes ont leur propre rangee « Dernieres sorties »).
-      weights: weightsForDiscovery(0),
+      // Selection recentree : uniquement ce qui touche tes gouts ; parmi eux,
+      // les nouveautes gardent leur coup de pouce.
+      weights: weightsForDiscovery(discovery),
       explorationRatio: explorationRatioForDiscovery(discovery),
       excludeStoryIds,
       tasteOnly: true,
@@ -206,7 +206,7 @@ export default function HomeView({
   // Le serveur expose le MÊME algorithme sur tout le catalogue (incl. signaux
   // sociaux/collaboratifs complets) via /api/feed. On l'utilise s'il répond,
   // avec repli transparent sur le calcul local en cas d'échec/chargement.
-  const feedKey = `${currentUser.id}:focus`;
+  const feedKey = `${currentUser.id}:${discovery}:focus`;
   const [serverForYou, setServerForYou] = useState<ScoredStory[] | null>(() => readFeedCache(feedKey));
   useEffect(() => {
     let cancelled = false;
@@ -215,7 +215,7 @@ export default function HomeView({
     if (fresh) { setServerForYou(fresh); return; }
     (async () => {
       try {
-        const res = await fetch(`/api/feed?discovery=0&focus=1&limit=15`, { headers: authHeaders() });
+        const res = await fetch(`/api/feed?discovery=${discovery}&focus=1&limit=15`, { headers: authHeaders() });
         if (!res.ok) throw new Error(`feed ${res.status}`);
         const data = await res.json();
         if (!cancelled && Array.isArray(data.items)) {
