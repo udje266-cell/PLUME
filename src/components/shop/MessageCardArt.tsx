@@ -158,6 +158,19 @@ export const MESSAGE_CARD_FX: Record<string, CardFx> = {
       { src: 'card_givre/spark6', box: [74.448, 38.26, 2.118, 6.354], anim: 'sparkle', dur: 2.8, delay: -0.7 },
     ],
   },
+  card_automne: {
+    origin: [84, 40],
+    glow: { at: [70, 18], size: 30, color: 'rgba(255,214,150,.45)' },
+    particles: [
+      { kind: 'leaf', n: 5, area: [58, 97, 8, 55], color: '#D9481F', size: [7, 10], dur: 7 },
+      { kind: 'leaf', n: 3, area: [62, 95, 5, 45], color: '#EE9A2E', size: [6, 9], dur: 8 },
+    ],
+    sprites: [
+      { src: 'card_automne/branch', box: [51.243, -4.144, 50.138, 92.68], anim: 'swing', pivot: [97.25, 13.1], mask: true, dur: 6, delay: 0, amp: 1.4 },
+      { src: 'card_automne/shadeT', box: [36.602, -4.144, 18.094, 34.254], anim: 'drift', mask: true, dur: 7, delay: 0, amp: 2.5 },
+      { src: 'card_automne/shadeB', box: [35.912, 53.729, 32.136, 36.326], anim: 'drift', mask: true, dur: 8, delay: -3, amp: 2 },
+    ],
+  },
 };
 
 /** Les cartes connues (un id inconnu n'affiche rien). */

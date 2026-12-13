@@ -768,6 +768,9 @@ html, body { touch-action: manipulation; }
 @keyframes plume-sx-sparkle { 0%, 55%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 25% { opacity: 1; transform: scale(1) rotate(45deg); } }
 .plume-sx-fall { opacity: 0; animation-name: plume-sx-fall; animation-timing-function: cubic-bezier(.4, 0, .8, .6); }
 @keyframes plume-sx-fall { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 12% { opacity: 1; } 50% { transform: translate(calc(var(--sx-amp) * .06%), calc(var(--sx-amp) * .5%)) rotate(90deg); } 85% { opacity: .9; } 100% { opacity: 0; transform: translate(calc(var(--sx-amp) * -.04%), calc(var(--sx-amp) * 1%)) rotate(200deg); } }
+/* Feuille qui tient un moment, se detache et s'envole vers le bas a droite, puis revient. */
+.plume-sx-fly { animation-name: plume-sx-fly; animation-timing-function: ease-in; }
+@keyframes plume-sx-fly { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 8%, 35% { opacity: 1; transform: translate(0, 0) rotate(0deg); } 40% { transform: translate(calc(var(--sx-amp) * .05%), calc(var(--sx-amp) * -.04%)) rotate(-12deg); } 90% { opacity: .85; } 100% { opacity: 0; transform: translate(calc(var(--sx-amp) * 1.6%), calc(var(--sx-amp) * 1%)) rotate(240deg); } }
 @media (prefers-reduced-motion: reduce) { .plume-sx > img, .plume-sx > i { animation: none !important; } .plume-sx-orbit, .plume-sx-sweep, .plume-sx-sparkle, .plume-sx-fall { display: none; } }
 
 /* Accueil : rang des tendances en chiffre detoure violet */
@@ -788,3 +791,9 @@ html, body { touch-action: manipulation; }
 .plume-banner-paper .plume-name-givre { background-image: linear-gradient(100deg, #3E7FB8 0%, #6FA8D6 50%, #2E6F9E 100%) !important; }
 @media (prefers-reduced-motion: reduce) { .plume-name-givre { animation: none; } }
 .plume-mcard-givre { --mcard-bg: linear-gradient(90deg, rgba(111,168,214,.05) 0%, rgba(158,216,240,.12) 40%, rgba(40,80,120,.32) 100%); }
+/* Nom Automne (milieu de gamme) */
+.plume-name-automne { font-family: 'Caveat', cursive !important; font-weight: 700; font-size: 1.2em; background-image: linear-gradient(100deg, #8E2F1A 0%, #E9A23B 50%, #C2461C 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: plume-name-shimmer 6s ease-in-out infinite; }
+.dark .plume-name-automne, .plume-banner-content .plume-name-automne { background-image: linear-gradient(100deg, #D4572F 0%, #F2B54F 50%, #E06A2E 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-banner-paper .plume-name-automne { background-image: linear-gradient(100deg, #8E2F1A 0%, #E9A23B 50%, #C2461C 100%) !important; }
+@media (prefers-reduced-motion: reduce) { .plume-name-automne { animation: none; } }
+.plume-mcard-automne { --mcard-bg: linear-gradient(90deg, rgba(194,70,28,.05) 0%, rgba(233,162,59,.12) 40%, rgba(110,40,15,.34) 100%); }

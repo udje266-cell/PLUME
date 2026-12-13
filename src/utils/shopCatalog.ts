@@ -86,6 +86,12 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'name_givre', category: 'nameColor', price: 3000 },
   { id: 'card_givre', category: 'messageCard', price: 3750 },
   { id: 'pack_givre', category: 'pack', price: 15400, contents: ['frame_givre', 'banner_givre', 'name_givre', 'card_givre'] },
+  // Milieu de gamme : Automne
+  { id: 'frame_automne', category: 'frame', price: 5500 },
+  { id: 'banner_automne', category: 'banner', price: 3750 },
+  { id: 'name_automne', category: 'nameColor', price: 3000 },
+  { id: 'card_automne', category: 'messageCard', price: 3750 },
+  { id: 'pack_automne', category: 'pack', price: 15400, contents: ['frame_automne', 'banner_automne', 'name_automne', 'card_automne'] },
   // Collection d'or : Grimoire royal
   { id: 'frame_grimoire', category: 'frame', price: 6750, exclusive: true },
   { id: 'banner_grimoire', category: 'banner', price: 4500, exclusive: true },

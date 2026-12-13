@@ -50,6 +50,7 @@ export const COMMENT_BANNERS: CommentBannerDef[] = [
   { id: 'banner_dragon', unlock: 'shop' },
   { id: 'banner_cat', unlock: 'shop' },
   { id: 'banner_fox', unlock: 'shop' },
+  { id: 'banner_automne', unlock: 'shop' },
   { id: 'banner_givre', unlock: 'shop' },
   { id: 'banner_rouages', unlock: 'shop' },
 ];
@@ -111,11 +112,11 @@ export function takeNewBanners(
 /** Bannieres ILLUSTREES (image 4:1 en en-tete du commentaire, public/cosmetics/banners). */
 /** Bannieres sur papier clair : trait qui s'ecrit en tete, texte a l'encre. */
 /** Bannieres de nuit : ciel plein cadre, etoiles qui scintillent, etoile filante. */
-export const NIGHT_BANNERS = new Set(['banner_merchant', 'banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown', 'banner_rouages', 'banner_givre']);
+export const NIGHT_BANNERS = new Set(['banner_merchant', 'banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown', 'banner_rouages', 'banner_givre', 'banner_automne']);
 /** Couleur du bas de l'image (prolonge le decor sous le texte). */
 export const NIGHT_BANNER_BOTTOM: Record<string, string> = {
   banner_merchant: '#10011C', banner_moon: '#5800D2', banner_candle: '#2F0F04',
-  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD', banner_givre: '#021940', banner_rouages: '#2E150C',
+  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD', banner_automne: '#44070F', banner_givre: '#021940', banner_rouages: '#2E150C',
 };
 /** Bannieres plein cadre CLAIRES : texte a l'encre sombre. */
 /** Fond propre (sans le personnage, qui est anime a part). */
@@ -166,6 +167,20 @@ export const RICH_BANNER_FX: Record<string, RichBannerFx> = {
     { src: 'banner_givre/drop1', box: [24.401, 16.575, 2.762, 8.287], anim: 'fall', dur: 3.6, delay: -1.7, amp: 700 },
     { src: 'banner_givre/drop2', box: [62.845, 12.431, 2.762, 8.287], anim: 'fall', dur: 3.6, delay: -3.4, amp: 700 },
     { src: 'banner_givre/drop3', box: [91.16, 30.387, 2.762, 8.287], anim: 'fall', dur: 3.6, delay: -5.1, amp: 700 },
+  ] },
+  // Automne : la branche se balance, des feuilles tombent en tournoyant,
+  // la lumiere chaude respire derriere le feuillage.
+  banner_automne: { glows: [[3, 14, 16], [30, 10, 14], [47, 7, 16], [80, 4, 14]], sprites: [
+    { src: 'banner_automne/branch', box: [29.926, 0.0, 71.455, 64.088], anim: 'swing', pivot: [68.21, 21.84], mask: true, dur: 6.5, delay: 0, amp: 0.8 },
+    { src: 'banner_automne/left', box: [-1.381, 0.0, 22.053, 30.11], anim: 'swing', pivot: [45.56, 0.0], mask: true, dur: 5, delay: -2, amp: 1.8 },
+    { src: 'banner_automne/leaf0', box: [28.821, 34.807, 3.913, 10.359], anim: 'fall', dur: 7.0, delay: -0.8, amp: 388 },
+    { src: 'banner_automne/leaf1', box: [37.845, 36.878, 4.144, 9.807], anim: 'fall', dur: 7.3, delay: -0.9, amp: 285 },
+    { src: 'banner_automne/leaf2', box: [45.626, 38.95, 4.742, 12.431], anim: 'fall', dur: 7.0, delay: -5.9, amp: 328 },
+    { src: 'banner_automne/leaf3', box: [51.842, 36.74, 5.341, 12.569], anim: 'fall', dur: 7.2, delay: -2.3, amp: 363 },
+    { src: 'banner_automne/leaf4', box: [64.273, 51.934, 3.683, 9.669], anim: 'fall', dur: 6.3, delay: -7.1, amp: 307 },
+    { src: 'banner_automne/leaf5', box: [68.969, 34.807, 4.466, 10.635], anim: 'fall', dur: 5.6, delay: -5.7, amp: 383 },
+    { src: 'banner_automne/leaf6', box: [74.54, 43.094, 4.696, 12.431], anim: 'fall', dur: 7.8, delay: -1.7, amp: 365 },
+    { src: 'banner_automne/leaf7', box: [83.61, 41.16, 4.558, 10.912], anim: 'fall', dur: 7.3, delay: -1.7, amp: 378 },
   ] },
   // Cle du Marchand : lanterne qui se balance, cle qui flotte, la lumiere
   // de la porte entrouverte respire, poussiere doree sur le fil.

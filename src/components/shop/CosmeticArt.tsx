@@ -43,6 +43,7 @@ export const NAME_COLOR_CLASS: Record<string, string> = {
   name_pages: 'plume-name-pages',
   name_candle: 'plume-name-candle',
   name_herb: 'plume-name-herb',
+  name_automne: 'plume-name-automne',
   name_givre: 'plume-name-givre',
   name_rouages: 'plume-name-rouages',
   name_merchant: 'plume-name-merchant',
@@ -218,6 +219,19 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
     { src: 'frame_givre/fall5', box: [28.389, 88.676, 3.19, 3.19], anim: 'fall', dur: 4.4, delay: -4.5, amp: 300 },
     { src: 'frame_givre/fall6', box: [69.537, 88.676, 3.19, 3.19], anim: 'fall', dur: 3.4, delay: -5.4, amp: 300 },
     { src: 'frame_givre/fall7', box: [14.753, 55.343, 3.19, 3.19], anim: 'fall', dur: 3.9, delay: -6.3, amp: 380 },
+  ] },
+  // Automne : les feuilles bruissent, quelques-unes s'envolent en bas a droite, lumiere doree sur la couronne.
+  frame_automne: { cx: 0.4689, cy: 0.4609, r: 0.30, fx: [], sprites: [
+    { src: 'frame_automne/lfA', box: [3.349, 0.0, 33.732, 38.198], anim: 'swing', pivot: [57.6, 62.54], mask: true, dur: 3.6, delay: 0, amp: 2.5 },
+    { src: 'frame_automne/lfB', box: [65.072, 2.791, 27.592, 22.648], anim: 'swing', pivot: [25.92, 41.64], mask: true, dur: 3.2, delay: -1.1, amp: 2.2 },
+    { src: 'frame_automne/lfC', box: [-0.718, 30.622, 16.906, 17.384], anim: 'swing', pivot: [79.83, 36.05], mask: true, dur: 2.8, delay: -0.6, amp: 4 },
+    { src: 'frame_automne/lfD', box: [74.482, 40.909, 17.624, 15.072], anim: 'swing', pivot: [84.9, 73.59], mask: true, dur: 3.0, delay: -1.9, amp: 3.2 },
+    { src: 'frame_automne/lfE', box: [88.915, 38.118, 12.121, 17.863], anim: 'swing', pivot: [29.11, 60.3], mask: true, dur: 2.6, delay: -0.3, amp: 4.5 },
+    { src: 'frame_automne/lfF', box: [7.018, 67.065, 22.329, 17.624], anim: 'swing', pivot: [84.02, 54.48], mask: true, dur: 3.4, delay: -2.4, amp: 2.6 },
+    { src: 'frame_automne/fly0', box: [81.419, 74.083, 17.305, 16.029], anim: 'fly', dur: 6, delay: 0, amp: 60 },
+    { src: 'frame_automne/fly1', box: [76.156, 65.391, 10.367, 9.649], anim: 'fly', dur: 6, delay: -2.2, amp: 110 },
+    { src: 'frame_automne/fly2', box: [85.805, 56.619, 8.612, 7.974], anim: 'fly', dur: 6, delay: -4.1, amp: 110 },
+    { src: 'frame_automne/gold', box: [0.0, 0.0, 100.0, 100.0], anim: 'orbit', mask: true, dur: 6, shine: 'gold' },
   ] },
   // Encre & Plume : anneau a l'encre au trait fin, plume qui se balance sur sa
   // pointe, gouttes d'encre qui perlent, reflet dore sur les rubans.
