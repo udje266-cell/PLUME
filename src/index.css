@@ -414,6 +414,8 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 /* DECORATIONS ILLUSTREES : animations posees sur l'image. */
 .plume-image-frame { overflow: visible; }
 .plume-image-frame > span { position: absolute; transform: translate(-50%, -50%); }
+/* Calques animes des cadres : poses en haut a gauche de leur boite, pas centres. */
+.plume-image-frame > .plume-sx { transform: none; }
 .plume-dfx-glow { border-radius: 50%; background: radial-gradient(circle, rgba(255, 222, 140, .9) 0%, rgba(255, 186, 72, .45) 35%, rgba(255, 170, 40, 0) 70%); mix-blend-mode: screen; animation: plume-dfx-pulse 2.6s ease-in-out infinite; }
 @keyframes plume-dfx-pulse { 0%, 100% { opacity: .55; transform: translate(-50%, -50%) scale(.85); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } }
 .plume-dfx-spark { color: #FFF3C4; font-size: clamp(6px, 5%, 14px); line-height: 1; text-shadow: 0 0 4px #FFD166; animation: plume-dfx-twinkle 2.2s ease-in-out infinite; }

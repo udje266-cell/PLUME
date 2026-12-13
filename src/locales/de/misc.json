@@ -363,7 +363,7 @@
     "tapToEquip": "Tippen zum Anlegen",
     "otherItems": "Weitere Artikel",
     "mineHint": "Tippe auf einen Artikel, um ihn anzulegen, und noch einmal, um ihn abzulegen.",
-    "packOwnedCount": "{{owned}}/{{total}}",
+    "packOwnedCount": "{{owned}} von {{total}} im Besitz",
     "packPartlyOwned_one": "Du hast schon {{count}} Teil: Das Paket wird günstiger.",
     "packPartlyOwned_other": "Du hast schon {{count}} Teile: Das Paket wird günstiger.",
     "packOwned": "Du hast dieses ganze Paket."

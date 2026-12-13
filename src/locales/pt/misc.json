@@ -363,7 +363,7 @@
     "tapToEquip": "Toque para equipar",
     "otherItems": "Outros itens",
     "mineHint": "Toque num item para equipá-lo e toque de novo para removê-lo.",
-    "packOwnedCount": "{{owned}}/{{total}}",
+    "packOwnedCount": "{{owned}} de {{total}} adquiridos",
     "packPartlyOwned_one": "Você já tem {{count}} item: o preço do pacote baixa.",
     "packPartlyOwned_other": "Você já tem {{count}} itens: o preço do pacote baixa.",
     "packOwned": "Você tem este pacote inteiro."

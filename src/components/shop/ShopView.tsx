@@ -176,19 +176,22 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
   const [selected, setSelected] = useState<ShopItem | null>(null);
   // Pack : element mis en avant dans l'apercu (null = tout le pack).
   const [focusId, setFocusId] = useState<string | null>(null);
+  // Mes articles : pack ouvert (ses articles possedes, a equiper).
+  const [minePack, setMinePack] = useState<string | null>(null);
 
   const [busy, setBusy] = useState(false);
   const shop = useShop();
 
 
   useEffect(() => {
-    const onOpen = () => { setOpen(true); setCat('pack'); setSelected(null); refreshShop(); };
+    const onOpen = () => { setOpen(true); setCat('pack'); setSelected(null); setMinePack(null); refreshShop(); };
     window.addEventListener(SHOP_EVENT, onOpen);
     return () => window.removeEventListener(SHOP_EVENT, onOpen);
   }, []);
 
   useAndroidBack(() => {
     if (selected) { setSelected(null); return true; }
+    if (minePack) { setMinePack(null); return true; }
     if (open) { setOpen(false); return true; }
     return false;
   });
@@ -265,24 +268,35 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
     );
   };
 
-  // Mes articles : ranges par pack (seulement les elements possedes), puis
-  // les articles hors pack. Toucher un article l'equipe (ou le retire).
-  const mineGroups = (() => {
+  // Mes articles : une carte par pack (comme dans l'onglet Packs) des qu'on en
+  // possede un element ; les articles hors pack ont leur propre carte.
+  // Toucher un pack ouvre ses articles possedes, a equiper d'un toucher.
+  const minePacks = (() => {
     if (cat !== 'mine') return [];
-    const packs: Array<{ key: string; name: string; contents: string[] }> = [
-      { key: 'merchant', name: t('shop.items.frame_merchant'), contents: MERCHANT_PACK },
-      ...SHOP_ITEMS.filter((p) => p.contents).map((p) => ({ key: p.id, name: t(`shop.items.${p.id}`), contents: p.contents! })),
+    const packs: Array<{ key: string; cover: ShopItem | undefined; contents: string[] }> = [
+      { key: 'merchant', cover: SHOP_ITEM_BY_ID.get('frame_merchant'), contents: MERCHANT_PACK },
+      ...SHOP_ITEMS.filter((p) => p.contents).map((p) => ({ key: p.id, cover: p, contents: p.contents! })),
     ];
-    const seen = new Set<string>();
-    const groups = packs.map((p) => {
+    return packs.map((p) => {
       const items = p.contents.filter((c) => owned.has(c)).map((c) => SHOP_ITEM_BY_ID.get(c)).filter((i): i is ShopItem => !!i);
-      items.forEach((i) => seen.add(i.id));
-      return { ...p, items, total: p.contents.length };
-    }).filter((g) => g.items.length);
-    const rest = SHOP_ITEMS.filter((i) => owned.has(i.id) && !i.contents && !seen.has(i.id));
-    if (rest.length) groups.push({ key: 'other', name: t('shop.otherItems'), contents: [], items: rest, total: 0 });
-    return groups;
+      return { ...p, name: t(`shop.items.${p.key === 'merchant' ? 'frame_merchant' : p.key}`), items, total: p.contents.length };
+    }).filter((g) => g.items.length && g.cover);
   })();
+  const inPacks = new Set(minePacks.flatMap((g) => g.items.map((i) => i.id)));
+  const mineLoose = cat === 'mine' ? SHOP_ITEMS.filter((i) => owned.has(i.id) && !i.contents && !inPacks.has(i.id)) : [];
+  const openPack = minePacks.find((g) => g.key === minePack) || null;
+  const packCard = (g: (typeof minePacks)[number]) => (
+    <button key={g.key} type="button" onClick={() => setMinePack(g.key)} className="text-start rounded-[20px] overflow-hidden bg-white dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] flex flex-col active:scale-[0.98] transition">
+      <span className="relative h-32 flex items-center justify-center bg-[#F5F2FD] dark:bg-[#221A2E] overflow-hidden">
+        <ItemPreview item={g.cover!} initial={initial} />
+        {g.cover!.exclusive && <span className="absolute top-2 start-2 rounded-full bg-gradient-to-r from-[#B07A12] to-[#E8B23A] text-[#2A1B05] text-[11px] font-extrabold px-2 py-0.5">{t('shop.goldCollection')}</span>}
+      </span>
+      <span className="p-3 flex flex-col gap-1">
+        <span className="text-[14px] font-bold leading-tight text-[#241A14] dark:text-[#F1E8DA]">{g.name}</span>
+        <span className="text-[12px] font-bold text-[#7C3AED] dark:text-[#B9A2F1]">{g.items.length < g.total ? t('shop.packOwnedCount', { owned: fmt(g.items.length), total: fmt(g.total) }) : t('shop.owned')}</span>
+      </span>
+    </button>
+  );
   const toggleEquip = (item: ShopItem) => {
     const slot = item.category as EquipSlot;
     equip(slot, shop?.equipped?.[slot] === item.id ? null : item.id);
@@ -323,18 +337,10 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
                 <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={`shrink-0 min-h-[44px] px-4 rounded-full text-[14px] font-bold border-[1.5px] ${cat === c ? 'bg-[#7C3AED] border-[#7C3AED] text-white' : 'bg-white dark:bg-[#1E1814] border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA]'}`}>{t(`shop.cats.${c}`)}</button>
               ))}
             </div>
-            {cat === 'mine' && mineGroups.length ? (
-              <div className="space-y-6">
-                <p className="-mt-1 text-[13px] text-[#6B5A48] dark:text-[#B8A992]">{t('shop.mineHint')}</p>
-                {mineGroups.map((g) => (
-                  <section key={g.key} aria-label={g.name}>
-                    <h3 className="mb-2 flex items-baseline gap-2 font-serif text-[20px] font-bold text-[#241A14] dark:text-[#F1E8DA]">
-                      {g.name}
-                      {g.total > 0 && <span className="text-[13px] font-sans font-bold text-[#7C3AED] dark:text-[#B9A2F1]">{t('shop.packOwnedCount', { owned: fmt(g.items.length), total: fmt(g.total) })}</span>}
-                    </h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{g.items.map((i) => itemCard(i, () => toggleEquip(i)))}</div>
-                  </section>
-                ))}
+            {cat === 'mine' && (minePacks.length || mineLoose.length) ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {minePacks.map((g) => packCard(g))}
+                {mineLoose.map((i) => itemCard(i, () => toggleEquip(i)))}
               </div>
             ) : list.length ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{list.map((i) => itemCard(i))}</div>
@@ -344,6 +350,17 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
           </main>
         </div>
       </div>
+
+      {openPack && (
+        <div className="fixed inset-0 z-10 bg-black/55 flex items-end sm:items-center justify-center p-3" onClick={() => setMinePack(null)}>
+          <div role="dialog" aria-modal="true" aria-label={openPack.name} className="w-full max-w-md max-h-[85vh] overflow-y-auto rounded-[26px] bg-[#FAF8FD] dark:bg-[#14100D] p-5" style={{ marginBottom: 'env(safe-area-inset-bottom)' }} onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-serif text-2xl font-extrabold text-[#241A14] dark:text-[#F1E8DA]">{openPack.name}</h3>
+            <p className="text-[14px] text-[#6B5A48] dark:text-[#B8A992]">{t('shop.mineHint')}</p>
+            <div className="mt-3 grid grid-cols-2 gap-3">{openPack.items.map((i) => itemCard(i, () => toggleEquip(i)))}</div>
+            <button type="button" onClick={() => setMinePack(null)} className="mt-4 w-full min-h-[44px] rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('shop.close')}</button>
+          </div>
+        </div>
+      )}
 
       {selected && (() => {
         const item = selected;

@@ -363,7 +363,7 @@
     "tapToEquip": "المس للتجهيز",
     "otherItems": "عناصر أخرى",
     "mineHint": "المس عنصرًا لتجهيزه، والمسه مرة أخرى لإزالته.",
-    "packOwnedCount": "{{owned}}/{{total}}",
+    "packOwnedCount": "{{owned}} من {{total}} مملوكة",
     "packPartlyOwned_one": "لديك بالفعل {{count}} عنصر: ينخفض سعر الحزمة.",
     "packPartlyOwned_other": "لديك بالفعل {{count}} عناصر: ينخفض سعر الحزمة.",
     "packOwned": "لديك هذه الحزمة كاملة."

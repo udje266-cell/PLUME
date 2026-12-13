@@ -363,7 +363,7 @@
     "tapToEquip": "Touche pour équiper",
     "otherItems": "Autres articles",
     "mineHint": "Touche un article pour l'équiper, touche-le encore pour le retirer.",
-    "packOwnedCount": "{{owned}}/{{total}}",
+    "packOwnedCount": "{{owned}} sur {{total}} possédés",
     "packPartlyOwned_one": "Tu as déjà {{count}} élément : le prix du pack baisse.",
     "packPartlyOwned_other": "Tu as déjà {{count}} éléments : le prix du pack baisse.",
     "packOwned": "Tu as tout ce pack."
