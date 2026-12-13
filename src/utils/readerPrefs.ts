@@ -140,3 +140,14 @@ export function sanitizeReaderPrefs(raw: any, fallback: ReaderPrefs = DEFAULT_RE
 export function themeBackground(th: ReaderTheme): string {
   return th.bgImage ? `${th.bg} url(${th.bgImage}) repeat center / 256px` : th.bg;
 }
+
+/** Liseuse : le theme choisi est memorise dans les reglages de lecture du compte. */
+export function applyReaderTheme(userId: string, itemId: string | null) {
+  const key = `plume_reading_prefs_${userId}`;
+  try {
+    const cur = JSON.parse(localStorage.getItem(key) || '{}') || {};
+    const theme = itemId ? itemId.replace('theme_', '') : 'system';
+    localStorage.setItem(key, JSON.stringify({ ...cur, theme }));
+  } catch { /* stockage indisponible */ }
+}
+

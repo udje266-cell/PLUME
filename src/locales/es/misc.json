@@ -339,7 +339,14 @@
     "noneEquipped": "Ninguno",
     "secretTapToReveal": "Toca para revelar el secreto",
     "previewMessage": "¡Gracias por tu último capítulo!",
-    "cardHint": "Tu tarjeta decora tu nombre en los mensajes de los demás miembros."
+    "cardHint": "Tu tarjeta decora tu nombre en los mensajes de los demás miembros.",
+    "tapToEquip": "Toca para equipar",
+    "otherItems": "Otros artículos",
+    "mineHint": "Toca un artículo para equiparlo y tócalo otra vez para quitarlo.",
+    "packOwnedCount": "{{owned}}/{{total}}",
+    "packPartlyOwned_one": "Ya tienes {{count}} elemento: el precio del pack baja.",
+    "packPartlyOwned_other": "Ya tienes {{count}} elementos: el precio del pack baja.",
+    "packOwned": "Tienes todo este pack."
   },
   "report": {
     "title": "Denunciar",

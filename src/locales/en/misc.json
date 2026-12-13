@@ -339,7 +339,14 @@
     "noneEquipped": "None",
     "secretTapToReveal": "Tap to reveal the secret",
     "previewMessage": "Thanks for your latest chapter!",
-    "cardHint": "Your card decorates your name in other members' messages."
+    "cardHint": "Your card decorates your name in other members' messages.",
+    "tapToEquip": "Tap to equip",
+    "otherItems": "Other items",
+    "mineHint": "Tap an item to equip it, tap it again to remove it.",
+    "packOwnedCount": "{{owned}}/{{total}}",
+    "packPartlyOwned_one": "You already have {{count}} item: the pack price is lower.",
+    "packPartlyOwned_other": "You already have {{count}} items: the pack price is lower.",
+    "packOwned": "You have this whole pack."
   },
   "report": {
     "title": "Report",

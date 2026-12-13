@@ -14,10 +14,10 @@ import { X, Check, Lock, Sparkles } from 'lucide-react';
 import { authHeaders } from '../../utils/auth';
 import { showToast } from '../../utils/native';
 import { useAndroidBack } from '../../utils/backButton';
-import { SHOP_ITEMS, SHOP_ITEM_BY_ID, type ShopItem, type ShopCategory, type EquipSlot } from '../../utils/shopCatalog';
+import { SHOP_ITEMS, SHOP_ITEM_BY_ID, MERCHANT_PACK, packFullPrice, packPriceFor, packOfItem, type ShopItem, type ShopCategory, type EquipSlot } from '../../utils/shopCatalog';
 import { refreshShop, setShopState, useShop } from '../../utils/shopStore';
 import { setCachedCosmetics } from '../../utils/legendFlair';
-import { READER_THEMES } from '../../utils/readerPrefs';
+import { READER_THEMES, applyReaderTheme } from '../../utils/readerPrefs';
 import { AvatarFrame, NAME_COLOR_CLASS, framePhotoScale } from './CosmeticArt';
 import { MessageCardBackdrop } from './MessageCardArt';
 import BannerArt from '../rewards/BannerArt';
@@ -199,9 +199,13 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
 
   const plumes = shop?.plumes ?? 0;
   const monthUnlocked = shop?.month.unlocked ?? false;
+  // Un pack est possede quand on a tous ses elements (achetes a part ou ensemble).
+  const ownsItem = (item: ShopItem) => owned.has(item.id) || (!!item.contents && item.contents.every((c) => owned.has(c)));
+  // Pack en partie possede : son prix baisse (on ne paie que ce qui manque).
+  const priceOf = (item: ShopItem) => (item.contents ? packPriceFor(item, owned) : item.price);
   const featured = SHOP_ITEMS.filter((i) => i.rotation !== undefined && onSale.has(i.id));
   const list = SHOP_ITEMS.filter((i) => {
-    if (cat === 'mine') return owned.has(i.id) && i.category !== 'pack';
+    if (cat === 'mine') return false;
     if (!onSale.has(i.id)) return false;
     return i.category === cat;
   });
@@ -228,6 +232,7 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
       if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
       if (shop) setShopState({ ...shop, equipped: d.equipped });
       if (slot === 'frame' || slot === 'nameColor' || slot === 'messageCard') setCachedCosmetics(userId, { [slot]: itemId });
+      if (slot === 'readerTheme') applyReaderTheme(userId, itemId);
       showToast(itemId ? t('shop.equipped') : t('shop.unequipped'));
     } catch (e) {
       showToast((e as Error).message);
@@ -235,24 +240,52 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
   };
 
 
-  const itemCard = (item: ShopItem) => {
-    const isOwned = owned.has(item.id);
+  const itemCard = (item: ShopItem, onPress?: () => void) => {
+    const isOwned = ownsItem(item);
     const equipped = item.category !== 'pack' && shop?.equipped?.[item.category as EquipSlot] === item.id;
+    const price = priceOf(item);
     return (
-      <button key={item.id} type="button" onClick={() => { setFocusId(null); setSelected(item); }} className="text-start rounded-[20px] overflow-hidden bg-white dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] flex flex-col active:scale-[0.98] transition">
+      <button key={item.id} type="button" disabled={!!onPress && busy} aria-pressed={onPress ? equipped : undefined} onClick={onPress || (() => { setFocusId(null); setSelected(item); })} className={`text-start rounded-[20px] overflow-hidden bg-white dark:bg-[#1E1814] border-[1.5px] flex flex-col active:scale-[0.98] transition ${onPress && equipped ? 'border-[#7C3AED]' : 'border-[#ECE7F3] dark:border-[#3A2F27]'}`}>
         <span className="relative h-32 flex items-center justify-center bg-[#F5F2FD] dark:bg-[#221A2E] overflow-hidden">
           <ItemPreview item={item} initial={initial} />
           {item.exclusive && <span className="absolute top-2 start-2 rounded-full bg-gradient-to-r from-[#B07A12] to-[#E8B23A] text-[#2A1B05] text-[11px] font-extrabold px-2 py-0.5">{t('shop.goldCollection')}</span>}
           {item.rotation !== undefined && <span className="absolute top-2 end-2 rounded-full bg-[#E11D48] text-white text-[11px] font-extrabold px-2 py-0.5">{t('shop.limited')}</span>}
+          {onPress && equipped && <span className="absolute top-2 end-2 w-6 h-6 rounded-full bg-[#7C3AED] text-white flex items-center justify-center"><Check className="w-4 h-4" aria-hidden /></span>}
         </span>
         <span className="p-3 flex flex-col gap-1">
           <span className="text-[14px] font-bold leading-tight text-[#241A14] dark:text-[#F1E8DA]">{t(`shop.items.${item.id}`)}</span>
           {isOwned
-            ? <span className="text-[12px] font-bold text-[#7C3AED] dark:text-[#B9A2F1]">{equipped ? t('shop.equippedTag') : t('shop.owned')}</span>
-            : <span className="flex items-center gap-1 text-[15px] font-extrabold text-[#241A14] dark:text-[#F1E8DA]">{fmt(item.price)} <PlumeCoin className="w-4 h-4" /></span>}
+            ? <span className="text-[12px] font-bold text-[#7C3AED] dark:text-[#B9A2F1]">{equipped ? t('shop.equippedTag') : onPress ? t('shop.tapToEquip') : t('shop.owned')}</span>
+            : <span className="flex items-center gap-1 text-[15px] font-extrabold text-[#241A14] dark:text-[#F1E8DA]">
+                {price < item.price && <s className="text-[12px] font-bold text-[#8A7A6A]">{fmt(item.price)}</s>}
+                {fmt(price)} <PlumeCoin className="w-4 h-4" />
+              </span>}
         </span>
       </button>
     );
+  };
+
+  // Mes articles : ranges par pack (seulement les elements possedes), puis
+  // les articles hors pack. Toucher un article l'equipe (ou le retire).
+  const mineGroups = (() => {
+    if (cat !== 'mine') return [];
+    const packs: Array<{ key: string; name: string; contents: string[] }> = [
+      { key: 'merchant', name: t('shop.items.frame_merchant'), contents: MERCHANT_PACK },
+      ...SHOP_ITEMS.filter((p) => p.contents).map((p) => ({ key: p.id, name: t(`shop.items.${p.id}`), contents: p.contents! })),
+    ];
+    const seen = new Set<string>();
+    const groups = packs.map((p) => {
+      const items = p.contents.filter((c) => owned.has(c)).map((c) => SHOP_ITEM_BY_ID.get(c)).filter((i): i is ShopItem => !!i);
+      items.forEach((i) => seen.add(i.id));
+      return { ...p, items, total: p.contents.length };
+    }).filter((g) => g.items.length);
+    const rest = SHOP_ITEMS.filter((i) => owned.has(i.id) && !i.contents && !seen.has(i.id));
+    if (rest.length) groups.push({ key: 'other', name: t('shop.otherItems'), contents: [], items: rest, total: 0 });
+    return groups;
+  })();
+  const toggleEquip = (item: ShopItem) => {
+    const slot = item.category as EquipSlot;
+    equip(slot, shop?.equipped?.[slot] === item.id ? null : item.id);
   };
 
   return createPortal(
@@ -290,27 +323,21 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
                 <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={`shrink-0 min-h-[44px] px-4 rounded-full text-[14px] font-bold border-[1.5px] ${cat === c ? 'bg-[#7C3AED] border-[#7C3AED] text-white' : 'bg-white dark:bg-[#1E1814] border-[#ECE7F3] dark:border-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA]'}`}>{t(`shop.cats.${c}`)}</button>
               ))}
             </div>
-            {list.length && cat === 'mine' ? (
-              // Mes articles : ranges par categorie, l'article equipe en tete.
+            {cat === 'mine' && mineGroups.length ? (
               <div className="space-y-6">
-                {(['frame', 'banner', 'nameColor', 'messageCard', 'readerTheme'] as const).map((c) => {
-                  const group = list
-                    .filter((i) => i.category === c)
-                    .sort((a, b) => Number(shop?.equipped?.[c] === b.id) - Number(shop?.equipped?.[c] === a.id));
-                  if (!group.length) return null;
-                  return (
-                    <section key={c} aria-label={t(`shop.cats.${c}`)}>
-                      <h3 className="mb-2 flex items-baseline gap-2 font-serif text-[20px] font-bold text-[#241A14] dark:text-[#F1E8DA]">
-                        {t(`shop.cats.${c}`)}
-                        <span className="text-[13px] font-sans font-bold text-[#7C3AED] dark:text-[#B9A2F1]">{fmt(group.length)}</span>
-                      </h3>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{group.map(itemCard)}</div>
-                    </section>
-                  );
-                })}
+                <p className="-mt-1 text-[13px] text-[#6B5A48] dark:text-[#B8A992]">{t('shop.mineHint')}</p>
+                {mineGroups.map((g) => (
+                  <section key={g.key} aria-label={g.name}>
+                    <h3 className="mb-2 flex items-baseline gap-2 font-serif text-[20px] font-bold text-[#241A14] dark:text-[#F1E8DA]">
+                      {g.name}
+                      {g.total > 0 && <span className="text-[13px] font-sans font-bold text-[#7C3AED] dark:text-[#B9A2F1]">{t('shop.packOwnedCount', { owned: fmt(g.items.length), total: fmt(g.total) })}</span>}
+                    </h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{g.items.map((i) => itemCard(i, () => toggleEquip(i)))}</div>
+                  </section>
+                ))}
               </div>
             ) : list.length ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{list.map(itemCard)}</div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{list.map((i) => itemCard(i))}</div>
             ) : (
               <p className="text-center text-[14px] text-[#6B5A48] dark:text-[#B8A992] py-10">{cat === 'mine' ? t('shop.noneOwned') : t('shop.empty')}</p>
             )}
@@ -320,14 +347,18 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
 
       {selected && (() => {
         const item = selected;
-        const isOwned = owned.has(item.id);
+        const isOwned = ownsItem(item);
+        const price = priceOf(item);
         const slot = item.category === 'pack' ? null : (item.category as EquipSlot);
         const isEquipped = !!slot && shop?.equipped?.[slot] === item.id;
         const lockedGold = !!item.exclusive && !monthUnlocked;
-        const canBuy = !isOwned && !lockedGold && plumes >= item.price && onSale.has(item.id);
-        const packFull = (item.contents || []).reduce((n, c) => n + (SHOP_ITEM_BY_ID.get(c)?.price || 0), 0);
+        const canBuy = !isOwned && !lockedGold && price > 0 && plumes >= price && onSale.has(item.id);
+        const packFull = item.contents ? packFullPrice(item) : 0;
+        const packHave = (item.contents || []).filter((c) => owned.has(c)).length;
+        // Prix a l'unite de ce qui manque encore (barre a cote du prix du pack).
+        const missingFull = (item.contents || []).filter((c) => !owned.has(c)).reduce((n, c) => n + (SHOP_ITEM_BY_ID.get(c)?.price || 0), 0);
         const focusItem = item.contents ? (focusId ? SHOP_ITEM_BY_ID.get(focusId) || null : null) : null;
-        const packOf = item.contents ? null : SHOP_ITEMS.find((p) => p.contents?.includes(item.id)) || null;
+        const packOf = item.contents ? null : packOfItem(item.id);
         return (
           <div className="fixed inset-0 z-10 bg-black/55 flex items-end sm:items-center justify-center p-3" onClick={() => setSelected(null)}>
             <div role="dialog" aria-modal="true" aria-label={t(`shop.items.${item.id}`)} className="w-full max-w-md rounded-[26px] bg-[#FAF8FD] dark:bg-[#14100D] p-5" style={{ marginBottom: 'env(safe-area-inset-bottom)' }} onClick={(e) => e.stopPropagation()}>
@@ -350,11 +381,15 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
                     })}
                   </div>
                   {focusItem && <p className="mt-2 text-[14px] font-semibold text-[#241A14] dark:text-[#F1E8DA]">{t(`shop.items.${focusItem.id}`)} <span className="font-normal text-[#6B5A48] dark:text-[#B8A992]">– {t(`shop.cats.${focusItem.category}`)}</span></p>}
-                  <p className="mt-2 flex items-center gap-2 text-[16px]">
-                    <s className="text-[#8A7A6A] dark:text-[#8A7A6A]">{fmt(packFull)}</s>
-                    <span className="flex items-center gap-1 font-extrabold text-[#241A14] dark:text-[#F1E8DA]">{fmt(item.price)} <PlumeCoin className="w-4 h-4" /></span>
-                    <span className="rounded-full bg-[#E9F7EE] text-[#1F7A43] text-[12px] font-bold px-2 py-0.5">-{fmt(packFull - item.price)}</span>
-                  </p>
+                  {!isOwned && (
+                    <p className="mt-2 flex items-center gap-2 text-[16px]">
+                      <s className="text-[#8A7A6A] dark:text-[#8A7A6A]">{fmt(packHave ? missingFull : packFull)}</s>
+                      <span className="flex items-center gap-1 font-extrabold text-[#241A14] dark:text-[#F1E8DA]">{fmt(price)} <PlumeCoin className="w-4 h-4" /></span>
+                      <span className="rounded-full bg-[#E9F7EE] text-[#1F7A43] text-[12px] font-bold px-2 py-0.5">-{fmt((packHave ? missingFull : packFull) - price)}</span>
+                    </p>
+                  )}
+                  {packHave > 0 && !isOwned && <p className="mt-1 text-[13px] font-semibold text-[#1F7A43] dark:text-[#6EE7A0]">{t('shop.packPartlyOwned', { count: packHave })}</p>}
+                  {isOwned && <p className="mt-2 text-[14px] font-bold text-[#7C3AED] dark:text-[#B9A2F1]">{t('shop.packOwned')}</p>}
                 </>
               )}
               {!item.contents && (
@@ -373,7 +408,7 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
                 )
               ) : (
                 <button type="button" disabled={busy || !canBuy} onClick={() => buy(item)} className="mt-4 w-full min-h-[50px] rounded-full bg-[#7C3AED] text-white font-extrabold flex items-center justify-center gap-1.5 disabled:bg-[#CFC4E6] disabled:text-[#5E5478]">
-                  {lockedGold ? t('shop.lockedButton') : plumes >= item.price ? <>{t(item.contents ? 'shop.buyPack' : 'shop.buyFor', { n: fmt(item.price) })} <PlumeCoin className="w-5 h-5" /></> : <>{t('shop.missing', { n: fmt(item.price - plumes) })} <PlumeCoin className="w-5 h-5" /></>}
+                  {lockedGold ? t('shop.lockedButton') : plumes >= price ? <>{t(item.contents ? 'shop.buyPack' : 'shop.buyFor', { n: fmt(price) })} <PlumeCoin className="w-5 h-5" /></> : <>{t('shop.missing', { n: fmt(price - plumes) })} <PlumeCoin className="w-5 h-5" /></>}
                 </button>
               )}
               <button type="button" onClick={() => setSelected(null)} className="mt-2 w-full min-h-[44px] rounded-full border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] font-bold text-[#241A14] dark:text-[#F1E8DA]">{t('shop.close')}</button>

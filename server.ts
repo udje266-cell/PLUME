@@ -88,7 +88,7 @@ import {
 } from './src/server/legendary';
 import { COMMENT_BANNER_IDS } from './src/utils/commentBanners';
 import { maskAnonymousAuthor, type AnonymityViewer } from './src/utils/anonymousAuthor';
-import { MERCHANT_PACK, SHOP_ITEMS, SHOP_ITEM_BY_ID, EQUIP_SLOTS, isOnSale, featuredRotation, weekEndsAt, type EquipSlot, type Equipped } from './src/utils/shopCatalog';
+import { MERCHANT_PACK, SHOP_ITEMS, SHOP_ITEM_BY_ID, EQUIP_SLOTS, isOnSale, packPriceFor, featuredRotation, weekEndsAt, type EquipSlot, type Equipped } from './src/utils/shopCatalog';
 import { activeChallenges, challengeProgress, dayKey, weekKey, weekNumber, monthlyChallengeTotal, monthlyUnlocked, STREAK_WEEKS, STREAK_BONUS, type ChallengeDef } from './src/server/challenges';
 
 // Garde-fou : une promesse rejetée non gérée (ex. erreur Prisma dans un handler
@@ -7683,7 +7683,7 @@ export async function createServerInstance() {
 
   // Bonus de decouverte de la boutique secrete : verse UNE seule fois par
   // compte (mise a jour conditionnelle atomique, sans course possible).
-  const SHOP_DISCOVERY_BONUS = 5000;
+  const SHOP_DISCOVERY_BONUS = 10000;
   // ===== Le secret de la boutique (propre a chaque compte) =====
   // Onglet « Secret » des 4 defis de la semaine reussis (au total) ;
   // fragment II une fois le premier acte (7 touches sur la version) accompli.
@@ -7773,8 +7773,15 @@ export async function createServerInstance() {
         await prisma.$transaction(async (tx) => {
           const has = await tx.userItem.findUnique({ where: { userId_itemId: { userId: req.user.id, itemId: item.id } } });
           if (has) throw Object.assign(new Error('owned'), { status: 409 });
+          // Pack deja en partie possede : on ne paie que les elements manquants.
+          let price = item.price;
+          if (item.contents) {
+            const mine = await tx.userItem.findMany({ where: { userId: req.user.id, itemId: { in: item.contents } }, select: { itemId: true } });
+            price = packPriceFor(item, mine.map((m) => m.itemId));
+            if (price <= 0) throw Object.assign(new Error('owned'), { status: 409 });
+          }
           // Debit CONDITIONNEL : jamais de solde negatif, meme en double clic.
-          const debit = await tx.user.updateMany({ where: { id: req.user.id, plumes: { gte: item.price } }, data: { plumes: { decrement: item.price } } });
+          const debit = await tx.user.updateMany({ where: { id: req.user.id, plumes: { gte: price } }, data: { plumes: { decrement: price } } });
           if (debit.count !== 1) throw Object.assign(new Error('funds'), { status: 402 });
           await tx.userItem.createMany({ data: grant.map((itemId) => ({ userId: req.user.id, itemId })), skipDuplicates: true });
         });

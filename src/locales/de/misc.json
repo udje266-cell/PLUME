@@ -339,7 +339,14 @@
     "noneEquipped": "Keins",
     "secretTapToReveal": "Tippe, um das Geheimnis zu enthüllen",
     "previewMessage": "Danke für dein neuestes Kapitel!",
-    "cardHint": "Deine Karte schmückt deinen Namen in den Nachrichten anderer Mitglieder."
+    "cardHint": "Deine Karte schmückt deinen Namen in den Nachrichten anderer Mitglieder.",
+    "tapToEquip": "Tippen zum Anlegen",
+    "otherItems": "Weitere Artikel",
+    "mineHint": "Tippe auf einen Artikel, um ihn anzulegen, und noch einmal, um ihn abzulegen.",
+    "packOwnedCount": "{{owned}}/{{total}}",
+    "packPartlyOwned_one": "Du hast schon {{count}} Teil: Das Paket wird günstiger.",
+    "packPartlyOwned_other": "Du hast schon {{count}} Teile: Das Paket wird günstiger.",
+    "packOwned": "Du hast dieses ganze Paket."
   },
   "report": {
     "title": "Melden",

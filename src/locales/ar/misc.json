@@ -339,7 +339,14 @@
     "noneEquipped": "لا شيء",
     "secretTapToReveal": "المس لكشف السر",
     "previewMessage": "شكرًا على فصلك الأخير!",
-    "cardHint": "بطاقتك تزيّن اسمك في رسائل الأعضاء الآخرين."
+    "cardHint": "بطاقتك تزيّن اسمك في رسائل الأعضاء الآخرين.",
+    "tapToEquip": "المس للتجهيز",
+    "otherItems": "عناصر أخرى",
+    "mineHint": "المس عنصرًا لتجهيزه، والمسه مرة أخرى لإزالته.",
+    "packOwnedCount": "{{owned}}/{{total}}",
+    "packPartlyOwned_one": "لديك بالفعل {{count}} عنصر: ينخفض سعر الحزمة.",
+    "packPartlyOwned_other": "لديك بالفعل {{count}} عناصر: ينخفض سعر الحزمة.",
+    "packOwned": "لديك هذه الحزمة كاملة."
   },
   "report": {
     "title": "إبلاغ",

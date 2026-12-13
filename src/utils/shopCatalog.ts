@@ -108,6 +108,32 @@ export const SHOP_ITEMS: ShopItem[] = [
 
 export const SHOP_ITEM_BY_ID = new Map(SHOP_ITEMS.map((i) => [i.id, i]));
 
+/** Prix plein des elements d'un pack (somme de leurs prix a l'unite). */
+export function packFullPrice(pack: ShopItem): number {
+  return (pack.contents || []).reduce((n, c) => n + (SHOP_ITEM_BY_ID.get(c)?.price || 0), 0);
+}
+
+/**
+ * Prix d'un pack pour un membre qui en possede deja une partie : on ne paie
+ * que les elements manquants, avec la meme remise que le pack complet
+ * (arrondi a la dizaine). 0 = il a deja tout le pack.
+ */
+export function packPriceFor(pack: ShopItem, owned: Iterable<string>): number {
+  if (!pack.contents) return pack.price;
+  const have = new Set(owned);
+  if (have.has(pack.id)) return 0;
+  const full = packFullPrice(pack);
+  const missing = pack.contents.filter((c) => !have.has(c)).reduce((n, c) => n + (SHOP_ITEM_BY_ID.get(c)?.price || 0), 0);
+  if (!missing || !full) return 0;
+  if (missing === full) return pack.price;
+  return Math.round((pack.price * missing) / full / 10) * 10;
+}
+
+/** Pack auquel appartient un element (le pack du Marchand compte aussi). */
+export function packOfItem(itemId: string): ShopItem | null {
+  return SHOP_ITEMS.find((p) => p.contents?.includes(itemId)) || null;
+}
+
 /** Categories equipables (une seule a la fois par categorie). */
 export const EQUIP_SLOTS = ['frame', 'banner', 'nameColor', 'readerTheme', 'messageCard'] as const;
 export type EquipSlot = (typeof EQUIP_SLOTS)[number];
