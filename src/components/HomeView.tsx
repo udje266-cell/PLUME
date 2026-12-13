@@ -24,6 +24,7 @@ import { formatNumber } from '../i18n/format';
 import { labelGenre } from '../i18n/taxonomy';
 import { AnchoredMenu } from './home/AnchoredMenu';
 import { StoryStats } from './home/StoryStats';
+import { SelectionMosaic, TrendingRow } from './home/SelectionMosaic';
 
 /** Squelette de grille pendant le premier chargement (jamais un faux « vide »). */
 function BookGridSkeleton({ label }: { label: string }) {
@@ -294,7 +295,9 @@ export default function HomeView({
   const candidates = recommended.length ? recommended : trendingStories;
   const rankedCatalog = [...candidates, ...trendingStories.filter(story => !candidates.some(candidate => candidate.id === story.id))];
   const forYou = genreFilter === ALL_GENRES ? candidates : rankedCatalog.filter(s => [s.genre, ...(s.genres || [])].includes(genreFilter));
-  const visibleBooks = forYou.slice(0, 9);
+  // 15 récits = 3 panneaux de mosaïque ; on complète avec les tendances.
+  const visibleBooks = (genreFilter === ALL_GENRES ? rankedCatalog : forYou).slice(0, 15);
+  const trendingRow = trendingStories.slice(0, 10);
   const cover = (story: Story, width = 360) => optimizedImage(story.cover, width) || generateCoverDataUri(story.title);
 
   const genresOf = (story: Story) => (story.genres?.length ? story.genres : [story.genre]).filter(Boolean).slice(0, 3).map(labelGenre).join(' – ');
@@ -304,23 +307,6 @@ export default function HomeView({
       {onAll && <button onClick={onAll} aria-label={allLabel ?? t('section.seeAllOf', { title })} className="-me-2 flex min-h-[44px] items-center px-2 text-[12px] text-[#9A8F86] hover:text-[#7C3AED]">{t('section.seeAll')}</button>}
     </div>
   );
-  const bookGrid = (books: Story[]) => (
-    <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:gap-x-5 lg:grid-cols-5">
-      {books.map(story => <article key={story.id} className="min-w-0 rounded-[16px] bg-[#F3EFF9] p-1.5 pb-2 dark:bg-[#1E1814]">
-        <button onClick={() => onSelectStory(story)} className="group block w-full text-start" aria-label={t('book.discover', { title: story.title })}>
-          <span className="relative block overflow-hidden rounded-[12px]">
-            <img src={cover(story)} alt={story.title} onError={onCoverError(story.title)} loading="lazy" className="aspect-[0.75] w-full bg-[#EBE4FB] object-cover transition group-hover:scale-[1.03] dark:bg-[#14100D]" />
-          </span>
-          <h3 className="mt-1.5 line-clamp-2 min-h-[2.5em] px-0.5 text-[12px] font-medium leading-tight text-[#241A14] dark:text-[#F1E8DA] sm:text-sm">{story.title}</h3>
-        </button>
-        <div className="mt-1 flex items-center justify-between gap-1 px-0.5 text-[11px] text-[#9A8F86]">
-          <button onClick={() => onViewProfile?.(story.authorId)} className="min-w-0 truncate text-start hover:text-[#7C3AED]">{story.authorName}</button>
-        </div>
-        <StoryStats story={story} className="mt-0.5 px-0.5 text-[11px] font-semibold text-[#6B5A48] dark:text-[#B8A992]" />
-      </article>)}
-    </div>
-  );
-
   return (
     <div className="home-redesign mx-auto w-full max-w-6xl px-[18px] pt-2 pb-8 text-[#241A14] dark:text-[#F1E8DA] sm:px-7 lg:px-10 lg:pt-7 text-start">
       <header className="mb-5">
@@ -471,7 +457,7 @@ export default function HomeView({
         <section aria-label={t('forYou.title')}>
           {sectionHead(t('forYou.title'), () => onOpenLibrary?.())}
           {/* Filtres par genre retires de l'accueil (demande produit). */}
-          {visibleBooks.length ? bookGrid(visibleBooks) : isLoading ? <BookGridSkeleton label={t('forYou.loading')} /> : <div className="rounded-[20px] bg-[#F3EFF9] p-6 text-center text-[14px] text-[#6B5A48] dark:bg-[#1E1814] dark:text-[#B8A992] space-y-4">
+          {visibleBooks.length ? <SelectionMosaic books={visibleBooks} cover={cover} onSelect={onSelectStory} onCoverError={onCoverError} /> : isLoading ? <BookGridSkeleton label={t('forYou.loading')} /> : <div className="rounded-[20px] bg-[#F3EFF9] p-6 text-center text-[14px] text-[#6B5A48] dark:bg-[#1E1814] dark:text-[#B8A992] space-y-4">
             <p>{publishedStories.length ? t('forYou.emptyGenre') : t('forYou.emptyAll')}</p>
             {/* Premier pas : ne jamais laisser un nouveau compte devant une page vide. */}
             <div className="flex flex-wrap justify-center gap-2">
@@ -483,7 +469,7 @@ export default function HomeView({
 
         {featuredStory && trendingStories.length > 0 && <section aria-label={t('trending.title')}>
           {sectionHead(t('trending.title'), () => onOpenLibrary?.())}
-          {bookGrid(trendingStories.slice(0, 6))}
+          <TrendingRow books={trendingRow} cover={cover} onSelect={onSelectStory} onCoverError={onCoverError} />
         </section>}
       {/* SECTION: LIVRES TÉLÉCHARGÉS (disponibles hors ligne) */}
       {offlineBooks.length > 0 && (
