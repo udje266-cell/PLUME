@@ -12,7 +12,7 @@ import { applyChapterContent, hasStoryContent } from '../utils/storyContent';
 import { showToast } from '../utils/native';
 import { optimizedImage } from '../utils/imageUrl';
 import { VerifiedBadge } from './VerifiedBadge';
-import { recommendStories, hotScore, weightsForDiscovery, explorationRatioForDiscovery, ScoredStory, seededRandom } from '../utils/recommendation';
+import { recommendStories, hotScore, weightsForDiscovery, explorationRatioForDiscovery, ScoredStory, seededRandom, isEligible, latestReleaseTime } from '../utils/recommendation';
 import { authHeaders } from '../utils/auth';
 import { storyShareUrl, shareStoryNative, openShareIntent, ShareNetwork } from '../utils/share';
 import { WhatsAppIcon, FacebookIcon, XTwitterIcon, TelegramIcon } from './BrandIcons';
@@ -24,7 +24,7 @@ import { formatNumber } from '../i18n/format';
 import { labelGenre } from '../i18n/taxonomy';
 import { AnchoredMenu } from './home/AnchoredMenu';
 import { StoryStats } from './home/StoryStats';
-import { SelectionMosaic, TrendingRow } from './home/SelectionMosaic';
+import { SelectionMosaic, TrendingRow, NewReleasesRow } from './home/SelectionMosaic';
 
 /** Squelette de grille pendant le premier chargement (jamais un faux « vide »). */
 function BookGridSkeleton({ label }: { label: string }) {
@@ -189,10 +189,13 @@ export default function HomeView({
   // Fil « Pour toi » calculé localement (instantané, fonctionne hors-ligne).
   const localForYou = useMemo(
     () => recommendStories(stories, currentUser, {
-      weights: weightsForDiscovery(discovery),
+      // Selection recentree : uniquement ce qui touche tes gouts, classe par
+      // pertinence (les nouveautes ont leur propre rangee « Dernieres sorties »).
+      weights: weightsForDiscovery(0),
       explorationRatio: explorationRatioForDiscovery(discovery),
       excludeStoryIds,
-      limit: 12,
+      tasteOnly: true,
+      limit: 15,
       // Hasard stable (graine = compte + jour) : le fil local ne se remélange
       // pas à chaque mise à jour temps réel du catalogue.
       random: seededRandom(`${currentUser.id}:${new Date().toDateString()}`),
@@ -203,7 +206,7 @@ export default function HomeView({
   // Le serveur expose le MÊME algorithme sur tout le catalogue (incl. signaux
   // sociaux/collaboratifs complets) via /api/feed. On l'utilise s'il répond,
   // avec repli transparent sur le calcul local en cas d'échec/chargement.
-  const feedKey = `${currentUser.id}:${discovery}`;
+  const feedKey = `${currentUser.id}:focus`;
   const [serverForYou, setServerForYou] = useState<ScoredStory[] | null>(() => readFeedCache(feedKey));
   useEffect(() => {
     let cancelled = false;
@@ -212,7 +215,7 @@ export default function HomeView({
     if (fresh) { setServerForYou(fresh); return; }
     (async () => {
       try {
-        const res = await fetch(`/api/feed?discovery=${discovery}&limit=12`, { headers: authHeaders() });
+        const res = await fetch(`/api/feed?discovery=0&focus=1&limit=15`, { headers: authHeaders() });
         if (!res.ok) throw new Error(`feed ${res.status}`);
         const data = await res.json();
         if (!cancelled && Array.isArray(data.items)) {
@@ -295,8 +298,16 @@ export default function HomeView({
   const candidates = recommended.length ? recommended : trendingStories;
   const rankedCatalog = [...candidates, ...trendingStories.filter(story => !candidates.some(candidate => candidate.id === story.id))];
   const forYou = genreFilter === ALL_GENRES ? candidates : rankedCatalog.filter(s => [s.genre, ...(s.genres || [])].includes(genreFilter));
-  // 15 récits = 3 panneaux de mosaïque ; on complète avec les tendances.
-  const visibleBooks = (genreFilter === ALL_GENRES ? rankedCatalog : forYou).slice(0, 15);
+  // Jusqu'a 15 recits (3 panneaux) qui touchent tes gouts, sans remplissage
+  // par les tendances. Compte sans aucun gout connu : repli sur les tendances.
+  const visibleBooks = (genreFilter === ALL_GENRES ? candidates : forYou).slice(0, 15);
+  // « Dernieres sorties » : nouveaux recits et nouveaux chapitres, du plus recent.
+  const latestReleases = useMemo(() => publishedStories
+    .filter(s => isEligible(currentUser, s))
+    .map(s => ({ s, at: latestReleaseTime(s) }))
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 10)
+    .map(x => x.s), [publishedStories, currentUser]);
   const trendingRow = trendingStories.slice(0, 10);
   const cover = (story: Story, width = 360) => optimizedImage(story.cover, width) || generateCoverDataUri(story.title);
 
@@ -470,6 +481,11 @@ export default function HomeView({
         {featuredStory && trendingStories.length > 0 && <section aria-label={t('trending.title')}>
           {sectionHead(t('trending.title'), () => onOpenLibrary?.())}
           <TrendingRow books={trendingRow} cover={cover} onSelect={onSelectStory} onCoverError={onCoverError} />
+        </section>}
+
+        {latestReleases.length > 0 && <section aria-label={t('latest.title')}>
+          {sectionHead(t('latest.title'), () => onOpenLibrary?.())}
+          <NewReleasesRow books={latestReleases} cover={cover} onSelect={onSelectStory} onCoverError={onCoverError} />
         </section>}
       {/* SECTION: LIVRES TÉLÉCHARGÉS (disponibles hors ligne) */}
       {offlineBooks.length > 0 && (

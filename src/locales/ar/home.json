@@ -65,5 +65,10 @@
     "text": "«{{title}}» بقلم {{author}} على PLUME",
     "copy": "نسخ",
     "copied": "تم النسخ"
+  },
+  "latest": {
+    "title": "أحدث الإصدارات",
+    "newBook": "جديد",
+    "newChapter": "فصل جديد"
   }
 }

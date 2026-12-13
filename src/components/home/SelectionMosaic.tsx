@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import type { Story } from '../../types';
 import { labelGenre } from '../../i18n/taxonomy';
 import { StoryStats } from './StoryStats';
+import { latestReleaseTime } from '../../utils/recommendation';
 
 type CoverFn = (story: Story, width?: number) => string;
 interface Props {
@@ -100,5 +101,42 @@ export function TrendingRow({ books, cover, onSelect, onCoverError }: Props) {
         </li>
       ))}
     </ol>
+  );
+}
+
+/** « il y a 3 jours », « hier », « aujourd'hui »... dans la langue de l'appli. */
+function releaseAgo(at: number, lang: string): string {
+  if (!at) return '';
+  const days = Math.max(0, Math.round((Date.now() - at) / 86_400_000));
+  try {
+    const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+    if (days < 31) return rtf.format(-days, 'day');
+    if (days < 365) return rtf.format(-Math.round(days / 30), 'month');
+    return rtf.format(-Math.round(days / 365), 'year');
+  } catch { return ''; }
+}
+
+/** Accueil : « Dernières sorties », nouveaux récits et nouveaux chapitres. */
+export function NewReleasesRow({ books, cover, onSelect, onCoverError }: Props) {
+  const { t, i18n } = useTranslation('home');
+  return (
+    <ul className="-mx-[18px] flex snap-x gap-3 overflow-x-auto px-[18px] pb-2 scrollbar-none sm:-mx-7 sm:px-7 lg:mx-0 lg:px-0">
+      {books.map((story) => {
+        const at = latestReleaseTime(story);
+        const isNewBook = Math.abs(at - (new Date(story.publishDate).getTime() || 0)) < 86_400_000;
+        return (
+          <li key={story.id} className="shrink-0 snap-start">
+            <button onClick={() => onSelect(story)} aria-label={t('book.discover', { title: story.title })} className="group relative w-[112px] text-start">
+              <span className="relative block overflow-hidden rounded-[12px] shadow-[0_4px_12px_rgba(36,26,20,.14)]">
+                <img src={cover(story, 220)} alt="" onError={onCoverError(story.title)} loading="lazy" className="aspect-[0.7] w-full bg-[#EBE4FB] object-cover transition group-hover:scale-[1.04] dark:bg-[#14100D]" />
+                <span className="absolute start-1.5 top-1.5 rounded-full bg-[#7C3AED] px-2 py-0.5 text-[10px] font-extrabold text-white shadow">{isNewBook ? t('latest.newBook') : t('latest.newChapter')}</span>
+              </span>
+              <span className="mt-1.5 block truncate text-[12px] font-medium text-[#241A14] dark:text-[#F1E8DA]">{story.title}</span>
+              <span className="block truncate text-[11px] text-[#6B5A48] dark:text-[#B8A992]">{releaseAgo(at, i18n.language)}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

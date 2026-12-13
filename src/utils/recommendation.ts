@@ -96,6 +96,13 @@ export interface RecommendationOptions {
   random?: () => number;
   /** Limite du nombre de résultats renvoyés. Défaut: tous les éligibles. */
   limit?: number;
+  /**
+   * « Sélection pour toi » recentrée : ne garde que les récits qui touchent les
+   * goûts du lecteur (genre ou tag déjà aimé, auteur suivi, aimé par son réseau
+   * ou par des lecteurs proches) et coupe l'exploration au hasard. Sans aucun
+   * signal de goût (compte neuf), le classement habituel s'applique.
+   */
+  tasteOnly?: boolean;
 }
 
 /** Raison d'une recommandation (code neutre, traduit à l'affichage). */
@@ -354,7 +361,7 @@ export function recommendStories(
     .map(audienceOf);
 
   // 1) Composantes brutes.
-  const raw: RawComponents[] = eligible.map((story) => {
+  const allRaw: RawComponents[] = eligible.map((story) => {
     const social = socialRaw(user, story);
     const daysSince = Math.max(0, (now - new Date(story.publishDate).getTime()) / DAY_MS);
     return {
@@ -370,6 +377,14 @@ export function recommendStories(
       networkProof: social.value - (social.followsAuthor ? 4 : 0) > 0,
     };
   });
+
+  const hasTaste = taste.genres.size > 0 || taste.tagWeights.size > 0
+    || (user.following || []).length > 0 || likedAudiences.length > 0;
+  const focused = !!options.tasteOnly && hasTaste;
+  const raw = focused
+    ? allRaw.filter((r) => r.affinity > 0 || r.social > 0 || r.collaborative > 0)
+    : allRaw;
+  if (raw.length === 0) return [];
 
   // 2) Maxima pour normaliser chaque composante sur 0..1.
   const max = {
@@ -417,7 +432,7 @@ export function recommendStories(
   //    du même auteur) et injection d'exploration (nouveautés sous-exposées).
   scored.sort((a, b) => b.score - a.score);
   const diversified = enforceAuthorDiversity(scored);
-  const withExploration = injectExploration(diversified, explorationRatio, random);
+  const withExploration = focused ? diversified : injectExploration(diversified, explorationRatio, random);
 
   return typeof options.limit === 'number'
     ? withExploration.slice(0, options.limit)
@@ -486,4 +501,18 @@ function injectExploration(
     result.splice(pos, 0, pick);
   });
   return [...result, ...remaining];
+}
+
+/**
+ * Date de la derniere sortie d'un recit (ms) : sa publication ou, si plus
+ * recent, son dernier chapitre publie. Sert a la rangee « Dernieres sorties ».
+ */
+export function latestReleaseTime(story: Story): number {
+  let best = new Date(story.publishDate).getTime() || 0;
+  for (const ch of story.chapters || []) {
+    if (!ch.isPublished) continue;
+    const at = new Date(ch.publishedAt || ch.publishDate).getTime();
+    if (Number.isFinite(at) && at > best) best = at;
+  }
+  return best;
 }

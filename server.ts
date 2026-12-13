@@ -4134,6 +4134,8 @@ export async function createServerInstance() {
       const discovery = Math.max(0, Math.min(1, parseDiscovery(req.query.discovery)));
       const limit = Math.max(1, Math.min(50, parseInt(String(req.query.limit ?? '20'), 10) || 20));
       const cursor = Math.max(0, parseInt(String(req.query.cursor ?? '0'), 10) || 0);
+      // focus=1 : « Selection pour toi » recentree sur les gouts du lecteur.
+      const tasteOnly = String(req.query.focus ?? '') === '1';
 
       // Requérant enrichi (forme User côté client) pour l'algorithme.
       const me = await prisma.user.findUnique({
@@ -4207,6 +4209,7 @@ export async function createServerInstance() {
         weights: weightsForDiscovery(discovery),
         explorationRatio: explorationRatioForDiscovery(discovery),
         excludeStoryIds,
+        tasteOnly,
       });
 
       const page = ranked.slice(cursor, cursor + limit);

@@ -65,5 +65,10 @@
     "text": "« {{title}} » de {{author}} sur PLUME",
     "copy": "Copier",
     "copied": "Copié"
+  },
+  "latest": {
+    "title": "Dernières sorties",
+    "newBook": "Nouveau",
+    "newChapter": "Nouveau chapitre"
   }
 }

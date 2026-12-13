@@ -65,5 +65,10 @@
     "text": "“{{title}}” by {{author}} on PLUME",
     "copy": "Copy",
     "copied": "Copied"
+  },
+  "latest": {
+    "title": "Latest releases",
+    "newBook": "New",
+    "newChapter": "New chapter"
   }
 }
