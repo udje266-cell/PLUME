@@ -11,6 +11,7 @@
 
 import type { CSSProperties } from 'react';
 import { useCosmetics } from '../../utils/legendFlair';
+import { SceneSprites, type SceneSprite } from './SceneSprites';
 
 /** Point en % de l'illustration (format 3:1). */
 type Pt = [number, number];
@@ -46,6 +47,8 @@ interface CardFx {
   sprite?: { src: string; box: [number, number, number, number]; pivot: Pt };
   /** Eclat synchronise avec l'objet : lumiere de la porte et de la serrure. */
   burst?: { door: Pt; lock: Pt };
+  /** Morceaux decoupes et animes (public/cosmetics/cards/<src>.webp). */
+  sprites?: SceneSprite[];
 }
 
 /** Effets de chaque carte, places sur le sujet de son illustration. */
@@ -124,6 +127,18 @@ export const MESSAGE_CARD_FX: Record<string, CardFx> = {
     sprite: { src: 'card_merchant_key', box: [45.53, 37.02, 41.3, 50.55], pivot: [99.3, 23] },
     burst: { door: [84.5, 47], lock: [87.1, 47.5] },
   },
+  card_rouages: {
+    origin: [86, 50],
+    glow: { at: [54.4, 78.3], size: 16, color: 'rgba(255,183,94,.55)', flicker: true },
+    particles: [{ kind: 'twinkle', n: 6, area: [52, 99, 15, 85], color: '#FFD58A', size: [2, 3], dur: 2.8 }],
+    sprites: [
+      { src: "card_rouages/gjewel", box: [74.448, 16.575, 10.313, 30.939], anim: "spin", pivot: [50.0, 50.0], mask: true, dur: 24 },
+      { src: "card_rouages/gbig", box: [57.182, 48.895, 15.378, 46.133], anim: "spinRev", pivot: [50.0, 50.0], mask: true, dur: 40 },
+      { src: "card_rouages/hsec", box: [79.926, 27.762, 14.18, 42.541], anim: "seconds", pivot: [50.0, 50.0], dur: 60 },
+      { src: "card_rouages/hub", box: [86.28, 46.823, 1.473, 4.42], anim: "none" },
+      { src: "card_rouages/glass", box: [78.867, 25.691, 16.575, 48.619], anim: "sweep", mask: true, dur: 6.5, shine: "white" },
+    ],
+  },
 };
 
 /** Les cartes connues (un id inconnu n'affiche rien). */
@@ -185,6 +200,7 @@ export function MessageCardBackdrop({ card }: { card: string | null | undefined 
         <span className="plume-mcard-stage" style={{ '--fx-o': `${fx.origin[0]}% ${fx.origin[1]}%` } as CSSProperties}>
           <span className="plume-mcard-zoom">
             <img src={`/cosmetics/cards/${card}.webp`} alt="" draggable={false} decoding="async" className="plume-mcard-img" />
+            {fx.sprites && <SceneSprites dir="/cosmetics/cards" sprites={fx.sprites} />}
             {fx.beam && <i className="plume-mcard-beam" />}
             {fx.burst && (
               <i className="plume-mcard-door" style={{ left: `${fx.burst.door[0]}%`, top: `${fx.burst.door[1]}%` }} />

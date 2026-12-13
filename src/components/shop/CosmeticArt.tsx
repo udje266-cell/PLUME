@@ -7,6 +7,7 @@
  * classes des couleurs de pseudo. Dessins statiques, aucune donnee externe.
  */
 
+import { SceneSprites, type SceneSprite } from './SceneSprites';
 import type React from 'react';
 import { useCosmetics } from '../../utils/legendFlair';
 
@@ -86,6 +87,8 @@ interface ImageFrame {
   shine?: boolean | 'glass';
   /** Tout le decor glisse doucement autour du rond (le cercle reste en place). */
   sway?: boolean;
+  /** Calques decoupes et animes (public/cosmetics/frames/<src>.webp). */
+  sprites?: SceneSprite[];
 }
 
 /** Decorations ILLUSTREES (public/cosmetics/frames/<id>.webp) + animations. */
@@ -184,6 +187,16 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
   ] },
   // Encre & Plume : anneau a l'encre au trait fin, plume qui se balance sur sa
   // pointe, gouttes d'encre qui perlent, reflet dore sur les rubans.
+  frame_rouages: { cx: 0.4873, cy: 0.4812, r: 0.33, fx: [], sprites: [
+    { src: "frame_rouages/spring", box: [23.126, 8.134, 12.041, 12.041], anim: "swing", pivot: [49.67, 49.67], mask: true, dur: 2.4, amp: 7 },
+    { src: "frame_rouages/g1", box: [2.313, 18.501, 29.027, 29.027], anim: "spin", pivot: [49.97, 49.97], mask: true, dur: 36 },
+    { src: "frame_rouages/g3", box: [68.022, 58.612, 22.727, 22.727], anim: "spinRev", pivot: [49.82, 49.82], mask: true, dur: 30 },
+    { src: "frame_rouages/g7", box: [46.73, -1.914, 34.609, 34.609], anim: "spin", pivot: [49.82, 49.91], mask: true, dur: 44 },
+    { src: "frame_rouages/ring", box: [8.852, 8.214, 79.745, 79.745], anim: "orbit", mask: true, dur: 7, shine: "gold" },
+    { src: "frame_rouages/handL", box: [27.033, 73.365, 23.206, 15.55], anim: "tick", pivot: [93.13, 89.74], dur: 4, delay: 0, amp: -5 },
+    { src: "frame_rouages/handR", box: [47.049, 72.807, 20.335, 16.108], anim: "tick", pivot: [7.84, 90.1], dur: 4, delay: -1.5, amp: 4 },
+    { src: "frame_rouages/pivot", box: [47.368, 86.045, 2.632, 2.632], anim: "none" },
+  ] },
   frame_ink: { cx: 0.495, cy: 0.508, r: 0.40, fx: [], shine: true, parts: [
     { poly: '96% 1%, 97% 10%, 81% 26%, 77% 34%, 74.5% 33%, 75.5% 26%, 79% 18%, 87% 6%', origin: '76% 33%', anim: 'quill' },
     { poly: '9% 78.5%, 20% 78.5%, 20% 95.5%, 9% 95.5%', origin: '14% 80%', anim: 'drip' },
@@ -281,6 +294,7 @@ export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
             style={{ clipPath: `polygon(${part.poly})`, transformOrigin: part.origin, animationDelay: `${-i * 0.9}s` }}
           />
         ))}
+        {img.sprites && <SceneSprites dir="/cosmetics/frames" sprites={img.sprites} />}
         {img.shine && (
           <div
             className={`plume-dshine${img.shine === 'glass' ? ' plume-dshine-glass' : ''} absolute inset-0`}
