@@ -41,12 +41,30 @@ function BookGridSkeleton({ label }: { label: string }) {
   );
 }
 
-/** Flux « Pour toi » gardé en mémoire entre deux visites de l'onglet Accueil. */
+/**
+ * Flux « Pour toi » garde entre deux visites (memoire + stockage local) : on
+ * affiche toujours le dernier flux du serveur, meme ancien, pendant qu'on le
+ * rafraichit. Sinon l'accueil montrait d'abord un calcul local (autre liste),
+ * puis celle du serveur : des livres apparaissaient puis disparaissaient.
+ */
 const FEED_TTL_MS = 60_000;
 const feedCache = new Map<string, { at: number; items: ScoredStory[] }>();
-function readFeedCache(key: string): ScoredStory[] | null {
+function feedStoreKey(key: string) { return `plume_feed_cache_${key}`; }
+function readFeedEntry(key: string): { at: number; items: ScoredStory[] } | null {
   const hit = feedCache.get(key);
-  return hit && Date.now() - hit.at < FEED_TTL_MS ? hit.items : null;
+  if (hit) return hit;
+  try {
+    const raw = localStorage.getItem(feedStoreKey(key));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.items)) { feedCache.set(key, parsed); return parsed; }
+  } catch { /* stockage indisponible */ }
+  return null;
+}
+function writeFeedEntry(key: string, items: ScoredStory[]) {
+  const entry = { at: Date.now(), items };
+  feedCache.set(key, entry);
+  try { localStorage.setItem(feedStoreKey(key), JSON.stringify(entry)); } catch { /* quota */ }
 }
 
 const GREETING_KEYS: Record<string, string> = { 'Bonjour': 'morning', 'Bon après-midi': 'afternoon', 'Bonsoir': 'evening' };
@@ -207,12 +225,17 @@ export default function HomeView({
   // sociaux/collaboratifs complets) via /api/feed. On l'utilise s'il répond,
   // avec repli transparent sur le calcul local en cas d'échec/chargement.
   const feedKey = `${currentUser.id}:${discovery}:focus`;
-  const [serverForYou, setServerForYou] = useState<ScoredStory[] | null>(() => readFeedCache(feedKey));
+  const [serverForYou, setServerForYou] = useState<ScoredStory[] | null>(() => readFeedEntry(feedKey)?.items ?? null);
+  // Premier passage sans aucun flux connu : on attend la reponse du serveur
+  // (quelques secondes au plus) au lieu d'afficher une liste locale differente.
+  const [feedWaited, setFeedWaited] = useState(() => !!readFeedEntry(feedKey));
   useEffect(() => {
     let cancelled = false;
-    // Retour sur l'accueil : pas de nouvel appel si le flux est récent.
-    const fresh = readFeedCache(feedKey);
-    if (fresh) { setServerForYou(fresh); return; }
+    const entry = readFeedEntry(feedKey);
+    if (entry) { setServerForYou(entry.items); setFeedWaited(true); }
+    // Flux recent : pas de nouvel appel.
+    if (entry && Date.now() - entry.at < FEED_TTL_MS) return;
+    const giveUp = window.setTimeout(() => { if (!cancelled) setFeedWaited(true); }, 3000);
     (async () => {
       try {
         const res = await fetch(`/api/feed?discovery=${discovery}&focus=1&limit=15`, { headers: authHeaders() });
@@ -220,16 +243,29 @@ export default function HomeView({
         const data = await res.json();
         if (!cancelled && Array.isArray(data.items)) {
           setServerForYou(data.items as ScoredStory[]);
-          feedCache.set(feedKey, { at: Date.now(), items: data.items as ScoredStory[] });
+          writeFeedEntry(feedKey, data.items as ScoredStory[]);
         }
       } catch {
-        if (!cancelled) setServerForYou(null); // repli sur le local
+        // Echec : on garde le dernier flux connu (ou le calcul local).
+      } finally {
+        if (!cancelled) setFeedWaited(true);
+        window.clearTimeout(giveUp);
       }
     })();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; window.clearTimeout(giveUp); };
   }, [discovery, currentUser.id]);
 
-  const displayForYou = serverForYou ?? localForYou;
+  // Les livres que tu viens de lire, aimer ou mettre en favori sortent tout de
+  // suite de la selection, sans attendre le prochain flux du serveur.
+  const displayForYou = useMemo(() => {
+    if (!serverForYou) return feedWaited ? localForYou : [];
+    const hidden = new Set(excludeStoryIds);
+    // Version a jour du recit (compteurs, couverture) quand on l'a deja.
+    const byId = new Map(stories.map(st => [st.id, st]));
+    return serverForYou
+      .filter(item => !hidden.has(item.story.id))
+      .map(item => (byId.has(item.story.id) ? { ...item, story: { ...item.story, ...byId.get(item.story.id)! } } : item));
+  }, [serverForYou, feedWaited, localForYou, excludeStoryIds, stories]);
 
   // 3. "Tendances populaires" — popularité AVEC déclin temporel (style HN/Reddit)
   // pour faire tourner le contenu au lieu de figer les vieux hits en tête.
@@ -294,6 +330,8 @@ export default function HomeView({
   }, []);
   const featuredStory = publishedStories.find(s => s.featured) || trendingStories[0];
   const genres = [ALL_GENRES, ...Array.from(new Set(publishedStories.flatMap(s => s.genres?.length ? s.genres : [s.genre]).filter(Boolean))).slice(0, 6)];
+  // Selection en attente du premier flux : squelette plutot qu'une liste provisoire.
+  const forYouPending = !serverForYou && !feedWaited && genreFilter === ALL_GENRES;
   const recommended = displayForYou.map(item => item.story).filter(s => s.status === 'Publié' && !s.isFlagged);
   const candidates = recommended.length ? recommended : trendingStories;
   const rankedCatalog = [...candidates, ...trendingStories.filter(story => !candidates.some(candidate => candidate.id === story.id))];
@@ -473,7 +511,7 @@ export default function HomeView({
         <section aria-label={t('forYou.title')}>
           {sectionHead(t('forYou.title'), () => onOpenLibrary?.())}
           {/* Filtres par genre retires de l'accueil (demande produit). */}
-          {visibleBooks.length ? <SelectionMosaic books={visibleBooks} cover={cover} onSelect={onSelectStory} onCoverError={onCoverError} /> : isLoading ? <BookGridSkeleton label={t('forYou.loading')} /> : <div className="rounded-[20px] bg-[#F3EFF9] p-6 text-center text-[14px] text-[#6B5A48] dark:bg-[#1E1814] dark:text-[#B8A992] space-y-4">
+          {forYouPending ? <BookGridSkeleton label={t('forYou.loading')} /> : visibleBooks.length ? <SelectionMosaic books={visibleBooks} cover={cover} onSelect={onSelectStory} onCoverError={onCoverError} /> : isLoading ? <BookGridSkeleton label={t('forYou.loading')} /> : <div className="rounded-[20px] bg-[#F3EFF9] p-6 text-center text-[14px] text-[#6B5A48] dark:bg-[#1E1814] dark:text-[#B8A992] space-y-4">
             <p>{publishedStories.length ? t('forYou.emptyGenre') : t('forYou.emptyAll')}</p>
             {/* Premier pas : ne jamais laisser un nouveau compte devant une page vide. */}
             <div className="flex flex-wrap justify-center gap-2">
