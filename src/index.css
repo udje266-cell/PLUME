@@ -771,7 +771,10 @@ html, body { touch-action: manipulation; }
 /* Feuille qui tient un moment, se detache et s'envole vers le bas a droite, puis revient. */
 .plume-sx-fly { animation-name: plume-sx-fly; animation-timing-function: ease-in; }
 @keyframes plume-sx-fly { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 8%, 35% { opacity: 1; transform: translate(0, 0) rotate(0deg); } 40% { transform: translate(calc(var(--sx-amp) * .05%), calc(var(--sx-amp) * -.04%)) rotate(-12deg); } 90% { opacity: .85; } 100% { opacity: 0; transform: translate(calc(var(--sx-amp) * 1.6%), calc(var(--sx-amp) * 1%)) rotate(240deg); } }
-@media (prefers-reduced-motion: reduce) { .plume-sx > img, .plume-sx > i { animation: none !important; } .plume-sx-orbit, .plume-sx-sweep, .plume-sx-sparkle, .plume-sx-fall { display: none; } }
+/* Poisson qui traverse vers la droite en ondulant (amp = distance en % de sa largeur). */
+.plume-sx-swim { opacity: 0; animation-name: plume-sx-swim; animation-timing-function: linear; }
+@keyframes plume-sx-swim { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 6% { opacity: 1; } 25% { transform: translate(calc(var(--sx-amp) * .25%), -18%) rotate(-3deg); } 50% { transform: translate(calc(var(--sx-amp) * .5%), 12%) rotate(2deg); } 75% { transform: translate(calc(var(--sx-amp) * .75%), -14%) rotate(-3deg); } 92% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--sx-amp) * 1%), 0) rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .plume-sx > img, .plume-sx > i { animation: none !important; } .plume-sx-orbit, .plume-sx-sweep, .plume-sx-sparkle, .plume-sx-fall, .plume-sx-swim { display: none; } }
 
 /* Accueil : rang des tendances en chiffre detoure violet */
 .plume-rank { -webkit-text-stroke: 2px #7C3AED; paint-order: stroke fill; }
@@ -797,3 +800,9 @@ html, body { touch-action: manipulation; }
 .plume-banner-paper .plume-name-automne { background-image: linear-gradient(100deg, #8E2F1A 0%, #E9A23B 50%, #C2461C 100%) !important; }
 @media (prefers-reduced-motion: reduce) { .plume-name-automne { animation: none; } }
 .plume-mcard-automne { --mcard-bg: linear-gradient(90deg, rgba(194,70,28,.05) 0%, rgba(233,162,59,.12) 40%, rgba(110,40,15,.34) 100%); }
+/* Nom Abysses (milieu de gamme) */
+.plume-name-abysses { font-family: 'Fraunces', Georgia, serif !important; font-weight: 700; font-size: 1em; background-image: linear-gradient(100deg, #1B3B6F 0%, #3FC1C9 50%, #0E6E8C 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: plume-name-shimmer 6s ease-in-out infinite; }
+.dark .plume-name-abysses, .plume-banner-content .plume-name-abysses { background-image: linear-gradient(100deg, #4C7FD1 0%, #7FE3E8 50%, #2BA3C4 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-banner-paper .plume-name-abysses { background-image: linear-gradient(100deg, #1B3B6F 0%, #3FC1C9 50%, #0E6E8C 100%) !important; }
+@media (prefers-reduced-motion: reduce) { .plume-name-abysses { animation: none; } }
+.plume-mcard-abysses { --mcard-bg: linear-gradient(90deg, rgba(14,110,140,.05) 0%, rgba(63,193,201,.12) 40%, rgba(15,35,70,.38) 100%); }

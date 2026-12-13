@@ -171,6 +171,31 @@ export const MESSAGE_CARD_FX: Record<string, CardFx> = {
       { src: 'card_automne/shadeB', box: [35.912, 53.729, 32.136, 36.326], anim: 'drift', mask: true, dur: 8, delay: -3, amp: 2 },
     ],
   },
+  // Abysses : les algues ondulent, les rayons de lumiere respirent, un reflet
+  // file sur la surface, des bulles montent.
+  card_abysses: {
+    origin: [76, 55],
+    glow: { at: [48, 6], size: 30, color: 'rgba(150,240,235,.4)' },
+    particles: [
+      { kind: 'bubble', n: 8, area: [62, 98, 20, 95], color: '#CFFAFE', size: [3, 6], dur: 5 },
+      { kind: 'bubble', n: 4, area: [2, 22, 30, 95], color: '#CFFAFE', size: [2, 5], dur: 6 },
+    ],
+    sprites: [
+      { src: 'card_abysses/weedTL', box: [-1.381, -4.144, 11.51, 45.718], anim: 'swing', pivot: [20.69, 91.09], mask: true, dur: 5.5, delay: 0, amp: 2.2 },
+      { src: 'card_abysses/weedBL', box: [-1.381, 58.84, 14.733, 45.304], anim: 'swing', pivot: [33.13, 90.96], mask: true, dur: 6, delay: -2, amp: 2.5 },
+      { src: 'card_abysses/kelpR', box: [75.599, -4.144, 19.245, 45.718], anim: 'swing', pivot: [64.44, 146.86], mask: true, dur: 6.5, delay: -1, amp: 1.3 },
+      { src: 'card_abysses/weedM', box: [50.599, 63.26, 12.247, 36.878], anim: 'swing', pivot: [52.27, 92.85], mask: true, dur: 5, delay: -1.5, amp: 3 },
+      { src: 'card_abysses/leafC', box: [60.589, 31.768, 14.273, 62.293], anim: 'swing', pivot: [76.45, 93.48], mask: true, dur: 6, delay: -3, amp: 2 },
+      { src: 'card_abysses/rays', box: [16.483, 0.0, 63.49, 59.945], anim: 'glow', dur: 4.5, delay: 0 },
+      { src: 'card_abysses/surf', box: [0.0, 0.0, 100.0, 28.453], anim: 'sweep', mask: true, dur: 5, shine: 'aqua' },
+      { src: 'card_abysses/bub0', box: [71.961, 88.398, 1.059, 3.177], anim: 'fall', dur: 4.5, delay: 0, amp: -900 },
+      { src: 'card_abysses/bub1', box: [65.746, 75.691, 1.473, 4.42], anim: 'fall', dur: 5.3, delay: -1.4, amp: -800 },
+      { src: 'card_abysses/bub2', box: [77.072, 64.641, 1.888, 5.663], anim: 'fall', dur: 6.1, delay: -2.6, amp: -700 },
+      { src: 'card_abysses/bub3', box: [7.459, 82.459, 1.059, 3.177], anim: 'fall', dur: 4.5, delay: -0.8, amp: -750 },
+      { src: 'card_abysses/bub4', box: [3.729, 54.696, 1.473, 4.42], anim: 'fall', dur: 5.3, delay: -3.2, amp: -600 },
+      { src: 'card_abysses/bub5', box: [61.05, 93.232, 1.888, 5.663], anim: 'fall', dur: 6.1, delay: -2, amp: -950 },
+    ],
+  },
 };
 
 /** Les cartes connues (un id inconnu n'affiche rien). */

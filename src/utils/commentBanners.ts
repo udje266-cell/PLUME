@@ -50,6 +50,7 @@ export const COMMENT_BANNERS: CommentBannerDef[] = [
   { id: 'banner_dragon', unlock: 'shop' },
   { id: 'banner_cat', unlock: 'shop' },
   { id: 'banner_fox', unlock: 'shop' },
+  { id: 'banner_abysses', unlock: 'shop' },
   { id: 'banner_automne', unlock: 'shop' },
   { id: 'banner_givre', unlock: 'shop' },
   { id: 'banner_rouages', unlock: 'shop' },
@@ -112,11 +113,11 @@ export function takeNewBanners(
 /** Bannieres ILLUSTREES (image 4:1 en en-tete du commentaire, public/cosmetics/banners). */
 /** Bannieres sur papier clair : trait qui s'ecrit en tete, texte a l'encre. */
 /** Bannieres de nuit : ciel plein cadre, etoiles qui scintillent, etoile filante. */
-export const NIGHT_BANNERS = new Set(['banner_merchant', 'banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown', 'banner_rouages', 'banner_givre', 'banner_automne']);
+export const NIGHT_BANNERS = new Set(['banner_merchant', 'banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown', 'banner_rouages', 'banner_givre', 'banner_automne', 'banner_abysses']);
 /** Couleur du bas de l'image (prolonge le decor sous le texte). */
 export const NIGHT_BANNER_BOTTOM: Record<string, string> = {
   banner_merchant: '#10011C', banner_moon: '#5800D2', banner_candle: '#2F0F04',
-  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD', banner_automne: '#44070F', banner_givre: '#021940', banner_rouages: '#2E150C',
+  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD', banner_abysses: '#002026', banner_automne: '#44070F', banner_givre: '#021940', banner_rouages: '#2E150C',
 };
 /** Bannieres plein cadre CLAIRES : texte a l'encre sombre. */
 /** Fond propre (sans le personnage, qui est anime a part). */
@@ -181,6 +182,31 @@ export const RICH_BANNER_FX: Record<string, RichBannerFx> = {
     { src: 'banner_automne/leaf5', box: [68.969, 34.807, 4.466, 10.635], anim: 'fall', dur: 5.6, delay: -5.7, amp: 383 },
     { src: 'banner_automne/leaf6', box: [74.54, 43.094, 4.696, 12.431], anim: 'fall', dur: 7.8, delay: -1.7, amp: 365 },
     { src: 'banner_automne/leaf7', box: [83.61, 41.16, 4.558, 10.912], anim: 'fall', dur: 7.3, delay: -1.7, amp: 378 },
+  ] },
+  // Abysses : la surface ondule, les rayons respirent, un banc de poissons
+  // traverse, des bulles montent, les algues se balancent.
+  banner_abysses: { sprites: [
+    { src: 'banner_abysses/surface', box: [-1.98, 0.0, 103.959, 25.414], anim: 'drift', mask: true, dur: 6, delay: 0, amp: 0.7 },
+    { src: 'banner_abysses/glint', box: [0.0, 0.0, 100.0, 23.895], anim: 'sweep', mask: true, dur: 4.5, shine: 'aqua' },
+    { src: 'banner_abysses/raysL', box: [17.495, 5.939, 39.963, 58.425], anim: 'glow', dur: 4.6, delay: 0 },
+    { src: 'banner_abysses/raysR', box: [50.0, 5.939, 37.477, 58.425], anim: 'glow', dur: 4.6, delay: -2.3 },
+    { src: 'banner_abysses/kelpL', box: [-1.381, 1.796, 13.72, 36.74], anim: 'swing', pivot: [10.07, 89.02], mask: true, dur: 5.5, delay: 0, amp: 2.5 },
+    { src: 'banner_abysses/kelpR', box: [73.112, 24.309, 17.265, 39.779], anim: 'swing', pivot: [74.65, 89.72], mask: true, dur: 5, delay: -2, amp: 2.5 },
+    { src: 'banner_abysses/fish0', box: [9.899, 21.961, 6.215, 12.983], anim: 'swim', dur: 16, delay: 0.0, amp: 1500 },
+    { src: 'banner_abysses/fish1', box: [14.365, 18.37, 4.282, 8.011], anim: 'swim', dur: 16, delay: -0.35, amp: 1875 },
+    { src: 'banner_abysses/fish2', box: [7.689, 31.077, 4.65, 9.669], anim: 'swim', dur: 16, delay: -0.7, amp: 2000 },
+    { src: 'banner_abysses/fish3', box: [16.575, 27.624, 4.834, 9.116], anim: 'swim', dur: 16, delay: -1.05, amp: 1666 },
+    { src: 'banner_abysses/fish4', box: [5.433, 22.099, 4.052, 8.425], anim: 'swim', dur: 16, delay: -1.4, amp: 2307 },
+    { src: 'banner_abysses/fish5', box: [13.076, 37.017, 3.775, 7.044], anim: 'swim', dur: 16, delay: -1.75, amp: 2142 },
+    { src: 'banner_abysses/fish6', box: [19.613, 22.376, 3.729, 7.735], anim: 'swim', dur: 16, delay: -2.1, amp: 2500 },
+    { src: 'banner_abysses/bub0', box: [23.112, 48.343, 0.783, 2.348], anim: 'fall', dur: 5.0, delay: 0, amp: -900 },
+    { src: 'banner_abysses/bub1', box: [40.976, 52.348, 1.059, 3.177], anim: 'fall', dur: 5.8, delay: -1.5, amp: -1000 },
+    { src: 'banner_abysses/bub2', box: [47.284, 42.818, 1.381, 4.144], anim: 'fall', dur: 6.6, delay: -3, amp: -800 },
+    { src: 'banner_abysses/bub3', box: [60.129, 49.862, 0.783, 2.348], anim: 'fall', dur: 5.0, delay: -0.7, amp: -900 },
+    { src: 'banner_abysses/bub4', box: [31.492, 43.37, 1.059, 3.177], anim: 'fall', dur: 5.8, delay: -2.2, amp: -700 },
+    { src: 'banner_abysses/bub5', box: [62.293, 54.834, 1.381, 4.144], anim: 'fall', dur: 6.6, delay: -3.6, amp: -1100 },
+    { src: 'banner_abysses/bub6', box: [5.617, 48.343, 0.783, 2.348], anim: 'fall', dur: 5.0, delay: -1.1, amp: -800 },
+    { src: 'banner_abysses/bub7', box: [78.453, 52.348, 1.059, 3.177], anim: 'fall', dur: 5.8, delay: -2.8, amp: -900 },
   ] },
   // Cle du Marchand : lanterne qui se balance, cle qui flotte, la lumiere
   // de la porte entrouverte respire, poussiere doree sur le fil.

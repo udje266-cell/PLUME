@@ -92,6 +92,12 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'name_automne', category: 'nameColor', price: 3000 },
   { id: 'card_automne', category: 'messageCard', price: 3750 },
   { id: 'pack_automne', category: 'pack', price: 15400, contents: ['frame_automne', 'banner_automne', 'name_automne', 'card_automne'] },
+  // Milieu de gamme : Abysses
+  { id: 'frame_abysses', category: 'frame', price: 5500 },
+  { id: 'banner_abysses', category: 'banner', price: 3750 },
+  { id: 'name_abysses', category: 'nameColor', price: 3000 },
+  { id: 'card_abysses', category: 'messageCard', price: 3750 },
+  { id: 'pack_abysses', category: 'pack', price: 15400, contents: ['frame_abysses', 'banner_abysses', 'name_abysses', 'card_abysses'] },
   // Collection d'or : Grimoire royal
   { id: 'frame_grimoire', category: 'frame', price: 6750, exclusive: true },
   { id: 'banner_grimoire', category: 'banner', price: 4500, exclusive: true },
