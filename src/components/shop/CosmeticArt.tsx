@@ -43,6 +43,7 @@ export const NAME_COLOR_CLASS: Record<string, string> = {
   name_pages: 'plume-name-pages',
   name_candle: 'plume-name-candle',
   name_herb: 'plume-name-herb',
+  name_rouages: 'plume-name-rouages',
   name_merchant: 'plume-name-merchant',
   name_grimoire: 'plume-name-grimoire',
   name_phoenix: 'plume-name-phoenix',

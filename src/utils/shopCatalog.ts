@@ -74,6 +74,12 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'name_herb', category: 'nameColor', price: 2500 },
   { id: 'card_herb', category: 'messageCard', price: 3000 },
   { id: 'pack_herb', category: 'pack', price: 12500, contents: ['frame_herb', 'banner_herb', 'name_herb', 'card_herb'] },
+  // Milieu de gamme : Rouages
+  { id: 'frame_rouages', category: 'frame', price: 5500 },
+  { id: 'banner_rouages', category: 'banner', price: 3750 },
+  { id: 'name_rouages', category: 'nameColor', price: 3000 },
+  { id: 'card_rouages', category: 'messageCard', price: 3750 },
+  { id: 'pack_rouages', category: 'pack', price: 15400, contents: ['frame_rouages', 'banner_rouages', 'name_rouages', 'card_rouages'] },
   // Collection d'or : Grimoire royal
   { id: 'frame_grimoire', category: 'frame', price: 6750, exclusive: true },
   { id: 'banner_grimoire', category: 'banner', price: 4500, exclusive: true },

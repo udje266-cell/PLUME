@@ -764,3 +764,12 @@ html, body { touch-action: manipulation; }
 /* Accueil : rang des tendances en chiffre detoure violet */
 .plume-rank { -webkit-text-stroke: 2px #7C3AED; paint-order: stroke fill; }
 .dark .plume-rank { -webkit-text-stroke-color: #B9A2F1; }
+
+/* Reflet qui glisse sur les noms du milieu de gamme */
+@keyframes plume-name-shimmer { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+/* Nom Rouages (milieu de gamme) */
+.plume-name-rouages { font-family: 'Cinzel Decorative', Georgia, serif !important; font-weight: 700; font-size: .95em; background-image: linear-gradient(100deg, #B8862B 0%, #E8C873 50%, #8C5A1E 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: plume-name-shimmer 6s ease-in-out infinite; }
+.dark .plume-name-rouages, .plume-banner-content .plume-name-rouages { background-image: linear-gradient(100deg, #C9973A 0%, #F2D98E 50%, #A8702A 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-banner-paper .plume-name-rouages { background-image: linear-gradient(100deg, #B8862B 0%, #E8C873 50%, #8C5A1E 100%) !important; }
+@media (prefers-reduced-motion: reduce) { .plume-name-rouages { animation: none; } }
+.plume-mcard-rouages { --mcard-bg: linear-gradient(90deg, rgba(184,134,43,.05) 0%, rgba(184,134,43,.12) 40%, rgba(70,35,14,.38) 100%); }

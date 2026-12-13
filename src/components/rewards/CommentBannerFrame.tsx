@@ -10,6 +10,7 @@
 import type React from 'react';
 import { commentBannerById, IMAGE_BANNERS, NIGHT_BANNERS, NIGHT_BANNER_BOTTOM, NIGHT_BANNER_SKY, LIGHT_FULL_BANNERS, RICH_BANNER_FX, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
 import BannerArt from './BannerArt';
+import { SceneSprites } from '../shop/SceneSprites';
 import type { RichBannerFx as RichBannerFxT } from '../../utils/commentBanners';
 
 interface Props {
@@ -140,6 +141,7 @@ function RichFx({ id, fx }: { id: string; fx: RichBannerFxT }) {
       {fx.parts?.map((p, i) => (
         <img key={p.poly} src={`/cosmetics/banners/${id}.webp`} alt="" draggable={false} className={`absolute inset-0 w-full h-full plume-banner-img plume-rbpart-${p.anim}`} style={{ clipPath: `polygon(${p.poly})`, transformOrigin: p.origin, animationDelay: `${-i * 0.8}s` }} />
       ))}
+      {fx.sprites && <SceneSprites dir="/cosmetics/banners" sprites={fx.sprites} />}
       {fx.bird && (
         <span className="plume-rb-flight absolute top-0 inset-x-0" style={{ aspectRatio: '6 / 1' }}>
           <img src={`/cosmetics/banners/${id}_bird.webp`} alt="" draggable={false} className="plume-rb-bird absolute inset-0 w-full h-full plume-banner-img" />

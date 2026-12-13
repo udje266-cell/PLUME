@@ -9,6 +9,7 @@
  */
 
 import type { TrophyTier } from './trophies';
+import type { SceneSprite } from '../components/shop/SceneSprites';
 
 export interface CommentBannerDef {
   id: string;
@@ -49,6 +50,7 @@ export const COMMENT_BANNERS: CommentBannerDef[] = [
   { id: 'banner_dragon', unlock: 'shop' },
   { id: 'banner_cat', unlock: 'shop' },
   { id: 'banner_fox', unlock: 'shop' },
+  { id: 'banner_rouages', unlock: 'shop' },
 ];
 
 export const COMMENT_BANNER_IDS = COMMENT_BANNERS.map((b) => b.id);
@@ -108,11 +110,11 @@ export function takeNewBanners(
 /** Bannieres ILLUSTREES (image 4:1 en en-tete du commentaire, public/cosmetics/banners). */
 /** Bannieres sur papier clair : trait qui s'ecrit en tete, texte a l'encre. */
 /** Bannieres de nuit : ciel plein cadre, etoiles qui scintillent, etoile filante. */
-export const NIGHT_BANNERS = new Set(['banner_merchant', 'banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown']);
+export const NIGHT_BANNERS = new Set(['banner_merchant', 'banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown', 'banner_rouages']);
 /** Couleur du bas de l'image (prolonge le decor sous le texte). */
 export const NIGHT_BANNER_BOTTOM: Record<string, string> = {
   banner_merchant: '#10011C', banner_moon: '#5800D2', banner_candle: '#2F0F04',
-  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD',
+  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD', banner_rouages: '#2E150C',
 };
 /** Bannieres plein cadre CLAIRES : texte a l'encre sombre. */
 /** Fond propre (sans le personnage, qui est anime a part). */
@@ -123,8 +125,18 @@ export const LIGHT_FULL_BANNERS = new Set(['banner_crown']);
  * l'image 3:1) : etincelles, halos, braises, rayons, reflet qui balaie.
  */
 export interface RichBannerPart { poly: string; origin: string; anim: 'sway' | 'flap' | 'bob' | 'drift' | 'hue' }
-export interface RichBannerFx { sparks?: Array<[number, number]>; glows?: Array<[number, number, number]>; embers?: boolean; rays?: number[]; sweep?: boolean; letters?: [number, number]; dust?: boolean; bird?: boolean; shoot?: boolean; parts?: RichBannerPart[] }
+export interface RichBannerFx { sparks?: Array<[number, number]>; glows?: Array<[number, number, number]>; embers?: boolean; rays?: number[]; sweep?: boolean; letters?: [number, number]; dust?: boolean; bird?: boolean; shoot?: boolean; parts?: RichBannerPart[]; sprites?: SceneSprite[] }
 export const RICH_BANNER_FX: Record<string, RichBannerFx> = {
+  // Rouages : le grand engrenage tourne, la trotteuse avance, la flamme de la
+  // lanterne vacille dans son halo, le lierre se balance.
+  banner_rouages: { glows: [[17.3, 22.4, 9]], sparks: [[17.3, 19]], sprites: [
+    { src: 'banner_rouages/gear', box: [46.593, -5.525, 11.786, 35.221], anim: 'spin', pivot: [50.23, 50.0], mask: true, dur: 30 },
+    { src: 'banner_rouages/hand', box: [63.812, -4.696, 24.125, 72.376], anim: 'seconds', pivot: [50.0, 50.0], dur: 60 },
+    { src: 'banner_rouages/hub', box: [74.724, 28.039, 2.302, 6.906], anim: 'none' },
+    { src: 'banner_rouages/flame', box: [15.193, 13.812, 4.144, 17.265], anim: 'twinkle', dur: 1.7, amp: 1.25 },
+    { src: 'banner_rouages/ivyL', box: [1.934, 17.956, 9.945, 35.635], anim: 'swing', pivot: [45.37, 7.75], mask: true, dur: 5, delay: 0, amp: 1.6 },
+    { src: 'banner_rouages/ivyR', box: [20.626, 23.204, 10.313, 28.177], anim: 'swing', pivot: [66.96, 9.8], mask: true, dur: 5.6, delay: -2, amp: 2.2 },
+  ] },
   // Cle du Marchand : lanterne qui se balance, cle qui flotte, la lumiere
   // de la porte entrouverte respire, poussiere doree sur le fil.
   banner_merchant: { glows: [[8, 26, 14], [89, 30, 26], [79, 21, 8]], sparks: [[15, 9], [27, 14], [64, 28], [72, 25], [77, 19], [83, 27]], dust: true, sweep: true, parts: [
