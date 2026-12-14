@@ -150,12 +150,14 @@
     "theAuthor": "el autor",
     "liked": "❤️ Te gusta",
     "like": "❤️ Me encantó",
-    "follow": "Seguir a {{author}}"
+    "follow": "Seguir a {{author}}",
+    "exitBook": "Salir del libro"
   },
   "nav": {
     "previous": "Anterior",
     "next": "Siguiente",
-    "position": "Capítulo {{n}} / {{total}}"
+    "position": "Capítulo {{n}} / {{total}}",
+    "backToTop": "Volver arriba"
   },
   "author": {
     "viewProfile": "Ver perfil",

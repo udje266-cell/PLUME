@@ -150,12 +150,14 @@
     "theAuthor": "o autor",
     "liked": "❤️ Curtido",
     "like": "❤️ Eu curti",
-    "follow": "Seguir {{author}}"
+    "follow": "Seguir {{author}}",
+    "exitBook": "Sair do livro"
   },
   "nav": {
     "previous": "Anterior",
     "next": "Próximo",
-    "position": "Capítulo {{n}} / {{total}}"
+    "position": "Capítulo {{n}} / {{total}}",
+    "backToTop": "Voltar ao topo"
   },
   "author": {
     "viewProfile": "Ver perfil",

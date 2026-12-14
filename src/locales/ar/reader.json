@@ -150,12 +150,14 @@
     "theAuthor": "الكاتب",
     "liked": "❤️ أُعجبت",
     "like": "❤️ أعجبني",
-    "follow": "متابعة {{author}}"
+    "follow": "متابعة {{author}}",
+    "exitBook": "الخروج من الكتاب"
   },
   "nav": {
     "previous": "السابق",
     "next": "التالي",
-    "position": "الفصل {{n}} / {{total}}"
+    "position": "الفصل {{n}} / {{total}}",
+    "backToTop": "العودة إلى الأعلى"
   },
   "author": {
     "viewProfile": "عرض الملف الشخصي",
