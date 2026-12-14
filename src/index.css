@@ -818,6 +818,34 @@ html, body { touch-action: manipulation; }
 .plume-banner-content .plume-name-kitsune, .plume-banner-content .plume-name-griffon, .plume-banner-paper .plume-name-kitsune, .plume-banner-paper .plume-name-griffon { color: transparent !important; text-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .plume-name-kitsune, .plume-name-griffon { animation: none; } }
 .plume-mcard-kitsune { --mcard-bg: linear-gradient(90deg, rgba(90,169,230,.05) 0%, rgba(150,120,230,.12) 40%, rgba(20,24,80,.38) 100%); }
+
+/* Collection d'or : 8 packs animes (2026-12) */
+.plume-name-fenrir, .plume-name-mamiwata, .plume-name-anansi, .plume-name-baleine, .plume-name-chouette, .plume-name-griot, .plume-name-machine, .plume-name-courrier { -webkit-background-clip: text; background-clip: text; color: transparent !important; background-size: 240% 100%; animation: plume-name-moon 5s ease-in-out infinite; font-weight: 800; }
+.plume-name-fenrir { background-image: linear-gradient(100deg, #3D5A80 0%, #6C8EBF 50%, #2B4466 100%); filter: drop-shadow(0 0 3px rgba(159,184,217,.4)); }
+.dark .plume-name-fenrir, .plume-banner-content .plume-name-fenrir { background-image: linear-gradient(100deg, #9FB8D9 0%, #E8F1FF 50%, #B9CCE6 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-fenrir { --mcard-bg: linear-gradient(90deg, rgba(159,184,217,.05) 0%, rgba(110,140,200,.12) 40%, rgba(14,22,48,.40) 100%); }
+.plume-name-mamiwata { background-image: linear-gradient(100deg, #0E8A80 0%, #B8901F 50%, #0B6E66 100%); filter: drop-shadow(0 0 3px rgba(31,181,168,.4)); }
+.dark .plume-name-mamiwata, .plume-banner-content .plume-name-mamiwata { background-image: linear-gradient(100deg, #1FB5A8 0%, #F2C94C 50%, #5FD8CC 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-mamiwata { --mcard-bg: linear-gradient(90deg, rgba(31,181,168,.05) 0%, rgba(31,181,168,.12) 40%, rgba(0,45,48,.40) 100%); }
+.plume-name-anansi { background-image: linear-gradient(100deg, #B86E12 0%, #7E45B0 50%, #9A5A0E 100%); filter: drop-shadow(0 0 3px rgba(232,163,61,.4)); }
+.dark .plume-name-anansi, .plume-banner-content .plume-name-anansi { background-image: linear-gradient(100deg, #E8A33D 0%, #B57BE0 50%, #F0C06A 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-anansi { --mcard-bg: linear-gradient(90deg, rgba(232,163,61,.05) 0%, rgba(181,123,224,.12) 40%, rgba(31,8,37,.40) 100%); }
+.plume-name-baleine { background-image: linear-gradient(100deg, #3E5FC7 0%, #C0569F 50%, #2F4AA6 100%); filter: drop-shadow(0 0 3px rgba(127,167,255,.4)); }
+.dark .plume-name-baleine, .plume-banner-content .plume-name-baleine { background-image: linear-gradient(100deg, #7FA7FF 0%, #F5B8E8 50%, #A9C3FF 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-baleine { --mcard-bg: linear-gradient(90deg, rgba(127,167,255,.05) 0%, rgba(245,184,232,.12) 40%, rgba(18,17,51,.40) 100%); }
+.plume-name-chouette { background-image: linear-gradient(100deg, #4A5D86 0%, #9A7F3A 50%, #3A4A6E 100%); filter: drop-shadow(0 0 3px rgba(232,217,176,.35)); }
+.dark .plume-name-chouette, .plume-banner-content .plume-name-chouette { background-image: linear-gradient(100deg, #8FA3C8 0%, #E8D9B0 50%, #B5C3DD 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-chouette { --mcard-bg: linear-gradient(90deg, rgba(143,163,200,.05) 0%, rgba(143,163,200,.12) 40%, rgba(16,25,43,.40) 100%); }
+.plume-name-griot { background-image: linear-gradient(100deg, #A85A12 0%, #B8860B 50%, #8A4A0E 100%); filter: drop-shadow(0 0 3px rgba(242,201,76,.4)); }
+.dark .plume-name-griot, .plume-banner-content .plume-name-griot { background-image: linear-gradient(100deg, #D9822B 0%, #F2C94C 50%, #F0A85A 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-griot { --mcard-bg: linear-gradient(90deg, rgba(242,201,76,.05) 0%, rgba(217,130,43,.12) 40%, rgba(37,17,6,.40) 100%); }
+.plume-name-machine { background-image: linear-gradient(100deg, #8A6A2A 0%, #1E8C80 50%, #6E5420 100%); filter: drop-shadow(0 0 3px rgba(127,209,199,.4)); }
+.dark .plume-name-machine, .plume-banner-content .plume-name-machine { background-image: linear-gradient(100deg, #C9A45C 0%, #7FD1C7 50%, #E0C080 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-machine { --mcard-bg: linear-gradient(90deg, rgba(127,209,199,.05) 0%, rgba(127,209,199,.12) 40%, rgba(9,30,32,.40) 100%); }
+.plume-name-courrier { background-image: linear-gradient(100deg, #A12A1E 0%, #C46A3A 50%, #7E1F16 100%); filter: drop-shadow(0 0 3px rgba(244,177,131,.4)); }
+.dark .plume-name-courrier, .plume-banner-content .plume-name-courrier { background-image: linear-gradient(100deg, #E05A4A 0%, #F4B183 50%, #F08A70 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-courrier { --mcard-bg: linear-gradient(90deg, rgba(244,177,131,.05) 0%, rgba(192,57,43,.12) 40%, rgba(41,9,17,.40) 100%); }
+@media (prefers-reduced-motion: reduce) { .plume-name-fenrir, .plume-name-mamiwata, .plume-name-anansi, .plume-name-baleine, .plume-name-chouette, .plume-name-griot, .plume-name-machine, .plume-name-courrier { animation: none; } }
 .plume-mcard-griffon { --mcard-bg: linear-gradient(90deg, rgba(201,162,39,.05) 0%, rgba(247,231,161,.12) 40%, rgba(60,110,190,.32) 100%); }
 /* Nouveaux mouvements des calques : orbite, tourbillon, tete qui se leve, battement d'ailes, eclair */
 .plume-sx-circle { animation-name: plume-sx-circle; animation-timing-function: linear; }

@@ -173,6 +173,14 @@ export const MESSAGE_CARD_FX: Record<string, CardFx> = {
   },
   // Abysses : les algues ondulent, les rayons de lumiere respirent, un reflet
   // file sur la surface, des bulles montent.
+  card_fenrir: { origin: [82, 45] },
+  card_mamiwata: { origin: [82, 50] },
+  card_anansi: { origin: [80, 45] },
+  card_baleine: { origin: [84, 45] },
+  card_chouette: { origin: [82, 40] },
+  card_griot: { origin: [85, 50] },
+  card_machine: { origin: [82, 45] },
+  card_courrier: { origin: [80, 45] },
   card_kitsune: {
     origin: [80, 50],
     glow: { at: [76, 24], size: 22, color: 'rgba(110,180,255,.45)' },

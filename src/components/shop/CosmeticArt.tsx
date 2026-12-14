@@ -53,6 +53,14 @@ export const NAME_COLOR_CLASS: Record<string, string> = {
   name_celestial: 'plume-name-celestial',
   name_rosace: 'plume-name-rosace',
   name_crown: 'plume-name-crown',
+  name_fenrir: 'plume-name-fenrir',
+  name_mamiwata: 'plume-name-mamiwata',
+  name_anansi: 'plume-name-anansi',
+  name_baleine: 'plume-name-baleine',
+  name_chouette: 'plume-name-chouette',
+  name_griot: 'plume-name-griot',
+  name_machine: 'plume-name-machine',
+  name_courrier: 'plume-name-courrier',
   name_kitsune: 'plume-name-kitsune',
   name_griffon: 'plume-name-griffon',
   name_owl: 'plume-name-owl',
@@ -157,6 +165,15 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
     { poly: '66% 65%, 93% 65%, 93% 94%, 66% 94%', origin: '80% 80%', anim: 'glint', overlay: true },
   ] },
   // ===== Collection d'or =====
+  // Animations completes (8 packs de 2026-12) : le decor entier bouge, sans calques.
+  frame_fenrir: { cx: 0.5, cy: 0.542, r: 0.2772, fx: [] },
+  frame_mamiwata: { cx: 0.458, cy: 0.5168, r: 0.252, fx: [] },
+  frame_anansi: { cx: 0.4748, cy: 0.5, r: 0.2688, fx: [] },
+  frame_baleine: { cx: 0.5, cy: 0.5504, r: 0.2772, fx: [] },
+  frame_chouette: { cx: 0.4328, cy: 0.5336, r: 0.2856, fx: [] },
+  frame_griot: { cx: 0.5168, cy: 0.4832, r: 0.2772, fx: [] },
+  frame_machine: { cx: 0.5, cy: 0.4832, r: 0.2772, fx: [] },
+  frame_courrier: { cx: 0.5168, cy: 0.5, r: 0.2688, fx: [] },
   // Grimoire royal : runes et gemmes qui s'allument, lettres qui s'envolent.
   frame_grimoire: { cx: 0.497, cy: 0.461, r: 0.287, fx: [
     { t: 'spark', x: 0.49, y: 0.165 }, { t: 'spark', x: 0.155, y: 0.465 }, { t: 'spark', x: 0.845, y: 0.465 },

@@ -46,6 +46,14 @@ export const COMMENT_BANNERS: CommentBannerDef[] = [
   { id: 'banner_celestial', unlock: 'shop' },
   { id: 'banner_rosace', unlock: 'shop' },
   { id: 'banner_crown', unlock: 'shop' },
+  { id: 'banner_fenrir', unlock: 'shop' },
+  { id: 'banner_mamiwata', unlock: 'shop' },
+  { id: 'banner_anansi', unlock: 'shop' },
+  { id: 'banner_baleine', unlock: 'shop' },
+  { id: 'banner_chouette', unlock: 'shop' },
+  { id: 'banner_griot', unlock: 'shop' },
+  { id: 'banner_machine', unlock: 'shop' },
+  { id: 'banner_courrier', unlock: 'shop' },
   { id: 'banner_kitsune', unlock: 'shop' },
   { id: 'banner_griffon', unlock: 'shop' },
   { id: 'banner_library', unlock: 'shop' },
@@ -115,11 +123,11 @@ export function takeNewBanners(
 /** Bannieres ILLUSTREES (image 4:1 en en-tete du commentaire, public/cosmetics/banners). */
 /** Bannieres sur papier clair : trait qui s'ecrit en tete, texte a l'encre. */
 /** Bannieres de nuit : ciel plein cadre, etoiles qui scintillent, etoile filante. */
-export const NIGHT_BANNERS = new Set(['banner_merchant', 'banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown', 'banner_rouages', 'banner_givre', 'banner_automne', 'banner_abysses', 'banner_kitsune', 'banner_griffon']);
+export const NIGHT_BANNERS = new Set(['banner_merchant', 'banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown', 'banner_rouages', 'banner_givre', 'banner_automne', 'banner_abysses', 'banner_kitsune', 'banner_griffon', 'banner_fenrir', 'banner_mamiwata', 'banner_anansi', 'banner_baleine', 'banner_chouette', 'banner_griot', 'banner_machine', 'banner_courrier']);
 /** Couleur du bas de l'image (prolonge le decor sous le texte). */
 export const NIGHT_BANNER_BOTTOM: Record<string, string> = {
   banner_merchant: '#10011C', banner_moon: '#5800D2', banner_candle: '#2F0F04',
-  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD', banner_kitsune: '#13163C', banner_griffon: '#16234E', banner_abysses: '#002026', banner_automne: '#44070F', banner_givre: '#021940', banner_rouages: '#2E150C',
+  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD', banner_fenrir: '#0B152F', banner_mamiwata: '#002D30', banner_anansi: '#1F0825', banner_baleine: '#121133', banner_chouette: '#10192B', banner_griot: '#251106', banner_machine: '#091E20', banner_courrier: '#290911', banner_kitsune: '#13163C', banner_griffon: '#16234E', banner_abysses: '#002026', banner_automne: '#44070F', banner_givre: '#021940', banner_rouages: '#2E150C',
 };
 /** Bannieres plein cadre CLAIRES : texte a l'encre sombre. */
 /** Fond propre (sans le personnage, qui est anime a part). */
@@ -132,6 +140,15 @@ export const LIGHT_FULL_BANNERS = new Set(['banner_crown']);
 export interface RichBannerPart { poly: string; origin: string; anim: 'sway' | 'flap' | 'bob' | 'drift' | 'hue' }
 export interface RichBannerFx { sparks?: Array<[number, number]>; glows?: Array<[number, number, number]>; embers?: boolean; rays?: number[]; sweep?: boolean; letters?: [number, number]; dust?: boolean; bird?: boolean; shoot?: boolean; parts?: RichBannerPart[]; sprites?: SceneSprite[] }
 export const RICH_BANNER_FX: Record<string, RichBannerFx> = {
+  // Animations completes : le decor anime suffit, aucun effet ajoute.
+  banner_fenrir: {},
+  banner_mamiwata: {},
+  banner_anansi: {},
+  banner_baleine: {},
+  banner_chouette: {},
+  banner_griot: {},
+  banner_machine: {},
+  banner_courrier: {},
   // Rouages : le grand engrenage tourne, la trotteuse avance, la flamme de la
   // lanterne vacille dans son halo, le lierre se balance.
   banner_rouages: { glows: [[17.3, 22.4, 9]], sparks: [[17.3, 19]], sprites: [
