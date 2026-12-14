@@ -32,12 +32,13 @@ export function mosaicPanels<T>(items: T[], size = 5): T[][] {
 export function SelectionMosaic({ books, cover, onSelect, onCoverError }: Props) {
   const { t } = useTranslation('home');
   const panels = mosaicPanels(books);
-  const big = (story: Story) => (
+  const big = (story: Story, place: React.CSSProperties) => (
     <button
       key={story.id}
+      style={place}
       onClick={() => onSelect(story)}
       aria-label={t('book.discover', { title: story.title })}
-      className="group relative row-span-2 block h-full min-w-0 overflow-hidden rounded-[18px] bg-[#EBE4FB] text-start shadow-[0_6px_18px_rgba(36,26,20,.16)] dark:bg-[#1E1814]"
+      className="group relative block h-full min-w-0 overflow-hidden rounded-[18px] bg-[#EBE4FB] text-start shadow-[0_6px_18px_rgba(36,26,20,.16)] dark:bg-[#1E1814]"
     >
       <img src={cover(story, 520)} alt="" onError={onCoverError(story.title)} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
       <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#14100D]/95 via-[#14100D]/60 to-transparent" />
@@ -53,9 +54,10 @@ export function SelectionMosaic({ books, cover, onSelect, onCoverError }: Props)
       </span>
     </button>
   );
-  const small = (story: Story) => (
+  const small = (story: Story, place: React.CSSProperties) => (
     <button
       key={story.id}
+      style={place}
       onClick={() => onSelect(story)}
       aria-label={t('book.discover', { title: story.title })}
       className="group relative block h-full min-w-0 overflow-hidden rounded-[14px] bg-[#EBE4FB] text-start shadow-[0_3px_10px_rgba(36,26,20,.12)] dark:bg-[#1E1814]"
@@ -70,12 +72,22 @@ export function SelectionMosaic({ books, cover, onSelect, onCoverError }: Props)
       {panels.map((panel, i) => {
         const [first, ...rest] = panel;
         const bigRight = i % 2 === 1;
+        // Placement explicite de chaque couverture : sans ça, certains
+        // WebView poussaient la grande dans une 4e colonne et laissaient un trou.
+        const cols = rest.length > 2 ? 3 : rest.length ? 2 : 1;
+        const bigCol = bigRight ? cols : 1;
+        const smallCols = cols === 1 ? [] : bigRight ? Array.from({ length: cols - 1 }, (_, c) => c + 1) : Array.from({ length: cols - 1 }, (_, c) => c + 2);
+        const smallSlot = (k: number): React.CSSProperties => ({
+          gridColumn: smallCols[k % smallCols.length],
+          gridRow: Math.floor(k / smallCols.length) + 1,
+        });
         return (
           <div
             key={first.id}
             className={`grid h-[290px] shrink-0 snap-start grid-rows-2 gap-2.5 sm:h-[340px] ${rest.length > 2 ? `w-[88%] max-w-[520px] ${bigRight ? 'grid-cols-[1fr_1fr_1.35fr]' : 'grid-cols-[1.35fr_1fr_1fr]'}` : rest.length ? `w-[66%] max-w-[390px] ${bigRight ? 'grid-cols-[1fr_1.35fr]' : 'grid-cols-[1.35fr_1fr]'}` : 'w-[52%] max-w-[260px] grid-cols-1'}`}
           >
-            {bigRight ? <>{rest.map(small)}<div className="col-start-[-2] row-start-1 row-span-2 min-w-0">{big(first)}</div></> : <>{big(first)}{rest.map(small)}</>}
+            {big(first, { gridColumn: bigCol, gridRow: '1 / span 2' })}
+            {rest.map((story, k) => small(story, smallSlot(k)))}
           </div>
         );
       })}

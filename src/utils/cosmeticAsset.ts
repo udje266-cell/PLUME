@@ -20,7 +20,23 @@ export function isRemoteCosmetic(path: string): boolean {
   return REMOTE_RE.test(path);
 }
 
+/**
+ * Version des illustrations redessinees : le serveur les garde 7 jours en
+ * cache, donc une nouvelle version change d'adresse pour s'afficher tout de suite.
+ */
+export const COSMETIC_VERSIONS: Record<string, number> = {
+  frame_anansi: 2,
+  frame_machine: 2,
+  frame_courrier: 2,
+};
+
+function versioned(path: string): string {
+  const stem = path.match(/\/([a-z_]+)\.webp$/)?.[1];
+  const v = stem ? COSMETIC_VERSIONS[stem] : undefined;
+  return v ? `${path}?v=${v}` : path;
+}
+
 /** URL a utiliser pour une illustration de /cosmetics (distante si lourde, en natif). */
 export function cosmeticSrc(path: string, native: boolean = Capacitor.isNativePlatform(), base: string = API_BASE): string {
-  return native && base && isRemoteCosmetic(path) ? `${base}${path}` : path;
+  return versioned(native && base && isRemoteCosmetic(path) ? `${base}${path}` : path);
 }

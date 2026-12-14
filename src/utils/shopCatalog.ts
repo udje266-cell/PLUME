@@ -52,7 +52,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'name_mamiwata', category: 'nameColor', price: 3750, exclusive: true },
   { id: 'card_mamiwata', category: 'messageCard', price: 4500, exclusive: true },
   { id: 'pack_mamiwata', category: 'pack', price: 18700, exclusive: true, contents: ['frame_mamiwata', 'banner_mamiwata', 'name_mamiwata', 'card_mamiwata'] },
-  // Collection d'or : Anansi
+  // Collection d'or : Ananse
   { id: 'frame_anansi', category: 'frame', price: 6750, exclusive: true },
   { id: 'banner_anansi', category: 'banner', price: 4500, exclusive: true },
   { id: 'name_anansi', category: 'nameColor', price: 3750, exclusive: true },
