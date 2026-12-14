@@ -180,6 +180,28 @@ export function hotScore(story: Story, now: number, gravity: number): number {
 }
 
 /**
+ * Classement « Tendances » partagé par l'accueil et l'Explorer.
+ * D'abord la tendance réelle calculée par le serveur (activité des 7 derniers
+ * jours). Pour les récits hors tendance, ou si le serveur ne l'a pas encore
+ * calculée, repli sur la popularité adoucie par l'âge (demi-vie de 30 jours),
+ * qui ne propulse pas un récit tout neuf avec 3 lectures.
+ */
+export function fallbackTrendScore(story: Story, now: number): number {
+  const ageDays = Math.max(0, (now - new Date(story.publishDate).getTime()) / (24 * HOUR_MS)) || 0;
+  const engagement = (story.reads || 0) + 3 * (story.likes || 0) + 5 * (story.favoritesCount || 0);
+  return engagement / (1 + ageDays / 30);
+}
+
+export function sortByTrend<T extends Story>(stories: T[], now: number = Date.now()): T[] {
+  return stories.slice().sort((a, b) => {
+    const ta = a.trendScore || 0;
+    const tb = b.trendScore || 0;
+    if (ta !== tb) return tb - ta;
+    return fallbackTrendScore(b, now) - fallbackTrendScore(a, now);
+  });
+}
+
+/**
  * Boost dégressif des nouveautés sous-exposées : ~1 pour un récit jamais lu,
  * tend vers 0 à mesure que les lectures s'accumulent. Donne leur chance aux
  * nouveaux livres/auteurs. Valeur 0..1.

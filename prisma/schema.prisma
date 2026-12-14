@@ -835,6 +835,7 @@ model StoryStats {
   velocity        Float    @default(0) // demarrages sur 7j (croissance recente)
   engagementScore Float    @default(0) // votes/favoris/commentaires ponderes, 0..1
   storyScore      Float    @default(0) // score de qualite de lecture final, 0..1
+  trendScore      Float    @default(0) // tendance reelle : activite recente ponderee (0 = hors tendance)
   updatedAt       DateTime @updatedAt
   story           Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
 }

@@ -10,6 +10,7 @@ import {
   bayesianRating,
   qualityScore,
   hotScore,
+  sortByTrend,
   coldStartBoost,
   DEFAULT_WEIGHTS,
   weightsForDiscovery,
@@ -348,5 +349,15 @@ describe('latestReleaseTime', () => {
       ],
     });
     expect(latestReleaseTime(story)).toBe(new Date('2026-06-08T10:00:00.000Z').getTime());
+  });
+});
+
+describe('sortByTrend', () => {
+  it('puts real server trends first, then falls back to age-softened popularity', () => {
+    const day = 24 * 3_600_000;
+    const trending = makeStory({ id: 'trending', reads: 5, trendScore: 12, publishDate: new Date(NOW - 200 * day).toISOString() });
+    const oldHit = makeStory({ id: 'oldHit', reads: 5000, trendScore: 0, publishDate: new Date(NOW - 400 * day).toISOString() });
+    const brandNew = makeStory({ id: 'brandNew', reads: 3, trendScore: 0, publishDate: new Date(NOW - 3_600_000).toISOString() });
+    expect(sortByTrend([brandNew, oldHit, trending], NOW).map(s => s.id)).toEqual(['trending', 'oldHit', 'brandNew']);
   });
 });

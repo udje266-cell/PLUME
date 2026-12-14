@@ -13,7 +13,7 @@ import { applyChapterContent, hasStoryContent } from '../utils/storyContent';
 import { showToast } from '../utils/native';
 import { optimizedImage } from '../utils/imageUrl';
 import { VerifiedBadge } from './VerifiedBadge';
-import { recommendStories, hotScore, weightsForDiscovery, explorationRatioForDiscovery, ScoredStory, seededRandom, isEligible, latestReleaseTime } from '../utils/recommendation';
+import { recommendStories, sortByTrend, weightsForDiscovery, explorationRatioForDiscovery, ScoredStory, seededRandom, isEligible, latestReleaseTime } from '../utils/recommendation';
 import { authHeaders } from '../utils/auth';
 import { storyShareUrl, shareStoryNative, openShareIntent, ShareNetwork } from '../utils/share';
 import { WhatsAppIcon, FacebookIcon, XTwitterIcon, TelegramIcon } from './BrandIcons';
@@ -268,12 +268,9 @@ export default function HomeView({
       .map(item => (byId.has(item.story.id) ? { ...item, story: { ...item.story, ...byId.get(item.story.id)! } } : item));
   }, [serverForYou, feedWaited, localForYou, excludeStoryIds, stories]);
 
-  // 3. "Tendances populaires" — popularité AVEC déclin temporel (style HN/Reddit)
-  // pour faire tourner le contenu au lieu de figer les vieux hits en tête.
-  const trendingStories = useMemo(() => {
-    const now = Date.now();
-    return publishedStories.slice().sort((a, b) => hotScore(b, now, 1.5) - hotScore(a, now, 1.5));
-  }, [publishedStories]);
+  // 3. "Tendances" — activité RÉELLE des 7 derniers jours (calculée par le
+  // serveur), même classement que l'Explorer.
+  const trendingStories = useMemo(() => sortByTrend(publishedStories), [publishedStories]);
 
   // Texte d'accroche partagé avec le récit.
   const shareTextFor = (story: Story) => t('share.text', { title: story.title, author: story.authorName });

@@ -34,6 +34,7 @@ import { showToast } from '../utils/native';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '../i18n/format';
 import { labelGenre } from '../i18n/taxonomy';
+import { sortByTrend } from '../utils/recommendation';
 
 interface ExplorerViewProps {
   stories: Story[];
@@ -227,12 +228,8 @@ export default function ExplorerView({
   });
 
   // Apply Sorting
-  const TRENDING_HALF_LIFE_DAYS = 30;
-  const trendingScore = (story: Story) => {
-    const ageDays = Math.max(0, (Date.now() - new Date(story.publishDate).getTime()) / 86_400_000) || 0;
-    const engagement = (story.reads || 0) * Math.max(1, story.rating || 0) + (story.favoritesCount || 0) * 10;
-    return engagement / (1 + ageDays / TRENDING_HALF_LIFE_DAYS);
-  };
+  // Tendance : meme classement que l'accueil (activite reelle des 7 derniers jours).
+  const trendRank = new Map(sortByTrend(filteredStories).map((story, i) => [story.id, i]));
   const sortedStories = [...filteredStories].sort((a, b) => {
     if (sortBy === 'reads') {
       return b.reads - a.reads;
@@ -249,9 +246,8 @@ export default function ExplorerView({
     if (sortBy === 'favorites') {
       return (b.favoritesCount || 0) - (a.favoritesCount || 0);
     }
-    // Default 'trending' : popularite ponderee par la fraicheur (sinon
-    // identique a « Plus populaires »).
-    return trendingScore(b) - trendingScore(a);
+    // Default 'trending' : activite reelle recente.
+    return (trendRank.get(a.id) ?? 0) - (trendRank.get(b.id) ?? 0);
   });
 
   // Profils correspondants : on ne les affiche que lorsqu'une recherche texte

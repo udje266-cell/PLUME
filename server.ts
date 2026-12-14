@@ -45,6 +45,7 @@ import {
   isSignupCompletionPath,
 } from './src/server/securityRules';
 import { parseSuggestionPage, rankByTaste } from './src/server/suggestionRules';
+import { computeTrendScores, type TrendEvent, type TrendKind } from './src/server/trending';
 import { ensureAdminAccount } from './src/server/adminAccount';
 import { partitionAddableMembers, otherPartyIds, type AddableContext } from './src/utils/clubMembers';
 import { parseDiscovery, normalizeEmailInput, boundedStringList, isApiPath, invalidPreferenceField } from './src/server/inputRules';
@@ -365,6 +366,10 @@ function serializeStoryRaw(story: any) {
     // avec son action optimiste locale — au lieu d'un compteur propre a l'appareil.
     likedBy: Array.isArray(story.likes) ? story.likes.map((l: any) => l.userId).filter(Boolean) : (Array.isArray(story.likedBy) ? story.likedBy : []),
     favoritedBy: Array.isArray(story.favorites) ? story.favorites.map((f: any) => f.userId).filter(Boolean) : (Array.isArray(story.favoritedBy) ? story.favoritedBy : []),
+    // Tendance reelle (activite recente, recalculee chaque heure). Absente tant
+    // que l'agregation n'a pas tourne : le client garde alors son calcul local.
+    trendScore: typeof story.stats?.trendScore === 'number' ? story.stats.trendScore : story.trendScore,
+    stats: undefined,
   };
 }
 
@@ -1042,7 +1047,8 @@ async function aggregateStoryStats(): Promise<number> {
   const stories = await prisma.story.findMany({
     where: { status: 'PUBLIE' },
     select: {
-      id: true, reads: true, rating: true,
+      id: true, reads: true, rating: true, authorId: true,
+      chapters: { select: { publishedAt: true } },
       _count: { select: { likes: true, favorites: true, comments: true } },
     },
     take: 5000,
@@ -1054,9 +1060,46 @@ async function aggregateStoryStats(): Promise<number> {
   // par récit en mémoire (pas de count-distinct simple en Prisma).
   const events = await prisma.readingEvent.findMany({
     where: { createdAt: { gte: since }, type: { in: ['read_start', 'complete', 'read_end'] } },
-    select: { storyId: true, userId: true, type: true, payload: true, createdAt: true },
+    select: { storyId: true, userId: true, type: true, payload: true, createdAt: true, trustAtTime: true },
     take: 200_000,
   });
+
+  // TENDANCES REELLES : activite des 14 derniers jours (lectures de chapitre,
+  // j'aime, favoris, commentaires), ponderee par la confiance anti-fraude.
+  const trendSince = new Date(Date.now() - 14 * 86_400_000);
+  const recentWhere = { createdAt: { gte: trendSince } };
+  const recentSelect = { storyId: true, userId: true, createdAt: true } as const;
+  const [chapterReads, chapterLikes, storyLikes, favorites, comments] = await Promise.all([
+    prisma.chapterRead.findMany({ where: recentWhere, select: recentSelect, take: 200_000 }),
+    prisma.chapterLike.findMany({ where: recentWhere, select: recentSelect, take: 100_000 }),
+    prisma.storyLike.findMany({ where: recentWhere, select: recentSelect, take: 100_000 }),
+    prisma.favorite.findMany({ where: recentWhere, select: recentSelect, take: 100_000 }),
+    prisma.comment.findMany({ where: recentWhere, select: recentSelect, take: 100_000 }),
+  ]);
+  const trendUsers = new Set<string>();
+  [chapterReads, chapterLikes, storyLikes, favorites, comments].forEach((rows) => rows.forEach((r) => trendUsers.add(r.userId)));
+  const trustRows = trendUsers.size
+    ? await prisma.trustScore.findMany({ where: { userId: { in: Array.from(trendUsers) } }, select: { userId: true, score: true } })
+    : [];
+  const trustOf = new Map(trustRows.map((r) => [r.userId, r.score]));
+  const trendEvents: TrendEvent[] = [];
+  const pushRows = (rows: { storyId: string; userId: string; createdAt: Date }[], kind: TrendKind) => {
+    for (const r of rows) trendEvents.push({ storyId: r.storyId, userId: r.userId, kind, at: r.createdAt, trust: trustOf.get(r.userId) ?? 1 });
+  };
+  pushRows(chapterReads, 'read');
+  pushRows(chapterLikes, 'chapterLike');
+  pushRows(storyLikes, 'storyLike');
+  pushRows(favorites, 'favorite');
+  pushRows(comments, 'comment');
+  for (const e of events) {
+    if (e.type === 'read_start' && e.createdAt >= trendSince) {
+      trendEvents.push({ storyId: e.storyId, userId: e.userId, kind: 'read', at: e.createdAt, trust: e.trustAtTime ?? 1 });
+    }
+  }
+  const trendScores = computeTrendScores(
+    stories.map((s) => ({ id: s.id, authorId: s.authorId, chapterPublishedAt: s.chapters.map((c) => c.publishedAt) })),
+    trendEvents,
+  );
 
   const starters = new Map<string, Set<string>>();
   const finishers = new Map<string, Set<string>>();
@@ -1111,6 +1154,7 @@ async function aggregateStoryStats(): Promise<number> {
     const engagementScore = Math.min(1, Math.log1p(eng) / Math.log1p(50));
 
     // StoryScore : dominé par la RÉTENTION (complétion + temps réel), §5 du doc.
+    const trendScore = trendScores.get(s.id) || 0;
     const storyScore =
       0.45 * completionRate +
       0.20 * dwellNorm +
@@ -1120,8 +1164,8 @@ async function aggregateStoryStats(): Promise<number> {
     try {
       await prisma.storyStats.upsert({
         where: { storyId: s.id },
-        update: { starters: nStart, finishers: nFinish, completionRate, avgDwellSec, velocity: vel, engagementScore, storyScore, updatedAt: now },
-        create: { storyId: s.id, starters: nStart, finishers: nFinish, completionRate, avgDwellSec, velocity: vel, engagementScore, storyScore },
+        update: { starters: nStart, finishers: nFinish, completionRate, avgDwellSec, velocity: vel, engagementScore, storyScore, trendScore, updatedAt: now },
+        create: { storyId: s.id, starters: nStart, finishers: nFinish, completionRate, avgDwellSec, velocity: vel, engagementScore, storyScore, trendScore },
       });
       written++;
     } catch { /* un récit ne doit pas casser tout le batch */ }
@@ -4409,7 +4453,7 @@ export async function createServerInstance() {
       const chaptersInclude = summaryOnly
         ? { orderBy: { order: 'asc' as const }, omit: { content: true } }
         : { orderBy: { order: 'asc' as const } };
-      const stories = await prisma.story.findMany({ where: mineOnly ? { authorId: requester!.id } : where, include: { author: true, chapters: chaptersInclude, tomes: { orderBy: { order: 'asc' } }, likes: true, favorites: true }, orderBy: { createdAt: 'desc' }, take, skip: mineOnly ? undefined : pagination.skip });
+      const stories = await prisma.story.findMany({ where: mineOnly ? { authorId: requester!.id } : where, include: { author: true, chapters: chaptersInclude, tomes: { orderBy: { order: 'asc' } }, likes: true, favorites: true, stats: { select: { trendScore: true } } }, orderBy: { createdAt: 'desc' }, take, skip: mineOnly ? undefined : pagination.skip });
       const visible = stories.map((s) => filterDraftChapters(s, requester?.id, isAdmin));
       if (summaryOnly) {
         // Résumé : mots/paragraphes calculés côté serveur (cache par updatedAt),

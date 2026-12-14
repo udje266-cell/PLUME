@@ -179,6 +179,8 @@ export interface Story {
   /** Somme des « j'aime » de tous les chapitres du recit. */
   chapterLikes?: number;
   favoritesCount: number;
+  /** Tendance reelle calculee par le serveur (activite recente). 0 = hors tendance. */
+  trendScore?: number;
   favoritedBy?: string[];
   tags: string[];
   status: 'Brouillon' | 'Publié';
