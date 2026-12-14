@@ -561,7 +561,7 @@ export default function WriteView({
   // Calculating Author Aggregated metrics
   const totalViews = userStories.reduce((acc, current) => acc + current.views, 0);
   const totalReads = userStories.reduce((acc, current) => acc + current.reads, 0);
-  const totalLikes = userStories.reduce((acc, current) => acc + current.likes, 0);
+  const totalLikes = userStories.reduce((acc, current) => acc + (current.likes || 0) + (current.chapterLikes || 0), 0);
   // Chiffres FIABLES calcules par le serveur (auteur exclu) : lecteurs uniques
   // et part des lecteurs qui vont jusqu'au bout (null : pas assez de lecteurs).
   const uniqueReaders = authorStats ? authorStats.reduce((acc, st) => acc + (st.readers || 0), 0) : null;

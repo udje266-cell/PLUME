@@ -1456,7 +1456,7 @@ const user = freshViewedUser || freshCurrentUser;
   };
 
   // Total likes & views across all written stories
-  const totalLikes = writtenStories.reduce((acc, curr) => acc + curr.likes, 0);
+  const totalLikes = writtenStories.reduce((acc, curr) => acc + (curr.likes || 0) + (curr.chapterLikes || 0), 0);
   const totalViews = writtenStories.reduce((acc, curr) => acc + curr.views, 0);
   const totalReads = writtenStories.reduce((acc, curr) => acc + curr.reads, 0);
 

@@ -672,6 +672,22 @@ async function areFriends(aId: string | undefined, bId: string | undefined): Pro
   return Boolean(found);
 }
 
+// Deux personnes devenues amies : leurs demandes de message encore en attente
+// (ou declinees) n'ont plus lieu d'etre, la conversation passe en ACCEPTED.
+async function clearMessageRequestsBetween(aId: string, bId: string): Promise<string[]> {
+  if (!aId || !bId || aId === bId) return [];
+  const convs = await prisma.conversation.findMany({
+    where: {
+      requestStatus: { in: ['PENDING', 'REJECTED'] },
+      AND: [{ participants: { some: { id: aId } } }, { participants: { some: { id: bId } } }],
+    },
+    select: { id: true, _count: { select: { participants: true } } },
+  });
+  const ids = convs.filter((c) => c._count.participants === 2).map((c) => c.id);
+  if (ids.length) await prisma.conversation.updateMany({ where: { id: { in: ids } }, data: { requestStatus: 'ACCEPTED' } });
+  return ids;
+}
+
 // Contexte d'ajout de membres à un club : amis ACCEPTED, blocages (2 sens) et
 // comptes bannis parmi les ids demandés. Un admin plateforme voit tous les ids
 // demandés comme « amis » (seuls bannis/blocages restent exclus).
@@ -1269,6 +1285,9 @@ export async function createServerInstance() {
     // Messages socket bornes (signalisation d'appel, saisie...) : 200 Ko.
     maxHttpBufferSize: 200_000,
   });
+  const emitRequestsCleared = (convIds: string[], userIds: string[]) => {
+    for (const conversationId of convIds) for (const uid of userIds) io.to(`user:${uid}`).emit('conversation_request_updated', { conversationId, requestStatus: 'ACCEPTED' });
+  };
   // Anti-harcelement : au plus 5 appels lances par minute et par membre.
   const CALL_OFFER_LIMIT = 5;
   const callOffers = new Map<string, number[]>();
@@ -5677,7 +5696,12 @@ export async function createServerInstance() {
       if (conversation.participants.length === 2
           && conversation.requestStatus !== 'NONE'
           && conversation.requestStatus !== 'ACCEPTED') {
-        if (senderId === conversation.requesterId) {
+        const otherId = conversation.participants.find((p) => p.id !== senderId)?.id;
+        if (await areFriends(senderId, otherId)) {
+          // Devenus amis depuis la demande : plus aucune limite.
+          emitRequestsCleared(await clearMessageRequestsBetween(senderId, otherId as string), [senderId, otherId as string]);
+          conversation.requestStatus = 'ACCEPTED';
+        } else if (senderId === conversation.requesterId) {
           // Initiateur soumis a la limite.
           if (conversation.requestStatus === 'REJECTED') {
             return res.status(403).json({ error: 'Votre demande de message a été déclinée.', code: 'MESSAGE_REQUEST_REJECTED' });
@@ -6960,6 +6984,7 @@ export async function createServerInstance() {
       // L'autre m'avait déjà demandé : on accepte sa demande.
       if (inverse?.status === 'PENDING') {
         const accepted = await prisma.friendship.update({ where: { id: inverse.id }, data: { status: 'ACCEPTED' as any } });
+        emitRequestsCleared(await clearMessageRequestsBetween(req.user.id, receiverId).catch(() => []), [req.user.id, receiverId]);
         const acceptedNotif = await prisma.notification.create({
           data: {
             userId: receiverId,
@@ -7008,6 +7033,7 @@ export async function createServerInstance() {
         return res.status(403).json({ error: 'Action interdite' });
       }
       const friendship = await prisma.friendship.update({ where: { id: req.params.id }, data: { status: 'ACCEPTED' as any } });
+      emitRequestsCleared(await clearMessageRequestsBetween(friendship.requesterId, friendship.receiverId).catch(() => []), [friendship.requesterId, friendship.receiverId]);
       const notification = await prisma.notification.create({
         data: {
           userId: friendship.requesterId,
