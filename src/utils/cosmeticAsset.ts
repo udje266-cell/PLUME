@@ -25,9 +25,9 @@ export function isRemoteCosmetic(path: string): boolean {
  * cache, donc une nouvelle version change d'adresse pour s'afficher tout de suite.
  */
 export const COSMETIC_VERSIONS: Record<string, number> = {
-  frame_anansi: 2,
-  frame_machine: 2,
-  frame_courrier: 2,
+  frame_anansi: 3,
+  frame_machine: 3,
+  frame_courrier: 3,
 };
 
 function versioned(path: string): string {

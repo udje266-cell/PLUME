@@ -20,8 +20,8 @@ describe('cosmeticSrc', () => {
     expect(cosmeticSrc('/cosmetics/frames/frame_kitsune.webp', true, base)).toBe('/cosmetics/frames/frame_kitsune.webp');
   });
   it('adds the version to redrawn frames so the 7-day cache does not hide them', () => {
-    expect(cosmeticSrc('/cosmetics/frames/frame_anansi.webp', false, '')).toBe('/cosmetics/frames/frame_anansi.webp?v=2');
-    expect(cosmeticSrc('/cosmetics/frames/frame_machine.webp', true, 'https://x.test')).toBe('https://x.test/cosmetics/frames/frame_machine.webp?v=2');
+    expect(cosmeticSrc('/cosmetics/frames/frame_anansi.webp', false, '')).toBe('/cosmetics/frames/frame_anansi.webp?v=3');
+    expect(cosmeticSrc('/cosmetics/frames/frame_machine.webp', true, 'https://x.test')).toBe('https://x.test/cosmetics/frames/frame_machine.webp?v=3');
     expect(cosmeticSrc('/cosmetics/frames/frame_fenrir.webp', false, '')).toBe('/cosmetics/frames/frame_fenrir.webp');
   });
 });
