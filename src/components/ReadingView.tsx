@@ -974,15 +974,23 @@ export default function ReadingView({
   // Fleche « revenir en haut » : visible des qu'on a defile plus d'un ecran.
   const [showScrollTop, setShowScrollTop] = useState(false);
   useEffect(() => {
-    const scroller = getScrollParent(readerRootRef.current);
-    const target: HTMLElement | Window = scroller || window;
-    const onScroll = () => {
+    // Le conteneur qui defile n'est connu qu'une fois le chapitre affiche : on
+    // ecoute donc TOUS les defilements (phase de capture) et on relit la
+    // position a chaque fois, au lieu de figer le conteneur au montage.
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const scroller = getScrollParent(readerRootRef.current);
       const y = scroller ? scroller.scrollTop : window.scrollY;
-      setShowScrollTop(y > window.innerHeight);
+      setShowScrollTop(y > window.innerHeight * 0.8);
     };
-    onScroll();
-    target.addEventListener('scroll', onScroll, { passive: true });
-    return () => target.removeEventListener('scroll', onScroll);
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    measure();
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => {
+      document.removeEventListener('scroll', onScroll, { capture: true });
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, [activeChapterIndex, story.id]);
   const scrollReaderToTop = () => {
     const el = getScrollParent(readerRootRef.current);
@@ -3333,19 +3341,18 @@ export default function ReadingView({
             </div>
           )}
 
-          {/* Fin du livre : sortir directement, sans remonter tout en haut. */}
-          {activeChapterIndex === story.chapters.length - 1 && (
-            <div className="mt-6 pb-4 flex justify-center">
-              <button
-                id="end-of-book-exit"
-                onClick={onBack}
-                className="min-h-[48px] px-6 inline-flex items-center gap-2 rounded-full bg-[#241A14] dark:bg-[#F1E8DA] text-[#FBF7EF] dark:text-[#241A14] text-[14px] font-extrabold transition hover:brightness-110"
-              >
-                <ArrowLeft className="rtl:rotate-180 w-4 h-4" />
-                <span>{t('end.exitBook')}</span>
-              </button>
-            </div>
-          )}
+          {/* Bas de chaque chapitre : sortir du livre sans remonter tout en haut. */}
+          <div className="mt-6 pb-4 flex justify-center">
+            <button
+              id="end-of-book-exit"
+              onClick={onBack}
+              className="min-h-[48px] px-6 inline-flex items-center gap-2 rounded-full bg-[#241A14] dark:bg-[#F1E8DA] text-[#FBF7EF] dark:text-[#241A14] text-[14px] font-extrabold transition hover:brightness-110"
+            >
+              <ArrowLeft className="rtl:rotate-180 w-4 h-4" />
+              <span>{t('end.exitBook')}</span>
+            </button>
+          </div>
+
 
         </main>
 
