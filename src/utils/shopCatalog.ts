@@ -24,6 +24,8 @@ export interface ShopItem {
   granted?: boolean;
   /** Pack : articles inclus. */
   contents?: string[];
+  /** Retire de la vente : ceux qui l'ont le gardent et peuvent toujours l'equiper. */
+  retired?: boolean;
 }
 
 // Catalogue vide : les articles seront refaits plus tard (les anciens sont
@@ -38,10 +40,22 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'name_merchant', category: 'nameColor', price: 0, granted: true },
   { id: 'theme_merchant', category: 'readerTheme', price: 0, granted: true },
   { id: 'card_merchant', category: 'messageCard', price: 0, granted: true },
+  // Collection d'or : Kitsune
+  { id: 'frame_kitsune', category: 'frame', price: 6750, exclusive: true },
+  { id: 'banner_kitsune', category: 'banner', price: 4500, exclusive: true },
+  { id: 'name_kitsune', category: 'nameColor', price: 3750, exclusive: true },
+  { id: 'card_kitsune', category: 'messageCard', price: 4500, exclusive: true },
+  { id: 'pack_kitsune', category: 'pack', price: 18700, exclusive: true, contents: ['frame_kitsune', 'banner_kitsune', 'name_kitsune', 'card_kitsune'] },
+  // Collection d'or : Griffon
+  { id: 'frame_griffon', category: 'frame', price: 6750, exclusive: true },
+  { id: 'banner_griffon', category: 'banner', price: 4500, exclusive: true },
+  { id: 'name_griffon', category: 'nameColor', price: 3750, exclusive: true },
+  { id: 'card_griffon', category: 'messageCard', price: 4500, exclusive: true },
+  { id: 'pack_griffon', category: 'pack', price: 18700, exclusive: true, contents: ['frame_griffon', 'banner_griffon', 'name_griffon', 'card_griffon'] },
   // Themes de liseuse
   { id: 'theme_parchment', category: 'readerTheme', price: 2500 },
   { id: 'theme_starry', category: 'readerTheme', price: 2500 },
-  { id: 'theme_washi', category: 'readerTheme', price: 3750, exclusive: true },
+  { id: 'theme_washi', category: 'readerTheme', price: 3750, exclusive: true, retired: true },
   // Chaque pack contient aussi sa carte de message : decor pose derriere le
   // nom du membre, tel que les AUTRES le voient (liste des discussions).
   // 1. Encre & Plume
@@ -99,35 +113,35 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'card_abysses', category: 'messageCard', price: 3750 },
   { id: 'pack_abysses', category: 'pack', price: 15400, contents: ['frame_abysses', 'banner_abysses', 'name_abysses', 'card_abysses'] },
   // Collection d'or : Grimoire royal
-  { id: 'frame_grimoire', category: 'frame', price: 6750, exclusive: true },
-  { id: 'banner_grimoire', category: 'banner', price: 4500, exclusive: true },
-  { id: 'name_grimoire', category: 'nameColor', price: 3750, exclusive: true },
-  { id: 'card_grimoire', category: 'messageCard', price: 4500, exclusive: true },
-  { id: 'pack_grimoire', category: 'pack', price: 18700, exclusive: true, contents: ['frame_grimoire', 'banner_grimoire', 'name_grimoire', 'card_grimoire'] },
+  { id: 'frame_grimoire', category: 'frame', price: 6750, exclusive: true, retired: true },
+  { id: 'banner_grimoire', category: 'banner', price: 4500, exclusive: true, retired: true },
+  { id: 'name_grimoire', category: 'nameColor', price: 3750, exclusive: true, retired: true },
+  { id: 'card_grimoire', category: 'messageCard', price: 4500, exclusive: true, retired: true },
+  { id: 'pack_grimoire', category: 'pack', price: 18700, exclusive: true, retired: true, contents: ['frame_grimoire', 'banner_grimoire', 'name_grimoire', 'card_grimoire'] },
   // Collection d'or : Phenix de Plume
-  { id: 'frame_phoenix', category: 'frame', price: 6750, exclusive: true },
-  { id: 'banner_phoenix', category: 'banner', price: 4500, exclusive: true },
-  { id: 'name_phoenix', category: 'nameColor', price: 3750, exclusive: true },
-  { id: 'card_phoenix', category: 'messageCard', price: 4500, exclusive: true },
-  { id: 'pack_phoenix', category: 'pack', price: 18700, exclusive: true, contents: ['frame_phoenix', 'banner_phoenix', 'name_phoenix', 'card_phoenix'] },
+  { id: 'frame_phoenix', category: 'frame', price: 6750, exclusive: true, retired: true },
+  { id: 'banner_phoenix', category: 'banner', price: 4500, exclusive: true, retired: true },
+  { id: 'name_phoenix', category: 'nameColor', price: 3750, exclusive: true, retired: true },
+  { id: 'card_phoenix', category: 'messageCard', price: 4500, exclusive: true, retired: true },
+  { id: 'pack_phoenix', category: 'pack', price: 18700, exclusive: true, retired: true, contents: ['frame_phoenix', 'banner_phoenix', 'name_phoenix', 'card_phoenix'] },
   // Collection d'or : Bibliotheque celeste
-  { id: 'frame_celestial', category: 'frame', price: 6750, exclusive: true },
-  { id: 'banner_celestial', category: 'banner', price: 4500, exclusive: true },
-  { id: 'name_celestial', category: 'nameColor', price: 3750, exclusive: true },
-  { id: 'card_celestial', category: 'messageCard', price: 4500, exclusive: true },
-  { id: 'pack_celestial', category: 'pack', price: 18700, exclusive: true, contents: ['frame_celestial', 'banner_celestial', 'name_celestial', 'card_celestial'] },
+  { id: 'frame_celestial', category: 'frame', price: 6750, exclusive: true, retired: true },
+  { id: 'banner_celestial', category: 'banner', price: 4500, exclusive: true, retired: true },
+  { id: 'name_celestial', category: 'nameColor', price: 3750, exclusive: true, retired: true },
+  { id: 'card_celestial', category: 'messageCard', price: 4500, exclusive: true, retired: true },
+  { id: 'pack_celestial', category: 'pack', price: 18700, exclusive: true, retired: true, contents: ['frame_celestial', 'banner_celestial', 'name_celestial', 'card_celestial'] },
   // Collection d'or : Rosace de verre
-  { id: 'frame_rosace', category: 'frame', price: 6750, exclusive: true },
-  { id: 'banner_rosace', category: 'banner', price: 4500, exclusive: true },
-  { id: 'name_rosace', category: 'nameColor', price: 3750, exclusive: true },
-  { id: 'card_rosace', category: 'messageCard', price: 4500, exclusive: true },
-  { id: 'pack_rosace', category: 'pack', price: 18700, exclusive: true, contents: ['frame_rosace', 'banner_rosace', 'name_rosace', 'card_rosace'] },
+  { id: 'frame_rosace', category: 'frame', price: 6750, exclusive: true, retired: true },
+  { id: 'banner_rosace', category: 'banner', price: 4500, exclusive: true, retired: true },
+  { id: 'name_rosace', category: 'nameColor', price: 3750, exclusive: true, retired: true },
+  { id: 'card_rosace', category: 'messageCard', price: 4500, exclusive: true, retired: true },
+  { id: 'pack_rosace', category: 'pack', price: 18700, exclusive: true, retired: true, contents: ['frame_rosace', 'banner_rosace', 'name_rosace', 'card_rosace'] },
   // Collection d'or : Couronne des Auteurs
-  { id: 'frame_crown', category: 'frame', price: 6750, exclusive: true },
-  { id: 'banner_crown', category: 'banner', price: 4500, exclusive: true },
-  { id: 'name_crown', category: 'nameColor', price: 3750, exclusive: true },
-  { id: 'card_crown', category: 'messageCard', price: 4500, exclusive: true },
-  { id: 'pack_crown', category: 'pack', price: 18700, exclusive: true, contents: ['frame_crown', 'banner_crown', 'name_crown', 'card_crown'] },
+  { id: 'frame_crown', category: 'frame', price: 6750, exclusive: true, retired: true },
+  { id: 'banner_crown', category: 'banner', price: 4500, exclusive: true, retired: true },
+  { id: 'name_crown', category: 'nameColor', price: 3750, exclusive: true, retired: true },
+  { id: 'card_crown', category: 'messageCard', price: 4500, exclusive: true, retired: true },
+  { id: 'pack_crown', category: 'pack', price: 18700, exclusive: true, retired: true, contents: ['frame_crown', 'banner_crown', 'name_crown', 'card_crown'] },
 ];
 
 export const SHOP_ITEM_BY_ID = new Map(SHOP_ITEMS.map((i) => [i.id, i]));
@@ -185,6 +199,6 @@ export function weekEndsAt(now: number = Date.now()): number {
 
 /** L'article est-il en vente maintenant ? */
 export function isOnSale(item: ShopItem, now: number = Date.now()): boolean {
-  if (item.granted) return false;
+  if (item.granted || item.retired) return false;
   return item.rotation === undefined || item.rotation === featuredRotation(now);
 }

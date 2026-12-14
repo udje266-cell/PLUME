@@ -7,7 +7,7 @@ describe('boutique', () => {
     const now = Date.UTC(2026, 11, 10);
     const rot = featuredRotation(now);
     for (const item of SHOP_ITEMS) {
-      if (item.granted) expect(isOnSale(item, now)).toBe(false);
+      if (item.granted || item.retired) expect(isOnSale(item, now)).toBe(false);
       else if (item.rotation === undefined) expect(isOnSale(item, now)).toBe(true);
       else expect(isOnSale(item, now)).toBe(item.rotation === rot);
     }

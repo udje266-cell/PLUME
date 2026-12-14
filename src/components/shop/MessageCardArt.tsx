@@ -173,6 +173,30 @@ export const MESSAGE_CARD_FX: Record<string, CardFx> = {
   },
   // Abysses : les algues ondulent, les rayons de lumiere respirent, un reflet
   // file sur la surface, des bulles montent.
+  card_kitsune: {
+    origin: [80, 50],
+    glow: { at: [76, 24], size: 22, color: 'rgba(110,180,255,.45)' },
+    particles: [
+      { kind: 'petal', n: 6, area: [62, 98, 0, 60], color: '#F5D0FE', size: [5, 8], dur: 7 },
+    ],
+    sprites: [
+    { src: 'card_kitsune/tails', box: [59.853, -4.144, 41.529, 108.287], anim: 'swing', pivot: [75.39, 93.11], mask: true, dur: 4.6, delay: 0, amp: 1.6 },
+    { src: 'card_kitsune/fire0', box: [71.593, 10.359, 8.287, 24.862], anim: 'twinkle', dur: 1.9, delay: 0, amp: 14 },
+    { src: 'card_kitsune/fire1', box: [64.227, 63.536, 8.748, 26.243], anim: 'twinkle', dur: 2.4, delay: -1.1, amp: 14 },
+    ],
+  },
+  card_griffon: {
+    origin: [80, 55],
+    glow: { at: [78, 45], size: 30, color: 'rgba(255,220,140,.4)' },
+    particles: [
+      { kind: 'twinkle', n: 6, area: [60, 98, 5, 70], color: '#FDE68A', size: [3, 5], dur: 4 },
+    ],
+    sprites: [
+    { src: 'card_griffon/clouds', box: [50.645, 71.823, 50.737, 28.177], anim: 'drift', dur: 8, delay: 0, amp: 1.0 },
+    { src: 'card_griffon/body', box: [65.378, 20.718, 29.466, 70.442], anim: 'pulse', pivot: [48.44, 90.2], mask: true, dur: 4.2, delay: 0, amp: 1.6 },
+    { src: 'card_griffon/wing', box: [75.967, 0.0, 24.954, 77.348], anim: 'swing', pivot: [27.68, 58.93], mask: true, dur: 4.2, delay: -1.05, amp: 1.2 },
+    ],
+  },
   card_abysses: {
     origin: [76, 55],
     glow: { at: [48, 6], size: 30, color: 'rgba(150,240,235,.4)' },

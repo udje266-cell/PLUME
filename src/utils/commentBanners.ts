@@ -46,6 +46,8 @@ export const COMMENT_BANNERS: CommentBannerDef[] = [
   { id: 'banner_celestial', unlock: 'shop' },
   { id: 'banner_rosace', unlock: 'shop' },
   { id: 'banner_crown', unlock: 'shop' },
+  { id: 'banner_kitsune', unlock: 'shop' },
+  { id: 'banner_griffon', unlock: 'shop' },
   { id: 'banner_library', unlock: 'shop' },
   { id: 'banner_dragon', unlock: 'shop' },
   { id: 'banner_cat', unlock: 'shop' },
@@ -113,16 +115,16 @@ export function takeNewBanners(
 /** Bannieres ILLUSTREES (image 4:1 en en-tete du commentaire, public/cosmetics/banners). */
 /** Bannieres sur papier clair : trait qui s'ecrit en tete, texte a l'encre. */
 /** Bannieres de nuit : ciel plein cadre, etoiles qui scintillent, etoile filante. */
-export const NIGHT_BANNERS = new Set(['banner_merchant', 'banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown', 'banner_rouages', 'banner_givre', 'banner_automne', 'banner_abysses']);
+export const NIGHT_BANNERS = new Set(['banner_merchant', 'banner_moon', 'banner_candle', 'banner_grimoire', 'banner_phoenix', 'banner_celestial', 'banner_rosace', 'banner_crown', 'banner_rouages', 'banner_givre', 'banner_automne', 'banner_abysses', 'banner_kitsune', 'banner_griffon']);
 /** Couleur du bas de l'image (prolonge le decor sous le texte). */
 export const NIGHT_BANNER_BOTTOM: Record<string, string> = {
   banner_merchant: '#10011C', banner_moon: '#5800D2', banner_candle: '#2F0F04',
-  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD', banner_abysses: '#002026', banner_automne: '#44070F', banner_givre: '#021940', banner_rouages: '#2E150C',
+  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD', banner_kitsune: '#2C3E8B', banner_griffon: '#8E9BC8', banner_abysses: '#002026', banner_automne: '#44070F', banner_givre: '#021940', banner_rouages: '#2E150C',
 };
 /** Bannieres plein cadre CLAIRES : texte a l'encre sombre. */
 /** Fond propre (sans le personnage, qui est anime a part). */
 export const NIGHT_BANNER_SKY: Record<string, string> = { banner_phoenix: '/cosmetics/banners/banner_phoenix_sky.webp' };
-export const LIGHT_FULL_BANNERS = new Set(['banner_crown']);
+export const LIGHT_FULL_BANNERS = new Set(['banner_crown', 'banner_griffon']);
 /**
  * Effets poses sur les bannieres de la Collection d'or (positions en % de
  * l'image 3:1) : etincelles, halos, braises, rayons, reflet qui balaie.
@@ -185,6 +187,40 @@ export const RICH_BANNER_FX: Record<string, RichBannerFx> = {
   ] },
   // Abysses : la surface ondule, les rayons respirent, un banc de poissons
   // traverse, des bulles montent, les algues se balancent.
+  banner_kitsune: { shoot: true, sparks: [[6, 9], [22, 6], [31, 17], [44, 8], [15, 30], [52, 26]], sprites: [
+    { src: 'banner_kitsune/moon', box: [54.558, 0.0, 29.006, 83.564], anim: 'glow', dur: 5.5, delay: 0 },
+    { src: 'banner_kitsune/tails', box: [75.967, 0.0, 24.033, 77.348], anim: 'swing', pivot: [13.41, 80.36], dur: 4.2, delay: 0, amp: 2.2 },
+    { src: 'banner_kitsune/fire0', box: [2.348, 44.061, 7.551, 22.652], anim: 'bob', dur: 3.2, delay: -0.0, amp: 12 },
+    { src: 'banner_kitsune/fire1', box: [48.389, 35.912, 7.919, 23.757], anim: 'bob', dur: 3.6, delay: -1.2, amp: -14 },
+    { src: 'banner_kitsune/fire2', box: [29.328, 53.039, 9.761, 29.282], anim: 'bob', dur: 4.0, delay: -2.1, amp: 12 },
+    { src: 'banner_kitsune/fire3', box: [39.917, 54.834, 6.814, 20.442], anim: 'bob', dur: 3.2, delay: -3.0, amp: -14 },
+    { src: 'banner_kitsune/fire4', box: [12.247, 66.851, 5.893, 17.68], anim: 'bob', dur: 3.6, delay: -0.6, amp: 12 },
+    { src: 'banner_kitsune/star0', box: [1.381, 42.127, 1.105, 3.315], anim: 'twinkle', dur: 2.4, delay: 0.0, amp: 60 },
+    { src: 'banner_kitsune/star1', box: [48.389, 43.094, 1.105, 3.315], anim: 'twinkle', dur: 2.9, delay: -0.7, amp: 60 },
+    { src: 'banner_kitsune/star2', box: [10.083, 2.348, 1.105, 3.315], anim: 'twinkle', dur: 3.4, delay: -1.4, amp: 60 },
+    { src: 'banner_kitsune/star3', box: [54.052, 39.365, 1.105, 3.315], anim: 'twinkle', dur: 3.9, delay: -2.1, amp: 60 },
+    { src: 'banner_kitsune/star4', box: [11.556, 19.751, 1.105, 3.315], anim: 'twinkle', dur: 2.4, delay: -2.8, amp: 60 },
+    { src: 'banner_kitsune/star5', box: [36.971, 20.304, 1.105, 3.315], anim: 'twinkle', dur: 2.9, delay: -3.5, amp: 60 },
+    { src: 'banner_kitsune/star6', box: [48.02, 43.508, 1.105, 3.315], anim: 'twinkle', dur: 3.4, delay: -4.2, amp: 60 },
+    { src: 'banner_kitsune/star7', box: [38.214, 18.232, 1.105, 3.315], anim: 'twinkle', dur: 3.9, delay: -4.9, amp: 60 },
+    { src: 'banner_kitsune/star8', box: [55.11, -1.105, 1.105, 3.315], anim: 'twinkle', dur: 2.4, delay: -5.6, amp: 60 },
+    { src: 'banner_kitsune/petal0', box: [90.562, 16.575, 1.197, 2.762], anim: 'fall', dur: 6, delay: 0, amp: 1400 },
+    { src: 'banner_kitsune/petal1', box: [95.028, 8.287, 1.473, 3.453], anim: 'fall', dur: 7, delay: -1.6, amp: 1600 },
+    { src: 'banner_kitsune/petal2', box: [84.761, 5.525, 1.75, 4.144], anim: 'fall', dur: 8, delay: -3.1, amp: 1800 },
+    { src: 'banner_kitsune/petal3', box: [97.928, 24.862, 1.197, 2.762], anim: 'fall', dur: 6, delay: -0.8, amp: 1400 },
+    { src: 'banner_kitsune/petal4', box: [77.532, 4.144, 1.473, 3.453], anim: 'fall', dur: 7, delay: -2.4, amp: 1600 },
+    { src: 'banner_kitsune/petal5', box: [92.587, 27.624, 1.75, 4.144], anim: 'fall', dur: 8, delay: -4.0, amp: 1800 },
+    { src: 'banner_kitsune/petal6', box: [73.987, 8.287, 1.197, 2.762], anim: 'fall', dur: 6, delay: -5.1, amp: 1400 },
+  ] },
+  banner_griffon: { sprites: [
+    { src: 'banner_griffon/cloudsR', box: [80.571, 59.392, 20.81, 40.608], anim: 'drift', dur: 9, delay: -3, amp: 1.2 },
+    { src: 'banner_griffon/cloudsL', box: [-1.381, 59.392, 37.753, 40.608], anim: 'drift', dur: 9, delay: 0, amp: 1.2 },
+    { src: 'banner_griffon/sun', box: [50.414, 24.171, 26.703, 75.829], anim: 'glow', dur: 5, delay: 0 },
+    { src: 'banner_griffon/wingL', box: [34.53, 0.0, 38.904, 61.464], anim: 'flap', pivot: [93.49, 56.18], dur: 2.6, delay: 0, amp: 4.0 },
+    { src: 'banner_griffon/wingR', box: [76.427, 0.0, 25.414, 55.939], anim: 'flap', pivot: [9.96, 58.02], dur: 2.6, delay: 0, amp: -4.0 },
+    { src: 'banner_griffon/shine', box: [35.912, 0.0, 64.088, 55.249], anim: 'sweep', mask: true, dur: 5, shine: 'gold' },
+    { src: 'banner_griffon/body', box: [66.298, 8.287, 15.654, 74.586], anim: 'none' },
+  ] },
   banner_abysses: { sprites: [
     { src: 'banner_abysses/surface', box: [-1.98, 0.0, 103.959, 25.414], anim: 'drift', mask: true, dur: 6, delay: 0, amp: 0.7 },
     { src: 'banner_abysses/glint', box: [0.0, 0.0, 100.0, 23.895], anim: 'sweep', mask: true, dur: 4.5, shine: 'aqua' },

@@ -808,3 +808,26 @@ html, body { touch-action: manipulation; }
 .plume-banner-paper .plume-name-abysses { background-image: linear-gradient(100deg, #1B3B6F 0%, #3FC1C9 50%, #0E6E8C 100%) !important; }
 @media (prefers-reduced-motion: reduce) { .plume-name-abysses { animation: none; } }
 .plume-mcard-abysses { --mcard-bg: linear-gradient(90deg, rgba(14,110,140,.05) 0%, rgba(63,193,201,.12) 40%, rgba(15,35,70,.38) 100%); }
+
+/* ===== Collection d'or : Kitsune et Griffon ===== */
+.plume-name-kitsune, .plume-name-griffon { -webkit-background-clip: text; background-clip: text; color: transparent !important; background-size: 240% 100%; animation: plume-name-moon 5s ease-in-out infinite; }
+.plume-name-kitsune { font-family: 'Fraunces', Georgia, serif !important; font-style: italic; font-weight: 700; background-image: linear-gradient(100deg, #2F6FB8 0%, #8E6BD6 50%, #3C82C9 100%); filter: drop-shadow(0 0 3px rgba(90, 169, 230, .35)); }
+.dark .plume-name-kitsune, .plume-banner-content .plume-name-kitsune { background-image: linear-gradient(100deg, #5AA9E6 0%, #E0C3FC 50%, #8FC6F0 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-name-griffon { font-family: 'Cinzel Decorative', Georgia, serif !important; font-weight: 700; font-size: .95em; background-image: linear-gradient(100deg, #8A5B07 0%, #C9A227 50%, #8A5B07 100%); filter: drop-shadow(0 0 2px rgba(201, 162, 39, .35)); }
+.dark .plume-name-griffon { background-image: linear-gradient(100deg, #C9A227 0%, #F7E7A1 50%, #D9B44A 100%) !important; color: transparent !important; }
+.plume-banner-content .plume-name-kitsune, .plume-banner-content .plume-name-griffon, .plume-banner-paper .plume-name-kitsune, .plume-banner-paper .plume-name-griffon { color: transparent !important; text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .plume-name-kitsune, .plume-name-griffon { animation: none; } }
+.plume-mcard-kitsune { --mcard-bg: linear-gradient(90deg, rgba(90,169,230,.05) 0%, rgba(150,120,230,.12) 40%, rgba(20,24,80,.38) 100%); }
+.plume-mcard-griffon { --mcard-bg: linear-gradient(90deg, rgba(201,162,39,.05) 0%, rgba(247,231,161,.12) 40%, rgba(60,110,190,.32) 100%); }
+/* Nouveaux mouvements des calques : orbite, tourbillon, tete qui se leve, battement d'ailes, eclair */
+.plume-sx-circle { animation-name: plume-sx-circle; animation-timing-function: linear; }
+@keyframes plume-sx-circle { from { transform: rotate(0deg) translateX(calc(var(--sx-amp) * 1%)) rotate(0deg); } to { transform: rotate(360deg) translateX(calc(var(--sx-amp) * 1%)) rotate(-360deg); } }
+.plume-sx-whirl { animation-name: plume-sx-whirl; animation-timing-function: linear; }
+@keyframes plume-sx-whirl { from { transform: rotate(0deg) translateX(calc(var(--sx-amp) * 1%)) rotate(0deg); } to { transform: rotate(360deg) translateX(calc(var(--sx-amp) * 1%)) rotate(360deg); } }
+.plume-sx-peek { animation-name: plume-sx-peek; animation-timing-function: ease-in-out; }
+@keyframes plume-sx-peek { 0%, 52% { transform: rotate(0deg); } 62% { transform: rotate(calc(var(--sx-amp) * 1deg)); } 66% { transform: rotate(calc(var(--sx-amp) * .8deg)); } 70% { transform: rotate(calc(var(--sx-amp) * 1deg)); } 74% { transform: rotate(calc(var(--sx-amp) * .8deg)); } 78% { transform: rotate(calc(var(--sx-amp) * 1deg)); } 92%, 100% { transform: rotate(0deg); } }
+.plume-sx-flap { animation-name: plume-sx-flap; animation-timing-function: ease-in-out; }
+@keyframes plume-sx-flap { 0%, 100% { transform: rotate(0deg); } 35% { transform: rotate(calc(var(--sx-amp) * 1deg)); } 60% { transform: rotate(calc(var(--sx-amp) * -.45deg)); } }
+.plume-sx-flash { opacity: 0; animation-name: plume-sx-flash; animation-timing-function: ease-out; }
+@keyframes plume-sx-flash { 0% { opacity: 0; transform: scale(.3) rotate(0deg); } 5% { opacity: 1; transform: scale(1) rotate(45deg); } 14%, 100% { opacity: 0; transform: scale(.3) rotate(90deg); } }
+@media (prefers-reduced-motion: reduce) { .plume-sx-flash { display: none; } }
