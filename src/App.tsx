@@ -14,6 +14,7 @@ import SiteFooter from './components/SiteFooter';
 import WelcomeBirthdateModal from './components/WelcomeBirthdateModal';
 import LateralMenu from './components/LateralMenu';
 import { installStoryLongPress } from './utils/detailIntent';
+import { mergeStoriesKeepingContent, hasStoryContent } from './utils/storyContent';
 import { ReportSheet, ModerationNotice, AnnouncementBanner } from './components/moderation/MemberModeration';
 // Écrans lourds chargés À LA DEMANDE (morceaux séparés, embarqués dans l'APK) :
 // l'accueil démarre sans attendre le lecteur, l'éditeur, la messagerie… Les
@@ -227,6 +228,29 @@ export default function App() {
   const { handleAddComment, handleLikeComment, handleAddReply, handleDeleteComment } = useCommentActions({ selectedStoryForReading, currentUser, setComments, isAuthenticated, createLocalNotification, t, handleUpdateAndVerifyUserStats, comments });
 
   const { refreshCurrentUser, handleGlobalRefresh } = useRefreshPlan({ setCurrentUser, setAllUsers, setStories, refreshUsersData, fetchConversationsList, fetchGroups, loadStoriesSummary, loadMyStoriesFull, loadComments, currentUser, hydrateAccountData, lastRefreshRef, isAuthenticated, refreshUserRef, initLoadedLoggedInRef, activeTab, isAuthenticatedRef });
+  // Fiche d'œuvre : toujours la version la plus récente du récit (sinon une
+  // fiche ouverte avant la fin du chargement gardait l'ancienne liste de
+  // chapitres), et on recharge les récits à l'ouverture s'ils datent un peu.
+  const detailStory = selectedStoryForDetail ? (stories.find((s) => s.id === selectedStoryForDetail.id) ?? selectedStoryForDetail) : null;
+  useEffect(() => {
+    if (!selectedStoryForDetail) return;
+    const last = lastRefreshRef.current?.stories || 0;
+    if (Date.now() - last < 60_000) return;
+    lastRefreshRef.current = { ...lastRefreshRef.current, stories: Date.now() };
+    loadStoriesSummary().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedStoryForDetail?.id]);
+  // Lecteur ouvert : un chapitre publié entre-temps apparaît dans le sommaire.
+  useEffect(() => {
+    if (!selectedStoryForReading) return;
+    const fresh = stories.find((s) => s.id === selectedStoryForReading.id);
+    if (!fresh) return;
+    const known = new Set((selectedStoryForReading.chapters || []).map((c) => c.id));
+    if (!(fresh.chapters || []).some((c) => !known.has(c.id))) return;
+    // Texte complet déjà là : on le prend ; sinon le texte manquant est rechargé.
+    setSelectedStoryForReading((cur) => (cur && cur.id === fresh.id ? (hasStoryContent(fresh) ? fresh : mergeStoriesKeepingContent([cur], [{ ...fresh, contentLoaded: false }])[0]) : cur));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stories]);
 
   const { fetchOrThrow, reportAuthorWriteFailure, handleCreateStory, handleUpdateStory, handleAddChapter, handleUpdateChapter, handleDeleteChapter, handleCreateTome, handleImportChapters, handleRenameTome, handleDeleteTome } = useAuthorActions({ t, handleUpdateAndVerifyUserStats, currentUser, setStories, refreshCurrentUser, stories, selectedStoryForReading, setSelectedStoryForReading });
 
@@ -450,11 +474,11 @@ export default function App() {
                   onToggleReadLater={handleToggleReadLater}
                   onViewProfile={handleViewUserProfile}
                 />
-              ) : selectedStoryForDetail ? (
+              ) : detailStory ? (
                 /* FICHE D'ŒUVRE : synopsis + sommaire, avant d'entrer dans le texte. */
                 <StoryDetailView
-                  key={selectedStoryForDetail.id}
-                  story={selectedStoryForDetail}
+                  key={detailStory.id}
+                  story={detailStory}
                   currentUser={currentUser!}
                   onBack={() => setSelectedStoryForDetail(null)}
                   onViewProfile={handleViewUserProfile}

@@ -87,7 +87,8 @@ export default function StoryDetailView({
   const groups = useTomes
     ? [
         ...tomes.map((tome) => ({ key: tome.id, title: tome.title, items: chapters.filter((c) => c.tomeId === tome.id) })),
-        { key: '__none__', title: t('noTome'), items: chapters.filter((c) => !c.tomeId) },
+        // Hors tome, ou tome inconnu de cette copie du récit : jamais de chapitre caché.
+        { key: '__none__', title: t('noTome'), items: chapters.filter((c) => !c.tomeId || !tomes.some((tome) => tome.id === c.tomeId)) },
       ].filter((g) => g.items.length > 0)
     : [{ key: '__all__', title: '', items: chapters }];
 
