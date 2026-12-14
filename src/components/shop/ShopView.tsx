@@ -29,6 +29,7 @@ export { PlumeCoin } from './PlumeCoin';
 
 export { SHOP_OPEN_EVENT as SHOP_EVENT } from '../../utils/shopSecret';
 import { SHOP_OPEN_EVENT as SHOP_EVENT } from '../../utils/shopSecret';
+import { cosmeticSrc } from '../../utils/cosmeticAsset';
 
 const fmt = (n: number) => n.toLocaleString(i18n.language);
 
@@ -77,7 +78,7 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
     case 'frame': return avatar(item.id);
     case 'banner':
       if (NIGHT_BANNERS.has(item.id)) return (
-        <div className="absolute inset-0 isolate overflow-hidden" style={{ backgroundColor: NIGHT_BANNER_BOTTOM[item.id], backgroundImage: NIGHT_BANNER_SKY[item.id] ? `url(${NIGHT_BANNER_SKY[item.id]})` : RICH_BANNER_FX[item.id]?.parts ? 'none' : `url(/cosmetics/banners/${item.id}.webp)`, backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: 'top center' }}>
+        <div className="absolute inset-0 isolate overflow-hidden" style={{ backgroundColor: NIGHT_BANNER_BOTTOM[item.id], backgroundImage: NIGHT_BANNER_SKY[item.id] ? `url(${NIGHT_BANNER_SKY[item.id]})` : RICH_BANNER_FX[item.id]?.parts ? 'none' : `url(${cosmeticSrc(`/cosmetics/banners/${item.id}.webp`)})`, backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: 'top center' }}>
           <NightSky id={item.id} />
         </div>
       );
@@ -86,7 +87,7 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
           <PaperHeader id={item.id} />
         </div>
       );
-      if (IMAGE_BANNERS.has(item.id)) return <img src={`/cosmetics/banners/${item.id}.webp`} alt="" className="absolute inset-0 w-full h-full object-cover plume-banner-img" />;
+      if (IMAGE_BANNERS.has(item.id)) return <img src={cosmeticSrc(`/cosmetics/banners/${item.id}.webp`)} alt="" className="absolute inset-0 w-full h-full object-cover plume-banner-img" />;
       return <div className="absolute inset-0 isolate overflow-hidden"><BannerArt id={item.id} /></div>;
     case 'nameColor':
       return <span className={`font-serif font-extrabold ${large ? 'text-4xl' : 'text-2xl'} ${NAME_COLOR_CLASS[item.id]}`}>{previewName()}</span>;

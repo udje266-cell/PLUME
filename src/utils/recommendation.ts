@@ -174,7 +174,7 @@ export function qualityScore(story: Story, globalMean: number, smoothing: number
  * ce qui fait tourner le contenu diffusé. Valeur brute (non bornée).
  */
 export function hotScore(story: Story, now: number, gravity: number): number {
-  const engagement = (story.reads || 0) + 3 * (story.likes || 0) + 5 * (story.favoritesCount || 0);
+  const engagement = (story.reads || 0) + 3 * ((story.likes || 0) + (story.chapterLikes || 0)) + 5 * (story.favoritesCount || 0);
   const ageHours = Math.max(0, (now - new Date(story.publishDate).getTime()) / HOUR_MS);
   return engagement / Math.pow(ageHours + 2, gravity);
 }
@@ -188,7 +188,8 @@ export function hotScore(story: Story, now: number, gravity: number): number {
  */
 export function fallbackTrendScore(story: Story, now: number): number {
   const ageDays = Math.max(0, (now - new Date(story.publishDate).getTime()) / (24 * HOUR_MS)) || 0;
-  const engagement = (story.reads || 0) + 3 * (story.likes || 0) + 5 * (story.favoritesCount || 0);
+  // J'aime de recit ET de chapitre : les deux comptent autant.
+  const engagement = (story.reads || 0) + 3 * ((story.likes || 0) + (story.chapterLikes || 0)) + 5 * (story.favoritesCount || 0);
   return engagement / (1 + ageDays / 30);
 }
 

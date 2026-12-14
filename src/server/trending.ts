@@ -37,11 +37,11 @@ const DAY_MS = 24 * HOUR_MS;
 export const TREND_WINDOW_DAYS = 7;
 export const TREND_HALF_LIFE_HOURS = 48;
 export const TREND_MIN_READERS = 3;
-export const TREND_MAX_PER_USER = 5;
+export const TREND_MAX_PER_USER = 8;
 
 const WEIGHTS: Record<TrendKind, number> = {
   read: 1,
-  chapterLike: 0.5,
+  chapterLike: 1,
   storyLike: 1.5,
   favorite: 3,
   comment: 1,

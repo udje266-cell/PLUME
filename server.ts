@@ -1047,7 +1047,7 @@ async function aggregateStoryStats(): Promise<number> {
   const stories = await prisma.story.findMany({
     where: { status: 'PUBLIE' },
     select: {
-      id: true, reads: true, rating: true, authorId: true,
+      id: true, reads: true, rating: true, authorId: true, chapterLikes: true,
       chapters: { select: { publishedAt: true } },
       _count: { select: { likes: true, favorites: true, comments: true } },
     },
@@ -1150,7 +1150,7 @@ async function aggregateStoryStats(): Promise<number> {
     const dwellNorm = Math.min(1, avgDwellSec / 90);
     const velNorm = vel / maxVelocity;
     // Engagement : log-normalisé (les favoris > commentaires > likes).
-    const eng = (s._count.likes) + 2 * (s._count.favorites) + 1.5 * (s._count.comments);
+    const eng = (s._count.likes + Math.max(0, s.chapterLikes || 0)) + 2 * (s._count.favorites) + 1.5 * (s._count.comments);
     const engagementScore = Math.min(1, Math.log1p(eng) / Math.log1p(50));
 
     // StoryScore : dominé par la RÉTENTION (complétion + temps réel), §5 du doc.
@@ -8715,6 +8715,9 @@ export async function createServerInstance() {
         setHeaders: (res, filePath) => {
           if (filePath.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
           else if (filePath.endsWith('.html') || filePath.endsWith('sw.js')) res.setHeader('Cache-Control', 'no-cache');
+          // Illustrations des cosmetiques : l'APK telecharge les plus lourdes a la
+          // demande ; cache d'une semaine pour ne les telecharger qu'une fois.
+          else if (filePath.includes(`${path.sep}cosmetics${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=604800');
         },
       }));
       app.get('*', (req, res) => {

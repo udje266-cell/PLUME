@@ -10,6 +10,7 @@
 import { SceneSprites, type SceneSprite } from './SceneSprites';
 import type React from 'react';
 import { useCosmetics } from '../../utils/legendFlair';
+import { cosmeticSrc } from '../../utils/cosmeticAsset';
 
 const ring = (inner: string, spin = false) =>
   `<g${spin ? ' class="plume-frame-spin"' : ''}>${inner}</g>`;
@@ -402,7 +403,7 @@ export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
     // Taille et position calculees pour que le TROU de l'illustration tombe
     // exactement sur le rond de la photo.
     const size = frameFootprint(img) * 100;
-    const src = `/cosmetics/frames/${frame}.webp`;
+    const src = cosmeticSrc(`/cosmetics/frames/${frame}.webp`);
     return (
       <span
         aria-hidden="true"

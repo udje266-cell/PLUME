@@ -39,8 +39,8 @@ describe('computeTrendScores', () => {
     const spam: TrendEvent[] = Array.from({ length: 50 }, () => ({ storyId: 'a', userId: 'u0', kind: 'chapterLike' as const, at: hoursAgo(1) }));
     const calm = computeTrendScores([story('a')], reads('a', 3, 1), NOW).get('a')!;
     const spammed = computeTrendScores([story('a')], [...reads('a', 3, 1), ...spam], NOW).get('a')!;
-    // Plafond de 5 points, avant les bonus de croissance (x1,5) et de chapitre (x1,2).
-    expect(spammed - calm).toBeLessThanOrEqual(5 * 1.5 * 1.2);
+    // Plafond de 8 points, avant les bonus de croissance (x1,5) et de chapitre (x1,2).
+    expect(spammed - calm).toBeLessThanOrEqual(8 * 1.5 * 1.2);
   });
 
   it('gives a bonus to a story that is growing', () => {
@@ -59,6 +59,12 @@ describe('computeTrendScores', () => {
     const s = computeTrendScores([story('hit'), story('new')], [...reads('hit', 500, 24 * 20), ...reads('new', 4, 10)], NOW);
     expect(s.get('hit')).toBe(0);
     expect(s.get('new')!).toBeGreaterThan(0);
+  });
+
+  it('counts chapter likes as much as a read', () => {
+    const base = computeTrendScores([story('a')], reads('a', 3, 1), NOW).get('a')!;
+    const liked = computeTrendScores([story('a')], [...reads('a', 3, 1), ...reads('a', 3, 1).map((e) => ({ ...e, kind: 'chapterLike' as const }))], NOW).get('a')!;
+    expect(liked).toBeCloseTo(base * 2);
   });
 
   it('weights low-trust accounts down', () => {

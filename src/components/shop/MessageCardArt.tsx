@@ -12,6 +12,7 @@
 import type { CSSProperties } from 'react';
 import { useCosmetics } from '../../utils/legendFlair';
 import { SceneSprites, type SceneSprite } from './SceneSprites';
+import { cosmeticSrc } from '../../utils/cosmeticAsset';
 
 /** Point en % de l'illustration (format 3:1). */
 type Pt = [number, number];
@@ -288,7 +289,7 @@ export function MessageCardBackdrop({ card }: { card: string | null | undefined 
       <span className="plume-mcard-art absolute inset-y-0 end-0 w-[78%] max-w-[22rem] overflow-hidden">
         <span className="plume-mcard-stage" style={{ '--fx-o': `${fx.origin[0]}% ${fx.origin[1]}%` } as CSSProperties}>
           <span className="plume-mcard-zoom">
-            <img src={`/cosmetics/cards/${card}.webp`} alt="" draggable={false} decoding="async" className="plume-mcard-img" />
+            <img src={cosmeticSrc(`/cosmetics/cards/${card}.webp`)} alt="" draggable={false} decoding="async" className="plume-mcard-img" />
             {fx.sprites && <SceneSprites dir="/cosmetics/cards" sprites={fx.sprites} />}
             {fx.beam && <i className="plume-mcard-beam" />}
             {fx.burst && (

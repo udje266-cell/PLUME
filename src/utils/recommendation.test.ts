@@ -361,3 +361,12 @@ describe('sortByTrend', () => {
     expect(sortByTrend([brandNew, oldHit, trending], NOW).map(s => s.id)).toEqual(['trending', 'oldHit', 'brandNew']);
   });
 });
+
+describe('sortByTrend chapter likes', () => {
+  it('counts chapter likes in the fallback ranking', () => {
+    const date = new Date(NOW - 10 * 24 * 3_600_000).toISOString();
+    const chapterLiked = makeStory({ id: 'ch', likes: 0, chapterLikes: 40, publishDate: date });
+    const plain = makeStory({ id: 'plain', likes: 5, chapterLikes: 0, publishDate: date });
+    expect(sortByTrend([plain, chapterLiked], NOW).map(s => s.id)).toEqual(['ch', 'plain']);
+  });
+});
