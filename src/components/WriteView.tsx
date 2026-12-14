@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { confirmDialog, promptDialog } from './ui/ConfirmHost';
+import { confirmDialog, promptDialog, confirmDelete } from './ui/ConfirmHost';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Cropper from 'react-easy-crop';
@@ -408,7 +408,8 @@ export default function WriteView({
     }
   };
 
-  const handleRemoveCover = () => {
+  const handleRemoveCover = async () => {
+    if (!(await confirmDelete(t('common:confirmDelete.cover')))) return;
     setCoverImage('');
   };
 

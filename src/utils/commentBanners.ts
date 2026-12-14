@@ -119,12 +119,12 @@ export const NIGHT_BANNERS = new Set(['banner_merchant', 'banner_moon', 'banner_
 /** Couleur du bas de l'image (prolonge le decor sous le texte). */
 export const NIGHT_BANNER_BOTTOM: Record<string, string> = {
   banner_merchant: '#10011C', banner_moon: '#5800D2', banner_candle: '#2F0F04',
-  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD', banner_kitsune: '#2C3E8B', banner_griffon: '#8E9BC8', banner_abysses: '#002026', banner_automne: '#44070F', banner_givre: '#021940', banner_rouages: '#2E150C',
+  banner_grimoire: '#150117', banner_phoenix: '#420259', banner_celestial: '#040225', banner_rosace: '#24222F', banner_crown: '#F7E0BD', banner_kitsune: '#13163C', banner_griffon: '#16234E', banner_abysses: '#002026', banner_automne: '#44070F', banner_givre: '#021940', banner_rouages: '#2E150C',
 };
 /** Bannieres plein cadre CLAIRES : texte a l'encre sombre. */
 /** Fond propre (sans le personnage, qui est anime a part). */
 export const NIGHT_BANNER_SKY: Record<string, string> = { banner_phoenix: '/cosmetics/banners/banner_phoenix_sky.webp' };
-export const LIGHT_FULL_BANNERS = new Set(['banner_crown', 'banner_griffon']);
+export const LIGHT_FULL_BANNERS = new Set(['banner_crown']);
 /**
  * Effets poses sur les bannieres de la Collection d'or (positions en % de
  * l'image 3:1) : etincelles, halos, braises, rayons, reflet qui balaie.
@@ -213,8 +213,6 @@ export const RICH_BANNER_FX: Record<string, RichBannerFx> = {
     { src: 'banner_kitsune/petal6', box: [73.987, 8.287, 1.197, 2.762], anim: 'fall', dur: 6, delay: -5.1, amp: 1400 },
   ] },
   banner_griffon: { sprites: [
-    { src: 'banner_griffon/cloudsR', box: [80.571, 59.392, 20.81, 40.608], anim: 'drift', dur: 9, delay: -3, amp: 1.2 },
-    { src: 'banner_griffon/cloudsL', box: [-1.381, 59.392, 37.753, 40.608], anim: 'drift', dur: 9, delay: 0, amp: 1.2 },
     { src: 'banner_griffon/sun', box: [50.414, 24.171, 26.703, 75.829], anim: 'glow', dur: 5, delay: 0 },
     { src: 'banner_griffon/wingL', box: [34.53, 0.0, 38.904, 61.464], anim: 'flap', pivot: [93.49, 56.18], dur: 2.6, delay: 0, amp: 4.0 },
     { src: 'banner_griffon/wingR', box: [76.427, 0.0, 25.414, 55.939], anim: 'flap', pivot: [9.96, 58.02], dur: 2.6, delay: 0, amp: -4.0 },

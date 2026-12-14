@@ -814,7 +814,7 @@ html, body { touch-action: manipulation; }
 .plume-name-kitsune { font-family: 'Fraunces', Georgia, serif !important; font-style: italic; font-weight: 700; background-image: linear-gradient(100deg, #2F6FB8 0%, #8E6BD6 50%, #3C82C9 100%); filter: drop-shadow(0 0 3px rgba(90, 169, 230, .35)); }
 .dark .plume-name-kitsune, .plume-banner-content .plume-name-kitsune { background-image: linear-gradient(100deg, #5AA9E6 0%, #E0C3FC 50%, #8FC6F0 100%) !important; color: transparent !important; text-shadow: none; }
 .plume-name-griffon { font-family: 'Cinzel Decorative', Georgia, serif !important; font-weight: 700; font-size: .95em; background-image: linear-gradient(100deg, #8A5B07 0%, #C9A227 50%, #8A5B07 100%); filter: drop-shadow(0 0 2px rgba(201, 162, 39, .35)); }
-.dark .plume-name-griffon { background-image: linear-gradient(100deg, #C9A227 0%, #F7E7A1 50%, #D9B44A 100%) !important; color: transparent !important; }
+.dark .plume-name-griffon, .plume-banner-content .plume-name-griffon { background-image: linear-gradient(100deg, #C9A227 0%, #F7E7A1 50%, #D9B44A 100%) !important; color: transparent !important; }
 .plume-banner-content .plume-name-kitsune, .plume-banner-content .plume-name-griffon, .plume-banner-paper .plume-name-kitsune, .plume-banner-paper .plume-name-griffon { color: transparent !important; text-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .plume-name-kitsune, .plume-name-griffon { animation: none; } }
 .plume-mcard-kitsune { --mcard-bg: linear-gradient(90deg, rgba(90,169,230,.05) 0%, rgba(150,120,230,.12) 40%, rgba(20,24,80,.38) 100%); }
@@ -831,3 +831,14 @@ html, body { touch-action: manipulation; }
 .plume-sx-flash { opacity: 0; animation-name: plume-sx-flash; animation-timing-function: ease-out; }
 @keyframes plume-sx-flash { 0% { opacity: 0; transform: scale(.3) rotate(0deg); } 5% { opacity: 1; transform: scale(1) rotate(45deg); } 14%, 100% { opacity: 0; transform: scale(.3) rotate(90deg); } }
 @media (prefers-reduced-motion: reduce) { .plume-sx-flash { display: none; } }
+
+/* Glisser une bulle vers la droite pour y repondre : fleche qui apparait a gauche. */
+.plume-swipe-reply { touch-action: pan-y; }
+.plume-swipe-reply[data-swipe]::before {
+  content: ''; position: absolute; top: 50%; inset-inline-start: -40px; width: 30px; height: 30px; margin-top: -15px;
+  border-radius: 9999px; background-color: #EBE4FB; opacity: var(--swipe-p, 0); transform: scale(calc(0.6 + var(--swipe-p, 0) * 0.4));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C3AED' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 17 4 12 9 7'/%3E%3Cpath d='M20 18v-2a4 4 0 0 0-4-4H4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: center; background-size: 18px 18px; pointer-events: none;
+}
+.dark .plume-swipe-reply[data-swipe]::before { background-color: #2A2140; }
+.plume-swipe-reply[data-swipe='ready']::before { background-color: #7C3AED; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 17 4 12 9 7'/%3E%3Cpath d='M20 18v-2a4 4 0 0 0-4-4H4'/%3E%3C/svg%3E"); }

@@ -650,7 +650,7 @@ export default function MessagesView({
                 </button>
               </div>
             )}
-            <ThreadMessageList activeGroupId={activeGroupId} activeGroupMessages={activeGroupMessages} deletedForMe={deletedForMe} currentUser={currentUser} startLongPress={startLongPress} cancelLongPress={cancelLongPress} setActionMsg={setActionMsg} stories={stories} openStory={openStory} groupRenderOpts={groupRenderOpts} groupReadByAll={groupReadByAll} reactGroupMsg={reactGroupMsg} threadMessages={threadMessages} interlocutor={interlocutor} customStickers={customStickers} setCustomStickers={setCustomStickers} onSyncStickers={onSyncStickers} reactionBusy={reactionBusy} reactDirectMessage={reactDirectMessage} />
+            <ThreadMessageList activeGroupId={activeGroupId} activeGroupMessages={activeGroupMessages} deletedForMe={deletedForMe} currentUser={currentUser} startLongPress={startLongPress} cancelLongPress={cancelLongPress} setActionMsg={setActionMsg} stories={stories} openStory={openStory} groupRenderOpts={groupRenderOpts} groupReadByAll={groupReadByAll} reactGroupMsg={reactGroupMsg} threadMessages={threadMessages} interlocutor={interlocutor} customStickers={customStickers} setCustomStickers={setCustomStickers} onSyncStickers={onSyncStickers} reactionBusy={reactionBusy} reactDirectMessage={reactDirectMessage} startReply={startReply} />
               <ThreadActivityIndicator partnerRecording={partnerRecording} groupRecordingName={groupRecordingName} activeGroupId={activeGroupId} interlocutor={interlocutor} partnerTyping={partnerTyping} groupTyping={groupTyping} />
               <div ref={messagesEndRef} />
             </div>

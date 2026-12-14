@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { confirmDelete } from './ui/ConfirmHost';
 import AnonymousAvatar from './AnonymousAvatar';
 import { isAnonymousAuthorId } from '../utils/anonymousAuthor';
 import UserFrame from './UserFrame';
@@ -171,9 +172,10 @@ export default function ExplorerView({
     setSortBy(filter.sortBy);
   };
 
-  const handleDeleteSavedFilter = (id: string, e: React.MouseEvent) => {
+  const handleDeleteSavedFilter = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setSavedFilters(savedFilters.filter(f => f.id !== id));
+    if (!(await confirmDelete(t('common:confirmDelete.filter')))) return;
+    setSavedFilters((prev) => prev.filter(f => f.id !== id));
   };
 
   // Filter criteria application

@@ -15,6 +15,7 @@ import { fetchSecret, SECRET_EVENT, type SecretState } from '../utils/shopSecret
 import { authHeaders } from '../utils/auth';
 import { showToast } from '../utils/native';
 import { refreshShop } from '../utils/shopStore';
+import { setChallengeBadgeFrom } from '../utils/challengeBadge';
 import i18n from '../i18n';
 import { PlumeCoin } from './shop/PlumeCoin';
 
@@ -51,6 +52,8 @@ export default function ChallengesView() {
     .then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) setState(d); }).catch(() => {}), []);
 
   useEffect(() => { if (active) load(); }, [active, load]);
+  // La pastille du menu suit l'etat affiche (apres chargement ou encaissement).
+  useEffect(() => { if (state) setChallengeBadgeFrom(state); }, [state]);
   // Onglet Secret : captures et enregistrements d'ecran bloques (Android),
   // sauf pour l'administrateur.
   const secretOnScreen = tab === 'secret' && !!secret?.unlocked && !secret?.admin;

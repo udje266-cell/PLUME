@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { confirmDelete } from './ui/ConfirmHost';
 import UserFrame from './UserFrame';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { BookOpen, Download, Trash2, Star, Clock, Users, Compass, Copy, Search, X as CloseIcon, Check, ChevronRight, MoreHorizontal } from 'lucide-react';
@@ -544,7 +545,7 @@ export default function HomeView({
                   )}
                   <span className="absolute top-1.5 start-1.5 text-[11px] bg-[#EBE4FB] text-[#5626A8] rounded-full font-extrabold px-1.5 py-0.5 rounded">{t('offline.badge')}</span>
                   <button
-                    onClick={(e) => { e.stopPropagation(); removeDownload(book.id); }}
+                    onClick={async (e) => { e.stopPropagation(); if (await confirmDelete(t('common:confirmDelete.download'))) removeDownload(book.id); }}
                     className="absolute top-0 end-0 h-11 w-11 flex items-center justify-center"
                     aria-label={t('offline.remove')}
                     title={t('offline.remove')}

@@ -1,4 +1,5 @@
 import { CHAT_REACTIONS } from '../../utils/chatContent';
+import { confirmDelete } from '../ui/ConfirmHost';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { Send, Trash2, Check, Flag } from 'lucide-react';
@@ -57,11 +58,11 @@ export default function MessageActionsSheet({ actionMsg, setActionMsg, activeGro
                 <Flag className="w-4 h-4 text-[#B42318]" /><span className="text-sm font-bold text-[#B42318]">{t('actions.report')}</span>
               </button>
             )}
-            <button onClick={() => deleteForMe(actionMsg.id)} className="w-full flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-2xl hover:bg-[#F5F2FD] dark:hover:bg-white/5 text-start">
+            <button onClick={async () => { const id = actionMsg.id; if (await confirmDelete(t('common:confirmDelete.message'))) deleteForMe(id); }} className="w-full flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-2xl hover:bg-[#F5F2FD] dark:hover:bg-white/5 text-start">
               <Trash2 className="w-4 h-4 text-[#6B5A48]" /><span className="text-sm font-bold">{t('actions.deleteForMe')}</span>
             </button>
             {canDeleteForEveryone(actionMsg) && (
-              <button onClick={() => { if (activeGroupId) onDeleteGroupMessageForEveryone?.(actionMsg.id); else onDeleteMessageForEveryone?.(actionMsg.id); setActionMsg(null); }} className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-red-500/10 text-start">
+              <button onClick={async () => { const id = actionMsg.id; if (!(await confirmDelete(t('common:confirmDelete.messageForAll')))) return; if (activeGroupId) onDeleteGroupMessageForEveryone?.(id); else onDeleteMessageForEveryone?.(id); setActionMsg(null); }} className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-red-500/10 text-start">
                 <Trash2 className="w-4 h-4 text-red-500" /><span className="text-sm font-bold text-red-500">{t('actions.deleteForEveryone')}</span>
               </button>
             )}
@@ -72,7 +73,7 @@ export default function MessageActionsSheet({ actionMsg, setActionMsg, activeGro
               </button>
             )}
             {activeGroupId && isGroupModPlus && !actionMsg.deletedForEveryone && actionMsg.senderId !== currentUser.id && (
-              <button onClick={() => { if (confirm(t('actions.modDeleteConfirm'))) adminDeleteGroupMsg(actionMsg.id); }} className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-red-500/10 text-start">
+              <button onClick={async () => { const id = actionMsg.id; if (await confirmDelete(t('actions.modDeleteConfirm'))) adminDeleteGroupMsg(id); }} className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-red-500/10 text-start">
                 <Trash2 className="w-4 h-4 text-red-500" /><span className="text-sm font-bold text-red-500">{t('actions.modDelete')}</span>
               </button>
             )}

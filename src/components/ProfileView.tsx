@@ -1,5 +1,5 @@
 import LiveReadingProgress from './LiveReadingProgress';
-import { confirmDialog } from './ui/ConfirmHost';
+import { confirmDialog, confirmDelete } from './ui/ConfirmHost';
 import { shareStoryNative, profileShareUrl } from '../utils/share';
 import ProfileReadingSharing from './ProfileReadingSharing';
 /**
@@ -2531,8 +2531,9 @@ const user = freshViewedUser || freshCurrentUser;
                               </button>
                               <button
                                 id={`lib-delete-item-${story.id}`}
-                                onClick={(e) => {
+                                onClick={async (e) => {
                                   e.stopPropagation();
+                                  if (!(await confirmDelete(tp('common:confirmDelete.library')))) return;
                                   if (isFav) onRemoveFavorite(story.id);
                                   if (isInProgress) onToggleCurrentlyReading(story.id);
                                   if (isCompleted) onToggleCompletedStories(story.id);
@@ -2949,8 +2950,8 @@ const user = freshViewedUser || freshCurrentUser;
               {editingChapterInStory.chapter ? (
                 <button
                   id="profile-delete-chapter-btn"
-                  onClick={() => {
-                    if (confirm(tp('chapter.deleteConfirm'))) {
+                  onClick={async () => {
+                    if (await confirmDelete(tp('chapter.deleteConfirm'))) {
                       onDeleteChapter(editingChapterInStory.story.id, editingChapterInStory.chapter!.id);
                       
                       // Also remove from local sheet presentation list

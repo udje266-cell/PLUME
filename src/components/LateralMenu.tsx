@@ -23,6 +23,7 @@ import ApkDownloadLink from './ApkDownloadLink';
 import { BUG_REPORT_EVENT } from './support/BugReportSheet';
 import { RECAP_EVENT } from './recap/MonthlyRecap';
 import { useSecretTaps, useShopFound, SHOP_OPEN_EVENT } from '../utils/shopSecret';
+import { challengeBadgeLabel, refreshChallengeBadge, useChallengeBadge } from '../utils/challengeBadge';
 
 interface LateralMenuProps {
   isOpen: boolean;
@@ -41,11 +42,11 @@ const rowIdle = 'text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#F5F2FD] dark:hove
 const rowActive = 'bg-[#EBE4FB] text-[#5626A8] font-semibold dark:bg-[#2A2140] dark:text-[#D7C9F7]';
 const sectionTitle = 'px-6 pt-4 pb-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9A8F86] dark:text-[#8C7F72]';
 
-function Badge({ count }: { count: number }) {
+function Badge({ count, label }: { count: number; label?: string }) {
   if (count <= 0) return null;
   return (
     <span className="ms-auto min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#7C3AED] text-white dark:bg-[#B9A2F1] dark:text-[#14100D] text-[12px] font-bold flex items-center justify-center">
-      {count > 99 ? '99+' : count}
+      {label ?? (count > 99 ? '99+' : count)}
     </span>
   );
 }
@@ -57,6 +58,9 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
   const shopFound = useShopFound();
   const rtl = isRtl(getCurrentLanguage());
   const ctx = useMenuContext();
+  const readyChallenges = useChallengeBadge();
+  // A chaque ouverture du volet, on remet a jour le nombre de defis reussis.
+  useEffect(() => { if (isOpen) refreshChallengeBadge(); }, [isOpen]);
   const panelRef = useRef<HTMLElement>(null);
   const touchStartX = useRef<number | null>(null);
   const [dragX, setDragX] = useState(0);
@@ -94,14 +98,14 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
   const isAdmin = user?.role === 'Administrateur';
   const canWrite = canUserWrite(user);
 
-  const mainItems: { tab: MenuTab; label: string; Icon: typeof Home; badge?: number }[] = [
+  const mainItems: { tab: MenuTab; label: string; Icon: typeof Home; badge?: number; badgeLabel?: string }[] = [
     { tab: 'home', label: t('menu.home'), Icon: Home },
     { tab: 'explore', label: t('menu.explore'), Icon: Compass },
     { tab: 'library', label: t('menu.library'), Icon: LibraryBig },
     ...(canWrite ? [{ tab: 'write' as MenuTab, label: t('menu.workshop'), Icon: PenTool }] : []),
     { tab: 'messages', label: t('menu.messages'), Icon: MessageSquare, badge: ctx.unreadMessages },
     { tab: 'achievements', label: t('menu.achievements'), Icon: Trophy },
-    { tab: 'challenges', label: t('menu.challenges'), Icon: Target },
+    { tab: 'challenges', label: t('menu.challenges'), Icon: Target, badge: readyChallenges, badgeLabel: challengeBadgeLabel(readyChallenges) },
   ];
 
   const touchStartY = useRef<number | null>(null);
@@ -178,13 +182,13 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
 
           {/* Navigation principale */}
           <nav aria-label={t('menu.mainNav')} className="px-3">
-            {mainItems.map(({ tab, label, Icon, badge }) => {
+            {mainItems.map(({ tab, label, Icon, badge, badgeLabel }) => {
               const active = ctx.activeTab === tab;
               return (
                 <button key={tab} type="button" aria-current={active ? 'page' : undefined} onClick={() => go(tab)} className={`${rowBase} ${active ? rowActive : rowIdle}`}>
                   <Icon className="w-5 h-5 shrink-0" aria-hidden />
                   <span>{label}</span>
-                  {badge !== undefined && <Badge count={badge} />}
+                  {badge !== undefined && <Badge count={badge} label={badgeLabel} />}
                 </button>
               );
             })}

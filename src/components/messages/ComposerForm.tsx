@@ -58,6 +58,7 @@ export default function ComposerForm({ handleSend, isRecording, uploadingVoice, 
                       ref={messageInputRef}
                       rows={1}
                       maxLength={2000}
+                      enterKeyHint="enter"
                       placeholder={activeGroupId ? t('composer.placeholderClub') : t('composer.placeholder')}
                       className="flex-1 w-full min-w-0 min-h-[46px] resize-none bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] text-[15px] rounded-[22px] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] text-[#241A14] dark:text-[#F1E8DA] placeholder-[#6B5A48] dark:placeholder-[#B8A992] leading-relaxed scrollbar-none"
                       value={messageText}
@@ -66,8 +67,10 @@ export default function ComposerForm({ handleSend, isRecording, uploadingVoice, 
                       onChange={(e) => handleTypingChange(e.target.value)}
                       onFocus={() => { setShowEmojiPicker(false); setShowStickers(false); }}
                       onKeyDown={(e) => {
-                        // Entrée = envoyer ; Maj+Entrée = nouvelle ligne.
-                        if (e.key === 'Enter' && !e.shiftKey) {
+                        // Clavier physique : Entree = envoyer, Maj+Entree = nouvelle ligne.
+                        // Sur telephone (ecran tactile), Entree revient a la ligne
+                        // et on envoie avec le bouton.
+                        if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !isTouchDevice()) {
                           e.preventDefault();
                           handleSend(e as any);
                         }
@@ -101,4 +104,9 @@ export default function ComposerForm({ handleSend, isRecording, uploadingVoice, 
               </form>
     </>
   );
+}
+
+/** Vrai sur un telephone ou une tablette (pointeur principal = le doigt). */
+function isTouchDevice(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 }

@@ -1,4 +1,5 @@
 import AnonymousAvatar from './AnonymousAvatar';
+import { confirmDelete } from './ui/ConfirmHost';
 import UserFrame from './UserFrame';
 import { isAnonymousAuthorId } from '../utils/anonymousAuthor';
 import { loadScopedQuotes, quotesKeyFor } from '../utils/savedQuotesStorage';
@@ -2690,7 +2691,7 @@ export default function ReadingView({
             />
             <div className="flex items-center gap-2 mt-3">
               {annotations[annKey(activeChapter.id, noteEditor.idx)]?.note && (
-                <button onClick={() => { saveAnnotation(noteEditor.idx, { note: null }); setNoteEditor(null); }} className="text-[11px] font-bold text-red-500 hover:text-red-600">{t('common:delete')}</button>
+                <button onClick={async () => { const idx = noteEditor.idx; if (!(await confirmDelete(t('common:confirmDelete.note')))) return; saveAnnotation(idx, { note: null }); setNoteEditor(null); }} className="text-[11px] font-bold text-red-500 hover:text-red-600">{t('common:delete')}</button>
               )}
               <button onClick={() => { saveAnnotation(noteEditor.idx, { note: noteEditor.value.trim() || null }); setNoteEditor(null); }} className="ms-auto px-5 min-h-[44px] rounded-full bg-[#9B78EA] text-[#241A14] border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[13px] font-extrabold transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">{t('common:save')}</button>
             </div>
@@ -3404,7 +3405,7 @@ export default function ReadingView({
                         )}
                         {(currentUser.id === com.userId || currentUser.id === story.authorId || currentUser.role === 'Administrateur') && (
                           <button
-                            onClick={() => onDeleteComment(com.id)}
+                            onClick={async () => { if (await confirmDelete(t('common:confirmDelete.comment'))) onDeleteComment(com.id); }}
                             className="text-[#6B5A48] dark:text-[#B8A992] hover:underline underline-offset-4 font-bold"
                           >
                             {t('common:delete')}

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { confirmDelete, confirmDialog } from './ui/ConfirmHost';
 import React, { useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { 
@@ -231,8 +232,8 @@ export default function AdminDashboard({
 
                       <button
                         id={`delete-story-admin-btn-${story.id}`}
-                        onClick={() => {
-                          if (confirm(t('stories.deleteConfirm', { title: story.title }))) {
+                        onClick={async () => {
+                          if (await confirmDelete(t('stories.deleteConfirm', { title: story.title }))) {
                             onDeleteStory(story.id);
                           }
                         }}
@@ -320,8 +321,8 @@ export default function AdminDashboard({
 
                       {user.id !== currentUser.id && user.role !== 'Administrateur' && !user.isBanned && <button
                         id={`ban-user-admin-btn-${user.id}`}
-                        onClick={() => {
-                          if (confirm(t('users.banConfirm', { username: user.username }))) {
+                        onClick={async () => {
+                          if (await confirmDialog(t('users.banConfirm', { username: user.username }), { danger: true })) {
                             onBanUser(user.id);
                             showToast(t('users.bannedToast', { username: user.username }));
                           }
@@ -430,8 +431,8 @@ export default function AdminDashboard({
                       ) : (
                         <button
                           id={`ban-user-btn-${user.id}`}
-                          onClick={() => {
-                            if (confirm(t('certif.banConfirm', { username: user.username }))) {
+                          onClick={async () => {
+                            if (await confirmDialog(t('certif.banConfirm', { username: user.username }), { danger: true })) {
                               onBanUser(user.id);
                             }
                           }}

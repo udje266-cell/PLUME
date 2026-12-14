@@ -35,6 +35,7 @@ import { showToast } from '../utils/native';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../i18n/format';
 import { publishMenuContext, MENU_EVENTS, type MenuTab } from './lateralMenu/menuBridge';
+import { refreshChallengeBadge, useChallengeBadge } from '../utils/challengeBadge';
 
 interface MainNavigationProps {
   activeTab: 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements' | 'challenges';
@@ -93,6 +94,15 @@ export default function MainNavigation({
     window.addEventListener('plume:open-sidebar', open);
     return () => window.removeEventListener('plume:open-sidebar', open);
   }, [onOpenSidebar]);
+
+  // Defis reussis a encaisser : verifie a l'ouverture et quand on revient sur l'appli.
+  const readyChallenges = useChallengeBadge();
+  useEffect(() => {
+    refreshChallengeBadge(true);
+    const onVisible = () => { if (document.visibilityState === 'visible') refreshChallengeBadge(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [currentUser.id]);
 
   useEffect(() => {
     publishMenuContext({
@@ -212,7 +222,7 @@ export default function MainNavigation({
         <div className="flex items-center justify-between">
           
           <div className="flex items-center gap-1">
-            <button id="sidebar-toggle-btn" onClick={onOpenSidebar} aria-label={t('header.openMenu')} className="h-11 w-11 -ms-2 flex items-center justify-center rounded-full text-[#5C4F44] dark:text-[#B8A992] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814]"><Menu className="h-5 w-5" /></button>
+            <button id="sidebar-toggle-btn" onClick={onOpenSidebar} aria-label={t('header.openMenu')} className="relative h-11 w-11 -ms-2 flex items-center justify-center rounded-full text-[#5C4F44] dark:text-[#B8A992] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814]"><Menu className="h-5 w-5" />{readyChallenges > 0 && <span aria-hidden className="absolute top-2 end-2 w-2.5 h-2.5 rounded-full bg-[#7C3AED] dark:bg-[#B9A2F1] ring-2 ring-[#FAF8FD] dark:ring-[#14100D]" />}</button>
             <button aria-label={t('header.homeLogo')} onClick={() => onChangeTab('home')} className="h-11 w-[104px] flex items-center shrink-0">
               <HeaderLogo />
             </button>
