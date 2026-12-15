@@ -156,7 +156,7 @@ export default function TopNav({
           {/* Notifications */}
           <div className="relative" ref={notifRef}>
             <button
-              onClick={() => { setNotifOpen((v) => !v); if (!notifOpen) onMarkNotificationsRead?.('all'); }}
+              onClick={() => setNotifOpen((v) => !v)}
               className="relative p-2 rounded-full text-[#6B5A48] hover:bg-[#7C3AED]/10 hover:text-[#7C3AED] transition"
               aria-label={t('topNav.notifications')}
             >
