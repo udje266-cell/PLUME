@@ -99,6 +99,7 @@ model User {
   shopBonusAt         DateTime?
   equipped            Json?
   challengeClaims     ChallengeClaim[]
+  loginDays           LoginDay[]
   shopItems           UserItem[]
   sanctions           Sanction[]          @relation("SanctionTarget")
   moderationNotes     ModerationNote[]    @relation("NoteTarget")
@@ -1075,6 +1076,16 @@ model ChallengeClaim {
 
   @@unique([userId, challengeId, periodKey])
   @@index([userId, createdAt])
+}
+
+// Jour (UTC, AAAA-MM-JJ) ou le membre a utilise l'appli connecte : defis de connexion.
+model LoginDay {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day       String
+  createdAt DateTime @default(now())
+
+  @@id([userId, day])
 }
 
 // Article de boutique possede.

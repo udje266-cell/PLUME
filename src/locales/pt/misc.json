@@ -201,7 +201,9 @@
       "w_favs5": "Adiciona {{n}} histórias aos favoritos",
       "w_follows3": "Segue {{n}} autores",
       "w_write5000": "Escreve {{n}} palavras",
-      "w_publish4": "Publica {{n}} capítulos"
+      "w_publish4": "Publica {{n}} capítulos",
+      "login_day": "Entra hoje",
+      "login_week": "Entra em {{n}} dias esta semana"
     },
     "items": {
       "frame_ivy": "Coroa de hera",

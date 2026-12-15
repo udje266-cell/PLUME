@@ -201,7 +201,9 @@
       "w_favs5": "Añade {{n}} historias a tus favoritos",
       "w_follows3": "Sigue a {{n}} autores",
       "w_write5000": "Escribe {{n}} palabras",
-      "w_publish4": "Publica {{n}} capítulos"
+      "w_publish4": "Publica {{n}} capítulos",
+      "login_day": "Conéctate hoy",
+      "login_week": "Conéctate {{n}} días esta semana"
     },
     "items": {
       "frame_ivy": "Corona de hiedra",

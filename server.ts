@@ -90,7 +90,7 @@ import {
 import { COMMENT_BANNER_IDS } from './src/utils/commentBanners';
 import { maskAnonymousAuthor, type AnonymityViewer } from './src/utils/anonymousAuthor';
 import { MERCHANT_PACK, SHOP_ITEMS, SHOP_ITEM_BY_ID, EQUIP_SLOTS, isOnSale, packPriceFor, featuredRotation, weekEndsAt, type EquipSlot, type Equipped } from './src/utils/shopCatalog';
-import { activeChallenges, challengeProgress, dayKey, weekKey, weekNumber, monthlyChallengeTotal, monthlyUnlocked, STREAK_WEEKS, STREAK_BONUS, type ChallengeDef } from './src/server/challenges';
+import { activeChallenges, challengeProgress, dayKey, weekKey, weekNumber, monthlyChallengeTotal, monthlyUnlocked, STREAK_WEEKS, STREAK_BONUS, LOGIN_CHALLENGE_IDS, type ChallengeDef } from './src/server/challenges';
 
 // Garde-fou : une promesse rejetée non gérée (ex. erreur Prisma dans un handler
 // sans try/catch) ne doit jamais faire planter le process en production.
@@ -2293,6 +2293,20 @@ export async function createServerInstance() {
   // Moderation (sanctions, signalements, reglages) : voir src/server/moderation.ts.
   const moderation = createModeration({ prisma, requireAuth: (req, res, next) => requireAuth(req, res, next), isAdminUser, notify: (uid, n) => notifyUser(uid, n) });
 
+  // Jours de connexion (defis) : une ecriture par membre et par jour UTC au
+  // plus, memorisee ici pour ne pas toucher la base a chaque requete.
+  const loginDaysSeen = { day: '', ids: new Set<string>() };
+  function recordLoginDay(userId: string) {
+    const day = dayKey(Date.now());
+    if (loginDaysSeen.day !== day) { loginDaysSeen.day = day; loginDaysSeen.ids = new Set(); }
+    if (loginDaysSeen.ids.has(userId)) return;
+    loginDaysSeen.ids.add(userId);
+    // Jamais bloquant : une erreur ici ne doit pas refuser la requete.
+    try {
+      Promise.resolve(prisma.loginDay.createMany({ data: [{ userId, day }], skipDuplicates: true })).catch(() => { loginDaysSeen.ids.delete(userId); });
+    } catch { loginDaysSeen.ids.delete(userId); }
+  }
+
   async function requireAuth(req: any, res: any, next: any) {
     try {
       const token = getTokenFromRequest(req);
@@ -2328,6 +2342,7 @@ export async function createServerInstance() {
         prisma.user.update({ where: { id: user.id }, data: { locale: preferredLocale } }).catch(() => {});
       }
       req.user = user;
+      recordLoginDay(user.id);
       next();
     } catch (err: any) {
       console.warn(`[AUTH] Echec authentification :`, err.message || err);
@@ -7616,7 +7631,7 @@ export async function createServerInstance() {
     const d = new Date(now);
     const start = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
     const end = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
-    const claimed = await prisma.challengeClaim.count({ where: { userId, createdAt: { gte: start, lt: end }, challengeId: { not: 'streak_bonus' } } });
+    const claimed = await prisma.challengeClaim.count({ where: { userId, createdAt: { gte: start, lt: end }, challengeId: { notIn: ['streak_bonus', ...LOGIN_CHALLENGE_IDS] } } });
     const total = monthlyChallengeTotal(d.getUTCFullYear(), d.getUTCMonth());
     return { claimed, total, unlocked: monthlyUnlocked(claimed, total) };
   };

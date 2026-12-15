@@ -201,7 +201,9 @@
       "w_favs5": "Füge {{n}} Geschichten zu deinen Favoriten hinzu",
       "w_follows3": "Folge {{n}} Autoren",
       "w_write5000": "Schreibe {{n}} Wörter",
-      "w_publish4": "Veröffentliche {{n}} Kapitel"
+      "w_publish4": "Veröffentliche {{n}} Kapitel",
+      "login_day": "Melde dich heute an",
+      "login_week": "Melde dich diese Woche an {{n}} Tagen an"
     },
     "items": {
       "frame_ivy": "Efeukranz",

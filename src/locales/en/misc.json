@@ -201,7 +201,9 @@
       "w_favs5": "Add {{n}} stories to your favorites",
       "w_follows3": "Follow {{n}} authors",
       "w_write5000": "Write {{n}} words",
-      "w_publish4": "Publish {{n}} chapters"
+      "w_publish4": "Publish {{n}} chapters",
+      "login_day": "Log in today",
+      "login_week": "Log in on {{n}} days this week"
     },
     "items": {
       "frame_ivy": "Ivy crown",
