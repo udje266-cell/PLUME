@@ -12,6 +12,8 @@ export const PREMIUM_VOICES = ['ryan', 'aiden', 'serena', 'chatterbox_f'] as con
 export type PremiumVoiceId = typeof PREMIUM_VOICES[number];
 export const PREMIUM_LANGS = ['fr', 'en'] as const;
 export type PremiumLang = typeof PREMIUM_LANGS[number];
+/** Langues que le generateur Kaggle traite en ce moment (francais seulement). */
+export const GENERATED_LANGS: readonly PremiumLang[] = ['fr'];
 
 export const MAX_JOBS_LIMIT = 20;
 const CANDIDATE_SCAN = 2000;
@@ -209,7 +211,7 @@ export function registerPremiumAudioRoutes(app: any, deps: Deps) {
       });
       const select = { id: true, content: true, publishedAt: true, createdAt: true, story: { select: { language: true } },
         premiumAudios: { select: { voice: true, lang: true, contentHash: true } } };
-      const published = { isPublished: true, story: { status: 'PUBLIE', language: { in: [...PREMIUM_LANGS] } } };
+      const published = { isPublished: true, story: { status: 'PUBLIE', language: { in: [...GENERATED_LANGS] } } };
       const requestedIds = [...new Set(pending.map((r: any) => r.chapterId))];
       const [askedChapters, recentChapters] = await Promise.all([
         requestedIds.length ? prisma.chapter.findMany({ where: { ...published, id: { in: requestedIds } }, select }) : [],
