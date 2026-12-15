@@ -19,7 +19,7 @@ téléphone) est utilisable. Tant que `SERVER_VOICES_ENABLED` ne vaut pas exacte
 - `GET /api/premium-audio/jobs` et `POST /api/premium-audio/complete` (routes
   machine, jeton `PREMIUM_AUDIO_TOKEN`) restent accessibles : l'application ne
   s'en sert pas, elles ne servent qu'au générateur hors ligne ;
-- côté client (`serverVoices` de `/api/features`) : Ryan, Aiden, Serena et Clara
+- côté client (`serverVoices` de `/api/features`) : Ryan, Aiden, Serena et Rani
   restent visibles dans le sélecteur avec un **cadenas**, grisés, non
   sélectionnables, sans extrait, mention « Bientôt disponible » ; le choix
   « Automatique » est retiré ; un narrateur déjà choisi est ramené sur la voix
@@ -141,6 +141,6 @@ es_AR-daniela (CC BY-SA, voix argentine, inutile).
 Limite connue : l'arabe est phonémisé sans diacritisation automatique (le « tashkeel »
 de piper1-gpl n'est pas porté) : prononciation moins juste sur un texte non vocalisé.
 
-## Voix premium pré-générées (Ryan, Aiden, Serena, Clara)
+## Voix premium pré-générées (Ryan, Aiden, Serena, Rani)
 Générées à l'avance sur GPU Kaggle, stockées sur Cloudinary, lues comme un seul
 fichier MP3 par chapitre. Mise en place pas à pas : `docs/VOIX-PREMIUM.md`.
