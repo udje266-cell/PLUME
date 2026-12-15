@@ -137,7 +137,14 @@
     "scheduleConfirm": "Programmer",
     "scheduledFor": "Programmé pour le {{date}}",
     "cancelSchedule": "Annuler la programmation",
-    "cancelScheduleConfirm": "Annuler la publication programmée de ce chapitre ?"
+    "cancelScheduleConfirm": "Annuler la publication programmée de ce chapitre ?",
+    "announceLabel": "Annoncer ce chapitre",
+    "announceHint": "Tes lecteurs voient un compte à rebours et peuvent demander à être prévenus.",
+    "teaserLabel": "Phrase d'accroche (facultative)",
+    "teaserPlaceholder": "Cette nuit-là, Elias ouvre enfin la porte…",
+    "hideTitle": "Cacher le titre (titre mystère)",
+    "scheduleAndAnnounce": "Programmer et annoncer",
+    "announcedBadge": "annoncé"
   },
   "header": {
     "title": "Atelier d’<em>écriture</em>",

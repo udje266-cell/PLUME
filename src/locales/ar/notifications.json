@@ -4,6 +4,10 @@
       "title": "فصل جديد 🪶",
       "body": "نشر {{actor}} «{{chapter}}» في {{story}}."
     },
+    "chapterReminder": {
+      "title": "صدر الفصل 🪶",
+      "body": "صدر للتو «{{chapter}}» من {{story}}. قراءة ممتعة!"
+    },
     "newStory": {
       "title": "عمل جديد 🪶",
       "body": "نشر {{actor}} للتو «{{story}}»."

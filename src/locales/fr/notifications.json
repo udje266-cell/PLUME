@@ -4,6 +4,10 @@
       "title": "Nouveau chapitre 🪶",
       "body": "{{actor}} a publié « {{chapter}} » dans {{story}}."
     },
+    "chapterReminder": {
+      "title": "Le chapitre est sorti 🪶",
+      "body": "« {{chapter}} » de {{story}} vient de paraître. Bonne lecture !"
+    },
     "newStory": {
       "title": "Nouvelle œuvre 🪶",
       "body": "{{actor}} vient de publier « {{story}} »."

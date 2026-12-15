@@ -26,6 +26,7 @@ import { createDeepLClient, looksLikeHtml, DeepLError } from './src/server/deepl
 import { registerLibraryRoutes } from './src/server/library';
 import { isAcceptableBannerUrl } from './src/utils/profileBanner';
 import { registerPremiumAudioRoutes, LOCAL_AUDIO_ROUTE } from './src/server/premiumAudio';
+import { announcementPatch, isLiveAnnouncement, publicAnnouncement } from './src/server/chapterAnnouncements';
 import { wrapAsyncRoutes } from './src/server/asyncHandler';
 import { registerChatRoutes, hydrateDirectMessages, validateChatShare, olderMessagesCursor, MESSAGE_PAGE_ORDER } from './src/server/chat';
 import { messagePreview } from './src/utils/inbox';
@@ -1449,7 +1450,53 @@ export async function createServerInstance() {
     return row?.isAnonymous === true;
   };
 
-  const notifyFollowersNewChapter = async (story: any, chapter: any) => {
+  // « ME PREVENIR » : a la sortie d'un chapitre annonce, chaque lecteur qui l'a
+  // demande recoit une notification, puis sa demande est effacee. Renvoie les
+  // lecteurs prevenus (exclus ensuite de la notification aux abonnes).
+  // Recit anonyme : le texte ne nomme pas l'auteur, l'envoi reste donc possible.
+  const notifyChapterReminders = async (story: any, chapter: any): Promise<Set<string>> => {
+    const sent = new Set<string>();
+    try {
+      if (!story || story.status !== 'PUBLIE' || !chapter?.isPublished) return sent;
+      const anonymous = await storyIsAnonymous(story);
+      const payload = {
+        ...(anonymous ? {} : { actorId: story.authorId }),
+        storyId: story.id,
+        storyTitle: story.title,
+        chapterId: chapter.id,
+        chapterTitle: chapter.title || '',
+      } as any;
+      for (;;) {
+        const rows = await prisma.chapterReminder.findMany({
+          where: { chapterId: chapter.id }, select: { id: true, userId: true }, orderBy: { id: 'asc' }, take: 500,
+        });
+        if (!rows.length) break;
+        for (let i = 0; i < rows.length; i += 10) {
+          await Promise.all(rows.slice(i, i + 10).map(async (r) => {
+            try {
+              const n = await prisma.notification.create({
+                data: {
+                  userId: r.userId,
+                  type: 'NEW_CHAPTER',
+                  ...notificationContent('chapterReminder', { chapter: chapter.title || '', story: story.title }),
+                  data: payload,
+                },
+              });
+              sent.add(r.userId);
+              notifyUser(r.userId, n);
+            } catch { /* un destinataire en echec ne bloque pas les autres */ }
+          }));
+        }
+        await prisma.chapterReminder.deleteMany({ where: { id: { in: rows.map((r) => r.id) } } });
+        if (rows.length < 500) break;
+      }
+    } catch (e) {
+      console.error('[REMINDER] notification « Me prevenir » :', e);
+    }
+    return sent;
+  };
+
+  const notifyFollowersNewChapter = async (story: any, chapter: any, exclude?: Set<string>) => {
     try {
       if (!story || story.status !== 'PUBLIE' || !chapter?.isPublished) return;
       if (await storyIsAnonymous(story)) return;
@@ -1478,8 +1525,10 @@ export async function createServerInstance() {
           ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
         });
         if (!followers.length) break;
-        for (let i = 0; i < followers.length; i += 10) {
-          const batch = followers.slice(i, i + 10);
+        // Lecteurs deja prevenus par « Me prevenir » : pas de doublon.
+        const targets = exclude?.size ? followers.filter((f) => !exclude.has(f.followerId)) : followers;
+        for (let i = 0; i < targets.length; i += 10) {
+          const batch = targets.slice(i, i + 10);
           await Promise.all(batch.map(async (f) => {
             try {
               const n = await prisma.notification.create({
@@ -4827,6 +4876,8 @@ export async function createServerInstance() {
           publishedAt: chapter.isPublished && !existingChapter.isPublished ? new Date() : undefined,
           // Publication programmee : publier maintenant l'annule ; sinon date future (max 1 an) ou null.
           scheduledAt: chapter.isPublished === true ? null : scheduleFrom(chapter.scheduledAt),
+          // Annonce (case, accroche, titre mystere) : champs absents = inchanges.
+          ...announcementPatch(chapter),
         },
       });
       // Journal d'ecriture : seulement si le CONTENU change vraiment, et par l'auteur.
@@ -4840,9 +4891,13 @@ export async function createServerInstance() {
       // XP auteur : +30 à la PREMIÈRE publication SEULEMENT (publishedAt encore
       // vide avant) — sinon dépublier/republier en boucle = XP infini. Même
       // garde pour la notification aux abonnés (anti-spam).
-      if (!existingChapter.isPublished && updatedChapter.isPublished && !existingChapter.publishedAt) {
-        awardXp(existingChapter.story.authorId, 'author', XP.publishChapter).catch(() => {});
-        notifyFollowersNewChapter(existingChapter.story, updatedChapter).catch(() => {});
+      const firstPublication = !existingChapter.isPublished && updatedChapter.isPublished && !existingChapter.publishedAt;
+      if (firstPublication) awardXp(existingChapter.story.authorId, 'author', XP.publishChapter).catch(() => {});
+      // Lecteurs « Me prevenir » d'abord, puis les abonnes (premiere publication).
+      if (!existingChapter.isPublished && updatedChapter.isPublished) {
+        void notifyChapterReminders(existingChapter.story, updatedChapter)
+          .then((sent) => (firstPublication ? notifyFollowersNewChapter(existingChapter.story, updatedChapter, sent) : undefined))
+          .catch(() => {});
       }
       res.json(serializeChapter(updatedChapter));
     } catch (error) {
@@ -4896,10 +4951,11 @@ export async function createServerInstance() {
           if (claimed.count !== 1) continue;
           published += 1;
           await recomputeCertification(ch.story.authorId).catch((e) => console.warn('[SCHEDULE] certification', e?.message || e));
-          if (!ch.publishedAt) {
-            const updated = await prisma.chapter.findUnique({ where: { id: ch.id } });
-            awardXp(ch.story.authorId, 'author', XP.publishChapter).catch((e) => console.warn('[SCHEDULE] xp', e?.message || e));
-            if (updated) notifyFollowersNewChapter(ch.story, updated).catch((e) => console.warn('[SCHEDULE] notif', e?.message || e));
+          const updated = await prisma.chapter.findUnique({ where: { id: ch.id } });
+          if (!ch.publishedAt) awardXp(ch.story.authorId, 'author', XP.publishChapter).catch((e) => console.warn('[SCHEDULE] xp', e?.message || e));
+          if (updated) {
+            const sent = await notifyChapterReminders(ch.story, updated);
+            if (!ch.publishedAt) notifyFollowersNewChapter(ch.story, updated, sent).catch((e) => console.warn('[SCHEDULE] notif', e?.message || e));
           }
         } catch (e) {
           // Un chapitre en erreur (supprime entre-temps...) ne bloque pas les suivants.
@@ -4917,6 +4973,106 @@ export async function createServerInstance() {
     setTimeout(runScheduledPublishing, 20 * 1000).unref?.();
     setInterval(runScheduledPublishing, 60 * 1000).unref?.();
   }
+
+  // ----- ANNONCES DE CHAPITRES PROGRAMMES -----
+  // Seuls les champs publics de l'annonce sortent (jamais le texte du chapitre).
+  const ANNOUNCE_SELECT = {
+    id: true, storyId: true, title: true, order: true, isPublished: true,
+    scheduledAt: true, announced: true, teaser: true, hideTitle: true,
+  } as const;
+  const liveAnnouncementWhere = () => ({
+    isPublished: false, announced: true, scheduledAt: { gt: new Date() },
+    story: { status: 'PUBLIE', isFlagged: false },
+  });
+  const decorateAnnouncements = async (chapters: any[], viewerId: string) => {
+    const live = chapters.filter((c) => isLiveAnnouncement(c));
+    if (!live.length) return [];
+    const ids = live.map((c) => c.id);
+    const [counts, mine, numbers] = await Promise.all([
+      prisma.chapterReminder.groupBy({ by: ['chapterId'], where: { chapterId: { in: ids } }, _count: { _all: true } }),
+      prisma.chapterReminder.findMany({ where: { userId: viewerId, chapterId: { in: ids } }, select: { chapterId: true } }),
+      Promise.all(live.map((c) => prisma.chapter.count({ where: { storyId: c.storyId, isPublished: true, order: { lt: c.order } } }))),
+    ]);
+    const countMap = new Map<string, number>(counts.map((r: any) => [r.chapterId, r._count._all]));
+    const mineSet = new Set(mine.map((r) => r.chapterId));
+    return live.map((c, i) => publicAnnouncement(c, {
+      number: numbers[i] + 1, waiting: countMap.get(c.id) || 0, reminded: mineSet.has(c.id),
+    }));
+  };
+
+  app.get('/api/stories/:storyId/announcements', requireAuth, async (req: any, res) => {
+    try {
+      const chapters = await prisma.chapter.findMany({
+        where: { storyId: String(req.params.storyId), ...liveAnnouncementWhere() },
+        select: ANNOUNCE_SELECT, orderBy: { scheduledAt: 'asc' }, take: 5,
+      });
+      res.json({ announcements: await decorateAnnouncements(chapters, req.user.id) });
+    } catch (e: any) {
+      console.error('[ANNOUNCE] liste', e?.message || e);
+      res.status(500).json({ error: 'Erreur serveur' });
+    }
+  });
+
+  // Rubrique « Bientot » : annonces des livres de la bibliotheque du lecteur
+  // (favoris, lectures commencees, listes) et des auteurs suivis (hors anonymes).
+  app.get('/api/announcements/upcoming', requireAuth, async (req: any, res) => {
+    try {
+      const uid = req.user.id;
+      const [favs, progress, lists, follows] = await Promise.all([
+        prisma.favorite.findMany({ where: { userId: uid }, select: { storyId: true }, take: 500 }),
+        prisma.readingProgress.findMany({ where: { userId: uid }, distinct: ['storyId'], select: { storyId: true }, take: 500 }),
+        prisma.readingListEntry.findMany({ where: { userId: uid }, select: { storyId: true }, take: 500 }),
+        prisma.follow.findMany({ where: { followerId: uid }, select: { followingId: true }, take: 1000 }),
+      ]);
+      const storyIds = [...new Set([...favs, ...progress, ...lists].map((r) => r.storyId))];
+      const authorIds = follows.map((f) => f.followingId);
+      if (!storyIds.length && !authorIds.length) return res.json({ announcements: [] });
+      const chapters = await prisma.chapter.findMany({
+        where: {
+          ...liveAnnouncementWhere(),
+          OR: [
+            ...(storyIds.length ? [{ storyId: { in: storyIds } }] : []),
+            ...(authorIds.length ? [{ story: { authorId: { in: authorIds }, isAnonymous: false } }] : []),
+          ],
+          NOT: { story: { authorId: uid } },
+        },
+        select: ANNOUNCE_SELECT, orderBy: { scheduledAt: 'asc' }, take: 10,
+      });
+      res.json({ announcements: await decorateAnnouncements(chapters, uid) });
+    } catch (e: any) {
+      console.error('[ANNOUNCE] bientot', e?.message || e);
+      res.status(500).json({ error: 'Erreur serveur' });
+    }
+  });
+
+  const reminderLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 30, message: 'Trop de demandes.' });
+  const setReminder = (on: boolean) => async (req: any, res: any) => {
+    try {
+      const ch = await prisma.chapter.findUnique({
+        where: { id: String(req.params.id) },
+        select: { ...ANNOUNCE_SELECT, story: { select: { authorId: true, status: true, isFlagged: true } } },
+      });
+      if (!ch || ch.story.status !== 'PUBLIE' || ch.story.isFlagged || !isLiveAnnouncement(ch)) {
+        return res.status(404).json({ error: 'Annonce introuvable' });
+      }
+      if (ch.story.authorId === req.user.id) return res.status(400).json({ error: "L'auteur ne peut pas s'inscrire a sa propre annonce." });
+      if (on) {
+        await prisma.chapterReminder.upsert({
+          where: { userId_chapterId: { userId: req.user.id, chapterId: ch.id } },
+          create: { userId: req.user.id, chapterId: ch.id }, update: {},
+        });
+      } else {
+        await prisma.chapterReminder.deleteMany({ where: { userId: req.user.id, chapterId: ch.id } });
+      }
+      const [announcement] = await decorateAnnouncements([ch], req.user.id);
+      res.json({ announcement });
+    } catch (e: any) {
+      console.error('[ANNOUNCE] rappel', e?.message || e);
+      res.status(500).json({ error: 'Erreur serveur' });
+    }
+  };
+  app.post('/api/chapters/:id/reminder', reminderLimiter, requireAuth, setReminder(true));
+  app.delete('/api/chapters/:id/reminder', reminderLimiter, requireAuth, setReminder(false));
 
   app.delete('/api/stories/:storyId/chapters/:chapterId', requireAuth, async (req: any, res) => {
     try {

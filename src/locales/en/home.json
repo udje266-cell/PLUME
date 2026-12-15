@@ -70,5 +70,14 @@
     "title": "Latest releases",
     "newBook": "New",
     "newChapter": "New chapter"
+  },
+  "upcoming": {
+    "title": "Coming soon in your library",
+    "chapterIn": "Chapter {{n}} · {{when}}",
+    "inMinutes": "in {{m}} min",
+    "inHours": "in {{h}} h",
+    "inDays": "in {{d}} d {{h}} h",
+    "reminderOn": "Reminder on",
+    "reminderOff": "Reminder off"
   }
 }
