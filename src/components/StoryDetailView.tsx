@@ -13,6 +13,8 @@ import AuthorPreviewSheet from './AuthorPreviewSheet';
 import { shareStoryNative, storyShareUrl } from '../utils/share';
 import { formatNumber } from '../i18n/format';
 import { labelGenre, labelStatus } from '../i18n/taxonomy';
+import ChapterAnnouncementCard from './announce/ChapterAnnouncementCard';
+import { ChapterAnnouncement, fetchStoryAnnouncements } from '../utils/chapterAnnouncements';
 
 /**
  * FICHE D'ŒUVRE — écran d'entrée d'un récit.
@@ -52,6 +54,13 @@ export default function StoryDetailView({
   const [authorSheetOpen, setAuthorSheetOpen] = useState(false);
 
   const chapters = (story.chapters || []).filter((c) => c.isPublished !== false);
+  // Chapitres annonces par l'auteur (compte a rebours, « Me prevenir »).
+  const [announcements, setAnnouncements] = useState<ChapterAnnouncement[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    fetchStoryAnnouncements(story.id).then((list) => { if (!cancelled) setAnnouncements(list); }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [story.id]);
   const progress = getBookProgress(currentUser.id, story.id);
   // Pas de position locale (nouvel appareil, réinstallation) : on interroge la
   // position SERVEUR pour proposer « Reprendre » plutôt que « Commencer ».
@@ -202,6 +211,10 @@ export default function StoryDetailView({
             <button className={pill} onClick={() => setAuthorSheetOpen(true)}><UserIcon className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />{t('author')}</button>
           )}
         </div>
+
+        {announcements.map((a) => (
+          <ChapterAnnouncementCard key={a.chapterId} announcement={a} canRemind={story.authorId !== currentUser.id} onError={(m) => showToast(m, 'error')} />
+        ))}
 
         {/* Liste des chapitres (groupés par tome si besoin) */}
         <section className="rounded-[20px] bg-[#F3EFF9] dark:bg-[#1E1814] p-4">

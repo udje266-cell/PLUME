@@ -137,7 +137,14 @@
     "scheduleConfirm": "جدولة",
     "scheduledFor": "مجدول في {{date}}",
     "cancelSchedule": "إلغاء الجدولة",
-    "cancelScheduleConfirm": "هل تريد إلغاء النشر المجدول لهذا الفصل؟"
+    "cancelScheduleConfirm": "هل تريد إلغاء النشر المجدول لهذا الفصل؟",
+    "announceLabel": "الإعلان عن هذا الفصل",
+    "announceHint": "يرى القراء عدًّا تنازليًا ويمكنهم طلب التنبيه عند صدوره.",
+    "teaserLabel": "جملة تشويقية (اختيارية)",
+    "teaserPlaceholder": "في تلك الليلة، يفتح إلياس الباب أخيرًا…",
+    "hideTitle": "إخفاء العنوان (عنوان غامض)",
+    "scheduleAndAnnounce": "جدولة وإعلان",
+    "announcedBadge": "مُعلَن"
   },
   "header": {
     "title": "ورشة <em>الكتابة</em>",

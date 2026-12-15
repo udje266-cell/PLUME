@@ -137,7 +137,14 @@
     "scheduleConfirm": "Agendar",
     "scheduledFor": "Agendado para {{date}}",
     "cancelSchedule": "Cancelar agendamento",
-    "cancelScheduleConfirm": "Cancelar a publicação agendada deste capítulo?"
+    "cancelScheduleConfirm": "Cancelar a publicação agendada deste capítulo?",
+    "announceLabel": "Anunciar este capítulo",
+    "announceHint": "Os leitores veem uma contagem regressiva e podem pedir para ser avisados.",
+    "teaserLabel": "Frase de chamada (opcional)",
+    "teaserPlaceholder": "Naquela noite, Elias finalmente abre a porta…",
+    "hideTitle": "Ocultar o título (título misterioso)",
+    "scheduleAndAnnounce": "Agendar e anunciar",
+    "announcedBadge": "anunciado"
   },
   "header": {
     "title": "Oficina de <em>escrita</em>",

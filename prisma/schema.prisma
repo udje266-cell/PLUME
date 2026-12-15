@@ -145,6 +145,7 @@ model User {
   commentLikes        CommentLike[]
   storyRatings        StoryRating[]
   favorites           Favorite[]
+  chapterReminders    ChapterReminder[]
   blockedUsers        BlockedUser[]          @relation("Blocker")
   blockedBy           BlockedUser[]          @relation("Blocked")
   reportsMade         Report[]               @relation("ReportReporter")
@@ -255,6 +256,12 @@ model Chapter {
   publishedAt          DateTime?
   // Publication programmee : le serveur publie le chapitre a cette date.
   scheduledAt          DateTime?
+  // Annonce d'un chapitre programme : les lecteurs voient un compte a rebours,
+  // une phrase d'accroche facultative, et peuvent demander a etre prevenus.
+  announced            Boolean               @default(false)
+  teaser               String?
+  hideTitle            Boolean               @default(false)
+  reminders            ChapterReminder[]
   // Derniere modification du TEXTE (titre/contenu), distincte de updatedAt
   // qui bouge a chaque compteur de vues/lectures.
   contentUpdatedAt     DateTime?
@@ -284,6 +291,20 @@ model Chapter {
 // les sagas et longues séries). Purement additif — une œuvre sans tome se lit
 // exactement comme avant. L'ordre des chapitres reste global à l'œuvre ; le
 // tome ne sert qu'au regroupement et à l'affichage.
+// « Me prevenir » : un lecteur demande une notification a la sortie d'un
+// chapitre annonce. Lignes supprimees une fois la notification envoyee.
+model ChapterReminder {
+  id        String   @id @default(cuid())
+  userId    String
+  chapterId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, chapterId])
+  @@index([chapterId])
+}
+
 model Tome {
   id          String    @id @default(cuid())
   storyId     String

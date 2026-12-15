@@ -70,5 +70,14 @@
     "title": "Neuerscheinungen",
     "newBook": "Neu",
     "newChapter": "Neues Kapitel"
+  },
+  "upcoming": {
+    "title": "Bald in deiner Bibliothek",
+    "chapterIn": "Kapitel {{n}} · {{when}}",
+    "inMinutes": "in {{m}} Min.",
+    "inHours": "in {{h}} Std.",
+    "inDays": "in {{d}} T. {{h}} Std.",
+    "reminderOn": "Erinnerung an",
+    "reminderOff": "Erinnerung aus"
   }
 }

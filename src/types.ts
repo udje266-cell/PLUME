@@ -88,6 +88,12 @@ export interface Chapter {
   publishedAt?: string;
   /** Publication programmee (ISO) : le serveur publiera le chapitre a cette date. */
   scheduledAt?: string | null;
+  /** Annonce du chapitre programme (compte a rebours visible des lecteurs). */
+  announced?: boolean;
+  /** Phrase d'accroche de l'annonce (150 caracteres au plus). */
+  teaser?: string | null;
+  /** Titre mystere : le titre reste cache dans l'annonce. */
+  hideTitle?: boolean;
   isPublished: boolean;
   order?: number;
   views: number;

@@ -137,7 +137,14 @@
     "scheduleConfirm": "Programar",
     "scheduledFor": "Programado para el {{date}}",
     "cancelSchedule": "Cancelar la programación",
-    "cancelScheduleConfirm": "¿Cancelar la publicación programada de este capítulo?"
+    "cancelScheduleConfirm": "¿Cancelar la publicación programada de este capítulo?",
+    "announceLabel": "Anunciar este capítulo",
+    "announceHint": "Tus lectores ven una cuenta atrás y pueden pedir que se les avise.",
+    "teaserLabel": "Frase gancho (opcional)",
+    "teaserPlaceholder": "Esa noche, Elias por fin abre la puerta…",
+    "hideTitle": "Ocultar el título (título misterioso)",
+    "scheduleAndAnnounce": "Programar y anunciar",
+    "announcedBadge": "anunciado"
   },
   "header": {
     "title": "Taller de <em>escritura</em>",

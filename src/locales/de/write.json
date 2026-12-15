@@ -137,7 +137,14 @@
     "scheduleConfirm": "Planen",
     "scheduledFor": "Geplant für {{date}}",
     "cancelSchedule": "Planung aufheben",
-    "cancelScheduleConfirm": "Geplante Veröffentlichung dieses Kapitels aufheben?"
+    "cancelScheduleConfirm": "Geplante Veröffentlichung dieses Kapitels aufheben?",
+    "announceLabel": "Dieses Kapitel ankündigen",
+    "announceHint": "Leser sehen einen Countdown und können sich benachrichtigen lassen.",
+    "teaserLabel": "Teaser-Satz (optional)",
+    "teaserPlaceholder": "In dieser Nacht öffnet Elias endlich die Tür…",
+    "hideTitle": "Titel verbergen (geheimer Titel)",
+    "scheduleAndAnnounce": "Planen und ankündigen",
+    "announcedBadge": "angekündigt"
   },
   "header": {
     "title": "Schreib<em>werkstatt</em>",

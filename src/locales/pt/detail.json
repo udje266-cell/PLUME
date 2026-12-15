@@ -32,5 +32,21 @@
     "followers": "Seguidores: {{count}}",
     "noBio": "Este autor ainda não escreveu uma bio.",
     "viewProfile": "Ver perfil"
+  },
+  "announce": {
+    "aria": "Anúncio do capítulo {{n}}",
+    "soon": "Em breve",
+    "titled": "Capítulo {{n}} · {{title}}",
+    "mystery": "Capítulo {{n}} · título misterioso",
+    "days": "dias",
+    "hours": "horas",
+    "minutes": "min",
+    "seconds": "s",
+    "imminent": "Sai a qualquer momento.",
+    "waiting_one": "{{n}} leitor aguardando",
+    "waiting_other": "{{n}} leitores aguardando",
+    "remind": "Avise-me",
+    "reminded": "Você será avisado",
+    "error": "Não foi possível salvar seu pedido. Tente de novo."
   }
 }

@@ -26,6 +26,7 @@ import { labelGenre } from '../i18n/taxonomy';
 import { AnchoredMenu } from './home/AnchoredMenu';
 import { StoryStats } from './home/StoryStats';
 import { SelectionMosaic, TrendingRow, NewReleasesRow } from './home/SelectionMosaic';
+import UpcomingRow from './announce/UpcomingRow';
 
 /** Squelette de grille pendant le premier chargement (jamais un faux « vide »). */
 function BookGridSkeleton({ label }: { label: string }) {
@@ -507,6 +508,9 @@ export default function HomeView({
           {sectionHead(t('latest.title'), () => onOpenLibrary?.())}
           <NewReleasesRow books={latestReleases} cover={cover} onSelect={onSelectStory} onCoverError={onCoverError} />
         </section>}
+
+        {/* Bientot : chapitres annonces de la bibliotheque et des auteurs suivis. */}
+        <UpcomingRow stories={stories} cover={cover} onSelect={onOpenStoryDetail ?? onSelectStory} title={(label) => sectionHead(label)} />
 
         <section aria-label={t('forYou.title')}>
           {sectionHead(t('forYou.title'), () => onOpenLibrary?.())}

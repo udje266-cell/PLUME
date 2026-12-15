@@ -601,7 +601,7 @@ export default function WriteView({
       {scheduleTarget && (
         <ScheduleChapterModal
           onClose={() => setScheduleTarget(null)}
-          onConfirm={(iso) => { onUpdateChapter(scheduleTarget.storyId, scheduleTarget.chapterId, { scheduledAt: iso }); setScheduleTarget(null); }}
+          onConfirm={(iso, announcement) => { onUpdateChapter(scheduleTarget.storyId, scheduleTarget.chapterId, { scheduledAt: iso, ...announcement }); setScheduleTarget(null); }}
         />
       )}
       {coverImageSrc && (
@@ -1270,6 +1270,7 @@ export default function WriteView({
                               : t('chapterStatus.ready'))
                             : chapter.scheduledAt && Date.parse(chapter.scheduledAt) > Date.now()
                               ? t('chapterStatus.scheduledFor', { date: new Date(chapter.scheduledAt).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) })
+                                + (chapter.announced ? ` · ${t('chapterStatus.announcedBadge')}` : '')
                               : t('chapterStatus.draft')}
                         </p>
                       </div>

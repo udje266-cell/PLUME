@@ -70,5 +70,14 @@
     "title": "أحدث الإصدارات",
     "newBook": "جديد",
     "newChapter": "فصل جديد"
+  },
+  "upcoming": {
+    "title": "قريبًا في مكتبتك",
+    "chapterIn": "الفصل {{n}} · {{when}}",
+    "inMinutes": "بعد {{m}} دقيقة",
+    "inHours": "بعد {{h}} ساعة",
+    "inDays": "بعد {{d}} يوم و{{h}} ساعة",
+    "reminderOn": "التنبيه مفعّل",
+    "reminderOff": "التنبيه غير مفعّل"
   }
 }
