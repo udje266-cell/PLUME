@@ -59,7 +59,7 @@ CHATTERBOX_REQS = ["chatterbox-tts==0.1.4", "soundfile==0.13.1"]
 # ses dependances, puis celles qui servent vraiment (pkuseg/pykakasi/gradio
 # sont optionnels ou inutiles ici ; numpy du systeme).
 CHATTERBOX_NODEPS_REQS = [
-    "librosa==0.11.0", "s3tokenizer", "torch==2.6.0", "torchaudio==2.6.0",
+    "librosa==0.11.0", "s3tokenizer", "torch==2.6.0", "torchaudio==2.6.0", "torchvision==0.21.0",
     "transformers==4.46.3", "diffusers==0.29.0", "resemble-perth==1.0.1",
     "conformer==0.3.2", "safetensors==0.5.3", "soundfile==0.13.1",
 ]
@@ -79,7 +79,12 @@ def run_worker(engine: str, device: str) -> None:
 
     if engine == "qwen":
         from qwen_tts import Qwen3TTSModel
-        dtype = torch.float16 if device == "cuda" else torch.float32
+        # float16 deborde (nan/inf) sur les T4 de Kaggle : bfloat16 seulement si
+        # la carte le gere vraiment (Ampere et plus), sinon float32.
+        if device == "cuda" and torch.cuda.get_device_capability()[0] >= 8:
+            dtype = torch.bfloat16
+        else:
+            dtype = torch.float32
         model = Qwen3TTSModel.from_pretrained(QWEN_MODEL, device_map=device, dtype=dtype)
 
         def synth(text, lang, speaker):
@@ -452,6 +457,7 @@ def main() -> int:
 
     workers: dict[str, Worker] = {}
     done = failed = 0
+    dead_engines: set[str] = set()
     skipped: set[tuple[str, str]] = set()  # (chapitre, voix) en echec : pas de nouvel essai ce lot
     try:
         while time.time() < deadline - JOB_SAFETY_MARGIN_SEC:
@@ -463,7 +469,8 @@ def main() -> int:
                 break
             progressed = False
             for job in jobs:
-                for voice in [v for v in job["voices"] if v in voices and (job["chapterId"], v) not in skipped]:
+                for voice in [v for v in job["voices"] if v in voices and (job["chapterId"], v) not in skipped
+                              and VOICES[v][0] not in dead_engines]:
                     if time.time() > deadline - JOB_SAFETY_MARGIN_SEC:
                         log("budget de session atteint : arret propre")
                         return 0
@@ -479,8 +486,11 @@ def main() -> int:
                         skipped.add((job["chapterId"], voice))
                         log(f"ECHEC {job['chapterId']} {voice}: {e}")
                         traceback.print_exc(file=sys.stderr)
-                        if engine in workers and workers[engine].proc.poll() is not None:
-                            workers.pop(engine)
+                        if "n'a pas demarre" in str(e):
+                            dead_engines.add(engine)  # inutile de relancer ce moteur a chaque chapitre
+                            log(f"moteur {engine} abandonne pour ce lot")
+                        if engine in workers and ("CUDA error" in str(e) or workers[engine].proc.poll() is not None):
+                            workers.pop(engine).close()  # contexte CUDA casse : nouveau worker au prochain job
             if args.dry_run or not progressed:
                 break
     finally:
