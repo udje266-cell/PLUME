@@ -22,6 +22,7 @@ import { Prisma } from '@prisma/client';
 import { normalizeStoryLanguage, isTranslationLanguage, type TranslationLanguage } from './src/utils/storyLanguage';
 import { parseStoryLicense, normalizeStoryLicense, licenseAllowsTranslation } from './src/utils/storyLicense';
 import { chapterContentHash, splitIntoChunks, preserveEdgeWhitespace, translationSystemPrompt, cleanModelOutput } from './src/server/translation';
+import { createDeepLClient, looksLikeHtml, DeepLError } from './src/server/deepl';
 import { registerLibraryRoutes } from './src/server/library';
 import { isAcceptableBannerUrl } from './src/utils/profileBanner';
 import { registerPremiumAudioRoutes, LOCAL_AUDIO_ROUTE } from './src/server/premiumAudio';
@@ -769,6 +770,11 @@ const SERVER_VOICES_ENABLED = process.env.SERVER_VOICES_ENABLED === 'true';
 // Appels audio (1-1 et clubs) : DESACTIVES par defaut (CALLS_ENABLED=true pour les rouvrir).
 const CALLS_ENABLED = process.env.CALLS_ENABLED === 'true';
 const SERVER_VOICES_DISABLED_BODY = Object.freeze({ error: 'Voix serveur désactivées pour le moment.', unavailable: true, disabled: true });
+// Traduction par DeepL (prioritaire) : active des que la cle est definie,
+// meme si la traduction par IA est desactivee.
+const deepl = createDeepLClient(process.env.DEEPL_API_KEY);
+const AI_TRANSLATION_READY = AI_TRANSLATION_ENABLED && AI_CONFIGURED;
+const TRANSLATION_ENABLED = deepl.configured || AI_TRANSLATION_ENABLED;
 const AI_DISABLED_BODY = (error: string) => ({ error, unavailable: true, disabled: true });
 const AI_MODEL = AI_PROVIDER === 'deepseek' ? DEEPSEEK_MODEL : GEMINI_MODEL;
 
@@ -2025,7 +2031,7 @@ export async function createServerInstance() {
   app.get('/api/features', (_req, res) => {
     res.json({
       aiAssist: AI_ASSIST_ENABLED,
-      aiTranslation: AI_TRANSLATION_ENABLED,
+      aiTranslation: TRANSLATION_ENABLED,
       aiReco: AI_RECO_ENABLED,
       neuralVoice: NATURAL_VOICE,
       naturalVoice: NATURAL_VOICE,
@@ -8053,7 +8059,7 @@ export async function createServerInstance() {
           detail: has(env.TURN_URLS) ? 'serveur TURN configure' : 'appels possiblement KO en reseau restreint' },
         { key: 'ia', severity: 'optional', ok: !!(env.DEEPSEEK_API_KEY || env.GEMINI_API_KEY),
           detail: (env.DEEPSEEK_API_KEY ? 'fournisseur IA : DeepSeek' : (env.GEMINI_API_KEY ? 'fournisseur IA : Gemini (repli)' : 'aucun fournisseur IA'))
-            + ` ; assistant ${AI_ASSIST_ENABLED ? 'actif' : 'desactive'}, traduction ${AI_TRANSLATION_ENABLED ? 'active' : 'desactivee'}, analyse reco ${AI_RECO_ENABLED ? 'active' : 'desactivee'}` },
+            + ` ; assistant ${AI_ASSIST_ENABLED ? 'actif' : 'desactive'}, traduction ${TRANSLATION_ENABLED ? (deepl.configured ? 'active (DeepL)' : 'active') : 'desactivee'}, analyse reco ${AI_RECO_ENABLED ? 'active' : 'desactivee'}` },
       ];
 
       const readyToPublish = checks.filter((c) => c.severity === 'critical').every((c) => c.ok);
@@ -8584,7 +8590,40 @@ export async function createServerInstance() {
   type TranslationResult = { title: string; content: string; lang: string; cached: boolean };
   const translationLocks = new Map<string, Promise<TranslationResult>>();
 
+  async function translateWithDeepL(chapter: { title: string; content: string }, source: string, lang: TranslationLanguage): Promise<{ title: string; content: string }> {
+    const chunks = splitIntoChunks(chapter.content);
+    const filled = chunks.map((c, i) => ({ c, i })).filter(({ c }) => c.trim());
+    const html = looksLikeHtml(chapter.content);
+    const [titleOut] = chapter.title.trim() ? await deepl.translate([chapter.title], source, lang) : [chapter.title];
+    const outs = filled.length ? await deepl.translate(filled.map(({ c }) => c), source, lang, { html }) : [];
+    const parts = [...chunks];
+    filled.forEach(({ c, i }, k) => {
+      if (!outs[k]?.trim()) throw new DeepLError('Reponse DeepL vide', 200);
+      parts[i] = preserveEdgeWhitespace(c, outs[k]);
+    });
+    return { title: titleOut?.trim() || chapter.title, content: parts.join('') };
+  }
+
+  async function saveTranslation(chapterId: string, lang: TranslationLanguage, hash: string, title: string, content: string, model: string) {
+    await prisma.chapterTranslation.upsert({
+      where: { chapterId_lang: { chapterId, lang } },
+      update: { contentHash: hash, title, content, model, createdAt: new Date() },
+      create: { chapterId, lang, contentHash: hash, title, content, model },
+    });
+  }
+
   async function translateChapter(chapter: { id: string; title: string; content: string }, source: string, lang: TranslationLanguage, hash: string): Promise<TranslationResult> {
+    // DeepL d'abord ; en cas d'echec (quota du mois, panne), l'IA prend le relais.
+    if (deepl.configured) {
+      try {
+        const out = await translateWithDeepL(chapter, source, lang);
+        await saveTranslation(chapter.id, lang, hash, out.title, out.content, 'deepl');
+        return { ...out, lang, cached: false };
+      } catch (e: any) {
+        console.warn('[translate] DeepL indisponible, repli sur l\'IA :', e?.message || e);
+        if (!AI_TRANSLATION_READY) throw e;
+      }
+    }
     const sys = translationSystemPrompt(lang, source);
     const title = chapter.title.trim()
       ? cleanModelOutput(await callAI(sys, chapter.title, 256, 30000)) || chapter.title
@@ -8597,16 +8636,12 @@ export async function createServerInstance() {
       parts.push(preserveEdgeWhitespace(chunk, out));
     }
     const content = parts.join('');
-    await prisma.chapterTranslation.upsert({
-      where: { chapterId_lang: { chapterId: chapter.id, lang } },
-      update: { contentHash: hash, title, content, model: AI_MODEL, createdAt: new Date() },
-      create: { chapterId: chapter.id, lang, contentHash: hash, title, content, model: AI_MODEL },
-    });
+    await saveTranslation(chapter.id, lang, hash, title, content, AI_MODEL);
     return { title, content, lang, cached: false };
   }
 
   app.post('/api/chapters/:id/translate', requireAuth, translateLimiter, async (req: any, res) => {
-    if (!AI_TRANSLATION_ENABLED) return res.status(503).json(AI_DISABLED_BODY('La traduction automatique est désactivée pour le moment.'));
+    if (!TRANSLATION_ENABLED) return res.status(503).json(AI_DISABLED_BODY('La traduction automatique est désactivée pour le moment.'));
     try {
       const lang = String(req.body?.lang || '');
       if (!isTranslationLanguage(lang)) return res.status(400).json({ error: 'Langue de traduction non prise en charge.' });
@@ -8628,7 +8663,7 @@ export async function createServerInstance() {
       if (cached && cached.contentHash === hash) {
         return res.json({ title: cached.title, content: cached.content, lang, cached: true });
       }
-      if (!AI_CONFIGURED) return res.status(503).json({ error: 'La traduction automatique est indisponible pour le moment.', unavailable: true });
+      if (!deepl.configured && !AI_TRANSLATION_READY) return res.status(503).json({ error: 'La traduction automatique est indisponible pour le moment.', unavailable: true });
 
       // Verrou memoire : deux demandes simultanees partagent la meme traduction.
       const lockKey = `${chapter.id}:${lang}:${hash}`;
