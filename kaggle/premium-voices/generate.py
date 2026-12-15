@@ -191,10 +191,33 @@ def default_workdir() -> str:
     return tempfile.gettempdir()
 
 
+def _create_venv(path: str) -> None:
+    """Cree le venv. Sur Kaggle, le Python systeme n'a pas ensurepip : on retombe
+    sur un venv sans pip (le pip du systeme reste visible via --system-site-packages),
+    puis sur virtualenv qui embarque son propre pip."""
+    try:
+        subprocess.check_call([sys.executable, "-m", "venv", "--system-site-packages", path])
+        return
+    except subprocess.CalledProcessError:
+        log("venv standard impossible (ensurepip absent), essai sans pip")
+    shutil.rmtree(path, ignore_errors=True)
+    subprocess.check_call([sys.executable, "-m", "venv", "--system-site-packages", "--without-pip", path])
+    py = os.path.join(path, "bin", "python")
+    if subprocess.call([py, "-m", "pip", "--version"]) == 0:
+        return
+    log("pas de pip dans le venv, bascule sur virtualenv")
+    shutil.rmtree(path, ignore_errors=True)
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "virtualenv"])
+    subprocess.check_call([sys.executable, "-m", "virtualenv", "--system-site-packages", path])
+
+
 def make_venv(path: str, reqs: list[str], extra_index: str | None = None) -> str:
     py = os.path.join(path, "bin", "python")
-    if not os.path.exists(py):
-        subprocess.check_call([sys.executable, "-m", "venv", "--system-site-packages", path])
+    if not os.path.exists(py) or subprocess.call([py, "-m", "pip", "--version"],
+                                                 stdout=subprocess.DEVNULL) != 0:
+        shutil.rmtree(path, ignore_errors=True)
+        _create_venv(path)
+    log(f"installation dans {os.path.basename(path)}")
     cmd = [py, "-m", "pip", "install", "-q", *reqs]
     if extra_index:
         cmd += ["--extra-index-url", extra_index]
