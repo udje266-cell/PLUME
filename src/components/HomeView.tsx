@@ -338,8 +338,10 @@ export default function HomeView({
   // par les tendances. Compte sans aucun gout connu : repli sur les tendances.
   const visibleBooks = (genreFilter === ALL_GENRES ? candidates : forYou).slice(0, 15);
   // « Dernieres sorties » : nouveaux recits et nouveaux chapitres, du plus recent.
+  // Les recits de l'auteur y figurent aussi : il doit voir sa propre sortie
+  // (isEligible les exclut, ce qui reste voulu pour les recommandations).
   const latestReleases = useMemo(() => publishedStories
-    .filter(s => isEligible(currentUser, s))
+    .filter(s => s.authorId === currentUser.id || isEligible(currentUser, s))
     .map(s => ({ s, at: latestReleaseTime(s) }))
     .sort((a, b) => b.at - a.at)
     .slice(0, 10)
