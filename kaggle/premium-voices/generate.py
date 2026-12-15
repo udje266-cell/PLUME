@@ -51,6 +51,15 @@ JOB_SAFETY_MARGIN_SEC = 25 * 60  # pas de nouveau job si moins de 25 min restant
 # reutilise pour Qwen ; Chatterbox impose torch 2.6.0, roue CUDA 12.4).
 QWEN_REQS = ["qwen-tts==0.1.1", "transformers==4.57.3", "accelerate==1.12.0", "soundfile==0.13.1"]
 CHATTERBOX_REQS = ["chatterbox-tts==0.1.4", "soundfile==0.13.1"]
+# Repli quand Python est trop recent pour les dependances figees de chatterbox
+# (numpy<1.26 et pkuseg n'ont pas de roue pour Python 3.13) : chatterbox sans
+# ses dependances, puis celles qui servent vraiment (pkuseg/pykakasi/gradio
+# sont optionnels ou inutiles ici ; numpy du systeme).
+CHATTERBOX_NODEPS_REQS = [
+    "librosa==0.11.0", "s3tokenizer", "torch==2.6.0", "torchaudio==2.6.0",
+    "transformers==4.46.3", "diffusers==0.29.0", "resemble-perth==1.0.1",
+    "conformer==0.3.2", "safetensors==0.5.3", "soundfile==0.13.1",
+]
 TORCH_CU124 = "https://download.pytorch.org/whl/cu124"
 
 
@@ -225,14 +234,40 @@ def make_venv(path: str, reqs: list[str], extra_index: str | None = None) -> str
     return py
 
 
+def venv_base() -> str:
+    """Les venvs pesent plusieurs Go : sur Kaggle on les garde hors de
+    /kaggle/working pour que la sortie du notebook reste petite."""
+    if os.environ.get("PLUME_VENV_DIR"):
+        return os.environ["PLUME_VENV_DIR"]
+    if os.path.isdir("/kaggle/working"):
+        return "/tmp/plume-venvs"
+    return default_workdir()
+
+
 def install(engines: set[str], base: str) -> dict:
+    """Installe chaque moteur ; un moteur qui ne s'installe pas est ignore
+    (ses voix sont sautees) au lieu d'arreter tout le lot."""
     if not shutil.which("ffmpeg"):
         subprocess.call(["apt-get", "install", "-y", "-qq", "ffmpeg"])
+    os.makedirs(base, exist_ok=True)
     pys = {}
     if "qwen" in engines:
-        pys["qwen"] = make_venv(os.path.join(base, "venv_qwen"), QWEN_REQS)
+        try:
+            pys["qwen"] = make_venv(os.path.join(base, "venv_qwen"), QWEN_REQS)
+        except subprocess.CalledProcessError as e:
+            log(f"installation qwen impossible : {e}")
     if "chatterbox" in engines:
-        pys["chatterbox"] = make_venv(os.path.join(base, "venv_chatterbox"), CHATTERBOX_REQS, TORCH_CU124)
+        path = os.path.join(base, "venv_chatterbox")
+        try:
+            pys["chatterbox"] = make_venv(path, CHATTERBOX_REQS, TORCH_CU124)
+        except subprocess.CalledProcessError:
+            log("chatterbox : dependances figees impossibles, essai sans elles")
+            try:
+                py = make_venv(path, CHATTERBOX_NODEPS_REQS, TORCH_CU124)
+                subprocess.check_call([py, "-m", "pip", "install", "-q", "--no-deps", "chatterbox-tts==0.1.4"])
+                pys["chatterbox"] = py
+            except subprocess.CalledProcessError as e:
+                log(f"installation chatterbox impossible : {e}")
     return pys
 
 
@@ -375,7 +410,14 @@ def main() -> int:
 
     pys = {"qwen": args.qwen_python or sys.executable, "chatterbox": args.chatterbox_python or sys.executable}
     if not args.skip_install:
-        pys.update(install(engines, default_workdir()))
+        pys = install(engines, venv_base())
+        missing = [v for v in voices if VOICES[v][0] not in pys]
+        if missing:
+            log("voix sautees (moteur non installe) : " + ", ".join(missing))
+        voices = [v for v in voices if VOICES[v][0] in pys]
+        if not voices:
+            log("aucun moteur installe")
+            return 1
 
     workers: dict[str, Worker] = {}
     done = failed = 0
