@@ -34,8 +34,17 @@ jobs:
               lines = "".join(e.get("data", "") for e in json.loads(raw)).splitlines()
           except Exception:
               lines = raw.splitlines()
-          keep = [l for l in lines if "[plume]" in l or "Error" in l or "Traceback" in l or "error" in l.lower()]
-          for l in (keep or lines)[-60:]:
+          def show(l):
               print(re.sub(r"(api_key|secret|token|signature)=[^&\s]+", r"\1=***", l, flags=re.I)[:400])
+          print("=== lignes [plume] (debut) ===")
+          for l in [l for l in lines if "[plume]" in l][:40]:
+              show(l)
+          for pat in ("Assertion", "device-side assert", "torchvision::nms"):
+              idx = next((i for i, l in enumerate(lines) if pat in l), None)
+              if idx is None:
+                  continue
+              print(f"=== autour de la premiere occurrence de {pat!r} (ligne {idx}) ===")
+              for l in lines[max(0, idx - 30): idx + 8]:
+                  show(l)
           PY
           done
