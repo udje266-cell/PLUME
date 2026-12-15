@@ -913,9 +913,11 @@ async function ensureCanComment(
 
 // Masque les chapitres non publiés d'une histoire pour quiconque n'en est ni
 // l'auteur ni administrateur (les brouillons ne doivent pas fuiter).
-function filterDraftChapters(story: any, requesterId: string | undefined, isAdmin: boolean) {
+// Chapitres non publies : visibles par leur seul auteur dans l'appli (un
+// administrateur lit comme un lecteur ; la moderation a ses propres routes).
+function filterDraftChapters(story: any, requesterId: string | undefined, _isAdmin?: boolean) {
   if (!story) return story;
-  if (isAdmin || (requesterId && story.authorId === requesterId)) return story;
+  if (requesterId && story.authorId === requesterId) return story;
   return { ...story, chapters: Array.isArray(story.chapters) ? story.chapters.filter((c: any) => c.isPublished) : story.chapters };
 }
 
@@ -4451,11 +4453,10 @@ export async function createServerInstance() {
       // tout pour un administrateur.
       const requester = await getUserFromAuthorizationHeader(req);
       const isAdmin = isAdminUser(requester);
-      const where = isAdmin
-        ? {}
-        : requester
-          ? { OR: [{ status: 'PUBLIE' }, { authorId: requester.id }] }
-          : { status: 'PUBLIE' };
+      // Catalogue : recits publies (+ les siens), administrateur compris.
+      const where = requester
+        ? { OR: [{ status: 'PUBLIE' }, { authorId: requester.id }] }
+        : { status: 'PUBLIE' };
       // Liste bornée par défaut (le client charge le catalogue d'un coup et lit
       // le texte des chapitres depuis cette liste : le contenu reste inclus,
       // sauf `?fields=summary` qui l'omet pour les usages « liste »).
