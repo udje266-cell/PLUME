@@ -23,7 +23,7 @@ jobs:
       - name: Fin du journal
         run: |
           mkdir -p out
-          kaggle kernels output "$KAGGLE_OWNER/plume-premium-voices" -p out >/dev/null 2>&1 || true
+          kaggle kernels output "$KAGGLE_OWNER/plume-premium-voices" -p out --file-pattern '\.log$' >/dev/null 2>&1 || true
           ls -la out || true
           for f in out/*.log; do
             [ -f "$f" ] || continue
