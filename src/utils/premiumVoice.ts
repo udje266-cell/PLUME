@@ -19,7 +19,7 @@ export const NARRATORS: Narrator[] = [
   { id: 'ryan', name: 'Ryan', gender: 'male', sample: 'qwen_ryan' },
   { id: 'aiden', name: 'Aiden', gender: 'male', sample: 'qwen_aiden' },
   { id: 'serena', name: 'Serena', gender: 'female', sample: 'qwen_serena' },
-  { id: 'chatterbox_f', name: 'Clara', gender: 'female', sample: 'chatterbox_default' },
+  { id: 'chatterbox_f', name: 'Rani', gender: 'female', sample: 'chatterbox_default' },
 ];
 
 export function narratorById(id: string | undefined | null): Narrator | undefined {

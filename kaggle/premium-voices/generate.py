@@ -36,7 +36,7 @@ VOICES = {
     "ryan": ("qwen", "Ryan"),
     "aiden": ("qwen", "Aiden"),
     "serena": ("qwen", "Serena"),
-    # Clara : Chatterbox imite la voix « Rani », une voix synthetique creee pour
+    # Rani : Chatterbox imite la voix « Rani », une voix synthetique creee pour
     # PLUME dans ElevenLabs (aucune reference d'une personne reelle). Extrait de
     # reference sur Cloudinary ; sans lui, voix par defaut de Chatterbox.
     "chatterbox_f": ("chatterbox", None),
@@ -247,7 +247,7 @@ def make_venv(path: str, reqs: list[str], extra_index: str | None = None) -> str
 
 
 def fetch_clara_ref(s: dict, workdir: str) -> str | None:
-    """Telecharge l'extrait de reference de Clara et le convertit en WAV mono."""
+    """Telecharge l'extrait de reference de Rani et le convertit en WAV mono."""
     cloud = s.get("CLOUDINARY_CLOUD_NAME")
     if not cloud:
         return None
@@ -258,10 +258,10 @@ def fetch_clara_ref(s: dict, workdir: str) -> str | None:
         with urllib.request.urlopen(url, timeout=60) as r, open(mp3, "wb") as f:
             f.write(r.read())
         subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3, "-ac", "1", "-ar", "24000", wav])
-        log("extrait de reference de Clara pret")
+        log("extrait de reference de Rani pret")
         return wav
     except Exception as e:  # noqa: BLE001 - repli sur la voix par defaut
-        log(f"extrait de reference de Clara indisponible ({type(e).__name__}), voix par defaut")
+        log(f"extrait de reference de Rani indisponible ({type(e).__name__}), voix par defaut")
         return None
 
 

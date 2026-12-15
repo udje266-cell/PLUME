@@ -44,8 +44,8 @@ describe('premiumVoice', () => {
   });
 
   it('lists the four narrators with a language-matched sample', () => {
-    expect(NARRATORS.map((n) => n.name)).toEqual(['Ryan', 'Aiden', 'Serena', 'Clara']);
-    expect(narratorById('chatterbox_f')?.name).toBe('Clara');
+    expect(NARRATORS.map((n) => n.name)).toEqual(['Ryan', 'Aiden', 'Serena', 'Rani']);
+    expect(narratorById('chatterbox_f')?.name).toBe('Rani');
     expect(narratorById('auto')).toBeUndefined();
     expect(narratorSampleUrl(NARRATORS[0], 'fr-FR')).toBe('/voices/samples/fr_qwen_ryan.mp3');
     expect(narratorSampleUrl(NARRATORS[3], 'de')).toBe('/voices/samples/en_chatterbox_default.mp3');
