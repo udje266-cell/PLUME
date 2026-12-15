@@ -1,0 +1,50 @@
+{
+  "player": {
+    "label": "OST du chapitre",
+    "enable": "Activer la musique",
+    "off": "Couper les OST",
+    "on": "Remettre les OST",
+    "volume": "Volume",
+    "nowPlaying": "En cours : {{title}}",
+    "ambient": "Ambiance PLUME",
+    "spotifyHint": "Extrait de 30 s si tu n'es pas connecté à Spotify."
+  },
+  "editor": {
+    "button": "OST",
+    "title": "OST du chapitre",
+    "hint": "Choisis une musique pour tout le chapitre ou pour un passage. Elle se lance toute seule quand le lecteur arrive au passage, et dure jusqu'au repère suivant.",
+    "empty": "Aucune musique pour l'instant.",
+    "add": "Ajouter une musique",
+    "where": "À partir de",
+    "whole": "Début du chapitre",
+    "paragraph": "§ {{n}} · {{excerpt}}",
+    "source": "Source",
+    "youtube": "Lien YouTube",
+    "spotify": "Lien Spotify",
+    "ambient": "Ambiance PLUME",
+    "silence": "Silence (couper la musique)",
+    "link": "Colle le lien",
+    "badYoutube": "Lien YouTube non reconnu.",
+    "badSpotify": "Lien Spotify non reconnu (morceau, album ou playlist).",
+    "name": "Nom affiché (facultatif)",
+    "preview": "Écouter",
+    "stopPreview": "Arrêter",
+    "confirmAdd": "Ajouter",
+    "remove": "Retirer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "saved": "OST enregistrée.",
+    "max": "{{n}} musiques au plus par chapitre.",
+    "rights": "Utilise seulement des musiques que tu as le droit de partager. Les ambiances PLUME sont libres de droits."
+  },
+  "ambient": {
+    "rain": "Pluie",
+    "storm": "Orage",
+    "wind": "Vent",
+    "ocean": "Océan",
+    "fire": "Feu de cheminée",
+    "night": "Nuit d'été",
+    "tension": "Tension",
+    "dream": "Rêverie"
+  }
+}

@@ -15,6 +15,7 @@ import { Server } from 'socket.io';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { prisma } from './src/server/prisma';
+import { normalizeSoundtrack } from './src/utils/soundtrack';
 import { createUsageGuard } from './src/server/usageGuard';
 import { createModeration } from './src/server/moderation';
 import { createGoogleTts, normalizeFamily, normalizeGender, normalizeTtsLang, parseMonthlyLimit } from './src/server/googleTts';
@@ -1780,7 +1781,7 @@ export async function createServerInstance() {
     "form-action 'self'",
     // Scripts : le bundle de l'app + Google Identity Services (bouton Google).
     // 'wasm-unsafe-eval' : compilation WebAssembly de la voix Piper (sur l'appareil).
-    "script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com",
+    "script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com https://open.spotify.com",
     // Styles : inline (attributs style React / Tailwind) + Google Fonts (CSS) +
     // feuille de style de Google Identity.
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",
@@ -1793,7 +1794,8 @@ export async function createServerInstance() {
     // Audio des messages / lecture immersive.
     "media-src 'self' blob: data: https:",
     // Iframe du bouton Google.
-    "frame-src https://accounts.google.com",
+    // + lecteurs des OST de chapitre (YouTube sans cookies, Spotify).
+    "frame-src https://accounts.google.com https://www.youtube-nocookie.com https://open.spotify.com",
     "worker-src 'self' blob:",
     'report-uri /api/csp-report',
   ].join('; ');
@@ -4265,7 +4267,7 @@ export async function createServerInstance() {
         where: { id: { in: ids }, isFlagged: false },
         include: {
           author: true,
-          chapters: { orderBy: { order: 'asc' }, select: { id: true, title: true, order: true, isPublished: true, publishedAt: true, views: true, reads: true, likes: true, tomeId: true } },
+          chapters: { orderBy: { order: 'asc' }, select: { id: true, title: true, order: true, isPublished: true, publishedAt: true, views: true, reads: true, likes: true, tomeId: true, soundtrack: true } },
           tomes: { orderBy: { order: 'asc' } },
           likes: { select: { userId: true } },
           favorites: { select: { userId: true } },
@@ -4892,6 +4894,8 @@ export async function createServerInstance() {
           scheduledAt: chapter.isPublished === true ? null : scheduleFrom(chapter.scheduledAt),
           // Annonce (case, accroche, titre mystere) : champs absents = inchanges.
           ...announcementPatch(chapter),
+          // OST : absente = inchangee ; null ou liste vide = retiree.
+          ...(chapter.soundtrack !== undefined ? { soundtrack: (normalizeSoundtrack(chapter.soundtrack) as unknown as Prisma.InputJsonValue) ?? Prisma.DbNull } : {}),
         },
       });
       // Journal d'ecriture : seulement si le CONTENU change vraiment, et par l'auteur.

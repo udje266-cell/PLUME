@@ -33,10 +33,12 @@ import {
   MoreVertical,
   Send,
   Clock,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Music2,
 } from 'lucide-react';
 import { Story, Chapter, User, Comment } from '../types';
 import ScheduleChapterModal from './write/ScheduleChapterModal';
+import SoundtrackEditor from './write/SoundtrackEditor';
 import ImmersiveEditor from './ImmersiveEditor';
 import { GENRES, CATEGORIES, AMBIANCES, FORMATS } from '../data';
 import { TRANSLATION_LANGUAGES, STORY_LANGUAGE_NAMES, normalizeStoryLanguage, isTranslationLanguage } from '../utils/storyLanguage';
@@ -160,9 +162,18 @@ export default function WriteView({
   comments
 }: WriteViewProps) {
   const { t } = useTranslation('write');
+  const { t: tOst } = useTranslation('soundtrack');
   const [activeSubTab, setActiveSubTab] = useState<TabType>('my-books');
   // Chapitre dont on programme la publication (fenetre ouverte).
   const [scheduleTarget, setScheduleTarget] = useState<{ storyId: string; chapterId: string } | null>(null);
+  // Fenetre OST : chapitre avec son texte (charge a la demande).
+  const [soundtrackTarget, setSoundtrackTarget] = useState<{ storyId: string; chapter: Chapter } | null>(null);
+  const openSoundtrack = async (story: Story, chapter: Chapter) => {
+    let full: Story | null = story;
+    if (story.contentLoaded === false && onEnsureStoryContent) full = await onEnsureStoryContent(story.id);
+    const ch = full?.chapters.find((c) => c.id === chapter.id);
+    if (ch) setSoundtrackTarget({ storyId: story.id, chapter: ch });
+  };
   const [isCreatingStory, setIsCreatingStory] = useState(false);
   const [selectedStoryToEdit, setSelectedStoryToEdit] = useState<Story | null>(null);
   const [managingStoryChapters, setManagingStoryChapters] = useState<Story | null>(null);
@@ -598,6 +609,14 @@ export default function WriteView({
 
   return (
     <div className="lg:max-w-none mx-auto px-[18px] sm:px-7 lg:px-10 xl:px-16 pt-2 pb-8 text-[#241A14] dark:text-[#F1E8DA]">
+      {soundtrackTarget && (
+        <SoundtrackEditor
+          chapterContent={soundtrackTarget.chapter.content || ''}
+          initial={soundtrackTarget.chapter.soundtrack}
+          onClose={() => setSoundtrackTarget(null)}
+          onSave={(cues) => { onUpdateChapter(soundtrackTarget.storyId, soundtrackTarget.chapter.id, { soundtrack: cues }); setSoundtrackTarget(null); }}
+        />
+      )}
       {scheduleTarget && (
         <ScheduleChapterModal
           onClose={() => setScheduleTarget(null)}
@@ -1288,6 +1307,17 @@ export default function WriteView({
                           {tomes.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
                         </select>
                       )}
+                      <button
+                        type="button"
+                        id={`btn-soundtrack-chapter-${chapter.id}`}
+                        onClick={() => { void openSoundtrack(story, chapter); }}
+                        title={tOst('editor.title')}
+                        aria-label={tOst('editor.title')}
+                        className={`min-h-[44px] min-w-[44px] px-3 rounded-full text-[12px] font-bold flex items-center justify-center gap-1.5 ${chapter.soundtrack?.length ? 'bg-[#7C3AED] text-white' : 'bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA]'}`}
+                      >
+                        <Music2 className="w-3.5 h-3.5" aria-hidden />
+                        {chapter.soundtrack?.length ? <span>{chapter.soundtrack.length}</span> : null}
+                      </button>
                       {/* Mettre en ligne un chapitre BROUILLON d'une œuvre déjà
                           publiée : le rend visible aux lecteurs et notifie les
                           abonnés. Publier / dépublier au besoin. */}

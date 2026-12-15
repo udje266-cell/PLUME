@@ -1,0 +1,50 @@
+{
+  "player": {
+    "label": "Kapitel-Soundtrack",
+    "enable": "Musik einschalten",
+    "off": "Soundtracks stummschalten",
+    "on": "Soundtracks wieder einschalten",
+    "volume": "Lautstärke",
+    "nowPlaying": "Läuft: {{title}}",
+    "ambient": "PLUME-Klangwelt",
+    "spotifyHint": "30-Sekunden-Vorschau, wenn du nicht bei Spotify angemeldet bist."
+  },
+  "editor": {
+    "button": "OST",
+    "title": "Kapitel-Soundtrack",
+    "hint": "Wähle Musik für das ganze Kapitel oder für eine Passage. Sie startet von selbst, wenn die Lesenden die Passage erreichen, und läuft bis zur nächsten Markierung.",
+    "empty": "Noch keine Musik.",
+    "add": "Musik hinzufügen",
+    "where": "Ab",
+    "whole": "Kapitelanfang",
+    "paragraph": "§ {{n}} · {{excerpt}}",
+    "source": "Quelle",
+    "youtube": "YouTube-Link",
+    "spotify": "Spotify-Link",
+    "ambient": "PLUME-Klangwelt",
+    "silence": "Stille (Musik stoppen)",
+    "link": "Link einfügen",
+    "badYoutube": "YouTube-Link nicht erkannt.",
+    "badSpotify": "Spotify-Link nicht erkannt (Titel, Album oder Playlist).",
+    "name": "Angezeigter Name (optional)",
+    "preview": "Anhören",
+    "stopPreview": "Stopp",
+    "confirmAdd": "Hinzufügen",
+    "remove": "Entfernen",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "saved": "Soundtrack gespeichert.",
+    "max": "Höchstens {{n}} Musikstücke pro Kapitel.",
+    "rights": "Verwende nur Musik, die du teilen darfst. PLUME-Klangwelten sind lizenzfrei."
+  },
+  "ambient": {
+    "rain": "Regen",
+    "storm": "Gewitter",
+    "wind": "Wind",
+    "ocean": "Ozean",
+    "fire": "Kaminfeuer",
+    "night": "Sommernacht",
+    "tension": "Spannung",
+    "dream": "Träumerei"
+  }
+}

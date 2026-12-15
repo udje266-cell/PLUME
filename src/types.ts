@@ -94,6 +94,8 @@ export interface Chapter {
   teaser?: string | null;
   /** Titre mystere : le titre reste cache dans l'annonce. */
   hideTitle?: boolean;
+  /** OST du chapitre : reperes musicaux par paragraphe. */
+  soundtrack?: import('./utils/soundtrack').SoundtrackCue[] | null;
   isPublished: boolean;
   order?: number;
   views: number;

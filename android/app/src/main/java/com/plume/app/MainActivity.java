@@ -27,6 +27,8 @@ public class MainActivity extends BridgeActivity {
         // Pont minimal : la page peut seulement activer/couper l'ecran
         // securise (pas de capture ni d'enregistrement d'ecran).
         getBridge().getWebView().addJavascriptInterface(new SecureScreen(), "PlumeSecure");
+        // OST des chapitres : la musique programmee par l'auteur demarre seule.
+        getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
       }
     } catch (Exception ignored) {}
   }

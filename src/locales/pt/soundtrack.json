@@ -1,0 +1,50 @@
+{
+  "player": {
+    "label": "OST do capítulo",
+    "enable": "Ativar a música",
+    "off": "Silenciar as OST",
+    "on": "Reativar as OST",
+    "volume": "Volume",
+    "nowPlaying": "Tocando: {{title}}",
+    "ambient": "Ambiente PLUME",
+    "spotifyHint": "Trecho de 30 s se você não estiver conectado ao Spotify."
+  },
+  "editor": {
+    "button": "OST",
+    "title": "OST do capítulo",
+    "hint": "Escolha uma música para o capítulo inteiro ou para um trecho. Ela começa sozinha quando o leitor chega ao trecho e dura até a próxima marca.",
+    "empty": "Ainda não há música.",
+    "add": "Adicionar música",
+    "where": "A partir de",
+    "whole": "Início do capítulo",
+    "paragraph": "§ {{n}} · {{excerpt}}",
+    "source": "Fonte",
+    "youtube": "Link do YouTube",
+    "spotify": "Link do Spotify",
+    "ambient": "Ambiente PLUME",
+    "silence": "Silêncio (parar a música)",
+    "link": "Cole o link",
+    "badYoutube": "Link do YouTube não reconhecido.",
+    "badSpotify": "Link do Spotify não reconhecido (faixa, álbum ou playlist).",
+    "name": "Nome exibido (opcional)",
+    "preview": "Ouvir",
+    "stopPreview": "Parar",
+    "confirmAdd": "Adicionar",
+    "remove": "Remover",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "saved": "OST salva.",
+    "max": "No máximo {{n}} músicas por capítulo.",
+    "rights": "Use apenas músicas que você tem o direito de compartilhar. Os ambientes PLUME são livres de direitos."
+  },
+  "ambient": {
+    "rain": "Chuva",
+    "storm": "Tempestade",
+    "wind": "Vento",
+    "ocean": "Oceano",
+    "fire": "Lareira",
+    "night": "Noite de verão",
+    "tension": "Tensão",
+    "dream": "Devaneio"
+  }
+}

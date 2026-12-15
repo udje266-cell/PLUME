@@ -1,0 +1,50 @@
+{
+  "player": {
+    "label": "Chapter soundtrack",
+    "enable": "Turn on music",
+    "off": "Mute soundtracks",
+    "on": "Turn soundtracks back on",
+    "volume": "Volume",
+    "nowPlaying": "Now playing: {{title}}",
+    "ambient": "PLUME ambience",
+    "spotifyHint": "30-second preview if you're not signed in to Spotify."
+  },
+  "editor": {
+    "button": "OST",
+    "title": "Chapter soundtrack",
+    "hint": "Pick music for the whole chapter or for a passage. It starts on its own when the reader reaches the passage and lasts until the next cue.",
+    "empty": "No music yet.",
+    "add": "Add music",
+    "where": "Starting at",
+    "whole": "Start of the chapter",
+    "paragraph": "§ {{n}} · {{excerpt}}",
+    "source": "Source",
+    "youtube": "YouTube link",
+    "spotify": "Spotify link",
+    "ambient": "PLUME ambience",
+    "silence": "Silence (stop the music)",
+    "link": "Paste the link",
+    "badYoutube": "YouTube link not recognised.",
+    "badSpotify": "Spotify link not recognised (track, album or playlist).",
+    "name": "Display name (optional)",
+    "preview": "Listen",
+    "stopPreview": "Stop",
+    "confirmAdd": "Add",
+    "remove": "Remove",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Soundtrack saved.",
+    "max": "At most {{n}} tracks per chapter.",
+    "rights": "Only use music you are allowed to share. PLUME ambiences are royalty-free."
+  },
+  "ambient": {
+    "rain": "Rain",
+    "storm": "Storm",
+    "wind": "Wind",
+    "ocean": "Ocean",
+    "fire": "Fireplace",
+    "night": "Summer night",
+    "tension": "Tension",
+    "dream": "Daydream"
+  }
+}

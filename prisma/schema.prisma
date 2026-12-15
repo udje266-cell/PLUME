@@ -261,6 +261,8 @@ model Chapter {
   announced            Boolean               @default(false)
   teaser               String?
   hideTitle            Boolean               @default(false)
+  // OST du chapitre : reperes musicaux (YouTube, Spotify, ambiances PLUME).
+  soundtrack           Json?
   reminders            ChapterReminder[]
   // Derniere modification du TEXTE (titre/contenu), distincte de updatedAt
   // qui bouge a chaque compteur de vues/lectures.

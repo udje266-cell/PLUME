@@ -69,6 +69,7 @@ import { sanitizePremiumVoice, effectivePremiumVoice, shouldTryPremium, choosePl
 import { fetchPremiumAudio, peekPremiumAudio, preloadPremium, releasePreloaded, playPremium, stopPremium, setPremiumRate, requestPremiumAudio } from './reader/premiumPlayer';
 import { decideChapterStart, shouldPreSynthesize, withTimeout, PREMIUM_DECISION_TIMEOUT_MS, PRESYNTH_DELAY_MS } from '../utils/audioStart';
 import { NarratorSheet } from './reader/NarratorPicker';
+import SoundtrackPlayer from './reader/SoundtrackPlayer';
 import { chapterMinutes, formatMinutes } from '../utils/readingTime';
 import { spatializeElement, makeOrbitPanner, type SpatialHandle } from '../utils/spatialAudio';
 import { loadFeatures, useFeatures } from '../utils/features';
@@ -3047,6 +3048,14 @@ export default function ReadingView({
               );
             })}
           </article>
+          <SoundtrackPlayer
+            chapterId={activeChapter.id}
+            cues={activeChapter.soundtrack}
+            shownCount={paragraphs.length}
+            originalCount={originalParagraphs.length}
+            ducked={isSpeaking}
+            colors={{ bg: T.bg, fg: T.fg, accent: T.accent, line: T.line }}
+          />
 
           {/* STATIC FLOATING PARTICLE REACTION EMITTER */}
           <div className="relative h-1 select-none pointer-events-none">
