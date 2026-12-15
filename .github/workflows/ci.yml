@@ -61,8 +61,16 @@ jobs:
       - name: Migrations (base de test)
         run: npx prisma migrate deploy
 
+      # Le telechargement de Chromium echoue parfois cote GitHub (echec du
+      # 10 dec. 2026) : on retente deux fois avant d'abandonner.
       - name: Installer Chromium (Playwright)
-        run: npx playwright install --with-deps chromium
+        run: |
+          for i in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "::warning::Installation de Chromium echouee (essai $i), nouvel essai dans 20 s"
+            sleep 20
+          done
+          exit 1
 
       - name: Parcours E2E
         run: npm run test:e2e

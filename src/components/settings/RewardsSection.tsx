@@ -9,7 +9,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Crown, CircleUserRound, MessageSquareQuote, Type, BookOpen } from 'lucide-react';
+import { Crown, CircleUserRound, MessageSquareQuote, MessageSquare, Type, BookOpen } from 'lucide-react';
 import type { LegacySettingsCtx } from './types';
 import { authHeaders } from '../../utils/auth';
 import { SettingsCard, SettingsNote } from './ui';
@@ -17,11 +17,12 @@ import CommentBannerPicker from './CommentBannerPicker';
 import { setCachedLegendFlair } from '../../utils/legendFlair';
 import OwnedCosmetics from './OwnedCosmetics';
 
-type RewardTab = 'frame' | 'banner' | 'nameColor' | 'readerTheme';
+type RewardTab = 'frame' | 'banner' | 'nameColor' | 'messageCard' | 'readerTheme';
 const TABS: Array<{ key: RewardTab; Icon: typeof Crown }> = [
   { key: 'frame', Icon: CircleUserRound },
   { key: 'banner', Icon: MessageSquareQuote },
   { key: 'nameColor', Icon: Type },
+  { key: 'messageCard', Icon: MessageSquare },
   { key: 'readerTheme', Icon: BookOpen },
 ];
 
@@ -51,7 +52,7 @@ export default function RewardsSection({ ctx }: { ctx: LegacySettingsCtx }) {
   return (
     <div className="space-y-4">
       {/* Rangement par categorie : tout ce que le compte possede s'y retrouve. */}
-      <div className="grid grid-cols-4 gap-1 bg-[#F5F2FD] dark:bg-[#1E1814] p-1 rounded-2xl" role="tablist">
+      <div className="grid grid-cols-5 gap-1 bg-[#F5F2FD] dark:bg-[#1E1814] p-1 rounded-2xl" role="tablist">
         {TABS.map(({ key, Icon }) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
             className={`flex flex-col items-center justify-center gap-1 min-h-[56px] rounded-xl text-[11px] font-bold transition ${tab === key ? 'bg-white dark:bg-[#14100D] text-[#6A2FCF] dark:text-[#D7C9F7] shadow-sm' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>
@@ -107,6 +108,12 @@ export default function RewardsSection({ ctx }: { ctx: LegacySettingsCtx }) {
         <div className="space-y-3">
           <SettingsNote>{t('rewards.nameDesc')}</SettingsNote>
           <OwnedCosmetics userId={currentUser.id} slot="nameColor" initial={initial} emptyText={t('rewards.emptyNames')} />
+        </div>
+      )}
+      {tab === 'messageCard' && (
+        <div className="space-y-3">
+          <SettingsNote>{t('rewards.cardDesc')}</SettingsNote>
+          <OwnedCosmetics userId={currentUser.id} slot="messageCard" initial={initial} emptyText={t('rewards.emptyCards')} />
         </div>
       )}
       {tab === 'readerTheme' && (

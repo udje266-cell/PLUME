@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import UserFrame from './UserFrame';
 import React, { useState, useEffect } from 'react';
 import { 
   Home, 
@@ -34,8 +35,11 @@ import { showToast } from '../utils/native';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../i18n/format';
 import { publishMenuContext, MENU_EVENTS, type MenuTab } from './lateralMenu/menuBridge';
+import { refreshChallengeBadge, useChallengeBadge } from '../utils/challengeBadge';
 
 interface MainNavigationProps {
+  /** Notification de commentaire : « Chapitre 3 · Titre » (null sinon). */
+  chapterLabelFor?: (n: AppNotification) => string | null;
   activeTab: 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements' | 'challenges';
   onChangeTab: (tab: 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements' | 'challenges') => void;
   currentUser: User;
@@ -56,6 +60,7 @@ export function canUserWrite(user?: { role?: string } | null): boolean {
 const NOTIF_AUTO_READ_MS = 1200;
 
 export default function MainNavigation({
+  chapterLabelFor,
   activeTab,
   onChangeTab,
   currentUser,
@@ -93,6 +98,15 @@ export default function MainNavigation({
     return () => window.removeEventListener('plume:open-sidebar', open);
   }, [onOpenSidebar]);
 
+  // Defis reussis a encaisser : verifie a l'ouverture et quand on revient sur l'appli.
+  const readyChallenges = useChallengeBadge();
+  useEffect(() => {
+    refreshChallengeBadge(true);
+    const onVisible = () => { if (document.visibilityState === 'visible') refreshChallengeBadge(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [currentUser.id]);
+
   useEffect(() => {
     publishMenuContext({
       activeTab,
@@ -100,6 +114,7 @@ export default function MainNavigation({
       unreadMessages: unreadMessagesCount,
       unreadNotifications: unreadCount,
       user: {
+        id: currentUser.id,
         username: currentUser.username,
         avatar: currentUser.avatar,
         role: currentUser.role,
@@ -210,7 +225,7 @@ export default function MainNavigation({
         <div className="flex items-center justify-between">
           
           <div className="flex items-center gap-1">
-            <button id="sidebar-toggle-btn" onClick={onOpenSidebar} aria-label={t('header.openMenu')} className="h-11 w-11 -ms-2 flex items-center justify-center rounded-full text-[#5C4F44] dark:text-[#B8A992] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814]"><Menu className="h-5 w-5" /></button>
+            <button id="sidebar-toggle-btn" onClick={onOpenSidebar} aria-label={t('header.openMenu')} className="relative h-11 w-11 -ms-2 flex items-center justify-center rounded-full text-[#5C4F44] dark:text-[#B8A992] hover:bg-[#F5F2FD] dark:hover:bg-[#1E1814]"><Menu className="h-5 w-5" />{readyChallenges > 0 && <span aria-hidden className="absolute top-2 end-2 w-2.5 h-2.5 rounded-full bg-[#7C3AED] dark:bg-[#B9A2F1] ring-2 ring-[#FAF8FD] dark:ring-[#14100D]" />}</button>
             <button aria-label={t('header.homeLogo')} onClick={() => onChangeTab('home')} className="h-11 w-[104px] flex items-center shrink-0">
               <HeaderLogo />
             </button>
@@ -312,12 +327,14 @@ export default function MainNavigation({
                             }`}
                           >
                             {notification.actorAvatar ? (
-                              <img
+                              <UserFrame userId={notification.actorId}>
+                                <img
                                 src={notification.actorAvatar}
                                 alt={notification.actorName}
                                 className="w-10 h-10 rounded-full object-cover border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] shrink-0"
                                 referrerPolicy="no-referrer"
                               />
+                              </UserFrame>
                             ) : (
                               <span aria-hidden="true" className="w-10 h-10 rounded-full bg-[#EBE4FB] text-[#5626A8] dark:bg-[#5626A8]/40 dark:text-[#D7C9F7] flex items-center justify-center font-bold shrink-0">
                                 {(notification.actorName || '?').charAt(0).toUpperCase()}
@@ -334,6 +351,9 @@ export default function MainNavigation({
                               <p className="mt-0.5 text-[13px] text-[#6B5A48] dark:text-[#B8A992] leading-snug line-clamp-2">
                                 {notificationText(notification).message}
                               </p>
+                              {chapterLabelFor?.(notification) && (
+                                <p className="mt-1 text-[12px] font-bold text-[#7C3AED] dark:text-[#C4B5FD] line-clamp-1">{chapterLabelFor(notification)}</p>
+                              )}
                               {notification.excerpt && (
                                 <p className="mt-1 font-serif text-[13px] italic text-[#6B5A48] dark:text-[#B8A992] line-clamp-1">“{notification.excerpt}”</p>
                               )}
@@ -353,7 +373,7 @@ export default function MainNavigation({
 
             <button aria-label={t('header.myProfile')} onClick={() => onChangeTab('profile')} className="relative ms-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
               <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#EBE4FB] dark:bg-[#5626A8]/40 ring-2 ring-[#D7C9F7] dark:ring-[#5626A8] ring-offset-1 ring-offset-[#FAF8FD] dark:ring-offset-[#14100D]">
-              {currentUser.avatar ? <img src={currentUser.avatar} alt={currentUser.username} className="h-full w-full rounded-full object-cover" referrerPolicy="no-referrer" /> : <span className="text-sm font-bold text-[#5626A8] dark:text-[#D7C9F7]">{currentUser.username.charAt(0).toUpperCase()}</span>}
+              {currentUser.avatar ? <UserFrame userId={currentUser.id} className="h-full w-full"><img src={currentUser.avatar} alt={currentUser.username} className="h-full w-full rounded-full object-cover" referrerPolicy="no-referrer" /></UserFrame> : <span className="text-sm font-bold text-[#5626A8] dark:text-[#D7C9F7]">{currentUser.username.charAt(0).toUpperCase()}</span>}
               </span>
               {currentUser.isVerified && <span className="absolute -bottom-1 -end-1 rounded-full bg-white dark:bg-[#14100D]"><VerifiedBadge size="xs" /></span>}
             </button>

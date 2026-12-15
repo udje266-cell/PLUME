@@ -28,6 +28,7 @@ import sys
 import tempfile
 import time
 import traceback
+import urllib.request
 import wave
 
 VOICES = {
@@ -35,10 +36,12 @@ VOICES = {
     "ryan": ("qwen", "Ryan"),
     "aiden": ("qwen", "Aiden"),
     "serena": ("qwen", "Serena"),
-    # Voix feminine par defaut de Chatterbox (conditionnement integre au modele,
-    # synthetique : aucune reference d'une personne reelle).
+    # Rani : Chatterbox imite la voix « Rani », une voix synthetique creee pour
+    # PLUME dans ElevenLabs (aucune reference d'une personne reelle). Extrait de
+    # reference sur Cloudinary ; sans lui, voix par defaut de Chatterbox.
     "chatterbox_f": ("chatterbox", None),
 }
+CLARA_REF_PUBLIC_ID = "plume/voice-refs/rani"
 LANG_NAMES = {"fr": "French", "en": "English"}
 QWEN_MODEL = "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice"
 PARAGRAPH_GAP_SEC = 0.45
@@ -51,6 +54,15 @@ JOB_SAFETY_MARGIN_SEC = 25 * 60  # pas de nouveau job si moins de 25 min restant
 # reutilise pour Qwen ; Chatterbox impose torch 2.6.0, roue CUDA 12.4).
 QWEN_REQS = ["qwen-tts==0.1.1", "transformers==4.57.3", "accelerate==1.12.0", "soundfile==0.13.1"]
 CHATTERBOX_REQS = ["chatterbox-tts==0.1.4", "soundfile==0.13.1"]
+# Repli quand Python est trop recent pour les dependances figees de chatterbox
+# (numpy<1.26 et pkuseg n'ont pas de roue pour Python 3.13) : chatterbox sans
+# ses dependances, puis celles qui servent vraiment (pkuseg/pykakasi/gradio
+# sont optionnels ou inutiles ici ; numpy du systeme).
+CHATTERBOX_NODEPS_REQS = [
+    "librosa==0.11.0", "s3tokenizer", "torch==2.6.0", "torchaudio==2.6.0", "torchvision==0.21.0",
+    "transformers==4.46.3", "diffusers==0.29.0", "resemble-perth==1.0.1",
+    "conformer==0.3.2", "safetensors==0.5.3", "soundfile==0.13.1",
+]
 TORCH_CU124 = "https://download.pytorch.org/whl/cu124"
 
 
@@ -67,7 +79,12 @@ def run_worker(engine: str, device: str) -> None:
 
     if engine == "qwen":
         from qwen_tts import Qwen3TTSModel
-        dtype = torch.float16 if device == "cuda" else torch.float32
+        # float16 deborde (nan/inf) sur les T4 de Kaggle : bfloat16 seulement si
+        # la carte le gere vraiment (Ampere et plus), sinon float32.
+        if device == "cuda" and torch.cuda.get_device_capability()[0] >= 8:
+            dtype = torch.bfloat16
+        else:
+            dtype = torch.float32
         model = Qwen3TTSModel.from_pretrained(QWEN_MODEL, device_map=device, dtype=dtype)
 
         def synth(text, lang, speaker):
@@ -77,8 +94,12 @@ def run_worker(engine: str, device: str) -> None:
         from chatterbox.mtl_tts import ChatterboxMultilingualTTS
         model = ChatterboxMultilingualTTS.from_pretrained(device=device)
 
+        ref = os.environ.get("PLUME_CHATTERBOX_REF") or None
+        if ref and not os.path.exists(ref):
+            ref = None
+
         def synth(text, lang, _speaker):
-            wav = model.generate(text, language_id=lang, audio_prompt_path=None, exaggeration=0.4, cfg_weight=0.5)
+            wav = model.generate(text, language_id=lang, audio_prompt_path=ref, exaggeration=0.4, cfg_weight=0.5)
             return wav.squeeze(0).cpu().numpy(), model.sr
 
     out.write(json.dumps({"ready": True}) + "\n")
@@ -124,6 +145,12 @@ class Worker:
 # --------------------------------------------------------------------------- setup
 SECRET_KEYS = ["PLUME_API_URL", "PREMIUM_AUDIO_TOKEN", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"]
 
+# Rempli par le workflow GitHub « Voix premium (Kaggle) » juste avant le push
+# (le kernel reste prive). Les secrets Kaggle (Add-ons > Secrets) ne sont pas
+# lisibles quand le kernel est lance par l'API : ceci prend le relais.
+# Ne jamais mettre de valeur ici dans le depot.
+INJECTED_SECRETS: dict = {}  # PLUME_INJECTED_SECRETS
+
 
 def _colab_secret_reader():
     """Secrets Colab (panneau cle) ; None hors Colab."""
@@ -145,24 +172,32 @@ def _kaggle_secret_reader():
     try:
         from kaggle_secrets import UserSecretsClient  # disponible seulement sur Kaggle
         client = UserSecretsClient()
-    except Exception:  # noqa: BLE001 - ImportError hors Kaggle
+    except ImportError:  # hors Kaggle
+        return None
+    except Exception as e:  # noqa: BLE001
+        log(f"secrets Kaggle illisibles : {type(e).__name__}: {str(e)[:200]}")
         return None
 
     def get(name):
         try:
             return client.get_secret(name) or ""
-        except Exception:  # noqa: BLE001 - secret absent
+        except Exception as e:  # noqa: BLE001 - secret absent ou non attache au notebook
+            log(f"secret Kaggle {name} indisponible : {type(e).__name__}: {str(e)[:200]}")
             return ""
     return get
 
 
 def read_secrets(args) -> dict:
-    """Ordre : Colab, Kaggle, variables d'environnement ; les options CLI priment."""
-    readers = [r for r in (_colab_secret_reader(), _kaggle_secret_reader()) if r]
+    """Ordre : cles transmises par GitHub, Colab, Kaggle, variables d'environnement ; les options CLI priment."""
+    readers = [lambda name: str(INJECTED_SECRETS.get(name) or "")]
+    if not all(INJECTED_SECRETS.get(k) for k in SECRET_KEYS):
+        readers += [r for r in (_colab_secret_reader(), _kaggle_secret_reader()) if r]
     readers.append(lambda name: os.environ.get(name, ""))
     vals = {}
     for k in SECRET_KEYS:
-        vals[k] = next((v for v in (r(k) for r in readers) if v), "")
+        # strip : un espace ou un retour a la ligne colle avec la cle suffit a
+        # faire refuser la signature par Cloudinary (401).
+        vals[k] = next((v.strip() for v in (r(k) for r in readers) if v and v.strip()), "")
     if args.api:
         vals["PLUME_API_URL"] = args.api
     if args.token:
@@ -179,10 +214,33 @@ def default_workdir() -> str:
     return tempfile.gettempdir()
 
 
+def _create_venv(path: str) -> None:
+    """Cree le venv. Sur Kaggle, le Python systeme n'a pas ensurepip : on retombe
+    sur un venv sans pip (le pip du systeme reste visible via --system-site-packages),
+    puis sur virtualenv qui embarque son propre pip."""
+    try:
+        subprocess.check_call([sys.executable, "-m", "venv", "--system-site-packages", path])
+        return
+    except subprocess.CalledProcessError:
+        log("venv standard impossible (ensurepip absent), essai sans pip")
+    shutil.rmtree(path, ignore_errors=True)
+    subprocess.check_call([sys.executable, "-m", "venv", "--system-site-packages", "--without-pip", path])
+    py = os.path.join(path, "bin", "python")
+    if subprocess.call([py, "-m", "pip", "--version"]) == 0:
+        return
+    log("pas de pip dans le venv, bascule sur virtualenv")
+    shutil.rmtree(path, ignore_errors=True)
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "virtualenv"])
+    subprocess.check_call([sys.executable, "-m", "virtualenv", "--system-site-packages", path])
+
+
 def make_venv(path: str, reqs: list[str], extra_index: str | None = None) -> str:
     py = os.path.join(path, "bin", "python")
-    if not os.path.exists(py):
-        subprocess.check_call([sys.executable, "-m", "venv", "--system-site-packages", path])
+    if not os.path.exists(py) or subprocess.call([py, "-m", "pip", "--version"],
+                                                 stdout=subprocess.DEVNULL) != 0:
+        shutil.rmtree(path, ignore_errors=True)
+        _create_venv(path)
+    log(f"installation dans {os.path.basename(path)}")
     cmd = [py, "-m", "pip", "install", "-q", *reqs]
     if extra_index:
         cmd += ["--extra-index-url", extra_index]
@@ -190,14 +248,59 @@ def make_venv(path: str, reqs: list[str], extra_index: str | None = None) -> str
     return py
 
 
+def fetch_clara_ref(s: dict, workdir: str) -> str | None:
+    """Telecharge l'extrait de reference de Rani et le convertit en WAV mono."""
+    cloud = s.get("CLOUDINARY_CLOUD_NAME")
+    if not cloud:
+        return None
+    url = f"https://res.cloudinary.com/{cloud}/video/upload/{CLARA_REF_PUBLIC_ID}.mp3"
+    mp3 = os.path.join(workdir, "clara_ref.mp3")
+    wav = os.path.join(workdir, "clara_ref.wav")
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r, open(mp3, "wb") as f:
+            f.write(r.read())
+        subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3, "-ac", "1", "-ar", "24000", wav])
+        log("extrait de reference de Rani pret")
+        return wav
+    except Exception as e:  # noqa: BLE001 - repli sur la voix par defaut
+        log(f"extrait de reference de Rani indisponible ({type(e).__name__}), voix par defaut")
+        return None
+
+
+def venv_base() -> str:
+    """Les venvs pesent plusieurs Go : sur Kaggle on les garde hors de
+    /kaggle/working pour que la sortie du notebook reste petite."""
+    if os.environ.get("PLUME_VENV_DIR"):
+        return os.environ["PLUME_VENV_DIR"]
+    if os.path.isdir("/kaggle/working"):
+        return "/tmp/plume-venvs"
+    return default_workdir()
+
+
 def install(engines: set[str], base: str) -> dict:
+    """Installe chaque moteur ; un moteur qui ne s'installe pas est ignore
+    (ses voix sont sautees) au lieu d'arreter tout le lot."""
     if not shutil.which("ffmpeg"):
         subprocess.call(["apt-get", "install", "-y", "-qq", "ffmpeg"])
+    os.makedirs(base, exist_ok=True)
     pys = {}
     if "qwen" in engines:
-        pys["qwen"] = make_venv(os.path.join(base, "venv_qwen"), QWEN_REQS)
+        try:
+            pys["qwen"] = make_venv(os.path.join(base, "venv_qwen"), QWEN_REQS)
+        except subprocess.CalledProcessError as e:
+            log(f"installation qwen impossible : {e}")
     if "chatterbox" in engines:
-        pys["chatterbox"] = make_venv(os.path.join(base, "venv_chatterbox"), CHATTERBOX_REQS, TORCH_CU124)
+        path = os.path.join(base, "venv_chatterbox")
+        try:
+            pys["chatterbox"] = make_venv(path, CHATTERBOX_REQS, TORCH_CU124)
+        except subprocess.CalledProcessError:
+            log("chatterbox : dependances figees impossibles, essai sans elles")
+            try:
+                py = make_venv(path, CHATTERBOX_NODEPS_REQS, TORCH_CU124)
+                subprocess.check_call([py, "-m", "pip", "install", "-q", "--no-deps", "chatterbox-tts==0.1.4"])
+                pys["chatterbox"] = py
+            except subprocess.CalledProcessError as e:
+                log(f"installation chatterbox impossible : {e}")
     return pys
 
 
@@ -242,8 +345,43 @@ def upload_cloudinary(path: str, public_id: str, s: dict) -> str:
             f"https://api.cloudinary.com/v1_1/{s['CLOUDINARY_CLOUD_NAME']}/video/upload",
             data={"public_id": public_id, "overwrite": "true", "timestamp": ts, "api_key": s["CLOUDINARY_API_KEY"], "signature": sig},
             files={"file": f}, timeout=600)
-    r.raise_for_status()
+    if r.status_code >= 400:
+        # Message de Cloudinary (ex. « Invalid Signature », « Unknown API key ») :
+        # il ne contient jamais le secret.
+        raise RuntimeError(f"Cloudinary {r.status_code}: {r.text[:300]}")
     return r.json()["secure_url"]
+
+
+def check_cloudinary(s: dict) -> bool:
+    """Verifie la cle et le secret avant de lancer des heures de synthese."""
+    import requests
+    try:
+        r = requests.get(f"https://api.cloudinary.com/v1_1/{s['CLOUDINARY_CLOUD_NAME']}/ping",
+                         auth=(s["CLOUDINARY_API_KEY"], s["CLOUDINARY_API_SECRET"]), timeout=30)
+    except Exception as e:  # noqa: BLE001 - reseau : on tente quand meme
+        log(f"verification Cloudinary impossible ({type(e).__name__}), on continue")
+        return True
+    if r.status_code in (401, 403):
+        log(f"cles Cloudinary refusees ({r.status_code}) : verifier CLOUDINARY_API_KEY et CLOUDINARY_API_SECRET "
+            f"(nom du cloud : {s['CLOUDINARY_CLOUD_NAME']}). Aucun chapitre genere.")
+        return False
+    if r.status_code >= 400:
+        log(f"verification Cloudinary : reponse {r.status_code}, on continue")
+    else:
+        log("cles Cloudinary valides")
+    return True
+
+
+def keep_failed_audio(mp3: str, public_id: str) -> str | None:
+    """Envoi rate : l'audio reste dans la sortie du notebook au lieu d'etre perdu."""
+    try:
+        d = os.path.join(default_workdir(), "audios-non-envoyes")
+        os.makedirs(d, exist_ok=True)
+        dest = os.path.join(d, public_id.rsplit("/", 1)[-1] + ".mp3")
+        shutil.copyfile(mp3, dest)
+        return dest
+    except OSError:
+        return None
 
 
 def upload_local(path: str, public_id: str, api: str, local_dir: str) -> str:
@@ -288,8 +426,14 @@ def process(job: dict, voice: str, worker: Worker, args, s: dict) -> None:
             log(f"dry-run partiel : {keep} ({duration:.1f}s), /complete non appele (chapitre a plusieurs paragraphes)")
             return
         public_id = f"{CLOUDINARY_FOLDER}/{job['chapterId']}_{voice}_{job['lang']}_{job['contentHash'][:10]}"
-        url = (upload_local(mp3, public_id, s["PLUME_API_URL"], args.local_dir) if args.upload == "local"
-               else upload_cloudinary(mp3, public_id, s))
+        try:
+            url = (upload_local(mp3, public_id, s["PLUME_API_URL"], args.local_dir) if args.upload == "local"
+                   else upload_cloudinary(mp3, public_id, s))
+        except Exception:
+            kept = keep_failed_audio(mp3, public_id)
+            if kept:
+                log(f"audio garde dans la sortie du notebook : {kept}")
+            raise
     api_call("POST", s, "/api/premium-audio/complete", json={
         "chapterId": job["chapterId"], "voice": voice, "lang": job["lang"], "contentHash": job["contentHash"],
         "url": url, "durationSec": round(duration, 3), "paragraphOffsets": offsets})
@@ -323,6 +467,7 @@ def main() -> int:
     deadline = started + args.max_hours * 3600
     s = read_secrets(args)
     if not s["PLUME_API_URL"] or not s["PREMIUM_AUDIO_TOKEN"]:
+        log("secrets trouves : " + (", ".join(k for k in SECRET_KEYS if s[k]) or "aucun"))
         log("PLUME_API_URL / PREMIUM_AUDIO_TOKEN manquants")
         return 2
     if args.upload == "cloudinary" and not all(s[k] for k in ("CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET")):
@@ -330,6 +475,8 @@ def main() -> int:
         return 2
     if args.upload == "local" and not args.local_dir:
         log("--upload=local exige --local-dir")
+        return 2
+    if args.upload == "cloudinary" and not args.dry_run and not check_cloudinary(s):
         return 2
 
     voices = [v for v in (args.voices.split(",") if args.voices else (["ryan"] if args.dry_run else list(VOICES))) if v in VOICES]
@@ -339,10 +486,23 @@ def main() -> int:
 
     pys = {"qwen": args.qwen_python or sys.executable, "chatterbox": args.chatterbox_python or sys.executable}
     if not args.skip_install:
-        pys.update(install(engines, default_workdir()))
+        pys = install(engines, venv_base())
+        missing = [v for v in voices if VOICES[v][0] not in pys]
+        if missing:
+            log("voix sautees (moteur non installe) : " + ", ".join(missing))
+        voices = [v for v in voices if VOICES[v][0] in pys]
+        if not voices:
+            log("aucun moteur installe")
+            return 1
+
+    if "chatterbox" in {VOICES[v][0] for v in voices} and not os.environ.get("PLUME_CHATTERBOX_REF"):
+        ref = fetch_clara_ref(s, default_workdir())
+        if ref:
+            os.environ["PLUME_CHATTERBOX_REF"] = ref
 
     workers: dict[str, Worker] = {}
     done = failed = 0
+    dead_engines: set[str] = set()
     skipped: set[tuple[str, str]] = set()  # (chapitre, voix) en echec : pas de nouvel essai ce lot
     try:
         while time.time() < deadline - JOB_SAFETY_MARGIN_SEC:
@@ -354,7 +514,8 @@ def main() -> int:
                 break
             progressed = False
             for job in jobs:
-                for voice in [v for v in job["voices"] if v in voices and (job["chapterId"], v) not in skipped]:
+                for voice in [v for v in job["voices"] if v in voices and (job["chapterId"], v) not in skipped
+                              and VOICES[v][0] not in dead_engines]:
                     if time.time() > deadline - JOB_SAFETY_MARGIN_SEC:
                         log("budget de session atteint : arret propre")
                         return 0
@@ -370,8 +531,14 @@ def main() -> int:
                         skipped.add((job["chapterId"], voice))
                         log(f"ECHEC {job['chapterId']} {voice}: {e}")
                         traceback.print_exc(file=sys.stderr)
-                        if engine in workers and workers[engine].proc.poll() is not None:
-                            workers.pop(engine)
+                        if "Cloudinary 401" in str(e):
+                            log("Cloudinary refuse les cles : arret du lot (les chapitres suivants echoueraient aussi)")
+                            return 1
+                        if "n'a pas demarre" in str(e):
+                            dead_engines.add(engine)  # inutile de relancer ce moteur a chaque chapitre
+                            log(f"moteur {engine} abandonne pour ce lot")
+                        if engine in workers and ("CUDA error" in str(e) or workers[engine].proc.poll() is not None):
+                            workers.pop(engine).close()  # contexte CUDA casse : nouveau worker au prochain job
             if args.dry_run or not progressed:
                 break
     finally:

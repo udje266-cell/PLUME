@@ -7,8 +7,10 @@
  * classes des couleurs de pseudo. Dessins statiques, aucune donnee externe.
  */
 
+import { SceneSprites, type SceneSprite } from './SceneSprites';
 import type React from 'react';
 import { useCosmetics } from '../../utils/legendFlair';
+import { cosmeticSrc } from '../../utils/cosmeticAsset';
 
 const ring = (inner: string, spin = false) =>
   `<g${spin ? ' class="plume-frame-spin"' : ''}>${inner}</g>`;
@@ -42,12 +44,27 @@ export const NAME_COLOR_CLASS: Record<string, string> = {
   name_pages: 'plume-name-pages',
   name_candle: 'plume-name-candle',
   name_herb: 'plume-name-herb',
+  name_abysses: 'plume-name-abysses',
+  name_automne: 'plume-name-automne',
+  name_givre: 'plume-name-givre',
+  name_rouages: 'plume-name-rouages',
   name_merchant: 'plume-name-merchant',
   name_grimoire: 'plume-name-grimoire',
   name_phoenix: 'plume-name-phoenix',
   name_celestial: 'plume-name-celestial',
   name_rosace: 'plume-name-rosace',
   name_crown: 'plume-name-crown',
+  name_fenrir: 'plume-name-fenrir',
+  name_mamiwata: 'plume-name-mamiwata',
+  name_anansi: 'plume-name-anansi',
+  name_baleine: 'plume-name-baleine',
+  name_chouette: 'plume-name-chouette',
+  name_dawn: 'plume-name-dawn',
+  name_griot: 'plume-name-griot',
+  name_machine: 'plume-name-machine',
+  name_courrier: 'plume-name-courrier',
+  name_kitsune: 'plume-name-kitsune',
+  name_griffon: 'plume-name-griffon',
   name_owl: 'plume-name-owl',
   name_library: 'plume-name-library',
   name_dragon: 'plume-name-dragon',
@@ -86,6 +103,8 @@ interface ImageFrame {
   shine?: boolean | 'glass';
   /** Tout le decor glisse doucement autour du rond (le cercle reste en place). */
   sway?: boolean;
+  /** Calques decoupes et animes (public/cosmetics/frames/<src>.webp). */
+  sprites?: SceneSprite[];
 }
 
 /** Decorations ILLUSTREES (public/cosmetics/frames/<id>.webp) + animations. */
@@ -148,6 +167,17 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
     { poly: '66% 65%, 93% 65%, 93% 94%, 66% 94%', origin: '80% 80%', anim: 'glint', overlay: true },
   ] },
   // ===== Collection d'or =====
+  // Animations completes (8 packs de 2026-12) : le decor entier bouge, sans calques.
+  frame_fenrir: { cx: 0.5, cy: 0.542, r: 0.2772, fx: [] },
+  frame_mamiwata: { cx: 0.458, cy: 0.5168, r: 0.252, fx: [] },
+  frame_anansi: { cx: 0.4748, cy: 0.5, r: 0.2688, fx: [] },
+  frame_baleine: { cx: 0.5, cy: 0.5504, r: 0.2772, fx: [] },
+  frame_chouette: { cx: 0.4328, cy: 0.5336, r: 0.2856, fx: [] },
+  frame_griot: { cx: 0.5168, cy: 0.4832, r: 0.2772, fx: [] },
+  frame_machine: { cx: 0.5, cy: 0.4832, r: 0.2772, fx: [] },
+  frame_courrier: { cx: 0.5168, cy: 0.5, r: 0.2688, fx: [] },
+  // Premiere aube (pack des testeurs beta).
+  frame_dawn: { cx: 0.5071, cy: 0.5214, r: 0.2857, fx: [] },
   // Grimoire royal : runes et gemmes qui s'allument, lettres qui s'envolent.
   frame_grimoire: { cx: 0.497, cy: 0.461, r: 0.287, fx: [
     { t: 'spark', x: 0.49, y: 0.165 }, { t: 'spark', x: 0.155, y: 0.465 }, { t: 'spark', x: 0.845, y: 0.465 },
@@ -181,6 +211,120 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
     { t: 'spark', x: 0.5, y: 0.04 }, { t: 'glow', x: 0.5, y: 0.1, s: 0.12 }, { t: 'spark', x: 0.5, y: 0.89 },
   ], parts: [
     { poly: '33% 0%, 67% 0%, 67% 17.5%, 33% 17.5%', origin: '50% 17%', anim: 'tilt' },
+  ] },
+  // Rouages : les engrenages tournent, les aiguilles battent, reflet sur l'anneau.
+  frame_kitsune: { cx: 0.4752, cy: 0.4892, r: 0.287, fx: [], sprites: [
+    { src: 'frame_kitsune/tailA', box: [51.834, -2.791, 23.525, 17.943], anim: 'swing', pivot: [22.03, 93.33], dur: 3.0, delay: 0.0, amp: 6.5 },
+    { src: 'frame_kitsune/tailB', box: [66.986, -3.19, 14.354, 20.335], anim: 'swing', pivot: [33.33, 96.08], dur: 3.0, delay: -0.32, amp: 6.5 },
+    { src: 'frame_kitsune/tailC', box: [75.359, 0.399, 16.746, 22.329], anim: 'swing', pivot: [14.29, 92.86], dur: 3.0, delay: -0.64, amp: 6.5 },
+    { src: 'frame_kitsune/tailD', box: [82.935, 12.36, 17.703, 22.329], anim: 'swing', pivot: [-2.25, 67.86], dur: 3.0, delay: -0.96, amp: 6.5 },
+    { src: 'frame_kitsune/tailE', box: [86.124, 31.499, 16.348, 27.911], anim: 'swing', pivot: [7.32, 24.29], dur: 3.0, delay: -1.28, amp: 5 },
+    { src: 'frame_kitsune/tailF', box: [75.359, 45.853, 19.936, 27.911], anim: 'swing', pivot: [46.0, 11.43], dur: 3.0, delay: -1.6, amp: 5 },
+    { src: 'frame_kitsune/head', box: [17.225, 0.957, 26.954, 23.764], anim: 'peek', pivot: [86.39, 72.48], dur: 8.0, delay: -2.0, amp: 9.5 },
+    { src: 'frame_kitsune/ribbonL', box: [20.574, 68.581, 18.102, 32.057], anim: 'swing', pivot: [31.72, 12.44], dur: 3.4, delay: 0, amp: 6 },
+    { src: 'frame_kitsune/tasselL', box: [7.974, 51.356, 10.526, 18.82], anim: 'swing', pivot: [50.0, 18.64], dur: 2.6, delay: -0.8, amp: 7 },
+    { src: 'frame_kitsune/tasselR', box: [66.348, 70.973, 10.207, 16.906], anim: 'swing', pivot: [50.78, 21.23], dur: 2.8, delay: -1.7, amp: 7 },
+    { src: 'frame_kitsune/fire0', box: [39.314, -1.435, 11.164, 11.164], anim: 'twinkle', pivot: [50.0, 70.71], dur: 1.7, delay: 0.0, amp: 9 },
+    { src: 'frame_kitsune/fire1', box: [12.6, 9.091, 13.078, 13.078], anim: 'twinkle', pivot: [50.0, 71.34], dur: 2.0, delay: -0.55, amp: 9 },
+    { src: 'frame_kitsune/fire2', box: [67.065, 27.99, 11.802, 11.802], anim: 'twinkle', pivot: [50.0, 70.95], dur: 2.3, delay: -1.1, amp: 9 },
+    { src: 'frame_kitsune/fire3', box: [14.354, 56.619, 13.078, 13.078], anim: 'twinkle', pivot: [50.0, 71.34], dur: 1.7, delay: -1.65, amp: 9 },
+    { src: 'frame_kitsune/fire4', box: [74.641, 55.104, 11.802, 11.802], anim: 'twinkle', pivot: [50.0, 70.95], dur: 2.0, delay: -2.2, amp: 9 },
+    { src: 'frame_kitsune/wisp00', box: [45.534, 46.651, 3.987, 4.466], anim: 'circle', dur: 10.0, delay: 0.32, amp: 910.0 },
+    { src: 'frame_kitsune/wisp01', box: [44.976, 46.013, 5.104, 5.742], anim: 'circle', dur: 10.0, delay: 0.16, amp: 710.9 },
+    { src: 'frame_kitsune/wisp02', box: [44.338, 45.295, 6.38, 7.177], anim: 'circle', dur: 10.0, delay: 0.0, amp: 568.8 },
+    { src: 'frame_kitsune/wisp10', box: [45.534, 46.651, 3.987, 4.466], anim: 'circle', dur: 10.0, delay: -3.01, amp: 910.0 },
+    { src: 'frame_kitsune/wisp11', box: [44.976, 46.013, 5.104, 5.742], anim: 'circle', dur: 10.0, delay: -3.17, amp: 710.9 },
+    { src: 'frame_kitsune/wisp12', box: [44.338, 45.295, 6.38, 7.177], anim: 'circle', dur: 10.0, delay: -3.33, amp: 568.8 },
+    { src: 'frame_kitsune/wisp20', box: [45.534, 46.651, 3.987, 4.466], anim: 'circle', dur: 10.0, delay: -6.35, amp: 910.0 },
+    { src: 'frame_kitsune/wisp21', box: [44.976, 46.013, 5.104, 5.742], anim: 'circle', dur: 10.0, delay: -6.51, amp: 710.9 },
+    { src: 'frame_kitsune/wisp22', box: [44.338, 45.295, 6.38, 7.177], anim: 'circle', dur: 10.0, delay: -6.67, amp: 568.8 },
+    { src: 'frame_kitsune/petal0', box: [45.375, 47.129, 4.306, 3.589], anim: 'whirl', dur: 13, delay: 0, amp: 814.8 },
+    { src: 'frame_kitsune/petal1', box: [45.853, 47.528, 3.349, 2.791], anim: 'whirl', dur: 15, delay: -5, amp: 940.5 },
+    { src: 'frame_kitsune/petal2', box: [45.694, 47.368, 3.589, 3.03], anim: 'whirl', dur: 17, delay: -9, amp: 1033.3 },
+    { src: 'frame_kitsune/petal3', box: [45.136, 46.89, 4.785, 3.987], anim: 'whirl', dur: 14, delay: -11.5, amp: 700.0 },
+  ] },
+  frame_griffon: { cx: 0.4960, cy: 0.5720, r: 0.2886, fx: [], sprites: [
+    { src: 'frame_griffon/cloudR', box: [44.019, 51.994, 55.981, 48.006], anim: 'drift', mask: true, dur: 10, delay: -4, amp: 1.6 },
+    { src: 'frame_griffon/cloudL', box: [0.877, 54.386, 44.657, 40.351], anim: 'drift', mask: true, dur: 9, delay: 0, amp: 1.6 },
+    { src: 'frame_griffon/wingL', box: [-4.785, -4.785, 55.423, 73.604], anim: 'flap', pivot: [85.76, 29.69], dur: 2.8, delay: 0, amp: 11 },
+    { src: 'frame_griffon/wingR', box: [49.601, -4.785, 55.183, 75.279], anim: 'flap', pivot: [13.87, 29.03], dur: 2.8, delay: 0, amp: -11 },
+    { src: 'frame_griffon/top', box: [0.0, 0.0, 100.0, 100.0], anim: 'none' },
+    { src: 'frame_griffon/ring', box: [0.0, 0.0, 100.0, 100.0], anim: 'orbit', mask: true, dur: 6, shine: 'gold' },
+    { src: 'frame_griffon/flash0', box: [44.737, 22.727, 9.569, 9.569], anim: 'flash', dur: 6.0, delay: -5.6 },
+    { src: 'frame_griffon/flash1', box: [76.396, 49.92, 9.569, 9.569], anim: 'flash', dur: 6.0, delay: -4.18 },
+    { src: 'frame_griffon/flash2', box: [44.817, 80.223, 9.569, 9.569], anim: 'flash', dur: 6.0, delay: -2.6 },
+    { src: 'frame_griffon/flash3', box: [12.679, 49.92, 9.569, 9.569], anim: 'flash', dur: 6.0, delay: -1.03 },
+    { src: 'frame_griffon/plume0', box: [8.453, 20.415, 7.018, 7.018], anim: 'fall', dur: 5.5, delay: 0, amp: 1400 },
+    { src: 'frame_griffon/plume1', box: [84.211, 20.415, 7.018, 7.018], anim: 'fall', dur: 6, delay: -2, amp: 1500 },
+    { src: 'frame_griffon/plume2', box: [22.807, 9.25, 7.018, 7.018], anim: 'fall', dur: 6.5, delay: -3.6, amp: 1300 },
+    { src: 'frame_griffon/plume3', box: [70.654, 8.453, 7.018, 7.018], anim: 'fall', dur: 5.8, delay: -1.2, amp: 1300 },
+    { src: 'frame_griffon/plume4', box: [2.073, 33.971, 7.018, 7.018], anim: 'fall', dur: 5.2, delay: -4.4, amp: 1100 },
+    { src: 'frame_griffon/plume5', box: [91.388, 33.971, 7.018, 7.018], anim: 'fall', dur: 6.2, delay: -2.8, amp: 1100 },
+  ] },
+  frame_rouages: { cx: 0.4873, cy: 0.4812, r: 0.33, fx: [], sprites: [
+    { src: "frame_rouages/spring", box: [23.126, 8.134, 12.041, 12.041], anim: "swing", pivot: [49.67, 49.67], mask: true, dur: 2.4, amp: 7 },
+    { src: "frame_rouages/g1", box: [2.313, 18.501, 29.027, 29.027], anim: "spin", pivot: [49.97, 49.97], mask: true, dur: 36 },
+    { src: "frame_rouages/g3", box: [68.022, 58.612, 22.727, 22.727], anim: "spinRev", pivot: [49.82, 49.82], mask: true, dur: 30 },
+    { src: "frame_rouages/g7", box: [46.73, -1.914, 34.609, 34.609], anim: "spin", pivot: [49.82, 49.91], mask: true, dur: 44 },
+    { src: "frame_rouages/ring", box: [8.852, 8.214, 79.745, 79.745], anim: "orbit", mask: true, dur: 7, shine: "gold" },
+    { src: "frame_rouages/handL", box: [27.033, 73.365, 23.206, 15.55], anim: "tick", pivot: [93.13, 89.74], dur: 4, delay: 0, amp: -5 },
+    { src: "frame_rouages/handR", box: [47.049, 72.807, 20.335, 16.108], anim: "tick", pivot: [7.84, 90.1], dur: 4, delay: -1.5, amp: 4 },
+    { src: "frame_rouages/pivot", box: [47.368, 86.045, 2.632, 2.632], anim: "none" },
+  ] },
+  // Givre : les grands flocons tournent et scintillent, reflet sur la glace, la neige tombe des glacons.
+  frame_givre: { cx: 0.4848, cy: 0.4847, r: 0.345, fx: [], sprites: [
+    { src: 'frame_givre/flakeT', box: [40.829, -0.478, 18.501, 18.501], anim: 'spin', pivot: [50.0, 50.0], dur: 22, delay: 0 },
+    { src: 'frame_givre/flakeB', box: [39.793, 76.316, 20.415, 20.415], anim: 'spinRev', pivot: [50.0, 50.0], dur: 26, delay: -9 },
+    { src: 'frame_givre/ice', box: [0.0, 0.0, 100.0, 100.0], anim: 'sweep', mask: true, dur: 5.5, shine: 'ice' },
+    { src: 'frame_givre/spark0', box: [47.209, 5.901, 5.742, 5.742], anim: 'sparkle', dur: 2.6, delay: 0 },
+    { src: 'frame_givre/spark1', box: [47.129, 83.652, 5.742, 5.742], anim: 'sparkle', dur: 2.6, delay: -1.1 },
+    { src: 'frame_givre/spark2', box: [88.038, 45.455, 5.742, 5.742], anim: 'sparkle', dur: 2.6, delay: -0.6 },
+    { src: 'frame_givre/spark3', box: [4.466, 36.204, 5.742, 5.742], anim: 'sparkle', dur: 2.6, delay: -1.8 },
+    { src: 'frame_givre/spark4', box: [89.314, 31.818, 5.742, 5.742], anim: 'sparkle', dur: 2.6, delay: -2.4 },
+    { src: 'frame_givre/spark5', box: [35.167, 2.233, 5.742, 5.742], anim: 'sparkle', dur: 2.6, delay: -0.3 },
+    { src: 'frame_givre/spark6', box: [64.912, 18.022, 5.742, 5.742], anim: 'sparkle', dur: 2.6, delay: -1.5 },
+    { src: 'frame_givre/fall0', box: [26.555, 24.163, 3.19, 3.19], anim: 'fall', dur: 3.4, delay: 0.0, amp: 500 },
+    { src: 'frame_givre/fall1', box: [33.732, 19.617, 3.19, 3.19], anim: 'fall', dur: 3.9, delay: -0.9, amp: 520 },
+    { src: 'frame_givre/fall2', box: [58.931, 20.415, 3.19, 3.19], anim: 'fall', dur: 4.4, delay: -1.8, amp: 540 },
+    { src: 'frame_givre/fall3', box: [73.923, 39.793, 3.19, 3.19], anim: 'fall', dur: 3.4, delay: -2.7, amp: 520 },
+    { src: 'frame_givre/fall4', box: [77.352, 62.52, 3.19, 3.19], anim: 'fall', dur: 3.9, delay: -3.6, amp: 420 },
+    { src: 'frame_givre/fall5', box: [28.389, 88.676, 3.19, 3.19], anim: 'fall', dur: 4.4, delay: -4.5, amp: 300 },
+    { src: 'frame_givre/fall6', box: [69.537, 88.676, 3.19, 3.19], anim: 'fall', dur: 3.4, delay: -5.4, amp: 300 },
+    { src: 'frame_givre/fall7', box: [14.753, 55.343, 3.19, 3.19], anim: 'fall', dur: 3.9, delay: -6.3, amp: 380 },
+  ] },
+  // Automne : les feuilles bruissent, quelques-unes s'envolent en bas a droite, lumiere doree sur la couronne.
+  frame_automne: { cx: 0.4689, cy: 0.4609, r: 0.35, fx: [], sprites: [
+    { src: 'frame_automne/lfA', box: [3.349, 0.0, 33.732, 38.198], anim: 'swing', pivot: [57.6, 62.54], mask: true, dur: 3.6, delay: 0, amp: 2.5 },
+    { src: 'frame_automne/lfB', box: [65.072, 2.791, 27.592, 22.648], anim: 'swing', pivot: [25.92, 41.64], mask: true, dur: 3.2, delay: -1.1, amp: 2.2 },
+    { src: 'frame_automne/lfC', box: [-0.718, 30.622, 16.906, 17.384], anim: 'swing', pivot: [79.83, 36.05], mask: true, dur: 2.8, delay: -0.6, amp: 4 },
+    { src: 'frame_automne/lfD', box: [74.482, 40.909, 17.624, 15.072], anim: 'swing', pivot: [84.9, 73.59], mask: true, dur: 3.0, delay: -1.9, amp: 3.2 },
+    { src: 'frame_automne/lfE', box: [88.915, 38.118, 12.121, 17.863], anim: 'swing', pivot: [29.11, 60.3], mask: true, dur: 2.6, delay: -0.3, amp: 4.5 },
+    { src: 'frame_automne/lfF', box: [7.018, 67.065, 22.329, 17.624], anim: 'swing', pivot: [84.02, 54.48], mask: true, dur: 3.4, delay: -2.4, amp: 2.6 },
+    { src: 'frame_automne/fly0', box: [81.419, 74.083, 17.305, 16.029], anim: 'fly', dur: 6, delay: 0, amp: 60 },
+    { src: 'frame_automne/fly1', box: [76.156, 65.391, 10.367, 9.649], anim: 'fly', dur: 6, delay: -2.2, amp: 110 },
+    { src: 'frame_automne/fly2', box: [85.805, 56.619, 8.612, 7.974], anim: 'fly', dur: 6, delay: -4.1, amp: 110 },
+    { src: 'frame_automne/gold', box: [0.0, 0.0, 100.0, 100.0], anim: 'orbit', mask: true, dur: 6, shine: 'gold' },
+  ] },
+  // Abysses : meduse qui pulse, filaments qui ondulent, bulles qui montent,
+  // perle qui scintille, reflet qui file le long du ruban d'eau.
+  frame_abysses: { cx: 0.5029, cy: 0.4752, r: 0.335, fx: [], sprites: [
+    { src: "frame_abysses/bell", box: [68.182, 9.888, 25.12, 19.697], anim: "pulse", pivot: [49.7, 20.31], mask: true, dur: 2.6, delay: 0, amp: 5 },
+    { src: "frame_abysses/tentL", box: [73.046, 25.439, 14.274, 17.464], anim: "swing", pivot: [53.39, 9.58], mask: true, dur: 3.2, delay: -0.4, amp: 4 },
+    { src: "frame_abysses/tentR", box: [91.467, 26.156, 9.011, 27.033], anim: "swing", pivot: [23.17, 8.05], mask: true, dur: 3.6, delay: -1.6, amp: 4 },
+    { src: "frame_abysses/water", box: [0.0, 0.0, 100.0, 100.0], anim: "orbit", mask: true, dur: 7, shine: "aqua" },
+    { src: "frame_abysses/spark0", box: [22.568, 76.954, 6.38, 6.38], anim: "sparkle", dur: 2.4, delay: 0 },
+    { src: "frame_abysses/spark1", box: [23.445, 79.187, 6.38, 6.38], anim: "sparkle", dur: 2.4, delay: -1.3 },
+    { src: "frame_abysses/spark2", box: [36.204, 86.124, 4.785, 4.785], anim: "sparkle", dur: 2.4, delay: -0.7 },
+    { src: "frame_abysses/spark3", box: [59.809, 79.984, 4.785, 4.785], anim: "sparkle", dur: 2.4, delay: -2 },
+    { src: "frame_abysses/spark4", box: [25.917, 14.434, 4.785, 4.785], anim: "sparkle", dur: 2.4, delay: -1.0 },
+    { src: "frame_abysses/bub0", box: [11.164, 70.016, 2.073, 2.073], anim: "fall", dur: 4.0, delay: 0, amp: -900 },
+    { src: "frame_abysses/bub1", box: [5.263, 60.845, 2.711, 2.711], anim: "fall", dur: 4.8, delay: -1.2, amp: -700 },
+    { src: "frame_abysses/bub2", box: [17.145, 40.51, 3.349, 3.349], anim: "fall", dur: 5.6, delay: -2.4, amp: -600 },
+    { src: "frame_abysses/bub3", box: [90.032, 61.164, 2.073, 2.073], anim: "fall", dur: 4.0, delay: -0.6, amp: -800 },
+    { src: "frame_abysses/bub4", box: [64.195, 8.612, 2.711, 2.711], anim: "fall", dur: 4.8, delay: -3.1, amp: -500 },
+    { src: "frame_abysses/bub5", box: [48.325, 2.711, 3.349, 3.349], anim: "fall", dur: 5.6, delay: -1.8, amp: -300 },
+    { src: "frame_abysses/bub6", box: [14.514, 32.297, 2.073, 2.073], anim: "fall", dur: 4.0, delay: -3.7, amp: -650 },
+    { src: "frame_abysses/bub7", box: [85.247, 76.396, 2.711, 2.711], anim: "fall", dur: 4.8, delay: -2.9, amp: -700 },
   ] },
   // Encre & Plume : anneau a l'encre au trait fin, plume qui se balance sur sa
   // pointe, gouttes d'encre qui perlent, reflet dore sur les rubans.
@@ -262,7 +406,7 @@ export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
     // Taille et position calculees pour que le TROU de l'illustration tombe
     // exactement sur le rond de la photo.
     const size = frameFootprint(img) * 100;
-    const src = `/cosmetics/frames/${frame}.webp`;
+    const src = cosmeticSrc(`/cosmetics/frames/${frame}.webp`);
     return (
       <span
         aria-hidden="true"
@@ -281,6 +425,7 @@ export function AvatarFrame({ frame }: { frame: string | null | undefined }) {
             style={{ clipPath: `polygon(${part.poly})`, transformOrigin: part.origin, animationDelay: `${-i * 0.9}s` }}
           />
         ))}
+        {img.sprites && <SceneSprites dir="/cosmetics/frames" sprites={img.sprites} />}
         {img.shine && (
           <div
             className={`plume-dshine${img.shine === 'glass' ? ' plume-dshine-glass' : ''} absolute inset-0`}

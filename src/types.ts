@@ -88,11 +88,19 @@ export interface Chapter {
   publishedAt?: string;
   /** Publication programmee (ISO) : le serveur publiera le chapitre a cette date. */
   scheduledAt?: string | null;
+  /** Annonce du chapitre programme (compte a rebours visible des lecteurs). */
+  announced?: boolean;
+  /** Phrase d'accroche de l'annonce (150 caracteres au plus). */
+  teaser?: string | null;
+  /** Titre mystere : le titre reste cache dans l'annonce. */
+  hideTitle?: boolean;
   isPublished: boolean;
   order?: number;
   views: number;
   viewedBy?: string[];
   reads: number;
+  /** « J'aime » recus par ce chapitre (un par lecteur). */
+  likes?: number;
   // Tome OPTIONNEL auquel appartient le chapitre (null/absent = hors tome).
   tomeId?: string | null;
   // Liste « résumé » (sans texte) : statistiques fournies par le serveur.
@@ -163,6 +171,8 @@ export interface Story {
   format: string;
   language: string;
   allowTranslation?: boolean;
+  /** Publication anonyme : l'auteur est cache aux autres membres. */
+  isAnonymous?: boolean;
   /** Licence choisie par l'auteur (defaut ALL_RIGHTS_RESERVED). */
   license?: import('./utils/storyLicense').StoryLicense;
   chapters: Chapter[];
@@ -172,7 +182,11 @@ export interface Story {
   tomes?: Tome[];
   likes: number;
   likedBy?: string[];
+  /** Somme des « j'aime » de tous les chapitres du recit. */
+  chapterLikes?: number;
   favoritesCount: number;
+  /** Tendance reelle calculee par le serveur (activite recente). 0 = hors tendance. */
+  trendScore?: number;
   favoritedBy?: string[];
   tags: string[];
   status: 'Brouillon' | 'Publié';
@@ -273,6 +287,10 @@ export interface AppNotification {
   storyId?: string;
   storyTitle?: string;
   chapterId?: string;
+  /** Titre du chapitre commenté (notifications de commentaire). */
+  chapterTitle?: string;
+  /** Paragraphe commenté, quand le commentaire vise un paragraphe. */
+  paragraphIndex?: number;
   commentId?: string;
   excerpt?: string;
   conversationId?: string;

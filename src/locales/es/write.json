@@ -90,7 +90,9 @@
     "tagsPlaceholder": "Futurista, Viaje, Psicología",
     "creating": "Creando…",
     "saveChanges": "Guardar cambios",
-    "submitCreate": "Crear la obra"
+    "submitCreate": "Crear la obra",
+    "anonymousLabel": "Publicar de forma anónima",
+    "anonymousHelp": "Los demás miembros verán «Anónimo» en lugar de tu nombre y tu foto. Solo tú sabes que es tu historia."
   },
   "age": {
     "all": "Todos los públicos",
@@ -135,7 +137,14 @@
     "scheduleConfirm": "Programar",
     "scheduledFor": "Programado para el {{date}}",
     "cancelSchedule": "Cancelar la programación",
-    "cancelScheduleConfirm": "¿Cancelar la publicación programada de este capítulo?"
+    "cancelScheduleConfirm": "¿Cancelar la publicación programada de este capítulo?",
+    "announceLabel": "Anunciar este capítulo",
+    "announceHint": "Tus lectores ven una cuenta atrás y pueden pedir que se les avise.",
+    "teaserLabel": "Frase gancho (opcional)",
+    "teaserPlaceholder": "Esa noche, Elias por fin abre la puerta…",
+    "hideTitle": "Ocultar el título (título misterioso)",
+    "scheduleAndAnnounce": "Programar y anunciar",
+    "announcedBadge": "anunciado"
   },
   "header": {
     "title": "Taller de <em>escritura</em>",
@@ -149,7 +158,7 @@
   },
   "stats": {
     "reads": "Lecturas",
-    "readsDesc": "Visitas de lectura (1 por lector cada 6 h)",
+    "readsDesc": "Una lectura por lector y por capítulo abierto",
     "views": "Vistas",
     "viewsDesc": "Aperturas de la ficha de tus obras",
     "ratio": "Lecturas / vistas",

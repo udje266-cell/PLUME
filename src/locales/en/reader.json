@@ -143,17 +143,21 @@
     "nextChapterTitled": "Next chapter: {{title}}",
     "likedBook": "❤️ You love this book",
     "likeBook": "🤍 I like this book",
+    "likeChapter": "Like this chapter",
+    "likedChapter": "You like this chapter",
     "finished": "You finished “{{title}}”!",
     "thanks": "Thanks for reading to the end. A word or a heart for {{author}} is what keeps the story going.",
     "theAuthor": "the author",
     "liked": "❤️ Liked",
     "like": "❤️ I loved it",
-    "follow": "Follow {{author}}"
+    "follow": "Follow {{author}}",
+    "exitBook": "Leave the book"
   },
   "nav": {
     "previous": "Previous",
     "next": "Next",
-    "position": "Chapter {{n}} / {{total}}"
+    "position": "Chapter {{n}} / {{total}}",
+    "backToTop": "Back to top"
   },
   "author": {
     "viewProfile": "View profile",
@@ -222,7 +226,8 @@
       "parchment": "Old parchment",
       "starry": "Starry night",
       "washi": "Japanese paper",
-      "merchant": "Merchant's Key"
+      "merchant": "Merchant's Key",
+      "dawn": "First Dawn"
     },
     "font": "Font",
     "layout": "Layout",

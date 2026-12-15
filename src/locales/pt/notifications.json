@@ -4,6 +4,10 @@
       "title": "Novo capítulo 🪶",
       "body": "{{actor}} publicou “{{chapter}}” em {{story}}."
     },
+    "chapterReminder": {
+      "title": "O capítulo saiu 🪶",
+      "body": "“{{chapter}}” de {{story}} acabou de sair. Boa leitura!"
+    },
     "newStory": {
       "title": "Nova obra 🪶",
       "body": "{{actor}} acabou de publicar “{{story}}”."
@@ -23,6 +27,14 @@
     "commentReply": {
       "title": "Nova resposta",
       "body": "Alguém respondeu ao seu comentário."
+    },
+    "commentInChapter": {
+      "title": "Novo comentário",
+      "body": "Alguém comentou “{{chapter}}” da sua história “{{story}}”."
+    },
+    "commentReplyInChapter": {
+      "title": "Nova resposta",
+      "body": "Alguém respondeu ao seu comentário sobre “{{chapter}}” de “{{story}}”."
     },
     "supportReport": {
       "title": "Problema relatado",
@@ -76,5 +88,6 @@
       "title": "Chamada em grupo • {{group}}",
       "body": "{{actor}} iniciou uma chamada de áudio"
     }
-  }
+  },
+  "chapterLabel": "Capítulo {{n}}"
 }

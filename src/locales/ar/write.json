@@ -90,7 +90,9 @@
     "tagsPlaceholder": "مستقبلي، سفر، علم نفس",
     "creating": "جارٍ الإنشاء…",
     "saveChanges": "حفظ التعديلات",
-    "submitCreate": "إنشاء العمل"
+    "submitCreate": "إنشاء العمل",
+    "anonymousLabel": "النشر دون اسم",
+    "anonymousHelp": "سيرى الأعضاء الآخرون «مجهول» بدل اسمك وصورتك. أنت وحدك تعرف أنها قصتك."
   },
   "age": {
     "all": "لجميع الأعمار",
@@ -135,7 +137,14 @@
     "scheduleConfirm": "جدولة",
     "scheduledFor": "مجدول في {{date}}",
     "cancelSchedule": "إلغاء الجدولة",
-    "cancelScheduleConfirm": "هل تريد إلغاء النشر المجدول لهذا الفصل؟"
+    "cancelScheduleConfirm": "هل تريد إلغاء النشر المجدول لهذا الفصل؟",
+    "announceLabel": "الإعلان عن هذا الفصل",
+    "announceHint": "يرى القراء عدًّا تنازليًا ويمكنهم طلب التنبيه عند صدوره.",
+    "teaserLabel": "جملة تشويقية (اختيارية)",
+    "teaserPlaceholder": "في تلك الليلة، يفتح إلياس الباب أخيرًا…",
+    "hideTitle": "إخفاء العنوان (عنوان غامض)",
+    "scheduleAndAnnounce": "جدولة وإعلان",
+    "announcedBadge": "مُعلَن"
   },
   "header": {
     "title": "ورشة <em>الكتابة</em>",
@@ -149,7 +158,7 @@
   },
   "stats": {
     "reads": "القراءات",
-    "readsDesc": "زيارات القراءة (1 لكل قارئ كل 6 ساعات)",
+    "readsDesc": "قراءة واحدة لكل قارئ ولكل فصل يفتحه",
     "views": "المشاهدات",
     "viewsDesc": "فتح صفحات أعمالك",
     "ratio": "القراءات / المشاهدات",

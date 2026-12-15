@@ -37,7 +37,9 @@ export default function CommentBannerPicker({ trophies, hasLegend, selected, onS
   const visible = COMMENT_BANNERS.filter((def) => {
     if (def.unlock !== 'shop') return true;
     if (owned.includes(def.id)) return true;
-    return shopFound && SHOP_ITEM_BY_ID.has(def.id);
+    // Une banniere offerte (pack Marchand, Premiere aube) ne se montre qu'a qui l'a recue.
+    const item = SHOP_ITEM_BY_ID.get(def.id);
+    return shopFound && !!item && !item.granted;
   });
   const howTo = (def: CommentBannerDef): string => {
     if (def.unlock === 'shop') return t('rewards.banners.needShop');

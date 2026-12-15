@@ -41,5 +41,17 @@
     "hint": "Android APK — direct install",
     "iosLabel": "Install PLUME on iPhone",
     "iosHint": "In Safari: tap Share, then “Add to Home Screen”."
+  },
+  "confirmDelete": {
+    "comment": "Delete this comment?",
+    "message": "Delete this message for you?",
+    "messageForAll": "Delete this message for everyone? No one will be able to read it anymore.",
+    "library": "Remove this book from your library?",
+    "download": "Delete this downloaded book from your device?",
+    "voice": "Delete this voice from your device?",
+    "filter": "Delete this saved filter?",
+    "cover": "Remove the cover?",
+    "note": "Delete this note?",
+    "chapter": "Delete this chapter? This cannot be undone."
   }
 }

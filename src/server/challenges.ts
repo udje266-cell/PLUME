@@ -10,7 +10,7 @@
 import { prisma } from './prisma';
 
 export type ChallengePeriod = 'day' | 'week';
-type Metric = 'chaptersRead' | 'longComments' | 'likesGiven' | 'wordsWritten' | 'favoritesAdded' | 'follows' | 'storiesFinished' | 'chaptersPublished';
+type Metric = 'chaptersRead' | 'longComments' | 'likesGiven' | 'wordsWritten' | 'favoritesAdded' | 'follows' | 'storiesFinished' | 'chaptersPublished' | 'loginDays';
 
 export interface ChallengeDef {
   id: string;
@@ -60,6 +60,14 @@ export const WEEKLY_POOL: ChallengeDef[] = [
   { id: 'w_publish4', period: 'week', metric: 'chaptersPublished', target: 4, reward: WEEKLY_REWARD, writer: true },
 ];
 
+/**
+ * Defis de connexion : toujours presents, en plus des defis tires au sort.
+ * Hors serie hebdomadaire et hors Collection d'or (identifiants sans d_/w_).
+ */
+export const LOGIN_DAILY: ChallengeDef = { id: 'login_day', period: 'day', metric: 'loginDays', target: 1, reward: DAILY_REWARD };
+export const LOGIN_WEEKLY: ChallengeDef = { id: 'login_week', period: 'week', metric: 'loginDays', target: 5, reward: WEEKLY_REWARD };
+export const LOGIN_CHALLENGE_IDS = [LOGIN_DAILY.id, LOGIN_WEEKLY.id];
+
 export const DAILY_COUNT = 5;
 export const WEEKLY_COUNT = 10;
 export const STREAK_WEEKS = 4;
@@ -93,7 +101,12 @@ function pick<T>(pool: T[], n: number, seed: string): T[] {
 export function activeChallenges(now: number, canWrite: boolean): { daily: ChallengeDef[]; weekly: ChallengeDef[] } {
   const dPool = DAILY_POOL.filter((c) => canWrite || !c.writer);
   const wPool = WEEKLY_POOL.filter((c) => canWrite || !c.writer);
-  return { daily: pick(dPool, DAILY_COUNT, `d${dayKey(now)}`), weekly: pick(wPool, WEEKLY_COUNT, `w${weekKey(now)}`) };
+  // Le defi de connexion du jour en tete ; celui de la semaine en fin de liste
+  // (`weekly[0]` reste un defi tire au sort pour les anciennes versions).
+  return {
+    daily: [LOGIN_DAILY, ...pick(dPool, DAILY_COUNT, `d${dayKey(now)}`)],
+    weekly: [...pick(wPool, WEEKLY_COUNT, `w${weekKey(now)}`), LOGIN_WEEKLY],
+  };
 }
 
 /** Progression reelle d'un defi sur sa periode. */
@@ -127,12 +140,14 @@ export async function challengeProgress(userId: string, def: ChallengeDef, now: 
       const lastIds = new Set(lasts.map((c) => c.id));
       return new Set(reads.filter((r) => lastIds.has(r.chapterId)).map((r) => r.storyId)).size;
     }
+    case 'loginDays':
+      return prisma.loginDay.count({ where: { userId, day: { gte: dayKey(since.getTime()) } } });
     default:
       return 0;
   }
 }
 
-/** Nombre de defis possibles dans le mois (5 par jour + 10 par semaine commencee dans le mois). */
+/** Nombre de defis possibles dans le mois (5 par jour + 10 par semaine commencee dans le mois, hors connexion). */
 export function monthlyChallengeTotal(year: number, month: number): number {
   const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   let weeks = 0;

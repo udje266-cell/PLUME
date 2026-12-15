@@ -143,17 +143,21 @@
     "nextChapterTitled": "Próximo capítulo: {{title}}",
     "likedBook": "❤️ Você curte este livro",
     "likeBook": "🤍 Curti este livro",
+    "likeChapter": "Curtir este capítulo",
+    "likedChapter": "Você curtiu este capítulo",
     "finished": "Você terminou “{{title}}”!",
     "thanks": "Obrigado por ler até o fim. Uma palavra ou um coração para {{author}} — é isso que faz a continuação ser escrita.",
     "theAuthor": "o autor",
     "liked": "❤️ Curtido",
     "like": "❤️ Eu curti",
-    "follow": "Seguir {{author}}"
+    "follow": "Seguir {{author}}",
+    "exitBook": "Sair do livro"
   },
   "nav": {
     "previous": "Anterior",
     "next": "Próximo",
-    "position": "Capítulo {{n}} / {{total}}"
+    "position": "Capítulo {{n}} / {{total}}",
+    "backToTop": "Voltar ao topo"
   },
   "author": {
     "viewProfile": "Ver perfil",
@@ -222,7 +226,8 @@
       "parchment": "Pergaminho antigo",
       "starry": "Noite estrelada",
       "washi": "Papel japonês",
-      "merchant": "Chave do Mercador"
+      "merchant": "Chave do Mercador",
+      "dawn": "Primeira aurora"
     },
     "font": "Fonte",
     "layout": "Layout",

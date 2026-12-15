@@ -1,3 +1,4 @@
+import UserFrame from '../UserFrame';
 import { formatNumber } from '../../i18n/format';
 import React from 'react';
 import { X, BookOpen } from 'lucide-react';
@@ -65,7 +66,7 @@ export default function InfoPane({ infoPaneOpen, activeGroupId, activeConversati
                       if (!m) return null;
                       return (
                         <button key={mid} onClick={() => onViewProfile?.(m.id)} className="w-full flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-[#F5F2FD] dark:hover:bg-white/5 text-start transition">
-                          <img src={m.avatar} alt={m.username} className="w-8 h-8 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" />
+                          <UserFrame userId={m.id}><img src={m.avatar} alt={m.username} className="w-8 h-8 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" /></UserFrame>
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-1 text-[11px] font-bold text-[#241A14] dark:text-[#F1E8DA] truncate">
                               {m.username}{m.isVerified && <VerifiedBadge size="xs" />}
@@ -82,7 +83,7 @@ export default function InfoPane({ infoPaneOpen, activeGroupId, activeConversati
             ) : (
               <div className="p-5 space-y-4 text-center">
                 <div className="relative w-24 h-24 mx-auto">
-                  <img src={interlocutor.avatar} alt={interlocutor.username} className="w-24 h-24 rounded-full object-cover ring-4 ring-[#8656E6]/10" referrerPolicy="no-referrer" />
+                  <UserFrame userId={interlocutor.id}><img src={interlocutor.avatar} alt={interlocutor.username} className="w-24 h-24 rounded-full object-cover ring-4 ring-[#8656E6]/10" referrerPolicy="no-referrer" /></UserFrame>
                   {onlineUserIds.has(interlocutor.id) && <span className="absolute bottom-1 end-1 w-4 h-4 bg-green-500 border-2 border-[#FAF8FD] dark:border-[#14100D] rounded-full" />}
                 </div>
                 <div>

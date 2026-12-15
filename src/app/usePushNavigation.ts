@@ -1,6 +1,7 @@
 import type { AppTab } from './types';
 import React, { useEffect } from 'react';
 import { type User, type Story } from '../types';
+import { commentTargetFrom } from '../utils/commentTarget';
 
 export interface UsePushNavigationDeps {
   setActiveTab: React.Dispatch<React.SetStateAction<AppTab>>;
@@ -22,6 +23,8 @@ export function usePushNavigation({ setActiveTab, setActiveConversationId, setSe
   useEffect(() => {
     const onPushOpen = (e: Event) => {
       const d = (e as CustomEvent).detail || {};
+      // Commentaire : gere par useCommentTargetNavigation (ouvre le chapitre).
+      if (commentTargetFrom(d)) return;
       // Notification de GROUPE -> on ouvre le groupe concerne ; sinon la conversation.
       if (d.groupId) {
         setSelectedStoryForReading(null);

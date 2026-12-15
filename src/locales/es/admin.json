@@ -174,5 +174,26 @@
       "upload": "Subidas de archivos",
       "email": "Correos de código"
     }
+  },
+  "dawnPack": {
+    "title": "Pack Primera alba",
+    "hint": "Regala el pack a los testers beta. La persona recibe un mensaje de PLUME que le dice dónde encontrarlo.",
+    "search": "Buscar una cuenta",
+    "you": "tú",
+    "offer": "Regalar",
+    "has": "Ya lo tiene",
+    "confirmTitle": "Confirmar",
+    "confirm": "¿Regalar el pack Primera alba a {{name}}?",
+    "confirmHint": "El pack se añade a su cuenta y PLUME le envía un mensaje.",
+    "confirmYes": "Sí, regalar",
+    "cancel": "Cancelar",
+    "sent": "Pack regalado a {{name}}, mensaje enviado.",
+    "sentNoMessage": "Pack regalado a {{name}}, pero el mensaje no se envió.",
+    "already": "{{name}} ya tiene el pack.",
+    "failed": "No se pudo regalar el pack.",
+    "recipients": "Recibieron el pack",
+    "error": "No se pudo cargar la lista.",
+    "loading": "Cargando…",
+    "empty": "Nadie ha recibido el pack todavía."
   }
 }

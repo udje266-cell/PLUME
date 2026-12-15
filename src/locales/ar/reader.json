@@ -143,17 +143,21 @@
     "nextChapterTitled": "الفصل التالي: {{title}}",
     "likedBook": "❤️ أعجبك هذا الكتاب",
     "likeBook": "🤍 أعجبني هذا الكتاب",
+    "likeChapter": "أعجبني هذا الفصل",
+    "likedChapter": "أعجبك هذا الفصل",
     "finished": "أنهيت «{{title}}»!",
     "thanks": "شكرًا لقراءتك حتى النهاية. كلمة أو قلب لـ{{author}} هو ما يدفع إلى كتابة البقية.",
     "theAuthor": "الكاتب",
     "liked": "❤️ أُعجبت",
     "like": "❤️ أعجبني",
-    "follow": "متابعة {{author}}"
+    "follow": "متابعة {{author}}",
+    "exitBook": "الخروج من الكتاب"
   },
   "nav": {
     "previous": "السابق",
     "next": "التالي",
-    "position": "الفصل {{n}} / {{total}}"
+    "position": "الفصل {{n}} / {{total}}",
+    "backToTop": "العودة إلى الأعلى"
   },
   "author": {
     "viewProfile": "عرض الملف الشخصي",
@@ -222,7 +226,8 @@
       "parchment": "رقّ قديم",
       "starry": "ليلة مرصّعة بالنجوم",
       "washi": "ورق ياباني",
-      "merchant": "مفتاح التاجر"
+      "merchant": "مفتاح التاجر",
+      "dawn": "الفجر الأول"
     },
     "font": "الخط",
     "layout": "التنسيق",

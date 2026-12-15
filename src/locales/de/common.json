@@ -41,5 +41,17 @@
     "hint": "Android-APK — direkte Installation",
     "iosLabel": "PLUME auf dem iPhone installieren",
     "iosHint": "In Safari: Teilen antippen, dann „Zum Home-Bildschirm“."
+  },
+  "confirmDelete": {
+    "comment": "Diesen Kommentar löschen?",
+    "message": "Diese Nachricht für dich löschen?",
+    "messageForAll": "Diese Nachricht für alle löschen? Niemand kann sie dann mehr lesen.",
+    "library": "Dieses Buch aus deiner Bibliothek entfernen?",
+    "download": "Dieses heruntergeladene Buch von deinem Gerät löschen?",
+    "voice": "Diese Stimme von deinem Gerät löschen?",
+    "filter": "Diesen gespeicherten Filter löschen?",
+    "cover": "Das Cover entfernen?",
+    "note": "Diese Notiz löschen?",
+    "chapter": "Dieses Kapitel löschen? Das kann nicht rückgängig gemacht werden."
   }
 }

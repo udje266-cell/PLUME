@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import LegendName from './LegendName';
+import UserFrame from './UserFrame';
+import { UserMessageCard } from './shop/MessageCardArt';
 import { BookOpen, CheckCheck, ChevronRight, Compass, Feather, Loader2, MessageSquare, PencilLine, Pin, PinOff, Plus, Search, Users, X } from 'lucide-react';
 import type { Conversation, ReadingGroup, User } from '../types';
 import { authHeaders } from '../utils/auth';
@@ -67,13 +69,14 @@ export default function MessagesInbox(props: Props) {
     const incoming = isIncomingRequest(conversation, user.id);
     const active = conversation.id === activeConversationId && !activeGroupId;
     return <article key={conversation.id} data-conversation-id={conversation.id} className={`group relative isolate overflow-hidden flex items-center gap-2 sm:gap-3 px-3 py-3 transition-colors ${active ? 'is-active ' : ''}${active ? 'bg-[#EBE4FB] dark:bg-[#7C3AED]/25' : 'hover:bg-[#F5F2FD] dark:hover:bg-white/[0.04]'}`}>
+      <UserMessageCard userId={partner?.id} />
       <button type="button" aria-label={t('menu.viewProfile', { name })} disabled={!partner} onClick={() => partner && onViewProfile?.(partner.id)} className="relative shrink-0 rounded-full">
-        <Avatar key={partner?.avatar || name} name={name} src={partner?.avatar} />
+        <UserFrame userId={partner?.id}><Avatar key={partner?.avatar || name} name={name} src={partner?.avatar} /></UserFrame>
         {partner && onlineIds.has(partner.id) && <span aria-label={t('online')} className="absolute bottom-0 end-0 h-2.5 w-2.5 rounded-full border-2 border-[#FAF8FD] dark:border-[#1E1814] bg-emerald-600" />}
       </button>
       <button type="button" id={`chat-partner-select-${partner?.id || conversation.id}`} aria-label={t('inbox.open', { name })} onClick={() => onSelectConversation(conversation.id)} className="flex-1 min-w-0 text-start py-0.5">
         <span className="flex items-center gap-1.5"><LegendName userId={partner?.id} name={name} baseClassName="truncate font-serif font-bold text-[15px] tracking-[-0.02em]" className="text-[#241A14] dark:text-[#F1E8DA]" />{partner?.isVerified && <VerifiedBadge size="xs" />}</span>
-        <span className="mt-1 flex items-center gap-1 text-xs text-[#6B5A48] dark:text-[#B8A992] min-w-0">
+        <span className="plume-mcard-text mt-1 flex items-center gap-1 text-xs text-[#6B5A48] dark:text-[#B8A992] min-w-0">
           {partner && typingIds?.has(partner.id) ? <><Feather className="w-3.5 h-3.5 text-[#7C3AED] animate-feather-write shrink-0" /><span className="text-[#7C3AED] dark:text-[#B9A2F1] italic">{t('inbox.typing')}</span></> : <>
             {last?.senderId === user.id && !last.deletedForEveryone && <CheckCheck className={`w-3.5 h-3.5 shrink-0 ${last.isRead ? 'text-[#7C3AED] dark:text-[#B9A2F1]' : 'text-[#8A7A68]'}`} />}
             <span className="truncate">{last?.senderId === user.id && !last.deletedForEveryone ? t('inbox.youPrefix') : ''}{messagePreview(last)}</span>
@@ -81,7 +84,7 @@ export default function MessagesInbox(props: Props) {
         </span>
         {conversation.requestStatus === 'PENDING' && <span className="mt-1 inline-block rounded-md bg-[#9B78EA] px-1.5 py-0.5 text-[10px] font-extrabold text-[#241A14]">{incoming ? t('inbox.requestReceived') : t('inbox.requestSent')}</span>}
       </button>
-      <div className="shrink-0 flex flex-col items-end gap-1.5">
+      <div className="plume-mcard-chip shrink-0 flex flex-col items-end gap-1.5">
         <time dateTime={last?.createdAt || last?.date} className="text-[11px] font-semibold text-[#6B5A48] dark:text-[#B8A992] whitespace-nowrap">{formatInboxDate(last?.createdAt || last?.date)}</time>
         <div className="flex items-center gap-1.5">
           <Badge count={unreadMessages(conversation)} label={t('inbox.unreadCount', { count: formatNumber(unreadMessages(conversation)) })} />

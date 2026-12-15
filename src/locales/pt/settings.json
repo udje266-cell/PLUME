@@ -455,13 +455,28 @@
         "banner_moon": "Luar",
         "banner_pages": "Páginas ao vento",
         "banner_candle": "Vela",
+        "banner_rouages": "Engrenagens",
+        "banner_givre": "Geada",
+        "banner_automne": "Outono",
+        "banner_abysses": "Abismo",
+        "banner_kitsune": "Kitsune",
+        "banner_griffon": "Grifo",
+        "banner_fenrir": "Fenrir",
+        "banner_mamiwata": "Mami Wata",
+        "banner_anansi": "Ananse",
+        "banner_baleine": "Baleia celeste",
+        "banner_chouette": "Coruja bibliotecária",
+        "banner_griot": "Griot",
+        "banner_machine": "Máquina de escrever encantada",
+        "banner_courrier": "Correspondência",
         "banner_herb": "Herbário",
         "banner_grimoire": "Grimório real",
         "banner_phoenix": "Fénix de Pluma",
         "banner_celestial": "Biblioteca celeste",
         "banner_rosace": "Rosácea de vidro",
         "banner_crown": "Coroa dos Autores",
-        "banner_merchant": "Chave do Mercador"
+        "banner_merchant": "Chave do Mercador",
+        "banner_dawn": "Primeira aurora"
       },
       "needShop": "Disponível na loja"
     },
@@ -469,13 +484,16 @@
       "frame": "Molduras",
       "banner": "Banners",
       "nameColor": "Nomes",
-      "readerTheme": "Leitor"
+      "readerTheme": "Leitor",
+      "messageCard": "Cartões"
     },
     "emptyFrames": "Ainda não tens molduras.",
     "emptyNames": "Ainda não tens estilos de nome.",
     "emptyReader": "Ainda não tens temas de leitura especiais.",
     "nameDesc": "A cor e o estilo do teu nome, visíveis em todo o lado.",
-    "readerDesc": "O tema escolhido aplica-se ao teu leitor na próxima leitura."
+    "readerDesc": "O tema escolhido aplica-se ao teu leitor na próxima leitura.",
+    "cardDesc": "O teu cartão de mensagem decora o teu nome nas conversas dos outros membros.",
+    "emptyCards": "Ainda não tens cartões de mensagem. Estão na loja."
   },
   "bug": {
     "title": "Relatar um bug",

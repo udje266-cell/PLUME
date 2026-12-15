@@ -90,7 +90,9 @@
     "tagsPlaceholder": "Futuristic, Travel, Psychology",
     "creating": "Creating…",
     "saveChanges": "Save changes",
-    "submitCreate": "Create the work"
+    "submitCreate": "Create the work",
+    "anonymousLabel": "Publish anonymously",
+    "anonymousHelp": "Other members will see “Anonymous” instead of your name and photo. Only you know it's your story."
   },
   "age": {
     "all": "All ages",
@@ -135,7 +137,14 @@
     "scheduleConfirm": "Schedule",
     "scheduledFor": "Scheduled for {{date}}",
     "cancelSchedule": "Cancel schedule",
-    "cancelScheduleConfirm": "Cancel this chapter's scheduled publication?"
+    "cancelScheduleConfirm": "Cancel this chapter's scheduled publication?",
+    "announceLabel": "Announce this chapter",
+    "announceHint": "Readers see a countdown and can ask to be notified.",
+    "teaserLabel": "Teaser line (optional)",
+    "teaserPlaceholder": "That night, Elias finally opens the door…",
+    "hideTitle": "Hide the title (mystery title)",
+    "scheduleAndAnnounce": "Schedule and announce",
+    "announcedBadge": "announced"
   },
   "header": {
     "title": "Writing <em>studio</em>",
@@ -149,7 +158,7 @@
   },
   "stats": {
     "reads": "Reads",
-    "readsDesc": "Reading visits (1 per reader every 6 h)",
+    "readsDesc": "One read per reader for each chapter opened",
     "views": "Views",
     "viewsDesc": "Opens of your stories' pages",
     "ratio": "Reads / views",

@@ -23,10 +23,13 @@ import { Prisma } from '@prisma/client';
 import { normalizeStoryLanguage, isTranslationLanguage, type TranslationLanguage } from './src/utils/storyLanguage';
 import { parseStoryLicense, normalizeStoryLicense, licenseAllowsTranslation } from './src/utils/storyLicense';
 import { chapterContentHash, splitIntoChunks, preserveEdgeWhitespace, translationSystemPrompt, cleanModelOutput } from './src/server/translation';
+import { createDeepLClient, looksLikeHtml, DeepLError } from './src/server/deepl';
 import { registerLibraryRoutes } from './src/server/library';
 import { isAcceptableBannerUrl } from './src/utils/profileBanner';
 import { registerPremiumAudioRoutes, LOCAL_AUDIO_ROUTE } from './src/server/premiumAudio';
+import { announcementPatch, isLiveAnnouncement, publicAnnouncement } from './src/server/chapterAnnouncements';
 import { wrapAsyncRoutes } from './src/server/asyncHandler';
+import { registerDawnPackRoutes, PLUME_SYSTEM_ID } from './src/server/dawnPack';
 import { registerChatRoutes, hydrateDirectMessages, validateChatShare, olderMessagesCursor, MESSAGE_PAGE_ORDER } from './src/server/chat';
 import { messagePreview } from './src/utils/inbox';
 import { isEditableChatText, parseChatShare, CHAT_REACTIONS } from './src/utils/chatContent';
@@ -46,6 +49,7 @@ import {
   isSignupCompletionPath,
 } from './src/server/securityRules';
 import { parseSuggestionPage, rankByTaste } from './src/server/suggestionRules';
+import { computeTrendScores, type TrendEvent, type TrendKind } from './src/server/trending';
 import { ensureAdminAccount } from './src/server/adminAccount';
 import { partitionAddableMembers, otherPartyIds, type AddableContext } from './src/utils/clubMembers';
 import { parseDiscovery, normalizeEmailInput, boundedStringList, isApiPath, invalidPreferenceField } from './src/server/inputRules';
@@ -88,8 +92,9 @@ import {
   type UnlockMap,
 } from './src/server/legendary';
 import { COMMENT_BANNER_IDS } from './src/utils/commentBanners';
-import { MERCHANT_PACK, SHOP_ITEMS, SHOP_ITEM_BY_ID, EQUIP_SLOTS, isOnSale, featuredRotation, weekEndsAt, type EquipSlot, type Equipped } from './src/utils/shopCatalog';
-import { activeChallenges, challengeProgress, dayKey, weekKey, weekNumber, monthlyChallengeTotal, monthlyUnlocked, STREAK_WEEKS, STREAK_BONUS, type ChallengeDef } from './src/server/challenges';
+import { maskAnonymousAuthor, type AnonymityViewer } from './src/utils/anonymousAuthor';
+import { MERCHANT_PACK, DAWN_PACK, SHOP_ITEMS, SHOP_ITEM_BY_ID, EQUIP_SLOTS, isOnSale, packPriceFor, featuredRotation, weekEndsAt, type EquipSlot, type Equipped } from './src/utils/shopCatalog';
+import { activeChallenges, challengeProgress, dayKey, weekKey, weekNumber, monthlyChallengeTotal, monthlyUnlocked, STREAK_WEEKS, STREAK_BONUS, LOGIN_CHALLENGE_IDS, type ChallengeDef } from './src/server/challenges';
 
 // Garde-fou : une promesse rejetée non gérée (ex. erreur Prisma dans un handler
 // sans try/catch) ne doit jamais faire planter le process en production.
@@ -321,7 +326,18 @@ function anonymizeStoryLikers<T extends { likedBy?: unknown; favoritedBy?: unkno
   return requester ? s : { ...s, likedBy: [], favoritedBy: [] };
 }
 
-function serializeStory(story: any) {
+// Lecteur qui recoit l'histoire : sert a cacher l'auteur d'une publication
+// anonyme a tout le monde sauf a l'auteur lui-meme et a l'administration.
+function anonymityViewer(user: { id?: string | null; role?: string | null } | null | undefined): AnonymityViewer | null {
+  return user ? { id: user.id, isAdmin: isAdminUser(user) } : null;
+}
+
+function serializeStory(story: any, viewer?: AnonymityViewer | null) {
+  if (!story) return story;
+  return maskAnonymousAuthor(serializeStoryRaw(story), viewer);
+}
+
+function serializeStoryRaw(story: any) {
   if (!story) return story;
   const author = story.author ? serializeUser(story.author) : null;
   // Genres multiples : on renvoie TOUJOURS un tableau non vide (repli sur le
@@ -337,6 +353,7 @@ function serializeStory(story: any) {
     // Langue normalisee (code ISO) + accord de l'auteur pour la traduction auto.
     language: normalizeStoryLanguage(story.language),
     allowTranslation: story.allowTranslation !== false,
+    isAnonymous: story.isAnonymous === true,
     license: normalizeStoryLicense(story.license),
     publishDate: story.publishedAt ? new Date(story.publishedAt).toISOString().split('T')[0] : undefined,
     chapters: Array.isArray(story.chapters) ? story.chapters.map(serializeChapter) : [],
@@ -353,6 +370,10 @@ function serializeStory(story: any) {
     // avec son action optimiste locale — au lieu d'un compteur propre a l'appareil.
     likedBy: Array.isArray(story.likes) ? story.likes.map((l: any) => l.userId).filter(Boolean) : (Array.isArray(story.likedBy) ? story.likedBy : []),
     favoritedBy: Array.isArray(story.favorites) ? story.favorites.map((f: any) => f.userId).filter(Boolean) : (Array.isArray(story.favoritedBy) ? story.favoritedBy : []),
+    // Tendance reelle (activite recente, recalculee chaque heure). Absente tant
+    // que l'agregation n'a pas tourne : le client garde alors son calcul local.
+    trendScore: typeof story.stats?.trendScore === 'number' ? story.stats.trendScore : story.trendScore,
+    stats: undefined,
   };
 }
 
@@ -506,7 +527,9 @@ async function checkOtp(
     await prisma.otp.delete({ where: { email } }).catch(() => {});
     return tooMany;
   }
-  if (!otpCodesEqual(rec.code, code)) {
+  // Espaces eventuels d'un copier-coller (le mail affiche le code espace).
+  const cleanCode = typeof code === 'string' ? code.replace(/\s/g, '') : code;
+  if (!otpCodesEqual(rec.code, cleanCode)) {
     if (bumped.attempts >= OTP_MAX_ATTEMPTS) {
       await prisma.otp.delete({ where: { email } }).catch(() => {});
       return tooMany;
@@ -581,6 +604,7 @@ async function deleteUserEverything(uid: string): Promise<void> {
     prisma.commentReply.deleteMany({ where: { userId: uid } }),
     prisma.comment.deleteMany({ where: { userId: uid } }),
     prisma.storyLike.deleteMany({ where: { userId: uid } }),
+    prisma.chapterLike.deleteMany({ where: { userId: uid } }),
     prisma.storyRating.deleteMany({ where: { userId: uid } }),
     prisma.favorite.deleteMany({ where: { userId: uid } }),
     prisma.readingProgress.deleteMany({ where: { userId: uid } }),
@@ -655,6 +679,22 @@ async function areFriends(aId: string | undefined, bId: string | undefined): Pro
     select: { id: true },
   });
   return Boolean(found);
+}
+
+// Deux personnes devenues amies : leurs demandes de message encore en attente
+// (ou declinees) n'ont plus lieu d'etre, la conversation passe en ACCEPTED.
+async function clearMessageRequestsBetween(aId: string, bId: string): Promise<string[]> {
+  if (!aId || !bId || aId === bId) return [];
+  const convs = await prisma.conversation.findMany({
+    where: {
+      requestStatus: { in: ['PENDING', 'REJECTED'] },
+      AND: [{ participants: { some: { id: aId } } }, { participants: { some: { id: bId } } }],
+    },
+    select: { id: true, _count: { select: { participants: true } } },
+  });
+  const ids = convs.filter((c) => c._count.participants === 2).map((c) => c.id);
+  if (ids.length) await prisma.conversation.updateMany({ where: { id: { in: ids } }, data: { requestStatus: 'ACCEPTED' } });
+  return ids;
 }
 
 // Contexte d'ajout de membres à un club : amis ACCEPTED, blocages (2 sens) et
@@ -733,6 +773,11 @@ const SERVER_VOICES_ENABLED = process.env.SERVER_VOICES_ENABLED === 'true';
 // Appels audio (1-1 et clubs) : DESACTIVES par defaut (CALLS_ENABLED=true pour les rouvrir).
 const CALLS_ENABLED = process.env.CALLS_ENABLED === 'true';
 const SERVER_VOICES_DISABLED_BODY = Object.freeze({ error: 'Voix serveur désactivées pour le moment.', unavailable: true, disabled: true });
+// Traduction par DeepL (prioritaire) : active des que la cle est definie,
+// meme si la traduction par IA est desactivee.
+const deepl = createDeepLClient(process.env.DEEPL_API_KEY);
+const AI_TRANSLATION_READY = AI_TRANSLATION_ENABLED && AI_CONFIGURED;
+const TRANSLATION_ENABLED = deepl.configured || AI_TRANSLATION_ENABLED;
 const AI_DISABLED_BODY = (error: string) => ({ error, unavailable: true, disabled: true });
 const AI_MODEL = AI_PROVIDER === 'deepseek' ? DEEPSEEK_MODEL : GEMINI_MODEL;
 
@@ -877,9 +922,11 @@ async function ensureCanComment(
 
 // Masque les chapitres non publiés d'une histoire pour quiconque n'en est ni
 // l'auteur ni administrateur (les brouillons ne doivent pas fuiter).
-function filterDraftChapters(story: any, requesterId: string | undefined, isAdmin: boolean) {
+// Chapitres non publies : visibles par leur seul auteur dans l'appli (un
+// administrateur lit comme un lecteur ; la moderation a ses propres routes).
+function filterDraftChapters(story: any, requesterId: string | undefined, _isAdmin?: boolean) {
   if (!story) return story;
-  if (isAdmin || (requesterId && story.authorId === requesterId)) return story;
+  if (requesterId && story.authorId === requesterId) return story;
   return { ...story, chapters: Array.isArray(story.chapters) ? story.chapters.filter((c: any) => c.isPublished) : story.chapters };
 }
 
@@ -1011,7 +1058,8 @@ async function aggregateStoryStats(): Promise<number> {
   const stories = await prisma.story.findMany({
     where: { status: 'PUBLIE' },
     select: {
-      id: true, reads: true, rating: true,
+      id: true, reads: true, rating: true, authorId: true, chapterLikes: true,
+      chapters: { select: { publishedAt: true } },
       _count: { select: { likes: true, favorites: true, comments: true } },
     },
     take: 5000,
@@ -1023,9 +1071,46 @@ async function aggregateStoryStats(): Promise<number> {
   // par récit en mémoire (pas de count-distinct simple en Prisma).
   const events = await prisma.readingEvent.findMany({
     where: { createdAt: { gte: since }, type: { in: ['read_start', 'complete', 'read_end'] } },
-    select: { storyId: true, userId: true, type: true, payload: true, createdAt: true },
+    select: { storyId: true, userId: true, type: true, payload: true, createdAt: true, trustAtTime: true },
     take: 200_000,
   });
+
+  // TENDANCES REELLES : activite des 14 derniers jours (lectures de chapitre,
+  // j'aime, favoris, commentaires), ponderee par la confiance anti-fraude.
+  const trendSince = new Date(Date.now() - 14 * 86_400_000);
+  const recentWhere = { createdAt: { gte: trendSince } };
+  const recentSelect = { storyId: true, userId: true, createdAt: true } as const;
+  const [chapterReads, chapterLikes, storyLikes, favorites, comments] = await Promise.all([
+    prisma.chapterRead.findMany({ where: recentWhere, select: recentSelect, take: 200_000 }),
+    prisma.chapterLike.findMany({ where: recentWhere, select: recentSelect, take: 100_000 }),
+    prisma.storyLike.findMany({ where: recentWhere, select: recentSelect, take: 100_000 }),
+    prisma.favorite.findMany({ where: recentWhere, select: recentSelect, take: 100_000 }),
+    prisma.comment.findMany({ where: recentWhere, select: recentSelect, take: 100_000 }),
+  ]);
+  const trendUsers = new Set<string>();
+  [chapterReads, chapterLikes, storyLikes, favorites, comments].forEach((rows) => rows.forEach((r) => trendUsers.add(r.userId)));
+  const trustRows = trendUsers.size
+    ? await prisma.trustScore.findMany({ where: { userId: { in: Array.from(trendUsers) } }, select: { userId: true, score: true } })
+    : [];
+  const trustOf = new Map(trustRows.map((r) => [r.userId, r.score]));
+  const trendEvents: TrendEvent[] = [];
+  const pushRows = (rows: { storyId: string; userId: string; createdAt: Date }[], kind: TrendKind) => {
+    for (const r of rows) trendEvents.push({ storyId: r.storyId, userId: r.userId, kind, at: r.createdAt, trust: trustOf.get(r.userId) ?? 1 });
+  };
+  pushRows(chapterReads, 'read');
+  pushRows(chapterLikes, 'chapterLike');
+  pushRows(storyLikes, 'storyLike');
+  pushRows(favorites, 'favorite');
+  pushRows(comments, 'comment');
+  for (const e of events) {
+    if (e.type === 'read_start' && e.createdAt >= trendSince) {
+      trendEvents.push({ storyId: e.storyId, userId: e.userId, kind: 'read', at: e.createdAt, trust: e.trustAtTime ?? 1 });
+    }
+  }
+  const trendScores = computeTrendScores(
+    stories.map((s) => ({ id: s.id, authorId: s.authorId, chapterPublishedAt: s.chapters.map((c) => c.publishedAt) })),
+    trendEvents,
+  );
 
   const starters = new Map<string, Set<string>>();
   const finishers = new Map<string, Set<string>>();
@@ -1076,10 +1161,11 @@ async function aggregateStoryStats(): Promise<number> {
     const dwellNorm = Math.min(1, avgDwellSec / 90);
     const velNorm = vel / maxVelocity;
     // Engagement : log-normalisé (les favoris > commentaires > likes).
-    const eng = (s._count.likes) + 2 * (s._count.favorites) + 1.5 * (s._count.comments);
+    const eng = (s._count.likes + Math.max(0, s.chapterLikes || 0)) + 2 * (s._count.favorites) + 1.5 * (s._count.comments);
     const engagementScore = Math.min(1, Math.log1p(eng) / Math.log1p(50));
 
     // StoryScore : dominé par la RÉTENTION (complétion + temps réel), §5 du doc.
+    const trendScore = trendScores.get(s.id) || 0;
     const storyScore =
       0.45 * completionRate +
       0.20 * dwellNorm +
@@ -1089,8 +1175,8 @@ async function aggregateStoryStats(): Promise<number> {
     try {
       await prisma.storyStats.upsert({
         where: { storyId: s.id },
-        update: { starters: nStart, finishers: nFinish, completionRate, avgDwellSec, velocity: vel, engagementScore, storyScore, updatedAt: now },
-        create: { storyId: s.id, starters: nStart, finishers: nFinish, completionRate, avgDwellSec, velocity: vel, engagementScore, storyScore },
+        update: { starters: nStart, finishers: nFinish, completionRate, avgDwellSec, velocity: vel, engagementScore, storyScore, trendScore, updatedAt: now },
+        create: { storyId: s.id, starters: nStart, finishers: nFinish, completionRate, avgDwellSec, velocity: vel, engagementScore, storyScore, trendScore },
       });
       written++;
     } catch { /* un récit ne doit pas casser tout le batch */ }
@@ -1254,6 +1340,9 @@ export async function createServerInstance() {
     // Messages socket bornes (signalisation d'appel, saisie...) : 200 Ko.
     maxHttpBufferSize: 200_000,
   });
+  const emitRequestsCleared = (convIds: string[], userIds: string[]) => {
+    for (const conversationId of convIds) for (const uid of userIds) io.to(`user:${uid}`).emit('conversation_request_updated', { conversationId, requestStatus: 'ACCEPTED' });
+  };
   // Anti-harcelement : au plus 5 appels lances par minute et par membre.
   const CALL_OFFER_LIMIT = 5;
   const callOffers = new Map<string, number[]>();
@@ -1329,6 +1418,10 @@ export async function createServerInstance() {
     if (nd.conversationId) data.conversationId = String(nd.conversationId);
     if (nd.groupId) data.groupId = String(nd.groupId);
     if (nd.storyId) data.storyId = String(nd.storyId);
+    // Commentaire / réponse : le tap sur le push ouvre le chapitre et le commentaire.
+    if (nd.chapterId) data.chapterId = String(nd.chapterId);
+    if (nd.commentId) data.commentId = String(nd.commentId);
+    if (Number.isInteger(nd.paragraphIndex)) data.paragraphIndex = String(nd.paragraphIndex);
     if (nd.actorId) data.actorId = String(nd.actorId);
     // Pour les messages : marqueur + expéditeur → la notification native peut
     // proposer « Répondre » et « Marquer comme lu ».
@@ -1349,9 +1442,66 @@ export async function createServerInstance() {
   // la boucle qui ramène les lecteurs (et récompense la régularité des
   // auteurs). Appelée uniquement à la TRANSITION vers « publié » d'un chapitre
   // d'un récit lui-même publié (jamais lors d'une simple re-sauvegarde).
-  const notifyFollowersNewChapter = async (story: any, chapter: any) => {
+  // Publication anonyme : AUCUNE notification aux abonnes (elles reveleraient
+  // l'auteur). Le recit partiel transmis par certains appelants n'a pas
+  // toujours le champ : on le relit alors en base.
+  const storyIsAnonymous = async (story: any): Promise<boolean> => {
+    if (typeof story?.isAnonymous === 'boolean') return story.isAnonymous;
+    if (!story?.id) return false;
+    const row = await prisma.story.findUnique({ where: { id: story.id }, select: { isAnonymous: true } });
+    return row?.isAnonymous === true;
+  };
+
+  // « ME PREVENIR » : a la sortie d'un chapitre annonce, chaque lecteur qui l'a
+  // demande recoit une notification, puis sa demande est effacee. Renvoie les
+  // lecteurs prevenus (exclus ensuite de la notification aux abonnes).
+  // Recit anonyme : le texte ne nomme pas l'auteur, l'envoi reste donc possible.
+  const notifyChapterReminders = async (story: any, chapter: any): Promise<Set<string>> => {
+    const sent = new Set<string>();
+    try {
+      if (!story || story.status !== 'PUBLIE' || !chapter?.isPublished) return sent;
+      const anonymous = await storyIsAnonymous(story);
+      const payload = {
+        ...(anonymous ? {} : { actorId: story.authorId }),
+        storyId: story.id,
+        storyTitle: story.title,
+        chapterId: chapter.id,
+        chapterTitle: chapter.title || '',
+      } as any;
+      for (;;) {
+        const rows = await prisma.chapterReminder.findMany({
+          where: { chapterId: chapter.id }, select: { id: true, userId: true }, orderBy: { id: 'asc' }, take: 500,
+        });
+        if (!rows.length) break;
+        for (let i = 0; i < rows.length; i += 10) {
+          await Promise.all(rows.slice(i, i + 10).map(async (r) => {
+            try {
+              const n = await prisma.notification.create({
+                data: {
+                  userId: r.userId,
+                  type: 'NEW_CHAPTER',
+                  ...notificationContent('chapterReminder', { chapter: chapter.title || '', story: story.title }),
+                  data: payload,
+                },
+              });
+              sent.add(r.userId);
+              notifyUser(r.userId, n);
+            } catch { /* un destinataire en echec ne bloque pas les autres */ }
+          }));
+        }
+        await prisma.chapterReminder.deleteMany({ where: { id: { in: rows.map((r) => r.id) } } });
+        if (rows.length < 500) break;
+      }
+    } catch (e) {
+      console.error('[REMINDER] notification « Me prevenir » :', e);
+    }
+    return sent;
+  };
+
+  const notifyFollowersNewChapter = async (story: any, chapter: any, exclude?: Set<string>) => {
     try {
       if (!story || story.status !== 'PUBLIE' || !chapter?.isPublished) return;
+      if (await storyIsAnonymous(story)) return;
       const author = await prisma.user.findUnique({ where: { id: story.authorId }, select: { username: true, avatar: true } });
       const payload = {
         actorId: story.authorId,
@@ -1377,8 +1527,10 @@ export async function createServerInstance() {
           ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
         });
         if (!followers.length) break;
-        for (let i = 0; i < followers.length; i += 10) {
-          const batch = followers.slice(i, i + 10);
+        // Lecteurs deja prevenus par « Me prevenir » : pas de doublon.
+        const targets = exclude?.size ? followers.filter((f) => !exclude.has(f.followerId)) : followers;
+        for (let i = 0; i < targets.length; i += 10) {
+          const batch = targets.slice(i, i + 10);
           await Promise.all(batch.map(async (f) => {
             try {
               const n = await prisma.notification.create({
@@ -1408,6 +1560,7 @@ export async function createServerInstance() {
   const notifyFollowersStoryPublished = async (story: any) => {
     try {
       if (!story) return;
+      if (await storyIsAnonymous(story)) return;
       const followers = await prisma.follow.findMany({
         where: { followingId: story.authorId },
         select: { followerId: true },
@@ -1933,7 +2086,7 @@ export async function createServerInstance() {
   app.get('/api/features', (_req, res) => {
     res.json({
       aiAssist: AI_ASSIST_ENABLED,
-      aiTranslation: AI_TRANSLATION_ENABLED,
+      aiTranslation: TRANSLATION_ENABLED,
       aiReco: AI_RECO_ENABLED,
       neuralVoice: NATURAL_VOICE,
       naturalVoice: NATURAL_VOICE,
@@ -2209,6 +2362,20 @@ export async function createServerInstance() {
   const usage = createUsageGuard({ prisma, requireAuth: (req, res, next) => requireAuth(req, res, next), isAdminUser, notify: (uid, n) => notifyUser(uid, n) });
   usage.register(app);
 
+  // Jours de connexion (defis) : une ecriture par membre et par jour UTC au
+  // plus, memorisee ici pour ne pas toucher la base a chaque requete.
+  const loginDaysSeen = { day: '', ids: new Set<string>() };
+  function recordLoginDay(userId: string) {
+    const day = dayKey(Date.now());
+    if (loginDaysSeen.day !== day) { loginDaysSeen.day = day; loginDaysSeen.ids = new Set(); }
+    if (loginDaysSeen.ids.has(userId)) return;
+    loginDaysSeen.ids.add(userId);
+    // Jamais bloquant : une erreur ici ne doit pas refuser la requete.
+    try {
+      Promise.resolve(prisma.loginDay.createMany({ data: [{ userId, day }], skipDuplicates: true })).catch(() => { loginDaysSeen.ids.delete(userId); });
+    } catch { loginDaysSeen.ids.delete(userId); }
+  }
+
   async function requireAuth(req: any, res: any, next: any) {
     try {
       const token = getTokenFromRequest(req);
@@ -2244,6 +2411,7 @@ export async function createServerInstance() {
         prisma.user.update({ where: { id: user.id }, data: { locale: preferredLocale } }).catch(() => {});
       }
       req.user = user;
+      recordLoginDay(user.id);
       next();
     } catch (err: any) {
       console.warn(`[AUTH] Echec authentification :`, err.message || err);
@@ -3406,6 +3574,7 @@ export async function createServerInstance() {
       if (!me) return res.json({ items: [], total: 0, page, limit });
       const excluded = new Set<string>([
         me.id,
+        PLUME_SYSTEM_ID,
         ...me.following.map((f: any) => f.followingId),
         ...me.blockedUsers.map((b: any) => b.blockedId),
         ...me.blockedBy.map((b: any) => b.blockerId),
@@ -4063,7 +4232,7 @@ export async function createServerInstance() {
       const ids = rows.map((r) => r.id);
       if (ids.length === 0) return res.json([]);
       const users = await prisma.user.findMany({
-        where: { id: { in: ids }, isBanned: false },
+        where: { id: { in: ids.filter((id) => id !== PLUME_SYSTEM_ID) }, isBanned: false },
         include: { followers: true, following: true, blockedUsers: true },
       });
       res.json(users.map((u) => serializeUser(u, false, req.user.id)));
@@ -4096,7 +4265,7 @@ export async function createServerInstance() {
         where: { id: { in: ids }, isFlagged: false },
         include: {
           author: true,
-          chapters: { orderBy: { order: 'asc' }, select: { id: true, title: true, order: true, isPublished: true, publishedAt: true, views: true, reads: true, tomeId: true } },
+          chapters: { orderBy: { order: 'asc' }, select: { id: true, title: true, order: true, isPublished: true, publishedAt: true, views: true, reads: true, likes: true, tomeId: true } },
           tomes: { orderBy: { order: 'asc' } },
           likes: { select: { userId: true } },
           favorites: { select: { userId: true } },
@@ -4120,6 +4289,8 @@ export async function createServerInstance() {
       const discovery = Math.max(0, Math.min(1, parseDiscovery(req.query.discovery)));
       const limit = Math.max(1, Math.min(50, parseInt(String(req.query.limit ?? '20'), 10) || 20));
       const cursor = Math.max(0, parseInt(String(req.query.cursor ?? '0'), 10) || 0);
+      // focus=1 : « Selection pour toi » recentree sur les gouts du lecteur.
+      const tasteOnly = String(req.query.focus ?? '') === '1';
 
       // Requérant enrichi (forme User côté client) pour l'algorithme.
       const me = await prisma.user.findUnique({
@@ -4154,7 +4325,7 @@ export async function createServerInstance() {
           // Le fil « Pour toi » sert l'affichage de CARTES : pas besoin du contenu
           // des chapitres (le plus lourd). On ne charge que les metadonnees ->
           // payload + memoire fortement reduits (anti-DoS quand le catalogue grossit).
-          chapters: { orderBy: { order: 'asc' }, select: { id: true, title: true, order: true, isPublished: true, publishedAt: true, views: true, reads: true } },
+          chapters: { orderBy: { order: 'asc' }, select: { id: true, title: true, order: true, isPublished: true, publishedAt: true, views: true, reads: true, likes: true } },
           likes: { select: { userId: true } },
           favorites: { select: { userId: true } },
         },
@@ -4193,6 +4364,7 @@ export async function createServerInstance() {
         weights: weightsForDiscovery(discovery),
         explorationRatio: explorationRatioForDiscovery(discovery),
         excludeStoryIds,
+        tasteOnly,
       });
 
       const page = ranked.slice(cursor, cursor + limit);
@@ -4354,11 +4526,10 @@ export async function createServerInstance() {
       // tout pour un administrateur.
       const requester = await getUserFromAuthorizationHeader(req);
       const isAdmin = isAdminUser(requester);
-      const where = isAdmin
-        ? {}
-        : requester
-          ? { OR: [{ status: 'PUBLIE' }, { authorId: requester.id }] }
-          : { status: 'PUBLIE' };
+      // Catalogue : recits publies (+ les siens), administrateur compris.
+      const where = requester
+        ? { OR: [{ status: 'PUBLIE' }, { authorId: requester.id }] }
+        : { status: 'PUBLIE' };
       // Liste bornée par défaut (le client charge le catalogue d'un coup et lit
       // le texte des chapitres depuis cette liste : le contenu reste inclus,
       // sauf `?fields=summary` qui l'omet pour les usages « liste »).
@@ -4371,7 +4542,7 @@ export async function createServerInstance() {
       const chaptersInclude = summaryOnly
         ? { orderBy: { order: 'asc' as const }, omit: { content: true } }
         : { orderBy: { order: 'asc' as const } };
-      const stories = await prisma.story.findMany({ where: mineOnly ? { authorId: requester!.id } : where, include: { author: true, chapters: chaptersInclude, tomes: { orderBy: { order: 'asc' } }, likes: true, favorites: true }, orderBy: { createdAt: 'desc' }, take, skip: mineOnly ? undefined : pagination.skip });
+      const stories = await prisma.story.findMany({ where: mineOnly ? { authorId: requester!.id } : where, include: { author: true, chapters: chaptersInclude, tomes: { orderBy: { order: 'asc' } }, likes: true, favorites: true, stats: { select: { trendScore: true } } }, orderBy: { createdAt: 'desc' }, take, skip: mineOnly ? undefined : pagination.skip });
       const visible = stories.map((s) => filterDraftChapters(s, requester?.id, isAdmin));
       if (summaryOnly) {
         // Résumé : mots/paragraphes calculés côté serveur (cache par updatedAt),
@@ -4385,9 +4556,9 @@ export async function createServerInstance() {
         return res.json(visible.map((s: any) => anonymizeStoryLikers(serializeStory({
           ...s,
           chapters: (s.chapters || []).map((c: any) => ({ ...c, ...(chapterStatsCache.get(c.id, chapterStamp(c)) || {}) })),
-        }), requester)));
+        }, anonymityViewer(requester)), requester)));
       }
-      res.json(visible.map((s) => anonymizeStoryLikers(serializeStory(s), requester)));
+      res.json(visible.map((s) => anonymizeStoryLikers(serializeStory(s, anonymityViewer(requester)), requester)));
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Erreur lors du chargement des histoires' });
@@ -4408,7 +4579,7 @@ export async function createServerInstance() {
       if (story.status !== 'PUBLIE' && !isOwner && !isAdmin) {
         return res.status(404).json({ error: 'Récit non trouvé' });
       }
-      res.json(anonymizeStoryLikers(serializeStory(filterDraftChapters(story, requester?.id, isAdmin)), requester));
+      res.json(anonymizeStoryLikers(serializeStory(filterDraftChapters(story, requester?.id, isAdmin), anonymityViewer(requester)), requester));
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Erreur lors du chargement du récit' });
@@ -4472,6 +4643,8 @@ export async function createServerInstance() {
           format: story.format || null,
           language: normalizeStoryLanguage(story.language),
           allowTranslation: story.allowTranslation !== false,
+          // Publication anonyme : l'auteur reste cache aux autres membres.
+          isAnonymous: story.isAnonymous === true,
           license: normalizeStoryLicense(story.license),
           tags: JSON.stringify(story.tags || []),
           status: storyStatusToPrisma(story.status),
@@ -4489,7 +4662,7 @@ export async function createServerInstance() {
       // Journal d'ecriture (non bloquant : recordWritingActivity ne leve pas).
       void recordWritingActivity(prisma, { userId: req.user.id, storyId: newStory.id, timeZone: timeZoneFromRequest(req) });
       await recomputeCertification(req.user.id);
-      res.status(201).json(serializeStory(newStory));
+      res.status(201).json(serializeStory(newStory, anonymityViewer(req.user)));
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Erreur lors de la création de l'histoire" });
@@ -4510,7 +4683,7 @@ export async function createServerInstance() {
         if (req.body?.featured !== undefined) mod.featured = Boolean(req.body.featured);
         const updated = await prisma.story.update({ where: { id: req.params.id }, data: mod, include: { author: true, chapters: { orderBy: { order: 'asc' } }, tomes: { orderBy: { order: 'asc' } }, likes: true, favorites: true } });
         await moderation.audit(req.user.id, `STORY_MODERATION:${Object.keys(mod).join(',')}`, 'STORY', existing.id);
-        return res.json(serializeStory(updated));
+        return res.json(serializeStory(updated, anonymityViewer(req.user)));
       }
       const story = req.body;
       if (tooLong(story.title, LIMITS.title) || tooLong(story.description, LIMITS.description)) {
@@ -4535,6 +4708,7 @@ export async function createServerInstance() {
         format: story.format,
         language: story.language === undefined ? undefined : normalizeStoryLanguage(story.language),
         allowTranslation: typeof story.allowTranslation === 'boolean' ? story.allowTranslation : undefined,
+        isAnonymous: typeof story.isAnonymous === 'boolean' ? story.isAnonymous : undefined,
         license: story.license === undefined ? undefined : normalizeStoryLicense(story.license),
         tags: Array.isArray(story.tags) ? JSON.stringify(story.tags) : undefined,
         status: story.status ? storyStatusToPrisma(story.status) : undefined,
@@ -4567,7 +4741,7 @@ export async function createServerInstance() {
         awardXp(existing.authorId, 'author', XP.publishStory).catch(() => {});
         notifyFollowersStoryPublished(updatedStory).catch(() => {});
       }
-      res.json(serializeStory(updatedStory));
+      res.json(serializeStory(updatedStory, anonymityViewer(req.user)));
     } catch (error) {
       console.error(error);
       res.status(404).json({ error: 'Récit non trouvé ou erreur de modification' });
@@ -4716,6 +4890,8 @@ export async function createServerInstance() {
           publishedAt: chapter.isPublished && !existingChapter.isPublished ? new Date() : undefined,
           // Publication programmee : publier maintenant l'annule ; sinon date future (max 1 an) ou null.
           scheduledAt: chapter.isPublished === true ? null : scheduleFrom(chapter.scheduledAt),
+          // Annonce (case, accroche, titre mystere) : champs absents = inchanges.
+          ...announcementPatch(chapter),
         },
       });
       // Journal d'ecriture : seulement si le CONTENU change vraiment, et par l'auteur.
@@ -4729,9 +4905,13 @@ export async function createServerInstance() {
       // XP auteur : +30 à la PREMIÈRE publication SEULEMENT (publishedAt encore
       // vide avant) — sinon dépublier/republier en boucle = XP infini. Même
       // garde pour la notification aux abonnés (anti-spam).
-      if (!existingChapter.isPublished && updatedChapter.isPublished && !existingChapter.publishedAt) {
-        awardXp(existingChapter.story.authorId, 'author', XP.publishChapter).catch(() => {});
-        notifyFollowersNewChapter(existingChapter.story, updatedChapter).catch(() => {});
+      const firstPublication = !existingChapter.isPublished && updatedChapter.isPublished && !existingChapter.publishedAt;
+      if (firstPublication) awardXp(existingChapter.story.authorId, 'author', XP.publishChapter).catch(() => {});
+      // Lecteurs « Me prevenir » d'abord, puis les abonnes (premiere publication).
+      if (!existingChapter.isPublished && updatedChapter.isPublished) {
+        void notifyChapterReminders(existingChapter.story, updatedChapter)
+          .then((sent) => (firstPublication ? notifyFollowersNewChapter(existingChapter.story, updatedChapter, sent) : undefined))
+          .catch(() => {});
       }
       res.json(serializeChapter(updatedChapter));
     } catch (error) {
@@ -4785,10 +4965,11 @@ export async function createServerInstance() {
           if (claimed.count !== 1) continue;
           published += 1;
           await recomputeCertification(ch.story.authorId).catch((e) => console.warn('[SCHEDULE] certification', e?.message || e));
-          if (!ch.publishedAt) {
-            const updated = await prisma.chapter.findUnique({ where: { id: ch.id } });
-            awardXp(ch.story.authorId, 'author', XP.publishChapter).catch((e) => console.warn('[SCHEDULE] xp', e?.message || e));
-            if (updated) notifyFollowersNewChapter(ch.story, updated).catch((e) => console.warn('[SCHEDULE] notif', e?.message || e));
+          const updated = await prisma.chapter.findUnique({ where: { id: ch.id } });
+          if (!ch.publishedAt) awardXp(ch.story.authorId, 'author', XP.publishChapter).catch((e) => console.warn('[SCHEDULE] xp', e?.message || e));
+          if (updated) {
+            const sent = await notifyChapterReminders(ch.story, updated);
+            if (!ch.publishedAt) notifyFollowersNewChapter(ch.story, updated, sent).catch((e) => console.warn('[SCHEDULE] notif', e?.message || e));
           }
         } catch (e) {
           // Un chapitre en erreur (supprime entre-temps...) ne bloque pas les suivants.
@@ -4806,6 +4987,106 @@ export async function createServerInstance() {
     setTimeout(runScheduledPublishing, 20 * 1000).unref?.();
     setInterval(runScheduledPublishing, 60 * 1000).unref?.();
   }
+
+  // ----- ANNONCES DE CHAPITRES PROGRAMMES -----
+  // Seuls les champs publics de l'annonce sortent (jamais le texte du chapitre).
+  const ANNOUNCE_SELECT = {
+    id: true, storyId: true, title: true, order: true, isPublished: true,
+    scheduledAt: true, announced: true, teaser: true, hideTitle: true,
+  } as const;
+  const liveAnnouncementWhere = () => ({
+    isPublished: false, announced: true, scheduledAt: { gt: new Date() },
+    story: { status: 'PUBLIE', isFlagged: false },
+  });
+  const decorateAnnouncements = async (chapters: any[], viewerId: string) => {
+    const live = chapters.filter((c) => isLiveAnnouncement(c));
+    if (!live.length) return [];
+    const ids = live.map((c) => c.id);
+    const [counts, mine, numbers] = await Promise.all([
+      prisma.chapterReminder.groupBy({ by: ['chapterId'], where: { chapterId: { in: ids } }, _count: { _all: true } }),
+      prisma.chapterReminder.findMany({ where: { userId: viewerId, chapterId: { in: ids } }, select: { chapterId: true } }),
+      Promise.all(live.map((c) => prisma.chapter.count({ where: { storyId: c.storyId, isPublished: true, order: { lt: c.order } } }))),
+    ]);
+    const countMap = new Map<string, number>(counts.map((r: any) => [r.chapterId, r._count._all]));
+    const mineSet = new Set(mine.map((r) => r.chapterId));
+    return live.map((c, i) => publicAnnouncement(c, {
+      number: numbers[i] + 1, waiting: countMap.get(c.id) || 0, reminded: mineSet.has(c.id),
+    }));
+  };
+
+  app.get('/api/stories/:storyId/announcements', requireAuth, async (req: any, res) => {
+    try {
+      const chapters = await prisma.chapter.findMany({
+        where: { storyId: String(req.params.storyId), ...liveAnnouncementWhere() },
+        select: ANNOUNCE_SELECT, orderBy: { scheduledAt: 'asc' }, take: 5,
+      });
+      res.json({ announcements: await decorateAnnouncements(chapters, req.user.id) });
+    } catch (e: any) {
+      console.error('[ANNOUNCE] liste', e?.message || e);
+      res.status(500).json({ error: 'Erreur serveur' });
+    }
+  });
+
+  // Rubrique « Bientot » : annonces des livres de la bibliotheque du lecteur
+  // (favoris, lectures commencees, listes) et des auteurs suivis (hors anonymes).
+  app.get('/api/announcements/upcoming', requireAuth, async (req: any, res) => {
+    try {
+      const uid = req.user.id;
+      const [favs, progress, lists, follows] = await Promise.all([
+        prisma.favorite.findMany({ where: { userId: uid }, select: { storyId: true }, take: 500 }),
+        prisma.readingProgress.findMany({ where: { userId: uid }, distinct: ['storyId'], select: { storyId: true }, take: 500 }),
+        prisma.readingListEntry.findMany({ where: { userId: uid }, select: { storyId: true }, take: 500 }),
+        prisma.follow.findMany({ where: { followerId: uid }, select: { followingId: true }, take: 1000 }),
+      ]);
+      const storyIds = [...new Set([...favs, ...progress, ...lists].map((r) => r.storyId))];
+      const authorIds = follows.map((f) => f.followingId);
+      if (!storyIds.length && !authorIds.length) return res.json({ announcements: [] });
+      const chapters = await prisma.chapter.findMany({
+        where: {
+          ...liveAnnouncementWhere(),
+          OR: [
+            ...(storyIds.length ? [{ storyId: { in: storyIds } }] : []),
+            ...(authorIds.length ? [{ story: { authorId: { in: authorIds }, isAnonymous: false } }] : []),
+          ],
+          NOT: { story: { authorId: uid } },
+        },
+        select: ANNOUNCE_SELECT, orderBy: { scheduledAt: 'asc' }, take: 10,
+      });
+      res.json({ announcements: await decorateAnnouncements(chapters, uid) });
+    } catch (e: any) {
+      console.error('[ANNOUNCE] bientot', e?.message || e);
+      res.status(500).json({ error: 'Erreur serveur' });
+    }
+  });
+
+  const reminderLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 30, message: 'Trop de demandes.' });
+  const setReminder = (on: boolean) => async (req: any, res: any) => {
+    try {
+      const ch = await prisma.chapter.findUnique({
+        where: { id: String(req.params.id) },
+        select: { ...ANNOUNCE_SELECT, story: { select: { authorId: true, status: true, isFlagged: true } } },
+      });
+      if (!ch || ch.story.status !== 'PUBLIE' || ch.story.isFlagged || !isLiveAnnouncement(ch)) {
+        return res.status(404).json({ error: 'Annonce introuvable' });
+      }
+      if (ch.story.authorId === req.user.id) return res.status(400).json({ error: "L'auteur ne peut pas s'inscrire a sa propre annonce." });
+      if (on) {
+        await prisma.chapterReminder.upsert({
+          where: { userId_chapterId: { userId: req.user.id, chapterId: ch.id } },
+          create: { userId: req.user.id, chapterId: ch.id }, update: {},
+        });
+      } else {
+        await prisma.chapterReminder.deleteMany({ where: { userId: req.user.id, chapterId: ch.id } });
+      }
+      const [announcement] = await decorateAnnouncements([ch], req.user.id);
+      res.json({ announcement });
+    } catch (e: any) {
+      console.error('[ANNOUNCE] rappel', e?.message || e);
+      res.status(500).json({ error: 'Erreur serveur' });
+    }
+  };
+  app.post('/api/chapters/:id/reminder', reminderLimiter, requireAuth, setReminder(true));
+  app.delete('/api/chapters/:id/reminder', reminderLimiter, requireAuth, setReminder(false));
 
   app.delete('/api/stories/:storyId/chapters/:chapterId', requireAuth, async (req: any, res) => {
     try {
@@ -4921,10 +5202,10 @@ export async function createServerInstance() {
     if (!privileged && story.status !== 'PUBLIE') return { status: 404, error: 'Récit non trouvé' } as const;
     const chapter = await prisma.chapter.findFirst({
       where: { id: String(chapterId), storyId: String(storyId), ...(privileged ? {} : { isPublished: true }) },
-      select: { id: true },
+      select: { id: true, title: true },
     });
     if (!chapter) return { status: 404, error: 'Chapitre non trouvé' } as const;
-    return { story } as const;
+    return { story, chapter } as const;
   }
 
   app.get('/api/comments', requireAuth, async (req: any, res) => {
@@ -4963,7 +5244,7 @@ export async function createServerInstance() {
       if (await moderation.filterText(res, String(content))) return;
       const target = await resolveCommentTarget(storyId, chapterId, req.user);
       if (!('story' in target)) return res.status(target.status).json({ error: target.error });
-      const { story } = target;
+      const { story, chapter } = target;
       const permission = await ensureCanComment(req.user.id, story.authorId, story.author?.whoCanComment);
       if (!permission.ok) return res.status(403).json({ error: permission.error });
       const comment = await prisma.comment.create({ data: { storyId, chapterId, userId: req.user.id, content, paragraphIndex }, include: { user: { select: SAFE_USER_SELECT }, replies: true } });
@@ -4977,7 +5258,8 @@ export async function createServerInstance() {
           data: {
             userId: story.authorId,
             type: 'COMMENT' as any,
-            ...notificationContent('comment', { actor: req.user.username || '', story: story.title }),
+            // Le chapitre est nommé : l'auteur sait où répondre sans fouiller le livre.
+            ...notificationContent('commentInChapter', { actor: req.user.username || '', story: story.title, chapter: chapter.title }),
             data: {
               actorId: req.user.id,
               actorName: req.user.username,
@@ -4985,6 +5267,8 @@ export async function createServerInstance() {
               storyId: storyId,
               storyTitle: story.title,
               chapterId,
+              chapterTitle: chapter.title,
+              paragraphIndex,
               commentId: comment.id,
               excerpt: content.length > 60 ? content.slice(0, 57) + '...' : content,
             } as any
@@ -5085,7 +5369,7 @@ export async function createServerInstance() {
       if (await moderation.filterText(res, content)) return;
       // On vérifie que le commentaire parent existe AVANT d'insérer la réponse,
       // sinon Prisma lève une erreur de clé étrangère renvoyée en 500 opaque.
-      const parent = await prisma.comment.findUnique({ where: { id: req.params.id }, select: { userId: true, storyId: true, chapterId: true } });
+      const parent = await prisma.comment.findUnique({ where: { id: req.params.id }, select: { userId: true, storyId: true, chapterId: true, paragraphIndex: true } });
       if (!parent) return res.status(404).json({ error: 'Commentaire non trouvé' });
       // Mêmes règles qu'un commentaire : visibilité du récit, réglage
       // whoCanComment de l'auteur, et aucun blocage avec l'auteur du commentaire.
@@ -5102,13 +5386,16 @@ export async function createServerInstance() {
           data: {
             userId: parent.userId,
             type: 'COMMENT_REPLY' as any,
-            ...notificationContent('commentReply', { actor: req.user.username || '' }),
+            ...notificationContent('commentReplyInChapter', { actor: req.user.username || '', story: target.story.title, chapter: target.chapter.title }),
             data: {
               actorId: req.user.id,
               actorName: req.user.username,
               actorAvatar: req.user.avatar || '',
               storyId: parent.storyId,
+              storyTitle: target.story.title,
               chapterId: parent.chapterId,
+              chapterTitle: target.chapter.title,
+              paragraphIndex: parent.paragraphIndex,
               commentId: req.params.id,
               excerpt: content.length > 60 ? content.slice(0, 57) + '...' : content,
             } as any
@@ -5638,6 +5925,10 @@ export async function createServerInstance() {
         console.warn(`[MESSAGE] Utilisateur ${senderId} non participant à la conversation ${conversationId}`);
         return res.status(403).json({ error: 'Action interdite' });
       }
+      // Les messages de PLUME (compte systeme) n'attendent pas de reponse.
+      if (conversation.participants.some((p) => p.id === PLUME_SYSTEM_ID)) {
+        return res.status(403).json({ error: 'Cette conversation ne recoit pas de reponses.', code: 'SYSTEM_CONVERSATION' });
+      }
 
       // Un blocage (dans un sens ou l'autre) interdit l'envoi de message.
       for (const p of conversation.participants) {
@@ -5655,7 +5946,12 @@ export async function createServerInstance() {
       if (conversation.participants.length === 2
           && conversation.requestStatus !== 'NONE'
           && conversation.requestStatus !== 'ACCEPTED') {
-        if (senderId === conversation.requesterId) {
+        const otherId = conversation.participants.find((p) => p.id !== senderId)?.id;
+        if (await areFriends(senderId, otherId)) {
+          // Devenus amis depuis la demande : plus aucune limite.
+          emitRequestsCleared(await clearMessageRequestsBetween(senderId, otherId as string), [senderId, otherId as string]);
+          conversation.requestStatus = 'ACCEPTED';
+        } else if (senderId === conversation.requesterId) {
           // Initiateur soumis a la limite.
           if (conversation.requestStatus === 'REJECTED') {
             return res.status(403).json({ error: 'Votre demande de message a été déclinée.', code: 'MESSAGE_REQUEST_REJECTED' });
@@ -6938,6 +7234,7 @@ export async function createServerInstance() {
       // L'autre m'avait déjà demandé : on accepte sa demande.
       if (inverse?.status === 'PENDING') {
         const accepted = await prisma.friendship.update({ where: { id: inverse.id }, data: { status: 'ACCEPTED' as any } });
+        emitRequestsCleared(await clearMessageRequestsBetween(req.user.id, receiverId).catch(() => []), [req.user.id, receiverId]);
         const acceptedNotif = await prisma.notification.create({
           data: {
             userId: receiverId,
@@ -6986,6 +7283,7 @@ export async function createServerInstance() {
         return res.status(403).json({ error: 'Action interdite' });
       }
       const friendship = await prisma.friendship.update({ where: { id: req.params.id }, data: { status: 'ACCEPTED' as any } });
+      emitRequestsCleared(await clearMessageRequestsBetween(friendship.requesterId, friendship.receiverId).catch(() => []), [friendship.requesterId, friendship.receiverId]);
       const notification = await prisma.notification.create({
         data: {
           userId: friendship.requesterId,
@@ -7087,6 +7385,68 @@ export async function createServerInstance() {
     res.status(204).end();
   });
 
+  // « J'AIME » PAR CHAPITRE : un par lecteur et par chapitre, jamais l'auteur.
+  // La ligne ChapterLike est la preuve ; Chapter.likes et Story.chapterLikes
+  // n'evoluent que si une ligne a vraiment ete creee ou supprimee.
+  const chapterForLike = async (chapterId: string, user: any) => {
+    const chapter = await prisma.chapter.findUnique({ where: { id: chapterId }, select: { id: true, storyId: true, isPublished: true, story: { select: { authorId: true } } } });
+    if (!chapter || !chapter.isPublished || !(await canAccessStory(chapter.storyId, user))) return null;
+    return chapter;
+  };
+  const chapterLikeState = async (chapterId: string, userId: string) => {
+    const [ch, mine] = await Promise.all([
+      prisma.chapter.findUnique({ where: { id: chapterId }, select: { likes: true, story: { select: { chapterLikes: true } } } }),
+      prisma.chapterLike.findUnique({ where: { userId_chapterId: { userId, chapterId } }, select: { id: true } }),
+    ]);
+    return { liked: !!mine, likes: Math.max(0, ch?.likes ?? 0), storyChapterLikes: Math.max(0, ch?.story?.chapterLikes ?? 0) };
+  };
+  app.post('/api/chapters/:id/like', requireAuth, contentLimiter, async (req: any, res) => {
+    try {
+      const chapter = await chapterForLike(req.params.id, req.user);
+      if (!chapter) return res.status(404).json({ error: 'Chapitre non trouvé' });
+      if (chapter.story.authorId === req.user.id) return res.status(403).json({ error: 'Tu ne peux pas aimer ton propre chapitre.' });
+      const created = await prisma.chapterLike.createMany({ data: [{ userId: req.user.id, storyId: chapter.storyId, chapterId: chapter.id }], skipDuplicates: true });
+      if ((created?.count || 0) > 0) {
+        await prisma.$transaction([
+          prisma.chapter.update({ where: { id: chapter.id }, data: { likes: { increment: 1 } } }),
+          prisma.story.update({ where: { id: chapter.storyId }, data: { chapterLikes: { increment: 1 } } }),
+        ]);
+      }
+      res.status(201).json(await chapterLikeState(chapter.id, req.user.id));
+    } catch (error) {
+      console.error('[CHAPTER:like]', error);
+      res.status(500).json({ error: 'Erreur lors du like' });
+    }
+  });
+  app.delete('/api/chapters/:id/like', requireAuth, contentLimiter, async (req: any, res) => {
+    try {
+      const removed = await prisma.chapterLike.deleteMany({ where: { userId: req.user.id, chapterId: req.params.id } });
+      if (removed.count > 0) {
+        const ch = await prisma.chapter.findUnique({ where: { id: req.params.id }, select: { storyId: true } });
+        if (ch) {
+          await prisma.$transaction([
+            prisma.chapter.updateMany({ where: { id: req.params.id, likes: { gt: 0 } }, data: { likes: { decrement: 1 } } }),
+            prisma.story.updateMany({ where: { id: ch.storyId, chapterLikes: { gt: 0 } }, data: { chapterLikes: { decrement: 1 } } }),
+          ]);
+        }
+      }
+      res.json(await chapterLikeState(req.params.id, req.user.id));
+    } catch (error) {
+      console.error('[CHAPTER:unlike]', error);
+      res.status(500).json({ error: 'Erreur lors du like' });
+    }
+  });
+  // Chapitres d'un recit que le lecteur connecte a aimes (pour la liseuse).
+  app.get('/api/stories/:id/chapter-likes', requireAuth, async (req: any, res) => {
+    try {
+      const rows = await prisma.chapterLike.findMany({ where: { storyId: req.params.id, userId: req.user.id }, select: { chapterId: true } });
+      res.json({ liked: rows.map((r) => r.chapterId) });
+    } catch (error) {
+      console.error('[CHAPTER:likes]', error);
+      res.status(500).json({ error: 'Erreur.' });
+    }
+  });
+
   // Qui a aime : membres connectes uniquement, profils prives exclus.
   app.get('/api/stories/:id/likes', requireAuth, async (req: any, res) => {
     const likes = await prisma.storyLike.findMany({ where: { storyId: req.params.id, user: { privateProfile: false } }, include: { user: { select: SAFE_USER_SELECT } }, orderBy: { createdAt: 'desc' }, ...socialListPage(req) });
@@ -7179,7 +7539,7 @@ export async function createServerInstance() {
     const isAdmin = isAdminUser(req.user);
     res.json(favorites
       .filter((f: any) => isAdmin || f.story.status === 'PUBLIE' || f.story.authorId === req.user.id)
-      .map((f: any) => serializeStory(filterDraftChapters(f.story, req.user.id, isAdmin))));
+      .map((f: any) => serializeStory(filterDraftChapters(f.story, req.user.id, isAdmin), anonymityViewer(req.user))));
   });
 
   // Reading
@@ -7207,24 +7567,33 @@ export async function createServerInstance() {
         select: { id: true },
       });
       // XP lecteur : +10 à la PREMIÈRE lecture d'un chapitre (jamais rejouable).
-      // « Lectures » du RECIT : une fois par lecteur et par 6 h, QUEL QUE SOIT le
-      // chapitre (avant : +1 par chapitre ouvert, 10 chapitres = 10 lectures).
-      const storyAlreadyCounted = await prisma.readingHistory.findFirst({
-        where: { userId: req.user.id, storyId: req.params.id, createdAt: { gte: since } },
-        select: { id: true },
-      });
       const everReadChapter = chapterId
         ? await prisma.readingHistory.findFirst({ where: { userId: req.user.id, storyId: req.params.id, chapterId }, select: { id: true } })
         : await prisma.readingHistory.findFirst({ where: { userId: req.user.id, storyId: req.params.id }, select: { id: true } });
       const history = await prisma.readingHistory.create({ data: { userId: req.user.id, storyId: req.params.id, chapterId } });
+      // « Lectures » du RECIT : +1 par lecteur et par CHAPITRE ouvert, une seule
+      // fois pour toujours (1 lecteur x 10 chapitres = 10 ; 2 lecteurs = 20).
+      // La contrainte unique (lecteur, chapitre) de ChapterView rend le
+      // comptage idempotent, meme si deux requetes arrivent en meme temps.
       // L'auteur qui relit son œuvre garde son historique (reprise de lecture)
       // mais n'incrémente NI les compteurs publics NI son XP lecteur.
       // Les « vues » (ouverture de la fiche) sont comptees a part : /view.
-      if (!storyAlreadyCounted && !isSelfRead) {
+      let firstChapterView = false;
+      if (chapterId && !isSelfRead) {
+        const created = await prisma.chapterView.createMany({
+          data: [{ userId: req.user.id, storyId: req.params.id, chapterId }],
+          skipDuplicates: true,
+        });
+        firstChapterView = (created?.count || 0) > 0;
+      }
+      if (firstChapterView) {
         await prisma.story.update({ where: { id: req.params.id }, data: { reads: { increment: 1 } } }).catch(() => null);
       }
-      if (!alreadyCounted && !isSelfRead && chapterId) {
-        await prisma.chapter.update({ where: { id: chapterId }, data: { reads: { increment: 1 }, views: { increment: 1 } } }).catch(() => null);
+      if (!isSelfRead && chapterId && (firstChapterView || !alreadyCounted)) {
+        await prisma.chapter.update({
+          where: { id: chapterId },
+          data: { ...(firstChapterView ? { reads: { increment: 1 } } : {}), ...(!alreadyCounted ? { views: { increment: 1 } } : {}) },
+        }).catch(() => null);
       }
       if (!everReadChapter && !isSelfRead) awardXp(req.user.id, 'reader', XP.readChapter).catch(() => {});
       res.status(201).json(history);
@@ -7453,7 +7822,7 @@ export async function createServerInstance() {
     const d = new Date(now);
     const start = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
     const end = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
-    const claimed = await prisma.challengeClaim.count({ where: { userId, createdAt: { gte: start, lt: end }, challengeId: { not: 'streak_bonus' } } });
+    const claimed = await prisma.challengeClaim.count({ where: { userId, createdAt: { gte: start, lt: end }, challengeId: { notIn: ['streak_bonus', ...LOGIN_CHALLENGE_IDS] } } });
     const total = monthlyChallengeTotal(d.getUTCFullYear(), d.getUTCMonth());
     return { claimed, total, unlocked: monthlyUnlocked(claimed, total) };
   };
@@ -7563,11 +7932,29 @@ export async function createServerInstance() {
     try {
       const now = Date.now();
       const [me, owned, month] = await Promise.all([
-        prisma.user.findUnique({ where: { id: req.user.id }, select: { plumes: true, equipped: true } }),
+        prisma.user.findUnique({ where: { id: req.user.id }, select: { plumes: true, equipped: true, shopDiscoveredAt: true } }),
         prisma.userItem.findMany({ where: { userId: req.user.id }, select: { itemId: true } }),
         monthClaimsFor(req.user, now),
       ]);
       if (!me) return res.status(404).json({ error: 'Utilisateur introuvable.' });
+      // Pack du Marchand complete pour les decouvreurs : un objet ajoute au pack
+      // apres coup (ex. la carte de message) leur est offert aussi, sans doublon.
+      const ownedIds = new Set(owned.map((o) => o.itemId));
+      if (me.shopDiscoveredAt || ownedIds.has('frame_merchant')) {
+        const missing = MERCHANT_PACK.filter((id) => !ownedIds.has(id));
+        if (missing.length) {
+          await prisma.userItem.createMany({ data: missing.map((itemId) => ({ userId: req.user.id, itemId })), skipDuplicates: true });
+          missing.forEach((id) => { ownedIds.add(id); owned.push({ itemId: id }); });
+        }
+      }
+      // Pack Premiere aube : meme logique, a partir du cadre recu.
+      if (ownedIds.has('frame_dawn')) {
+        const missing = DAWN_PACK.filter((id) => !ownedIds.has(id));
+        if (missing.length) {
+          await prisma.userItem.createMany({ data: missing.map((itemId) => ({ userId: req.user.id, itemId })), skipDuplicates: true });
+          missing.forEach((id) => { ownedIds.add(id); owned.push({ itemId: id }); });
+        }
+      }
       res.json({
         plumes: me.plumes,
         owned: owned.map((o) => o.itemId),
@@ -7585,7 +7972,7 @@ export async function createServerInstance() {
 
   // Bonus de decouverte de la boutique secrete : verse UNE seule fois par
   // compte (mise a jour conditionnelle atomique, sans course possible).
-  const SHOP_DISCOVERY_BONUS = 5000;
+  const SHOP_DISCOVERY_BONUS = 10000;
   // ===== Le secret de la boutique (propre a chaque compte) =====
   // Onglet « Secret » des 4 defis de la semaine reussis (au total) ;
   // fragment II une fois le premier acte (7 touches sur la version) accompli.
@@ -7675,8 +8062,15 @@ export async function createServerInstance() {
         await prisma.$transaction(async (tx) => {
           const has = await tx.userItem.findUnique({ where: { userId_itemId: { userId: req.user.id, itemId: item.id } } });
           if (has) throw Object.assign(new Error('owned'), { status: 409 });
+          // Pack deja en partie possede : on ne paie que les elements manquants.
+          let price = item.price;
+          if (item.contents) {
+            const mine = await tx.userItem.findMany({ where: { userId: req.user.id, itemId: { in: item.contents } }, select: { itemId: true } });
+            price = packPriceFor(item, mine.map((m) => m.itemId));
+            if (price <= 0) throw Object.assign(new Error('owned'), { status: 409 });
+          }
           // Debit CONDITIONNEL : jamais de solde negatif, meme en double clic.
-          const debit = await tx.user.updateMany({ where: { id: req.user.id, plumes: { gte: item.price } }, data: { plumes: { decrement: item.price } } });
+          const debit = await tx.user.updateMany({ where: { id: req.user.id, plumes: { gte: price } }, data: { plumes: { decrement: price } } });
           if (debit.count !== 1) throw Object.assign(new Error('funds'), { status: 402 });
           await tx.userItem.createMany({ data: grant.map((itemId) => ({ userId: req.user.id, itemId })), skipDuplicates: true });
         });
@@ -7801,7 +8195,7 @@ export async function createServerInstance() {
       // flair : cadre dore + nom en or (au moins une legende ET effet active).
       // Cosmetiques equipes (boutique), visibles par tous.
       const eq = readEquipped(u.equipped);
-      res.json({ legendaries, flair, cosmetics: { frame: eq.frame || null, nameColor: eq.nameColor || null } });
+      res.json({ legendaries, flair, cosmetics: { frame: eq.frame || null, nameColor: eq.nameColor || null, messageCard: eq.messageCard || null } });
     } catch (error) {
       console.error('[LEGENDARY:public]', error);
       res.status(500).json({ error: 'Erreur lors de la lecture des legendes.' });
@@ -7857,7 +8251,7 @@ export async function createServerInstance() {
           detail: has(env.TURN_URLS) ? 'serveur TURN configure' : 'appels possiblement KO en reseau restreint' },
         { key: 'ia', severity: 'optional', ok: !!(env.DEEPSEEK_API_KEY || env.GEMINI_API_KEY),
           detail: (env.DEEPSEEK_API_KEY ? 'fournisseur IA : DeepSeek' : (env.GEMINI_API_KEY ? 'fournisseur IA : Gemini (repli)' : 'aucun fournisseur IA'))
-            + ` ; assistant ${AI_ASSIST_ENABLED ? 'actif' : 'desactive'}, traduction ${AI_TRANSLATION_ENABLED ? 'active' : 'desactivee'}, analyse reco ${AI_RECO_ENABLED ? 'active' : 'desactivee'}` },
+            + ` ; assistant ${AI_ASSIST_ENABLED ? 'actif' : 'desactive'}, traduction ${TRANSLATION_ENABLED ? (deepl.configured ? 'active (DeepL)' : 'active') : 'desactivee'}, analyse reco ${AI_RECO_ENABLED ? 'active' : 'desactivee'}` },
       ];
 
       const readyToPublish = checks.filter((c) => c.severity === 'critical').every((c) => c.ok);
@@ -7919,7 +8313,7 @@ export async function createServerInstance() {
       .filter((h: any) => h.story && (h.story.status === 'PUBLIE' || canSee(h)))
       .map((h: any) => ({
         ...h,
-        story: serializeStory(filterDraftChapters(h.story, req.user.id, isAdmin)),
+        story: serializeStory(filterDraftChapters(h.story, req.user.id, isAdmin), anonymityViewer(req.user)),
         chapter: h.chapter && (h.chapter.isPublished || canSee(h)) ? serializeChapter(h.chapter) : null,
       })));
   });
@@ -8019,6 +8413,7 @@ export async function createServerInstance() {
     app.use(LOCAL_AUDIO_ROUTE, express.static(path.resolve(process.env.PREMIUM_AUDIO_LOCAL_DIR || '.data/premium-audio-local')));
   }
   registerChatRoutes(app, prisma, requireAuth, io);
+  registerDawnPackRoutes({ app, prisma, requireAuth, io, isAdmin: isAdminUser, notifyUser, hydrate: hydrateDirectMessages, userSelect: SAFE_USER_SELECT });
 
   app.get('/api/me/reading-state', requireAuth, async (req: any, res) => {
     try {
@@ -8388,7 +8783,40 @@ export async function createServerInstance() {
   type TranslationResult = { title: string; content: string; lang: string; cached: boolean };
   const translationLocks = new Map<string, Promise<TranslationResult>>();
 
+  async function translateWithDeepL(chapter: { title: string; content: string }, source: string, lang: TranslationLanguage): Promise<{ title: string; content: string }> {
+    const chunks = splitIntoChunks(chapter.content);
+    const filled = chunks.map((c, i) => ({ c, i })).filter(({ c }) => c.trim());
+    const html = looksLikeHtml(chapter.content);
+    const [titleOut] = chapter.title.trim() ? await deepl.translate([chapter.title], source, lang) : [chapter.title];
+    const outs = filled.length ? await deepl.translate(filled.map(({ c }) => c), source, lang, { html }) : [];
+    const parts = [...chunks];
+    filled.forEach(({ c, i }, k) => {
+      if (!outs[k]?.trim()) throw new DeepLError('Reponse DeepL vide', 200);
+      parts[i] = preserveEdgeWhitespace(c, outs[k]);
+    });
+    return { title: titleOut?.trim() || chapter.title, content: parts.join('') };
+  }
+
+  async function saveTranslation(chapterId: string, lang: TranslationLanguage, hash: string, title: string, content: string, model: string) {
+    await prisma.chapterTranslation.upsert({
+      where: { chapterId_lang: { chapterId, lang } },
+      update: { contentHash: hash, title, content, model, createdAt: new Date() },
+      create: { chapterId, lang, contentHash: hash, title, content, model },
+    });
+  }
+
   async function translateChapter(chapter: { id: string; title: string; content: string }, source: string, lang: TranslationLanguage, hash: string): Promise<TranslationResult> {
+    // DeepL d'abord ; en cas d'echec (quota du mois, panne), l'IA prend le relais.
+    if (deepl.configured) {
+      try {
+        const out = await translateWithDeepL(chapter, source, lang);
+        await saveTranslation(chapter.id, lang, hash, out.title, out.content, 'deepl');
+        return { ...out, lang, cached: false };
+      } catch (e: any) {
+        console.warn('[translate] DeepL indisponible, repli sur l\'IA :', e?.message || e);
+        if (!AI_TRANSLATION_READY) throw e;
+      }
+    }
     const sys = translationSystemPrompt(lang, source);
     const title = chapter.title.trim()
       ? cleanModelOutput(await callAI(sys, chapter.title, 256, 30000)) || chapter.title
@@ -8401,16 +8829,12 @@ export async function createServerInstance() {
       parts.push(preserveEdgeWhitespace(chunk, out));
     }
     const content = parts.join('');
-    await prisma.chapterTranslation.upsert({
-      where: { chapterId_lang: { chapterId: chapter.id, lang } },
-      update: { contentHash: hash, title, content, model: AI_MODEL, createdAt: new Date() },
-      create: { chapterId: chapter.id, lang, contentHash: hash, title, content, model: AI_MODEL },
-    });
+    await saveTranslation(chapter.id, lang, hash, title, content, AI_MODEL);
     return { title, content, lang, cached: false };
   }
 
   app.post('/api/chapters/:id/translate', requireAuth, translateLimiter, async (req: any, res) => {
-    if (!AI_TRANSLATION_ENABLED) return res.status(503).json(AI_DISABLED_BODY('La traduction automatique est désactivée pour le moment.'));
+    if (!TRANSLATION_ENABLED) return res.status(503).json(AI_DISABLED_BODY('La traduction automatique est désactivée pour le moment.'));
     try {
       const lang = String(req.body?.lang || '');
       if (!isTranslationLanguage(lang)) return res.status(400).json({ error: 'Langue de traduction non prise en charge.' });
@@ -8432,7 +8856,7 @@ export async function createServerInstance() {
       if (cached && cached.contentHash === hash) {
         return res.json({ title: cached.title, content: cached.content, lang, cached: true });
       }
-      if (!AI_CONFIGURED) return res.status(503).json({ error: 'La traduction automatique est indisponible pour le moment.', unavailable: true });
+      if (!deepl.configured && !AI_TRANSLATION_READY) return res.status(503).json({ error: 'La traduction automatique est indisponible pour le moment.', unavailable: true });
 
       // Verrou memoire : deux demandes simultanees partagent la meme traduction.
       const lockKey = `${chapter.id}:${lang}:${hash}`;
@@ -8540,6 +8964,9 @@ export async function createServerInstance() {
         setHeaders: (res, filePath) => {
           if (filePath.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
           else if (filePath.endsWith('.html') || filePath.endsWith('sw.js')) res.setHeader('Cache-Control', 'no-cache');
+          // Illustrations des cosmetiques : l'APK telecharge les plus lourdes a la
+          // demande ; cache d'une semaine pour ne les telecharger qu'une fois.
+          else if (filePath.includes(`${path.sep}cosmetics${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=604800');
         },
       }));
       app.get('*', (req, res) => {

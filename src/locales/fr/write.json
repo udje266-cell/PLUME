@@ -90,7 +90,9 @@
     "tagsPlaceholder": "Futuriste, Voyage, Psychologie",
     "creating": "Création…",
     "saveChanges": "Enregistrer les modifications",
-    "submitCreate": "Valider et créer l’œuvre"
+    "submitCreate": "Valider et créer l’œuvre",
+    "anonymousLabel": "Publier en anonyme",
+    "anonymousHelp": "Les autres membres verront « Anonyme » à la place de ton nom et de ta photo. Toi seul sais que c'est ton histoire."
   },
   "age": {
     "all": "Tout public",
@@ -135,7 +137,14 @@
     "scheduleConfirm": "Programmer",
     "scheduledFor": "Programmé pour le {{date}}",
     "cancelSchedule": "Annuler la programmation",
-    "cancelScheduleConfirm": "Annuler la publication programmée de ce chapitre ?"
+    "cancelScheduleConfirm": "Annuler la publication programmée de ce chapitre ?",
+    "announceLabel": "Annoncer ce chapitre",
+    "announceHint": "Tes lecteurs voient un compte à rebours et peuvent demander à être prévenus.",
+    "teaserLabel": "Phrase d'accroche (facultative)",
+    "teaserPlaceholder": "Cette nuit-là, Elias ouvre enfin la porte…",
+    "hideTitle": "Cacher le titre (titre mystère)",
+    "scheduleAndAnnounce": "Programmer et annoncer",
+    "announcedBadge": "annoncé"
   },
   "header": {
     "title": "Atelier d’<em>écriture</em>",
@@ -149,7 +158,7 @@
   },
   "stats": {
     "reads": "Lectures",
-    "readsDesc": "Visites de lecture (1 par lecteur toutes les 6 h)",
+    "readsDesc": "Une lecture par lecteur et par chapitre ouvert",
     "views": "Vues",
     "viewsDesc": "Ouvertures de la fiche de tes œuvres",
     "ratio": "Lectures / vues",

@@ -5,15 +5,16 @@
 
 import { useFeatures } from './utils/features';
 import { useTranslation } from 'react-i18next';
-import { useState, Suspense, useEffect } from 'react';
+import { useState, Suspense, useEffect, useCallback } from 'react';
 import { lazyWithRetry, preloadLazyScreens } from './utils/lazyWithRetry';
-import { User, Story, Comment } from './types';
+import { User, Story, Comment, type AppNotification } from './types';
 import MainNavigation from './components/MainNavigation';
 import TopNav from './components/TopNav';
 import SiteFooter from './components/SiteFooter';
 import WelcomeBirthdateModal from './components/WelcomeBirthdateModal';
 import LateralMenu from './components/LateralMenu';
 import { installStoryLongPress } from './utils/detailIntent';
+import { mergeStoriesKeepingContent, hasStoryContent } from './utils/storyContent';
 import { ReportSheet, ModerationNotice, AnnouncementBanner } from './components/moderation/MemberModeration';
 // Écrans lourds chargés À LA DEMANDE (morceaux séparés, embarqués dans l'APK) :
 // l'accueil démarre sans attendre le lecteur, l'éditeur, la messagerie… Les
@@ -78,6 +79,8 @@ import ToastStack from './app/components/ToastStack';
 import { useAuthorStats } from './app/useAuthorStats';
 import { useConversationLoaders } from './app/useConversationLoaders';
 import { useStoryViewing } from './app/useStoryViewing';
+import { useCommentTargetNavigation } from './app/useCommentTargetNavigation';
+import { notificationChapterLabel } from './utils/commentTarget';
 import { useFetchInterceptor } from './app/useFetchInterceptor';
 import { useLogout } from './app/useLogout';
 import { useAdminActions } from './app/useAdminActions';
@@ -172,7 +175,7 @@ export default function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [viewedUser, setViewedUser] = useState<User | null>(null);
 
-  const { handleOpenDiscussion, closeViewedProfile, handleViewUserProfile, handleOpenNotification } = useProfileNavigation({ currentUser, setSelectedStoryForReading, setSelectedStoryForDetail, selectedStoryForDetail, setViewedUser, setActiveTab, conversations, setActiveConversationId, handleStartConversation: (...a: Parameters<typeof handleStartConversation>) => handleStartConversation(...a), t, viewedUser, authHeaders, setCurrentUser, setAllUsers, activeTab, allUsers, saveNotifications, notifications, isAuthenticated, openChatFromPush: (...a: Parameters<typeof openChatFromPush>) => openChatFromPush(...a), stories, handleSelectStoryForReading: (...a: Parameters<typeof handleSelectStoryForReading>) => handleSelectStoryForReading(...a) });
+  const { handleOpenDiscussion, closeViewedProfile, handleViewUserProfile, handleOpenNotification } = useProfileNavigation({ currentUser, setSelectedStoryForReading, setSelectedStoryForDetail, selectedStoryForDetail, setViewedUser, setActiveTab, conversations, setActiveConversationId, handleStartConversation: (...a: Parameters<typeof handleStartConversation>) => handleStartConversation(...a), t, viewedUser, authHeaders, setCurrentUser, setAllUsers, activeTab, allUsers, saveNotifications, notifications, isAuthenticated, openChatFromPush: (...a: Parameters<typeof openChatFromPush>) => openChatFromPush(...a), stories, handleSelectStoryForReading: (...a: Parameters<typeof handleSelectStoryForReading>) => handleSelectStoryForReading(...a), openCommentTarget: (target) => openCommentTarget(target) });
 
   const { darkMode, themeMode, setThemeMode } = useThemeMode();
 
@@ -227,6 +230,29 @@ export default function App() {
   const { handleAddComment, handleLikeComment, handleAddReply, handleDeleteComment } = useCommentActions({ selectedStoryForReading, currentUser, setComments, isAuthenticated, createLocalNotification, t, handleUpdateAndVerifyUserStats, comments });
 
   const { refreshCurrentUser, handleGlobalRefresh } = useRefreshPlan({ setCurrentUser, setAllUsers, setStories, refreshUsersData, fetchConversationsList, fetchGroups, loadStoriesSummary, loadMyStoriesFull, loadComments, currentUser, hydrateAccountData, lastRefreshRef, isAuthenticated, refreshUserRef, initLoadedLoggedInRef, activeTab, isAuthenticatedRef });
+  // Fiche d'œuvre : toujours la version la plus récente du récit (sinon une
+  // fiche ouverte avant la fin du chargement gardait l'ancienne liste de
+  // chapitres), et on recharge les récits à l'ouverture s'ils datent un peu.
+  const detailStory = selectedStoryForDetail ? (stories.find((s) => s.id === selectedStoryForDetail.id) ?? selectedStoryForDetail) : null;
+  useEffect(() => {
+    if (!selectedStoryForDetail) return;
+    const last = lastRefreshRef.current?.stories || 0;
+    if (Date.now() - last < 60_000) return;
+    lastRefreshRef.current = { ...lastRefreshRef.current, stories: Date.now() };
+    loadStoriesSummary().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedStoryForDetail?.id]);
+  // Lecteur ouvert : un chapitre publié entre-temps apparaît dans le sommaire.
+  useEffect(() => {
+    if (!selectedStoryForReading) return;
+    const fresh = stories.find((s) => s.id === selectedStoryForReading.id);
+    if (!fresh) return;
+    const known = new Set((selectedStoryForReading.chapters || []).map((c) => c.id));
+    if (!(fresh.chapters || []).some((c) => !known.has(c.id))) return;
+    // Texte complet déjà là : on le prend ; sinon le texte manquant est rechargé.
+    setSelectedStoryForReading((cur) => (cur && cur.id === fresh.id ? (hasStoryContent(fresh) ? fresh : mergeStoriesKeepingContent([cur], [{ ...fresh, contentLoaded: false }])[0]) : cur));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stories]);
 
   const { fetchOrThrow, reportAuthorWriteFailure, handleCreateStory, handleUpdateStory, handleAddChapter, handleUpdateChapter, handleDeleteChapter, handleCreateTome, handleImportChapters, handleRenameTome, handleDeleteTome } = useAuthorActions({ t, handleUpdateAndVerifyUserStats, currentUser, setStories, refreshCurrentUser, stories, selectedStoryForReading, setSelectedStoryForReading });
 
@@ -266,6 +292,9 @@ export default function App() {
   const userWritings = currentUser ? stories.filter(s => s.authorId === currentUser.id) : [];
 
   const { myRatings, handleRateStory, handleSelectStoryForReading } = useStoryViewing({ stories, selectedStoryForReading, currentUser, setStories, setSelectedStoryForReading, t, setSelectedStoryForDetail });
+  const chapterLabelFor = useCallback((n: AppNotification) =>
+    notificationChapterLabel(n, stories, (num) => t('notifications:chapterLabel', { n: num })), [stories, t]);
+  const { commentTarget, openCommentTarget } = useCommentTargetNavigation({ stories, selectedStoryForReading, setStartChapterIndex, setSelectedStoryForDetail, handleSelectStoryForReading });
 
   return (
     <div className={`min-h-screen w-full flex flex-col items-center justify-start font-sans transition-colors duration-300 select-none ${
@@ -339,6 +368,7 @@ export default function App() {
                 Masquee pendant lecture / chat plein ecran. */}
             {!chatFullscreen && !selectedStoryForReading && (
               <TopNav
+                chapterLabelFor={chapterLabelFor}
                 activeTab={activeTab}
                 onChangeTab={(tab) => {
                   setViewedUser(null);
@@ -362,6 +392,7 @@ export default function App() {
                 immersif facon WhatsApp : la liseuse a sa propre barre « Quitter »). */}
             {!chatFullscreen && !selectedStoryForReading && !selectedStoryForDetail && (
             <MainNavigation
+              chapterLabelFor={chapterLabelFor}
               activeTab={activeTab}
               onChangeTab={(tab) => {
                 setViewedUser(null); // Reset peer visitation
@@ -419,9 +450,10 @@ export default function App() {
                 </div>
               ) : selectedStoryForReading ? (
                 <ReadingView
-                  key={selectedStoryForReading.id}
+                  key={`${selectedStoryForReading.id}:${commentTarget?.nonce ?? 0}`}
                   story={selectedStoryForReading}
                   initialChapterIndex={startChapterIndex ?? undefined}
+                  focusComment={commentTarget && commentTarget.storyId === selectedStoryForReading.id ? commentTarget : null}
                   onBack={() => { const st = selectedStoryForReading; setSelectedStoryForReading(null); setStartChapterIndex(null); if (st) setSelectedStoryForDetail(st); }}
                   onSelectStory={handleSelectStoryForReading}
                   currentUser={currentUser!}
@@ -450,11 +482,11 @@ export default function App() {
                   onToggleReadLater={handleToggleReadLater}
                   onViewProfile={handleViewUserProfile}
                 />
-              ) : selectedStoryForDetail ? (
+              ) : detailStory ? (
                 /* FICHE D'ŒUVRE : synopsis + sommaire, avant d'entrer dans le texte. */
                 <StoryDetailView
-                  key={selectedStoryForDetail.id}
-                  story={selectedStoryForDetail}
+                  key={detailStory.id}
+                  story={detailStory}
                   currentUser={currentUser!}
                   onBack={() => setSelectedStoryForDetail(null)}
                   onViewProfile={handleViewUserProfile}

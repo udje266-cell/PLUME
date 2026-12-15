@@ -455,13 +455,28 @@
         "banner_moon": "Mondschein",
         "banner_pages": "Fliegende Seiten",
         "banner_candle": "Kerzenschein",
+        "banner_rouages": "Uhrwerk",
+        "banner_givre": "Raureif",
+        "banner_automne": "Herbst",
+        "banner_abysses": "Tiefsee",
+        "banner_kitsune": "Kitsune",
+        "banner_griffon": "Greif",
+        "banner_fenrir": "Fenrir",
+        "banner_mamiwata": "Mami Wata",
+        "banner_anansi": "Ananse",
+        "banner_baleine": "Himmelswal",
+        "banner_chouette": "Bibliothekseule",
+        "banner_griot": "Griot",
+        "banner_machine": "Verzauberte Schreibmaschine",
+        "banner_courrier": "Briefwechsel",
         "banner_herb": "Herbarium",
         "banner_grimoire": "Königliches Grimoire",
         "banner_phoenix": "Federphönix",
         "banner_celestial": "Himmlische Bibliothek",
         "banner_rosace": "Glasrosette",
         "banner_crown": "Krone der Autoren",
-        "banner_merchant": "Schlüssel des Händlers"
+        "banner_merchant": "Schlüssel des Händlers",
+        "banner_dawn": "Erstes Morgenrot"
       },
       "needShop": "Im Shop erhältlich"
     },
@@ -469,13 +484,16 @@
       "frame": "Rahmen",
       "banner": "Banner",
       "nameColor": "Namen",
-      "readerTheme": "Leser"
+      "readerTheme": "Leser",
+      "messageCard": "Karten"
     },
     "emptyFrames": "Noch keine Rahmen.",
     "emptyNames": "Noch keine Namensstile.",
     "emptyReader": "Noch keine besonderen Lesethemen.",
     "nameDesc": "Farbe und Stil deines Namens, überall sichtbar.",
-    "readerDesc": "Das gewählte Thema gilt beim nächsten Lesen."
+    "readerDesc": "Das gewählte Thema gilt beim nächsten Lesen.",
+    "cardDesc": "Deine Nachrichtenkarte schmückt deinen Namen in den Unterhaltungen anderer Mitglieder.",
+    "emptyCards": "Du hast noch keine Nachrichtenkarte. Du findest sie im Shop."
   },
   "bug": {
     "title": "Fehler melden",

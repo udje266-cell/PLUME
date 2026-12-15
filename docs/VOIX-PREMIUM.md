@@ -1,4 +1,4 @@
-# Voix premium (Ryan, Aiden, Serena, Clara) — mise en place pas à pas
+# Voix premium (Ryan, Aiden, Serena, Rani) — mise en place pas à pas
 
 [![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/udje266-cell/PLUME/blob/main/colab/plume_premium_voices.ipynb)
 
@@ -14,7 +14,7 @@ est lu ; sinon, la voix habituelle prend le relais avec la mention
 | Voix affichée | Modèle | Licence |
 |---|---|---|
 | Ryan, Aiden (masculines), Serena (féminine) | Qwen3-TTS 0.6B CustomVoice | Apache-2.0 |
-| Clara (Chatterbox) (féminine, voix synthétique par défaut du modèle) | Chatterbox Multilingual (Resemble AI) | MIT — l'audio contient un **filigrane inaudible Perth** (marque « généré par IA ») |
+| Rani (Chatterbox) (féminine, voix clonée sur la référence Rani) | Chatterbox Multilingual (Resemble AI) | MIT — l'audio contient un **filigrane inaudible Perth** (marque « généré par IA ») |
 
 Langues : œuvres en **français** et en **anglais**.
 

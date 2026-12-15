@@ -4,6 +4,10 @@
       "title": "Neues Kapitel 🪶",
       "body": "{{actor}} hat „{{chapter}}“ in {{story}} veröffentlicht."
     },
+    "chapterReminder": {
+      "title": "Das Kapitel ist da 🪶",
+      "body": "„{{chapter}}“ aus {{story}} ist jetzt erschienen. Viel Spaß beim Lesen!"
+    },
     "newStory": {
       "title": "Neues Werk 🪶",
       "body": "{{actor}} hat gerade „{{story}}“ veröffentlicht."
@@ -23,6 +27,14 @@
     "commentReply": {
       "title": "Neue Antwort",
       "body": "Jemand hat auf deinen Kommentar geantwortet."
+    },
+    "commentInChapter": {
+      "title": "Neuer Kommentar",
+      "body": "Jemand hat „{{chapter}}“ in deiner Geschichte „{{story}}“ kommentiert."
+    },
+    "commentReplyInChapter": {
+      "title": "Neue Antwort",
+      "body": "Jemand hat auf deinen Kommentar zu „{{chapter}}“ in „{{story}}“ geantwortet."
     },
     "supportReport": {
       "title": "Problem gemeldet",
@@ -76,5 +88,6 @@
       "title": "Gruppenanruf • {{group}}",
       "body": "{{actor}} startet einen Audioanruf"
     }
-  }
+  },
+  "chapterLabel": "Kapitel {{n}}"
 }

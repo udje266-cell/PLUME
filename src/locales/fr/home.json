@@ -65,5 +65,19 @@
     "text": "« {{title}} » de {{author}} sur PLUME",
     "copy": "Copier",
     "copied": "Copié"
+  },
+  "latest": {
+    "title": "Dernières sorties",
+    "newBook": "Nouveau",
+    "newChapter": "Nouveau chapitre"
+  },
+  "upcoming": {
+    "title": "Bientôt dans ta bibliothèque",
+    "chapterIn": "Chapitre {{n}} · {{when}}",
+    "inMinutes": "dans {{m}} min",
+    "inHours": "dans {{h}} h",
+    "inDays": "dans {{d}} j {{h}} h",
+    "reminderOn": "Rappel activé",
+    "reminderOff": "Rappel non activé"
   }
 }

@@ -10,7 +10,7 @@
     "clean": "rm -rf dist server.js server.cjs",
     "lint": "tsc --noEmit",
     "test": "vitest run",
-    "build:mobile": "vite build && node scripts/verify-build.mjs",
+    "build:mobile": "vite build && node scripts/verify-build.mjs && node scripts/strip-remote-cosmetics.mjs",
     "cap:sync": "npm run build:mobile && cap sync",
     "cap:assets": "capacitor-assets generate",
     "cap:android": "npm run build:mobile && cap sync android && cap open android",

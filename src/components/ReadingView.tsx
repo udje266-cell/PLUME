@@ -1,3 +1,7 @@
+import AnonymousAvatar from './AnonymousAvatar';
+import { confirmDelete } from './ui/ConfirmHost';
+import UserFrame from './UserFrame';
+import { isAnonymousAuthorId } from '../utils/anonymousAuthor';
 import { loadScopedQuotes, quotesKeyFor } from '../utils/savedQuotesStorage';
 import { useAndroidBack } from '../utils/backButton';
 import CommentAuthor from './rewards/CommentAuthor';
@@ -85,6 +89,7 @@ import TranslationBar from './reader/TranslationBar';
 import { useChapterTranslation } from './reader/useChapterTranslation';
 import { normalizeStoryLanguage, isRtlLanguage } from '../utils/storyLanguage';
 import { Capacitor } from '@capacitor/core';
+import DawnSky from './reader/DawnSky';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Share } from '@capacitor/share';
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -126,6 +131,9 @@ interface ReadingViewProps {
   onSelectStory?: (story: Story) => void;
   // Chapitre d'entrée choisi depuis la fiche d'œuvre (prioritaire sur la reprise).
   initialChapterIndex?: number;
+  // Ouvert depuis une notification de commentaire : on affiche ce commentaire
+  // (bon paragraphe, fil ouvert, champ de réponse prêt).
+  focusComment?: { chapterId: string; commentId: string; paragraphIndex?: number | null } | null;
 }
 
 type ReadingTheme = 'light' | 'sepia' | 'dark' | 'dimmed';
@@ -423,6 +431,7 @@ export default function ReadingView({
   onBack,
   onSelectStory,
   initialChapterIndex,
+  focusComment = null,
   currentUser,
   onToggleFeatured,
   onFollowAuthor,
@@ -530,6 +539,8 @@ export default function ReadingView({
   const setPrefs = (patch: Partial<ReaderPrefs>) => setPrefsState((cur) => ({ ...cur, ...patch }));
   const fontSize = prefs.fontSize;
   const T = resolveTheme(prefs.theme);
+  // Liseuse Premiere aube : ciel anime + ornements dores.
+  const isDawn = T.sky === 'dawn';
   // « Livre audio » (synthèse vocale). Activable/désactivable, réglable en vitesse.
   const [audiobookEnabled, setAudiobookEnabled] = useState<boolean>(typeof rawSaved.audiobookEnabled === 'boolean' ? rawSaved.audiobookEnabled : true);
   // Lecteur audio replie en une petite pastille (pour ne pas encombrer l'ecran).
@@ -750,6 +761,57 @@ export default function ReadingView({
   const isFollowing = (currentUser.following || []).includes(story.authorId);
 
   const isOwnStory = story.authorId === currentUser.id;
+  // « J'aime » PAR CHAPITRE (comme les vues) : chapitres aimes par le lecteur
+  // et compteurs locaux, mis a jour tout de suite puis confirmes par le serveur.
+  const [likedChapters, setLikedChapters] = useState<Set<string>>(() => new Set());
+  const [chapterLikeCounts, setChapterLikeCounts] = useState<Record<string, number>>({});
+  const chapterLikeBusyRef = useRef<Set<string>>(new Set());
+  // Choix faits pendant cette lecture : ils l'emportent sur la liste du serveur
+  // si celle-ci arrive en retard (sinon un « j'aime » tout juste donne
+  // semblait s'annuler).
+  const chapterLikeLocalRef = useRef<Map<string, boolean>>(new Map());
+  useEffect(() => {
+    let cancelled = false;
+    chapterLikeLocalRef.current = new Map();
+    setLikedChapters(new Set());
+    setChapterLikeCounts({});
+    if (isOwnStory) return () => { cancelled = true; };
+    fetch(`/api/stories/${encodeURIComponent(story.id)}/chapter-likes`, { headers: authHeaders() })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: any) => {
+        if (cancelled || !data || !Array.isArray(data.liked)) return;
+        const next = new Set<string>(data.liked.filter((x: unknown): x is string => typeof x === 'string'));
+        chapterLikeLocalRef.current.forEach((liked, id) => { if (liked) next.add(id); else next.delete(id); });
+        setLikedChapters(next);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [story.id]);
+  const chapterLikeCount = (ch: Chapter) => chapterLikeCounts[ch.id] ?? Math.max(0, ch.likes || 0);
+  const toggleChapterLike = async (ch: Chapter) => {
+    if (isOwnStory || !ch?.id || ch.id === '__empty__' || chapterLikeBusyRef.current.has(ch.id)) return;
+    chapterLikeBusyRef.current.add(ch.id);
+    const wasLiked = likedChapters.has(ch.id);
+    const before = chapterLikeCount(ch);
+    const apply = (liked: boolean, count: number) => {
+      chapterLikeLocalRef.current.set(ch.id, liked);
+      setLikedChapters((prev) => { const next = new Set(prev); if (liked) next.add(ch.id); else next.delete(ch.id); return next; });
+      setChapterLikeCounts((prev) => ({ ...prev, [ch.id]: Math.max(0, count) }));
+    };
+    apply(!wasLiked, before + (wasLiked ? -1 : 1));
+    try {
+      const r = await fetch(`/api/chapters/${encodeURIComponent(ch.id)}/like`, { method: wasLiked ? 'DELETE' : 'POST', headers: authHeaders() });
+      if (!r.ok) throw new Error(String(r.status));
+      const data: any = await r.json().catch(() => null);
+      if (data && typeof data.liked === 'boolean' && typeof data.likes === 'number') apply(data.liked, data.likes);
+    } catch {
+      apply(wasLiked, before);
+    } finally {
+      chapterLikeBusyRef.current.delete(ch.id);
+    }
+  };
+  const activeChapterLiked = likedChapters.has(activeChapter.id);
   // Licence : « Tous droits réservés » => copie/sélection bloquées (sauf pour
   // l'auteur), citations courtes seulement ; CC => copie avec attribution.
   const { t: tLicense } = useTranslation('license');
@@ -915,6 +977,33 @@ export default function ReadingView({
       else window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [activeChapterIndex, story.id]);
+
+  // Fleche « revenir en haut » : visible des qu'on a defile plus d'un ecran.
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  useEffect(() => {
+    // Le conteneur qui defile n'est connu qu'une fois le chapitre affiche : on
+    // ecoute donc TOUS les defilements (phase de capture) et on relit la
+    // position a chaque fois, au lieu de figer le conteneur au montage.
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const scroller = getScrollParent(readerRootRef.current);
+      const y = scroller ? scroller.scrollTop : window.scrollY;
+      setShowScrollTop(y > window.innerHeight * 0.8);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    measure();
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => {
+      document.removeEventListener('scroll', onScroll, { capture: true });
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [activeChapterIndex, story.id]);
+  const scrollReaderToTop = () => {
+    const el = getScrollParent(readerRootRef.current);
+    if (el) el.scrollTo({ top: 0, behavior: 'smooth' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // Suivi + reprise de la position de défilement réelle pour CE récit.
   const chapterIdxRef = useRef(activeChapterIndex);
@@ -1856,6 +1945,37 @@ export default function ReadingView({
 
   useEffect(() => { setCommentParagraph(null); setToolsIdx(null); }, [activeChapter?.id]);
 
+  // Notification de commentaire : une fois le bon chapitre affiché, on ouvre
+  // les commentaires sur le paragraphe concerné, avec le champ de réponse du
+  // commentaire visé, puis on le fait défiler jusqu'à lui et on le met en avant.
+  const focusDoneRef = useRef(false);
+  const [highlightCommentId, setHighlightCommentId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!focusComment || focusDoneRef.current) return;
+    if (activeChapter?.id !== focusComment.chapterId) return;
+    const target = comments.find((c) => c.id === focusComment.commentId);
+    const para = typeof target?.paragraphIndex === 'number' ? target.paragraphIndex
+      : (typeof focusComment.paragraphIndex === 'number' ? focusComment.paragraphIndex : null);
+    focusDoneRef.current = true;
+    if (para !== null) setTimeout(() => { scrollToParagraph(para); }, 250);
+    setCommentParagraph(para);
+    setIsCommentsOpen(true);
+    setActiveReplyBox(focusComment.commentId);
+    setHighlightCommentId(focusComment.commentId);
+  }, [focusComment, activeChapter?.id, comments]);
+  useEffect(() => {
+    if (!highlightCommentId || !isCommentsOpen) return;
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      const node = document.querySelector(`[data-comment-id="${CSS.escape(highlightCommentId)}"]`);
+      if (node) { node.scrollIntoView({ block: 'center', behavior: 'smooth' }); clearInterval(timer); }
+      else if (tries > 60) clearInterval(timer);
+    }, 150);
+    const fade = setTimeout(() => setHighlightCommentId(null), 4000);
+    return () => { clearInterval(timer); clearTimeout(fade); };
+  }, [highlightCommentId, isCommentsOpen]);
+
   // Le fond de page suit le thème de lecture (sinon une bande blanche
   // apparaissait sous le texte en thème sombre).
   useEffect(() => {
@@ -2438,11 +2558,24 @@ export default function ReadingView({
   })();
 
   return (
-    <div ref={readerRootRef} className={`min-h-screen pb-24 transition-colors duration-500 ${T.dark ? 'dark' : ''}`} style={{ background: themeBackground(T), color: T.fg }}>
+    <div ref={readerRootRef} className={`min-h-screen pb-24 transition-colors duration-500 ${T.dark ? 'dark' : ''} ${isDawn ? 'isolate' : ''}`} style={{ background: themeBackground(T), color: T.fg }}>
+      {isDawn && <DawnSky progress={chapterProgress} />}
       <PiperDownloadBanner download={piperDownload} />
+      {/* Revenir en haut en un clic (au-dessus du lecteur audio s'il est ouvert). */}
+      {showScrollTop && !isSettingsOpen && !isChaptersOpen && !isCommentsOpen && !isLyricardOpen && !noteEditor && (
+        <button
+          id="reader-scroll-top"
+          onClick={scrollReaderToTop}
+          aria-label={t('nav.backToTop')}
+          className="fixed end-4 z-40 w-12 h-12 rounded-full flex items-center justify-center bg-[#7C3AED] text-white shadow-[0_4px_16px_rgba(36,26,20,0.25)] transition hover:brightness-110 active:scale-95"
+          style={{ bottom: `calc(env(safe-area-inset-bottom, 0px) + ${audiobookEnabled ? 156 : 24}px)` }}
+        >
+          <ChevronUp className="w-6 h-6" />
+        </button>
+      )}
       {!isImmersive && <div className="max-w-3xl mx-auto px-3"><LiveReadingProgress storyId={story.id} excludeUserId={currentUser.id} /></div>}
       {/* Lettrine du premier paragraphe (style liseuse douce). */}
-      <style>{`.plume-dropcap::first-letter{float:left;font-family:Fraunces,Georgia,serif;font-size:3.4em;line-height:0.85;font-weight:600;padding:0.06em 0.1em 0 0;color:${T.accent};}`}</style>
+      <style>{`.plume-dropcap::first-letter{float:left;font-family:Fraunces,Georgia,serif;font-size:3.4em;line-height:0.85;font-weight:600;padding:0.06em 0.1em 0 0;color:${T.accent};}${isDawn ? '.plume-dropcap::first-letter{background:linear-gradient(160deg,#FFE7A3 0%,#E9B65A 50%,#E8789A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}' : ''}`}</style>
       {/* Bouton flottant rond discret : réglages d’affichage (« Aa »). */}
       {!isImmersive && !isSettingsOpen && !isChaptersOpen && !isCommentsOpen && !isLyricardOpen && !noteEditor && (
         <button
@@ -2491,7 +2624,7 @@ export default function ReadingView({
           </div>
           {/* Progression dans le chapitre */}
           <div className="max-w-3xl mx-auto mt-2 h-[3px] rounded-full overflow-hidden" style={{ background: T.line }}>
-            <div className="h-full rounded-full transition-[width] duration-150" style={{ width: `${Math.round(chapterProgress * 100)}%`, background: T.accent, opacity: 0.55 }} />
+            <div className="h-full rounded-full transition-[width] duration-150" style={{ width: `${Math.round(chapterProgress * 100)}%`, background: isDawn ? 'linear-gradient(90deg, #4A2C6B, #E8789A 45%, #F6A86B 75%, #FFD27A)' : T.accent, opacity: isDawn ? 0.9 : 0.55 }} />
           </div>
         </div>
       )}
@@ -2636,7 +2769,7 @@ export default function ReadingView({
             />
             <div className="flex items-center gap-2 mt-3">
               {annotations[annKey(activeChapter.id, noteEditor.idx)]?.note && (
-                <button onClick={() => { saveAnnotation(noteEditor.idx, { note: null }); setNoteEditor(null); }} className="text-[11px] font-bold text-red-500 hover:text-red-600">{t('common:delete')}</button>
+                <button onClick={async () => { const idx = noteEditor.idx; if (!(await confirmDelete(t('common:confirmDelete.note')))) return; saveAnnotation(idx, { note: null }); setNoteEditor(null); }} className="text-[11px] font-bold text-red-500 hover:text-red-600">{t('common:delete')}</button>
               )}
               <button onClick={() => { saveAnnotation(noteEditor.idx, { note: noteEditor.value.trim() || null }); setNoteEditor(null); }} className="ms-auto px-5 min-h-[44px] rounded-full bg-[#9B78EA] text-[#241A14] border border-[#ECE7F3] shadow-[0_2px_12px_rgba(124,58,237,0.08)] text-[13px] font-extrabold transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">{t('common:save')}</button>
             </div>
@@ -2666,7 +2799,20 @@ export default function ReadingView({
               lignes de majuscules mono) + le titre serif mis en avant, et on
               sort lectures/likes du seuil de lecture (ils vivent sur la fiche).
               Il ne reste que ce qui prepare la lecture : reperage + duree. */}
-          <div className="text-center mb-10 pb-8" style={{ borderBottom: `1px solid ${T.line}` }}>
+          <div className="relative text-center mb-10 pb-8" style={{ borderBottom: isDawn ? 'none' : `1px solid ${T.line}` }}>
+            {isDawn && (
+              <svg aria-hidden="true" viewBox="0 0 64 24" className="mx-auto mb-2 w-12 h-[18px]">
+                <path d="M6 20 C20 18 40 10 58 3 C46 12 30 18 12 21 Z" fill="#E9B65A" opacity=".9" />
+                <path d="M6 20 L3 22" stroke="#E9B65A" strokeWidth="1.2" strokeLinecap="round" />
+              </svg>
+            )}
+            {isDawn && (
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 flex items-end justify-center">
+                <span className="h-px flex-1" style={{ background: 'linear-gradient(90deg, rgba(233,182,90,0), rgba(233,182,90,.55))' }} />
+                <span className="w-7 h-3.5 rounded-t-full -mb-px" style={{ background: 'radial-gradient(circle at 50% 100%, #FFE7A3, #E9B65A 60%, rgba(233,182,90,.2))' }} />
+                <span className="h-px flex-1" style={{ background: 'linear-gradient(90deg, rgba(233,182,90,.55), rgba(233,182,90,0))' }} />
+              </span>
+            )}
             <span className="plume-hand text-[20px] block mb-2 leading-none -rotate-1" style={{ color: T.accent }}>
               {tomeLabel
                 ? t('chapter.tomeChapter', { tome: tomeLabel.tomeNumber, n: tomeLabel.chapterInTome })
@@ -2957,6 +3103,20 @@ export default function ReadingView({
                 <p className="plume-hand text-[22px] text-[#6A2FCF] dark:text-[#9B78EA] -rotate-2 leading-none">
                   {t('end.chapterEnd', { n: activeChapterIndex + 1, total: story.chapters.length })}
                 </p>
+                {!isOwnStory && (
+                  <div>
+                  <button
+                    id="end-of-chapter-like"
+                    onClick={() => toggleChapterLike(activeChapter)}
+                    aria-pressed={activeChapterLiked}
+                    className={`mx-auto px-5 min-h-[44px] rounded-full border-[1.5px] text-[14px] font-extrabold transition inline-flex items-center justify-center gap-2 ${activeChapterLiked ? 'bg-[#9B78EA]/15 text-[#6A2FCF] dark:text-[#B9A2F1] border-[#9B78EA]' : 'bg-[#FBF7EF] dark:bg-transparent text-[#241A14] dark:text-[#F1E8DA] border-[#9B78EA] hover:bg-[#EBE4FB] dark:hover:bg-[#3A2F27]'}`}
+                  >
+                    <Heart className={`w-5 h-5 ${activeChapterLiked ? 'fill-[#7C3AED] text-[#7C3AED]' : 'text-[#7C3AED] dark:text-[#B9A2F1]'}`} />
+                    <span>{activeChapterLiked ? t('end.likedChapter') : t('end.likeChapter')}</span>
+                    <span className="opacity-70">{formatNumber(chapterLikeCount(activeChapter))}</span>
+                  </button>
+                  </div>
+                )}
                 <button
                   id="end-of-chapter-next"
                   onClick={() => setActiveChapterIndex(activeChapterIndex + 1)}
@@ -2967,15 +3127,6 @@ export default function ReadingView({
                   </span>
                   <ChevronRight className="rtl:rotate-180 w-4 h-4 flex-shrink-0" />
                 </button>
-                {!isOwnStory && (
-                  <button
-                    id="end-of-chapter-like"
-                    onClick={() => onToggleStoryLike(story.id)}
-                    className={`text-[13px] font-bold underline underline-offset-4 min-h-[44px] transition ${isLiked ? 'text-[#6A2FCF] dark:text-[#9B78EA]' : 'text-[#6B5A48] dark:text-[#B8A992] hover:text-[#6A2FCF]'}`}
-                  >
-                    {isLiked ? t('end.likedBook') : t('end.likeBook')}
-                  </button>
-                )}
               </>
             ) : (
               <>
@@ -2987,13 +3138,25 @@ export default function ReadingView({
                   {t('end.thanks', { author: story.authorName || t('end.theAuthor') })}
                 </p>
                 {!isOwnStory && (
+                  <button
+                    id="end-of-book-chapter-like"
+                    onClick={() => toggleChapterLike(activeChapter)}
+                    aria-pressed={activeChapterLiked}
+                    className={`mx-auto px-5 min-h-[44px] rounded-full border-[1.5px] text-[14px] font-extrabold transition inline-flex items-center justify-center gap-2 ${activeChapterLiked ? 'bg-[#9B78EA]/15 text-[#6A2FCF] dark:text-[#B9A2F1] border-[#9B78EA]' : 'bg-[#FBF7EF] dark:bg-transparent text-[#241A14] dark:text-[#F1E8DA] border-[#9B78EA] hover:bg-[#EBE4FB] dark:hover:bg-[#3A2F27]'}`}
+                  >
+                    <Heart className={`w-5 h-5 ${activeChapterLiked ? 'fill-[#7C3AED] text-[#7C3AED]' : 'text-[#7C3AED] dark:text-[#B9A2F1]'}`} />
+                    <span>{activeChapterLiked ? t('end.likedChapter') : t('end.likeChapter')}</span>
+                    <span className="opacity-70">{formatNumber(chapterLikeCount(activeChapter))}</span>
+                  </button>
+                )}
+                {!isOwnStory && (
                   <div className="flex items-center justify-center gap-3 pt-1">
                     <button
                       id="end-of-book-like"
                       onClick={() => onToggleStoryLike(story.id)}
                       className={`px-5 min-h-[44px] whitespace-nowrap shrink-0 rounded-full border border-[#ECE7F3] text-[13px] font-extrabold transition ${isLiked ? 'bg-[#EBE4FB] text-[#241A14]' : 'bg-[#9B78EA] text-[#241A14] shadow-[0_2px_12px_rgba(124,58,237,0.08)]'}`}
                     >
-                      {isLiked ? t('end.liked') : t('end.like')}
+                      {isLiked ? t('end.likedBook') : t('end.likeBook')}
                     </button>
                     <button
                       id="end-of-book-follow"
@@ -3057,6 +3220,7 @@ export default function ReadingView({
             <div className="mt-10 p-5 rounded-[20px] bg-[#FBF7EF] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27] flex flex-col sm:flex-row items-center justify-between gap-4">
               
               <div className="flex items-center space-x-3 text-start">
+                {isAnonymousAuthorId(story.authorId) ? <AnonymousAvatar className="w-10 h-10" iconClassName="w-4 h-4" /> : <UserFrame userId={story.authorId}>
                 <img
                   src={story.authorAvatar}
                   alt={story.authorName}
@@ -3065,6 +3229,7 @@ export default function ReadingView({
                   referrerPolicy="no-referrer"
                   title={t('author.viewProfile')}
                 />
+                </UserFrame>}
                 <div>
                   <div className="flex items-center space-x-1">
                     <span 
@@ -3083,7 +3248,7 @@ export default function ReadingView({
               </div>
 
               <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
-                <button
+                {!isAnonymousAuthorId(story.authorId) && <button
                   id="reader-follow-author-btn"
                   onClick={() => onFollowAuthor(story.authorId)}
                   className={`px-4 min-h-[44px] whitespace-nowrap shrink-0 rounded-full border border-[#ECE7F3] text-[13px] font-extrabold transition-all flex items-center space-x-1 ${
@@ -3103,21 +3268,25 @@ export default function ReadingView({
                       <span>{t('author.follow')}</span>
                     </>
                   )}
-                </button>
+                </button>}
 
-                <button
+                {/* Coeur de la liseuse = « j'aime » du CHAPITRE en cours (le like du
+                    livre reste en fin de livre ; le total est dans la fiche). */}
+                {!isOwnStory && <button
                   id="reader-like-story-btn"
-                  onClick={() => onToggleStoryLike(story.id)}
+                  onClick={() => toggleChapterLike(activeChapter)}
+                  aria-pressed={activeChapterLiked}
                   className={`px-3 min-h-[44px] rounded-full border-[1.5px] transition-all cursor-pointer flex items-center gap-1 text-[12px] font-extrabold ${
-                    isLiked
+                    activeChapterLiked
                       ? 'bg-[#9B78EA]/15 text-[#6A2FCF] dark:text-[#9B78EA] border-[#9B78EA]'
                       : 'bg-[#FBF7EF] dark:bg-[#14100D] text-[#6B5A48] dark:text-[#B8A992] border-[#CDBFAE] dark:border-[#3A2F27] hover:text-[#6A2FCF]'
                   }`}
-                  title={isLiked ? t('actions.unlike') : t('actions.like')}
+                  title={activeChapterLiked ? t('end.likedChapter') : t('end.likeChapter')}
+                  aria-label={activeChapterLiked ? t('end.likedChapter') : t('end.likeChapter')}
                 >
-                  <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-[#7C3AED] text-[#7C3AED]' : ''}`} />
-                  <span>{formatNumber(story.likes || 0)}</span>
-                </button>
+                  <Heart className={`w-3.5 h-3.5 ${activeChapterLiked ? 'fill-[#7C3AED] text-[#7C3AED]' : ''}`} />
+                  <span>{formatNumber(chapterLikeCount(activeChapter))}</span>
+                </button>}
 
                 <button
                   id="reader-fav-story-btn"
@@ -3224,6 +3393,19 @@ export default function ReadingView({
             </div>
           )}
 
+          {/* Bas de chaque chapitre : sortir du livre sans remonter tout en haut. */}
+          <div className="mt-6 pb-4 flex justify-center">
+            <button
+              id="end-of-book-exit"
+              onClick={onBack}
+              className="min-h-[48px] px-6 inline-flex items-center gap-2 rounded-full bg-[#241A14] dark:bg-[#F1E8DA] text-[#FBF7EF] dark:text-[#241A14] text-[14px] font-extrabold transition hover:brightness-110"
+            >
+              <ArrowLeft className="rtl:rotate-180 w-4 h-4" />
+              <span>{t('end.exitBook')}</span>
+            </button>
+          </div>
+
+
         </main>
 
       </div>
@@ -3276,7 +3458,8 @@ export default function ReadingView({
                 </div>
               ) : (
                 drawerComments.map((com) => (
-                  <CommentBannerFrame key={com.id} bannerId={com.commentBanner} className="p-4 rounded-[18px] text-start space-y-2" plainClassName="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27]">
+                  <div key={com.id} data-comment-id={com.id} className={`rounded-[18px] transition-shadow duration-700 ${highlightCommentId === com.id ? 'ring-2 ring-[#7C3AED] ring-offset-2 ring-offset-[#FAF8FD] dark:ring-offset-[#14100D]' : ''}`}>
+                  <CommentBannerFrame bannerId={com.commentBanner} className="p-4 rounded-[18px] text-start space-y-2" plainClassName="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27]">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2">
                         <CommentAuthor
@@ -3327,7 +3510,7 @@ export default function ReadingView({
                         )}
                         {(currentUser.id === com.userId || currentUser.id === story.authorId || currentUser.role === 'Administrateur') && (
                           <button
-                            onClick={() => onDeleteComment(com.id)}
+                            onClick={async () => { if (await confirmDelete(t('common:confirmDelete.comment'))) onDeleteComment(com.id); }}
                             className="text-[#6B5A48] dark:text-[#B8A992] hover:underline underline-offset-4 font-bold"
                           >
                             {t('common:delete')}
@@ -3382,6 +3565,7 @@ export default function ReadingView({
                     )}
 
                   </CommentBannerFrame>
+                  </div>
                 ))
               )}
             </div>

@@ -7,7 +7,7 @@ describe('boutique', () => {
     const now = Date.UTC(2026, 11, 10);
     const rot = featuredRotation(now);
     for (const item of SHOP_ITEMS) {
-      if (item.granted) expect(isOnSale(item, now)).toBe(false);
+      if (item.granted || item.retired) expect(isOnSale(item, now)).toBe(false);
       else if (item.rotation === undefined) expect(isOnSale(item, now)).toBe(true);
       else expect(isOnSale(item, now)).toBe(item.rotation === rot);
     }
@@ -32,13 +32,13 @@ describe('defis', () => {
     const now = Date.UTC(2026, 11, 10, 15);
     const a = activeChallenges(now, true);
     const b = activeChallenges(now + 3600_000, true);
-    expect(a.daily).toHaveLength(DAILY_COUNT);
+    expect(a.daily).toHaveLength(DAILY_COUNT + 1); // + connexion du jour
     expect(a.daily.map((c) => c.id)).toEqual(b.daily.map((c) => c.id));
     for (let d = 0; d < 30; d++) {
       const r = activeChallenges(now + d * 86_400_000, false);
       expect(r.daily.some((c) => c.writer)).toBe(false);
       expect(r.weekly.some((c) => c.writer)).toBe(false);
-      expect(r.weekly).toHaveLength(10);
+      expect(r.weekly).toHaveLength(11); // + connexion de la semaine
     }
   });
 
@@ -51,10 +51,10 @@ describe('defis', () => {
 });
 
 describe('defis : quantite et recompenses', () => {
-  it('donne 5 defis du jour et 10 de la semaine, 40 Plumes par jour et 140 par semaine', () => {
+  it('donne 5 defis du jour et 10 de la semaine (plus la connexion), 40 Plumes par jour et 140 par semaine', () => {
     const r = activeChallenges(Date.UTC(2026, 11, 10), true);
-    expect(r.daily).toHaveLength(5);
-    expect(r.weekly).toHaveLength(10);
+    expect(r.daily).toHaveLength(6);
+    expect(r.weekly).toHaveLength(11);
     for (const d of DAILY_POOL) expect(d.reward).toBe(40);
     for (const w of WEEKLY_POOL) expect(w.reward).toBe(140);
   });

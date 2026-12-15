@@ -90,7 +90,9 @@
     "tagsPlaceholder": "Futurista, Viagem, Psicologia",
     "creating": "Criando…",
     "saveChanges": "Salvar alterações",
-    "submitCreate": "Criar a obra"
+    "submitCreate": "Criar a obra",
+    "anonymousLabel": "Publicar de forma anónima",
+    "anonymousHelp": "Os outros membros verão «Anónimo» em vez do teu nome e da tua foto. Só tu sabes que a história é tua."
   },
   "age": {
     "all": "Livre",
@@ -135,7 +137,14 @@
     "scheduleConfirm": "Agendar",
     "scheduledFor": "Agendado para {{date}}",
     "cancelSchedule": "Cancelar agendamento",
-    "cancelScheduleConfirm": "Cancelar a publicação agendada deste capítulo?"
+    "cancelScheduleConfirm": "Cancelar a publicação agendada deste capítulo?",
+    "announceLabel": "Anunciar este capítulo",
+    "announceHint": "Os leitores veem uma contagem regressiva e podem pedir para ser avisados.",
+    "teaserLabel": "Frase de chamada (opcional)",
+    "teaserPlaceholder": "Naquela noite, Elias finalmente abre a porta…",
+    "hideTitle": "Ocultar o título (título misterioso)",
+    "scheduleAndAnnounce": "Agendar e anunciar",
+    "announcedBadge": "anunciado"
   },
   "header": {
     "title": "Oficina de <em>escrita</em>",
@@ -149,7 +158,7 @@
   },
   "stats": {
     "reads": "Leituras",
-    "readsDesc": "Visitas de leitura (1 por leitor a cada 6 h)",
+    "readsDesc": "Uma leitura por leitor e por capítulo aberto",
     "views": "Visualizações",
     "viewsDesc": "Aberturas da ficha das suas obras",
     "ratio": "Leituras / visualizações",

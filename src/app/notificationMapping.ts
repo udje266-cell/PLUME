@@ -47,9 +47,28 @@ export function mapServerNotification(n: any): AppNotification {
     storyId: data.storyId,
     storyTitle: data.storyTitle,
     chapterId: data.chapterId,
+    chapterTitle: typeof data.chapterTitle === 'string' ? data.chapterTitle : undefined,
+    paragraphIndex: Number.isInteger(data.paragraphIndex) ? data.paragraphIndex : undefined,
     commentId: data.commentId,
     excerpt: data.excerpt,
     conversationId: data.conversationId,
     groupId: data.groupId,
   };
+}
+
+/**
+ * Fusionne la liste du serveur avec le cache local. « Lu » ne revient jamais en
+ * arriere : une notification marquee lue ici reste lue, meme si le serveur n'a
+ * pas encore enregistre le clic (requete en cours, perdue ou partie trop tard).
+ * Renvoie aussi les ids a renvoyer au serveur pour le remettre d'accord.
+ */
+export function mergeNotificationReads(server: AppNotification[], local: AppNotification[]): { merged: AppNotification[]; resendIds: string[] } {
+  const readLocally = new Set(local.filter((n) => n.read).map((n) => n.id));
+  const resendIds: string[] = [];
+  const merged = server.map((n) => {
+    if (n.read || !readLocally.has(n.id)) return n;
+    resendIds.push(n.id);
+    return { ...n, read: true };
+  });
+  return { merged, resendIds };
 }

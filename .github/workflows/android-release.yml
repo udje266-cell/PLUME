@@ -30,6 +30,11 @@ name: Android release (AAB)
 
 on:
   workflow_dispatch:
+    inputs:
+      publier:
+        description: "Remplacer l'APK de la release apk-latest (telechargement du site). Uniquement depuis main."
+        type: boolean
+        default: true
 
 jobs:
   # Garde-fou : la CI complete (types, tests, build, E2E) doit passer avant
@@ -130,7 +135,10 @@ jobs:
       # /telecharger/android -> releases/download/apk-latest/PLUME.apk.
       # La release « apk-latest » est recreee a chaque build (tag deplace sur
       # le commit courant), l'APK y est donc toujours le plus recent.
+      # Un build lance depuis une autre branche (essai) ne remplace JAMAIS
+      # l'APK telechargeable : il reste seulement en artefact.
       - name: Publier l'APK sur la release « apk-latest » (telechargement site web)
+        if: ${{ inputs.publier && github.ref == 'refs/heads/main' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -16,6 +16,8 @@ interface Request {
   kind: 'confirm' | 'prompt';
   message: string;
   danger?: boolean;
+  /** Cle (namespace common) du bouton de validation ; « Confirmer » sinon. */
+  okKey?: string;
   defaultValue?: string;
   resolve: (v: boolean | string | null) => void;
 }
@@ -25,6 +27,13 @@ const EVENT = 'plume:dialog';
 export function confirmDialog(message: string, options: { danger?: boolean } = {}): Promise<boolean> {
   return new Promise((resolve) => {
     window.dispatchEvent(new CustomEvent<Request>(EVENT, { detail: { kind: 'confirm', message, danger: options.danger, resolve: (v) => resolve(v === true) } }));
+  });
+}
+
+/** Confirmation avant une suppression : bouton rouge « Supprimer ». */
+export function confirmDelete(message: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    window.dispatchEvent(new CustomEvent<Request>(EVENT, { detail: { kind: 'confirm', message, danger: true, okKey: 'delete', resolve: (v) => resolve(v === true) } }));
   });
 }
 
@@ -97,7 +106,7 @@ export default function ConfirmHost() {
             onClick={ok}
             className={`flex-1 min-h-[48px] rounded-full font-bold text-white ${req.danger ? 'bg-[#B3261E]' : 'bg-[#7C3AED]'}`}
           >
-            {t('confirm')}
+            {t(req.okKey || 'confirm')}
           </button>
         </div>
       </div>

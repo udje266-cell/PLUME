@@ -174,5 +174,26 @@
       "upload": "Datei-Uploads",
       "email": "Code-E-Mails"
     }
+  },
+  "dawnPack": {
+    "title": "Paket Erstes Morgenrot",
+    "hint": "Schenke das Paket Beta-Testern. Die Person bekommt eine Nachricht von PLUME, wo sie es findet.",
+    "search": "Konto suchen",
+    "you": "du",
+    "offer": "Schenken",
+    "has": "Schon erhalten",
+    "confirmTitle": "Bestätigen",
+    "confirm": "Das Paket Erstes Morgenrot an {{name}} schenken?",
+    "confirmHint": "Das Paket kommt auf das Konto und PLUME schickt eine Nachricht.",
+    "confirmYes": "Ja, schenken",
+    "cancel": "Abbrechen",
+    "sent": "Paket an {{name}} verschenkt, Nachricht gesendet.",
+    "sentNoMessage": "Paket an {{name}} verschenkt, aber die Nachricht ging nicht raus.",
+    "already": "{{name}} hat das Paket schon.",
+    "failed": "Das Paket konnte nicht verschenkt werden.",
+    "recipients": "Haben das Paket erhalten",
+    "error": "Liste konnte nicht geladen werden.",
+    "loading": "Wird geladen…",
+    "empty": "Noch niemand hat das Paket erhalten."
   }
 }

@@ -1,5 +1,5 @@
 import LiveReadingProgress from './LiveReadingProgress';
-import { confirmDialog } from './ui/ConfirmHost';
+import { confirmDialog, confirmDelete } from './ui/ConfirmHost';
 import { shareStoryNative, profileShareUrl } from '../utils/share';
 import ProfileReadingSharing from './ProfileReadingSharing';
 /**
@@ -1396,7 +1396,7 @@ const user = freshViewedUser || freshCurrentUser;
             <div className="flex items-center justify-center space-x-1.5 rtl:space-x-reverse text-[8px] font-mono text-[#6B5A48] dark:text-[#6B5A48] mt-1">
               <span className="flex items-center">
                 <Eye className="w-2.5 h-2.5 me-0.5" />
-                {story.views}
+                {formatNumber(story.reads || 0)}
               </span>
               <span>•</span>
               <span className="flex items-center">
@@ -1456,7 +1456,7 @@ const user = freshViewedUser || freshCurrentUser;
   };
 
   // Total likes & views across all written stories
-  const totalLikes = writtenStories.reduce((acc, curr) => acc + curr.likes, 0);
+  const totalLikes = writtenStories.reduce((acc, curr) => acc + (curr.likes || 0) + (curr.chapterLikes || 0), 0);
   const totalViews = writtenStories.reduce((acc, curr) => acc + curr.views, 0);
   const totalReads = writtenStories.reduce((acc, curr) => acc + curr.reads, 0);
 
@@ -2531,8 +2531,9 @@ const user = freshViewedUser || freshCurrentUser;
                               </button>
                               <button
                                 id={`lib-delete-item-${story.id}`}
-                                onClick={(e) => {
+                                onClick={async (e) => {
                                   e.stopPropagation();
+                                  if (!(await confirmDelete(tp('common:confirmDelete.library')))) return;
                                   if (isFav) onRemoveFavorite(story.id);
                                   if (isInProgress) onToggleCurrentlyReading(story.id);
                                   if (isCompleted) onToggleCompletedStories(story.id);
@@ -2949,8 +2950,8 @@ const user = freshViewedUser || freshCurrentUser;
               {editingChapterInStory.chapter ? (
                 <button
                   id="profile-delete-chapter-btn"
-                  onClick={() => {
-                    if (confirm(tp('chapter.deleteConfirm'))) {
+                  onClick={async () => {
+                    if (await confirmDelete(tp('chapter.deleteConfirm'))) {
                       onDeleteChapter(editingChapterInStory.story.id, editingChapterInStory.chapter!.id);
                       
                       // Also remove from local sheet presentation list

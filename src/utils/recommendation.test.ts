@@ -10,11 +10,13 @@ import {
   bayesianRating,
   qualityScore,
   hotScore,
+  sortByTrend,
   coldStartBoost,
   DEFAULT_WEIGHTS,
   weightsForDiscovery,
   explorationRatioForDiscovery,
   seededRandom,
+  latestReleaseTime,
 } from './recommendation';
 import { Story, User } from '../types';
 
@@ -312,5 +314,59 @@ describe('audit : multi-genres et hasard déterministe', () => {
     const result = recommendStories(stories, user, det);
     expect(result[0].story.id).toBe('mixte');
     expect(result[0].reasons).toContain('favoriteGenres');
+  });
+});
+
+describe('recommendStories — sélection recentrée (tasteOnly)', () => {
+  const opts = { now: NOW, random: () => 0.5, explorationRatio: 0.5, tasteOnly: true };
+  it('ne garde que les récits qui touchent les goûts du lecteur', () => {
+    const user = makeUser({ favoriteGenres: ['Fantasy'], following: ['ami'] });
+    const stories = [
+      makeStory({ id: 'fantasy', genre: 'Fantasy' }),
+      makeStory({ id: 'suivi', genre: 'Poésie', authorId: 'ami' }),
+      makeStory({ id: 'sf', genre: 'Science-Fiction' }),
+      makeStory({ id: 'thriller', genre: 'Thriller' }),
+      makeStory({ id: 'horreur', genre: 'Horreur' }),
+    ];
+    const ids = recommendStories(stories, user, opts).map((r) => r.story.id);
+    expect(ids.sort()).toEqual(['fantasy', 'suivi']);
+  });
+  it("sans aucun goût connu, garde le classement habituel", () => {
+    const user = makeUser();
+    const stories = [makeStory({ id: 'a' }), makeStory({ id: 'b' })];
+    expect(recommendStories(stories, user, opts)).toHaveLength(2);
+  });
+});
+
+describe('latestReleaseTime', () => {
+  it('prend le dernier chapitre publié quand il est plus récent que le récit', () => {
+    const story = makeStory({
+      publishDate: '2026-06-01',
+      chapters: [
+        { id: 'c1', title: '1', content: '', publishDate: '2026-06-01', isPublished: true, views: 0, reads: 0 },
+        { id: 'c2', title: '2', content: '', publishDate: '2026-06-08', publishedAt: '2026-06-08T10:00:00.000Z', isPublished: true, views: 0, reads: 0 },
+        { id: 'c3', title: '3', content: '', publishDate: '2026-06-09', isPublished: false, views: 0, reads: 0 },
+      ],
+    });
+    expect(latestReleaseTime(story)).toBe(new Date('2026-06-08T10:00:00.000Z').getTime());
+  });
+});
+
+describe('sortByTrend', () => {
+  it('puts real server trends first, then falls back to age-softened popularity', () => {
+    const day = 24 * 3_600_000;
+    const trending = makeStory({ id: 'trending', reads: 5, trendScore: 12, publishDate: new Date(NOW - 200 * day).toISOString() });
+    const oldHit = makeStory({ id: 'oldHit', reads: 5000, trendScore: 0, publishDate: new Date(NOW - 400 * day).toISOString() });
+    const brandNew = makeStory({ id: 'brandNew', reads: 3, trendScore: 0, publishDate: new Date(NOW - 3_600_000).toISOString() });
+    expect(sortByTrend([brandNew, oldHit, trending], NOW).map(s => s.id)).toEqual(['trending', 'oldHit', 'brandNew']);
+  });
+});
+
+describe('sortByTrend chapter likes', () => {
+  it('counts chapter likes in the fallback ranking', () => {
+    const date = new Date(NOW - 10 * 24 * 3_600_000).toISOString();
+    const chapterLiked = makeStory({ id: 'ch', likes: 0, chapterLikes: 40, publishDate: date });
+    const plain = makeStory({ id: 'plain', likes: 5, chapterLikes: 0, publishDate: date });
+    expect(sortByTrend([plain, chapterLiked], NOW).map(s => s.id)).toEqual(['ch', 'plain']);
   });
 });

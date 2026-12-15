@@ -1,6 +1,7 @@
 // Parametres > Lecture : voix hors ligne (Piper) — Wi-Fi uniquement, voix
 // telechargees avec leur taille, suppression.
 
+import { confirmDelete } from '../ui/ConfirmHost';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getPiperQuality, getWifiOnly, listCachedVoices, piperSupported, removePiperVoice, setPiperQuality, setWifiOnly } from '../../utils/piper/engine';
@@ -24,6 +25,7 @@ export default function PiperVoicesSettings() {
   const handleWifi = (on: boolean) => { setWifiOnly(on); setWifiOnlyState(on); };
   const handleQuality = (q: PiperQuality) => { setPiperQuality(q); setQualityState(q); };
   const handleDelete = async (v: PiperVoice) => {
+    if (!(await confirmDelete(t('common:confirmDelete.voice')))) return;
     await removePiperVoice(v).catch(() => undefined);
     setVoices(await listCachedVoices().catch(() => []));
   };

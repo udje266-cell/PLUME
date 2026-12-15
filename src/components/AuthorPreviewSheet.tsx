@@ -1,3 +1,4 @@
+import UserFrame from './UserFrame';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BadgeCheck, ChevronRight, X } from 'lucide-react';
@@ -55,7 +56,7 @@ export default function AuthorPreviewSheet({ authorId, knownAuthor, fallbackName
         <p className="text-[12px] font-bold uppercase tracking-wide text-[#9A8F86]">{t('authorSheet.title')}</p>
         <div className="mt-3 flex items-center gap-3">
           {author?.avatar && !avatarFailed
-            ? <img src={author.avatar} alt="" onError={() => setAvatarFailed(true)} className="h-16 w-16 shrink-0 rounded-full object-cover" />
+            ? <UserFrame userId={authorId}><img src={author.avatar} alt="" onError={() => setAvatarFailed(true)} className="h-16 w-16 shrink-0 rounded-full object-cover" /></UserFrame>
             : <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#EBE4FB] text-[24px] font-serif font-bold text-[#7C3AED] dark:bg-[#2A2140] dark:text-[#B9A2F1]">{initial}</div>}
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 font-serif text-[20px] font-bold leading-tight text-[#241A14] dark:text-[#F1E8DA]">

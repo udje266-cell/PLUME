@@ -12,6 +12,8 @@ export const PREMIUM_VOICES = ['ryan', 'aiden', 'serena', 'chatterbox_f'] as con
 export type PremiumVoiceId = typeof PREMIUM_VOICES[number];
 export const PREMIUM_LANGS = ['fr', 'en'] as const;
 export type PremiumLang = typeof PREMIUM_LANGS[number];
+/** Langues que le generateur Kaggle traite en ce moment (francais seulement). */
+export const GENERATED_LANGS: readonly PremiumLang[] = ['fr'];
 
 export const MAX_JOBS_LIMIT = 20;
 const CANDIDATE_SCAN = 2000;
@@ -153,7 +155,7 @@ interface Deps {
 }
 
 async function destroyCloudinary(url: string): Promise<void> {
-  const cloud = process.env.CLOUDINARY_CLOUD_NAME;
+  const cloud = process.env.CLOUDINARY_CLOUD_NAME || process.env.VITE_CLOUDINARY_CLOUD_NAME;
   const key = process.env.CLOUDINARY_API_KEY;
   const secret = process.env.CLOUDINARY_API_SECRET;
   if (!cloud || !key || !secret || !url.startsWith('https://res.cloudinary.com/')) return;
@@ -209,7 +211,7 @@ export function registerPremiumAudioRoutes(app: any, deps: Deps) {
       });
       const select = { id: true, content: true, publishedAt: true, createdAt: true, story: { select: { language: true } },
         premiumAudios: { select: { voice: true, lang: true, contentHash: true } } };
-      const published = { isPublished: true, story: { status: 'PUBLIE', language: { in: [...PREMIUM_LANGS] } } };
+      const published = { isPublished: true, story: { status: 'PUBLIE', language: { in: [...GENERATED_LANGS] } } };
       const requestedIds = [...new Set(pending.map((r: any) => r.chapterId))];
       const [askedChapters, recentChapters] = await Promise.all([
         requestedIds.length ? prisma.chapter.findMany({ where: { ...published, id: { in: requestedIds } }, select }) : [],
@@ -240,7 +242,7 @@ export function registerPremiumAudioRoutes(app: any, deps: Deps) {
 
   app.post('/api/premium-audio/complete', machineLimiter, requireMachine, async (req: any, res: any) => {
     try {
-      const p = parseCompletePayload(req.body, process.env.CLOUDINARY_CLOUD_NAME, allowLocal);
+      const p = parseCompletePayload(req.body, process.env.CLOUDINARY_CLOUD_NAME || process.env.VITE_CLOUDINARY_CLOUD_NAME, allowLocal);
       if (typeof p === 'string') return res.status(400).json({ error: p });
       const chapter = await prisma.chapter.findUnique({ where: { id: p.chapterId }, select: { content: true } });
       if (!chapter) return res.status(404).json({ error: 'Chapitre introuvable' });

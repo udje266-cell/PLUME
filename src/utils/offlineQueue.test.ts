@@ -51,4 +51,17 @@ describe('offlineQueue par compte', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('/api/mine');
     expect(q.queueLength()).toBe(0);
   });
+
+  it('abandonne une action refusee (403) mais garde une session expiree (401)', async () => {
+    const q = await import('./offlineQueue');
+    q.setQueueOwner('u1');
+    q.enqueueAction({ method: 'POST', path: '/api/refuse' });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 403 }));
+    await q.flushQueue();
+    expect(q.queueLength()).toBe(0);
+    q.enqueueAction({ method: 'POST', path: '/api/expire' });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 401 }));
+    await q.flushQueue();
+    expect(q.queueLength()).toBe(1);
+  });
 });

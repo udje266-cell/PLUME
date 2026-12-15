@@ -174,5 +174,26 @@
       "upload": "Envois de fichiers",
       "email": "E-mails de code"
     }
+  },
+  "dawnPack": {
+    "title": "Pack Première aube",
+    "hint": "Offre le pack aux testeurs bêta. La personne reçoit un message de PLUME qui lui dit où le trouver.",
+    "search": "Chercher un compte",
+    "you": "toi",
+    "offer": "Offrir",
+    "has": "Déjà reçu",
+    "confirmTitle": "Confirmer l'envoi",
+    "confirm": "Offrir le pack Première aube à {{name}} ?",
+    "confirmHint": "Le pack s'ajoute à son compte et PLUME lui envoie un message.",
+    "confirmYes": "Oui, offrir",
+    "cancel": "Annuler",
+    "sent": "Pack offert à {{name}}, message envoyé.",
+    "sentNoMessage": "Pack offert à {{name}}, mais le message n'est pas parti.",
+    "already": "{{name}} a déjà le pack.",
+    "failed": "Le pack n'a pas pu être offert.",
+    "recipients": "Ont reçu le pack",
+    "error": "Impossible de charger la liste.",
+    "loading": "Chargement…",
+    "empty": "Personne n'a encore reçu le pack."
   }
 }

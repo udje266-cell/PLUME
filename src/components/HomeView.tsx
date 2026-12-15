@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { confirmDelete } from './ui/ConfirmHost';
+import UserFrame from './UserFrame';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { BookOpen, Download, Trash2, Star, Clock, Users, Compass, Copy, Search, X as CloseIcon, Check, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { User, Story } from '../types';
@@ -11,7 +13,7 @@ import { applyChapterContent, hasStoryContent } from '../utils/storyContent';
 import { showToast } from '../utils/native';
 import { optimizedImage } from '../utils/imageUrl';
 import { VerifiedBadge } from './VerifiedBadge';
-import { recommendStories, hotScore, weightsForDiscovery, explorationRatioForDiscovery, ScoredStory, seededRandom } from '../utils/recommendation';
+import { recommendStories, sortByTrend, weightsForDiscovery, explorationRatioForDiscovery, ScoredStory, seededRandom, isEligible, latestReleaseTime } from '../utils/recommendation';
 import { authHeaders } from '../utils/auth';
 import { storyShareUrl, shareStoryNative, openShareIntent, ShareNetwork } from '../utils/share';
 import { WhatsAppIcon, FacebookIcon, XTwitterIcon, TelegramIcon } from './BrandIcons';
@@ -23,6 +25,8 @@ import { formatNumber } from '../i18n/format';
 import { labelGenre } from '../i18n/taxonomy';
 import { AnchoredMenu } from './home/AnchoredMenu';
 import { StoryStats } from './home/StoryStats';
+import { SelectionMosaic, TrendingRow, NewReleasesRow } from './home/SelectionMosaic';
+import UpcomingRow from './announce/UpcomingRow';
 
 /** Squelette de grille pendant le premier chargement (jamais un faux « vide »). */
 function BookGridSkeleton({ label }: { label: string }) {
@@ -39,12 +43,30 @@ function BookGridSkeleton({ label }: { label: string }) {
   );
 }
 
-/** Flux « Pour toi » gardé en mémoire entre deux visites de l'onglet Accueil. */
+/**
+ * Flux « Pour toi » garde entre deux visites (memoire + stockage local) : on
+ * affiche toujours le dernier flux du serveur, meme ancien, pendant qu'on le
+ * rafraichit. Sinon l'accueil montrait d'abord un calcul local (autre liste),
+ * puis celle du serveur : des livres apparaissaient puis disparaissaient.
+ */
 const FEED_TTL_MS = 60_000;
 const feedCache = new Map<string, { at: number; items: ScoredStory[] }>();
-function readFeedCache(key: string): ScoredStory[] | null {
+function feedStoreKey(key: string) { return `plume_feed_cache_${key}`; }
+function readFeedEntry(key: string): { at: number; items: ScoredStory[] } | null {
   const hit = feedCache.get(key);
-  return hit && Date.now() - hit.at < FEED_TTL_MS ? hit.items : null;
+  if (hit) return hit;
+  try {
+    const raw = localStorage.getItem(feedStoreKey(key));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.items)) { feedCache.set(key, parsed); return parsed; }
+  } catch { /* stockage indisponible */ }
+  return null;
+}
+function writeFeedEntry(key: string, items: ScoredStory[]) {
+  const entry = { at: Date.now(), items };
+  feedCache.set(key, entry);
+  try { localStorage.setItem(feedStoreKey(key), JSON.stringify(entry)); } catch { /* quota */ }
 }
 
 const GREETING_KEYS: Record<string, string> = { 'Bonjour': 'morning', 'Bon après-midi': 'afternoon', 'Bonsoir': 'evening' };
@@ -187,10 +209,13 @@ export default function HomeView({
   // Fil « Pour toi » calculé localement (instantané, fonctionne hors-ligne).
   const localForYou = useMemo(
     () => recommendStories(stories, currentUser, {
+      // Selection recentree : uniquement ce qui touche tes gouts ; parmi eux,
+      // les nouveautes gardent leur coup de pouce.
       weights: weightsForDiscovery(discovery),
       explorationRatio: explorationRatioForDiscovery(discovery),
       excludeStoryIds,
-      limit: 12,
+      tasteOnly: true,
+      limit: 15,
       // Hasard stable (graine = compte + jour) : le fil local ne se remélange
       // pas à chaque mise à jour temps réel du catalogue.
       random: seededRandom(`${currentUser.id}:${new Date().toDateString()}`),
@@ -201,37 +226,52 @@ export default function HomeView({
   // Le serveur expose le MÊME algorithme sur tout le catalogue (incl. signaux
   // sociaux/collaboratifs complets) via /api/feed. On l'utilise s'il répond,
   // avec repli transparent sur le calcul local en cas d'échec/chargement.
-  const feedKey = `${currentUser.id}:${discovery}`;
-  const [serverForYou, setServerForYou] = useState<ScoredStory[] | null>(() => readFeedCache(feedKey));
+  const feedKey = `${currentUser.id}:${discovery}:focus`;
+  const [serverForYou, setServerForYou] = useState<ScoredStory[] | null>(() => readFeedEntry(feedKey)?.items ?? null);
+  // Premier passage sans aucun flux connu : on attend la reponse du serveur
+  // (quelques secondes au plus) au lieu d'afficher une liste locale differente.
+  const [feedWaited, setFeedWaited] = useState(() => !!readFeedEntry(feedKey));
   useEffect(() => {
     let cancelled = false;
-    // Retour sur l'accueil : pas de nouvel appel si le flux est récent.
-    const fresh = readFeedCache(feedKey);
-    if (fresh) { setServerForYou(fresh); return; }
+    const entry = readFeedEntry(feedKey);
+    if (entry) { setServerForYou(entry.items); setFeedWaited(true); }
+    // Flux recent : pas de nouvel appel.
+    if (entry && Date.now() - entry.at < FEED_TTL_MS) return;
+    const giveUp = window.setTimeout(() => { if (!cancelled) setFeedWaited(true); }, 3000);
     (async () => {
       try {
-        const res = await fetch(`/api/feed?discovery=${discovery}&limit=12`, { headers: authHeaders() });
+        const res = await fetch(`/api/feed?discovery=${discovery}&focus=1&limit=15`, { headers: authHeaders() });
         if (!res.ok) throw new Error(`feed ${res.status}`);
         const data = await res.json();
         if (!cancelled && Array.isArray(data.items)) {
           setServerForYou(data.items as ScoredStory[]);
-          feedCache.set(feedKey, { at: Date.now(), items: data.items as ScoredStory[] });
+          writeFeedEntry(feedKey, data.items as ScoredStory[]);
         }
       } catch {
-        if (!cancelled) setServerForYou(null); // repli sur le local
+        // Echec : on garde le dernier flux connu (ou le calcul local).
+      } finally {
+        if (!cancelled) setFeedWaited(true);
+        window.clearTimeout(giveUp);
       }
     })();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; window.clearTimeout(giveUp); };
   }, [discovery, currentUser.id]);
 
-  const displayForYou = serverForYou ?? localForYou;
+  // Les livres que tu viens de lire, aimer ou mettre en favori sortent tout de
+  // suite de la selection, sans attendre le prochain flux du serveur.
+  const displayForYou = useMemo(() => {
+    if (!serverForYou) return feedWaited ? localForYou : [];
+    const hidden = new Set(excludeStoryIds);
+    // Version a jour du recit (compteurs, couverture) quand on l'a deja.
+    const byId = new Map(stories.map(st => [st.id, st]));
+    return serverForYou
+      .filter(item => !hidden.has(item.story.id))
+      .map(item => (byId.has(item.story.id) ? { ...item, story: { ...item.story, ...byId.get(item.story.id)! } } : item));
+  }, [serverForYou, feedWaited, localForYou, excludeStoryIds, stories]);
 
-  // 3. "Tendances populaires" — popularité AVEC déclin temporel (style HN/Reddit)
-  // pour faire tourner le contenu au lieu de figer les vieux hits en tête.
-  const trendingStories = useMemo(() => {
-    const now = Date.now();
-    return publishedStories.slice().sort((a, b) => hotScore(b, now, 1.5) - hotScore(a, now, 1.5));
-  }, [publishedStories]);
+  // 3. "Tendances" — activité RÉELLE des 7 derniers jours (calculée par le
+  // serveur), même classement que l'Explorer.
+  const trendingStories = useMemo(() => sortByTrend(publishedStories), [publishedStories]);
 
   // Texte d'accroche partagé avec le récit.
   const shareTextFor = (story: Story) => t('share.text', { title: story.title, author: story.authorName });
@@ -289,11 +329,25 @@ export default function HomeView({
   }, []);
   const featuredStory = publishedStories.find(s => s.featured) || trendingStories[0];
   const genres = [ALL_GENRES, ...Array.from(new Set(publishedStories.flatMap(s => s.genres?.length ? s.genres : [s.genre]).filter(Boolean))).slice(0, 6)];
+  // Selection en attente du premier flux : squelette plutot qu'une liste provisoire.
+  const forYouPending = !serverForYou && !feedWaited && genreFilter === ALL_GENRES;
   const recommended = displayForYou.map(item => item.story).filter(s => s.status === 'Publié' && !s.isFlagged);
   const candidates = recommended.length ? recommended : trendingStories;
   const rankedCatalog = [...candidates, ...trendingStories.filter(story => !candidates.some(candidate => candidate.id === story.id))];
   const forYou = genreFilter === ALL_GENRES ? candidates : rankedCatalog.filter(s => [s.genre, ...(s.genres || [])].includes(genreFilter));
-  const visibleBooks = forYou.slice(0, 9);
+  // Jusqu'a 15 recits (3 panneaux) qui touchent tes gouts, sans remplissage
+  // par les tendances. Compte sans aucun gout connu : repli sur les tendances.
+  const visibleBooks = (genreFilter === ALL_GENRES ? candidates : forYou).slice(0, 15);
+  // « Dernieres sorties » : nouveaux recits et nouveaux chapitres, du plus recent.
+  // Les recits de l'auteur y figurent aussi : il doit voir sa propre sortie
+  // (isEligible les exclut, ce qui reste voulu pour les recommandations).
+  const latestReleases = useMemo(() => publishedStories
+    .filter(s => s.authorId === currentUser.id || isEligible(currentUser, s))
+    .map(s => ({ s, at: latestReleaseTime(s) }))
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 10)
+    .map(x => x.s), [publishedStories, currentUser]);
+  const trendingRow = trendingStories.slice(0, 10);
   const cover = (story: Story, width = 360) => optimizedImage(story.cover, width) || generateCoverDataUri(story.title);
 
   const genresOf = (story: Story) => (story.genres?.length ? story.genres : [story.genre]).filter(Boolean).slice(0, 3).map(labelGenre).join(' – ');
@@ -303,23 +357,6 @@ export default function HomeView({
       {onAll && <button onClick={onAll} aria-label={allLabel ?? t('section.seeAllOf', { title })} className="-me-2 flex min-h-[44px] items-center px-2 text-[12px] text-[#9A8F86] hover:text-[#7C3AED]">{t('section.seeAll')}</button>}
     </div>
   );
-  const bookGrid = (books: Story[]) => (
-    <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:gap-x-5 lg:grid-cols-5">
-      {books.map(story => <article key={story.id} className="min-w-0 rounded-[16px] bg-[#F3EFF9] p-1.5 pb-2 dark:bg-[#1E1814]">
-        <button onClick={() => onSelectStory(story)} className="group block w-full text-start" aria-label={t('book.discover', { title: story.title })}>
-          <span className="relative block overflow-hidden rounded-[12px]">
-            <img src={cover(story)} alt={story.title} onError={onCoverError(story.title)} loading="lazy" className="aspect-[0.75] w-full bg-[#EBE4FB] object-cover transition group-hover:scale-[1.03] dark:bg-[#14100D]" />
-          </span>
-          <h3 className="mt-1.5 line-clamp-2 min-h-[2.5em] px-0.5 text-[12px] font-medium leading-tight text-[#241A14] dark:text-[#F1E8DA] sm:text-sm">{story.title}</h3>
-        </button>
-        <div className="mt-1 flex items-center justify-between gap-1 px-0.5 text-[11px] text-[#9A8F86]">
-          <button onClick={() => onViewProfile?.(story.authorId)} className="min-w-0 truncate text-start hover:text-[#7C3AED]">{story.authorName}</button>
-        </div>
-        <StoryStats story={story} className="mt-0.5 px-0.5 text-[11px] font-semibold text-[#6B5A48] dark:text-[#B8A992]" />
-      </article>)}
-    </div>
-  );
-
   return (
     <div className="home-redesign mx-auto w-full max-w-6xl px-[18px] pt-2 pb-8 text-[#241A14] dark:text-[#F1E8DA] sm:px-7 lg:px-10 lg:pt-7 text-start">
       <header className="mb-5">
@@ -401,12 +438,14 @@ export default function HomeView({
                       className="w-full flex items-center gap-3 min-h-[56px] p-2.5 rounded-2xl bg-white dark:bg-[#1E1814] border-[1.5px] border-[#ECE7F3] dark:border-[#3A2F27] hover:border-[#B9A2F1] dark:hover:border-[#8656E6] transition text-start"
                     >
                       {u.avatar ? (
-                        <img
+                        <UserFrame userId={u.id}>
+                          <img
                           src={optimizedImage(u.avatar, 64, { square: true })}
                           alt={u.username}
                           className="w-10 h-10 rounded-full object-cover shrink-0"
                           referrerPolicy="no-referrer"
                         />
+                        </UserFrame>
                       ) : (
                         <span aria-hidden="true" className="w-10 h-10 rounded-full shrink-0 flex items-center justify-center bg-[#EBE4FB] text-[#5626A8] dark:bg-[#5626A8]/40 dark:text-[#D7C9F7] font-bold">
                           {(u.username || '?').charAt(0).toUpperCase()}
@@ -465,10 +504,18 @@ export default function HomeView({
           </AnchoredMenu>}
         </section>}
 
+        {latestReleases.length > 0 && <section aria-label={t('latest.title')}>
+          {sectionHead(t('latest.title'), () => onOpenLibrary?.())}
+          <NewReleasesRow books={latestReleases} cover={cover} onSelect={onSelectStory} onCoverError={onCoverError} />
+        </section>}
+
+        {/* Bientot : chapitres annonces de la bibliotheque et des auteurs suivis. */}
+        <UpcomingRow stories={stories} cover={cover} onSelect={onOpenStoryDetail ?? onSelectStory} title={(label) => sectionHead(label)} />
+
         <section aria-label={t('forYou.title')}>
           {sectionHead(t('forYou.title'), () => onOpenLibrary?.())}
           {/* Filtres par genre retires de l'accueil (demande produit). */}
-          {visibleBooks.length ? bookGrid(visibleBooks) : isLoading ? <BookGridSkeleton label={t('forYou.loading')} /> : <div className="rounded-[20px] bg-[#F3EFF9] p-6 text-center text-[14px] text-[#6B5A48] dark:bg-[#1E1814] dark:text-[#B8A992] space-y-4">
+          {forYouPending ? <BookGridSkeleton label={t('forYou.loading')} /> : visibleBooks.length ? <SelectionMosaic books={visibleBooks} cover={cover} onSelect={onSelectStory} onCoverError={onCoverError} /> : isLoading ? <BookGridSkeleton label={t('forYou.loading')} /> : <div className="rounded-[20px] bg-[#F3EFF9] p-6 text-center text-[14px] text-[#6B5A48] dark:bg-[#1E1814] dark:text-[#B8A992] space-y-4">
             <p>{publishedStories.length ? t('forYou.emptyGenre') : t('forYou.emptyAll')}</p>
             {/* Premier pas : ne jamais laisser un nouveau compte devant une page vide. */}
             <div className="flex flex-wrap justify-center gap-2">
@@ -480,7 +527,7 @@ export default function HomeView({
 
         {featuredStory && trendingStories.length > 0 && <section aria-label={t('trending.title')}>
           {sectionHead(t('trending.title'), () => onOpenLibrary?.())}
-          {bookGrid(trendingStories.slice(0, 6))}
+          <TrendingRow books={trendingRow} cover={cover} onSelect={onSelectStory} onCoverError={onCoverError} />
         </section>}
       {/* SECTION: LIVRES TÉLÉCHARGÉS (disponibles hors ligne) */}
       {offlineBooks.length > 0 && (
@@ -501,7 +548,7 @@ export default function HomeView({
                   )}
                   <span className="absolute top-1.5 start-1.5 text-[11px] bg-[#EBE4FB] text-[#5626A8] rounded-full font-extrabold px-1.5 py-0.5 rounded">{t('offline.badge')}</span>
                   <button
-                    onClick={(e) => { e.stopPropagation(); removeDownload(book.id); }}
+                    onClick={async (e) => { e.stopPropagation(); if (await confirmDelete(t('common:confirmDelete.download'))) removeDownload(book.id); }}
                     className="absolute top-0 end-0 h-11 w-11 flex items-center justify-center"
                     aria-label={t('offline.remove')}
                     title={t('offline.remove')}

@@ -12,4 +12,4 @@ Agents de revue et de correction : `.claude/agents/` (code-reviewer, security-re
 ## Contraintes du projet
 - Jamais de secret (mots de passe, URL de base de production, clés API, keystore) dans le code ou les commits.
 - Messages de commit sans accents.
-- Vérifier avant de pousser : `npx tsc --noEmit`, `npx vitest run`, `npm run build`.
+- Vérifier avant de pousser : `npx tsc --noEmit`, `npx vitest run`, `npm run build`, puis `npm run test:e2e` (base PostgreSQL locale) dès qu'un écran ou un parcours change.

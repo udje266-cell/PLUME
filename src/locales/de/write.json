@@ -90,7 +90,9 @@
     "tagsPlaceholder": "Futuristisch, Reise, Psychologie",
     "creating": "Wird erstellt …",
     "saveChanges": "Änderungen speichern",
-    "submitCreate": "Werk erstellen"
+    "submitCreate": "Werk erstellen",
+    "anonymousLabel": "Anonym veröffentlichen",
+    "anonymousHelp": "Andere Mitglieder sehen „Anonym“ statt deines Namens und Fotos. Nur du weißt, dass es deine Geschichte ist."
   },
   "age": {
     "all": "Ohne Altersbeschränkung",
@@ -135,7 +137,14 @@
     "scheduleConfirm": "Planen",
     "scheduledFor": "Geplant für {{date}}",
     "cancelSchedule": "Planung aufheben",
-    "cancelScheduleConfirm": "Geplante Veröffentlichung dieses Kapitels aufheben?"
+    "cancelScheduleConfirm": "Geplante Veröffentlichung dieses Kapitels aufheben?",
+    "announceLabel": "Dieses Kapitel ankündigen",
+    "announceHint": "Leser sehen einen Countdown und können sich benachrichtigen lassen.",
+    "teaserLabel": "Teaser-Satz (optional)",
+    "teaserPlaceholder": "In dieser Nacht öffnet Elias endlich die Tür…",
+    "hideTitle": "Titel verbergen (geheimer Titel)",
+    "scheduleAndAnnounce": "Planen und ankündigen",
+    "announcedBadge": "angekündigt"
   },
   "header": {
     "title": "Schreib<em>werkstatt</em>",
@@ -149,7 +158,7 @@
   },
   "stats": {
     "reads": "Lesungen",
-    "readsDesc": "Lesebesuche (1 pro Leser alle 6 Std.)",
+    "readsDesc": "Ein Lesevorgang pro Leser und geöffnetem Kapitel",
     "views": "Aufrufe",
     "viewsDesc": "Aufrufe der Seiten deiner Werke",
     "ratio": "Lesungen / Aufrufe",

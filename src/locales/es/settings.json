@@ -455,13 +455,28 @@
         "banner_moon": "Claro de Luna",
         "banner_pages": "Páginas al viento",
         "banner_candle": "Vela",
+        "banner_rouages": "Engranajes",
+        "banner_givre": "Escarcha",
+        "banner_automne": "Otoño",
+        "banner_abysses": "Abismo",
+        "banner_kitsune": "Kitsune",
+        "banner_griffon": "Grifo",
+        "banner_fenrir": "Fenrir",
+        "banner_mamiwata": "Mami Wata",
+        "banner_anansi": "Ananse",
+        "banner_baleine": "Ballena celeste",
+        "banner_chouette": "Búho bibliotecario",
+        "banner_griot": "Griot",
+        "banner_machine": "Máquina de escribir encantada",
+        "banner_courrier": "Correspondencia",
         "banner_herb": "Herbario",
         "banner_grimoire": "Grimorio real",
         "banner_phoenix": "Fénix de Pluma",
         "banner_celestial": "Biblioteca celeste",
         "banner_rosace": "Rosetón de cristal",
         "banner_crown": "Corona de los Autores",
-        "banner_merchant": "Llave del Mercader"
+        "banner_merchant": "Llave del Mercader",
+        "banner_dawn": "Primera alba"
       },
       "needShop": "Disponible en la tienda"
     },
@@ -469,13 +484,16 @@
       "frame": "Marcos",
       "banner": "Banners",
       "nameColor": "Nombres",
-      "readerTheme": "Lector"
+      "readerTheme": "Lector",
+      "messageCard": "Tarjetas"
     },
     "emptyFrames": "Aún no tienes marcos.",
     "emptyNames": "Aún no tienes estilos de nombre.",
     "emptyReader": "Aún no tienes temas de lectura especiales.",
     "nameDesc": "El color y estilo de tu nombre, visibles en todas partes.",
-    "readerDesc": "El tema elegido se aplica a tu lector en la próxima lectura."
+    "readerDesc": "El tema elegido se aplica a tu lector en la próxima lectura.",
+    "cardDesc": "Tu tarjeta de mensaje decora tu nombre en las conversaciones de los demás miembros.",
+    "emptyCards": "Aún no tienes tarjetas de mensaje. Están en la tienda."
   },
   "bug": {
     "title": "Informar de un error",

@@ -14,7 +14,7 @@ describe('NarratorList (cadenas)', () => {
   it('shows the four premium narrators locked, disabled and without sample', () => {
     const html = render(true);
     for (const id of ['ryan', 'aiden', 'serena', 'chatterbox_f']) expect(html).toContain(`data-testid="narrator-lock-${id}"`);
-    for (const name of ['Ryan', 'Aiden', 'Serena', 'Clara']) expect(html).toContain(name);
+    for (const name of ['Ryan', 'Aiden', 'Serena', 'Rani']) expect(html).toContain(name);
     expect(count(html, 'data-locked="true"')).toBe(4);
     expect(count(html, 'disabled=""')).toBe(4);
     expect(html).toContain('narrator.comingSoon');

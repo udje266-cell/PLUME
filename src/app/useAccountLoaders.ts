@@ -1,7 +1,7 @@
 import { ensureSimulatorAccounts, mergeLocalUserEdit, getFavoritesStorageKey, readUserScopedValue, getCurrentlyReadingStorageKey, getCompletedStorageKey, getReadLaterStorageKey, getReadChaptersStorageKey } from './userStorage';
 import { User, Story, type AppNotification } from '../types';
 import { setAuthToken } from '../utils/auth';
-import { mapServerNotification } from './notificationMapping';
+import { mapServerNotification, mergeNotificationReads } from './notificationMapping';
 import { saveUsersCache } from '../utils/bootCache';
 import React from 'react';
 
@@ -85,9 +85,14 @@ export function useAccountLoaders({ authHeaders, setAllUsers, setCurrentUser, se
         const notifRes = await fetch(`/api/notifications/${me.id}`, { headers });
         if (!notifRes.ok) return;
         const serverNotifs = await notifRes.json();
-        const mapped = serverNotifs.map(mapServerNotification).slice(0, 120);
-        setNotifications(mapped);
-        localStorage.setItem('plume_notifications', JSON.stringify(mapped));
+        const fromServer = serverNotifs.map(mapServerNotification).slice(0, 120);
+        let local: AppNotification[] = [];
+        try { local = JSON.parse(localStorage.getItem('plume_notifications') || '[]'); } catch { /* cache illisible */ }
+        const { merged, resendIds } = mergeNotificationReads(fromServer, Array.isArray(local) ? local : []);
+        setNotifications(merged);
+        localStorage.setItem('plume_notifications', JSON.stringify(merged));
+        // Le serveur avait rate un « marquer comme lu » : on le lui redit.
+        if (resendIds.length) mutateServer('PUT', `/api/notifications/${me.id}/read-all`, { ids: resendIds.slice(0, 500) });
       }),
       safe(async () => {
         const favRes = await fetch('/api/me/favorites', { headers });

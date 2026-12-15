@@ -11,6 +11,7 @@
  *  - mode immersion sans distraction ; navigation entre chapitres par swipe.
  */
 
+import { confirmDelete } from './ui/ConfirmHost';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { ChevronLeft, Check, Loader2, Bold, Italic, Underline, Minus, Undo2, Redo2, Maximize2, List, Trash2, Save, Sparkles, X, AlignLeft, Type, Tag, Wand2, Quote, Eye, EyeOff, Lock, ImagePlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -1462,8 +1463,8 @@ export default function ImmersiveEditor({
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-serif font-bold text-xl tracking-[-0.02em] text-[#7C3AED] dark:text-[#B9A2F1]">{t('toc.title', { count: formatNumber(wordCount) })}</h3>
               {onDelete && createdIdRef.current && (
-                <button onClick={() => {
-                  if (!confirm(t('deleteConfirm'))) return;
+                <button onClick={async () => {
+                  if (!(await confirmDelete(t('deleteConfirm')))) return;
                   const id = createdIdRef.current!;
                   deletedRef.current = true;
                   if (debounceRef.current) clearTimeout(debounceRef.current);

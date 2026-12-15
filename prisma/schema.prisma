@@ -99,6 +99,7 @@ model User {
   shopBonusAt         DateTime?
   equipped            Json?
   challengeClaims     ChallengeClaim[]
+  loginDays           LoginDay[]
   shopItems           UserItem[]
   sanctions           Sanction[]          @relation("SanctionTarget")
   moderationNotes     ModerationNote[]    @relation("NoteTarget")
@@ -137,11 +138,14 @@ model User {
   readingListEntries  ReadingListEntry[]
   bookCollections     BookCollection[]
   chapterReads        ChapterRead[]
+  chapterViews        ChapterView[]
+  chapterLikes        ChapterLike[]
   savedQuotes         SavedQuote[]
   likes               StoryLike[]
   commentLikes        CommentLike[]
   storyRatings        StoryRating[]
   favorites           Favorite[]
+  chapterReminders    ChapterReminder[]
   blockedUsers        BlockedUser[]          @relation("Blocker")
   blockedBy           BlockedUser[]          @relation("Blocked")
   reportsMade         Report[]               @relation("ReportReporter")
@@ -177,12 +181,16 @@ model Story {
   language         String  @default("fr")
   // L'auteur peut refuser la traduction automatique de son œuvre.
   allowTranslation Boolean @default(true)
+  // Publication anonyme : l'auteur n'est jamais montre aux autres membres.
+  isAnonymous      Boolean @default(false)
   // Licence choisie par l'auteur : ALL_RIGHTS_RESERVED (defaut), CC_BY, CC_BY_NC, CC_BY_NC_ND, CC0.
   license          String  @default("ALL_RIGHTS_RESERVED")
   tags             String  @default("[]")
   status           String  @default("BROUILLON")
   views            Int     @default(0)
   reads            Int     @default(0)
+  // Total des « j'aime » poses sur ses chapitres (un par lecteur et par chapitre).
+  chapterLikes     Int     @default(0)
   rating           Float   @default(0)
   isFlagged        Boolean @default(false)
   flagReason       String?
@@ -208,6 +216,8 @@ model Story {
   collectionBooks   CollectionBook[]
   readingHistory    ReadingHistory[]
   chapterReads      ChapterRead[]
+  chapterViews      ChapterView[]
+  chapterLikeRows   ChapterLike[]
 
   publishedAt   DateTime?
   createdAt     DateTime        @default(now())
@@ -241,9 +251,17 @@ model Chapter {
   isPublished          Boolean               @default(false)
   views                Int                   @default(0)
   reads                Int                   @default(0)
+  // « J'aime » du chapitre : un par lecteur (jamais l'auteur).
+  likes                Int                   @default(0)
   publishedAt          DateTime?
   // Publication programmee : le serveur publie le chapitre a cette date.
   scheduledAt          DateTime?
+  // Annonce d'un chapitre programme : les lecteurs voient un compte a rebours,
+  // une phrase d'accroche facultative, et peuvent demander a etre prevenus.
+  announced            Boolean               @default(false)
+  teaser               String?
+  hideTitle            Boolean               @default(false)
+  reminders            ChapterReminder[]
   // Derniere modification du TEXTE (titre/contenu), distincte de updatedAt
   // qui bouge a chaque compteur de vues/lectures.
   contentUpdatedAt     DateTime?
@@ -251,6 +269,8 @@ model Chapter {
   readingProgress      ReadingProgress[]
   readingHistory       ReadingHistory[]
   chapterReads         ChapterRead[]
+  chapterViews         ChapterView[]
+  chapterLikeRows      ChapterLike[]
   translations         ChapterTranslation[]
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
@@ -271,6 +291,20 @@ model Chapter {
 // les sagas et longues séries). Purement additif — une œuvre sans tome se lit
 // exactement comme avant. L'ordre des chapitres reste global à l'œuvre ; le
 // tome ne sert qu'au regroupement et à l'affichage.
+// « Me prevenir » : un lecteur demande une notification a la sortie d'un
+// chapitre annonce. Lignes supprimees une fois la notification envoyee.
+model ChapterReminder {
+  id        String   @id @default(cuid())
+  userId    String
+  chapterId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, chapterId])
+  @@index([chapterId])
+}
+
 model Tome {
   id          String    @id @default(cuid())
   storyId     String
@@ -568,6 +602,40 @@ model SavedQuote {
   @@index([userId])
 }
 
+// VUE d'un chapitre : une ligne par lecteur et par chapitre ouvert (jamais
+// l'auteur). Le compteur public « lectures » d'une histoire = nombre de ces
+// lignes : 1 lecteur x 10 chapitres = 10 ; 2 lecteurs x 10 = 20. Relire un
+// chapitre deja ouvert ne compte plus.
+model ChapterView {
+  id        String   @id @default(cuid())
+  userId    String
+  storyId   String
+  chapterId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, chapterId])
+  @@index([storyId])
+}
+
+// « J'AIME » d'un chapitre : une ligne par lecteur et par chapitre (jamais
+// l'auteur). Les compteurs Chapter.likes et Story.chapterLikes en sont le total.
+model ChapterLike {
+  id        String   @id @default(cuid())
+  userId    String
+  storyId   String
+  chapterId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, chapterId])
+  @@index([storyId])
+}
+
 model ReadingHistory {
   id        String   @id @default(cuid())
   userId    String
@@ -789,6 +857,7 @@ model StoryStats {
   velocity        Float    @default(0) // demarrages sur 7j (croissance recente)
   engagementScore Float    @default(0) // votes/favoris/commentaires ponderes, 0..1
   storyScore      Float    @default(0) // score de qualite de lecture final, 0..1
+  trendScore      Float    @default(0) // tendance reelle : activite recente ponderee (0 = hors tendance)
   updatedAt       DateTime @updatedAt
   story           Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
 }
@@ -1028,6 +1097,16 @@ model ChallengeClaim {
 
   @@unique([userId, challengeId, periodKey])
   @@index([userId, createdAt])
+}
+
+// Jour (UTC, AAAA-MM-JJ) ou le membre a utilise l'appli connecte : defis de connexion.
+model LoginDay {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day       String
+  createdAt DateTime @default(now())
+
+  @@id([userId, day])
 }
 
 // Article de boutique possede.

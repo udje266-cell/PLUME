@@ -106,7 +106,8 @@
     "cannotSend": "No puedes enviar mensajes en esta conversación.",
     "declined": "Tu solicitud de mensaje fue rechazada. Ya no puedes escribir a esta persona.",
     "quota": "Límite alcanzado. Espera a que la persona acepte tu solicitud para seguir escribiéndole.",
-    "announce": "Modo anuncio: solo los administradores pueden escribir en este club."
+    "announce": "Modo anuncio: solo los administradores pueden escribir en este club.",
+    "system": "Los mensajes de PLUME no admiten respuestas."
   },
   "attach": {
     "sizeLimit": "Elige un archivo de 1 byte a 10 MB.",

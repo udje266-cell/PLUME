@@ -25,6 +25,10 @@ export interface UseRefreshPlanDeps {
   isAuthenticatedRef: React.RefObject<boolean>;
 }
 
+/** Onglets qui affichent les tendances, et cadence de rechargement quand l'app reste ouverte. */
+const TRENDS_TABS = new Set(['home', 'explore']);
+const TRENDS_REFRESH_MS = 10 * 60_000;
+
 export function useRefreshPlan({ setCurrentUser, setAllUsers, setStories, refreshUsersData, fetchConversationsList, fetchGroups, loadStoriesSummary, loadMyStoriesFull, loadComments, currentUser, hydrateAccountData, lastRefreshRef, isAuthenticated, refreshUserRef, initLoadedLoggedInRef, activeTab, isAuthenticatedRef }: UseRefreshPlanDeps) {
   // Stories creations (for Authors)
   // Recharge l'utilisateur courant depuis le serveur, source de vérité du badge
@@ -114,7 +118,12 @@ export function useRefreshPlan({ setCurrentUser, setAllUsers, setStories, refres
   activeTabRef.current = activeTab;
   useEffect(() => {
     const onForeground = () => {
-      if (!isAuthenticatedRef.current || !refreshUserRef.current) return;
+      // Visiteur non connecte : on recharge quand meme la liste des recits
+      // (tendances a jour), sans les donnees de compte.
+      if (!isAuthenticatedRef.current || !refreshUserRef.current) {
+        if (resourcesForTab(activeTabRef.current).includes('stories')) runRefresh(['stories']);
+        return;
+      }
       runRefresh([...resourcesForTab(activeTabRef.current), 'conversations', 'groups', 'account']);
     };
     const onVisible = () => { if (document.visibilityState === 'visible') onForeground(); };
@@ -126,8 +135,16 @@ export function useRefreshPlan({ setCurrentUser, setAllUsers, setStories, refres
         .then((sub) => { if (cancelled) sub.remove(); else removeNative = () => { sub.remove(); }; })
         .catch(() => { /* plugin indisponible */ });
     }
+    // App restee ouverte : les tendances sont recalculees chaque heure par le
+    // serveur, on recharge la liste toutes les 10 min sur l'accueil et
+    // l'Explorer (seulement si l'ecran est visible).
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      if (TRENDS_TABS.has(activeTabRef.current)) runRefresh(['stories']);
+    }, TRENDS_REFRESH_MS);
     return () => {
       cancelled = true;
+      clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
       removeNative?.();
     };

@@ -12,6 +12,7 @@ import PollCard, { parsePollContent } from './PollCard';
 import { DateSeparator, MessageTicks, isSameDay } from './messageMeta';
 import VoicePlayerMockup from './VoicePlayer';
 import { useTranslation } from 'react-i18next';
+import { swipeReplyHandlers } from './swipeReply';
 
 export interface ThreadMessageListProps {
   activeGroupId: string;
@@ -33,6 +34,8 @@ export interface ThreadMessageListProps {
   onSyncStickers: (stickers: string[]) => void;
   reactionBusy: boolean;
   reactDirectMessage: (message: Message, emoji: string) => Promise<void>;
+  /** Repondre a un message (glisser la bulle vers la droite). */
+  startReply: (msg: Message) => void;
 }
 
 /** Message que je viens d'envoyer : il « s'envole » depuis la zone de saisie. */
@@ -41,8 +44,9 @@ function justSent(msg: { date: string }, mine: boolean): boolean {
   return mine && Date.now() - Date.parse(msg.date) < JUST_SENT_MS;
 }
 
-export default function ThreadMessageList({ activeGroupId, activeGroupMessages, deletedForMe, currentUser, startLongPress, cancelLongPress, setActionMsg, stories, openStory, groupRenderOpts, groupReadByAll, reactGroupMsg, threadMessages, interlocutor, customStickers, setCustomStickers, onSyncStickers, reactionBusy, reactDirectMessage }: ThreadMessageListProps) {
+export default function ThreadMessageList({ activeGroupId, activeGroupMessages, deletedForMe, currentUser, startLongPress, cancelLongPress, setActionMsg, stories, openStory, groupRenderOpts, groupReadByAll, reactGroupMsg, threadMessages, interlocutor, customStickers, setCustomStickers, onSyncStickers, reactionBusy, reactDirectMessage, startReply }: ThreadMessageListProps) {
   const { t } = useTranslation('messages');
+  const swipe = (msg: Message) => swipeReplyHandlers({ onReply: () => startReply(msg), onLongPressStart: () => startLongPress(msg), onLongPressCancel: cancelLongPress });
   return (
     <>
             {activeGroupId ? (
@@ -87,11 +91,9 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                       className={`flex ${isSentByMe ? 'justify-end' : 'justify-start'} animate-fade-in scroll-mt-24`}
                     >
                       <div
-                        onTouchStart={() => startLongPress(msg as any)}
-                        onTouchEnd={cancelLongPress}
-                        onTouchMove={cancelLongPress}
+                        {...swipe(msg as any)}
                         onContextMenu={(e) => { e.preventDefault(); setActionMsg(msg as any); }}
-                        className={`relative max-w-[85.5%] md:max-w-[75%] px-3.5 py-2 ${
+                        className={`plume-swipe-reply relative max-w-[85.5%] md:max-w-[75%] px-3.5 py-2 ${
                         isSentByMe
                           ? 'bg-[#7C3AED] text-[#FAF8FD] border-[1.5px] border-[#5626A8] dark:border-[#B9A2F1]/40 rounded-[20px] rounded-ee-md text-end'
                           : 'bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] rounded-[20px] rounded-es-md border border-[#ECE7F3] dark:border-[#3A2F27] text-start'
@@ -143,7 +145,7 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                         ) : msg.content.startsWith(CHAT_SHARE_PREFIX) ? <SharedChatContent content={msg.content} stories={stories} onSelectStory={openStory} renderCaption={caption => renderMessageText(caption, true, groupRenderOpts)} /> : parsePollContent(msg.content) ? (
                           (() => { const p = parsePollContent(msg.content)!; return <PollCard messageId={msg.id} question={p.q} options={p.o} />; })()
                         ) : (
-                          <p className="text-sm leading-relaxed break-words text-start">
+                          <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-start">
                             {renderMessageText(msg.content, true, groupRenderOpts)}
                           </p>
                         )}
@@ -222,10 +224,8 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                       <React.Fragment key={msg.clientKey || msg.id}>{dateSep}
                       <div id={`dmsg-${msg.id}`} data-message-id={msg.id} className={`flex flex-col ${isSentByMe ? 'items-end' : 'items-start'} ${justSent(msg, isSentByMe) ? 'plume-msg-sent' : 'animate-fade-in'}`}>
                         <div
-                          className="relative group"
-                          onTouchStart={() => startLongPress(msg)}
-                          onTouchEnd={cancelLongPress}
-                          onTouchMove={cancelLongPress}
+                          className="plume-swipe-reply relative group"
+                          {...swipe(msg)}
                           onContextMenu={(e) => { e.preventDefault(); setActionMsg(msg); }}
                         >
                           <button type="button" aria-label={t('actions.label')} onClick={() => setActionMsg(msg)} className="absolute -top-2 -end-2 rounded-full p-1 bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] opacity-0 focus:opacity-100 group-hover:opacity-100"><MoreVertical className="w-3 h-3" /></button>
@@ -265,11 +265,9 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                       className={`group flex ${isSentByMe ? 'justify-end' : 'justify-start'} ${justSent(msg, isSentByMe) ? 'plume-msg-sent' : 'animate-fade-in'}`}
                     >
                       <div
-                        onTouchStart={() => startLongPress(msg)}
-                        onTouchEnd={cancelLongPress}
-                        onTouchMove={cancelLongPress}
+                        {...swipe(msg)}
                         onContextMenu={(e) => { e.preventDefault(); setActionMsg(msg); }}
-                        className={`relative max-w-[80.5%] md:max-w-[70%] px-3 py-2 ${
+                        className={`plume-swipe-reply relative max-w-[80.5%] md:max-w-[70%] px-3 py-2 ${
                         isSentByMe
                           ? 'bg-[#7C3AED] text-[#FAF8FD] border-[1.5px] border-[#5626A8] dark:border-[#B9A2F1]/40 rounded-[20px] rounded-ee-md'
                           : 'bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] rounded-[20px] rounded-es-md border border-[#ECE7F3] dark:border-[#3A2F27]'
@@ -291,7 +289,7 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                             audioUrl={msg.content.match(/\|(https?:\/\/[^\]]+)\]/)?.[1]}
                           />
                         ) : (
-                          <p className="text-sm leading-relaxed break-words pe-1 text-start">
+                          <p className="text-sm leading-relaxed break-words whitespace-pre-wrap pe-1 text-start">
                             {renderMessageText(msg.content, true)}
                           </p>
                         )}

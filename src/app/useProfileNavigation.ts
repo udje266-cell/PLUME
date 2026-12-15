@@ -1,3 +1,4 @@
+import { isAnonymousAuthorId } from '../utils/anonymousAuthor';
 import type { AppTab } from './types';
 import type { TFunction } from 'i18next';
 import React, { useEffect, useRef } from 'react';
@@ -5,6 +6,7 @@ import { useProfileAutoRefresh } from './useProfileAutoRefresh';
 import { popProfileReturn, pushProfileReturn, type ProfileReturnEntry } from './profileReturnStack';
 import { hydrateUserStats } from '../utils/achievements';
 import { User, AppNotification, type Story, type Conversation } from '../types';
+import { commentTargetFrom, type CommentTarget } from '../utils/commentTarget';
 
 export interface UseProfileNavigationDeps {
   currentUser: User | null;
@@ -30,9 +32,11 @@ export interface UseProfileNavigationDeps {
   openChatFromPush: (conversationId?: string) => void;
   stories: Story[];
   handleSelectStoryForReading: (story: Story, opts?: { force?: boolean; }) => void;
+  /** Notification de commentaire : ouvre le chapitre sur le commentaire. */
+  openCommentTarget?: (target: CommentTarget) => void;
 }
 
-export function useProfileNavigation({ currentUser, setSelectedStoryForReading, setSelectedStoryForDetail, selectedStoryForDetail = null, setViewedUser, setActiveTab, conversations, setActiveConversationId, handleStartConversation, t, viewedUser, authHeaders, setCurrentUser, setAllUsers, activeTab, allUsers, saveNotifications, notifications, isAuthenticated, openChatFromPush, stories, handleSelectStoryForReading }: UseProfileNavigationDeps) {
+export function useProfileNavigation({ currentUser, setSelectedStoryForReading, setSelectedStoryForDetail, selectedStoryForDetail = null, setViewedUser, setActiveTab, conversations, setActiveConversationId, handleStartConversation, t, viewedUser, authHeaders, setCurrentUser, setAllUsers, activeTab, allUsers, saveNotifications, notifications, isAuthenticated, openChatFromPush, stories, handleSelectStoryForReading, openCommentTarget }: UseProfileNavigationDeps) {
   const returnStackRef = useRef<ProfileReturnEntry[]>([]);
   // Changement de compte (deconnexion puis connexion a un autre) : le profil
   // consulte et les ecrans ouverts appartiennent a l'ANCIENNE session.
@@ -49,6 +53,8 @@ export function useProfileNavigation({ currentUser, setSelectedStoryForReading, 
   }, [currentUser?.id]);
   const handleOpenDiscussion = async (userId: string) => {
     if (!currentUser?.id || userId === currentUser.id) return;
+    // Auteur d'une histoire anonyme : aucun compte a contacter.
+    if (isAnonymousAuthorId(userId)) return;
     setSelectedStoryForReading(null); // Leave reading screen in order to view messages
     setSelectedStoryForDetail?.(null);
     // On quitte le profil consulte : sinon il restait « ouvert » en arriere-plan
@@ -104,6 +110,7 @@ export function useProfileNavigation({ currentUser, setSelectedStoryForReading, 
   };
 
   const handleViewUserProfile = (userId: string) => {
+    if (isAnonymousAuthorId(userId)) return;
     const target = allUsers.find(u => u.id === userId) || (userId === currentUser?.id ? currentUser : null);
     if (target) {
       // Hydrate les stats serveur de cet utilisateur pour afficher ses VRAIS
@@ -168,6 +175,11 @@ export function useProfileNavigation({ currentUser, setSelectedStoryForReading, 
     if (n.type === 'follow' || n.type === 'friend') {
       if (n.actorId) handleViewUserProfile(n.actorId);
       return;
+    }
+    // Commentaire : directement le chapitre, fil ouvert sur ce commentaire.
+    if (n.type === 'comment' && openCommentTarget) {
+      const target = commentTargetFrom(n);
+      if (target) { openCommentTarget(target); return; }
     }
     // commentaire / like / favori : ouvrir le récit concerné, sinon le profil.
     if (n.storyId) {

@@ -4,11 +4,12 @@
 # Variable GitHub optionnelle : KAGGLE_USERNAME (sinon « urieldj »).
 name: Voix premium (Kaggle)
 
-# Le lot tourne desormais a la main sur Google Colab (colab/plume_premium_voices.ipynb).
-# Cron desactive pour ne pas consommer de quota ; lancement manuel toujours possible.
+# Lancement automatique chaque nuit a 02:17 (heure d'Abidjan = UTC) : les
+# chapitres publies dans la journee ont leurs voix le lendemain. Le lancement
+# manuel reste possible.
 on:
-  # schedule:
-  #   - cron: '17 2 * * *'
+  schedule:
+    - cron: '17 2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -27,6 +28,13 @@ jobs:
       KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       KAGGLE_OWNER: ${{ vars.KAGGLE_USERNAME || 'urieldj' }}
+      # Cles transmises au kernel (prive) : les secrets Kaggle ne sont pas
+      # lisibles quand le kernel est lance par l'API.
+      PLUME_API_URL: ${{ secrets.PLUME_API_URL || 'https://plume-app-fudd.onrender.com' }}
+      PREMIUM_AUDIO_TOKEN: ${{ secrets.PREMIUM_AUDIO_TOKEN }}
+      CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+      CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+      CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -48,7 +56,20 @@ jobs:
           p = "kernel-metadata.json"
           m = json.load(open(p))
           m["id"] = f"{os.environ['KAGGLE_OWNER']}/plume-premium-voices"
+          m["is_private"] = True  # le code contient les cles : toujours prive
           json.dump(m, open(p, "w"), indent=2)
+
+          keys = ["PLUME_API_URL", "PREMIUM_AUDIO_TOKEN", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"]
+          vals = {k: os.environ.get(k, "") for k in keys if os.environ.get(k)}
+          missing = [k for k in keys if k not in vals]
+          if missing:
+              print("::warning::Secrets GitHub absents : " + ", ".join(missing) + " (le kernel essaiera les secrets Kaggle)")
+          src = open("generate.py", encoding="utf-8").read()
+          marker = "INJECTED_SECRETS: dict = {}  # PLUME_INJECTED_SECRETS"
+          assert marker in src, "marqueur introuvable dans generate.py"
+          src = src.replace(marker, "INJECTED_SECRETS: dict = " + json.dumps(vals))
+          open("generate.py", "w", encoding="utf-8").write(src)
+          print("cles transmises :", ", ".join(vals) or "aucune")
           PY
           kaggle kernels push -p .
           kaggle kernels status "$KAGGLE_OWNER/plume-premium-voices" || true

@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Mail, Lock, User as UserIcon, ArrowRight, Eye, EyeOff, Sparkles, Check, KeyRound, ArrowLeft, Feather, BookOpen, PenTool, Users } from 'lucide-react';
 import { User } from '../types';
 import { setAuthToken } from '../utils/auth';
 import { apiPost } from '../utils/api';
 import { calculateAge } from '../utils/age';
+import { extractOtpDigits } from '../utils/otpInput';
 import Logo from './Logo';
 import GoogleSignInButton from './GoogleSignInButton';
 import ApkDownloadLink from './ApkDownloadLink';
@@ -61,6 +62,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
   
   // OTP related states
   const [otpCode, setOtpCode] = useState(['', '', '', '', '', '']);
+  const verifyingRef = useRef(false);
   const [otpReason, setOtpReason] = useState<'register' | 'reset'>('register');
   const [pendingUser, setPendingUser] = useState<any>(null);
   const [verifiedOtpCode, setVerifiedOtpCode] = useState('');
@@ -265,7 +267,11 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
   // 4. OTP Verification Handling
   const handleVerifyOtp = async (codeOverride?: string) => {
-    if (isLoading) return;
+    // Verrou synchrone : l'etat isLoading n'est pas encore a jour si la
+    // validation automatique et un appui sur « Verifier » arrivent ensemble.
+    // Deux envois paralleles faisaient echouer le second (code deja consomme)
+    // et affichaient « Code OTP invalide » alors que le code etait bon.
+    if (isLoading || verifyingRef.current) return;
     const codeEntered = codeOverride ?? otpCode.join('');
     setErrorMsg('');
 
@@ -275,6 +281,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
     }
 
     setIsLoading(true);
+    verifyingRef.current = true;
 
     try {
       if (otpReason === 'register' && pendingUser) {
@@ -299,6 +306,7 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
     } catch (error: any) {
       setErrorMsg(error?.message || (otpReason === 'register' ? t('errors.registerFailed') : t('errors.invalidCode')));
     } finally {
+      verifyingRef.current = false;
       setIsLoading(false);
     }
   };
@@ -322,10 +330,12 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
 
   // Distribue une suite de chiffres (saisie OU collage) à partir d'une case.
   const fillOtpFrom = (digits: string, startIdx: number) => {
-    const clean = digits.replace(/\D/g, '');
+    const clean = extractOtpDigits(digits);
     if (!clean) return;
     const newOtp = [...otpCode];
-    let i = startIdx;
+    // Un code complet colle ou propose par le clavier remplit toujours les 6
+    // cases depuis la premiere, quelle que soit la case ou il a ete insere.
+    let i = clean.length === 6 ? 0 : startIdx;
     for (const ch of clean) {
       if (i > 5) break;
       newOtp[i] = ch;

@@ -414,6 +414,8 @@ html.dark body { background: #14100D; color: #F1E8DA; }
 /* DECORATIONS ILLUSTREES : animations posees sur l'image. */
 .plume-image-frame { overflow: visible; }
 .plume-image-frame > span { position: absolute; transform: translate(-50%, -50%); }
+/* Calques animes des cadres : poses en haut a gauche de leur boite, pas centres. */
+.plume-image-frame > .plume-sx { transform: none; }
 .plume-dfx-glow { border-radius: 50%; background: radial-gradient(circle, rgba(255, 222, 140, .9) 0%, rgba(255, 186, 72, .45) 35%, rgba(255, 170, 40, 0) 70%); mix-blend-mode: screen; animation: plume-dfx-pulse 2.6s ease-in-out infinite; }
 @keyframes plume-dfx-pulse { 0%, 100% { opacity: .55; transform: translate(-50%, -50%) scale(.85); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } }
 .plume-dfx-spark { color: #FFF3C4; font-size: clamp(6px, 5%, 14px); line-height: 1; text-shadow: 0 0 4px #FFD166; animation: plume-dfx-twinkle 2.2s ease-in-out infinite; }
@@ -639,3 +641,236 @@ html, body { touch-action: manipulation; }
 
 /* Fragments secrets : jamais imprimes. */
 @media print { .plume-secret-guard { display: none !important; } }
+
+/* ===== Cartes de message (boutique) : decor derriere le nom ===== */
+/* Teinte legere sur toute la ligne, illustration animee sur la droite. */
+.plume-mcard::before { content: ''; position: absolute; inset: 0; background: var(--mcard-bg); opacity: .9; }
+.plume-mcard-ink { --mcard-bg: linear-gradient(90deg, rgba(124,58,237,.05) 0%, rgba(124,58,237,.09) 35%, rgba(49,32,130,.28) 100%); }
+.plume-mcard-moon { --mcard-bg: linear-gradient(90deg, rgba(76,29,149,.05) 0%, rgba(76,29,149,.10) 35%, rgba(46,24,120,.30) 100%); }
+.plume-mcard-pages { --mcard-bg: linear-gradient(90deg, rgba(196,181,253,.06) 0%, rgba(196,181,253,.12) 40%, rgba(196,181,253,.30) 100%); }
+.plume-mcard-candle { --mcard-bg: linear-gradient(90deg, rgba(249,115,22,.04) 0%, rgba(249,115,22,.10) 40%, rgba(154,52,18,.30) 100%); }
+.plume-mcard-herb { --mcard-bg: linear-gradient(90deg, rgba(91,140,58,.05) 0%, rgba(91,140,58,.10) 40%, rgba(214,206,160,.35) 100%); }
+.plume-mcard-grimoire { --mcard-bg: linear-gradient(90deg, rgba(232,178,58,.06) 0%, rgba(124,58,237,.10) 40%, rgba(46,16,72,.35) 100%); }
+.plume-mcard-phoenix { --mcard-bg: linear-gradient(90deg, rgba(225,29,72,.04) 0%, rgba(220,38,38,.10) 40%, rgba(110,14,14,.35) 100%); }
+.plume-mcard-celestial { --mcard-bg: linear-gradient(90deg, rgba(37,99,235,.04) 0%, rgba(30,58,138,.10) 40%, rgba(15,23,72,.38) 100%); }
+.plume-mcard-rosace { --mcard-bg: linear-gradient(90deg, rgba(124,58,237,.04) 0%, rgba(91,33,182,.10) 40%, rgba(30,16,40,.38) 100%); }
+.plume-mcard-crown { --mcard-bg: linear-gradient(90deg, rgba(232,178,58,.05) 0%, rgba(124,58,237,.10) 40%, rgba(40,14,60,.36) 100%); }
+.plume-mcard-merchant { --mcard-bg: linear-gradient(90deg, rgba(167,139,250,.05) 0%, rgba(91,33,182,.10) 40%, rgba(40,8,64,.38) 100%); }
+/* L'illustration s'efface vers le nom : pleine a droite, transparente a gauche. */
+.plume-mcard-art { -webkit-mask-image: linear-gradient(to left, #000 0%, #000 38%, rgba(0,0,0,.55) 64%, transparent 100%); mask-image: linear-gradient(to left, #000 0%, #000 38%, rgba(0,0,0,.55) 64%, transparent 100%); }
+[dir='rtl'] .plume-mcard-art { transform: scaleX(-1); }
+/* Scene au format de l'image (3:1), centree en hauteur, effets places en %. */
+.plume-mcard-stage { position: absolute; inset-inline-end: 0; top: 50%; width: 100%; min-height: 100%; aspect-ratio: 3 / 1; transform: translateY(-50%); }
+.plume-mcard-zoom { position: absolute; inset: 0; transform-origin: var(--fx-o, 85% 50%); animation: plume-mcard-zoom 18s ease-in-out infinite alternate; }
+@keyframes plume-mcard-zoom { from { transform: scale(1); } to { transform: scale(1.05); } }
+.plume-mcard-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; user-select: none; }
+.plume-mcard-zoom > i { position: absolute; display: block; }
+/* Halo qui respire (bougie, lune, livre...). */
+.plume-mcard-halo { aspect-ratio: 1; transform: translate(-50%, -50%); mix-blend-mode: screen; animation: plume-mcard-halo 3.4s ease-in-out infinite; }
+.plume-mcard-halo.is-flicker { animation: plume-mcard-flame 1.6s steps(1, end) infinite, plume-mcard-halo 2.6s ease-in-out infinite; }
+@keyframes plume-mcard-halo { 0%, 100% { opacity: .55; scale: .92; } 50% { opacity: 1; scale: 1.08; } }
+@keyframes plume-mcard-flame { 0% { filter: brightness(1); } 23% { filter: brightness(1.25); } 41% { filter: brightness(.9); } 58% { filter: brightness(1.15); } 79% { filter: brightness(.95); } }
+/* Particules (couleur portee par `color`). */
+.plume-mcard-p { border-radius: 9999px; background: currentColor; will-change: transform, opacity; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.plume-mcard-p-twinkle { box-shadow: 0 0 6px 1px currentColor; animation-name: plume-mcard-twinkle; }
+@keyframes plume-mcard-twinkle { 0%, 100% { opacity: .15; transform: scale(.55); } 50% { opacity: 1; transform: scale(1.15); } }
+.plume-mcard-p-rise { box-shadow: 0 0 6px 1px currentColor; animation-name: plume-mcard-rise; animation-timing-function: linear; }
+@keyframes plume-mcard-rise { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--fx-dx), -46px); } }
+.plume-mcard-p-fall { border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; animation-name: plume-mcard-fall; animation-timing-function: ease-in; }
+@keyframes plume-mcard-fall { 0% { opacity: 0; transform: translateY(-4px) scale(.6); } 20% { opacity: .95; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(26px) scale(.8); } }
+.plume-mcard-p-snow { box-shadow: 0 0 4px 1px rgba(255, 255, 255, .75); animation-name: plume-mcard-snow; animation-timing-function: linear; }
+@keyframes plume-mcard-snow { 0% { opacity: 0; transform: translate(0, -6px); } 12% { opacity: .95; } 50% { transform: translate(var(--fx-dx), 22px); } 88% { opacity: .85; } 100% { opacity: 0; transform: translate(calc(var(--fx-dx) * -.5), 50px); } }
+.plume-mcard-p-bubble { background: radial-gradient(circle at 35% 32%, rgba(255, 255, 255, .95) 0 16%, transparent 30%); border: 1px solid currentColor; box-shadow: 0 0 4px currentColor; animation-name: plume-mcard-bubble; animation-timing-function: linear; }
+@keyframes plume-mcard-bubble { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 15% { opacity: .9; } 60% { transform: translate(var(--fx-dx), -30px) scale(1); } 92% { opacity: .8; } 100% { opacity: 0; transform: translate(calc(var(--fx-dx) * -.5), -52px) scale(1.15); } }
+.plume-mcard-p-leaf, .plume-mcard-p-petal { border-radius: 80% 0 80% 0; opacity: .9; animation-name: plume-mcard-drift; animation-timing-function: linear; }
+.plume-mcard-p-petal { border-radius: 60% 40% 60% 40%; }
+.plume-mcard-p-paper { border-radius: 1px; background: currentColor; box-shadow: 0 0 0 .5px rgba(201,163,107,.7), 0 1px 3px rgba(60,30,90,.25); animation-name: plume-mcard-drift; animation-timing-function: linear; }
+@keyframes plume-mcard-drift { 0% { opacity: 0; transform: translate(0, -6px) rotate(0deg); } 12% { opacity: .95; } 50% { transform: translate(calc(var(--fx-dx) - 10px), 18px) rotate(calc(var(--fx-rot) / 2)); } 88% { opacity: .9; } 100% { opacity: 0; transform: translate(calc(var(--fx-dx) * 2 - 24px), 40px) rotate(var(--fx-rot)); } }
+/* Etoile filante (lune). */
+.plume-mcard-streak { width: 18%; height: 1.5px; border-radius: 9999px; background: linear-gradient(90deg, rgba(255,255,255,0), #FFF8D6); transform-origin: right center; rotate: -24deg; opacity: 0; animation: plume-mcard-streak 7s ease-out infinite; }
+@keyframes plume-mcard-streak { 0%, 70% { opacity: 0; translate: 0 0; } 74% { opacity: 1; } 86%, 100% { opacity: 0; translate: -70% 45%; } }
+/* Reflet dore qui traverse (collection d'or). */
+.plume-mcard-shine { inset: 0; background: linear-gradient(105deg, transparent 42%, rgba(255,241,194,.35) 50%, transparent 58%); background-size: 260% 100%; mix-blend-mode: screen; animation: plume-mcard-shine 6s ease-in-out infinite; }
+@keyframes plume-mcard-shine { 0% { background-position: 120% 0; } 55%, 100% { background-position: -120% 0; } }
+/* Rayon du vitrail (rosace). */
+.plume-mcard-beam { left: 30%; top: 15%; width: 50%; height: 110%; background: linear-gradient(200deg, rgba(221,214,254,.55), rgba(196,181,253,.12) 55%, transparent 80%); clip-path: polygon(78% 0, 100% 8%, 32% 100%, 0 100%); mix-blend-mode: screen; animation: plume-mcard-beam 5.5s ease-in-out infinite; }
+@keyframes plume-mcard-beam { 0%, 100% { opacity: .35; } 50% { opacity: .85; } }
+/* Cle du Marchand : la cle detouree arrive, entre, tourne, puis se fond dans
+   la lumiere de la porte. Cle, porte et serrure partagent la meme boucle de 7 s. */
+.plume-mcard-sprite { position: absolute; display: block; max-width: none; user-select: none; will-change: transform, opacity; animation: plume-mcard-key 7s ease-in-out infinite; }
+@keyframes plume-mcard-key {
+  0% { opacity: 0; transform: translate(-30%, 8%) rotate(5deg); filter: brightness(1); }
+  10% { opacity: 1; }
+  22% { transform: translate(-25%, 3%) rotate(3deg); }
+  34% { transform: translate(-17%, 7%) rotate(4deg); }
+  48% { transform: translate(-3%, 1%) rotate(.5deg); }
+  54% { transform: translate(0, 0) rotate(0deg) scaleY(1); }
+  58% { transform: translate(0, 0) rotate(0deg) scaleY(.78); }
+  62% { transform: translate(0, 0) rotate(0deg) scaleY(1); filter: brightness(1); }
+  72% { opacity: 1; transform: translate(0, 0); filter: brightness(1.25); }
+  82% { opacity: 0; transform: translate(0, 0); filter: brightness(1.9); }
+  100% { opacity: 0; transform: translate(-30%, 8%) rotate(5deg); filter: brightness(1); }
+}
+.plume-mcard-door { width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255,214,140,.85), rgba(253,186,116,.25) 55%, transparent); mix-blend-mode: screen; opacity: .3; animation: plume-mcard-door 7s ease-in-out infinite; }
+@keyframes plume-mcard-door { 0%, 52% { opacity: .2; scale: .9; } 60% { opacity: 1; scale: 1.12; } 76% { opacity: .75; scale: 1.05; } 94%, 100% { opacity: .2; scale: .9; } }
+.plume-mcard-lock { width: 7%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 9999px; background: radial-gradient(closest-side, #FFFBEB, rgba(253,224,138,.7) 45%, transparent); mix-blend-mode: screen; opacity: 0; animation: plume-mcard-lock 7s ease-out infinite; }
+@keyframes plume-mcard-lock { 0%, 55% { opacity: 0; scale: .4; } 59% { opacity: 1; scale: 1.5; } 70% { opacity: .35; scale: 1; } 82%, 100% { opacity: 0; scale: .6; } }
+/* Lisibilite, seulement quand une carte est posee sur la ligne : un halo
+   discret sous les petits textes et les icones, sans voiler l'illustration. */
+.plume-mcard ~ .plume-mcard-text, .plume-mcard ~ * .plume-mcard-text, .plume-mcard ~ .plume-mcard-chip { text-shadow: 0 0 2px #FAF8FD, 0 0 6px rgba(250,248,253,.95); }
+.plume-mcard ~ .plume-mcard-chip svg { filter: drop-shadow(0 0 1.5px #FAF8FD) drop-shadow(0 0 3px rgba(250,248,253,.9)); }
+.dark .plume-mcard ~ .plume-mcard-text, .dark .plume-mcard ~ * .plume-mcard-text, .dark .plume-mcard ~ .plume-mcard-chip { text-shadow: 0 0 2px #14100D, 0 0 6px rgba(20,16,13,.95); }
+.dark .plume-mcard ~ .plume-mcard-chip svg { filter: drop-shadow(0 0 1.5px #14100D) drop-shadow(0 0 3px rgba(20,16,13,.9)); }
+/* Illustrations claires : un peu assombries en mode sombre pour garder le texte lisible. */
+.dark .plume-mcard-pages .plume-mcard-img, .dark .plume-mcard-herb .plume-mcard-img { filter: brightness(.72) saturate(.95); }
+@media (prefers-reduced-motion: reduce) {
+  .plume-mcard *, .plume-mcard::after { animation: none !important; }
+  .plume-mcard-p, .plume-mcard-streak, .plume-mcard-lock { display: none !important; }
+}
+
+/* ===== Calques animes des decors illustres (SceneSprites) ===== */
+.plume-sx { position: absolute; pointer-events: none; overflow: visible; }
+.plume-sx > img, .plume-sx > i { position: absolute; inset: 0; width: 100%; height: 100%; display: block; animation-duration: var(--sx-dur, 4s); animation-delay: var(--sx-delay, 0s); animation-iteration-count: infinite; will-change: transform; }
+.plume-sx-spin { animation-name: plume-sx-spin; animation-timing-function: linear; }
+.plume-sx-spinRev { animation-name: plume-sx-spin; animation-timing-function: linear; animation-direction: reverse; }
+/* trotteuse : un cran par seconde */
+.plume-sx-seconds { animation-name: plume-sx-spin; animation-timing-function: steps(60, end); }
+@keyframes plume-sx-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.plume-sx-swing, .plume-sx-sway { animation-name: plume-sx-swing; animation-timing-function: ease-in-out; }
+@keyframes plume-sx-swing { 0%, 100% { transform: rotate(calc(var(--sx-amp) * -1deg)); } 50% { transform: rotate(calc(var(--sx-amp) * 1deg)); } }
+.plume-sx-tick { animation-name: plume-sx-tick; animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes plume-sx-tick {
+  0%, 22% { transform: rotate(0deg); }
+  25%, 47% { transform: rotate(calc(var(--sx-amp) * .5deg)); }
+  50%, 72% { transform: rotate(calc(var(--sx-amp) * 1deg)); }
+  75%, 97% { transform: rotate(calc(var(--sx-amp) * .5deg)); }
+  100% { transform: rotate(0deg); }
+}
+.plume-sx-pulse { animation-name: plume-sx-pulse; animation-timing-function: ease-in-out; }
+@keyframes plume-sx-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(calc(1 + var(--sx-amp) / 100)); } }
+.plume-sx-bob { animation-name: plume-sx-bob; animation-timing-function: ease-in-out; }
+@keyframes plume-sx-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--sx-amp) * 1%)); } }
+.plume-sx-drift { animation-name: plume-sx-drift; animation-timing-function: ease-in-out; }
+@keyframes plume-sx-drift { 0%, 100% { transform: translate(0, 0) rotate(0); } 33% { transform: translate(calc(var(--sx-amp) * .6%), calc(var(--sx-amp) * -.4%)) rotate(calc(var(--sx-amp) * .4deg)); } 66% { transform: translate(calc(var(--sx-amp) * -.5%), calc(var(--sx-amp) * .3%)) rotate(calc(var(--sx-amp) * -.3deg)); } }
+.plume-sx-twinkle { animation-name: plume-sx-twinkle; animation-timing-function: ease-in-out; }
+@keyframes plume-sx-twinkle { 0%, 100% { filter: brightness(1); transform: scale(1); } 50% { filter: brightness(1.6) saturate(1.15); transform: scale(calc(1 + var(--sx-amp) / 100)); } }
+.plume-sx-glow { animation-name: plume-sx-glow; animation-timing-function: ease-in-out; }
+@keyframes plume-sx-glow { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+/* Reflets : un trait lumineux qui file dans une forme fixe. */
+.plume-sx-orbit { mix-blend-mode: screen; animation-name: plume-sx-spin; animation-timing-function: linear; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg, transparent 250deg, var(--sx-c1) 300deg, var(--sx-c2) 318deg, var(--sx-c1) 336deg, transparent 360deg); }
+.plume-sx-sweep { mix-blend-mode: screen; animation-name: plume-sx-sweep; animation-timing-function: ease-in-out; background: linear-gradient(115deg, transparent 38%, var(--sx-c1) 47%, var(--sx-c2) 50%, var(--sx-c1) 53%, transparent 62%); background-size: 300% 300%; }
+@keyframes plume-sx-sweep { 0% { background-position: 110% 110%; } 50%, 100% { background-position: -10% -10%; } }
+.plume-sx-tint-gold { --sx-c1: rgba(255, 214, 140, .55); --sx-c2: rgba(255, 248, 215, .95); }
+.plume-sx-tint-warm { --sx-c1: rgba(255, 170, 90, .5); --sx-c2: rgba(255, 230, 170, .9); }
+.plume-sx-tint-ice { --sx-c1: rgba(190, 230, 255, .55); --sx-c2: rgba(255, 255, 255, .95); }
+.plume-sx-tint-white { --sx-c1: rgba(255, 255, 255, .45); --sx-c2: rgba(255, 255, 255, .9); }
+.plume-sx-tint-aqua { --sx-c1: rgba(120, 230, 235, .5); --sx-c2: rgba(220, 255, 255, .95); }
+/* Etincelle qui s'allume et s'eteint ; flocon, feuille ou bulle qui tombe (amp = distance en % de sa taille, negatif = monte). */
+.plume-sx-sparkle { opacity: 0; animation-name: plume-sx-sparkle; animation-timing-function: ease-in-out; }
+@keyframes plume-sx-sparkle { 0%, 55%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 25% { opacity: 1; transform: scale(1) rotate(45deg); } }
+.plume-sx-fall { opacity: 0; animation-name: plume-sx-fall; animation-timing-function: cubic-bezier(.4, 0, .8, .6); }
+@keyframes plume-sx-fall { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 12% { opacity: 1; } 50% { transform: translate(calc(var(--sx-amp) * .06%), calc(var(--sx-amp) * .5%)) rotate(90deg); } 85% { opacity: .9; } 100% { opacity: 0; transform: translate(calc(var(--sx-amp) * -.04%), calc(var(--sx-amp) * 1%)) rotate(200deg); } }
+/* Feuille qui tient un moment, se detache et s'envole vers le bas a droite, puis revient. */
+.plume-sx-fly { animation-name: plume-sx-fly; animation-timing-function: ease-in; }
+@keyframes plume-sx-fly { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 8%, 35% { opacity: 1; transform: translate(0, 0) rotate(0deg); } 40% { transform: translate(calc(var(--sx-amp) * .05%), calc(var(--sx-amp) * -.04%)) rotate(-12deg); } 90% { opacity: .85; } 100% { opacity: 0; transform: translate(calc(var(--sx-amp) * 1.6%), calc(var(--sx-amp) * 1%)) rotate(240deg); } }
+/* Poisson qui traverse vers la droite en ondulant (amp = distance en % de sa largeur). */
+.plume-sx-swim { opacity: 0; animation-name: plume-sx-swim; animation-timing-function: linear; }
+@keyframes plume-sx-swim { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 6% { opacity: 1; } 25% { transform: translate(calc(var(--sx-amp) * .25%), -18%) rotate(-3deg); } 50% { transform: translate(calc(var(--sx-amp) * .5%), 12%) rotate(2deg); } 75% { transform: translate(calc(var(--sx-amp) * .75%), -14%) rotate(-3deg); } 92% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--sx-amp) * 1%), 0) rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .plume-sx > img, .plume-sx > i { animation: none !important; } .plume-sx-orbit, .plume-sx-sweep, .plume-sx-sparkle, .plume-sx-fall, .plume-sx-swim { display: none; } }
+
+/* Accueil : rang des tendances en chiffre plein, degrade violet, legerement penche */
+.plume-rank { background: linear-gradient(160deg, #7C3AED 10%, #A78BFA 55%, #E9D5FF 100%); -webkit-background-clip: text; background-clip: text; transform: skewX(-8deg); filter: drop-shadow(0 2px 3px rgba(124, 58, 237, .22)); }
+.dark .plume-rank { background-image: linear-gradient(160deg, #C4B5FD 10%, #8B5CF6 60%, #5B21B6 100%); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4)); }
+
+/* Reflet qui glisse sur les noms du milieu de gamme */
+@keyframes plume-name-shimmer { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+/* Nom Rouages (milieu de gamme) */
+.plume-name-rouages { font-family: 'Cinzel Decorative', Georgia, serif !important; font-weight: 700; font-size: .95em; background-image: linear-gradient(100deg, #B8862B 0%, #E8C873 50%, #8C5A1E 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: plume-name-shimmer 6s ease-in-out infinite; }
+.dark .plume-name-rouages, .plume-banner-content .plume-name-rouages { background-image: linear-gradient(100deg, #C9973A 0%, #F2D98E 50%, #A8702A 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-banner-paper .plume-name-rouages { background-image: linear-gradient(100deg, #B8862B 0%, #E8C873 50%, #8C5A1E 100%) !important; }
+@media (prefers-reduced-motion: reduce) { .plume-name-rouages { animation: none; } }
+.plume-mcard-rouages { --mcard-bg: linear-gradient(90deg, rgba(184,134,43,.05) 0%, rgba(184,134,43,.12) 40%, rgba(70,35,14,.38) 100%); }
+/* Nom Givre (milieu de gamme) */
+.plume-name-givre { font-family: 'Playfair Display', Georgia, serif; font-style: italic !important; font-weight: 700; font-size: 1.05em; background-image: linear-gradient(100deg, #3E7FB8 0%, #6FA8D6 50%, #2E6F9E 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: plume-name-shimmer 6s ease-in-out infinite; }
+.dark .plume-name-givre, .plume-banner-content .plume-name-givre { background-image: linear-gradient(100deg, #6FA8D6 0%, #E8F7FF 50%, #9ED8F0 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-banner-paper .plume-name-givre { background-image: linear-gradient(100deg, #3E7FB8 0%, #6FA8D6 50%, #2E6F9E 100%) !important; }
+@media (prefers-reduced-motion: reduce) { .plume-name-givre { animation: none; } }
+.plume-mcard-givre { --mcard-bg: linear-gradient(90deg, rgba(111,168,214,.05) 0%, rgba(158,216,240,.12) 40%, rgba(40,80,120,.32) 100%); }
+/* Nom Automne (milieu de gamme) */
+.plume-name-automne { font-family: 'Caveat', cursive !important; font-weight: 700; font-size: 1.2em; background-image: linear-gradient(100deg, #8E2F1A 0%, #E9A23B 50%, #C2461C 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: plume-name-shimmer 6s ease-in-out infinite; }
+.dark .plume-name-automne, .plume-banner-content .plume-name-automne { background-image: linear-gradient(100deg, #D4572F 0%, #F2B54F 50%, #E06A2E 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-banner-paper .plume-name-automne { background-image: linear-gradient(100deg, #8E2F1A 0%, #E9A23B 50%, #C2461C 100%) !important; }
+@media (prefers-reduced-motion: reduce) { .plume-name-automne { animation: none; } }
+.plume-mcard-automne { --mcard-bg: linear-gradient(90deg, rgba(194,70,28,.05) 0%, rgba(233,162,59,.12) 40%, rgba(110,40,15,.34) 100%); }
+/* Nom Abysses (milieu de gamme) */
+.plume-name-abysses { font-family: 'Fraunces', Georgia, serif !important; font-weight: 700; font-size: 1em; background-image: linear-gradient(100deg, #1B3B6F 0%, #3FC1C9 50%, #0E6E8C 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: plume-name-shimmer 6s ease-in-out infinite; }
+.dark .plume-name-abysses, .plume-banner-content .plume-name-abysses { background-image: linear-gradient(100deg, #4C7FD1 0%, #7FE3E8 50%, #2BA3C4 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-banner-paper .plume-name-abysses { background-image: linear-gradient(100deg, #1B3B6F 0%, #3FC1C9 50%, #0E6E8C 100%) !important; }
+@media (prefers-reduced-motion: reduce) { .plume-name-abysses { animation: none; } }
+.plume-mcard-abysses { --mcard-bg: linear-gradient(90deg, rgba(14,110,140,.05) 0%, rgba(63,193,201,.12) 40%, rgba(15,35,70,.38) 100%); }
+
+/* ===== Collection d'or : Kitsune et Griffon ===== */
+.plume-name-kitsune, .plume-name-griffon { -webkit-background-clip: text; background-clip: text; color: transparent !important; background-size: 240% 100%; animation: plume-name-moon 5s ease-in-out infinite; }
+.plume-name-kitsune { font-family: 'Fraunces', Georgia, serif !important; font-style: italic; font-weight: 700; background-image: linear-gradient(100deg, #2F6FB8 0%, #8E6BD6 50%, #3C82C9 100%); filter: drop-shadow(0 0 3px rgba(90, 169, 230, .35)); }
+.dark .plume-name-kitsune, .plume-banner-content .plume-name-kitsune { background-image: linear-gradient(100deg, #5AA9E6 0%, #E0C3FC 50%, #8FC6F0 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-name-griffon { font-family: 'Cinzel Decorative', Georgia, serif !important; font-weight: 700; font-size: .95em; background-image: linear-gradient(100deg, #8A5B07 0%, #C9A227 50%, #8A5B07 100%); filter: drop-shadow(0 0 2px rgba(201, 162, 39, .35)); }
+.dark .plume-name-griffon, .plume-banner-content .plume-name-griffon { background-image: linear-gradient(100deg, #C9A227 0%, #F7E7A1 50%, #D9B44A 100%) !important; color: transparent !important; }
+.plume-banner-content .plume-name-kitsune, .plume-banner-content .plume-name-griffon, .plume-banner-paper .plume-name-kitsune, .plume-banner-paper .plume-name-griffon { color: transparent !important; text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .plume-name-kitsune, .plume-name-griffon { animation: none; } }
+.plume-mcard-kitsune { --mcard-bg: linear-gradient(90deg, rgba(90,169,230,.05) 0%, rgba(150,120,230,.12) 40%, rgba(20,24,80,.38) 100%); }
+
+/* Collection d'or : 8 packs animes (2026-12) */
+.plume-name-fenrir, .plume-name-mamiwata, .plume-name-anansi, .plume-name-baleine, .plume-name-chouette, .plume-name-griot, .plume-name-machine, .plume-name-courrier, .plume-name-dawn { -webkit-background-clip: text; background-clip: text; color: transparent !important; background-size: 240% 100%; animation: plume-name-moon 5s ease-in-out infinite; font-weight: 800; }
+.plume-name-fenrir { background-image: linear-gradient(100deg, #3D5A80 0%, #6C8EBF 50%, #2B4466 100%); filter: drop-shadow(0 0 3px rgba(159,184,217,.4)); }
+.dark .plume-name-fenrir, .plume-banner-content .plume-name-fenrir { background-image: linear-gradient(100deg, #9FB8D9 0%, #E8F1FF 50%, #B9CCE6 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-fenrir { --mcard-bg: linear-gradient(90deg, rgba(159,184,217,.05) 0%, rgba(110,140,200,.12) 40%, rgba(14,22,48,.40) 100%); }
+.plume-name-mamiwata { background-image: linear-gradient(100deg, #0E8A80 0%, #B8901F 50%, #0B6E66 100%); filter: drop-shadow(0 0 3px rgba(31,181,168,.4)); }
+.dark .plume-name-mamiwata, .plume-banner-content .plume-name-mamiwata { background-image: linear-gradient(100deg, #1FB5A8 0%, #F2C94C 50%, #5FD8CC 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-mamiwata { --mcard-bg: linear-gradient(90deg, rgba(31,181,168,.05) 0%, rgba(31,181,168,.12) 40%, rgba(0,45,48,.40) 100%); }
+.plume-name-anansi { background-image: linear-gradient(100deg, #B86E12 0%, #7E45B0 50%, #9A5A0E 100%); filter: drop-shadow(0 0 3px rgba(232,163,61,.4)); }
+.dark .plume-name-anansi, .plume-banner-content .plume-name-anansi { background-image: linear-gradient(100deg, #E8A33D 0%, #B57BE0 50%, #F0C06A 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-anansi { --mcard-bg: linear-gradient(90deg, rgba(232,163,61,.05) 0%, rgba(181,123,224,.12) 40%, rgba(31,8,37,.40) 100%); }
+.plume-name-baleine { background-image: linear-gradient(100deg, #3E5FC7 0%, #C0569F 50%, #2F4AA6 100%); filter: drop-shadow(0 0 3px rgba(127,167,255,.4)); }
+.dark .plume-name-baleine, .plume-banner-content .plume-name-baleine { background-image: linear-gradient(100deg, #7FA7FF 0%, #F5B8E8 50%, #A9C3FF 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-baleine { --mcard-bg: linear-gradient(90deg, rgba(127,167,255,.05) 0%, rgba(245,184,232,.12) 40%, rgba(18,17,51,.40) 100%); }
+.plume-name-chouette { background-image: linear-gradient(100deg, #4A5D86 0%, #9A7F3A 50%, #3A4A6E 100%); filter: drop-shadow(0 0 3px rgba(232,217,176,.35)); }
+.dark .plume-name-chouette, .plume-banner-content .plume-name-chouette { background-image: linear-gradient(100deg, #8FA3C8 0%, #E8D9B0 50%, #B5C3DD 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-chouette { --mcard-bg: linear-gradient(90deg, rgba(143,163,200,.05) 0%, rgba(143,163,200,.12) 40%, rgba(16,25,43,.40) 100%); }
+.plume-name-griot { background-image: linear-gradient(100deg, #A85A12 0%, #B8860B 50%, #8A4A0E 100%); filter: drop-shadow(0 0 3px rgba(242,201,76,.4)); }
+.dark .plume-name-griot, .plume-banner-content .plume-name-griot { background-image: linear-gradient(100deg, #D9822B 0%, #F2C94C 50%, #F0A85A 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-griot { --mcard-bg: linear-gradient(90deg, rgba(242,201,76,.05) 0%, rgba(217,130,43,.12) 40%, rgba(37,17,6,.40) 100%); }
+.plume-name-machine { background-image: linear-gradient(100deg, #8A6A2A 0%, #1E8C80 50%, #6E5420 100%); filter: drop-shadow(0 0 3px rgba(127,209,199,.4)); }
+.dark .plume-name-machine, .plume-banner-content .plume-name-machine { background-image: linear-gradient(100deg, #C9A45C 0%, #7FD1C7 50%, #E0C080 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-machine { --mcard-bg: linear-gradient(90deg, rgba(127,209,199,.05) 0%, rgba(127,209,199,.12) 40%, rgba(9,30,32,.40) 100%); }
+.plume-name-courrier { background-image: linear-gradient(100deg, #A12A1E 0%, #C46A3A 50%, #7E1F16 100%); filter: drop-shadow(0 0 3px rgba(244,177,131,.4)); }
+.dark .plume-name-courrier, .plume-banner-content .plume-name-courrier { background-image: linear-gradient(100deg, #E05A4A 0%, #F4B183 50%, #F08A70 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-courrier { --mcard-bg: linear-gradient(90deg, rgba(244,177,131,.05) 0%, rgba(192,57,43,.12) 40%, rgba(41,9,17,.40) 100%); }
+/* Premiere aube (pack des testeurs beta) */
+.plume-name-dawn { background-image: linear-gradient(100deg, #C2612A 0%, #B8860B 50%, #A84E6E 100%); filter: drop-shadow(0 0 3px rgba(246,168,107,.4)); }
+.dark .plume-name-dawn, .plume-banner-content .plume-name-dawn { background-image: linear-gradient(100deg, #F6A86B 0%, #FFE7A3 50%, #F6A86B 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-dawn { --mcard-bg: linear-gradient(90deg, rgba(255,210,122,.05) 0%, rgba(232,120,154,.12) 40%, rgba(21,18,51,.40) 100%); }
+@media (prefers-reduced-motion: reduce) { .plume-name-fenrir, .plume-name-mamiwata, .plume-name-anansi, .plume-name-baleine, .plume-name-chouette, .plume-name-griot, .plume-name-machine, .plume-name-courrier, .plume-name-dawn { animation: none; } }
+.plume-mcard-griffon { --mcard-bg: linear-gradient(90deg, rgba(201,162,39,.05) 0%, rgba(247,231,161,.12) 40%, rgba(60,110,190,.32) 100%); }
+/* Nouveaux mouvements des calques : orbite, tourbillon, tete qui se leve, battement d'ailes, eclair */
+.plume-sx-circle { animation-name: plume-sx-circle; animation-timing-function: linear; }
+@keyframes plume-sx-circle { from { transform: rotate(0deg) translateX(calc(var(--sx-amp) * 1%)) rotate(0deg); } to { transform: rotate(360deg) translateX(calc(var(--sx-amp) * 1%)) rotate(-360deg); } }
+.plume-sx-whirl { animation-name: plume-sx-whirl; animation-timing-function: linear; }
+@keyframes plume-sx-whirl { from { transform: rotate(0deg) translateX(calc(var(--sx-amp) * 1%)) rotate(0deg); } to { transform: rotate(360deg) translateX(calc(var(--sx-amp) * 1%)) rotate(360deg); } }
+.plume-sx-peek { animation-name: plume-sx-peek; animation-timing-function: ease-in-out; }
+@keyframes plume-sx-peek { 0%, 52% { transform: rotate(0deg); } 62% { transform: rotate(calc(var(--sx-amp) * 1deg)); } 66% { transform: rotate(calc(var(--sx-amp) * .8deg)); } 70% { transform: rotate(calc(var(--sx-amp) * 1deg)); } 74% { transform: rotate(calc(var(--sx-amp) * .8deg)); } 78% { transform: rotate(calc(var(--sx-amp) * 1deg)); } 92%, 100% { transform: rotate(0deg); } }
+.plume-sx-flap { animation-name: plume-sx-flap; animation-timing-function: ease-in-out; }
+@keyframes plume-sx-flap { 0%, 100% { transform: rotate(0deg); } 35% { transform: rotate(calc(var(--sx-amp) * 1deg)); } 60% { transform: rotate(calc(var(--sx-amp) * -.45deg)); } }
+.plume-sx-flash { opacity: 0; animation-name: plume-sx-flash; animation-timing-function: ease-out; }
+@keyframes plume-sx-flash { 0% { opacity: 0; transform: scale(.3) rotate(0deg); } 5% { opacity: 1; transform: scale(1) rotate(45deg); } 14%, 100% { opacity: 0; transform: scale(.3) rotate(90deg); } }
+@media (prefers-reduced-motion: reduce) { .plume-sx-flash { display: none; } }
+
+/* Glisser une bulle vers la droite pour y repondre : fleche qui apparait a gauche. */
+.plume-swipe-reply { touch-action: pan-y; }
+.plume-swipe-reply[data-swipe]::before {
+  content: ''; position: absolute; top: 50%; inset-inline-start: -40px; width: 30px; height: 30px; margin-top: -15px;
+  border-radius: 9999px; background-color: #EBE4FB; opacity: var(--swipe-p, 0); transform: scale(calc(0.6 + var(--swipe-p, 0) * 0.4));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C3AED' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 17 4 12 9 7'/%3E%3Cpath d='M20 18v-2a4 4 0 0 0-4-4H4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: center; background-size: 18px 18px; pointer-events: none;
+}
+.dark .plume-swipe-reply[data-swipe]::before { background-color: #2A2140; }
+.plume-swipe-reply[data-swipe='ready']::before { background-color: #7C3AED; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 17 4 12 9 7'/%3E%3Cpath d='M20 18v-2a4 4 0 0 0-4-4H4'/%3E%3C/svg%3E"); }

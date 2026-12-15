@@ -143,17 +143,21 @@
     "nextChapterTitled": "Nächstes Kapitel: {{title}}",
     "likedBook": "❤️ Du magst dieses Buch",
     "likeBook": "🤍 Mir gefällt dieses Buch",
+    "likeChapter": "Dieses Kapitel gefällt mir",
+    "likedChapter": "Dir gefällt dieses Kapitel",
     "finished": "Du hast „{{title}}“ beendet!",
     "thanks": "Danke, dass du bis zum Ende gelesen hast. Ein Wort oder ein Herz für {{author}} – das lässt die Fortsetzung entstehen.",
     "theAuthor": "den Autor",
     "liked": "❤️ Gefällt mir",
     "like": "❤️ Hat mir gefallen",
-    "follow": "{{author}} folgen"
+    "follow": "{{author}} folgen",
+    "exitBook": "Buch verlassen"
   },
   "nav": {
     "previous": "Zurück",
     "next": "Weiter",
-    "position": "Kapitel {{n}} / {{total}}"
+    "position": "Kapitel {{n}} / {{total}}",
+    "backToTop": "Nach oben"
   },
   "author": {
     "viewProfile": "Profil ansehen",
@@ -222,7 +226,8 @@
       "parchment": "Altes Pergament",
       "starry": "Sternennacht",
       "washi": "Japanpapier",
-      "merchant": "Schlüssel des Händlers"
+      "merchant": "Schlüssel des Händlers",
+      "dawn": "Erstes Morgenrot"
     },
     "font": "Schrift",
     "layout": "Layout",

@@ -13,6 +13,8 @@ import AuthorPreviewSheet from './AuthorPreviewSheet';
 import { shareStoryNative, storyShareUrl } from '../utils/share';
 import { formatNumber } from '../i18n/format';
 import { labelGenre, labelStatus } from '../i18n/taxonomy';
+import ChapterAnnouncementCard from './announce/ChapterAnnouncementCard';
+import { ChapterAnnouncement, fetchStoryAnnouncements } from '../utils/chapterAnnouncements';
 
 /**
  * FICHE D'ŒUVRE — écran d'entrée d'un récit.
@@ -52,6 +54,13 @@ export default function StoryDetailView({
   const [authorSheetOpen, setAuthorSheetOpen] = useState(false);
 
   const chapters = (story.chapters || []).filter((c) => c.isPublished !== false);
+  // Chapitres annonces par l'auteur (compte a rebours, « Me prevenir »).
+  const [announcements, setAnnouncements] = useState<ChapterAnnouncement[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    fetchStoryAnnouncements(story.id).then((list) => { if (!cancelled) setAnnouncements(list); }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [story.id]);
   const progress = getBookProgress(currentUser.id, story.id);
   // Pas de position locale (nouvel appareil, réinstallation) : on interroge la
   // position SERVEUR pour proposer « Reprendre » plutôt que « Commencer ».
@@ -87,7 +96,8 @@ export default function StoryDetailView({
   const groups = useTomes
     ? [
         ...tomes.map((tome) => ({ key: tome.id, title: tome.title, items: chapters.filter((c) => c.tomeId === tome.id) })),
-        { key: '__none__', title: t('noTome'), items: chapters.filter((c) => !c.tomeId) },
+        // Hors tome, ou tome inconnu de cette copie du récit : jamais de chapitre caché.
+        { key: '__none__', title: t('noTome'), items: chapters.filter((c) => !c.tomeId || !tomes.some((tome) => tome.id === c.tomeId)) },
       ].filter((g) => g.items.length > 0)
     : [{ key: '__all__', title: '', items: chapters }];
 
@@ -166,7 +176,7 @@ export default function StoryDetailView({
             <span className="flex items-center gap-1"><BookOpen className="w-3.5 h-3.5" />{t('chapterCount', { count: formatNumber(chapters.length) })}</span>
             <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{formatMinutes(storyMinutes(story))}</span>
             <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{formatNumber(story.reads || 0)}</span>
-            <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" />{formatNumber(story.likes || 0)}</span>
+            <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" />{formatNumber((story.likes || 0) + (story.chapterLikes || 0))}</span>
             <StoryLanguageNote language={story.language} allowTranslation={story.allowTranslation} />
             <LicenseNotice license={story.license} author={story.authorName} date={story.publishDate} className="mt-1" />
           </div>
@@ -201,6 +211,10 @@ export default function StoryDetailView({
             <button className={pill} onClick={() => setAuthorSheetOpen(true)}><UserIcon className="w-4 h-4 text-[#7C3AED] dark:text-[#B9A2F1]" />{t('author')}</button>
           )}
         </div>
+
+        {announcements.map((a) => (
+          <ChapterAnnouncementCard key={a.chapterId} announcement={a} canRemind={story.authorId !== currentUser.id} onError={(m) => showToast(m, 'error')} />
+        ))}
 
         {/* Liste des chapitres (groupés par tome si besoin) */}
         <section className="rounded-[20px] bg-[#F3EFF9] dark:bg-[#1E1814] p-4">

@@ -15,22 +15,13 @@ import { setShopState, useShop } from '../../utils/shopStore';
 import { setCachedCosmetics } from '../../utils/legendFlair';
 import { SHOP_ITEM_BY_ID, type EquipSlot, type ShopItem } from '../../utils/shopCatalog';
 import { ItemPreview } from '../shop/ShopView';
+import { applyReaderTheme } from '../../utils/readerPrefs';
 
 interface Props {
   userId: string;
-  slot: Extract<EquipSlot, 'frame' | 'nameColor' | 'readerTheme'>;
+  slot: Extract<EquipSlot, 'frame' | 'nameColor' | 'readerTheme' | 'messageCard'>;
   initial: string;
   emptyText: string;
-}
-
-/** Liseuse : le theme choisi est memorise dans les reglages de lecture du compte. */
-function applyReaderTheme(userId: string, itemId: string | null) {
-  const key = `plume_reading_prefs_${userId}`;
-  try {
-    const cur = JSON.parse(localStorage.getItem(key) || '{}') || {};
-    const theme = itemId ? itemId.replace('theme_', '') : 'system';
-    localStorage.setItem(key, JSON.stringify({ ...cur, theme }));
-  } catch { /* stockage indisponible */ }
 }
 
 export default function OwnedCosmetics({ userId, slot, initial, emptyText }: Props) {
@@ -47,7 +38,7 @@ export default function OwnedCosmetics({ userId, slot, initial, emptyText }: Pro
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
       if (shop) setShopState({ ...shop, equipped: d.equipped });
-      if (slot === 'frame' || slot === 'nameColor') setCachedCosmetics(userId, { [slot]: itemId });
+      if (slot === 'frame' || slot === 'nameColor' || slot === 'messageCard') setCachedCosmetics(userId, { [slot]: itemId });
       if (slot === 'readerTheme') applyReaderTheme(userId, itemId);
       showToast(itemId ? t('shop.equipped') : t('shop.unequipped'));
     } catch (e) {

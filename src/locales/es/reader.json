@@ -143,17 +143,21 @@
     "nextChapterTitled": "Capítulo siguiente: {{title}}",
     "likedBook": "❤️ Te gusta este libro",
     "likeBook": "🤍 Me gusta este libro",
+    "likeChapter": "Me gusta este capítulo",
+    "likedChapter": "Te gusta este capítulo",
     "finished": "¡Terminaste «{{title}}»!",
     "thanks": "Gracias por leer hasta el final. Una palabra o un corazón para {{author}}: eso es lo que hace escribir la continuación.",
     "theAuthor": "el autor",
     "liked": "❤️ Te gusta",
     "like": "❤️ Me encantó",
-    "follow": "Seguir a {{author}}"
+    "follow": "Seguir a {{author}}",
+    "exitBook": "Salir del libro"
   },
   "nav": {
     "previous": "Anterior",
     "next": "Siguiente",
-    "position": "Capítulo {{n}} / {{total}}"
+    "position": "Capítulo {{n}} / {{total}}",
+    "backToTop": "Volver arriba"
   },
   "author": {
     "viewProfile": "Ver perfil",
@@ -222,7 +226,8 @@
       "parchment": "Pergamino antiguo",
       "starry": "Noche estrellada",
       "washi": "Papel japonés",
-      "merchant": "Llave del Mercader"
+      "merchant": "Llave del Mercader",
+      "dawn": "Primera alba"
     },
     "font": "Fuente",
     "layout": "Diseño",

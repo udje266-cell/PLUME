@@ -10,7 +10,9 @@
 import type React from 'react';
 import { commentBannerById, IMAGE_BANNERS, NIGHT_BANNERS, NIGHT_BANNER_BOTTOM, NIGHT_BANNER_SKY, LIGHT_FULL_BANNERS, RICH_BANNER_FX, PAPER_BANNERS, PAPER_BANNER_STYLE } from '../../utils/commentBanners';
 import BannerArt from './BannerArt';
+import { SceneSprites } from '../shop/SceneSprites';
 import type { RichBannerFx as RichBannerFxT } from '../../utils/commentBanners';
+import { cosmeticSrc } from '../../utils/cosmeticAsset';
 
 interface Props {
   bannerId?: string | null;
@@ -31,7 +33,7 @@ export default function CommentBannerFrame({ bannerId, className, plainClassName
     return (
       <div
         className={`${outer} relative overflow-hidden isolate border-[1.5px] border-[#C9CDE8]/25 shadow-[0_4px_18px_rgba(10,8,40,0.45)]`}
-        style={{ backgroundColor: NIGHT_BANNER_BOTTOM[banner.id], backgroundImage: NIGHT_BANNER_SKY[banner.id] ? `url(${NIGHT_BANNER_SKY[banner.id]})` : RICH_BANNER_FX[banner.id]?.parts ? 'none' : `url(/cosmetics/banners/${banner.id}.webp)`, backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: 'top center' }}
+        style={{ backgroundColor: NIGHT_BANNER_BOTTOM[banner.id], backgroundImage: NIGHT_BANNER_SKY[banner.id] ? `url(${NIGHT_BANNER_SKY[banner.id]})` : RICH_BANNER_FX[banner.id]?.parts ? 'none' : `url(${cosmeticSrc(`/cosmetics/banners/${banner.id}.webp`)})`, backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: 'top center' }}
       >
         <NightSky id={banner.id} />
         <div aria-hidden className="w-full" style={{ paddingTop: banner.id === 'banner_merchant' ? 'calc(18% - 12px)' : RICH_BANNER_FX[banner.id] ? 'calc(15.5% - 12px)' : 'calc(12% - 12px)' }} />
@@ -63,7 +65,7 @@ export default function CommentBannerFrame({ bannerId, className, plainClassName
     const outer = className.replace(/(^|\s)space-y-\S+/g, ' ');
     return (
       <div className={`${outer} relative overflow-hidden isolate border-[1.5px] border-[#B07A12]/50 bg-gradient-to-b from-[#24142F] to-[#140C1C] shadow-[0_4px_18px_rgba(20,16,13,0.35)]`}>
-        <img src={`/cosmetics/banners/${banner.id}.webp`} alt="" aria-hidden draggable={false} className="absolute top-0 inset-x-0 w-full aspect-[4/1] object-cover -z-10 plume-banner-img" />
+        <img src={cosmeticSrc(`/cosmetics/banners/${banner.id}.webp`)} alt="" aria-hidden draggable={false} className="absolute top-0 inset-x-0 w-full aspect-[4/1] object-cover -z-10 plume-banner-img" />
         <span aria-hidden className="plume-banner-sparkles absolute top-0 inset-x-0 aspect-[4/1] -z-10" />
         <div aria-hidden className="w-full" style={{ paddingTop: 'calc(25% - 22px)' }} />
         <div className={`relative plume-banner-content ${spacing}`}>{children}</div>
@@ -109,7 +111,7 @@ export function PaperHeader({ id }: { id: string }) {
   const st = PAPER_BANNER_STYLE[id];
   return (
     <div aria-hidden className="absolute top-0 inset-x-0 -z-10 pointer-events-none" style={{ aspectRatio: `${1 / st.ratio}` }}>
-      <img src={`/cosmetics/banners/${id}.webp`} alt="" draggable={false} className="absolute inset-0 w-full h-full plume-banner-img plume-ink-write" />
+      <img src={cosmeticSrc(`/cosmetics/banners/${id}.webp`)} alt="" draggable={false} className="absolute inset-0 w-full h-full plume-banner-img plume-ink-write" />
       {st.petals && [0, 1, 2, 3].map((k) => <span key={k} className="plume-paper-petal" style={{ left: `${36 + k * 7}%`, animationDelay: `${-k * 1.6}s` }} />)}
       {st.plane && <img src={`/cosmetics/banners/${id}_plane.webp`} alt="" draggable={false} className="plume-paper-plane absolute plume-banner-img" />}
     </div>
@@ -136,10 +138,11 @@ function CandleLights() {
 function RichFx({ id, fx }: { id: string; fx: RichBannerFxT }) {
   return (
     <div aria-hidden className="absolute inset-x-0 top-0 aspect-[3/1] -z-10 pointer-events-none overflow-hidden">
-      {fx.parts && <img src={`/cosmetics/banners/${id}.webp`} alt="" draggable={false} className="absolute inset-0 w-full h-full plume-banner-img" style={holeMask(fx.parts.map((p) => p.poly))} />}
+      {fx.parts && <img src={cosmeticSrc(`/cosmetics/banners/${id}.webp`)} alt="" draggable={false} className="absolute inset-0 w-full h-full plume-banner-img" style={holeMask(fx.parts.map((p) => p.poly))} />}
       {fx.parts?.map((p, i) => (
-        <img key={p.poly} src={`/cosmetics/banners/${id}.webp`} alt="" draggable={false} className={`absolute inset-0 w-full h-full plume-banner-img plume-rbpart-${p.anim}`} style={{ clipPath: `polygon(${p.poly})`, transformOrigin: p.origin, animationDelay: `${-i * 0.8}s` }} />
+        <img key={p.poly} src={cosmeticSrc(`/cosmetics/banners/${id}.webp`)} alt="" draggable={false} className={`absolute inset-0 w-full h-full plume-banner-img plume-rbpart-${p.anim}`} style={{ clipPath: `polygon(${p.poly})`, transformOrigin: p.origin, animationDelay: `${-i * 0.8}s` }} />
       ))}
+      {fx.sprites && <SceneSprites dir="/cosmetics/banners" sprites={fx.sprites} />}
       {fx.bird && (
         <span className="plume-rb-flight absolute top-0 inset-x-0" style={{ aspectRatio: '6 / 1' }}>
           <img src={`/cosmetics/banners/${id}_bird.webp`} alt="" draggable={false} className="plume-rb-bird absolute inset-0 w-full h-full plume-banner-img" />

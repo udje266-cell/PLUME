@@ -41,5 +41,17 @@
     "hint": "APK para Android — instalación directa",
     "iosLabel": "Instalar PLUME en iPhone",
     "iosHint": "En Safari: toca Compartir y luego «Añadir a pantalla de inicio»."
+  },
+  "confirmDelete": {
+    "comment": "¿Eliminar este comentario?",
+    "message": "¿Eliminar este mensaje para ti?",
+    "messageForAll": "¿Eliminar este mensaje para todos? Nadie podrá volver a leerlo.",
+    "library": "¿Quitar este libro de tu biblioteca?",
+    "download": "¿Eliminar este libro descargado de tu dispositivo?",
+    "voice": "¿Eliminar esta voz de tu dispositivo?",
+    "filter": "¿Eliminar este filtro guardado?",
+    "cover": "¿Quitar la portada?",
+    "note": "¿Eliminar esta nota?",
+    "chapter": "¿Eliminar este capítulo? Esta acción es definitiva."
   }
 }

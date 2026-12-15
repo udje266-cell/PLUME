@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { confirmDialog, promptDialog } from './ui/ConfirmHost';
+import { confirmDialog, promptDialog, confirmDelete } from './ui/ConfirmHost';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Cropper from 'react-easy-crop';
@@ -43,6 +43,7 @@ import { TRANSLATION_LANGUAGES, STORY_LANGUAGE_NAMES, normalizeStoryLanguage, is
 import LicensePicker from './license/LicensePicker';
 import { DEFAULT_STORY_LICENSE, normalizeStoryLicense, type StoryLicense } from '../utils/storyLicense';
 import TranslationConsentSwitch from './translation/TranslationConsentSwitch';
+import AnonymousSwitch from './AnonymousSwitch';
 import { uploadImageToCloudinary } from '../utils/uploadImage';
 import { generateCoverDataUri } from '../utils/coverImage';
 import { useAndroidBack } from '../utils/backButton';
@@ -184,6 +185,8 @@ export default function WriteView({
   const [format, setFormat] = useState(FORMATS[0]);
   const [language, setLanguage] = useState<string>('fr');
   const [allowTranslation, setAllowTranslation] = useState(true);
+  // Publication anonyme : nom et photo de l'auteur caches aux autres membres.
+  const [isAnonymous, setIsAnonymous] = useState(false);
   // Droits d'auteur : « Tous droits réservés » présélectionné.
   const [license, setLicense] = useState<StoryLicense>(DEFAULT_STORY_LICENSE);
   const [tagsInput, setTagsInput] = useState('');
@@ -301,6 +304,7 @@ export default function WriteView({
     setFormat(FORMATS[0]);
     setLanguage('fr');
     setAllowTranslation(true);
+    setIsAnonymous(false);
     setTagsInput('');
     setAgeRating('all');
     setStoryStructure('chapters');
@@ -324,6 +328,7 @@ export default function WriteView({
     setFormat(story.format || FORMATS[0]);
     setLanguage(normalizeStoryLanguage(story.language));
     setAllowTranslation(story.allowTranslation !== false);
+    setIsAnonymous(story.isAnonymous === true);
     setLicense(normalizeStoryLicense(story.license));
     setTagsInput(story.tags.join(', '));
     setAgeRating(story.ageRating || 'all');
@@ -403,7 +408,8 @@ export default function WriteView({
     }
   };
 
-  const handleRemoveCover = () => {
+  const handleRemoveCover = async () => {
+    if (!(await confirmDelete(t('common:confirmDelete.cover')))) return;
     setCoverImage('');
   };
 
@@ -435,6 +441,7 @@ export default function WriteView({
         format,
         language,
         allowTranslation,
+        isAnonymous,
         license,
         tags: tagsArray,
         ageRating,
@@ -465,6 +472,7 @@ export default function WriteView({
         format,
         language,
         allowTranslation,
+        isAnonymous,
         license,
         likes: 0,
         favoritesCount: 0,
@@ -508,6 +516,7 @@ export default function WriteView({
       setFormat(FORMATS[0]);
       setLanguage('fr');
     setAllowTranslation(true);
+    setIsAnonymous(false);
       setTagsInput('');
       setAgeRating('all');
       setStoryStructure('chapters');
@@ -552,7 +561,7 @@ export default function WriteView({
   // Calculating Author Aggregated metrics
   const totalViews = userStories.reduce((acc, current) => acc + current.views, 0);
   const totalReads = userStories.reduce((acc, current) => acc + current.reads, 0);
-  const totalLikes = userStories.reduce((acc, current) => acc + current.likes, 0);
+  const totalLikes = userStories.reduce((acc, current) => acc + (current.likes || 0) + (current.chapterLikes || 0), 0);
   // Chiffres FIABLES calcules par le serveur (auteur exclu) : lecteurs uniques
   // et part des lecteurs qui vont jusqu'au bout (null : pas assez de lecteurs).
   const uniqueReaders = authorStats ? authorStats.reduce((acc, st) => acc + (st.readers || 0), 0) : null;
@@ -592,7 +601,7 @@ export default function WriteView({
       {scheduleTarget && (
         <ScheduleChapterModal
           onClose={() => setScheduleTarget(null)}
-          onConfirm={(iso) => { onUpdateChapter(scheduleTarget.storyId, scheduleTarget.chapterId, { scheduledAt: iso }); setScheduleTarget(null); }}
+          onConfirm={(iso, announcement) => { onUpdateChapter(scheduleTarget.storyId, scheduleTarget.chapterId, { scheduledAt: iso, ...announcement }); setScheduleTarget(null); }}
         />
       )}
       {coverImageSrc && (
@@ -949,6 +958,7 @@ export default function WriteView({
 
             <p className="-mt-2 text-[11px] text-[#6B5A48] dark:text-[#B8A992]">{t('form.languageHint')}</p>
             <TranslationConsentSwitch checked={allowTranslation} onChange={setAllowTranslation} />
+            <AnonymousSwitch checked={isAnonymous} onChange={setIsAnonymous} />
             <LicensePicker value={license} onChange={setLicense} />
 
             {/* MODE D'ORGANISATION : chapitres (simple) ou tomes (volumes). */}
@@ -1260,6 +1270,7 @@ export default function WriteView({
                               : t('chapterStatus.ready'))
                             : chapter.scheduledAt && Date.parse(chapter.scheduledAt) > Date.now()
                               ? t('chapterStatus.scheduledFor', { date: new Date(chapter.scheduledAt).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) })
+                                + (chapter.announced ? ` · ${t('chapterStatus.announcedBadge')}` : '')
                               : t('chapterStatus.draft')}
                         </p>
                       </div>

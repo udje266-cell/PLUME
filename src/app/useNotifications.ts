@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AppNotification, type User } from '../types';
+import { mutateServer } from './serverSync';
 
 export interface UseNotificationsDeps {
   currentUser: User | null;
@@ -67,11 +68,9 @@ export function useNotifications({ currentUser, isAuthenticated, authHeaders }: 
         .filter((n) => n.targetUserId === currentUser.id && !n.read && matchesType(n.type))
         .map((n) => n.id);
       if (ids && ids.length === 0) return;
-      fetch(`/api/notifications/${currentUser.id}/read-all`, {
-        method: 'PUT',
-        headers: authHeaders(ids ? { 'Content-Type': 'application/json' } : {}),
-        body: ids ? JSON.stringify({ ids }) : undefined,
-      }).catch(() => {});
+      // mutateServer rejoue la requete si le reseau ou le serveur flanche
+      // (sinon le badge revenait au prochain rechargement).
+      mutateServer('PUT', `/api/notifications/${currentUser.id}/read-all`, ids ? { ids } : undefined);
     }
   };
 

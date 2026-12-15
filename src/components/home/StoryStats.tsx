@@ -14,7 +14,8 @@ type Props = { story: Story; className?: string };
 export function StoryStats({ story, className = '' }: Props) {
   const { t } = useTranslation('home');
   const reads = story.reads || 0;
-  const likes = story.likes || 0;
+  // Total des « j'aime » : livre + chapitres (meme chiffre que la fiche).
+  const likes = (story.likes || 0) + (story.chapterLikes || 0);
   return (
     <span className={`flex items-center gap-2 ${className}`}>
       <span className="flex items-center gap-0.5" aria-label={t('book.reads', { formatted: formatStat(reads) })}>

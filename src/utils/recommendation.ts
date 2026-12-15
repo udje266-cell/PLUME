@@ -96,6 +96,13 @@ export interface RecommendationOptions {
   random?: () => number;
   /** Limite du nombre de résultats renvoyés. Défaut: tous les éligibles. */
   limit?: number;
+  /**
+   * « Sélection pour toi » recentrée : ne garde que les récits qui touchent les
+   * goûts du lecteur (genre ou tag déjà aimé, auteur suivi, aimé par son réseau
+   * ou par des lecteurs proches) et coupe l'exploration au hasard. Sans aucun
+   * signal de goût (compte neuf), le classement habituel s'applique.
+   */
+  tasteOnly?: boolean;
 }
 
 /** Raison d'une recommandation (code neutre, traduit à l'affichage). */
@@ -167,9 +174,32 @@ export function qualityScore(story: Story, globalMean: number, smoothing: number
  * ce qui fait tourner le contenu diffusé. Valeur brute (non bornée).
  */
 export function hotScore(story: Story, now: number, gravity: number): number {
-  const engagement = (story.reads || 0) + 3 * (story.likes || 0) + 5 * (story.favoritesCount || 0);
+  const engagement = (story.reads || 0) + 3 * ((story.likes || 0) + (story.chapterLikes || 0)) + 5 * (story.favoritesCount || 0);
   const ageHours = Math.max(0, (now - new Date(story.publishDate).getTime()) / HOUR_MS);
   return engagement / Math.pow(ageHours + 2, gravity);
+}
+
+/**
+ * Classement « Tendances » partagé par l'accueil et l'Explorer.
+ * D'abord la tendance réelle calculée par le serveur (activité des 7 derniers
+ * jours). Pour les récits hors tendance, ou si le serveur ne l'a pas encore
+ * calculée, repli sur la popularité adoucie par l'âge (demi-vie de 30 jours),
+ * qui ne propulse pas un récit tout neuf avec 3 lectures.
+ */
+export function fallbackTrendScore(story: Story, now: number): number {
+  const ageDays = Math.max(0, (now - new Date(story.publishDate).getTime()) / (24 * HOUR_MS)) || 0;
+  // J'aime de recit ET de chapitre : les deux comptent autant.
+  const engagement = (story.reads || 0) + 3 * ((story.likes || 0) + (story.chapterLikes || 0)) + 5 * (story.favoritesCount || 0);
+  return engagement / (1 + ageDays / 30);
+}
+
+export function sortByTrend<T extends Story>(stories: T[], now: number = Date.now()): T[] {
+  return stories.slice().sort((a, b) => {
+    const ta = a.trendScore || 0;
+    const tb = b.trendScore || 0;
+    if (ta !== tb) return tb - ta;
+    return fallbackTrendScore(b, now) - fallbackTrendScore(a, now);
+  });
 }
 
 /**
@@ -354,7 +384,7 @@ export function recommendStories(
     .map(audienceOf);
 
   // 1) Composantes brutes.
-  const raw: RawComponents[] = eligible.map((story) => {
+  const allRaw: RawComponents[] = eligible.map((story) => {
     const social = socialRaw(user, story);
     const daysSince = Math.max(0, (now - new Date(story.publishDate).getTime()) / DAY_MS);
     return {
@@ -370,6 +400,14 @@ export function recommendStories(
       networkProof: social.value - (social.followsAuthor ? 4 : 0) > 0,
     };
   });
+
+  const hasTaste = taste.genres.size > 0 || taste.tagWeights.size > 0
+    || (user.following || []).length > 0 || likedAudiences.length > 0;
+  const focused = !!options.tasteOnly && hasTaste;
+  const raw = focused
+    ? allRaw.filter((r) => r.affinity > 0 || r.social > 0 || r.collaborative > 0)
+    : allRaw;
+  if (raw.length === 0) return [];
 
   // 2) Maxima pour normaliser chaque composante sur 0..1.
   const max = {
@@ -417,7 +455,7 @@ export function recommendStories(
   //    du même auteur) et injection d'exploration (nouveautés sous-exposées).
   scored.sort((a, b) => b.score - a.score);
   const diversified = enforceAuthorDiversity(scored);
-  const withExploration = injectExploration(diversified, explorationRatio, random);
+  const withExploration = focused ? diversified : injectExploration(diversified, explorationRatio, random);
 
   return typeof options.limit === 'number'
     ? withExploration.slice(0, options.limit)
@@ -486,4 +524,18 @@ function injectExploration(
     result.splice(pos, 0, pick);
   });
   return [...result, ...remaining];
+}
+
+/**
+ * Date de la derniere sortie d'un recit (ms) : sa publication ou, si plus
+ * recent, son dernier chapitre publie. Sert a la rangee « Dernieres sorties ».
+ */
+export function latestReleaseTime(story: Story): number {
+  let best = new Date(story.publishDate).getTime() || 0;
+  for (const ch of story.chapters || []) {
+    if (!ch.isPublished) continue;
+    const at = new Date(ch.publishedAt || ch.publishDate).getTime();
+    if (Number.isFinite(at) && at > best) best = at;
+  }
+  return best;
 }

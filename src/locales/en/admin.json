@@ -174,5 +174,26 @@
       "upload": "File uploads",
       "email": "Code e-mails"
     }
+  },
+  "dawnPack": {
+    "title": "First Dawn pack",
+    "hint": "Give the pack to beta testers. They get a message from PLUME telling them where to find it.",
+    "search": "Search for an account",
+    "you": "you",
+    "offer": "Give",
+    "has": "Already has it",
+    "confirmTitle": "Confirm",
+    "confirm": "Give the First Dawn pack to {{name}}?",
+    "confirmHint": "The pack is added to their account and PLUME sends them a message.",
+    "confirmYes": "Yes, give it",
+    "cancel": "Cancel",
+    "sent": "Pack given to {{name}}, message sent.",
+    "sentNoMessage": "Pack given to {{name}}, but the message didn't go out.",
+    "already": "{{name}} already has the pack.",
+    "failed": "The pack couldn't be given.",
+    "recipients": "Received the pack",
+    "error": "Couldn't load the list.",
+    "loading": "Loading…",
+    "empty": "No one has received the pack yet."
   }
 }

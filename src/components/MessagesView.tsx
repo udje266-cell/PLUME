@@ -3,6 +3,7 @@ import ConversationMenu from './ConversationMenu';
 import { CHAT_DOCUMENT_TYPES, CHAT_FILE_LIMIT, encodeChatShare, type ChatShare } from '../utils/chatContent';
 import { conversationsNeedingOlderPreview } from '../utils/inbox';
 import { useTranslation } from 'react-i18next';
+import { isPlumeSystemUser } from '../utils/systemAccount';
 import { formatNumber } from '../i18n/format';
 /**
  * @license
@@ -362,9 +363,14 @@ export default function MessagesView({
   const requestQuotaBlocked = iAmRequester && reqStatus === 'PENDING' && activeConv?.requestMessagesLeft === 0;
   const requestRejectedForMe = iAmRequester && reqStatus === 'REJECTED';
 
+  // Messages de PLUME (compte systeme) : lecture seule.
+  const systemConversation = !activeGroupId && isPlumeSystemUser(interlocutor?.id);
+
   const composerLocked = (!!activeGroupId && !canPostInGroup) || iBlockedInterlocutor || blockedByPartner
-    || requestQuotaBlocked || requestRejectedForMe;
-  const composerLockReason = iBlockedInterlocutor
+    || requestQuotaBlocked || requestRejectedForMe || systemConversation;
+  const composerLockReason = systemConversation
+    ? t('locked.system')
+    : iBlockedInterlocutor
     ? t('locked.blocked')
     : blockedByPartner
       ? t('locked.cannotSend')
@@ -650,7 +656,7 @@ export default function MessagesView({
                 </button>
               </div>
             )}
-            <ThreadMessageList activeGroupId={activeGroupId} activeGroupMessages={activeGroupMessages} deletedForMe={deletedForMe} currentUser={currentUser} startLongPress={startLongPress} cancelLongPress={cancelLongPress} setActionMsg={setActionMsg} stories={stories} openStory={openStory} groupRenderOpts={groupRenderOpts} groupReadByAll={groupReadByAll} reactGroupMsg={reactGroupMsg} threadMessages={threadMessages} interlocutor={interlocutor} customStickers={customStickers} setCustomStickers={setCustomStickers} onSyncStickers={onSyncStickers} reactionBusy={reactionBusy} reactDirectMessage={reactDirectMessage} />
+            <ThreadMessageList activeGroupId={activeGroupId} activeGroupMessages={activeGroupMessages} deletedForMe={deletedForMe} currentUser={currentUser} startLongPress={startLongPress} cancelLongPress={cancelLongPress} setActionMsg={setActionMsg} stories={stories} openStory={openStory} groupRenderOpts={groupRenderOpts} groupReadByAll={groupReadByAll} reactGroupMsg={reactGroupMsg} threadMessages={threadMessages} interlocutor={interlocutor} customStickers={customStickers} setCustomStickers={setCustomStickers} onSyncStickers={onSyncStickers} reactionBusy={reactionBusy} reactDirectMessage={reactDirectMessage} startReply={startReply} />
               <ThreadActivityIndicator partnerRecording={partnerRecording} groupRecordingName={groupRecordingName} activeGroupId={activeGroupId} interlocutor={interlocutor} partnerTyping={partnerTyping} groupTyping={groupTyping} />
               <div ref={messagesEndRef} />
             </div>
