@@ -28,6 +28,7 @@ import sys
 import tempfile
 import time
 import traceback
+import urllib.request
 import wave
 
 VOICES = {
@@ -35,10 +36,12 @@ VOICES = {
     "ryan": ("qwen", "Ryan"),
     "aiden": ("qwen", "Aiden"),
     "serena": ("qwen", "Serena"),
-    # Voix feminine par defaut de Chatterbox (conditionnement integre au modele,
-    # synthetique : aucune reference d'une personne reelle).
+    # Clara : Chatterbox imite la voix « Rani », une voix synthetique creee pour
+    # PLUME dans ElevenLabs (aucune reference d'une personne reelle). Extrait de
+    # reference sur Cloudinary ; sans lui, voix par defaut de Chatterbox.
     "chatterbox_f": ("chatterbox", None),
 }
+CLARA_REF_PUBLIC_ID = "plume/voice-refs/rani"
 LANG_NAMES = {"fr": "French", "en": "English"}
 QWEN_MODEL = "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice"
 PARAGRAPH_GAP_SEC = 0.45
@@ -86,8 +89,12 @@ def run_worker(engine: str, device: str) -> None:
         from chatterbox.mtl_tts import ChatterboxMultilingualTTS
         model = ChatterboxMultilingualTTS.from_pretrained(device=device)
 
+        ref = os.environ.get("PLUME_CHATTERBOX_REF") or None
+        if ref and not os.path.exists(ref):
+            ref = None
+
         def synth(text, lang, _speaker):
-            wav = model.generate(text, language_id=lang, audio_prompt_path=None, exaggeration=0.4, cfg_weight=0.5)
+            wav = model.generate(text, language_id=lang, audio_prompt_path=ref, exaggeration=0.4, cfg_weight=0.5)
             return wav.squeeze(0).cpu().numpy(), model.sr
 
     out.write(json.dumps({"ready": True}) + "\n")
@@ -232,6 +239,25 @@ def make_venv(path: str, reqs: list[str], extra_index: str | None = None) -> str
         cmd += ["--extra-index-url", extra_index]
     subprocess.check_call(cmd)
     return py
+
+
+def fetch_clara_ref(s: dict, workdir: str) -> str | None:
+    """Telecharge l'extrait de reference de Clara et le convertit en WAV mono."""
+    cloud = s.get("CLOUDINARY_CLOUD_NAME")
+    if not cloud:
+        return None
+    url = f"https://res.cloudinary.com/{cloud}/video/upload/{CLARA_REF_PUBLIC_ID}.mp3"
+    mp3 = os.path.join(workdir, "clara_ref.mp3")
+    wav = os.path.join(workdir, "clara_ref.wav")
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r, open(mp3, "wb") as f:
+            f.write(r.read())
+        subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3, "-ac", "1", "-ar", "24000", wav])
+        log("extrait de reference de Clara pret")
+        return wav
+    except Exception as e:  # noqa: BLE001 - repli sur la voix par defaut
+        log(f"extrait de reference de Clara indisponible ({type(e).__name__}), voix par defaut")
+        return None
 
 
 def venv_base() -> str:
@@ -418,6 +444,11 @@ def main() -> int:
         if not voices:
             log("aucun moteur installe")
             return 1
+
+    if "chatterbox" in {VOICES[v][0] for v in voices} and not os.environ.get("PLUME_CHATTERBOX_REF"):
+        ref = fetch_clara_ref(s, default_workdir())
+        if ref:
+            os.environ["PLUME_CHATTERBOX_REF"] = ref
 
     workers: dict[str, Worker] = {}
     done = failed = 0
