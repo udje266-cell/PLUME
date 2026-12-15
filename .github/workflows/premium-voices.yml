@@ -4,11 +4,12 @@
 # Variable GitHub optionnelle : KAGGLE_USERNAME (sinon « urieldj »).
 name: Voix premium (Kaggle)
 
-# Le lot tourne desormais a la main sur Google Colab (colab/plume_premium_voices.ipynb).
-# Cron desactive pour ne pas consommer de quota ; lancement manuel toujours possible.
+# Lancement automatique chaque nuit a 02:17 (heure d'Abidjan = UTC) : les
+# chapitres publies dans la journee ont leurs voix le lendemain. Le lancement
+# manuel reste possible.
 on:
-  # schedule:
-  #   - cron: '17 2 * * *'
+  schedule:
+    - cron: '17 2 * * *'
   workflow_dispatch:
 
 permissions:
