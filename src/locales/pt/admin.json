@@ -159,5 +159,26 @@
     "closed": "closed",
     "close": "Close",
     "auditHint": "Read-only log: it never contains message content."
+  },
+  "dawnPack": {
+    "title": "Pack Primeira aurora",
+    "hint": "Dê o pack aos testadores beta. A pessoa recebe uma mensagem do PLUME dizendo onde encontrá-lo.",
+    "search": "Buscar uma conta",
+    "you": "você",
+    "offer": "Dar",
+    "has": "Já recebeu",
+    "confirmTitle": "Confirmar",
+    "confirm": "Dar o pack Primeira aurora para {{name}}?",
+    "confirmHint": "O pack é adicionado à conta e o PLUME envia uma mensagem.",
+    "confirmYes": "Sim, dar",
+    "cancel": "Cancelar",
+    "sent": "Pack dado a {{name}}, mensagem enviada.",
+    "sentNoMessage": "Pack dado a {{name}}, mas a mensagem não foi enviada.",
+    "already": "{{name}} já tem o pack.",
+    "failed": "Não foi possível dar o pack.",
+    "recipients": "Receberam o pack",
+    "error": "Não foi possível carregar a lista.",
+    "loading": "Carregando…",
+    "empty": "Ninguém recebeu o pack ainda."
   }
 }

@@ -2,7 +2,7 @@
 // Inspiré des liseuses web modernes : 8 thèmes, 13 polices dont une police
 // adaptée à la dyslexie, réglages fins de mise en page et défilement auto.
 
-export type ReaderThemeKey = 'system' | 'light' | 'oled' | 'sepia' | 'green' | 'rose' | 'slate' | 'graphite' | 'parchment' | 'starry' | 'washi' | 'merchant';
+export type ReaderThemeKey = 'system' | 'light' | 'oled' | 'sepia' | 'green' | 'rose' | 'slate' | 'graphite' | 'parchment' | 'starry' | 'washi' | 'merchant' | 'dawn';
 
 export interface ReaderTheme {
   key: ReaderThemeKey;
@@ -16,6 +16,10 @@ export interface ReaderTheme {
   dark: boolean;
   /** Motif de fond (repete) pose sur la couleur de page. */
   bgImage?: string;
+  /** Degrade de fond (remplace la couleur unie). */
+  gradient?: string;
+  /** Ciel anime derriere le texte, qui suit la progression du chapitre. */
+  sky?: 'dawn';
 }
 
 export const READER_THEMES: Record<Exclude<ReaderThemeKey, 'system'>, ReaderTheme> = {
@@ -31,6 +35,9 @@ export const READER_THEMES: Record<Exclude<ReaderThemeKey, 'system'>, ReaderThem
   starry:    { key: 'starry',    label: 'Nuit étoilée',     bg: '#141033', fg: '#E9E3FF', muted: '#A79FD6', line: '#272055', surface: '#1C1745', accent: '#B9A2F1', dark: true },
   // Offert a la decouverte de la boutique (jamais vendu).
   merchant:  { key: 'merchant',  label: 'Clé du Marchand',  bg: '#1B042F', fg: '#EFE6FF', muted: '#B6A3D9', line: '#2E1450', surface: '#250A3E', accent: '#E8B23A', dark: true, bgImage: '/cosmetics/themes/theme_merchant.webp' },
+  // Pack Premiere aube (offert aux testeurs beta, jamais vendu) : la nuit
+  // s'eclaircit a mesure qu'on avance dans le chapitre.
+  dawn:      { key: 'dawn',      label: 'Première aube',    bg: '#1A1530', fg: '#F2E6D8', muted: '#B5A6C4', line: '#2E2750', surface: '#241D40', accent: '#E9B65A', dark: true, gradient: 'linear-gradient(180deg, #110E25 0%, #18132F 55%, #1C1634 100%)', sky: 'dawn' },
   washi:     { key: 'washi',     label: 'Papier japonais',  bg: '#FBF7F0', fg: '#2A1D1A', muted: '#7C6A62', line: '#EADFD2', surface: '#F4ECE0', accent: '#C0392B', dark: false },
 };
 
@@ -40,9 +47,10 @@ export const PREMIUM_READER_THEMES: Partial<Record<ReaderThemeKey, string>> = {
   starry: 'theme_starry',
   washi: 'theme_washi',
   merchant: 'theme_merchant',
+  dawn: 'theme_dawn',
 };
 
-export const THEME_ORDER: ReaderThemeKey[] = ['system', 'light', 'oled', 'sepia', 'green', 'rose', 'slate', 'graphite', 'parchment', 'starry', 'washi', 'merchant'];
+export const THEME_ORDER: ReaderThemeKey[] = ['system', 'light', 'oled', 'sepia', 'green', 'rose', 'slate', 'graphite', 'parchment', 'starry', 'washi', 'merchant', 'dawn'];
 
 export function resolveTheme(key: ReaderThemeKey): ReaderTheme {
   if (key !== 'system') return READER_THEMES[key];
@@ -138,6 +146,7 @@ export function sanitizeReaderPrefs(raw: any, fallback: ReaderPrefs = DEFAULT_RE
 
 /** Fond de page CSS d'un theme (couleur + motif repete eventuel). */
 export function themeBackground(th: ReaderTheme): string {
+  if (th.gradient) return th.gradient;
   return th.bgImage ? `${th.bg} url(${th.bgImage}) repeat center / 256px` : th.bg;
 }
 

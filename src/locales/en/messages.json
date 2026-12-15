@@ -106,7 +106,8 @@
     "cannotSend": "You can't send messages in this conversation.",
     "declined": "Your message request was declined. You can no longer write to this person.",
     "quota": "Limit reached. Wait for them to accept your request to keep writing.",
-    "announce": "Announcement mode: only admins can post in this club."
+    "announce": "Announcement mode: only admins can post in this club.",
+    "system": "Messages from PLUME can't be replied to."
   },
   "attach": {
     "sizeLimit": "Choose a file between 1 byte and 10 MB.",

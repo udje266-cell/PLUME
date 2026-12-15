@@ -377,7 +377,13 @@
       "card_phoenix": "Phénix",
       "card_celestial": "Voûte céleste",
       "card_rosace": "Lumière de vitrail",
-      "card_crown": "Couronne d'or"
+      "card_crown": "Couronne d'or",
+      "pack_dawn": "Pack Première aube",
+      "frame_dawn": "Cadre Première aube",
+      "banner_dawn": "Bannière Première aube",
+      "name_dawn": "Pseudo Première aube",
+      "theme_dawn": "Liseuse Première aube",
+      "card_dawn": "Carte Première aube"
     },
     "secret": {
       "w1": "Encore un geste…",

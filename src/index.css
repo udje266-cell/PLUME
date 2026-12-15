@@ -820,7 +820,7 @@ html, body { touch-action: manipulation; }
 .plume-mcard-kitsune { --mcard-bg: linear-gradient(90deg, rgba(90,169,230,.05) 0%, rgba(150,120,230,.12) 40%, rgba(20,24,80,.38) 100%); }
 
 /* Collection d'or : 8 packs animes (2026-12) */
-.plume-name-fenrir, .plume-name-mamiwata, .plume-name-anansi, .plume-name-baleine, .plume-name-chouette, .plume-name-griot, .plume-name-machine, .plume-name-courrier { -webkit-background-clip: text; background-clip: text; color: transparent !important; background-size: 240% 100%; animation: plume-name-moon 5s ease-in-out infinite; font-weight: 800; }
+.plume-name-fenrir, .plume-name-mamiwata, .plume-name-anansi, .plume-name-baleine, .plume-name-chouette, .plume-name-griot, .plume-name-machine, .plume-name-courrier, .plume-name-dawn { -webkit-background-clip: text; background-clip: text; color: transparent !important; background-size: 240% 100%; animation: plume-name-moon 5s ease-in-out infinite; font-weight: 800; }
 .plume-name-fenrir { background-image: linear-gradient(100deg, #3D5A80 0%, #6C8EBF 50%, #2B4466 100%); filter: drop-shadow(0 0 3px rgba(159,184,217,.4)); }
 .dark .plume-name-fenrir, .plume-banner-content .plume-name-fenrir { background-image: linear-gradient(100deg, #9FB8D9 0%, #E8F1FF 50%, #B9CCE6 100%) !important; color: transparent !important; text-shadow: none; }
 .plume-mcard-fenrir { --mcard-bg: linear-gradient(90deg, rgba(159,184,217,.05) 0%, rgba(110,140,200,.12) 40%, rgba(14,22,48,.40) 100%); }
@@ -845,7 +845,11 @@ html, body { touch-action: manipulation; }
 .plume-name-courrier { background-image: linear-gradient(100deg, #A12A1E 0%, #C46A3A 50%, #7E1F16 100%); filter: drop-shadow(0 0 3px rgba(244,177,131,.4)); }
 .dark .plume-name-courrier, .plume-banner-content .plume-name-courrier { background-image: linear-gradient(100deg, #E05A4A 0%, #F4B183 50%, #F08A70 100%) !important; color: transparent !important; text-shadow: none; }
 .plume-mcard-courrier { --mcard-bg: linear-gradient(90deg, rgba(244,177,131,.05) 0%, rgba(192,57,43,.12) 40%, rgba(41,9,17,.40) 100%); }
-@media (prefers-reduced-motion: reduce) { .plume-name-fenrir, .plume-name-mamiwata, .plume-name-anansi, .plume-name-baleine, .plume-name-chouette, .plume-name-griot, .plume-name-machine, .plume-name-courrier { animation: none; } }
+/* Premiere aube (pack des testeurs beta) */
+.plume-name-dawn { background-image: linear-gradient(100deg, #C2612A 0%, #B8860B 50%, #A84E6E 100%); filter: drop-shadow(0 0 3px rgba(246,168,107,.4)); }
+.dark .plume-name-dawn, .plume-banner-content .plume-name-dawn { background-image: linear-gradient(100deg, #F6A86B 0%, #FFE7A3 50%, #F6A86B 100%) !important; color: transparent !important; text-shadow: none; }
+.plume-mcard-dawn { --mcard-bg: linear-gradient(90deg, rgba(255,210,122,.05) 0%, rgba(232,120,154,.12) 40%, rgba(21,18,51,.40) 100%); }
+@media (prefers-reduced-motion: reduce) { .plume-name-fenrir, .plume-name-mamiwata, .plume-name-anansi, .plume-name-baleine, .plume-name-chouette, .plume-name-griot, .plume-name-machine, .plume-name-courrier, .plume-name-dawn { animation: none; } }
 .plume-mcard-griffon { --mcard-bg: linear-gradient(90deg, rgba(201,162,39,.05) 0%, rgba(247,231,161,.12) 40%, rgba(60,110,190,.32) 100%); }
 /* Nouveaux mouvements des calques : orbite, tourbillon, tete qui se leve, battement d'ailes, eclair */
 .plume-sx-circle { animation-name: plume-sx-circle; animation-timing-function: linear; }

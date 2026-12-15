@@ -182,6 +182,7 @@ export const MESSAGE_CARD_FX: Record<string, CardFx> = {
   card_griot: { origin: [85, 50] },
   card_machine: { origin: [82, 45] },
   card_courrier: { origin: [80, 45] },
+  card_dawn: { origin: [84, 45] },
   card_kitsune: {
     origin: [80, 50],
     glow: { at: [76, 24], size: 22, color: 'rgba(110,180,255,.45)' },

@@ -33,6 +33,9 @@ export interface ShopItem {
 /** Pack offert a la premiere decouverte de la boutique. */
 export const MERCHANT_PACK = ['frame_merchant', 'banner_merchant', 'name_merchant', 'theme_merchant', 'card_merchant'];
 
+/** Pack Premiere aube : offert par l'administrateur aux testeurs beta, jamais en vente. */
+export const DAWN_PACK = ['frame_dawn', 'banner_dawn', 'name_dawn', 'theme_dawn', 'card_dawn'];
+
 export const SHOP_ITEMS: ShopItem[] = [
   // Pack du Marchand (offert, jamais en vente)
   { id: 'frame_merchant', category: 'frame', price: 0, granted: true },
@@ -40,6 +43,12 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'name_merchant', category: 'nameColor', price: 0, granted: true },
   { id: 'theme_merchant', category: 'readerTheme', price: 0, granted: true },
   { id: 'card_merchant', category: 'messageCard', price: 0, granted: true },
+  // Pack Premiere aube (offert aux testeurs beta, jamais en vente)
+  { id: 'frame_dawn', category: 'frame', price: 0, granted: true },
+  { id: 'banner_dawn', category: 'banner', price: 0, granted: true },
+  { id: 'name_dawn', category: 'nameColor', price: 0, granted: true },
+  { id: 'theme_dawn', category: 'readerTheme', price: 0, granted: true },
+  { id: 'card_dawn', category: 'messageCard', price: 0, granted: true },
   // Collection d'or : Fenrir
   { id: 'frame_fenrir', category: 'frame', price: 6750, exclusive: true },
   { id: 'banner_fenrir', category: 'banner', price: 4500, exclusive: true },

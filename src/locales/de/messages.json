@@ -106,7 +106,8 @@
     "cannotSend": "Du kannst in dieser Unterhaltung keine Nachrichten senden.",
     "declined": "Deine Nachrichtenanfrage wurde abgelehnt. Du kannst dieser Person nicht mehr schreiben.",
     "quota": "Limit erreicht. Warte, bis die Person deine Anfrage annimmt, um weiterzuschreiben.",
-    "announce": "Ankündigungsmodus: Nur Admins können in diesem Club schreiben."
+    "announce": "Ankündigungsmodus: Nur Admins können in diesem Club schreiben.",
+    "system": "Auf Nachrichten von PLUME kann man nicht antworten."
   },
   "attach": {
     "sizeLimit": "Wähle eine Datei zwischen 1 Byte und 10 MB.",

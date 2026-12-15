@@ -159,8 +159,8 @@ export default function ReaderSettingsSheet(p: Props) {
                 // Theme de la boutique : utilisable seulement s'il est achete.
                 const premiumItem = PREMIUM_READER_THEMES[k];
                 const locked = !!premiumItem && !(shop?.owned || []).includes(premiumItem);
-                // Le theme du Marchand reste invisible tant qu'il n'est pas obtenu.
-                if (k === 'merchant' && locked) return null;
+                // Les themes offerts (Marchand, Premiere aube) restent invisibles tant qu'ils ne sont pas obtenus.
+                if ((k === 'merchant' || k === 'dawn') && locked) return null;
                 return (
                   <button key={k} type="button" disabled={locked} title={locked ? t('settings.themeInShop') : undefined} onClick={() => p.setPrefs({ theme: k })} className={`flex flex-col items-center gap-1.5 ${locked ? 'opacity-50' : ''}`}>
                     <span className="relative w-full aspect-[4/3] rounded-[16px] transition flex items-end justify-between px-2.5 pb-2" style={{ background: themeBackground(th), color: th.fg, border: `1px solid ${on ? T.accent : th.line}`, boxShadow: on ? `0 0 0 2px ${T.accent}` : 'none' }}>

@@ -159,5 +159,26 @@
     "closed": "closed",
     "close": "Close",
     "auditHint": "Read-only log: it never contains message content."
+  },
+  "dawnPack": {
+    "title": "حزمة الفجر الأول",
+    "hint": "اهدِ الحزمة لمختبري النسخة التجريبية. يتلقى الشخص رسالة من PLUME تخبره أين يجدها.",
+    "search": "ابحث عن حساب",
+    "you": "أنت",
+    "offer": "إهداء",
+    "has": "استلمها",
+    "confirmTitle": "تأكيد",
+    "confirm": "إهداء حزمة الفجر الأول إلى {{name}}؟",
+    "confirmHint": "تُضاف الحزمة إلى حسابه وترسل له PLUME رسالة.",
+    "confirmYes": "نعم، أهدِها",
+    "cancel": "إلغاء",
+    "sent": "أُهديت الحزمة إلى {{name}} وأُرسلت الرسالة.",
+    "sentNoMessage": "أُهديت الحزمة إلى {{name}} لكن الرسالة لم تُرسل.",
+    "already": "{{name}} لديه الحزمة بالفعل.",
+    "failed": "تعذّر إهداء الحزمة.",
+    "recipients": "استلموا الحزمة",
+    "error": "تعذّر تحميل القائمة.",
+    "loading": "جارٍ التحميل…",
+    "empty": "لم يستلم أحد الحزمة بعد."
   }
 }

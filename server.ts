@@ -28,6 +28,7 @@ import { isAcceptableBannerUrl } from './src/utils/profileBanner';
 import { registerPremiumAudioRoutes, LOCAL_AUDIO_ROUTE } from './src/server/premiumAudio';
 import { announcementPatch, isLiveAnnouncement, publicAnnouncement } from './src/server/chapterAnnouncements';
 import { wrapAsyncRoutes } from './src/server/asyncHandler';
+import { registerDawnPackRoutes, PLUME_SYSTEM_ID } from './src/server/dawnPack';
 import { registerChatRoutes, hydrateDirectMessages, validateChatShare, olderMessagesCursor, MESSAGE_PAGE_ORDER } from './src/server/chat';
 import { messagePreview } from './src/utils/inbox';
 import { isEditableChatText, parseChatShare, CHAT_REACTIONS } from './src/utils/chatContent';
@@ -91,7 +92,7 @@ import {
 } from './src/server/legendary';
 import { COMMENT_BANNER_IDS } from './src/utils/commentBanners';
 import { maskAnonymousAuthor, type AnonymityViewer } from './src/utils/anonymousAuthor';
-import { MERCHANT_PACK, SHOP_ITEMS, SHOP_ITEM_BY_ID, EQUIP_SLOTS, isOnSale, packPriceFor, featuredRotation, weekEndsAt, type EquipSlot, type Equipped } from './src/utils/shopCatalog';
+import { MERCHANT_PACK, DAWN_PACK, SHOP_ITEMS, SHOP_ITEM_BY_ID, EQUIP_SLOTS, isOnSale, packPriceFor, featuredRotation, weekEndsAt, type EquipSlot, type Equipped } from './src/utils/shopCatalog';
 import { activeChallenges, challengeProgress, dayKey, weekKey, weekNumber, monthlyChallengeTotal, monthlyUnlocked, STREAK_WEEKS, STREAK_BONUS, LOGIN_CHALLENGE_IDS, type ChallengeDef } from './src/server/challenges';
 
 // Garde-fou : une promesse rejetée non gérée (ex. erreur Prisma dans un handler
@@ -3561,6 +3562,7 @@ export async function createServerInstance() {
       if (!me) return res.json({ items: [], total: 0, page, limit });
       const excluded = new Set<string>([
         me.id,
+        PLUME_SYSTEM_ID,
         ...me.following.map((f: any) => f.followingId),
         ...me.blockedUsers.map((b: any) => b.blockedId),
         ...me.blockedBy.map((b: any) => b.blockerId),
@@ -4218,7 +4220,7 @@ export async function createServerInstance() {
       const ids = rows.map((r) => r.id);
       if (ids.length === 0) return res.json([]);
       const users = await prisma.user.findMany({
-        where: { id: { in: ids }, isBanned: false },
+        where: { id: { in: ids.filter((id) => id !== PLUME_SYSTEM_ID) }, isBanned: false },
         include: { followers: true, following: true, blockedUsers: true },
       });
       res.json(users.map((u) => serializeUser(u, false, req.user.id)));
@@ -5910,6 +5912,10 @@ export async function createServerInstance() {
       if (!isParticipant) {
         console.warn(`[MESSAGE] Utilisateur ${senderId} non participant à la conversation ${conversationId}`);
         return res.status(403).json({ error: 'Action interdite' });
+      }
+      // Les messages de PLUME (compte systeme) n'attendent pas de reponse.
+      if (conversation.participants.some((p) => p.id === PLUME_SYSTEM_ID)) {
+        return res.status(403).json({ error: 'Cette conversation ne recoit pas de reponses.', code: 'SYSTEM_CONVERSATION' });
       }
 
       // Un blocage (dans un sens ou l'autre) interdit l'envoi de message.
@@ -7929,6 +7935,14 @@ export async function createServerInstance() {
           missing.forEach((id) => { ownedIds.add(id); owned.push({ itemId: id }); });
         }
       }
+      // Pack Premiere aube : meme logique, a partir du cadre recu.
+      if (ownedIds.has('frame_dawn')) {
+        const missing = DAWN_PACK.filter((id) => !ownedIds.has(id));
+        if (missing.length) {
+          await prisma.userItem.createMany({ data: missing.map((itemId) => ({ userId: req.user.id, itemId })), skipDuplicates: true });
+          missing.forEach((id) => { ownedIds.add(id); owned.push({ itemId: id }); });
+        }
+      }
       res.json({
         plumes: me.plumes,
         owned: owned.map((o) => o.itemId),
@@ -8387,6 +8401,7 @@ export async function createServerInstance() {
     app.use(LOCAL_AUDIO_ROUTE, express.static(path.resolve(process.env.PREMIUM_AUDIO_LOCAL_DIR || '.data/premium-audio-local')));
   }
   registerChatRoutes(app, prisma, requireAuth, io);
+  registerDawnPackRoutes({ app, prisma, requireAuth, io, isAdmin: isAdminUser, notifyUser, hydrate: hydrateDirectMessages, userSelect: SAFE_USER_SELECT });
 
   app.get('/api/me/reading-state', requireAuth, async (req: any, res) => {
     try {

@@ -29,6 +29,7 @@ import { showToast } from '../utils/native';
 import { formatNumber } from '../i18n/format';
 import { labelGenre } from '../i18n/taxonomy';
 import ShopDiscoverers from './admin/ShopDiscoverers';
+import DawnPackAdmin from './admin/DawnPackAdmin';
 import ModerationCenter from './admin/ModerationCenter';
 
 interface AdminDashboardProps {
@@ -131,6 +132,8 @@ export default function AdminDashboard({
       <ModerationCenter />
 
       <ShopDiscoverers />
+
+      <DawnPackAdmin me={{ id: currentUser.id, username: currentUser.username, avatar: currentUser.avatar || null }} />
 
       {/* Navigation Tabs between Moderation and Users */}
       <div ref={segmentRef} className="flex flex-wrap gap-2 scroll-mt-4">

@@ -377,7 +377,13 @@
       "card_phoenix": "Fénix",
       "card_celestial": "Bóveda celeste",
       "card_rosace": "Luz de vitral",
-      "card_crown": "Corona de oro"
+      "card_crown": "Corona de oro",
+      "pack_dawn": "Pack Primera alba",
+      "frame_dawn": "Marco Primera alba",
+      "banner_dawn": "Banner Primera alba",
+      "name_dawn": "Nombre Primera alba",
+      "theme_dawn": "Lector Primera alba",
+      "card_dawn": "Tarjeta Primera alba"
     },
     "secret": {
       "w1": "Un gesto más…",

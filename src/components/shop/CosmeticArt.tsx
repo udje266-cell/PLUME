@@ -59,6 +59,7 @@ export const NAME_COLOR_CLASS: Record<string, string> = {
   name_anansi: 'plume-name-anansi',
   name_baleine: 'plume-name-baleine',
   name_chouette: 'plume-name-chouette',
+  name_dawn: 'plume-name-dawn',
   name_griot: 'plume-name-griot',
   name_machine: 'plume-name-machine',
   name_courrier: 'plume-name-courrier',
@@ -175,6 +176,8 @@ export const IMAGE_FRAMES: Record<string, ImageFrame> = {
   frame_griot: { cx: 0.5168, cy: 0.4832, r: 0.2772, fx: [] },
   frame_machine: { cx: 0.5, cy: 0.4832, r: 0.2772, fx: [] },
   frame_courrier: { cx: 0.5168, cy: 0.5, r: 0.2688, fx: [] },
+  // Premiere aube (pack des testeurs beta).
+  frame_dawn: { cx: 0.5071, cy: 0.5214, r: 0.2857, fx: [] },
   // Grimoire royal : runes et gemmes qui s'allument, lettres qui s'envolent.
   frame_grimoire: { cx: 0.497, cy: 0.461, r: 0.287, fx: [
     { t: 'spark', x: 0.49, y: 0.165 }, { t: 'spark', x: 0.155, y: 0.465 }, { t: 'spark', x: 0.845, y: 0.465 },

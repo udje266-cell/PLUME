@@ -377,7 +377,13 @@
       "card_phoenix": "Phönix",
       "card_celestial": "Himmelsgewölbe",
       "card_rosace": "Buntglaslicht",
-      "card_crown": "Goldene Krone"
+      "card_crown": "Goldene Krone",
+      "pack_dawn": "Paket Erstes Morgenrot",
+      "frame_dawn": "Rahmen Erstes Morgenrot",
+      "banner_dawn": "Banner Erstes Morgenrot",
+      "name_dawn": "Name Erstes Morgenrot",
+      "theme_dawn": "Leser Erstes Morgenrot",
+      "card_dawn": "Karte Erstes Morgenrot"
     },
     "secret": {
       "w1": "Noch einmal…",

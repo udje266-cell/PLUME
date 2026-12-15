@@ -14,10 +14,10 @@ import { X, Check, Lock, Sparkles } from 'lucide-react';
 import { authHeaders } from '../../utils/auth';
 import { showToast } from '../../utils/native';
 import { useAndroidBack } from '../../utils/backButton';
-import { SHOP_ITEMS, SHOP_ITEM_BY_ID, MERCHANT_PACK, packFullPrice, packPriceFor, packOfItem, type ShopItem, type ShopCategory, type EquipSlot } from '../../utils/shopCatalog';
+import { SHOP_ITEMS, SHOP_ITEM_BY_ID, MERCHANT_PACK, DAWN_PACK, packFullPrice, packPriceFor, packOfItem, type ShopItem, type ShopCategory, type EquipSlot } from '../../utils/shopCatalog';
 import { refreshShop, setShopState, useShop } from '../../utils/shopStore';
 import { setCachedCosmetics } from '../../utils/legendFlair';
-import { READER_THEMES, applyReaderTheme } from '../../utils/readerPrefs';
+import { READER_THEMES, applyReaderTheme, themeBackground } from '../../utils/readerPrefs';
 import { AvatarFrame, NAME_COLOR_CLASS, framePhotoScale } from './CosmeticArt';
 import { MessageCardBackdrop } from './MessageCardArt';
 import BannerArt from '../rewards/BannerArt';
@@ -95,7 +95,7 @@ export function ItemPreview({ item, large = false, initial = 'P' }: { item: Shop
       const key = item.id.replace('theme_', '') as keyof typeof READER_THEMES;
       const th = READER_THEMES[key];
       return (
-        <div className="absolute inset-3 rounded-xl p-3 text-start font-serif text-[14px] leading-snug" style={{ background: th?.bg, color: th?.fg, border: `1px solid ${th?.line}` }}>
+        <div className="absolute inset-3 rounded-xl p-3 text-start font-serif text-[14px] leading-snug" style={{ background: th ? themeBackground(th) : undefined, color: th?.fg, border: `1px solid ${th?.line}` }}>
           Il était une fois, au bord d'une mer d'encre…
           <div className="h-[2px] mt-2 rounded" style={{ background: th?.accent }} />
         </div>
@@ -276,11 +276,12 @@ export default function ShopView({ userId, initial }: { userId: string; initial:
     if (cat !== 'mine') return [];
     const packs: Array<{ key: string; cover: ShopItem | undefined; contents: string[] }> = [
       { key: 'merchant', cover: SHOP_ITEM_BY_ID.get('frame_merchant'), contents: MERCHANT_PACK },
+      { key: 'dawn', cover: SHOP_ITEM_BY_ID.get('frame_dawn'), contents: DAWN_PACK },
       ...SHOP_ITEMS.filter((p) => p.contents).map((p) => ({ key: p.id, cover: p, contents: p.contents! })),
     ];
     return packs.map((p) => {
       const items = p.contents.filter((c) => owned.has(c)).map((c) => SHOP_ITEM_BY_ID.get(c)).filter((i): i is ShopItem => !!i);
-      return { ...p, name: t(`shop.items.${p.key === 'merchant' ? 'frame_merchant' : p.key}`), items, total: p.contents.length };
+      return { ...p, name: t(`shop.items.${p.key === 'merchant' ? 'frame_merchant' : p.key === 'dawn' ? 'pack_dawn' : p.key}`), items, total: p.contents.length };
     }).filter((g) => g.items.length && g.cover);
   })();
   const inPacks = new Set(minePacks.flatMap((g) => g.items.map((i) => i.id)));

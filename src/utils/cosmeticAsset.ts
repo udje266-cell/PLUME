@@ -12,7 +12,7 @@ import { Capacitor } from '@capacitor/core';
 import { API_BASE } from './api';
 
 /** Packs dont les animations sont telechargees a la demande. */
-export const REMOTE_COSMETIC_KEYS = ['fenrir', 'mamiwata', 'anansi', 'baleine', 'chouette', 'griot', 'machine', 'courrier'] as const;
+export const REMOTE_COSMETIC_KEYS = ['fenrir', 'mamiwata', 'anansi', 'baleine', 'chouette', 'griot', 'machine', 'courrier', 'dawn'] as const;
 
 const REMOTE_RE = new RegExp(`^/cosmetics/(frames|banners|cards)/(frame|banner|card)_(${REMOTE_COSMETIC_KEYS.join('|')})\\.webp$`);
 

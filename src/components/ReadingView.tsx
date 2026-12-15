@@ -89,6 +89,7 @@ import TranslationBar from './reader/TranslationBar';
 import { useChapterTranslation } from './reader/useChapterTranslation';
 import { normalizeStoryLanguage, isRtlLanguage } from '../utils/storyLanguage';
 import { Capacitor } from '@capacitor/core';
+import DawnSky from './reader/DawnSky';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Share } from '@capacitor/share';
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -538,6 +539,8 @@ export default function ReadingView({
   const setPrefs = (patch: Partial<ReaderPrefs>) => setPrefsState((cur) => ({ ...cur, ...patch }));
   const fontSize = prefs.fontSize;
   const T = resolveTheme(prefs.theme);
+  // Liseuse Premiere aube : ciel anime + ornements dores.
+  const isDawn = T.sky === 'dawn';
   // « Livre audio » (synthèse vocale). Activable/désactivable, réglable en vitesse.
   const [audiobookEnabled, setAudiobookEnabled] = useState<boolean>(typeof rawSaved.audiobookEnabled === 'boolean' ? rawSaved.audiobookEnabled : true);
   // Lecteur audio replie en une petite pastille (pour ne pas encombrer l'ecran).
@@ -2555,7 +2558,8 @@ export default function ReadingView({
   })();
 
   return (
-    <div ref={readerRootRef} className={`min-h-screen pb-24 transition-colors duration-500 ${T.dark ? 'dark' : ''}`} style={{ background: themeBackground(T), color: T.fg }}>
+    <div ref={readerRootRef} className={`min-h-screen pb-24 transition-colors duration-500 ${T.dark ? 'dark' : ''} ${isDawn ? 'isolate' : ''}`} style={{ background: themeBackground(T), color: T.fg }}>
+      {isDawn && <DawnSky progress={chapterProgress} />}
       <PiperDownloadBanner download={piperDownload} />
       {/* Revenir en haut en un clic (au-dessus du lecteur audio s'il est ouvert). */}
       {showScrollTop && !isSettingsOpen && !isChaptersOpen && !isCommentsOpen && !isLyricardOpen && !noteEditor && (
@@ -2571,7 +2575,7 @@ export default function ReadingView({
       )}
       {!isImmersive && <div className="max-w-3xl mx-auto px-3"><LiveReadingProgress storyId={story.id} excludeUserId={currentUser.id} /></div>}
       {/* Lettrine du premier paragraphe (style liseuse douce). */}
-      <style>{`.plume-dropcap::first-letter{float:left;font-family:Fraunces,Georgia,serif;font-size:3.4em;line-height:0.85;font-weight:600;padding:0.06em 0.1em 0 0;color:${T.accent};}`}</style>
+      <style>{`.plume-dropcap::first-letter{float:left;font-family:Fraunces,Georgia,serif;font-size:3.4em;line-height:0.85;font-weight:600;padding:0.06em 0.1em 0 0;color:${T.accent};}${isDawn ? '.plume-dropcap::first-letter{background:linear-gradient(160deg,#FFE7A3 0%,#E9B65A 50%,#E8789A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}' : ''}`}</style>
       {/* Bouton flottant rond discret : réglages d’affichage (« Aa »). */}
       {!isImmersive && !isSettingsOpen && !isChaptersOpen && !isCommentsOpen && !isLyricardOpen && !noteEditor && (
         <button
@@ -2620,7 +2624,7 @@ export default function ReadingView({
           </div>
           {/* Progression dans le chapitre */}
           <div className="max-w-3xl mx-auto mt-2 h-[3px] rounded-full overflow-hidden" style={{ background: T.line }}>
-            <div className="h-full rounded-full transition-[width] duration-150" style={{ width: `${Math.round(chapterProgress * 100)}%`, background: T.accent, opacity: 0.55 }} />
+            <div className="h-full rounded-full transition-[width] duration-150" style={{ width: `${Math.round(chapterProgress * 100)}%`, background: isDawn ? 'linear-gradient(90deg, #4A2C6B, #E8789A 45%, #F6A86B 75%, #FFD27A)' : T.accent, opacity: isDawn ? 0.9 : 0.55 }} />
           </div>
         </div>
       )}
@@ -2795,7 +2799,20 @@ export default function ReadingView({
               lignes de majuscules mono) + le titre serif mis en avant, et on
               sort lectures/likes du seuil de lecture (ils vivent sur la fiche).
               Il ne reste que ce qui prepare la lecture : reperage + duree. */}
-          <div className="text-center mb-10 pb-8" style={{ borderBottom: `1px solid ${T.line}` }}>
+          <div className="relative text-center mb-10 pb-8" style={{ borderBottom: isDawn ? 'none' : `1px solid ${T.line}` }}>
+            {isDawn && (
+              <svg aria-hidden="true" viewBox="0 0 64 24" className="mx-auto mb-2 w-12 h-[18px]">
+                <path d="M6 20 C20 18 40 10 58 3 C46 12 30 18 12 21 Z" fill="#E9B65A" opacity=".9" />
+                <path d="M6 20 L3 22" stroke="#E9B65A" strokeWidth="1.2" strokeLinecap="round" />
+              </svg>
+            )}
+            {isDawn && (
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 flex items-end justify-center">
+                <span className="h-px flex-1" style={{ background: 'linear-gradient(90deg, rgba(233,182,90,0), rgba(233,182,90,.55))' }} />
+                <span className="w-7 h-3.5 rounded-t-full -mb-px" style={{ background: 'radial-gradient(circle at 50% 100%, #FFE7A3, #E9B65A 60%, rgba(233,182,90,.2))' }} />
+                <span className="h-px flex-1" style={{ background: 'linear-gradient(90deg, rgba(233,182,90,.55), rgba(233,182,90,0))' }} />
+              </span>
+            )}
             <span className="plume-hand text-[20px] block mb-2 leading-none -rotate-1" style={{ color: T.accent }}>
               {tomeLabel
                 ? t('chapter.tomeChapter', { tome: tomeLabel.tomeNumber, n: tomeLabel.chapterInTome })

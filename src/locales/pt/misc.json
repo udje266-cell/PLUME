@@ -377,7 +377,13 @@
       "card_phoenix": "Fénix",
       "card_celestial": "Abóbada celeste",
       "card_rosace": "Luz de vitral",
-      "card_crown": "Coroa de ouro"
+      "card_crown": "Coroa de ouro",
+      "pack_dawn": "Pack Primeira aurora",
+      "frame_dawn": "Moldura Primeira aurora",
+      "banner_dawn": "Banner Primeira aurora",
+      "name_dawn": "Nome Primeira aurora",
+      "theme_dawn": "Leitor Primeira aurora",
+      "card_dawn": "Cartão Primeira aurora"
     },
     "secret": {
       "w1": "Mais um gesto…",

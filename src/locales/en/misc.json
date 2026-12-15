@@ -377,7 +377,13 @@
       "card_phoenix": "Phoenix",
       "card_celestial": "Celestial vault",
       "card_rosace": "Stained-glass light",
-      "card_crown": "Golden crown"
+      "card_crown": "Golden crown",
+      "pack_dawn": "First Dawn pack",
+      "frame_dawn": "First Dawn frame",
+      "banner_dawn": "First Dawn banner",
+      "name_dawn": "First Dawn name",
+      "theme_dawn": "First Dawn reader",
+      "card_dawn": "First Dawn card"
     },
     "secret": {
       "w1": "One more…",
