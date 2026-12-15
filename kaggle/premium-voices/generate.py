@@ -145,13 +145,17 @@ def _kaggle_secret_reader():
     try:
         from kaggle_secrets import UserSecretsClient  # disponible seulement sur Kaggle
         client = UserSecretsClient()
-    except Exception:  # noqa: BLE001 - ImportError hors Kaggle
+    except ImportError:  # hors Kaggle
+        return None
+    except Exception as e:  # noqa: BLE001
+        log(f"secrets Kaggle illisibles : {type(e).__name__}: {str(e)[:200]}")
         return None
 
     def get(name):
         try:
             return client.get_secret(name) or ""
-        except Exception:  # noqa: BLE001 - secret absent
+        except Exception as e:  # noqa: BLE001 - secret absent ou non attache au notebook
+            log(f"secret Kaggle {name} indisponible : {type(e).__name__}: {str(e)[:200]}")
             return ""
     return get
 
@@ -323,6 +327,7 @@ def main() -> int:
     deadline = started + args.max_hours * 3600
     s = read_secrets(args)
     if not s["PLUME_API_URL"] or not s["PREMIUM_AUDIO_TOKEN"]:
+        log("secrets trouves : " + (", ".join(k for k in SECRET_KEYS if s[k]) or "aucun"))
         log("PLUME_API_URL / PREMIUM_AUDIO_TOKEN manquants")
         return 2
     if args.upload == "cloudinary" and not all(s[k] for k in ("CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET")):
