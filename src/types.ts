@@ -281,6 +281,10 @@ export interface AppNotification {
   storyId?: string;
   storyTitle?: string;
   chapterId?: string;
+  /** Titre du chapitre commenté (notifications de commentaire). */
+  chapterTitle?: string;
+  /** Paragraphe commenté, quand le commentaire vise un paragraphe. */
+  paragraphIndex?: number;
   commentId?: string;
   excerpt?: string;
   conversationId?: string;

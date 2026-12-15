@@ -22,6 +22,8 @@ import { canUserWrite } from './MainNavigation';
 type Tab = 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements' | 'challenges';
 
 interface TopNavProps {
+  /** Notification de commentaire : « Chapitre 3 · Titre » (null sinon). */
+  chapterLabelFor?: (n: AppNotification) => string | null;
   activeTab: Tab;
   onChangeTab: (tab: Tab) => void;
   currentUser: User;
@@ -34,6 +36,7 @@ interface TopNavProps {
 }
 
 export default function TopNav({
+  chapterLabelFor,
   activeTab,
   onChangeTab,
   currentUser,
@@ -187,6 +190,9 @@ export default function TopNav({
                         <span className="min-w-0 flex-1">
                           <span className="block text-[11px] font-bold text-[#14100D] dark:text-white truncate">{notificationText(n).title}</span>
                           <span className="block text-[11px] text-[#6B5A48] dark:text-[#B8A992] line-clamp-2">{notificationText(n).message}</span>
+                          {chapterLabelFor?.(n) && (
+                            <span className="block text-[11px] font-bold text-[#7C3AED] dark:text-[#C4B5FD] truncate">{chapterLabelFor(n)}</span>
+                          )}
                           <span className="block text-[11px] text-[#8A7A6A] mt-0.5">{fmtDate(n.createdAt)}</span>
                         </span>
                       </button>

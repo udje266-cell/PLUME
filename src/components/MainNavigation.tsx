@@ -38,6 +38,8 @@ import { publishMenuContext, MENU_EVENTS, type MenuTab } from './lateralMenu/men
 import { refreshChallengeBadge, useChallengeBadge } from '../utils/challengeBadge';
 
 interface MainNavigationProps {
+  /** Notification de commentaire : « Chapitre 3 · Titre » (null sinon). */
+  chapterLabelFor?: (n: AppNotification) => string | null;
   activeTab: 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements' | 'challenges';
   onChangeTab: (tab: 'home' | 'explore' | 'library' | 'write' | 'messages' | 'profile' | 'admin' | 'achievements' | 'challenges') => void;
   currentUser: User;
@@ -58,6 +60,7 @@ export function canUserWrite(user?: { role?: string } | null): boolean {
 const NOTIF_AUTO_READ_MS = 1200;
 
 export default function MainNavigation({
+  chapterLabelFor,
   activeTab,
   onChangeTab,
   currentUser,
@@ -348,6 +351,9 @@ export default function MainNavigation({
                               <p className="mt-0.5 text-[13px] text-[#6B5A48] dark:text-[#B8A992] leading-snug line-clamp-2">
                                 {notificationText(notification).message}
                               </p>
+                              {chapterLabelFor?.(notification) && (
+                                <p className="mt-1 text-[12px] font-bold text-[#7C3AED] dark:text-[#C4B5FD] line-clamp-1">{chapterLabelFor(notification)}</p>
+                              )}
                               {notification.excerpt && (
                                 <p className="mt-1 font-serif text-[13px] italic text-[#6B5A48] dark:text-[#B8A992] line-clamp-1">“{notification.excerpt}”</p>
                               )}

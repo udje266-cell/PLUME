@@ -1409,6 +1409,10 @@ export async function createServerInstance() {
     if (nd.conversationId) data.conversationId = String(nd.conversationId);
     if (nd.groupId) data.groupId = String(nd.groupId);
     if (nd.storyId) data.storyId = String(nd.storyId);
+    // Commentaire / réponse : le tap sur le push ouvre le chapitre et le commentaire.
+    if (nd.chapterId) data.chapterId = String(nd.chapterId);
+    if (nd.commentId) data.commentId = String(nd.commentId);
+    if (Number.isInteger(nd.paragraphIndex)) data.paragraphIndex = String(nd.paragraphIndex);
     if (nd.actorId) data.actorId = String(nd.actorId);
     // Pour les messages : marqueur + expéditeur → la notification native peut
     // proposer « Répondre » et « Marquer comme lu ».
@@ -5022,10 +5026,10 @@ export async function createServerInstance() {
     if (!privileged && story.status !== 'PUBLIE') return { status: 404, error: 'Récit non trouvé' } as const;
     const chapter = await prisma.chapter.findFirst({
       where: { id: String(chapterId), storyId: String(storyId), ...(privileged ? {} : { isPublished: true }) },
-      select: { id: true },
+      select: { id: true, title: true },
     });
     if (!chapter) return { status: 404, error: 'Chapitre non trouvé' } as const;
-    return { story } as const;
+    return { story, chapter } as const;
   }
 
   app.get('/api/comments', requireAuth, async (req: any, res) => {
@@ -5064,7 +5068,7 @@ export async function createServerInstance() {
       if (await moderation.filterText(res, String(content))) return;
       const target = await resolveCommentTarget(storyId, chapterId, req.user);
       if (!('story' in target)) return res.status(target.status).json({ error: target.error });
-      const { story } = target;
+      const { story, chapter } = target;
       const permission = await ensureCanComment(req.user.id, story.authorId, story.author?.whoCanComment);
       if (!permission.ok) return res.status(403).json({ error: permission.error });
       const comment = await prisma.comment.create({ data: { storyId, chapterId, userId: req.user.id, content, paragraphIndex }, include: { user: { select: SAFE_USER_SELECT }, replies: true } });
@@ -5078,7 +5082,8 @@ export async function createServerInstance() {
           data: {
             userId: story.authorId,
             type: 'COMMENT' as any,
-            ...notificationContent('comment', { actor: req.user.username || '', story: story.title }),
+            // Le chapitre est nommé : l'auteur sait où répondre sans fouiller le livre.
+            ...notificationContent('commentInChapter', { actor: req.user.username || '', story: story.title, chapter: chapter.title }),
             data: {
               actorId: req.user.id,
               actorName: req.user.username,
@@ -5086,6 +5091,8 @@ export async function createServerInstance() {
               storyId: storyId,
               storyTitle: story.title,
               chapterId,
+              chapterTitle: chapter.title,
+              paragraphIndex,
               commentId: comment.id,
               excerpt: content.length > 60 ? content.slice(0, 57) + '...' : content,
             } as any
@@ -5186,7 +5193,7 @@ export async function createServerInstance() {
       if (await moderation.filterText(res, content)) return;
       // On vérifie que le commentaire parent existe AVANT d'insérer la réponse,
       // sinon Prisma lève une erreur de clé étrangère renvoyée en 500 opaque.
-      const parent = await prisma.comment.findUnique({ where: { id: req.params.id }, select: { userId: true, storyId: true, chapterId: true } });
+      const parent = await prisma.comment.findUnique({ where: { id: req.params.id }, select: { userId: true, storyId: true, chapterId: true, paragraphIndex: true } });
       if (!parent) return res.status(404).json({ error: 'Commentaire non trouvé' });
       // Mêmes règles qu'un commentaire : visibilité du récit, réglage
       // whoCanComment de l'auteur, et aucun blocage avec l'auteur du commentaire.
@@ -5203,13 +5210,16 @@ export async function createServerInstance() {
           data: {
             userId: parent.userId,
             type: 'COMMENT_REPLY' as any,
-            ...notificationContent('commentReply', { actor: req.user.username || '' }),
+            ...notificationContent('commentReplyInChapter', { actor: req.user.username || '', story: target.story.title, chapter: target.chapter.title }),
             data: {
               actorId: req.user.id,
               actorName: req.user.username,
               actorAvatar: req.user.avatar || '',
               storyId: parent.storyId,
+              storyTitle: target.story.title,
               chapterId: parent.chapterId,
+              chapterTitle: target.chapter.title,
+              paragraphIndex: parent.paragraphIndex,
               commentId: req.params.id,
               excerpt: content.length > 60 ? content.slice(0, 57) + '...' : content,
             } as any

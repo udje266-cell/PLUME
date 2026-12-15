@@ -47,6 +47,8 @@ export function mapServerNotification(n: any): AppNotification {
     storyId: data.storyId,
     storyTitle: data.storyTitle,
     chapterId: data.chapterId,
+    chapterTitle: typeof data.chapterTitle === 'string' ? data.chapterTitle : undefined,
+    paragraphIndex: Number.isInteger(data.paragraphIndex) ? data.paragraphIndex : undefined,
     commentId: data.commentId,
     excerpt: data.excerpt,
     conversationId: data.conversationId,

@@ -6,6 +6,7 @@ import { useProfileAutoRefresh } from './useProfileAutoRefresh';
 import { popProfileReturn, pushProfileReturn, type ProfileReturnEntry } from './profileReturnStack';
 import { hydrateUserStats } from '../utils/achievements';
 import { User, AppNotification, type Story, type Conversation } from '../types';
+import { commentTargetFrom, type CommentTarget } from '../utils/commentTarget';
 
 export interface UseProfileNavigationDeps {
   currentUser: User | null;
@@ -31,9 +32,11 @@ export interface UseProfileNavigationDeps {
   openChatFromPush: (conversationId?: string) => void;
   stories: Story[];
   handleSelectStoryForReading: (story: Story, opts?: { force?: boolean; }) => void;
+  /** Notification de commentaire : ouvre le chapitre sur le commentaire. */
+  openCommentTarget?: (target: CommentTarget) => void;
 }
 
-export function useProfileNavigation({ currentUser, setSelectedStoryForReading, setSelectedStoryForDetail, selectedStoryForDetail = null, setViewedUser, setActiveTab, conversations, setActiveConversationId, handleStartConversation, t, viewedUser, authHeaders, setCurrentUser, setAllUsers, activeTab, allUsers, saveNotifications, notifications, isAuthenticated, openChatFromPush, stories, handleSelectStoryForReading }: UseProfileNavigationDeps) {
+export function useProfileNavigation({ currentUser, setSelectedStoryForReading, setSelectedStoryForDetail, selectedStoryForDetail = null, setViewedUser, setActiveTab, conversations, setActiveConversationId, handleStartConversation, t, viewedUser, authHeaders, setCurrentUser, setAllUsers, activeTab, allUsers, saveNotifications, notifications, isAuthenticated, openChatFromPush, stories, handleSelectStoryForReading, openCommentTarget }: UseProfileNavigationDeps) {
   const returnStackRef = useRef<ProfileReturnEntry[]>([]);
   // Changement de compte (deconnexion puis connexion a un autre) : le profil
   // consulte et les ecrans ouverts appartiennent a l'ANCIENNE session.
@@ -172,6 +175,11 @@ export function useProfileNavigation({ currentUser, setSelectedStoryForReading, 
     if (n.type === 'follow' || n.type === 'friend') {
       if (n.actorId) handleViewUserProfile(n.actorId);
       return;
+    }
+    // Commentaire : directement le chapitre, fil ouvert sur ce commentaire.
+    if (n.type === 'comment' && openCommentTarget) {
+      const target = commentTargetFrom(n);
+      if (target) { openCommentTarget(target); return; }
     }
     // commentaire / like / favori : ouvrir le récit concerné, sinon le profil.
     if (n.storyId) {

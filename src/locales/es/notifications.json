@@ -24,6 +24,14 @@
       "title": "Nueva respuesta",
       "body": "Alguien respondió a tu comentario."
     },
+    "commentInChapter": {
+      "title": "Nuevo comentario",
+      "body": "Alguien comentó «{{chapter}}» de tu historia «{{story}}»."
+    },
+    "commentReplyInChapter": {
+      "title": "Nueva respuesta",
+      "body": "Alguien respondió a tu comentario sobre «{{chapter}}» de «{{story}}»."
+    },
     "supportReport": {
       "title": "Problema reportado",
       "body": "@{{actor}}: {{text}}"
@@ -76,5 +84,6 @@
       "title": "Llamada de grupo • {{group}}",
       "body": "{{actor}} inicia una llamada de audio"
     }
-  }
+  },
+  "chapterLabel": "Capítulo {{n}}"
 }

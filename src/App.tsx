@@ -5,9 +5,9 @@
 
 import { useFeatures } from './utils/features';
 import { useTranslation } from 'react-i18next';
-import { useState, Suspense, useEffect } from 'react';
+import { useState, Suspense, useEffect, useCallback } from 'react';
 import { lazyWithRetry, preloadLazyScreens } from './utils/lazyWithRetry';
-import { User, Story, Comment } from './types';
+import { User, Story, Comment, type AppNotification } from './types';
 import MainNavigation from './components/MainNavigation';
 import TopNav from './components/TopNav';
 import SiteFooter from './components/SiteFooter';
@@ -79,6 +79,8 @@ import ToastStack from './app/components/ToastStack';
 import { useAuthorStats } from './app/useAuthorStats';
 import { useConversationLoaders } from './app/useConversationLoaders';
 import { useStoryViewing } from './app/useStoryViewing';
+import { useCommentTargetNavigation } from './app/useCommentTargetNavigation';
+import { notificationChapterLabel } from './utils/commentTarget';
 import { useFetchInterceptor } from './app/useFetchInterceptor';
 import { useLogout } from './app/useLogout';
 import { useAdminActions } from './app/useAdminActions';
@@ -173,7 +175,7 @@ export default function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [viewedUser, setViewedUser] = useState<User | null>(null);
 
-  const { handleOpenDiscussion, closeViewedProfile, handleViewUserProfile, handleOpenNotification } = useProfileNavigation({ currentUser, setSelectedStoryForReading, setSelectedStoryForDetail, selectedStoryForDetail, setViewedUser, setActiveTab, conversations, setActiveConversationId, handleStartConversation: (...a: Parameters<typeof handleStartConversation>) => handleStartConversation(...a), t, viewedUser, authHeaders, setCurrentUser, setAllUsers, activeTab, allUsers, saveNotifications, notifications, isAuthenticated, openChatFromPush: (...a: Parameters<typeof openChatFromPush>) => openChatFromPush(...a), stories, handleSelectStoryForReading: (...a: Parameters<typeof handleSelectStoryForReading>) => handleSelectStoryForReading(...a) });
+  const { handleOpenDiscussion, closeViewedProfile, handleViewUserProfile, handleOpenNotification } = useProfileNavigation({ currentUser, setSelectedStoryForReading, setSelectedStoryForDetail, selectedStoryForDetail, setViewedUser, setActiveTab, conversations, setActiveConversationId, handleStartConversation: (...a: Parameters<typeof handleStartConversation>) => handleStartConversation(...a), t, viewedUser, authHeaders, setCurrentUser, setAllUsers, activeTab, allUsers, saveNotifications, notifications, isAuthenticated, openChatFromPush: (...a: Parameters<typeof openChatFromPush>) => openChatFromPush(...a), stories, handleSelectStoryForReading: (...a: Parameters<typeof handleSelectStoryForReading>) => handleSelectStoryForReading(...a), openCommentTarget: (target) => openCommentTarget(target) });
 
   const { darkMode, themeMode, setThemeMode } = useThemeMode();
 
@@ -290,6 +292,9 @@ export default function App() {
   const userWritings = currentUser ? stories.filter(s => s.authorId === currentUser.id) : [];
 
   const { myRatings, handleRateStory, handleSelectStoryForReading } = useStoryViewing({ stories, selectedStoryForReading, currentUser, setStories, setSelectedStoryForReading, t, setSelectedStoryForDetail });
+  const chapterLabelFor = useCallback((n: AppNotification) =>
+    notificationChapterLabel(n, stories, (num) => t('notifications:chapterLabel', { n: num })), [stories, t]);
+  const { commentTarget, openCommentTarget } = useCommentTargetNavigation({ stories, selectedStoryForReading, setStartChapterIndex, setSelectedStoryForDetail, handleSelectStoryForReading });
 
   return (
     <div className={`min-h-screen w-full flex flex-col items-center justify-start font-sans transition-colors duration-300 select-none ${
@@ -363,6 +368,7 @@ export default function App() {
                 Masquee pendant lecture / chat plein ecran. */}
             {!chatFullscreen && !selectedStoryForReading && (
               <TopNav
+                chapterLabelFor={chapterLabelFor}
                 activeTab={activeTab}
                 onChangeTab={(tab) => {
                   setViewedUser(null);
@@ -386,6 +392,7 @@ export default function App() {
                 immersif facon WhatsApp : la liseuse a sa propre barre « Quitter »). */}
             {!chatFullscreen && !selectedStoryForReading && !selectedStoryForDetail && (
             <MainNavigation
+              chapterLabelFor={chapterLabelFor}
               activeTab={activeTab}
               onChangeTab={(tab) => {
                 setViewedUser(null); // Reset peer visitation
@@ -443,9 +450,10 @@ export default function App() {
                 </div>
               ) : selectedStoryForReading ? (
                 <ReadingView
-                  key={selectedStoryForReading.id}
+                  key={`${selectedStoryForReading.id}:${commentTarget?.nonce ?? 0}`}
                   story={selectedStoryForReading}
                   initialChapterIndex={startChapterIndex ?? undefined}
+                  focusComment={commentTarget && commentTarget.storyId === selectedStoryForReading.id ? commentTarget : null}
                   onBack={() => { const st = selectedStoryForReading; setSelectedStoryForReading(null); setStartChapterIndex(null); if (st) setSelectedStoryForDetail(st); }}
                   onSelectStory={handleSelectStoryForReading}
                   currentUser={currentUser!}

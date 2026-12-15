@@ -24,6 +24,14 @@
       "title": "رد جديد",
       "body": "ردّ أحدهم على تعليقك."
     },
+    "commentInChapter": {
+      "title": "تعليق جديد",
+      "body": "علّق أحدهم على «{{chapter}}» من قصتك «{{story}}»."
+    },
+    "commentReplyInChapter": {
+      "title": "ردّ جديد",
+      "body": "ردّ أحدهم على تعليقك على «{{chapter}}» من «{{story}}»."
+    },
     "supportReport": {
       "title": "تم الإبلاغ عن مشكلة",
       "body": "@{{actor}}: {{text}}"
@@ -76,5 +84,6 @@
       "title": "مكالمة جماعية • {{group}}",
       "body": "{{actor}} يبدأ مكالمة صوتية"
     }
-  }
+  },
+  "chapterLabel": "الفصل {{n}}"
 }

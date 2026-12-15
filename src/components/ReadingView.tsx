@@ -130,6 +130,9 @@ interface ReadingViewProps {
   onSelectStory?: (story: Story) => void;
   // Chapitre d'entrée choisi depuis la fiche d'œuvre (prioritaire sur la reprise).
   initialChapterIndex?: number;
+  // Ouvert depuis une notification de commentaire : on affiche ce commentaire
+  // (bon paragraphe, fil ouvert, champ de réponse prêt).
+  focusComment?: { chapterId: string; commentId: string; paragraphIndex?: number | null } | null;
 }
 
 type ReadingTheme = 'light' | 'sepia' | 'dark' | 'dimmed';
@@ -427,6 +430,7 @@ export default function ReadingView({
   onBack,
   onSelectStory,
   initialChapterIndex,
+  focusComment = null,
   currentUser,
   onToggleFeatured,
   onFollowAuthor,
@@ -1938,6 +1942,37 @@ export default function ReadingView({
 
   useEffect(() => { setCommentParagraph(null); setToolsIdx(null); }, [activeChapter?.id]);
 
+  // Notification de commentaire : une fois le bon chapitre affiché, on ouvre
+  // les commentaires sur le paragraphe concerné, avec le champ de réponse du
+  // commentaire visé, puis on le fait défiler jusqu'à lui et on le met en avant.
+  const focusDoneRef = useRef(false);
+  const [highlightCommentId, setHighlightCommentId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!focusComment || focusDoneRef.current) return;
+    if (activeChapter?.id !== focusComment.chapterId) return;
+    const target = comments.find((c) => c.id === focusComment.commentId);
+    const para = typeof target?.paragraphIndex === 'number' ? target.paragraphIndex
+      : (typeof focusComment.paragraphIndex === 'number' ? focusComment.paragraphIndex : null);
+    focusDoneRef.current = true;
+    if (para !== null) setTimeout(() => { scrollToParagraph(para); }, 250);
+    setCommentParagraph(para);
+    setIsCommentsOpen(true);
+    setActiveReplyBox(focusComment.commentId);
+    setHighlightCommentId(focusComment.commentId);
+  }, [focusComment, activeChapter?.id, comments]);
+  useEffect(() => {
+    if (!highlightCommentId || !isCommentsOpen) return;
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      const node = document.querySelector(`[data-comment-id="${CSS.escape(highlightCommentId)}"]`);
+      if (node) { node.scrollIntoView({ block: 'center', behavior: 'smooth' }); clearInterval(timer); }
+      else if (tries > 60) clearInterval(timer);
+    }, 150);
+    const fade = setTimeout(() => setHighlightCommentId(null), 4000);
+    return () => { clearInterval(timer); clearTimeout(fade); };
+  }, [highlightCommentId, isCommentsOpen]);
+
   // Le fond de page suit le thème de lecture (sinon une bande blanche
   // apparaissait sous le texte en thème sombre).
   useEffect(() => {
@@ -3406,7 +3441,8 @@ export default function ReadingView({
                 </div>
               ) : (
                 drawerComments.map((com) => (
-                  <CommentBannerFrame key={com.id} bannerId={com.commentBanner} className="p-4 rounded-[18px] text-start space-y-2" plainClassName="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27]">
+                  <div key={com.id} data-comment-id={com.id} className={`rounded-[18px] transition-shadow duration-700 ${highlightCommentId === com.id ? 'ring-2 ring-[#7C3AED] ring-offset-2 ring-offset-[#FAF8FD] dark:ring-offset-[#14100D]' : ''}`}>
+                  <CommentBannerFrame bannerId={com.commentBanner} className="p-4 rounded-[18px] text-start space-y-2" plainClassName="bg-[#FBF7EF] dark:bg-[#1E1814] border-[1.5px] border-[#CDBFAE] dark:border-[#3A2F27]">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2">
                         <CommentAuthor
@@ -3512,6 +3548,7 @@ export default function ReadingView({
                     )}
 
                   </CommentBannerFrame>
+                  </div>
                 ))
               )}
             </div>
