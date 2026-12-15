@@ -159,5 +159,20 @@
     "closed": "closed",
     "close": "Close",
     "auditHint": "Read-only log: it never contains message content."
+  },
+  "usageQuotas": {
+    "title": "Tageskontingente",
+    "hint": "Nutzung der begrenzten Dienste heute (UTC). Bei 80 % kommt eine Warnung.",
+    "error": "Kontingente konnten nicht geladen werden.",
+    "signedOn": "Signierter Bild-Upload: aktiv",
+    "signedOff": "Signierter Bild-Upload: inaktiv (Cloudinary-Schlüssel fehlt)",
+    "perUser": "max. {{n}} / Konto",
+    "kinds": {
+      "ai": "KI-Assistent",
+      "translate": "Übersetzungen",
+      "ttsChars": "Premium-Stimme (Zeichen)",
+      "upload": "Datei-Uploads",
+      "email": "Code-E-Mails"
+    }
   }
 }

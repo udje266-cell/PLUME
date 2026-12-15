@@ -159,5 +159,20 @@
     "closed": "closed",
     "close": "Close",
     "auditHint": "Read-only log: it never contains message content."
+  },
+  "usageQuotas": {
+    "title": "Cotas do dia",
+    "hint": "Uso dos serviços limitados hoje (UTC). Um alerta é enviado aos 80%.",
+    "error": "Não foi possível carregar as cotas.",
+    "signedOn": "Envio de imagens assinado: ativo",
+    "signedOff": "Envio de imagens assinado: inativo (chave Cloudinary ausente)",
+    "perUser": "máx. {{n}} / conta",
+    "kinds": {
+      "ai": "Assistente IA",
+      "translate": "Traduções",
+      "ttsChars": "Voz premium (caracteres)",
+      "upload": "Envios de arquivos",
+      "email": "E-mails de código"
+    }
   }
 }

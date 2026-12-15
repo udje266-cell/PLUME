@@ -159,5 +159,20 @@
     "closed": "fermée",
     "close": "Fermer",
     "auditHint": "Journal en lecture seule : il ne contient jamais le contenu des messages."
+  },
+  "usageQuotas": {
+    "title": "Quotas du jour",
+    "hint": "Consommation des services limités aujourd'hui (UTC). Une alerte arrive à 80 %.",
+    "error": "Impossible de charger les quotas.",
+    "signedOn": "Envoi d'images signé : actif",
+    "signedOff": "Envoi d'images signé : inactif (clé Cloudinary absente)",
+    "perUser": "max {{n}} / compte",
+    "kinds": {
+      "ai": "Assistant IA",
+      "translate": "Traductions",
+      "ttsChars": "Voix premium (caractères)",
+      "upload": "Envois de fichiers",
+      "email": "E-mails de code"
+    }
   }
 }

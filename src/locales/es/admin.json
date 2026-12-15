@@ -159,5 +159,20 @@
     "closed": "closed",
     "close": "Close",
     "auditHint": "Read-only log: it never contains message content."
+  },
+  "usageQuotas": {
+    "title": "Cuotas del día",
+    "hint": "Uso de los servicios limitados hoy (UTC). Se envía una alerta al 80 %.",
+    "error": "No se pudieron cargar las cuotas.",
+    "signedOn": "Subida de imágenes firmada: activa",
+    "signedOff": "Subida de imágenes firmada: inactiva (falta la clave de Cloudinary)",
+    "perUser": "máx. {{n}} / cuenta",
+    "kinds": {
+      "ai": "Asistente IA",
+      "translate": "Traducciones",
+      "ttsChars": "Voz premium (caracteres)",
+      "upload": "Subidas de archivos",
+      "email": "Correos de código"
+    }
   }
 }

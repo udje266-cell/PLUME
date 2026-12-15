@@ -159,5 +159,20 @@
     "closed": "closed",
     "close": "Close",
     "auditHint": "Read-only log: it never contains message content."
+  },
+  "usageQuotas": {
+    "title": "حصص اليوم",
+    "hint": "استهلاك الخدمات المحدودة اليوم (UTC). يُرسل تنبيه عند 80٪.",
+    "error": "تعذّر تحميل الحصص.",
+    "signedOn": "رفع الصور الموقّع: مفعّل",
+    "signedOff": "رفع الصور الموقّع: غير مفعّل (مفتاح Cloudinary مفقود)",
+    "perUser": "الحد {{n}} / حساب",
+    "kinds": {
+      "ai": "مساعد الذكاء الاصطناعي",
+      "translate": "الترجمات",
+      "ttsChars": "الصوت المميز (أحرف)",
+      "upload": "رفع الملفات",
+      "email": "رسائل الرمز"
+    }
   }
 }

@@ -159,5 +159,20 @@
     "closed": "closed",
     "close": "Close",
     "auditHint": "Read-only log: it never contains message content."
+  },
+  "usageQuotas": {
+    "title": "Today's quotas",
+    "hint": "Usage of limited services today (UTC). An alert is sent at 80%.",
+    "error": "Could not load quotas.",
+    "signedOn": "Signed image uploads: on",
+    "signedOff": "Signed image uploads: off (Cloudinary key missing)",
+    "perUser": "max {{n}} / account",
+    "kinds": {
+      "ai": "AI assistant",
+      "translate": "Translations",
+      "ttsChars": "Premium voice (characters)",
+      "upload": "File uploads",
+      "email": "Code e-mails"
+    }
   }
 }

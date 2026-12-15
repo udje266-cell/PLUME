@@ -15,6 +15,7 @@ import { Server } from 'socket.io';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { prisma } from './src/server/prisma';
+import { createUsageGuard } from './src/server/usageGuard';
 import { createModeration } from './src/server/moderation';
 import { createGoogleTts, normalizeFamily, normalizeGender, normalizeTtsLang, parseMonthlyLimit } from './src/server/googleTts';
 import { createPrismaTtsStore, parseCacheMaxBytes } from './src/server/ttsStore';
@@ -2072,6 +2073,8 @@ export async function createServerInstance() {
         return res.send(cached);
       }
 
+      const ttsQuotaErr = usage.take('ttsChars', req.user, text.length);
+      if (ttsQuotaErr) return res.status(429).json({ error: ttsQuotaErr, quota: true });
       const upstream = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
         method: 'POST',
         headers: {
@@ -2093,6 +2096,7 @@ export async function createServerInstance() {
         let detail = '';
         try { detail = (await upstream.text()).slice(0, 300); } catch { /* ignore */ }
         console.error('[TTS] ElevenLabs', upstream.status, detail);
+        usage.refund('ttsChars', req.user, text.length);
         return res.status(status).json({ error: 'Synthèse vocale indisponible.' });
       }
 
@@ -2201,6 +2205,9 @@ export async function createServerInstance() {
 
   // Moderation (sanctions, signalements, reglages) : voir src/server/moderation.ts.
   const moderation = createModeration({ prisma, requireAuth: (req, res, next) => requireAuth(req, res, next), isAdminUser, notify: (uid, n) => notifyUser(uid, n) });
+  // Plafonds quotidiens des services payants/limites + envoi d'images signe.
+  const usage = createUsageGuard({ prisma, requireAuth: (req, res, next) => requireAuth(req, res, next), isAdminUser, notify: (uid, n) => notifyUser(uid, n) });
+  usage.register(app);
 
   async function requireAuth(req: any, res: any, next: any) {
     try {
@@ -2761,6 +2768,11 @@ export async function createServerInstance() {
         return res.status(400).json({ error: 'Raison invalide.' });
       }
 
+      // Plafond e-mails (Brevo gratuit : 300/jour) : par adresse et global.
+      if (process.env.BREVO_API_KEY) {
+        const mailQuotaErr = usage.take('email', { id: `mail:${normalizedEmail}` });
+        if (mailQuotaErr) return res.status(429).json({ error: mailQuotaErr, quota: true });
+      }
       console.log(`[OTP] Génération OTP pour ${normalizedEmail}`);
       const code = generateOtpCode();
       const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
@@ -8426,6 +8438,8 @@ export async function createServerInstance() {
       const lockKey = `${chapter.id}:${lang}:${hash}`;
       let job = translationLocks.get(lockKey);
       if (!job) {
+        const quotaErr = usage.take('translate', req.user);
+        if (quotaErr) return res.status(429).json({ error: quotaErr, quota: true });
         job = translateChapter(chapter, source, lang, hash).finally(() => translationLocks.delete(lockKey));
         translationLocks.set(lockKey, job);
       }
@@ -8448,6 +8462,8 @@ export async function createServerInstance() {
     if (now - (lastAiTimes.get(req.user.id) || 0) < 2000) {
       return res.status(429).json({ error: 'Patiente un instant avant une nouvelle requete IA.' });
     }
+    const quotaErr = usage.take('ai', req.user);
+    if (quotaErr) return res.status(429).json({ error: quotaErr, quota: true });
     lastAiTimes.set(req.user.id, now);
     // Purge des entrées périmées (la Map ne grossit plus indéfiniment).
     if (lastAiTimes.size > 1000) {
@@ -8455,9 +8471,10 @@ export async function createServerInstance() {
     }
     try {
       const result = await callGemini(conf.sys, text, conf.max);
-      if (!result) return res.status(502).json({ error: 'Réponse vide de l’assistant IA.' });
+      if (!result) { usage.refund('ai', req.user); return res.status(502).json({ error: 'Réponse vide de l’assistant IA.' }); }
       res.json({ result });
     } catch (e: any) {
+      usage.refund('ai', req.user);
       console.error('[AI] assist:', e?.message || e);
       res.status(502).json({ error: 'Échec de l’assistant IA.' });
     }

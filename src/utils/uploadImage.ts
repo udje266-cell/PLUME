@@ -43,6 +43,41 @@ async function getCloudinaryConfig(): Promise<{ cloudName: string; uploadPreset:
   throw new Error(i18n.t('errors:upload.unavailable'));
 }
 
+/** Parametres d'un envoi : signe par le serveur (prefere) ou preset non signe (repli). */
+type UploadAuth =
+  | { kind: 'signed'; cloudName: string; apiKey: string; timestamp: number; signature: string; folder: string }
+  | { kind: 'preset'; cloudName: string; uploadPreset: string };
+
+/**
+ * Demande au serveur une signature d'envoi (le secret Cloudinary ne quitte
+ * jamais le serveur, et chaque envoi est compte par compte). Si le serveur
+ * n'est pas configure pour signer, on retombe sur le preset non signe.
+ */
+async function getUploadAuth(resource: CloudinaryResource): Promise<UploadAuth> {
+  let res: Response | null = null;
+  try {
+    res = await fetch('/api/uploads/signature', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ resource }),
+    });
+  } catch {
+    res = null;
+  }
+  if (res?.ok) {
+    const d = await res.json().catch(() => null);
+    if (d?.cloudName && d?.apiKey && d?.signature) {
+      return { kind: 'signed', cloudName: d.cloudName, apiKey: d.apiKey, timestamp: d.timestamp, signature: d.signature, folder: d.folder };
+    }
+  }
+  if (res && res.status === 429) {
+    const d = await res.json().catch(() => null);
+    throw new Error(d?.error || i18n.t('errors:upload.failed'));
+  }
+  const { cloudName, uploadPreset } = await getCloudinaryConfig();
+  return { kind: 'preset', cloudName, uploadPreset };
+}
+
 /** Erreur passagère (réseau / délai) : un réessai automatique est tenté. */
 class TransientUploadError extends Error {}
 
@@ -52,19 +87,25 @@ const VIDEO_TIMEOUT_MS = 120_000;
 
 function postToCloudinary(
   file: File,
-  cloudName: string,
-  uploadPreset: string,
+  auth: UploadAuth,
   onProgress?: (pct: number) => void,
   resource: CloudinaryResource = 'image',
 ): Promise<string> {
   return new Promise<string>((resolve, reject) => {
     const form = new FormData();
     form.append('file', file);
-    form.append('upload_preset', uploadPreset);
-    form.append('folder', 'plume');
+    if (auth.kind === 'signed') {
+      form.append('api_key', auth.apiKey);
+      form.append('timestamp', String(auth.timestamp));
+      form.append('signature', auth.signature);
+      form.append('folder', auth.folder);
+    } else {
+      form.append('upload_preset', auth.uploadPreset);
+      form.append('folder', 'plume');
+    }
 
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/${resource}/upload`);
+    xhr.open('POST', `https://api.cloudinary.com/v1_1/${auth.cloudName}/${resource}/upload`);
     xhr.timeout = resource === 'video' ? VIDEO_TIMEOUT_MS : UPLOAD_TIMEOUT_MS;
 
     if (onProgress) {
@@ -100,13 +141,13 @@ async function postWithRetry(
   onProgress: ((pct: number) => void) | undefined,
   resource: CloudinaryResource,
 ): Promise<string> {
-  const { cloudName, uploadPreset } = await getCloudinaryConfig();
+  const auth = await getUploadAuth(resource);
   try {
-    return await postToCloudinary(file, cloudName, uploadPreset, onProgress, resource);
+    return await postToCloudinary(file, auth, onProgress, resource);
   } catch (e) {
     if (!(e instanceof TransientUploadError)) throw e;
     onProgress?.(0);
-    return await postToCloudinary(file, cloudName, uploadPreset, onProgress, resource);
+    return await postToCloudinary(file, auth, onProgress, resource);
   }
 }
 
@@ -165,8 +206,8 @@ export async function uploadImageToCloudinary(file: File, onProgress?: (pct: num
 export async function uploadChatDocument(file: File, onProgress?: (pct: number) => void): Promise<string> {
   if (!file || !CHAT_DOCUMENT_TYPES.test(file.name)) throw new Error(i18n.t('errors:upload.documentType'));
   if (!file.size || file.size > CHAT_FILE_LIMIT) throw new Error(i18n.t('errors:upload.documentSize'));
-  const { cloudName, uploadPreset } = await getCloudinaryConfig();
-  return postToCloudinary(file, cloudName, uploadPreset, onProgress, 'raw');
+  const auth = await getUploadAuth('raw');
+  return postToCloudinary(file, auth, onProgress, 'raw');
 }
 
 /**

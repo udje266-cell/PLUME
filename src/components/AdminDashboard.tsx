@@ -29,6 +29,7 @@ import { formatNumber } from '../i18n/format';
 import { labelGenre } from '../i18n/taxonomy';
 import ShopDiscoverers from './admin/ShopDiscoverers';
 import ModerationCenter from './admin/ModerationCenter';
+import UsageQuotas from './admin/UsageQuotas';
 
 interface AdminDashboardProps {
   currentUser: User;
@@ -128,6 +129,8 @@ export default function AdminDashboard({
 
       {/* Comptes qui ont decouvert la boutique secrete. */}
       <ModerationCenter />
+
+      <UsageQuotas />
 
       <ShopDiscoverers />
 
