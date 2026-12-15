@@ -124,6 +124,12 @@ class Worker:
 # --------------------------------------------------------------------------- setup
 SECRET_KEYS = ["PLUME_API_URL", "PREMIUM_AUDIO_TOKEN", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"]
 
+# Rempli par le workflow GitHub « Voix premium (Kaggle) » juste avant le push
+# (le kernel reste prive). Les secrets Kaggle (Add-ons > Secrets) ne sont pas
+# lisibles quand le kernel est lance par l'API : ceci prend le relais.
+# Ne jamais mettre de valeur ici dans le depot.
+INJECTED_SECRETS: dict = {}  # PLUME_INJECTED_SECRETS
+
 
 def _colab_secret_reader():
     """Secrets Colab (panneau cle) ; None hors Colab."""
@@ -161,8 +167,10 @@ def _kaggle_secret_reader():
 
 
 def read_secrets(args) -> dict:
-    """Ordre : Colab, Kaggle, variables d'environnement ; les options CLI priment."""
-    readers = [r for r in (_colab_secret_reader(), _kaggle_secret_reader()) if r]
+    """Ordre : cles transmises par GitHub, Colab, Kaggle, variables d'environnement ; les options CLI priment."""
+    readers = [lambda name: str(INJECTED_SECRETS.get(name) or "")]
+    if not all(INJECTED_SECRETS.get(k) for k in SECRET_KEYS):
+        readers += [r for r in (_colab_secret_reader(), _kaggle_secret_reader()) if r]
     readers.append(lambda name: os.environ.get(name, ""))
     vals = {}
     for k in SECRET_KEYS:
