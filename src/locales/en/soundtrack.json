@@ -7,7 +7,9 @@
     "volume": "Volume",
     "nowPlaying": "Now playing: {{title}}",
     "ambient": "PLUME ambience",
-    "spotifyHint": "30-second preview if you're not signed in to Spotify."
+    "spotifyHint": "30-second preview if you're not signed in to Spotify.",
+    "hide": "Hide the player",
+    "show": "Show the music player"
   },
   "editor": {
     "button": "OST",

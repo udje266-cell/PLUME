@@ -7,7 +7,9 @@
     "volume": "Lautstärke",
     "nowPlaying": "Läuft: {{title}}",
     "ambient": "PLUME-Klangwelt",
-    "spotifyHint": "30-Sekunden-Vorschau, wenn du nicht bei Spotify angemeldet bist."
+    "spotifyHint": "30-Sekunden-Vorschau, wenn du nicht bei Spotify angemeldet bist.",
+    "hide": "Player ausblenden",
+    "show": "Musikplayer anzeigen"
   },
   "editor": {
     "button": "OST",

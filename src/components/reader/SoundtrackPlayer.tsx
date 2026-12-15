@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Music2, Volume2, VolumeX } from 'lucide-react';
+import { ChevronDown, Music2, Volume2, VolumeX } from 'lucide-react';
 import { AmbientPlayer } from '../../utils/ambientAudio';
 import { cueAt, cueKey, mapParagraph, type AmbientId, type SoundtrackCue } from '../../utils/soundtrack';
 
@@ -22,14 +22,14 @@ const SCROLL_THROTTLE_MS = 350;
 const TRIGGER_RATIO = 0.55;
 const DUCK_FACTOR = 0.3;
 
-interface Prefs { enabled: boolean; volume: number }
+interface Prefs { enabled: boolean; volume: number; collapsed: boolean }
 
 function readPrefs(): Prefs {
   try {
     const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
-    if (raw && typeof raw.enabled === 'boolean') return { enabled: raw.enabled, volume: Math.min(1, Math.max(0, Number(raw.volume) || 0.7)) };
+    if (raw && typeof raw.enabled === 'boolean') return { enabled: raw.enabled, volume: Math.min(1, Math.max(0, Number(raw.volume) || 0.7)), collapsed: raw.collapsed === true };
   } catch { /* stockage indisponible */ }
-  return { enabled: true, volume: 0.7 };
+  return { enabled: true, volume: 0.7, collapsed: false };
 }
 function writePrefs(p: Prefs) {
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch { /* ignore */ }
@@ -216,6 +216,17 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
         >
           {prefs.enabled ? <Volume2 className="w-4 h-4" aria-hidden /> : <VolumeX className="w-4 h-4" aria-hidden />}
         </button>
+        <button
+          type="button"
+          onClick={() => update({ collapsed: true })}
+          aria-label={t('player.hide')}
+          title={t('player.hide')}
+          data-testid="soundtrack-hide"
+          className="min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center"
+          style={{ border: `1px solid ${colors.line}` }}
+        >
+          <ChevronDown className="w-4 h-4" aria-hidden />
+        </button>
       </div>
       {prefs.enabled && (
         <div className="px-3 pb-2">
@@ -249,5 +260,28 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
   // Cache (mais garde monte, pour le lecteur Spotify) tant qu'aucun passage
   // musical n'est atteint ; reste visible si les OST sont coupees (pour les remettre).
   const hidden = !active && prefs.enabled;
-  return createPortal(<div hidden={hidden}>{card}</div>, document.body);
+  // Barre cachee par le lecteur : la musique continue (lecteur garde monte,
+  // juste invisible), une petite pastille ♪ permet de la reafficher.
+  const collapsed = prefs.collapsed && !blocked;
+  return createPortal(
+    <div hidden={hidden}>
+      <div aria-hidden={collapsed || undefined} style={collapsed ? { position: 'fixed', opacity: 0, pointerEvents: 'none', transform: 'translateX(-120vw)' } : undefined}>
+        {card}
+      </div>
+      {collapsed && (
+        <button
+          type="button"
+          onClick={() => update({ collapsed: false })}
+          aria-label={t('player.show')}
+          title={t('player.show')}
+          data-testid="soundtrack-show"
+          className="fixed z-[60] start-3 w-11 h-11 rounded-full flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.25)]"
+          style={{ bottom: 'calc(env(safe-area-inset-bottom) + 92px)', background: colors.bg, color: colors.accent, border: `1px solid ${colors.line}` }}
+        >
+          {prefs.enabled ? <Music2 className="w-5 h-5" aria-hidden /> : <VolumeX className="w-5 h-5" aria-hidden />}
+        </button>
+      )}
+    </div>,
+    document.body,
+  );
 }

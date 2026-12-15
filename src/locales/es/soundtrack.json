@@ -7,7 +7,9 @@
     "volume": "Volumen",
     "nowPlaying": "Sonando: {{title}}",
     "ambient": "Ambiente PLUME",
-    "spotifyHint": "Fragmento de 30 s si no has iniciado sesión en Spotify."
+    "spotifyHint": "Fragmento de 30 s si no has iniciado sesión en Spotify.",
+    "hide": "Ocultar el reproductor",
+    "show": "Mostrar el reproductor de música"
   },
   "editor": {
     "button": "OST",

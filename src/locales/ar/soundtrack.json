@@ -7,7 +7,9 @@
     "volume": "مستوى الصوت",
     "nowPlaying": "قيد التشغيل: {{title}}",
     "ambient": "أجواء PLUME",
-    "spotifyHint": "مقطع مدته 30 ثانية إن لم تكن مسجّلًا في Spotify."
+    "spotifyHint": "مقطع مدته 30 ثانية إن لم تكن مسجّلًا في Spotify.",
+    "hide": "إخفاء المشغّل",
+    "show": "إظهار مشغّل الموسيقى"
   },
   "editor": {
     "button": "OST",

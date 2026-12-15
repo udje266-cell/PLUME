@@ -7,7 +7,9 @@
     "volume": "Volume",
     "nowPlaying": "En cours : {{title}}",
     "ambient": "Ambiance PLUME",
-    "spotifyHint": "Extrait de 30 s si tu n'es pas connecté à Spotify."
+    "spotifyHint": "Extrait de 30 s si tu n'es pas connecté à Spotify.",
+    "hide": "Cacher le lecteur",
+    "show": "Afficher le lecteur de musique"
   },
   "editor": {
     "button": "OST",
