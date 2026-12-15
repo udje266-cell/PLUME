@@ -195,7 +195,9 @@ def read_secrets(args) -> dict:
     readers.append(lambda name: os.environ.get(name, ""))
     vals = {}
     for k in SECRET_KEYS:
-        vals[k] = next((v for v in (r(k) for r in readers) if v), "")
+        # strip : un espace ou un retour a la ligne colle avec la cle suffit a
+        # faire refuser la signature par Cloudinary (401).
+        vals[k] = next((v.strip() for v in (r(k) for r in readers) if v and v.strip()), "")
     if args.api:
         vals["PLUME_API_URL"] = args.api
     if args.token:
@@ -343,8 +345,43 @@ def upload_cloudinary(path: str, public_id: str, s: dict) -> str:
             f"https://api.cloudinary.com/v1_1/{s['CLOUDINARY_CLOUD_NAME']}/video/upload",
             data={"public_id": public_id, "overwrite": "true", "timestamp": ts, "api_key": s["CLOUDINARY_API_KEY"], "signature": sig},
             files={"file": f}, timeout=600)
-    r.raise_for_status()
+    if r.status_code >= 400:
+        # Message de Cloudinary (ex. « Invalid Signature », « Unknown API key ») :
+        # il ne contient jamais le secret.
+        raise RuntimeError(f"Cloudinary {r.status_code}: {r.text[:300]}")
     return r.json()["secure_url"]
+
+
+def check_cloudinary(s: dict) -> bool:
+    """Verifie la cle et le secret avant de lancer des heures de synthese."""
+    import requests
+    try:
+        r = requests.get(f"https://api.cloudinary.com/v1_1/{s['CLOUDINARY_CLOUD_NAME']}/ping",
+                         auth=(s["CLOUDINARY_API_KEY"], s["CLOUDINARY_API_SECRET"]), timeout=30)
+    except Exception as e:  # noqa: BLE001 - reseau : on tente quand meme
+        log(f"verification Cloudinary impossible ({type(e).__name__}), on continue")
+        return True
+    if r.status_code in (401, 403):
+        log(f"cles Cloudinary refusees ({r.status_code}) : verifier CLOUDINARY_API_KEY et CLOUDINARY_API_SECRET "
+            f"(nom du cloud : {s['CLOUDINARY_CLOUD_NAME']}). Aucun chapitre genere.")
+        return False
+    if r.status_code >= 400:
+        log(f"verification Cloudinary : reponse {r.status_code}, on continue")
+    else:
+        log("cles Cloudinary valides")
+    return True
+
+
+def keep_failed_audio(mp3: str, public_id: str) -> str | None:
+    """Envoi rate : l'audio reste dans la sortie du notebook au lieu d'etre perdu."""
+    try:
+        d = os.path.join(default_workdir(), "audios-non-envoyes")
+        os.makedirs(d, exist_ok=True)
+        dest = os.path.join(d, public_id.rsplit("/", 1)[-1] + ".mp3")
+        shutil.copyfile(mp3, dest)
+        return dest
+    except OSError:
+        return None
 
 
 def upload_local(path: str, public_id: str, api: str, local_dir: str) -> str:
@@ -389,8 +426,14 @@ def process(job: dict, voice: str, worker: Worker, args, s: dict) -> None:
             log(f"dry-run partiel : {keep} ({duration:.1f}s), /complete non appele (chapitre a plusieurs paragraphes)")
             return
         public_id = f"{CLOUDINARY_FOLDER}/{job['chapterId']}_{voice}_{job['lang']}_{job['contentHash'][:10]}"
-        url = (upload_local(mp3, public_id, s["PLUME_API_URL"], args.local_dir) if args.upload == "local"
-               else upload_cloudinary(mp3, public_id, s))
+        try:
+            url = (upload_local(mp3, public_id, s["PLUME_API_URL"], args.local_dir) if args.upload == "local"
+                   else upload_cloudinary(mp3, public_id, s))
+        except Exception:
+            kept = keep_failed_audio(mp3, public_id)
+            if kept:
+                log(f"audio garde dans la sortie du notebook : {kept}")
+            raise
     api_call("POST", s, "/api/premium-audio/complete", json={
         "chapterId": job["chapterId"], "voice": voice, "lang": job["lang"], "contentHash": job["contentHash"],
         "url": url, "durationSec": round(duration, 3), "paragraphOffsets": offsets})
@@ -432,6 +475,8 @@ def main() -> int:
         return 2
     if args.upload == "local" and not args.local_dir:
         log("--upload=local exige --local-dir")
+        return 2
+    if args.upload == "cloudinary" and not args.dry_run and not check_cloudinary(s):
         return 2
 
     voices = [v for v in (args.voices.split(",") if args.voices else (["ryan"] if args.dry_run else list(VOICES))) if v in VOICES]
@@ -486,6 +531,9 @@ def main() -> int:
                         skipped.add((job["chapterId"], voice))
                         log(f"ECHEC {job['chapterId']} {voice}: {e}")
                         traceback.print_exc(file=sys.stderr)
+                        if "Cloudinary 401" in str(e):
+                            log("Cloudinary refuse les cles : arret du lot (les chapitres suivants echoueraient aussi)")
+                            return 1
                         if "n'a pas demarre" in str(e):
                             dead_engines.add(engine)  # inutile de relancer ce moteur a chaque chapitre
                             log(f"moteur {engine} abandonne pour ce lot")
