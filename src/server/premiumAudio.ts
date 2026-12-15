@@ -153,7 +153,7 @@ interface Deps {
 }
 
 async function destroyCloudinary(url: string): Promise<void> {
-  const cloud = process.env.CLOUDINARY_CLOUD_NAME;
+  const cloud = process.env.CLOUDINARY_CLOUD_NAME || process.env.VITE_CLOUDINARY_CLOUD_NAME;
   const key = process.env.CLOUDINARY_API_KEY;
   const secret = process.env.CLOUDINARY_API_SECRET;
   if (!cloud || !key || !secret || !url.startsWith('https://res.cloudinary.com/')) return;
@@ -240,7 +240,7 @@ export function registerPremiumAudioRoutes(app: any, deps: Deps) {
 
   app.post('/api/premium-audio/complete', machineLimiter, requireMachine, async (req: any, res: any) => {
     try {
-      const p = parseCompletePayload(req.body, process.env.CLOUDINARY_CLOUD_NAME, allowLocal);
+      const p = parseCompletePayload(req.body, process.env.CLOUDINARY_CLOUD_NAME || process.env.VITE_CLOUDINARY_CLOUD_NAME, allowLocal);
       if (typeof p === 'string') return res.status(400).json({ error: p });
       const chapter = await prisma.chapter.findUnique({ where: { id: p.chapterId }, select: { content: true } });
       if (!chapter) return res.status(404).json({ error: 'Chapitre introuvable' });
