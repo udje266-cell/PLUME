@@ -19,14 +19,19 @@ const STARS: Array<[number, number, number, number]> = [
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-function DawnSky({ progress }: { progress: number }) {
-  const p = clamp01(progress);
+// Pas de 1/40 : le ciel ne se repeint que quand la lecture avance vraiment,
+// pas a chaque pixel de defilement (sinon le WebView Android n'arrive plus a
+// dessiner la page a temps et laisse voir le fond clair).
+const STEP = 40;
+
+function DawnSky({ progress, base }: { progress: number; base?: string }) {
+  const p = Math.round(clamp01(progress) * STEP) / STEP;
   const stars = 1 - p * 0.95;
   const glow = clamp01(p * 1.4);
   const sun = clamp01((p - 0.35) / 0.65);
   const rays = clamp01((p - 0.8) / 0.2);
   return (
-    <div aria-hidden="true" className="plume-dawn-sky pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div aria-hidden="true" className="plume-dawn-sky pointer-events-none fixed inset-0 -z-10 overflow-hidden" style={{ background: base, contain: 'strict', transform: 'translateZ(0)' }}>
       <style>{`
         @keyframes plume-dawn-twinkle { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
         @keyframes plume-dawn-rays { to { transform: translateX(-50%) rotate(360deg) } }
@@ -49,8 +54,8 @@ function DawnSky({ progress }: { progress: number }) {
           background: 'linear-gradient(0deg, rgba(246,168,107,.34) 0%, rgba(232,120,154,.22) 38%, rgba(74,44,107,.14) 72%, rgba(74,44,107,0) 100%)',
         }}
       />
-      {/* Rayons, a la fin du chapitre. */}
-      <div
+      {/* Rayons, a la fin du chapitre (montes seulement quand ils se voient). */}
+      {rays > 0 && <div
         className="plume-dawn-rays absolute left-1/2 rounded-full transition-opacity duration-1000"
         style={{
           bottom: `${-60 + sun * 18}vmax`, width: '140vmax', height: '140vmax', opacity: rays * 0.5,
@@ -58,8 +63,9 @@ function DawnSky({ progress }: { progress: number }) {
           background: 'repeating-conic-gradient(from 0deg, rgba(255,210,122,.16) 0deg 4deg, rgba(255,210,122,0) 4deg 15deg)',
           maskImage: 'radial-gradient(circle, #000 18%, transparent 62%)',
           WebkitMaskImage: 'radial-gradient(circle, #000 18%, transparent 62%)',
+          willChange: 'transform',
         }}
-      />
+      />}
       {/* Le soleil se leve a l'horizon. */}
       <div
         className="absolute left-1/2 rounded-full transition-[bottom,opacity] duration-700"

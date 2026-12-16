@@ -1983,10 +1983,14 @@ export default function ReadingView({
     // On repeint aussi les conteneurs de l'app (fond blanc par défaut) situés
     // sous la page de lecture, puis on restaure en quittant.
     const touched: { el: HTMLElement; prev: string }[] = [];
+    // La page elle-meme (html) aussi : c'est elle que le WebView montre quand il
+    // n'a pas encore dessine une zone pendant un defilement rapide.
+    const pageBg = T.sky ? T.bg : themeBackground(T);
     let el: HTMLElement | null = readerRootRef.current?.parentElement || null;
-    while (el && el !== document.documentElement) {
+    while (el) {
       touched.push({ el, prev: el.style.background });
-      el.style.background = themeBackground(T);
+      el.style.background = pageBg;
+      if (el === document.documentElement) break;
       el = el.parentElement;
     }
     return () => { touched.forEach(({ el, prev }) => { el.style.background = prev; }); };
@@ -2559,8 +2563,8 @@ export default function ReadingView({
   })();
 
   return (
-    <div ref={readerRootRef} className={`min-h-screen pb-24 transition-colors duration-500 ${T.dark ? 'dark' : ''} ${isDawn ? 'isolate' : ''}`} style={{ background: themeBackground(T), color: T.fg }}>
-      {isDawn && <DawnSky progress={chapterProgress} />}
+    <div ref={readerRootRef} className={`min-h-screen pb-24 transition-colors duration-500 ${T.dark ? 'dark' : ''} ${isDawn ? 'isolate' : ''}`} style={{ background: isDawn ? T.bg : themeBackground(T), color: T.fg }}>
+      {isDawn && <DawnSky progress={chapterProgress} base={T.gradient} />}
       <PiperDownloadBanner download={piperDownload} />
       {/* Revenir en haut en un clic (au-dessus du lecteur audio s'il est ouvert). */}
       {showScrollTop && !isSettingsOpen && !isChaptersOpen && !isCommentsOpen && !isLyricardOpen && !noteEditor && (
