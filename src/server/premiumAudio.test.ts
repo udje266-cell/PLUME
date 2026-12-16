@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   bearerMatches, cloudinaryPublicId, cloudinarySignature, isAllowedAudioUrl, parseCompletePayload,
-  pickPremiumAudio, planJobs, premiumContentHash, premiumParagraphs, registerPremiumAudioRoutes, type JobCandidate,
+  chapterAudioRecipients, pickPremiumAudio, planJobs, premiumContentHash, premiumParagraphs, registerPremiumAudioRoutes, type JobCandidate,
 } from './premiumAudio';
 
 const TOKEN = 'abcdefghijklmnop0123';
@@ -160,5 +160,74 @@ describe('POST /api/chapters/:id/premium-audio/request', () => {
     await get({ params: { id: 'c1' }, query: { voice: 'ryan' }, user: { id: 'u1' } }, r);
     expect(r.json).toHaveBeenCalledWith({ available: false, disabled: true });
     expect(prisma.chapter.findUnique).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /api/premium-audio/complete — annonce de la version audio', () => {
+  type Handler = (req: any, res: any) => Promise<void>;
+  const content = '<p>Un paragraphe.</p><p>Un autre.</p>';
+  const hash = premiumContentHash(premiumParagraphs(content));
+  const body = (voice: string) => ({
+    chapterId: 'c1', voice, lang: 'fr', contentHash: hash, durationSec: 30, paragraphOffsets: [0, 12],
+    url: `https://res.cloudinary.com/demo/video/upload/plume/premium-audio/c1_${voice}.mp3`,
+  });
+  const setup = (existing: number, serverVoicesEnabled = true) => {
+    process.env.CLOUDINARY_CLOUD_NAME = 'demo';
+    process.env.PREMIUM_AUDIO_TOKEN = 'machine-token-0123456789';
+    const routes: Record<string, Handler> = {};
+    const app = {
+      get: (path: string, ...h: any[]) => { routes[`GET ${path}`] = h[h.length - 1]; },
+      post: (path: string, ...h: any[]) => { routes[`POST ${path}`] = h[h.length - 1]; },
+    };
+    const prisma = {
+      chapter: { findUnique: vi.fn().mockResolvedValue({ content }) },
+      premiumAudio: { findUnique: vi.fn().mockResolvedValue(null), count: vi.fn().mockResolvedValue(existing), upsert: vi.fn().mockResolvedValue({}) },
+      premiumAudioRequest: { deleteMany: vi.fn().mockResolvedValue({}) },
+    };
+    const onFirstChapterAudio = vi.fn().mockResolvedValue(undefined);
+    registerPremiumAudioRoutes(app, { prisma, requireAuth: () => undefined, isAdminUser: () => false, createRateLimiter: () => () => undefined, serverVoicesEnabled, onFirstChapterAudio });
+    return { complete: routes['POST /api/premium-audio/complete'], onFirstChapterAudio, prisma };
+  };
+  const res = () => { const r: any = {}; r.status = vi.fn(() => r); r.json = vi.fn(() => r); return r; };
+
+  it('announces the first audio of a chapter once', async () => {
+    const { complete, onFirstChapterAudio } = setup(0);
+    const r = res();
+    await complete({ body: body('ryan') }, r);
+    expect(r.json).toHaveBeenCalledWith({ ok: true });
+    expect(onFirstChapterAudio).toHaveBeenCalledWith('c1', 'fr');
+  });
+  it('announces only once when several voices arrive together', async () => {
+    const { complete, onFirstChapterAudio } = setup(0);
+    await Promise.all(['ryan', 'aiden', 'serena'].map((v) => complete({ body: body(v) }, res())));
+    expect(onFirstChapterAudio).toHaveBeenCalledTimes(1);
+  });
+  it('stays silent when the chapter already had an audio', async () => {
+    const { complete, onFirstChapterAudio } = setup(2);
+    const r = res();
+    await complete({ body: body('aiden') }, r);
+    expect(r.json).toHaveBeenCalledWith({ ok: true });
+    expect(onFirstChapterAudio).not.toHaveBeenCalled();
+  });
+  it('stays silent while the premium voices are locked', async () => {
+    const { complete, onFirstChapterAudio, prisma } = setup(0, false);
+    await complete({ body: body('ryan') }, res());
+    expect(onFirstChapterAudio).not.toHaveBeenCalled();
+    expect(prisma.premiumAudio.count).not.toHaveBeenCalled();
+  });
+});
+
+describe('chapterAudioRecipients', () => {
+  it('merges the readers of the book without the author or duplicates', async () => {
+    const rows = (...ids: string[]) => vi.fn().mockResolvedValue(ids.map((userId) => ({ userId })));
+    const prisma = {
+      chapterRead: { findMany: rows('a', 'b', 'author') },
+      readingProgress: { findMany: rows('b', 'c') },
+      favorite: { findMany: rows('d') },
+      readingListEntry: { findMany: rows('a', 'e') },
+    };
+    const ids = await chapterAudioRecipients(prisma, 's1', 'author');
+    expect(ids.sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(prisma.readingListEntry.findMany.mock.calls[0][0].where).toEqual({ storyId: 's1', list: { in: ['currently', 'later'] } });
   });
 });

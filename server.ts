@@ -27,7 +27,7 @@ import { chapterContentHash, splitIntoChunks, preserveEdgeWhitespace, translatio
 import { createDeepLClient, looksLikeHtml, DeepLError } from './src/server/deepl';
 import { registerLibraryRoutes } from './src/server/library';
 import { isAcceptableBannerUrl } from './src/utils/profileBanner';
-import { registerPremiumAudioRoutes, LOCAL_AUDIO_ROUTE } from './src/server/premiumAudio';
+import { registerPremiumAudioRoutes, chapterAudioRecipients, LOCAL_AUDIO_ROUTE } from './src/server/premiumAudio';
 import { announcementPatch, chaptersBeforeAnnouncementWhere, isLiveAnnouncement, publicAnnouncement } from './src/server/chapterAnnouncements';
 import { wrapAsyncRoutes } from './src/server/asyncHandler';
 import { registerDawnPackRoutes, PLUME_SYSTEM_ID } from './src/server/dawnPack';
@@ -1552,6 +1552,39 @@ export async function createServerInstance() {
     } catch (e) {
       console.error('[NEW-CHAPTER] notification abonnés :', e);
     }
+  };
+
+  // VERSION AUDIO : le premier audio premium d'un chapitre vient d'arriver
+  // (premiumAudio.ts, POST /complete). Les lecteurs du livre recoivent une
+  // notification qui ouvre ce chapitre. Une seule par chapitre, quel que soit
+  // le nombre de voix livrees ensuite.
+  const notifyReadersChapterAudio = async (chapterId: string, lang: string) => {
+    const chapter = await prisma.chapter.findUnique({
+      where: { id: chapterId },
+      select: { id: true, title: true, isPublished: true,
+        story: { select: { id: true, title: true, status: true, authorId: true, isAnonymous: true, language: true } } },
+    });
+    const story = chapter?.story;
+    if (!chapter || !story || !chapter.isPublished || story.status !== 'PUBLIE' || story.language !== lang) return;
+    const recipients = await chapterAudioRecipients(prisma, story.id, story.authorId);
+    const payload = {
+      ...(story.isAnonymous ? {} : { actorId: story.authorId }),
+      storyId: story.id,
+      storyTitle: story.title,
+      chapterId: chapter.id,
+      chapterTitle: chapter.title || '',
+      audio: true,
+    } as any;
+    const content = notificationContent('chapterAudio', { chapter: chapter.title || '', story: story.title });
+    for (let i = 0; i < recipients.length; i += 10) {
+      await Promise.all(recipients.slice(i, i + 10).map(async (userId) => {
+        try {
+          const n = await prisma.notification.create({ data: { userId, type: 'NEW_CHAPTER', ...content, data: payload } });
+          notifyUser(userId, n);
+        } catch { /* un destinataire en echec ne bloque pas les autres */ }
+      }));
+    }
+    console.log(`[premium-audio] version audio annoncee : chapitre ${chapter.id}, ${recipients.length} lecteur(s)`);
   };
 
   // Notifie les abonnés qu'une NOUVELLE ŒUVRE est publiée (première publication
@@ -8418,7 +8451,7 @@ export async function createServerInstance() {
   // démarrage. Le client FUSIONNE (union) avec son état local.
   registerLibraryRoutes(app, prisma, requireAuth, io);
   moderation.register(app);
-  registerPremiumAudioRoutes(app, { prisma, requireAuth, isAdminUser, createRateLimiter, serverVoicesEnabled: SERVER_VOICES_ENABLED });
+  registerPremiumAudioRoutes(app, { prisma, requireAuth, isAdminUser, createRateLimiter, serverVoicesEnabled: SERVER_VOICES_ENABLED, onFirstChapterAudio: notifyReadersChapterAudio });
   // Voix premium : en DEVELOPPEMENT uniquement, fichiers MP3 deposes par
   // kaggle/premium-voices/generate.py --upload=local (test de bout en bout).
   if (process.env.NODE_ENV !== 'production' && process.env.PREMIUM_AUDIO_ALLOW_LOCAL === '1') {

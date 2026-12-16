@@ -145,6 +145,27 @@ export function pickPremiumAudio<A extends { voice: string }>(audios: A[], voice
   return null;
 }
 
+/** Plafond de destinataires d'une annonce « version audio disponible ». */
+export const AUDIO_NOTIFY_MAX = 5000;
+
+/**
+ * Lecteurs concernes par la version audio d'un chapitre : ceux qui ont lu un
+ * chapitre du livre, ont une progression dessus, l'ont en favori ou dans
+ * « En cours » / « A lire plus tard ». Sans l'auteur, sans doublon.
+ */
+export async function chapterAudioRecipients(prisma: any, storyId: string, authorId: string | null | undefined): Promise<string[]> {
+  const pick = { select: { userId: true }, distinct: ['userId'], take: AUDIO_NOTIFY_MAX };
+  const lists = await Promise.all([
+    prisma.chapterRead.findMany({ where: { storyId }, ...pick }),
+    prisma.readingProgress.findMany({ where: { storyId }, ...pick }),
+    prisma.favorite.findMany({ where: { storyId }, ...pick }),
+    prisma.readingListEntry.findMany({ where: { storyId, list: { in: ['currently', 'later'] } }, ...pick }),
+  ]);
+  const ids = new Set<string>();
+  for (const rows of lists) for (const r of rows as { userId: string }[]) if (r.userId && r.userId !== authorId) ids.add(r.userId);
+  return [...ids].slice(0, AUDIO_NOTIFY_MAX);
+}
+
 interface Deps {
   prisma: any;
   requireAuth: any;
@@ -152,6 +173,11 @@ interface Deps {
   createRateLimiter: (o: { windowMs: number; max: number; message?: string }) => any;
   /** SERVER_VOICES_ENABLED : sans `true`, routes lecteur verrouillees. */
   serverVoicesEnabled?: boolean;
+  /**
+   * Premier audio premium d'un chapitre dans cette langue (aucun avant) :
+   * le serveur previent les lecteurs du livre. Jamais appele sous cadenas.
+   */
+  onFirstChapterAudio?: (chapterId: string, lang: PremiumLang) => Promise<void>;
 }
 
 async function destroyCloudinary(url: string): Promise<void> {
@@ -189,6 +215,9 @@ export function registerPremiumAudioRoutes(app: any, deps: Deps) {
   };
 
   const requestLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 20, message: 'Trop de demandes de narration.' });
+  // Chapitres deja annonces par CE processus : deux voix livrees en meme temps
+  // ne declenchent qu'une notification.
+  const announced = new Set<string>();
 
   /** Chapitre lisible par cet utilisateur (memes regles que la lecture), sinon null. */
   const readableChapter = async (id: string, user: any) => {
@@ -255,11 +284,22 @@ export function registerPremiumAudioRoutes(app: any, deps: Deps) {
       if (p.paragraphOffsets.length !== paragraphs.length) return res.status(400).json({ error: 'Nombre de paragraphes incoherent' });
       const key = { chapterId_voice_lang: { chapterId: p.chapterId, voice: p.voice, lang: p.lang } };
       const old = await prisma.premiumAudio.findUnique({ where: key, select: { url: true } });
+      // Aucune voix encore pour ce chapitre dans cette langue : c'est la sortie
+      // de sa version audio. Les voix suivantes (ou une regeneration apres
+      // correction du texte) ne renotifient pas.
+      const firstForChapter = voicesEnabled && !!deps.onFirstChapterAudio
+        && (await prisma.premiumAudio.count({ where: { chapterId: p.chapterId, lang: p.lang } })) === 0;
       const data = { contentHash: p.contentHash, url: p.url, durationSec: p.durationSec, paragraphOffsets: p.paragraphOffsets, createdAt: new Date() };
       await prisma.premiumAudio.upsert({ where: key, create: { chapterId: p.chapterId, voice: p.voice, lang: p.lang, ...data }, update: data });
       await prisma.premiumAudioRequest.deleteMany({ where: { chapterId: p.chapterId, voice: p.voice, lang: p.lang } });
       if (old && old.url !== p.url) await destroyCloudinary(old.url);
       res.json({ ok: true });
+      const announceKey = `${p.chapterId}:${p.lang}`;
+      if (firstForChapter && !announced.has(announceKey)) {
+        announced.add(announceKey);
+        deps.onFirstChapterAudio!(p.chapterId, p.lang)
+          .catch((e: any) => console.warn('[premium-audio] notification lecteurs', e?.message || e));
+      }
     } catch (e: any) {
       console.error('[premium-audio/complete]', e?.message || e);
       res.status(500).json({ error: 'Erreur serveur' });

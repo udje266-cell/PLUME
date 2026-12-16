@@ -8,6 +8,10 @@
       "title": "صدر الفصل 🪶",
       "body": "صدر للتو «{{chapter}}» من {{story}}. قراءة ممتعة!"
     },
+    "chapterAudio": {
+      "title": "النسخة الصوتية متاحة 🎧",
+      "body": "يمكنك الآن الاستماع إلى «{{chapter}}» من {{story}}."
+    },
     "newStory": {
       "title": "عمل جديد 🪶",
       "body": "نشر {{actor}} للتو «{{story}}»."

@@ -8,6 +8,10 @@
       "title": "The chapter is out 🪶",
       "body": "“{{chapter}}” from {{story}} is now out. Enjoy!"
     },
+    "chapterAudio": {
+      "title": "Audio version available 🎧",
+      "body": "“{{chapter}}” from {{story}} is now ready to listen to."
+    },
     "newStory": {
       "title": "New story 🪶",
       "body": "{{actor}} just published “{{story}}”."
