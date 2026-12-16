@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Music2, Play, Square, Trash2 } from 'lucide-react';
 import { contentToParagraphs } from '../../utils/chapterParagraphs';
+import { uploadMusicToCloudinary } from '../../utils/uploadImage';
 import { AmbientPlayer } from '../../utils/ambientAudio';
 import {
   AMBIENT_IDS, CUE_TITLE_MAX, MAX_CUES, formatClock, normalizeSoundtrack, parseClock, parseSpotify, parseYouTube,
@@ -40,6 +41,26 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
   const [title, setTitle] = useState('');
   const [clipStart, setClipStart] = useState('');
   const [clipEnd, setClipEnd] = useState('');
+  const [audioUrl, setAudioUrl] = useState('');
+  const [audioName, setAudioName] = useState('');
+  const [uploadPct, setUploadPct] = useState<number | null>(null);
+  const [certified, setCertified] = useState(false);
+
+  const pickAudio = async (file: File | undefined) => {
+    if (!file) return;
+    setError('');
+    setAudioUrl('');
+    setAudioName(file.name);
+    setUploadPct(0);
+    try {
+      setAudioUrl(await uploadMusicToCloudinary(file, setUploadPct));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('editor.uploadFailed'));
+      setAudioName('');
+    } finally {
+      setUploadPct(null);
+    }
+  };
   const [error, setError] = useState('');
   const [previewing, setPreviewing] = useState(false);
   const previewRef = useRef<AmbientPlayer | null>(null);
@@ -63,6 +84,7 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
     if (c.title) return c.title;
     if (c.source === 'ambient') return t(`ambient.${c.ref}`);
     if (c.source === 'silence') return t('editor.silence');
+    if (c.source === 'audio') return t('editor.audio');
     return t(`editor.${c.source}`);
   };
 
@@ -72,16 +94,21 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
     if (source === 'youtube') { ref = parseYouTube(link) || ''; if (!ref) return setError(t('editor.badYoutube')); }
     if (source === 'spotify') { ref = parseSpotify(link) || ''; if (!ref) return setError(t('editor.badSpotify')); }
     if (source === 'ambient') ref = ambient;
+    if (source === 'audio') {
+      if (!audioUrl) return setError(t('editor.audioMissing'));
+      if (!certified) return setError(t('editor.certifyMissing'));
+      ref = audioUrl;
+    }
     let start: number | undefined;
     let end: number | undefined;
-    if (source === 'youtube' || source === 'spotify') {
+    if (source === 'youtube' || source === 'spotify' || source === 'audio') {
       const s = parseClock(clipStart);
       const e = parseClock(clipEnd);
       if (s === null || e === null || (e !== undefined && e <= (s || 0))) return setError(t('editor.badClip'));
       start = s;
       end = e;
     }
-    const next = normalizeSoundtrack([...cues.filter((c) => c.from !== from), { from, source, ref, title: title.trim(), start, end }]) || [];
+    const next = normalizeSoundtrack([...cues.filter((c) => c.from !== from), { from, source, ref, title: title.trim(), start, end, ...(source === 'audio' ? { certified: true as const } : {}) }]) || [];
     if (next.length > MAX_CUES) return setError(t('editor.max', { n: MAX_CUES }));
     stopPreview();
     setCues(next);
@@ -89,6 +116,9 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
     setTitle('');
     setClipStart('');
     setClipEnd('');
+    setAudioUrl('');
+    setAudioName('');
+    setCertified(false);
   };
 
   return createPortal(
@@ -133,7 +163,7 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
           <fieldset>
             <legend className={LABEL}>{t('editor.source')}</legend>
             <div className="grid grid-cols-2 gap-2">
-              {(['ambient', 'youtube', 'spotify', 'silence'] as CueSource[]).map((s) => (
+              {(['ambient', 'audio', 'youtube', 'spotify', 'silence'] as CueSource[]).map((s) => (
                 <label key={s} className={`min-h-[44px] rounded-2xl border px-3 flex items-center gap-2 text-[13px] font-bold cursor-pointer ${source === s ? 'border-[#7C3AED] bg-[#EFE9F7] dark:bg-[#2A221C]' : 'border-[#E7DFF5] dark:border-[#3A2F27]'}`}>
                   <input type="radio" name="ost-source" value={s} checked={source === s} onChange={() => { setSource(s); setError(''); }} className="accent-[#7C3AED]" />
                   {t(`editor.${s}`)}
@@ -145,7 +175,25 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
             <div>
               <label htmlFor="ost-link" className={LABEL}>{t('editor.link')}</label>
               <input id="ost-link" type="url" inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder={source === 'youtube' ? 'https://youtu.be/…' : 'https://open.spotify.com/track/…'} className={FIELD} />
-              <div className="grid grid-cols-2 gap-2 mt-3">
+
+            </div>
+          )}
+          {source === 'audio' && (
+            <div className="space-y-2">
+              <label htmlFor="ost-audio" className={LABEL}>{t('editor.audioPick')}</label>
+              <input id="ost-audio" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.flac" onChange={(e) => { void pickAudio(e.target.files?.[0]); e.target.value = ''; }} className="block w-full text-[14px] file:me-3 file:min-h-[44px] file:px-4 file:rounded-full file:border-0 file:bg-[#EFE9F7] file:text-[#5626A8] file:font-bold" />
+              {uploadPct !== null && <p className="text-[12px] font-bold text-[#5626A8] dark:text-[#D7C9F7]" role="status">{t('editor.uploading', { pct: uploadPct })}</p>}
+              {audioUrl && <p className="text-[12px] font-bold text-[#067647]">✓ {audioName}</p>}
+              <p className="text-[11px] text-[#9A8F86]">{t('editor.audioHint')}</p>
+              <label className="flex items-start gap-2 text-[13px] cursor-pointer">
+                <input id="ost-certify" type="checkbox" checked={certified} onChange={(e) => setCertified(e.target.checked)} className="w-5 h-5 mt-0.5 shrink-0 accent-[#7C3AED]" />
+                <span>{t('editor.certify')}</span>
+              </label>
+            </div>
+          )}
+          {(source === 'youtube' || source === 'spotify' || source === 'audio') && (
+            <div>
+              <div className="grid grid-cols-2 gap-2 ">
                 <div>
                   <label htmlFor="ost-start" className={LABEL}>{t('editor.clipStart')}</label>
                   <input id="ost-start" inputMode="numeric" value={clipStart} onChange={(e) => setClipStart(e.target.value)} placeholder="0:04" className={FIELD} />

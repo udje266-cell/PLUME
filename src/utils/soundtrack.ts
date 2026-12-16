@@ -13,7 +13,7 @@
  *   - silence  : coupe la musique a partir de ce paragraphe.
  */
 
-export type CueSource = 'youtube' | 'spotify' | 'ambient' | 'silence';
+export type CueSource = 'youtube' | 'spotify' | 'ambient' | 'audio' | 'silence';
 
 export interface SoundtrackCue {
   from: number;
@@ -24,6 +24,8 @@ export interface SoundtrackCue {
   /** Passage du morceau (secondes) : YouTube et Spotify seulement. */
   start?: number;
   end?: number;
+  /** Fichier audio envoye par l'auteur : il certifie en detenir les droits. */
+  certified?: true;
 }
 
 export const AMBIENT_IDS = ['rain', 'storm', 'wind', 'ocean', 'fire', 'night', 'tension', 'dream'] as const;
@@ -75,10 +77,18 @@ function isSpotifyRef(ref: string): boolean {
   return extra === undefined && SPOTIFY_TYPES.has(type) && SPOTIFY_ID.test(id || '');
 }
 
+/** Fichier audio de l'auteur : uniquement une URL Cloudinary (ressource « video », qui couvre l'audio). */
+const AUDIO_URL = /^https:\/\/res\.cloudinary\.com\/[A-Za-z0-9_-]+\/video\/upload\/[A-Za-z0-9_\-./,:]+$/;
+export const AUDIO_URL_MAX = 500;
+export function isAudioRef(ref: string): boolean {
+  return ref.length <= AUDIO_URL_MAX && AUDIO_URL.test(ref) && !ref.includes('..');
+}
+
 function validRef(source: CueSource, ref: string): boolean {
   if (source === 'youtube') return YT_ID.test(ref);
   if (source === 'spotify') return isSpotifyRef(ref);
   if (source === 'ambient') return (AMBIENT_IDS as readonly string[]).includes(ref);
+  if (source === 'audio') return isAudioRef(ref);
   return ref === '';
 }
 
@@ -95,11 +105,13 @@ export function normalizeSoundtrack(input: unknown): SoundtrackCue[] | null {
     const source = c.source as CueSource;
     const ref = typeof c.ref === 'string' ? c.ref.trim() : '';
     const from = Number(c.from);
-    if (!['youtube', 'spotify', 'ambient', 'silence'].includes(source)) continue;
+    if (!['youtube', 'spotify', 'ambient', 'audio', 'silence'].includes(source)) continue;
+    // Fichier audio : la certification des droits est obligatoire.
+    if (source === 'audio' && c.certified !== true) continue;
     if (!Number.isInteger(from) || from < 0 || from > MAX_PARAGRAPH) continue;
     if (!validRef(source, ref)) continue;
     const title = typeof c.title === 'string' ? c.title.trim().slice(0, CUE_TITLE_MAX) : '';
-    byFrom.set(from, { from, source, ref, ...(title ? { title } : {}), ...clipOf(source, c.start, c.end) });
+    byFrom.set(from, { from, source, ref, ...(title ? { title } : {}), ...clipOf(source, c.start, c.end), ...(source === 'audio' ? { certified: true as const } : {}) });
   }
   const cues = [...byFrom.values()].sort((a, b) => a.from - b.from).slice(0, MAX_CUES);
   // Un silence en premier repere ne sert a rien.
@@ -114,7 +126,7 @@ const toSeconds = (v: unknown): number | null => {
 
 /** Debut/fin valides d'un passage de morceau (fin apres le debut), sinon rien. */
 function clipOf(source: CueSource, start: unknown, end: unknown): { start?: number; end?: number } {
-  if (source !== 'youtube' && source !== 'spotify') return {};
+  if (source !== 'youtube' && source !== 'spotify' && source !== 'audio') return {};
   const s = toSeconds(start);
   const e = toSeconds(end);
   const out: { start?: number; end?: number } = {};

@@ -87,7 +87,8 @@
       "MESSAGE": "Private message",
       "GROUP_MESSAGE": "Group message",
       "STORY": "Story",
-      "USER": "Profile"
+      "USER": "Profile",
+      "CHAPTER": "Kapitelmusik"
     },
     "sanction": {
       "WARNING": "Warn",

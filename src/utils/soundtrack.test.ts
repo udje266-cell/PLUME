@@ -109,3 +109,17 @@ describe('music clip (start/end)', () => {
     expect(cueKey(a![0])).not.toBe(cueKey(b![0]));
   });
 });
+
+describe('author audio files', () => {
+  const url = 'https://res.cloudinary.com/demo/video/upload/v1/plume/ost.mp3';
+  it('requires the rights certification', () => {
+    expect(normalizeSoundtrack([{ from: 0, source: 'audio', ref: url }])).toBeNull();
+    expect(normalizeSoundtrack([{ from: 0, source: 'audio', ref: url, certified: true, start: 4, end: 72 }])?.[0])
+      .toEqual({ from: 0, source: 'audio', ref: url, certified: true, start: 4, end: 72 });
+  });
+  it('only accepts Cloudinary video URLs', () => {
+    for (const bad of ['https://evil.com/a.mp3', 'https://res.cloudinary.com/demo/image/upload/a.mp3', 'javascript:alert(1)', 'https://res.cloudinary.com/demo/video/upload/../x']) {
+      expect(normalizeSoundtrack([{ from: 0, source: 'audio', ref: bad, certified: true }])).toBeNull();
+    }
+  });
+});

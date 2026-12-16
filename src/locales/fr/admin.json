@@ -87,7 +87,8 @@
       "MESSAGE": "Message privé",
       "GROUP_MESSAGE": "Message de groupe",
       "STORY": "Histoire",
-      "USER": "Profil"
+      "USER": "Profil",
+      "CHAPTER": "Musique de chapitre"
     },
     "sanction": {
       "WARNING": "Avertir",

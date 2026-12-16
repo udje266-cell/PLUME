@@ -68,7 +68,7 @@ function Reports() {
     try { await api(`/api/admin/reports/${id}/resolve`, { dismiss, note }); load(); } catch (e) { showToast((e as Error).message); }
   };
   const removeContent = async (r: any) => {
-    const type = r.targetType === 'STORY' ? 'story' : r.targetType === 'COMMENT' ? 'comment' : null;
+    const type = r.targetType === 'STORY' ? 'story' : r.targetType === 'COMMENT' ? 'comment' : r.targetType === 'CHAPTER' ? 'music' : null;
     if (!type) return;
     const reason = window.prompt(t('mod.reasonPrompt')) || '';
     if (!reason.trim()) return;
@@ -88,7 +88,7 @@ function Reports() {
           {r.resolution && <p className="mt-1 text-[12px] italic">{r.resolution}</p>}
           {status === 'OPEN' && (
             <div className="mt-3 flex flex-wrap gap-2">
-              {(r.targetType === 'STORY' || r.targetType === 'COMMENT') && <button type="button" onClick={() => removeContent(r)} className={`${btn} bg-[#B42318] text-white`}>{t('mod.removeContent')}</button>}
+              {(r.targetType === 'STORY' || r.targetType === 'COMMENT' || r.targetType === 'CHAPTER') && <button type="button" onClick={() => removeContent(r)} className={`${btn} bg-[#B42318] text-white`}>{t('mod.removeContent')}</button>}
               <button type="button" onClick={() => resolve(r.id, false)} className={`${btn} bg-[#7C3AED] text-white`}>{t('mod.resolve')}</button>
               <button type="button" onClick={() => resolve(r.id, true)} className={`${btn} border border-[#ECE7F3] dark:border-[#3A2F27]`}>{t('mod.dismiss')}</button>
               {r.target && <MemberLink id={r.target.id} />}

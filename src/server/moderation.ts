@@ -16,7 +16,7 @@ import type { PrismaClient } from '@prisma/client';
 
 export const SANCTION_TYPES = ['WARNING', 'RESTRICT_DM', 'RESTRICT_COMMENT', 'RESTRICT_PUBLISH', 'SUSPENSION', 'BAN'] as const;
 export type SanctionType = (typeof SANCTION_TYPES)[number];
-export const REPORT_TARGETS = ['COMMENT', 'REPLY', 'MESSAGE', 'GROUP_MESSAGE', 'STORY', 'USER'] as const;
+export const REPORT_TARGETS = ['COMMENT', 'REPLY', 'MESSAGE', 'GROUP_MESSAGE', 'STORY', 'CHAPTER', 'USER'] as const;
 export type ReportTarget = (typeof REPORT_TARGETS)[number];
 export type Restriction = 'dm' | 'comment' | 'publish';
 export interface Switches { signups: boolean; messages: boolean; publishing: boolean }
@@ -166,6 +166,12 @@ export function createModeration({ prisma, requireAuth, isAdminUser, notify }: D
           const s = await prisma.story.findUnique({ where: { id: targetId }, select: { title: true, authorId: true } });
           if (!s) return res.status(404).json({ error: 'Introuvable.' });
           snapshot = s.title; targetUserId = s.authorId;
+        } else if (targetType === 'CHAPTER') {
+          // Signalement d'une musique (OST) envoyee par l'auteur du chapitre.
+          const c = await prisma.chapter.findUnique({ where: { id: targetId }, select: { title: true, soundtrack: true, story: { select: { authorId: true, title: true } } } });
+          if (!c) return res.status(404).json({ error: 'Introuvable.' });
+          const audio = (Array.isArray(c.soundtrack) ? c.soundtrack : []).filter((x: any) => x?.source === 'audio').map((x: any) => String(x.ref));
+          snapshot = `${c.story.title} — ${c.title}\n${audio.join('\n')}`; targetUserId = c.story.authorId;
         } else {
           const u = await prisma.user.findUnique({ where: { id: targetId }, select: { id: true, username: true, bio: true } });
           if (!u || u.id === req.user.id) return res.status(404).json({ error: 'Introuvable.' });
@@ -339,6 +345,14 @@ export function createModeration({ prisma, requireAuth, isAdminUser, notify }: D
       } else if (type === 'comment') {
         const c = await prisma.comment.update({ where: { id }, data: { removedAt: remove ? new Date() : null } as any, select: { userId: true } }).catch(() => null);
         ownerId = c?.userId || null;
+      } else if (type === 'music' && remove) {
+        // Retire les fichiers audio de l'auteur (les liens YouTube/Spotify et ambiances restent).
+        const c = await prisma.chapter.findUnique({ where: { id }, select: { soundtrack: true, story: { select: { authorId: true } } } }).catch(() => null);
+        if (c) {
+          const kept = (Array.isArray(c.soundtrack) ? c.soundtrack : []).filter((x: any) => x?.source !== 'audio');
+          await prisma.chapter.update({ where: { id }, data: { soundtrack: kept.length ? kept : null } as any }).catch(() => null);
+          ownerId = c.story.authorId;
+        }
       } else return res.status(400).json({ error: 'Type invalide.' });
       if (!ownerId) return res.status(404).json({ error: 'Introuvable.' });
       await audit(req.user.id, `${remove ? 'REMOVE' : 'RESTORE'}_${type.toUpperCase()}`, type.toUpperCase(), id, reason);

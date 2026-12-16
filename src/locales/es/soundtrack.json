@@ -9,7 +9,8 @@
     "ambient": "Ambiente PLUME",
     "spotifyHint": "Fragmento de 30 s si no has iniciado sesión en Spotify.",
     "hide": "Ocultar el reproductor",
-    "show": "Mostrar el reproductor de música"
+    "show": "Mostrar el reproductor de música",
+    "report": "Denunciar esta música"
   },
   "editor": {
     "button": "OST",
@@ -42,7 +43,17 @@
     "clipEnd": "Fin (opcional)",
     "clipHint": "Formato min:s, por ejemplo 0:04 y 1:12. El fragmento se repite en bucle. En Spotify, sin sesión iniciada, el lector solo oye 30 s.",
     "badClip": "Inicio o fin ilegible, o fin antes del inicio. Ejemplo: 0:04 y 1:12.",
-    "clipToEnd": "final de la pista"
+    "clipToEnd": "final de la pista",
+    "audio": "Mi archivo de audio (MP3)",
+    "audioPick": "Elige tu archivo (MP3, M4A, OGG, WAV · 10 MB máx.)",
+    "audioHint": "Para tus propias composiciones. PLUME aloja el archivo.",
+    "certify": "Certifico que soy autor/a de esta música o tengo sus derechos, y acepto que se retire tras un aviso fundado.",
+    "certifyMissing": "Marca la casilla de certificación de derechos.",
+    "audioMissing": "Elige primero tu archivo de audio.",
+    "uploading": "Enviando… {{pct}} %",
+    "uploadFailed": "El envío falló.",
+    "badAudio": "No es un archivo de audio (MP3, M4A, OGG, WAV, FLAC).",
+    "audioTooLarge": "Archivo demasiado pesado: 10 MB como máximo."
   },
   "ambient": {
     "rain": "Lluvia",

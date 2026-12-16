@@ -123,7 +123,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
         "Render (Render Services, Inc., États-Unis) — hébergement du serveur et de l'application web, dans sa région Europe (Francfort, Allemagne).",
         "Neon (États-Unis) — base de données PostgreSQL managée hébergée dans l'Union européenne : stockage de toutes les données de compte et de contenu.",
         "GitHub (États-Unis) — stockage des sauvegardes chiffrées de la base de données, conservées au plus 90 jours.",
-        "Cloudinary — hébergement des images (avatars, bannières, couvertures, images partagées).",
+        "Cloudinary — hébergement des images (avatars, bannières, couvertures, images partagées) et des fichiers audio envoyés par les auteurs pour les musiques de chapitre.",
         "Brevo — envoi des e-mails transactionnels (codes, réinitialisation).",
         "Google — connexion « Continuer avec Google » (Google Identity) et notifications push sur Android (Firebase Cloud Messaging).",
         "Services Web Push des navigateurs (Google, Mozilla, Apple, Microsoft) — notifications sur le web.",

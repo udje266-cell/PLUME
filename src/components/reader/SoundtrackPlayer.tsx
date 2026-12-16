@@ -12,7 +12,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Music2, Volume2, VolumeX } from 'lucide-react';
+import { ChevronDown, Flag, Music2, Volume2, VolumeX } from 'lucide-react';
+import { openReport } from '../moderation/MemberModeration';
 import { AmbientPlayer } from '../../utils/ambientAudio';
 import { cueAt, cueKey, mapParagraph, type AmbientId, type SoundtrackCue } from '../../utils/soundtrack';
 
@@ -91,6 +92,7 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
   const ytRef = useRef<HTMLIFrameElement | null>(null);
   const spotifyHost = useRef<HTMLDivElement | null>(null);
   const spotifyCtl = useRef<SpotifyController | null>(null);
+  const audioEl = useRef<HTMLAudioElement | null>(null);
 
   const mapped = (cues || []).map((c) => ({ ...c, from: mapParagraph(c.from, originalCount, shownCount) }));
   const starts = mapped.map((c) => c.from);
@@ -126,14 +128,42 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
     // eslint-disable-next-line react-hooks/exhaustive-deps -- relance seulement au changement de repere
   }, [activeKey]);
 
+  const clipRef = useRef<{ start: number; end?: number }>({ start: 0 });
+  clipRef.current = { start: active?.start || 0, end: active?.end };
+  // Fichier audio de l'auteur : lecture en boucle sur le passage choisi.
   useEffect(() => {
+    if (active?.source !== 'audio') { audioEl.current?.pause(); return; }
+    let el = audioEl.current;
+    if (!el) {
+      el = new Audio();
+      el.preload = 'auto';
+      const restart = () => { if (!el) return; el.currentTime = clipRef.current.start; void el.play().catch(() => {}); };
+      el.addEventListener('ended', restart);
+      el.addEventListener('timeupdate', () => {
+        const { end } = clipRef.current;
+        if (el && end !== undefined && el.currentTime >= end) restart();
+      });
+      audioEl.current = el;
+    }
+    const start = active.start || 0;
+    el.volume = volume;
+    if (el.src !== active.ref) {
+      el.src = active.ref;
+      el.addEventListener('loadedmetadata', () => { if (el) el.currentTime = start; }, { once: true });
+    } else {
+      el.currentTime = start;
+    }
+    el.play().then(() => setBlocked(false)).catch(() => setBlocked(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- relance seulement au changement de repere
+  }, [activeKey]);
+
+  useEffect(() => {
+    if (audioEl.current) audioEl.current.volume = volume;
     ambientRef.current?.setVolume(volume);
     ytCommand(ytRef.current, 'setVolume', [Math.round(volume * 100)]);
   }, [volume]);
 
   // YouTube : boucle sur le passage choisi (debut/fin) quand la video se termine.
-  const clipRef = useRef<{ start: number; end?: number }>({ start: 0 });
-  clipRef.current = { start: active?.start || 0, end: active?.end };
   useEffect(() => {
     if (active?.source !== 'youtube') return;
     const onMessage = (e: MessageEvent) => {
@@ -192,6 +222,8 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
     ambientRef.current = null;
     spotifyCtl.current?.destroy();
     spotifyCtl.current = null;
+    if (audioEl.current) { audioEl.current.pause(); audioEl.current.removeAttribute('src'); audioEl.current.load(); }
+    audioEl.current = null;
   }, [chapterId]);
 
   const update = useCallback((next: Partial<Prefs>) => {
@@ -202,6 +234,7 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
     if (active?.source === 'ambient') void ambientRef.current?.play(active.ref as AmbientId).then((ok) => setBlocked(!ok));
     ytCommand(ytRef.current, 'playVideo');
     spotifyCtl.current?.play();
+    if (active?.source === 'audio') void audioEl.current?.play().catch(() => {});
     setBlocked(false);
   };
 
@@ -279,6 +312,11 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
             style={{ accentColor: colors.accent }}
           />
           {active?.source === 'spotify' && <p className="text-[10px] opacity-70">{t('player.spotifyHint')}</p>}
+          {active?.source === 'audio' && (
+            <button type="button" onClick={() => openReport('CHAPTER', chapterId)} className="mt-1 min-h-[32px] inline-flex items-center gap-1 text-[11px] font-bold opacity-75">
+              <Flag className="w-3 h-3" aria-hidden /> {t('player.report')}
+            </button>
+          )}
         </div>
       )}
       {blocked && prefs.enabled && (

@@ -9,7 +9,8 @@
     "ambient": "PLUME-Klangwelt",
     "spotifyHint": "30-Sekunden-Vorschau, wenn du nicht bei Spotify angemeldet bist.",
     "hide": "Player ausblenden",
-    "show": "Musikplayer anzeigen"
+    "show": "Musikplayer anzeigen",
+    "report": "Diese Musik melden"
   },
   "editor": {
     "button": "OST",
@@ -42,7 +43,17 @@
     "clipEnd": "Ende (optional)",
     "clipHint": "Format min:s, z. B. 0:04 und 1:12. Der Abschnitt läuft in Schleife. Bei Spotify hören nicht angemeldete Lesende nur eine 30-s-Vorschau.",
     "badClip": "Anfang oder Ende unlesbar oder Ende vor dem Anfang. Beispiel: 0:04 und 1:12.",
-    "clipToEnd": "Ende des Titels"
+    "clipToEnd": "Ende des Titels",
+    "audio": "Meine Audiodatei (MP3)",
+    "audioPick": "Datei wählen (MP3, M4A, OGG, WAV · max. 10 MB)",
+    "audioHint": "Für eigene Kompositionen. Die Datei wird von PLUME gehostet.",
+    "certify": "Ich bestätige, dass ich diese Musik komponiert habe oder die Rechte daran besitze, und akzeptiere, dass sie nach einer begründeten Meldung entfernt werden kann.",
+    "certifyMissing": "Bitte bestätige die Rechte.",
+    "audioMissing": "Wähle zuerst deine Audiodatei.",
+    "uploading": "Wird hochgeladen… {{pct}} %",
+    "uploadFailed": "Hochladen fehlgeschlagen.",
+    "badAudio": "Keine Audiodatei (MP3, M4A, OGG, WAV, FLAC).",
+    "audioTooLarge": "Datei zu groß: höchstens 10 MB."
   },
   "ambient": {
     "rain": "Regen",

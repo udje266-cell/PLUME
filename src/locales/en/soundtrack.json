@@ -9,7 +9,8 @@
     "ambient": "PLUME ambience",
     "spotifyHint": "30-second preview if you're not signed in to Spotify.",
     "hide": "Hide the player",
-    "show": "Show the music player"
+    "show": "Show the music player",
+    "report": "Report this music"
   },
   "editor": {
     "button": "OST",
@@ -42,7 +43,17 @@
     "clipEnd": "End (optional)",
     "clipHint": "Format min:s, e.g. 0:04 and 1:12. The section loops. On Spotify, readers who aren't signed in only hear a 30-second preview.",
     "badClip": "Start or end unreadable, or end before start. Example: 0:04 and 1:12.",
-    "clipToEnd": "end of track"
+    "clipToEnd": "end of track",
+    "audio": "My audio file (MP3)",
+    "audioPick": "Choose your file (MP3, M4A, OGG, WAV · 10 MB max)",
+    "audioHint": "For your own compositions. The file is hosted by PLUME.",
+    "certify": "I certify that I composed this music or hold the rights to it, and I accept that it may be removed after a valid report.",
+    "certifyMissing": "Tick the rights certification box.",
+    "audioMissing": "Choose your audio file first.",
+    "uploading": "Uploading… {{pct}}%",
+    "uploadFailed": "The upload failed.",
+    "badAudio": "This is not an audio file (MP3, M4A, OGG, WAV, FLAC).",
+    "audioTooLarge": "File too large: 10 MB maximum."
   },
   "ambient": {
     "rain": "Rain",

@@ -184,6 +184,22 @@ export async function uploadVoiceToCloudinary(blob: Blob, onProgress?: (pct: num
   return postWithRetry(file, onProgress, 'video');
 }
 
+/** Taille maximale d'une musique d'OST envoyee par un auteur. */
+export const MUSIC_MAX_BYTES = 10 * 1024 * 1024;
+const MUSIC_TYPES = /\.(mp3|m4a|aac|ogg|oga|wav|flac)$/i;
+
+/**
+ * Envoie la MUSIQUE d'un auteur (OST de chapitre) et renvoie son URL sécurisée.
+ * Cloudinary range l'audio sous la ressource « video ».
+ */
+export async function uploadMusicToCloudinary(file: File, onProgress?: (pct: number) => void): Promise<string> {
+  if (!file || !(file instanceof Blob)) throw new Error(i18n.t('errors:upload.invalidVoice'));
+  const typeOk = (file.type && file.type.startsWith('audio/')) || MUSIC_TYPES.test(file.name || '');
+  if (!typeOk) throw new Error(i18n.t('soundtrack:editor.badAudio'));
+  if (file.size > MUSIC_MAX_BYTES) throw new Error(i18n.t('soundtrack:editor.audioTooLarge'));
+  return postWithRetry(file, onProgress, 'video');
+}
+
 /**
  * Envoie une image et renvoie son URL sécurisée.
  * @param onProgress callback de progression (0..100), optionnel.

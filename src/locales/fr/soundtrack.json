@@ -9,7 +9,8 @@
     "ambient": "Ambiance PLUME",
     "spotifyHint": "Extrait de 30 s si tu n'es pas connecté à Spotify.",
     "hide": "Cacher le lecteur",
-    "show": "Afficher le lecteur de musique"
+    "show": "Afficher le lecteur de musique",
+    "report": "Signaler cette musique"
   },
   "editor": {
     "button": "OST",
@@ -42,7 +43,17 @@
     "clipEnd": "Fin (facultatif)",
     "clipHint": "Format min:s, par exemple 0:04 et 1:12. Le passage tourne en boucle. Sur Spotify, sans compte connecté, le lecteur n'entend qu'un extrait de 30 s.",
     "badClip": "Début ou fin illisible, ou fin avant le début. Exemple : 0:04 et 1:12.",
-    "clipToEnd": "fin du morceau"
+    "clipToEnd": "fin du morceau",
+    "audio": "Mon fichier audio (MP3)",
+    "audioPick": "Choisis ton fichier (MP3, M4A, OGG, WAV · 10 Mo max)",
+    "audioHint": "Pour tes propres compositions. Le fichier est hébergé par PLUME.",
+    "certify": "Je certifie être l'auteur de cette musique ou en détenir les droits, et j'accepte qu'elle soit retirée en cas de signalement fondé.",
+    "certifyMissing": "Coche la case de certification des droits.",
+    "audioMissing": "Choisis d'abord ton fichier audio.",
+    "uploading": "Envoi… {{pct}} %",
+    "uploadFailed": "L'envoi du fichier a échoué.",
+    "badAudio": "Ce fichier n'est pas un fichier audio (MP3, M4A, OGG, WAV, FLAC).",
+    "audioTooLarge": "Fichier trop lourd : 10 Mo au maximum."
   },
   "ambient": {
     "rain": "Pluie",

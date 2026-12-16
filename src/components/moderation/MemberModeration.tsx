@@ -17,7 +17,7 @@ import { authHeaders } from '../../utils/auth';
 import { showToast } from '../../utils/native';
 
 export const REPORT_EVENT = 'plume:report';
-export type ReportTargetType = 'COMMENT' | 'REPLY' | 'MESSAGE' | 'GROUP_MESSAGE' | 'STORY' | 'USER';
+export type ReportTargetType = 'COMMENT' | 'REPLY' | 'MESSAGE' | 'GROUP_MESSAGE' | 'STORY' | 'CHAPTER' | 'USER';
 
 /** Ouvre le formulaire de signalement depuis n'importe ou. */
 export function openReport(targetType: ReportTargetType, targetId: string): void {

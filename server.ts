@@ -4856,6 +4856,13 @@ export async function createServerInstance() {
     if (!Number.isFinite(t) || t <= Date.now() || t - Date.now() > SCHEDULE_MAX_MS) return undefined;
     return d;
   };
+  // Fichiers audio des OST : seulement ceux heberges sur NOTRE compte Cloudinary.
+  const ownCloudSoundtrack = (cues: ReturnType<typeof normalizeSoundtrack>) => {
+    if (!cues) return null;
+    const cloud = process.env.CLOUDINARY_CLOUD_NAME || process.env.VITE_CLOUDINARY_CLOUD_NAME || '';
+    const kept = cues.filter((c) => c.source !== 'audio' || (!!cloud && c.ref.startsWith(`https://res.cloudinary.com/${cloud}/`)));
+    return kept.length ? kept : null;
+  };
   const updateChapterHandler = async (req: any, res: any) => {
     const chapterId: string = req.params.chapterId ?? req.params.id;
     try {
@@ -4895,7 +4902,7 @@ export async function createServerInstance() {
           // Annonce (case, accroche, titre mystere) : champs absents = inchanges.
           ...announcementPatch(chapter),
           // OST : absente = inchangee ; null ou liste vide = retiree.
-          ...(chapter.soundtrack !== undefined ? { soundtrack: (normalizeSoundtrack(chapter.soundtrack) as unknown as Prisma.InputJsonValue) ?? Prisma.DbNull } : {}),
+          ...(chapter.soundtrack !== undefined ? { soundtrack: (ownCloudSoundtrack(normalizeSoundtrack(chapter.soundtrack)) as unknown as Prisma.InputJsonValue) ?? Prisma.DbNull } : {}),
         },
       });
       // Journal d'ecriture : seulement si le CONTENU change vraiment, et par l'auteur.
