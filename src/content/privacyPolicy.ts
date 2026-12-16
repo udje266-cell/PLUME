@@ -29,8 +29,8 @@ export interface PolicySection {
   blocks: PolicyBlock[];
 }
 
-export const PRIVACY_POLICY_VERSION = '2.1';
-export const PRIVACY_POLICY_EFFECTIVE_DATE = '2 décembre 2026';
+export const PRIVACY_POLICY_VERSION = '2.2';
+export const PRIVACY_POLICY_EFFECTIVE_DATE = '16 décembre 2026';
 // Reste a valider par un juriste : DPO / representants UE-UK, Information
 // Officer (POPIA), Grievance Officer (DPDP) si requis ; formalites ARTCI.
 export const PRIVACY_PUBLISHER = 'D. Group';
@@ -72,6 +72,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
         "Gamification : points d'expérience, niveaux, accomplissements.",
         "Activité d'écriture : dates et heures (et fuseau horaire de l'appareil) de vos sessions d'écriture, avec le nombre de mots, enregistrées pour calculer vos succès d'auteur ; supprimées avec votre compte et incluses dans l'export de vos données.",
         "Données techniques : jetons de notification de l'appareil (Firebase Cloud Messaging / Web Push), adresse IP et horodatages traités dans les journaux du serveur et pour la limitation anti-abus, type d'appareil.",
+        "Compteurs d'usage : nombre d'utilisations du jour, par compte, des services limités (assistance IA, traduction, voix, envois de fichiers, codes envoyés par e-mail), pour éviter les abus ; remis à zéro chaque jour.",
         "Sécurité et modération : indicateurs de confiance, signalements, codes de vérification à usage unique envoyés par e-mail.",
       ] },
       { p: "Nous ne collectons pas vos contacts téléphoniques, votre géolocalisation précise ni de données biométriques. Nous ne vendons pas vos données et n'affichons pas de publicité ciblée." },
@@ -126,11 +127,13 @@ export const PRIVACY_POLICY: PolicySection[] = [
         "Brevo — envoi des e-mails transactionnels (codes, réinitialisation).",
         "Google — connexion « Continuer avec Google » (Google Identity) et notifications push sur Android (Firebase Cloud Messaging).",
         "Services Web Push des navigateurs (Google, Mozilla, Apple, Microsoft) — notifications sur le web.",
+        "DeepL (DeepL SE, Allemagne, Union européenne) — traduction automatique : lorsque vous demandez la traduction d'un chapitre publié, son texte est envoyé à DeepL ; l'assistance IA ci-dessous sert de secours si DeepL est indisponible.",
         "DeepSeek (Chine) ou, à défaut, Google Gemini — fonctions d'assistance IA, uniquement pour les textes que vous soumettez à ces fonctions.",
         "Google Cloud Text-to-Speech (Google, États-Unis) — synthèse vocale : lorsque vous écoutez un chapitre avec la voix naturelle, le texte de ce chapitre est envoyé à Google Cloud pour générer l'audio (l'audio obtenu est conservé en cache sur notre serveur pour ne pas renvoyer le même texte). Aucune donnée de compte (e-mail, pseudo) n'est transmise.",
         "Voix hors ligne Piper (sur l'appareil) : cette voix fonctionne entièrement sur votre téléphone ou ordinateur ; aucun texte n'est envoyé à PLUME ni à un tiers. À la première écoute dans une langue, le modèle de voix (environ 60 à 80 Mo) et le moteur de synthèse sont téléchargés depuis Hugging Face (rhasspy/piper-voices, États-Unis) et jsDelivr, puis conservés sur l'appareil ; ces services ne reçoivent que la requête de téléchargement (adresse IP, comme pour toute page web), jamais le texte lu. Vous pouvez supprimer les voix dans Paramètres › Lecture.",
         "ElevenLabs (États-Unis) — synthèse vocale de secours : lorsque vous choisissez la voix naturelle pour écouter un chapitre, le texte de ce chapitre est envoyé à ElevenLabs pour générer l'audio. Aucune donnée de compte (e-mail, pseudo) n'est transmise ; si vous utilisez la voix de l'appareil, rien n'est envoyé.",
         "Kaggle (Google, États-Unis) et Cloudinary (États-Unis) — voix premium : le texte des chapitres PUBLIÉS (jamais les brouillons) est transmis à Kaggle, qui génère à l'avance un fichier audio par chapitre et par voix ; ce fichier est stocké chez Cloudinary puis lu dans l'application. Aucune donnée de compte (e-mail, pseudo, historique de lecture) n'est transmise ; le fichier est supprimé ou remplacé quand le chapitre change ou est supprimé.",
+        "YouTube (Google, États-Unis) et Spotify (Suède) — musiques de chapitre (OST) : quand un chapitre contient un lien musical choisi par l'auteur, le lecteur officiel de YouTube (mode « confidentialité renforcée », youtube-nocookie.com) ou de Spotify se charge depuis leurs serveurs. Ils reçoivent alors votre adresse IP et des informations techniques sur l'appareil, et peuvent déposer des cookies selon leurs propres politiques de confidentialité. PLUME ne leur transmet ni votre compte ni ce que vous lisez. Les ambiances PLUME, elles, sont générées sur votre appareil : rien n'est envoyé.",
         "Le cas échéant, un service de cache Redis hébergé — compteurs techniques temporaires.",
       ] },
       { p: "Nous pouvons aussi communiquer des données aux autorités lorsque la loi l'impose, ou à un acquéreur en cas de fusion ou de cession, avec information préalable." },
@@ -199,8 +202,9 @@ export const PRIVACY_POLICY: PolicySection[] = [
       { p: "PLUME n'utilise ni cookies publicitaires ni traceurs tiers de mesure d'audience. Nous utilisons uniquement :" },
       { list: [
         "Un cookie de session sécurisé (httpOnly) et/ou un jeton d'authentification, strictement nécessaires à la connexion.",
-        "Le stockage local de votre appareil (localStorage) pour vos préférences : thème, réglages de lecture, sons et catégories de notifications, brouillons, cache d'affichage.",
+        "Le stockage local de votre appareil (localStorage) pour vos préférences : thème, réglages de lecture, musique des chapitres (activée, volume, lecteur caché), sons et catégories de notifications, brouillons, cache d'affichage.",
       ] },
+      { p: "Contenus tiers : les lecteurs YouTube et Spotify affichés pour les musiques de chapitre peuvent utiliser leurs propres cookies. Vous pouvez couper les musiques de chapitre depuis leur lecteur ; ils ne se chargent alors plus." },
       { p: "Ces éléments étant strictement nécessaires ou liés à vos préférences, ils ne requièrent pas de consentement préalable au sens de la directive ePrivacy. Vous pouvez les effacer depuis les réglages de votre navigateur ou de votre appareil (vous serez alors déconnecté)." },
     ],
   },
