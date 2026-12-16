@@ -636,6 +636,8 @@ html, body { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) { .plume-dpart-lantern, .plume-dpart-glint, .plume-name-merchant { animation: none; } }
 
 /* Import Word : alignement d'origine conserve dans l'editeur. */
+/* Paragraphes importes de Word (<p>) : espaces comme dans la liseuse. */
+.plume-editor p { margin: 0 0 0.9em; }
 .plume-editor .plume-center { text-align: center; }
 .plume-editor .plume-right { text-align: right; }
 
