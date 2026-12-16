@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cueAt, cueKey, mapParagraph, normalizeSoundtrack, parseSpotify, parseYouTube } from './soundtrack';
+import { cueAt, cueKey, formatClock, mapParagraph, normalizeSoundtrack, parseClock, parseSpotify, parseYouTube } from './soundtrack';
 
 const SP = '4uLU6hMCjMI75M1A2tKUQC';
 
@@ -75,5 +75,37 @@ describe('mapParagraph', () => {
     expect(mapParagraph(5, 10, 20)).toBe(10);
     expect(mapParagraph(9, 10, 5)).toBe(4);
     expect(mapParagraph(3, 10, 10)).toBe(3);
+  });
+});
+
+describe('music clip (start/end)', () => {
+  it('parses and formats clock values', () => {
+    expect(parseClock('0:04')).toBe(4);
+    expect(parseClock('01:12')).toBe(72);
+    expect(parseClock('1:02:03')).toBe(3723);
+    expect(parseClock('90')).toBe(90);
+    expect(parseClock('')).toBeUndefined();
+    expect(parseClock('1:75')).toBeNull();
+    expect(parseClock('abc')).toBeNull();
+    expect(formatClock(72)).toBe('1:12');
+    expect(formatClock(3723)).toBe('1:02:03');
+  });
+
+  it('keeps a valid clip on YouTube/Spotify only', () => {
+    const out = normalizeSoundtrack([
+      { from: 0, source: 'youtube', ref: 'dQw4w9WgXcQ', start: 4, end: 72 },
+      { from: 2, source: 'ambient', ref: 'rain', start: 4, end: 72 },
+      { from: 3, source: 'youtube', ref: 'dQw4w9WgXcQ', start: 80, end: 10 },
+    ]);
+    expect(out?.[0]).toMatchObject({ start: 4, end: 72 });
+    expect(out?.[1].start).toBeUndefined();
+    expect(out?.[2]).toMatchObject({ start: 80 });
+    expect(out?.[2].end).toBeUndefined();
+  });
+
+  it('distinguishes cues on the same video with different clips', () => {
+    const a = normalizeSoundtrack([{ from: 0, source: 'youtube', ref: 'dQw4w9WgXcQ', start: 4 }]);
+    const b = normalizeSoundtrack([{ from: 0, source: 'youtube', ref: 'dQw4w9WgXcQ', start: 9 }]);
+    expect(cueKey(a![0])).not.toBe(cueKey(b![0]));
   });
 });

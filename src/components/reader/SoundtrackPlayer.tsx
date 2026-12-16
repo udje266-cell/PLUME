@@ -61,7 +61,7 @@ function reachedParagraph(chapterId: string, starts: number[]): number {
 }
 
 // --- Spotify : API officielle d'integration, chargee une seule fois ---------
-interface SpotifyController { loadUri: (uri: string) => void; play: () => void; pause: () => void; destroy: () => void; addListener: (e: string, cb: () => void) => void }
+interface SpotifyController { loadUri: (uri: string) => void; play: () => void; pause: () => void; seek: (seconds: number) => void; destroy: () => void; addListener: (e: string, cb: (ev: { data?: { position?: number; isPaused?: boolean } }) => void) => void }
 interface SpotifyApi { createController: (el: HTMLElement, opts: Record<string, unknown>, cb: (c: SpotifyController) => void) => void }
 let spotifyApi: Promise<SpotifyApi> | null = null;
 function loadSpotifyApi(): Promise<SpotifyApi> {
@@ -131,19 +131,56 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
     ytCommand(ytRef.current, 'setVolume', [Math.round(volume * 100)]);
   }, [volume]);
 
+  // YouTube : boucle sur le passage choisi (debut/fin) quand la video se termine.
+  const clipRef = useRef<{ start: number; end?: number }>({ start: 0 });
+  clipRef.current = { start: active?.start || 0, end: active?.end };
+  useEffect(() => {
+    if (active?.source !== 'youtube') return;
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== ytRef.current?.contentWindow || typeof e.data !== 'string') return;
+      let msg: { event?: string; info?: { playerState?: number; currentTime?: number } | number };
+      try { msg = JSON.parse(e.data); } catch { return; }
+      const state = msg.event === 'onStateChange' ? msg.info : (typeof msg.info === 'object' ? msg.info?.playerState : undefined);
+      const time = typeof msg.info === 'object' ? msg.info?.currentTime : undefined;
+      const { start, end } = clipRef.current;
+      const ended = state === 0 || (end !== undefined && typeof time === 'number' && time >= end);
+      if (ended) {
+        ytCommand(ytRef.current, 'seekTo', [start, true]);
+        ytCommand(ytRef.current, 'playVideo');
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [activeKey, active?.source]);
+
   // Spotify : un controleur, recharge a chaque nouveau titre.
   useEffect(() => {
     if (active?.source !== 'spotify') { spotifyCtl.current?.pause(); return; }
     const uri = `spotify:${active.ref}`;
     let cancelled = false;
-    if (spotifyCtl.current) { spotifyCtl.current.loadUri(uri); spotifyCtl.current.play(); return; }
+    const startAt = active.start || 0;
+    if (spotifyCtl.current) {
+      spotifyCtl.current.loadUri(uri);
+      spotifyCtl.current.play();
+      if (startAt) setTimeout(() => spotifyCtl.current?.seek(startAt), 800);
+      return;
+    }
     loadSpotifyApi().then((api) => {
       if (cancelled || !spotifyHost.current) return;
       const mount = document.createElement('div');
       spotifyHost.current.appendChild(mount);
       api.createController(mount, { uri, width: '100%', height: 80 }, (ctl) => {
         spotifyCtl.current = ctl;
-        ctl.addListener('ready', () => ctl.play());
+        ctl.addListener('ready', () => {
+          ctl.play();
+          if (clipRef.current.start) setTimeout(() => ctl.seek(clipRef.current.start), 800);
+        });
+        // Passage choisi : retour au debut une fois la fin atteinte.
+        ctl.addListener('playback_update', (ev) => {
+          const pos = (ev.data?.position || 0) / 1000;
+          const { start, end } = clipRef.current;
+          if (end !== undefined && pos >= end) ctl.seek(start);
+        });
       });
     }).catch(() => {});
     return () => { cancelled = true; };
@@ -174,7 +211,7 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
     || (active?.source === 'ambient' ? t(`ambient.${active.ref}`) : '')
     || t('player.label');
   const ytSrc = active?.source === 'youtube'
-    ? `https://www.youtube-nocookie.com/embed/${active.ref}?autoplay=1&loop=1&playlist=${active.ref}&enablejsapi=1&playsinline=1&rel=0&modestbranding=1`
+    ? `https://www.youtube-nocookie.com/embed/${active.ref}?autoplay=1&enablejsapi=1&playsinline=1&rel=0&modestbranding=1&start=${active.start || 0}${active.end ? `&end=${active.end}` : ''}`
     : null;
 
   const card = (

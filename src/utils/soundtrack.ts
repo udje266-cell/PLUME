@@ -21,6 +21,9 @@ export interface SoundtrackCue {
   /** youtube : id video ; spotify : "track:ID" ; ambient : id d'ambiance ; silence : "". */
   ref: string;
   title?: string;
+  /** Passage du morceau (secondes) : YouTube et Spotify seulement. */
+  start?: number;
+  end?: number;
 }
 
 export const AMBIENT_IDS = ['rain', 'storm', 'wind', 'ocean', 'fire', 'night', 'tension', 'dream'] as const;
@@ -29,6 +32,7 @@ export type AmbientId = (typeof AMBIENT_IDS)[number];
 export const MAX_CUES = 12;
 export const CUE_TITLE_MAX = 80;
 const MAX_PARAGRAPH = 5000;
+export const MAX_CLIP_SECONDS = 10 * 60 * 60;
 
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
 const SPOTIFY_ID = /^[A-Za-z0-9]{22}$/;
@@ -95,12 +99,45 @@ export function normalizeSoundtrack(input: unknown): SoundtrackCue[] | null {
     if (!Number.isInteger(from) || from < 0 || from > MAX_PARAGRAPH) continue;
     if (!validRef(source, ref)) continue;
     const title = typeof c.title === 'string' ? c.title.trim().slice(0, CUE_TITLE_MAX) : '';
-    byFrom.set(from, { from, source, ref, ...(title ? { title } : {}) });
+    byFrom.set(from, { from, source, ref, ...(title ? { title } : {}), ...clipOf(source, c.start, c.end) });
   }
   const cues = [...byFrom.values()].sort((a, b) => a.from - b.from).slice(0, MAX_CUES);
   // Un silence en premier repere ne sert a rien.
   while (cues.length && cues[0].source === 'silence' && cues[0].from === 0) cues.shift();
   return cues.length ? cues : null;
+}
+
+const toSeconds = (v: unknown): number | null => {
+  const n = Number(v);
+  return v !== undefined && v !== null && v !== '' && Number.isFinite(n) && n >= 0 && n <= MAX_CLIP_SECONDS ? Math.floor(n) : null;
+};
+
+/** Debut/fin valides d'un passage de morceau (fin apres le debut), sinon rien. */
+function clipOf(source: CueSource, start: unknown, end: unknown): { start?: number; end?: number } {
+  if (source !== 'youtube' && source !== 'spotify') return {};
+  const s = toSeconds(start);
+  const e = toSeconds(end);
+  const out: { start?: number; end?: number } = {};
+  if (s && s > 0) out.start = s;
+  if (e !== null && e > (out.start || 0)) out.end = e;
+  return out;
+}
+
+/** « 1:12 », « 01:12 », « 1:02:03 » ou « 72 » -> secondes ; null si illisible ; '' -> undefined. */
+export function parseClock(input: string): number | null | undefined {
+  const raw = input.trim();
+  if (!raw) return undefined;
+  if (!/^\d{1,3}(:\d{1,2}){0,2}$/.test(raw)) return null;
+  const parts = raw.split(':').map(Number);
+  if (parts.slice(1).some((p) => p > 59)) return null;
+  return parts.reduce((acc, p) => acc * 60 + p, 0);
+}
+
+export function formatClock(seconds: number): string {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const sec = String(seconds % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
 }
 
 /** Repere actif pour un paragraphe donne (le dernier dont `from` <= paragraphe). */
@@ -116,7 +153,7 @@ export function cueAt(cues: SoundtrackCue[] | null | undefined, paragraph: numbe
 
 /** Cle stable d'un repere : deux reperes identiques consecutifs ne relancent pas la musique. */
 export function cueKey(cue: SoundtrackCue | null): string {
-  return cue ? `${cue.source}:${cue.ref}` : '';
+  return cue ? `${cue.source}:${cue.ref}:${cue.start || 0}:${cue.end || ''}` : '';
 }
 
 /** Ramene un paragraphe d'une version (traduction) a l'autre quand les nombres different. */

@@ -14,7 +14,7 @@ import { Music2, Play, Square, Trash2 } from 'lucide-react';
 import { contentToParagraphs } from '../../utils/chapterParagraphs';
 import { AmbientPlayer } from '../../utils/ambientAudio';
 import {
-  AMBIENT_IDS, CUE_TITLE_MAX, MAX_CUES, normalizeSoundtrack, parseSpotify, parseYouTube,
+  AMBIENT_IDS, CUE_TITLE_MAX, MAX_CUES, formatClock, normalizeSoundtrack, parseClock, parseSpotify, parseYouTube,
   type AmbientId, type CueSource, type SoundtrackCue,
 } from '../../utils/soundtrack';
 
@@ -38,6 +38,8 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
   const [link, setLink] = useState('');
   const [ambient, setAmbient] = useState<AmbientId>('rain');
   const [title, setTitle] = useState('');
+  const [clipStart, setClipStart] = useState('');
+  const [clipEnd, setClipEnd] = useState('');
   const [error, setError] = useState('');
   const [previewing, setPreviewing] = useState(false);
   const previewRef = useRef<AmbientPlayer | null>(null);
@@ -70,12 +72,23 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
     if (source === 'youtube') { ref = parseYouTube(link) || ''; if (!ref) return setError(t('editor.badYoutube')); }
     if (source === 'spotify') { ref = parseSpotify(link) || ''; if (!ref) return setError(t('editor.badSpotify')); }
     if (source === 'ambient') ref = ambient;
-    const next = normalizeSoundtrack([...cues.filter((c) => c.from !== from), { from, source, ref, title: title.trim() }]) || [];
+    let start: number | undefined;
+    let end: number | undefined;
+    if (source === 'youtube' || source === 'spotify') {
+      const s = parseClock(clipStart);
+      const e = parseClock(clipEnd);
+      if (s === null || e === null || (e !== undefined && e <= (s || 0))) return setError(t('editor.badClip'));
+      start = s;
+      end = e;
+    }
+    const next = normalizeSoundtrack([...cues.filter((c) => c.from !== from), { from, source, ref, title: title.trim(), start, end }]) || [];
     if (next.length > MAX_CUES) return setError(t('editor.max', { n: MAX_CUES }));
     stopPreview();
     setCues(next);
     setLink('');
     setTitle('');
+    setClipStart('');
+    setClipEnd('');
   };
 
   return createPortal(
@@ -96,6 +109,9 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
                 <span className="flex-1 min-w-0">
                   <span className="block text-[14px] font-bold truncate">{cueLabel(c)}</span>
                   <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992] truncate">{whereLabel(c.from)}</span>
+                  {(c.start || c.end) ? (
+                    <span className="block text-[12px] font-bold text-[#5626A8] dark:text-[#D7C9F7]">{formatClock(c.start || 0)} → {c.end ? formatClock(c.end) : t('editor.clipToEnd')}</span>
+                  ) : null}
                 </span>
                 <button type="button" onClick={() => setCues(cues.filter((x) => x.from !== c.from))} aria-label={`${t('editor.remove')} : ${cueLabel(c)}`} className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[#B42318]">
                   <Trash2 className="w-4 h-4" aria-hidden />
@@ -129,6 +145,17 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
             <div>
               <label htmlFor="ost-link" className={LABEL}>{t('editor.link')}</label>
               <input id="ost-link" type="url" inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder={source === 'youtube' ? 'https://youtu.be/…' : 'https://open.spotify.com/track/…'} className={FIELD} />
+              <div className="grid grid-cols-2 gap-2 mt-3">
+                <div>
+                  <label htmlFor="ost-start" className={LABEL}>{t('editor.clipStart')}</label>
+                  <input id="ost-start" inputMode="numeric" value={clipStart} onChange={(e) => setClipStart(e.target.value)} placeholder="0:04" className={FIELD} />
+                </div>
+                <div>
+                  <label htmlFor="ost-end" className={LABEL}>{t('editor.clipEnd')}</label>
+                  <input id="ost-end" inputMode="numeric" value={clipEnd} onChange={(e) => setClipEnd(e.target.value)} placeholder="1:12" className={FIELD} />
+                </div>
+              </div>
+              <p className="text-[11px] text-[#9A8F86] mt-1">{t('editor.clipHint')}</p>
             </div>
           )}
           {source === 'ambient' && (

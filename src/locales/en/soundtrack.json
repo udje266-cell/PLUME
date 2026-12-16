@@ -37,7 +37,12 @@
     "cancel": "Cancel",
     "saved": "Soundtrack saved.",
     "max": "At most {{n}} tracks per chapter.",
-    "rights": "Only use music you are allowed to share. PLUME ambiences are royalty-free."
+    "rights": "Only use music you are allowed to share. PLUME ambiences are royalty-free.",
+    "clipStart": "Start (optional)",
+    "clipEnd": "End (optional)",
+    "clipHint": "Format min:s, e.g. 0:04 and 1:12. The section loops. On Spotify, readers who aren't signed in only hear a 30-second preview.",
+    "badClip": "Start or end unreadable, or end before start. Example: 0:04 and 1:12.",
+    "clipToEnd": "end of track"
   },
   "ambient": {
     "rain": "Rain",

@@ -37,7 +37,12 @@
     "cancel": "Annuler",
     "saved": "OST enregistrée.",
     "max": "{{n}} musiques au plus par chapitre.",
-    "rights": "Utilise seulement des musiques que tu as le droit de partager. Les ambiances PLUME sont libres de droits."
+    "rights": "Utilise seulement des musiques que tu as le droit de partager. Les ambiances PLUME sont libres de droits.",
+    "clipStart": "Début (facultatif)",
+    "clipEnd": "Fin (facultatif)",
+    "clipHint": "Format min:s, par exemple 0:04 et 1:12. Le passage tourne en boucle. Sur Spotify, sans compte connecté, le lecteur n'entend qu'un extrait de 30 s.",
+    "badClip": "Début ou fin illisible, ou fin avant le début. Exemple : 0:04 et 1:12.",
+    "clipToEnd": "fin du morceau"
   },
   "ambient": {
     "rain": "Pluie",

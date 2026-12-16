@@ -37,7 +37,12 @@
     "cancel": "Cancelar",
     "saved": "OST salva.",
     "max": "No máximo {{n}} músicas por capítulo.",
-    "rights": "Use apenas músicas que você tem o direito de compartilhar. Os ambientes PLUME são livres de direitos."
+    "rights": "Use apenas músicas que você tem o direito de compartilhar. Os ambientes PLUME são livres de direitos.",
+    "clipStart": "Início (opcional)",
+    "clipEnd": "Fim (opcional)",
+    "clipHint": "Formato min:s, por exemplo 0:04 e 1:12. O trecho toca em loop. No Spotify, sem conta conectada, o leitor só ouve 30 s.",
+    "badClip": "Início ou fim ilegível, ou fim antes do início. Exemplo: 0:04 e 1:12.",
+    "clipToEnd": "fim da faixa"
   },
   "ambient": {
     "rain": "Chuva",

@@ -37,7 +37,12 @@
     "cancel": "Abbrechen",
     "saved": "Soundtrack gespeichert.",
     "max": "Höchstens {{n}} Musikstücke pro Kapitel.",
-    "rights": "Verwende nur Musik, die du teilen darfst. PLUME-Klangwelten sind lizenzfrei."
+    "rights": "Verwende nur Musik, die du teilen darfst. PLUME-Klangwelten sind lizenzfrei.",
+    "clipStart": "Anfang (optional)",
+    "clipEnd": "Ende (optional)",
+    "clipHint": "Format min:s, z. B. 0:04 und 1:12. Der Abschnitt läuft in Schleife. Bei Spotify hören nicht angemeldete Lesende nur eine 30-s-Vorschau.",
+    "badClip": "Anfang oder Ende unlesbar oder Ende vor dem Anfang. Beispiel: 0:04 und 1:12.",
+    "clipToEnd": "Ende des Titels"
   },
   "ambient": {
     "rain": "Regen",
