@@ -246,6 +246,11 @@ interface AppNotifPayload {
   body: string;
   conversationId?: string;
   groupId?: string;
+  /** Commentaire / nouveau chapitre : le clic ouvre ce chapitre (et ce commentaire). */
+  storyId?: string;
+  chapterId?: string;
+  commentId?: string;
+  paragraphIndex?: number | string | null;
 }
 
 /**
@@ -257,12 +262,21 @@ export async function showAppNotification(type: NotifType, payload: AppNotifPayl
   try {
     if (document.visibilityState === 'visible') return;
     if (notificationPermission() !== 'granted') return;
-    const data = { conversationId: payload.conversationId || '', groupId: payload.groupId || '', type };
+    const para = payload.paragraphIndex;
+    const data = {
+      conversationId: payload.conversationId || '',
+      groupId: payload.groupId || '',
+      type,
+      storyId: payload.storyId || '',
+      chapterId: payload.chapterId || '',
+      commentId: payload.commentId || '',
+      paragraphIndex: para === 0 || para ? String(para) : '',
+    };
     const options: NotificationOptions = {
       body: payload.body,
       icon: '/app-icon.png',
       badge: '/app-icon.png',
-      tag: payload.conversationId || payload.groupId || type,
+      tag: payload.conversationId || payload.groupId || payload.commentId || payload.chapterId || type,
       data,
     } as any;
 

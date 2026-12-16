@@ -1,11 +1,12 @@
 /*
  * PLUME — Service Worker (PWA)
  * - Notifications push (navigateur / iOS PWA / Android).
- * - Clic sur une notification → ouvre directement la conversation concernée.
+ * - Clic sur une notification → ouvre directement la conversation concernée,
+ *   ou le chapitre (et le commentaire) pour un commentaire / nouveau chapitre.
  * - Cache LÉGER de la coquille pour un démarrage rapide hors-ligne / réseau lent.
  */
 
-const CACHE = 'plume-shell-v4';
+const CACHE = 'plume-shell-v5';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/app-icon.png', '/plume-icon.png'];
 
 self.addEventListener('install', (event) => {
@@ -83,12 +84,16 @@ self.addEventListener('push', (event) => {
     body: payload.body || '',
     icon: '/app-icon.png',
     badge: '/app-icon.png',
-    tag: payload.tag || payload.conversationId || payload.groupId || 'plume',
+    tag: payload.tag || payload.conversationId || payload.groupId || payload.commentId || payload.chapterId || 'plume',
     renotify: true,
     data: {
       conversationId: payload.conversationId || '',
       groupId: payload.groupId || '',
       type: payload.type || '',
+      storyId: payload.storyId || '',
+      chapterId: payload.chapterId || '',
+      commentId: payload.commentId || '',
+      paragraphIndex: payload.paragraphIndex === 0 ? '0' : String(payload.paragraphIndex || ''),
       url: payload.url || '/',
     },
   };
@@ -104,20 +109,42 @@ self.addEventListener('push', (event) => {
   );
 });
 
-// Clic sur la notification → focalise / ouvre l'app sur la bonne conversation.
+// Cible d'une notification -> parametres d'URL lus par l'app au demarrage
+// (application fermee). Conversation, groupe, ou chapitre (+ commentaire).
+function pushTargetQuery(data) {
+  const q = new URLSearchParams();
+  if (data.conversationId) q.set('pushChat', data.conversationId);
+  else if (data.groupId) q.set('pushGroup', data.groupId);
+  else if (data.storyId && data.chapterId) {
+    q.set('pushStory', data.storyId);
+    q.set('pushChapter', data.chapterId);
+    if (data.commentId) q.set('pushComment', data.commentId);
+    if (data.paragraphIndex !== '' && data.paragraphIndex !== undefined) q.set('pushPara', String(data.paragraphIndex));
+  } else if (data.storyId) q.set('pushStory', data.storyId);
+  return q.toString();
+}
+
+// Clic sur la notification → focalise / ouvre l'app sur la bonne cible.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const data = event.notification.data || {};
-  const target = '/?' + (data.conversationId ? 'chat=' + encodeURIComponent(data.conversationId)
-    : data.groupId ? 'group=' + encodeURIComponent(data.groupId)
-    : 'tab=messages');
+  const query = pushTargetQuery(data);
+  const target = query ? '/?' + query : '/';
 
   event.waitUntil(
     (async () => {
       const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       for (const client of all) {
-        // Une fenêtre PLUME est déjà ouverte : on la focalise et on lui dit d'ouvrir le chat.
-        client.postMessage({ type: 'plume-open-chat', conversationId: data.conversationId, groupId: data.groupId });
+        // Une fenêtre PLUME est déjà ouverte : on la focalise et on lui dit quoi ouvrir.
+        client.postMessage({
+          type: 'plume-open-chat',
+          conversationId: data.conversationId || '',
+          groupId: data.groupId || '',
+          storyId: data.storyId || '',
+          chapterId: data.chapterId || '',
+          commentId: data.commentId || '',
+          paragraphIndex: data.paragraphIndex || '',
+        });
         if ('focus' in client) return client.focus();
       }
       if (self.clients.openWindow) return self.clients.openWindow(target);

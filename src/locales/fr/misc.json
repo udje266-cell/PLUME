@@ -462,5 +462,18 @@
       "SUSPENSION": "Compte suspendu temporairement",
       "BAN": "Compte banni"
     }
+  },
+  "notifPrompt": {
+    "title": "Active les notifications",
+    "body": "Sois prévenu dès qu’un auteur que tu suis publie un chapitre, qu’on répond à ton commentaire ou qu’on t’écrit.",
+    "enable": "Activer",
+    "later": "Plus tard",
+    "blocked": "Ton navigateur a bloqué les notifications. Tu peux les autoriser dans ses réglages, puis les activer dans Paramètres > Notifications.",
+    "ok": "D’accord",
+    "iosIntro": "Sur iPhone, les notifications ne marchent que depuis l’icône PLUME de l’écran d’accueil :",
+    "iosStep1": "Touche <share></share> en bas de Safari.",
+    "iosStep2": "Choisis <b>« Sur l’écran d’accueil »</b> <plus></plus>.",
+    "iosStep3": "Ouvre PLUME depuis la nouvelle icône : on te proposera d’activer les notifications.",
+    "understood": "J’ai compris"
   }
 }

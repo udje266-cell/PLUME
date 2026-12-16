@@ -462,5 +462,18 @@
       "SUSPENSION": "Conta suspensa temporariamente",
       "BAN": "Conta banida"
     }
+  },
+  "notifPrompt": {
+    "title": "Ative as notificações",
+    "body": "Saiba assim que um autor que você segue publicar um capítulo, alguém responder ao seu comentário ou te mandar uma mensagem.",
+    "enable": "Ativar",
+    "later": "Mais tarde",
+    "blocked": "Seu navegador bloqueou as notificações. Você pode permiti-las nas configurações dele e depois ativá-las em Configurações > Notificações.",
+    "ok": "Ok",
+    "iosIntro": "No iPhone, as notificações só funcionam pelo ícone do PLUME na tela de início:",
+    "iosStep1": "Toque em <share></share> na parte de baixo do Safari.",
+    "iosStep2": "Escolha <b>“Adicionar à Tela de Início”</b> <plus></plus>.",
+    "iosStep3": "Abra o PLUME pelo novo ícone: vamos propor ativar as notificações.",
+    "understood": "Entendi"
   }
 }

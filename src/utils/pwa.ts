@@ -108,7 +108,15 @@ export async function initPWA(): Promise<void> {
     const d = event.data || {};
     if (d.type === 'plume-open-chat') {
       window.dispatchEvent(new CustomEvent('plume:push-open', {
-        detail: { conversationId: d.conversationId || '', groupId: d.groupId || '' },
+        detail: {
+          conversationId: d.conversationId || '',
+          groupId: d.groupId || '',
+          // Commentaire / nouveau chapitre : ouvre le chapitre (et le commentaire).
+          storyId: d.storyId || '',
+          chapterId: d.chapterId || '',
+          commentId: d.commentId || '',
+          paragraphIndex: d.paragraphIndex || '',
+        },
       }));
     }
   });

@@ -462,5 +462,18 @@
       "SUSPENSION": "Account temporarily suspended",
       "BAN": "Account banned"
     }
+  },
+  "notifPrompt": {
+    "title": "Turn on notifications",
+    "body": "Know as soon as an author you follow posts a chapter, someone replies to your comment or sends you a message.",
+    "enable": "Turn on",
+    "later": "Later",
+    "blocked": "Your browser blocked notifications. You can allow them in its settings, then turn them on in Settings > Notifications.",
+    "ok": "OK",
+    "iosIntro": "On iPhone, notifications only work from the PLUME icon on your home screen:",
+    "iosStep1": "Tap <share></share> at the bottom of Safari.",
+    "iosStep2": "Choose <b>“Add to Home Screen”</b> <plus></plus>.",
+    "iosStep3": "Open PLUME from the new icon: you’ll be asked to turn on notifications.",
+    "understood": "Got it"
   }
 }

@@ -462,5 +462,18 @@
       "SUSPENSION": "Cuenta suspendida temporalmente",
       "BAN": "Cuenta expulsada"
     }
+  },
+  "notifPrompt": {
+    "title": "Activa las notificaciones",
+    "body": "Entérate en cuanto un autor que sigues publique un capítulo, alguien responda a tu comentario o te escriba.",
+    "enable": "Activar",
+    "later": "Más tarde",
+    "blocked": "Tu navegador bloqueó las notificaciones. Puedes permitirlas en sus ajustes y luego activarlas en Ajustes > Notificaciones.",
+    "ok": "De acuerdo",
+    "iosIntro": "En iPhone, las notificaciones solo funcionan desde el icono de PLUME en la pantalla de inicio:",
+    "iosStep1": "Toca <share></share> abajo en Safari.",
+    "iosStep2": "Elige <b>«Añadir a pantalla de inicio»</b> <plus></plus>.",
+    "iosStep3": "Abre PLUME desde el nuevo icono: te propondremos activar las notificaciones.",
+    "understood": "Entendido"
   }
 }

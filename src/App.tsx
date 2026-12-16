@@ -34,6 +34,7 @@ const LibraryView = lazyWithRetry(() => import('./components/LibraryView'));
 import AuthView from './components/AuthView';
 import PullToRefresh from './components/PullToRefresh';
 import InstallPrompt from './components/InstallPrompt';
+import NotificationPrompt from './components/NotificationPrompt';
 import BugReportSheet from './components/support/BugReportSheet';
 import ConfirmHost from './components/ui/ConfirmHost';
 import PlumeLoader from './components/PlumeLoader';
@@ -317,6 +318,8 @@ export default function App() {
 
       {/* Bandeau d'installation PWA (web uniquement, masqué si déjà installée). */}
       <InstallPrompt />
+      {/* Invitation a activer les notifications (web/PWA), une fois par personne. */}
+      <NotificationPrompt active={isAuthenticated && !!currentUser && !selectedStoryForReading} />
       <BugReportSheet />
       <ConfirmHost />
       {currentUser && <MonthlyRecap username={currentUser.username} />}

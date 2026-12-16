@@ -97,6 +97,12 @@ export async function sendPushToUser(userId: string, payload: PushPayload): Prom
           conversationId: payload.data?.conversationId || '',
           groupId: payload.data?.groupId || '',
           type: payload.data?.type || '',
+          // Commentaire / nouveau chapitre : le clic ouvre le bon chapitre
+          // (et le bon commentaire) au lieu de la seule application.
+          storyId: payload.data?.storyId || '',
+          chapterId: payload.data?.chapterId || '',
+          commentId: payload.data?.commentId || '',
+          paragraphIndex: payload.data?.paragraphIndex || '',
         });
         const stale: string[] = [];
         await Promise.all(webSubs.map(async (d: any) => {

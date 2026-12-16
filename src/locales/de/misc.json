@@ -462,5 +462,18 @@
       "SUSPENSION": "Konto vorübergehend gesperrt",
       "BAN": "Konto gesperrt"
     }
+  },
+  "notifPrompt": {
+    "title": "Benachrichtigungen aktivieren",
+    "body": "Erfahre sofort, wenn ein Autor, dem du folgst, ein Kapitel veröffentlicht, jemand auf deinen Kommentar antwortet oder dir schreibt.",
+    "enable": "Aktivieren",
+    "later": "Später",
+    "blocked": "Dein Browser hat Benachrichtigungen blockiert. Du kannst sie in seinen Einstellungen erlauben und dann unter Einstellungen > Benachrichtigungen aktivieren.",
+    "ok": "OK",
+    "iosIntro": "Auf dem iPhone funktionieren Benachrichtigungen nur über das PLUME-Symbol auf dem Home-Bildschirm:",
+    "iosStep1": "Tippe unten in Safari auf <share></share>.",
+    "iosStep2": "Wähle <b>„Zum Home-Bildschirm“</b> <plus></plus>.",
+    "iosStep3": "Öffne PLUME über das neue Symbol: Dann kannst du Benachrichtigungen aktivieren.",
+    "understood": "Verstanden"
   }
 }

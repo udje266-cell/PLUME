@@ -118,7 +118,7 @@ export function useSocketEvents({ isAuthenticated, currentUser, socketRef, fetch
       else soundType = 'reply';
       if (soundType && categoryEnabled) {
         playNotificationSound(soundType);
-        showAppNotification(soundType, { title: notificationText(mapped).title || 'PLUME', body: notificationText(mapped).message || '', conversationId: nd.conversationId, groupId: nd.groupId });
+        showAppNotification(soundType, { title: notificationText(mapped).title || 'PLUME', body: notificationText(mapped).message || '', conversationId: nd.conversationId, groupId: nd.groupId, storyId: nd.storyId, chapterId: nd.chapterId, commentId: nd.commentId, paragraphIndex: nd.paragraphIndex });
       }
 
       if (!categoryEnabled) return; // catégorie désactivée → pas de toast non plus

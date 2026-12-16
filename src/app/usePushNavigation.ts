@@ -2,6 +2,7 @@ import type { AppTab } from './types';
 import React, { useEffect } from 'react';
 import { type User, type Story } from '../types';
 import { commentTargetFrom } from '../utils/commentTarget';
+import { chapterTargetFrom, pushTargetFromSearch, stripPushTarget } from '../utils/pushTarget';
 
 export interface UsePushNavigationDeps {
   setActiveTab: React.Dispatch<React.SetStateAction<AppTab>>;
@@ -23,8 +24,10 @@ export function usePushNavigation({ setActiveTab, setActiveConversationId, setSe
   useEffect(() => {
     const onPushOpen = (e: Event) => {
       const d = (e as CustomEvent).detail || {};
-      // Commentaire : gere par useCommentTargetNavigation (ouvre le chapitre).
-      if (commentTargetFrom(d)) return;
+      // Commentaire / nouveau chapitre : gere par useCommentTargetNavigation
+      // (ouvre le chapitre). Avant, un nouveau chapitre ouvrait la messagerie.
+      if (commentTargetFrom(d) || chapterTargetFrom(d)) return;
+      if (!d.conversationId && !d.groupId && d.storyId) return;
       // Notification de GROUPE -> on ouvre le groupe concerne ; sinon la conversation.
       if (d.groupId) {
         setSelectedStoryForReading(null);
@@ -50,6 +53,21 @@ export function usePushNavigation({ setActiveTab, setActiveConversationId, setSe
       setTimeout(() => openChatFromPush(String(pending)), 300);
     }
   }, [isAuthenticated, currentUser, openChatFromPush]);
+
+  // Web/PWA : clic sur une notification application FERMEE. Le Service Worker
+  // a ouvert `/?pushChat=…` (ou pushGroup / pushStory…) : on lit la cible une
+  // fois connecte, on nettoie l'URL et on rejoue le clic comme app ouverte.
+  useEffect(() => {
+    if (!isAuthenticated || !currentUser) return;
+    const detail = pushTargetFromSearch(window.location.search);
+    if (!detail) return;
+    try { window.history.replaceState(window.history.state, '', stripPushTarget(window.location.href)); } catch { /* ignore */ }
+    // Pas d'annulation au demontage de l'effet : currentUser change souvent
+    // juste apres la connexion, et l'URL est deja nettoyee (aucun doublon).
+    window.setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('plume:push-open', { detail }));
+    }, 300);
+  }, [isAuthenticated, currentUser]);
 
   return { openChatFromPush };
 }
