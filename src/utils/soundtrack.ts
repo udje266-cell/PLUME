@@ -26,6 +26,8 @@ export interface SoundtrackCue {
   end?: number;
   /** Fichier audio envoye par l'auteur : il certifie en detenir les droits. */
   certified?: true;
+  /** Dernier paragraphe (inclus) ou la musique joue ; absent = jusqu'au repere suivant. */
+  to?: number;
 }
 
 export const AMBIENT_IDS = ['rain', 'storm', 'wind', 'ocean', 'fire', 'night', 'tension', 'dream'] as const;
@@ -111,7 +113,9 @@ export function normalizeSoundtrack(input: unknown): SoundtrackCue[] | null {
     if (!Number.isInteger(from) || from < 0 || from > MAX_PARAGRAPH) continue;
     if (!validRef(source, ref)) continue;
     const title = typeof c.title === 'string' ? c.title.trim().slice(0, CUE_TITLE_MAX) : '';
-    byFrom.set(from, { from, source, ref, ...(title ? { title } : {}), ...clipOf(source, c.start, c.end), ...(source === 'audio' ? { certified: true as const } : {}) });
+    const to = Number(c.to);
+    const end = source !== 'silence' && c.to !== undefined && c.to !== null && Number.isInteger(to) && to >= from && to <= MAX_PARAGRAPH ? { to } : {};
+    byFrom.set(from, { from, source, ref, ...(title ? { title } : {}), ...clipOf(source, c.start, c.end), ...(source === 'audio' ? { certified: true as const } : {}), ...end });
   }
   const cues = [...byFrom.values()].sort((a, b) => a.from - b.from).slice(0, MAX_CUES);
   // Un silence en premier repere ne sert a rien.
@@ -160,7 +164,19 @@ export function cueAt(cues: SoundtrackCue[] | null | undefined, paragraph: numbe
     if (c.from <= paragraph) active = c;
     else break;
   }
-  return active && active.source !== 'silence' ? active : null;
+  if (!active || active.source === 'silence') return null;
+  // Fin de passage choisie par l'auteur : au-dela, silence jusqu'au repere suivant.
+  return active.to !== undefined && paragraph > active.to ? null : active;
+}
+
+/** Paragraphes ou la musique peut changer (debuts et lendemains de fins). */
+export function cueBoundaries(cues: SoundtrackCue[] | null | undefined): number[] {
+  const set = new Set<number>();
+  for (const c of cues || []) {
+    set.add(c.from);
+    if (c.to !== undefined) set.add(c.to + 1);
+  }
+  return [...set].sort((a, b) => a - b);
 }
 
 /** Cle stable d'un repere : deux reperes identiques consecutifs ne relancent pas la musique. */

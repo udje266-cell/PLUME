@@ -15,7 +15,7 @@
   "editor": {
     "button": "OST",
     "title": "Chapter soundtrack",
-    "hint": "Pick music for the whole chapter or for a passage. It starts on its own when the reader reaches the passage and lasts until the next cue.",
+    "hint": "Pick music for the whole chapter or a passage: it starts on its own at the start paragraph and stops at the end paragraph (or the next cue).",
     "empty": "No music yet.",
     "add": "Add music",
     "where": "Starting at",
@@ -53,7 +53,10 @@
     "uploading": "Uploading… {{pct}}%",
     "uploadFailed": "The upload failed.",
     "badAudio": "This is not an audio file (MP3, M4A, OGG, WAV, FLAC).",
-    "audioTooLarge": "File too large: 10 MB maximum."
+    "audioTooLarge": "File too large: 10 MB maximum.",
+    "until": "Until",
+    "untilNext": "Next cue (or end of chapter)",
+    "untilParagraph": "until § {{n}} · {{excerpt}}"
   },
   "ambient": {
     "rain": "Rain",

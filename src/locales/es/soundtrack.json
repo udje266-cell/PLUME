@@ -15,7 +15,7 @@
   "editor": {
     "button": "OST",
     "title": "OST del capítulo",
-    "hint": "Elige una música para todo el capítulo o para un pasaje. Empieza sola cuando el lector llega al pasaje y dura hasta la siguiente marca.",
+    "hint": "Elige una música para todo el capítulo o un pasaje: empieza sola en el párrafo de inicio y se detiene en el párrafo final (o en la siguiente marca).",
     "empty": "Todavía no hay música.",
     "add": "Añadir música",
     "where": "A partir de",
@@ -53,7 +53,10 @@
     "uploading": "Enviando… {{pct}} %",
     "uploadFailed": "El envío falló.",
     "badAudio": "No es un archivo de audio (MP3, M4A, OGG, WAV, FLAC).",
-    "audioTooLarge": "Archivo demasiado pesado: 10 MB como máximo."
+    "audioTooLarge": "Archivo demasiado pesado: 10 MB como máximo.",
+    "until": "Hasta",
+    "untilNext": "Siguiente marca (o fin del capítulo)",
+    "untilParagraph": "hasta el § {{n}} · {{excerpt}}"
   },
   "ambient": {
     "rain": "Lluvia",

@@ -35,6 +35,8 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
   const [cues, setCues] = useState<SoundtrackCue[]>(() => normalizeSoundtrack(initial) || []);
   const paragraphs = useMemo(() => contentToParagraphs(chapterContent), [chapterContent]);
   const [from, setFrom] = useState(0);
+  // Fin du passage : -1 = jusqu'au repere suivant (ou fin du chapitre).
+  const [to, setTo] = useState(-1);
   const [source, setSource] = useState<CueSource>('ambient');
   const [link, setLink] = useState('');
   const [ambient, setAmbient] = useState<AmbientId>('rain');
@@ -108,7 +110,7 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
       start = s;
       end = e;
     }
-    const next = normalizeSoundtrack([...cues.filter((c) => c.from !== from), { from, source, ref, title: title.trim(), start, end, ...(source === 'audio' ? { certified: true as const } : {}) }]) || [];
+    const next = normalizeSoundtrack([...cues.filter((c) => c.from !== from), { from, source, ref, title: title.trim(), start, end, ...(to >= from ? { to } : {}), ...(source === 'audio' ? { certified: true as const } : {}) }]) || [];
     if (next.length > MAX_CUES) return setError(t('editor.max', { n: MAX_CUES }));
     stopPreview();
     setCues(next);
@@ -116,6 +118,7 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
     setTitle('');
     setClipStart('');
     setClipEnd('');
+    setTo(-1);
     setAudioUrl('');
     setAudioName('');
     setCertified(false);
@@ -139,6 +142,7 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
                 <span className="flex-1 min-w-0">
                   <span className="block text-[14px] font-bold truncate">{cueLabel(c)}</span>
                   <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992] truncate">{whereLabel(c.from)}</span>
+                  {c.to !== undefined && <span className="block text-[12px] text-[#6B5A48] dark:text-[#B8A992] truncate">{t('editor.untilParagraph', { n: c.to + 1, excerpt: excerpt(c.to) })}</span>}
                   {(c.start || c.end) ? (
                     <span className="block text-[12px] font-bold text-[#5626A8] dark:text-[#D7C9F7]">{formatClock(c.start || 0)} → {c.end ? formatClock(c.end) : t('editor.clipToEnd')}</span>
                   ) : null}
@@ -155,11 +159,20 @@ export default function SoundtrackEditor({ chapterContent, initial, onClose, onS
           <h4 className="text-[15px] font-bold">{t('editor.add')}</h4>
           <div>
             <label htmlFor="ost-from" className={LABEL}>{t('editor.where')}</label>
-            <select id="ost-from" value={from} onChange={(e) => setFrom(Number(e.target.value))} className={FIELD}>
+            <select id="ost-from" value={from} onChange={(e) => { const v = Number(e.target.value); setFrom(v); if (to !== -1 && to < v) setTo(-1); }} className={FIELD}>
               {paragraphs.length === 0 && <option value={0}>{t('editor.whole')}</option>}
               {paragraphs.map((_, i) => <option key={i} value={i}>{whereLabel(i)}</option>)}
             </select>
           </div>
+          {source !== 'silence' && (
+          <div>
+            <label htmlFor="ost-to" className={LABEL}>{t('editor.until')}</label>
+            <select id="ost-to" value={to} onChange={(e) => setTo(Number(e.target.value))} className={FIELD}>
+              <option value={-1}>{t('editor.untilNext')}</option>
+              {paragraphs.map((_, i) => (i >= from ? <option key={i} value={i}>{t('editor.untilParagraph', { n: i + 1, excerpt: excerpt(i) })}</option> : null))}
+            </select>
+          </div>
+          )}
           <fieldset>
             <legend className={LABEL}>{t('editor.source')}</legend>
             <div className="grid grid-cols-2 gap-2">

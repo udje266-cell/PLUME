@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown, Flag, Music2, Volume2, VolumeX } from 'lucide-react';
 import { openReport } from '../moderation/MemberModeration';
 import { AmbientPlayer } from '../../utils/ambientAudio';
-import { cueAt, cueKey, mapParagraph, type AmbientId, type SoundtrackCue } from '../../utils/soundtrack';
+import { cueAt, cueBoundaries, cueKey, mapParagraph, type AmbientId, type SoundtrackCue } from '../../utils/soundtrack';
 
 const PREFS_KEY = 'plume_ost_prefs';
 const SCROLL_THROTTLE_MS = 350;
@@ -94,8 +94,12 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
   const spotifyCtl = useRef<SpotifyController | null>(null);
   const audioEl = useRef<HTMLAudioElement | null>(null);
 
-  const mapped = (cues || []).map((c) => ({ ...c, from: mapParagraph(c.from, originalCount, shownCount) }));
-  const starts = mapped.map((c) => c.from);
+  const mapped = (cues || []).map((c) => ({
+    ...c,
+    from: mapParagraph(c.from, originalCount, shownCount),
+    ...(c.to !== undefined ? { to: mapParagraph(c.to, originalCount, shownCount) } : {}),
+  }));
+  const starts = cueBoundaries(mapped);
   const startsKey = starts.join(',');
   const active = prefs.enabled ? cueAt(mapped, paragraph) : null;
   const activeKey = cueKey(active);

@@ -15,7 +15,7 @@
   "editor": {
     "button": "OST",
     "title": "OST du chapitre",
-    "hint": "Choisis une musique pour tout le chapitre ou pour un passage. Elle se lance toute seule quand le lecteur arrive au passage, et dure jusqu'au repère suivant.",
+    "hint": "Choisis une musique pour tout le chapitre ou pour un passage : elle se lance toute seule au paragraphe de début et s'arrête au paragraphe de fin (ou au repère suivant).",
     "empty": "Aucune musique pour l'instant.",
     "add": "Ajouter une musique",
     "where": "À partir de",
@@ -53,7 +53,10 @@
     "uploading": "Envoi… {{pct}} %",
     "uploadFailed": "L'envoi du fichier a échoué.",
     "badAudio": "Ce fichier n'est pas un fichier audio (MP3, M4A, OGG, WAV, FLAC).",
-    "audioTooLarge": "Fichier trop lourd : 10 Mo au maximum."
+    "audioTooLarge": "Fichier trop lourd : 10 Mo au maximum.",
+    "until": "Jusqu'à",
+    "untilNext": "Repère suivant (ou fin du chapitre)",
+    "untilParagraph": "jusqu'au § {{n}} · {{excerpt}}"
   },
   "ambient": {
     "rain": "Pluie",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cueAt, cueKey, formatClock, mapParagraph, normalizeSoundtrack, parseClock, parseSpotify, parseYouTube } from './soundtrack';
+import { cueAt, cueBoundaries, cueKey, formatClock, mapParagraph, normalizeSoundtrack, parseClock, parseSpotify, parseYouTube } from './soundtrack';
 
 const SP = '4uLU6hMCjMI75M1A2tKUQC';
 
@@ -121,5 +121,27 @@ describe('author audio files', () => {
     for (const bad of ['https://evil.com/a.mp3', 'https://res.cloudinary.com/demo/image/upload/a.mp3', 'javascript:alert(1)', 'https://res.cloudinary.com/demo/video/upload/../x']) {
       expect(normalizeSoundtrack([{ from: 0, source: 'audio', ref: bad, certified: true }])).toBeNull();
     }
+  });
+});
+
+describe('passage end paragraph (to)', () => {
+  it('stops the music after the end paragraph until the next cue', () => {
+    const cues = normalizeSoundtrack([
+      { from: 2, source: 'ambient', ref: 'rain', to: 5 },
+      { from: 10, source: 'ambient', ref: 'fire' },
+    ]);
+    expect(cueAt(cues, 2)?.ref).toBe('rain');
+    expect(cueAt(cues, 5)?.ref).toBe('rain');
+    expect(cueAt(cues, 6)).toBeNull();
+    expect(cueAt(cues, 10)?.ref).toBe('fire');
+    expect(cueBoundaries(cues)).toEqual([2, 6, 10]);
+  });
+  it('ignores an end before the start or on a silence', () => {
+    const cues = normalizeSoundtrack([
+      { from: 4, source: 'ambient', ref: 'rain', to: 1 },
+      { from: 8, source: 'silence', ref: '', to: 9 },
+    ]);
+    expect(cues?.[0].to).toBeUndefined();
+    expect(cues?.[1].to).toBeUndefined();
   });
 });
