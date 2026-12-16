@@ -1295,7 +1295,7 @@ export default function WriteView({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 self-start sm:self-center shrink-0 max-w-full">
                       {hasTomes && (
                         <select
                           value={chapter.tomeId || ''}
@@ -1313,7 +1313,7 @@ export default function WriteView({
                         onClick={() => { void openSoundtrack(story, chapter); }}
                         title={tOst('editor.title')}
                         aria-label={tOst('editor.title')}
-                        className={`min-h-[44px] min-w-[44px] px-3 rounded-full text-[12px] font-bold flex items-center justify-center gap-1.5 ${chapter.soundtrack?.length ? 'bg-[#7C3AED] text-white' : 'bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA]'}`}
+                        className={`shrink-0 min-h-[44px] min-w-[44px] px-3 rounded-full text-[12px] font-bold flex items-center justify-center gap-1.5 ${chapter.soundtrack?.length ? 'bg-[#7C3AED] text-white' : 'bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA]'}`}
                       >
                         <Music2 className="w-3.5 h-3.5" aria-hidden />
                         {chapter.soundtrack?.length ? <span>{chapter.soundtrack.length}</span> : null}
@@ -1327,7 +1327,7 @@ export default function WriteView({
                             type="button"
                             onClick={async () => { if (await confirmDialog(t('chapterStatus.cancelScheduleConfirm'))) onUpdateChapter(story.id, chapter.id, { scheduledAt: null }); }}
                             title={t('chapterStatus.cancelSchedule')}
-                            className="min-h-[44px] px-3 rounded-full bg-[#FFF3CC] text-[#6B4A06] text-[12px] font-bold flex items-center gap-1.5"
+                            className="shrink-0 whitespace-nowrap min-h-[44px] px-3 rounded-full bg-[#FFF3CC] text-[#6B4A06] text-[12px] font-bold flex items-center gap-1.5"
                           >
                             <Clock className="w-3.5 h-3.5" aria-hidden /><span>{t('chapterStatus.cancelSchedule')}</span>
                           </button>
@@ -1338,7 +1338,7 @@ export default function WriteView({
                             onClick={() => setScheduleTarget({ storyId: story.id, chapterId: chapter.id })}
                             title={t('chapterStatus.schedule')}
                             aria-label={t('chapterStatus.schedule')}
-                            className="min-h-[44px] min-w-[44px] px-3 rounded-full bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA] text-[12px] font-bold flex items-center justify-center gap-1.5"
+                            className="shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] px-3 rounded-full bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA] text-[12px] font-bold flex items-center justify-center gap-1.5"
                           >
                             <Clock className="w-3.5 h-3.5" aria-hidden />
                           </button>
@@ -1354,7 +1354,7 @@ export default function WriteView({
                               onUpdateChapter(story.id, chapter.id, { isPublished: true });
                             }
                           }}
-                          className="min-h-[44px] px-3 rounded-full bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] text-[12px] font-bold transition flex items-center gap-1.5"
+                          className="shrink-0 whitespace-nowrap min-h-[44px] px-3 rounded-full bg-[#7C3AED] hover:bg-[#6A2FCF] text-[#FAF8FD] text-[12px] font-bold transition flex items-center gap-1.5"
                         >
                           <Send className="w-3.5 h-3.5" />
                           <span>{t('chapterStatus.publish')}</span>
@@ -1363,7 +1363,7 @@ export default function WriteView({
                         <button
                           onClick={async () => { if (await confirmDialog(t('chapterStatus.unpublishConfirm'))) onUpdateChapter(story.id, chapter.id, { isPublished: false }); }}
                           title={t('chapterStatus.unpublish')}
-                          className="min-h-[44px] px-3 rounded-full bg-[#EBE4FB] text-[#241A14] text-[12px] font-extrabold transition"
+                          className="shrink-0 whitespace-nowrap min-h-[44px] px-3 rounded-full bg-[#EBE4FB] text-[#241A14] text-[12px] font-extrabold transition"
                         >
                           {story.status === 'Publié' ? t('chapterStatus.online') : t('chapterStatus.readyShort')}
                         </button>
@@ -1371,7 +1371,7 @@ export default function WriteView({
                       <button
                         id={`btn-edit-chapter-${chapter.id}`}
                         onClick={() => handleOpenChapterEditor(story, chapter)}
-                        className="min-h-[44px] px-3 rounded-full bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA] hover:bg-[#E5DCF5] dark:hover:bg-[#2A221C] text-[12px] font-bold transition flex items-center gap-1.5"
+                        className="shrink-0 whitespace-nowrap min-h-[44px] px-3 rounded-full bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA] hover:bg-[#E5DCF5] dark:hover:bg-[#2A221C] text-[12px] font-bold transition flex items-center gap-1.5"
                       >
                         <Edit className="w-3.5 h-3.5" />
                         <span>{t('workshop.edit')}</span>

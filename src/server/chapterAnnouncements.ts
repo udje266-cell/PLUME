@@ -49,10 +49,27 @@ export function isLiveAnnouncement(ch: Pick<AnnounceableChapter, 'isPublished' |
   return Number.isFinite(t) && t > now;
 }
 
+/**
+ * Filtre Prisma des chapitres qui precedent une annonce dans la numerotation
+ * vue par les lecteurs : ceux deja publies et ceux deja programmes pour plus
+ * tard (sinon chaque chapitre programme prend le numero du suivant du dernier
+ * publie). Les simples brouillons sans date ne comptent pas.
+ */
+export function chaptersBeforeAnnouncementWhere(
+  ch: Pick<AnnounceableChapter, 'storyId' | 'order'>,
+  now: Date = new Date(),
+) {
+  return {
+    storyId: ch.storyId,
+    order: { lt: ch.order },
+    OR: [{ isPublished: true }, { scheduledAt: { gt: now } }],
+  };
+}
+
 export interface PublicAnnouncement {
   chapterId: string;
   storyId: string;
-  /** Numero du chapitre parmi ceux du recit (publies + celui-ci). */
+  /** Numero du chapitre parmi ceux du recit (publies + programmes avant lui + celui-ci). */
   number: number;
   /** null quand l'auteur a choisi le titre mystere. */
   title: string | null;

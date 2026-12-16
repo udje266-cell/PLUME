@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { announcementPatch, isLiveAnnouncement, publicAnnouncement, TEASER_MAX } from './chapterAnnouncements';
+import { announcementPatch, chaptersBeforeAnnouncementWhere, isLiveAnnouncement, publicAnnouncement, TEASER_MAX } from './chapterAnnouncements';
 
 describe('announcementPatch', () => {
   it('ignore les champs absents ou mal types', () => {
@@ -45,5 +45,16 @@ describe('publicAnnouncement', () => {
   });
   it('cache le titre mystere', () => {
     expect(publicAnnouncement({ ...ch, hideTitle: true }, { number: 12, waiting: 0, reminded: false }).title).toBeNull();
+  });
+});
+
+describe('chaptersBeforeAnnouncementWhere', () => {
+  it('compte les chapitres publies et ceux programmes avant celui-ci', () => {
+    const now = new Date('2026-12-16T18:00:00Z');
+    expect(chaptersBeforeAnnouncementWhere({ storyId: 's1', order: 11 }, now)).toEqual({
+      storyId: 's1',
+      order: { lt: 11 },
+      OR: [{ isPublished: true }, { scheduledAt: { gt: now } }],
+    });
   });
 });

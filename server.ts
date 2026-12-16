@@ -28,7 +28,7 @@ import { createDeepLClient, looksLikeHtml, DeepLError } from './src/server/deepl
 import { registerLibraryRoutes } from './src/server/library';
 import { isAcceptableBannerUrl } from './src/utils/profileBanner';
 import { registerPremiumAudioRoutes, LOCAL_AUDIO_ROUTE } from './src/server/premiumAudio';
-import { announcementPatch, isLiveAnnouncement, publicAnnouncement } from './src/server/chapterAnnouncements';
+import { announcementPatch, chaptersBeforeAnnouncementWhere, isLiveAnnouncement, publicAnnouncement } from './src/server/chapterAnnouncements';
 import { wrapAsyncRoutes } from './src/server/asyncHandler';
 import { registerDawnPackRoutes, PLUME_SYSTEM_ID } from './src/server/dawnPack';
 import { registerChatRoutes, hydrateDirectMessages, validateChatShare, olderMessagesCursor, MESSAGE_PAGE_ORDER } from './src/server/chat';
@@ -5010,13 +5010,14 @@ export async function createServerInstance() {
     story: { status: 'PUBLIE', isFlagged: false },
   });
   const decorateAnnouncements = async (chapters: any[], viewerId: string) => {
-    const live = chapters.filter((c) => isLiveAnnouncement(c));
+    const now = new Date();
+    const live = chapters.filter((c) => isLiveAnnouncement(c, now.getTime()));
     if (!live.length) return [];
     const ids = live.map((c) => c.id);
     const [counts, mine, numbers] = await Promise.all([
       prisma.chapterReminder.groupBy({ by: ['chapterId'], where: { chapterId: { in: ids } }, _count: { _all: true } }),
       prisma.chapterReminder.findMany({ where: { userId: viewerId, chapterId: { in: ids } }, select: { chapterId: true } }),
-      Promise.all(live.map((c) => prisma.chapter.count({ where: { storyId: c.storyId, isPublished: true, order: { lt: c.order } } }))),
+      Promise.all(live.map((c) => prisma.chapter.count({ where: chaptersBeforeAnnouncementWhere(c, now) }))),
     ]);
     const countMap = new Map<string, number>(counts.map((r: any) => [r.chapterId, r._count._all]));
     const mineSet = new Set(mine.map((r) => r.chapterId));
