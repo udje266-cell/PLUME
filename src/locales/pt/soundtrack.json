@@ -10,7 +10,11 @@
     "spotifyHint": "Trecho de 30 s se você não estiver conectado ao Spotify.",
     "hide": "Ocultar o player",
     "show": "Mostrar o player de música",
-    "report": "Denunciar esta música"
+    "report": "Denunciar esta música",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "loading": "Carregando a música…",
+    "error": "Não é possível reproduzir esta música."
   },
   "editor": {
     "button": "OST",

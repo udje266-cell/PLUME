@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Flag, Music2, Volume2, VolumeX } from 'lucide-react';
+import { ChevronDown, Flag, Music2, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { openReport } from '../moderation/MemberModeration';
 import { AmbientPlayer } from '../../utils/ambientAudio';
 import { cueAt, cueBoundaries, cueKey, mapParagraph, type AmbientId, type SoundtrackCue } from '../../utils/soundtrack';
@@ -45,6 +45,8 @@ interface Props {
   /** Lecture a voix haute en cours : la musique baisse. */
   ducked: boolean;
   colors: { bg: string; fg: string; accent: string; line: string };
+  /** Chapitre de l'utilisateur lui-meme : pas de bouton « Signaler ». */
+  isOwn?: boolean;
 }
 
 /** Paragraphe du repere le plus avance deja atteint par le lecteur. */
@@ -83,11 +85,13 @@ function ytCommand(frame: HTMLIFrameElement | null, func: string, args: unknown[
   frame?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
 }
 
-export default function SoundtrackPlayer({ chapterId, cues, shownCount, originalCount, ducked, colors }: Props) {
+export default function SoundtrackPlayer({ chapterId, cues, shownCount, originalCount, ducked, colors, isOwn = false }: Props) {
   const { t } = useTranslation('soundtrack');
   const [prefs, setPrefs] = useState<Prefs>(readPrefs);
   const [paragraph, setParagraph] = useState(0);
   const [blocked, setBlocked] = useState(false);
+  // Etat du fichier audio de l'auteur (affiche dans le lecteur).
+  const [audioStatus, setAudioStatus] = useState<'idle' | 'loading' | 'playing' | 'paused' | 'error'>('idle');
   const ambientRef = useRef<AmbientPlayer | null>(null);
   const ytRef = useRef<HTMLIFrameElement | null>(null);
   const spotifyHost = useRef<HTMLDivElement | null>(null);
@@ -141,6 +145,15 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
     if (!el) {
       el = new Audio();
       el.preload = 'auto';
+      el.setAttribute('playsinline', '');
+      // Element dans la page (cache) : certaines WebView Android lisent mieux un media attache au document.
+      el.style.display = 'none';
+      document.body.appendChild(el);
+      el.addEventListener('waiting', () => setAudioStatus('loading'));
+      el.addEventListener('loadstart', () => setAudioStatus('loading'));
+      el.addEventListener('playing', () => { setAudioStatus('playing'); setBlocked(false); });
+      el.addEventListener('pause', () => setAudioStatus('paused'));
+      el.addEventListener('error', () => setAudioStatus('error'));
       const restart = () => { if (!el) return; el.currentTime = clipRef.current.start; void el.play().catch(() => {}); };
       el.addEventListener('ended', restart);
       el.addEventListener('timeupdate', () => {
@@ -157,7 +170,7 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
     } else {
       el.currentTime = start;
     }
-    el.play().then(() => setBlocked(false)).catch(() => setBlocked(true));
+    el.play().then(() => setBlocked(false)).catch((e) => { if ((e as Error)?.name === 'NotAllowedError') setBlocked(true); else setAudioStatus('paused'); });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- relance seulement au changement de repere
   }, [activeKey]);
 
@@ -226,7 +239,7 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
     ambientRef.current = null;
     spotifyCtl.current?.destroy();
     spotifyCtl.current = null;
-    if (audioEl.current) { audioEl.current.pause(); audioEl.current.removeAttribute('src'); audioEl.current.load(); }
+    if (audioEl.current) { audioEl.current.pause(); audioEl.current.removeAttribute('src'); audioEl.current.load(); audioEl.current.remove(); }
     audioEl.current = null;
   }, [chapterId]);
 
@@ -280,6 +293,22 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
         <span className="flex-1 min-w-0 truncate text-[12px] font-bold" title={title}>
           {active ? title : t('player.label')}
         </span>
+        {active?.source === 'audio' && prefs.enabled && (
+          <button
+            type="button"
+            onClick={() => {
+              const el = audioEl.current; if (!el) return;
+              if (el.paused) { void el.play().then(() => setBlocked(false)).catch(() => setAudioStatus('error')); } else el.pause();
+            }}
+            aria-label={audioStatus === 'playing' ? t('player.pause') : t('player.play')}
+            title={audioStatus === 'playing' ? t('player.pause') : t('player.play')}
+            data-testid="soundtrack-playpause"
+            className="min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-white"
+            style={{ background: colors.accent }}
+          >
+            {audioStatus === 'playing' ? <Pause className="w-4 h-4" aria-hidden /> : <Play className="w-4 h-4" aria-hidden />}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => update({ enabled: !prefs.enabled })}
@@ -316,7 +345,9 @@ export default function SoundtrackPlayer({ chapterId, cues, shownCount, original
             style={{ accentColor: colors.accent }}
           />
           {active?.source === 'spotify' && <p className="text-[10px] opacity-70">{t('player.spotifyHint')}</p>}
-          {active?.source === 'audio' && (
+          {active?.source === 'audio' && audioStatus === 'loading' && <p className="text-[11px] opacity-80" role="status">{t('player.loading')}</p>}
+          {active?.source === 'audio' && audioStatus === 'error' && <p className="text-[11px] font-bold text-[#B42318]" role="alert">{t('player.error')}</p>}
+          {active?.source === 'audio' && !isOwn && (
             <button type="button" onClick={() => openReport('CHAPTER', chapterId)} className="mt-1 min-h-[32px] inline-flex items-center gap-1 text-[11px] font-bold opacity-75">
               <Flag className="w-3 h-3" aria-hidden /> {t('player.report')}
             </button>

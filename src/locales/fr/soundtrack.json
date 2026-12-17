@@ -10,7 +10,11 @@
     "spotifyHint": "Extrait de 30 s si tu n'es pas connecté à Spotify.",
     "hide": "Cacher le lecteur",
     "show": "Afficher le lecteur de musique",
-    "report": "Signaler cette musique"
+    "report": "Signaler cette musique",
+    "play": "Lecture",
+    "pause": "Pause",
+    "loading": "Chargement de la musique…",
+    "error": "Impossible de lire cette musique."
   },
   "editor": {
     "button": "OST",

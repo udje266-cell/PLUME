@@ -3071,6 +3071,7 @@ export default function ReadingView({
             shownCount={paragraphs.length}
             originalCount={originalParagraphs.length}
             ducked={isSpeaking}
+            isOwn={isOwnStory}
             colors={{ bg: T.bg, fg: T.fg, accent: T.accent, line: T.line }}
           />
 

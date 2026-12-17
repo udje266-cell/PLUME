@@ -10,7 +10,11 @@
     "spotifyHint": "30-second preview if you're not signed in to Spotify.",
     "hide": "Hide the player",
     "show": "Show the music player",
-    "report": "Report this music"
+    "report": "Report this music",
+    "play": "Play",
+    "pause": "Pause",
+    "loading": "Loading the music…",
+    "error": "This music can't be played."
   },
   "editor": {
     "button": "OST",

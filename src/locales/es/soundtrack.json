@@ -10,7 +10,11 @@
     "spotifyHint": "Fragmento de 30 s si no has iniciado sesión en Spotify.",
     "hide": "Ocultar el reproductor",
     "show": "Mostrar el reproductor de música",
-    "report": "Denunciar esta música"
+    "report": "Denunciar esta música",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "loading": "Cargando la música…",
+    "error": "No se puede reproducir esta música."
   },
   "editor": {
     "button": "OST",

@@ -10,7 +10,11 @@
     "spotifyHint": "30-Sekunden-Vorschau, wenn du nicht bei Spotify angemeldet bist.",
     "hide": "Player ausblenden",
     "show": "Musikplayer anzeigen",
-    "report": "Diese Musik melden"
+    "report": "Diese Musik melden",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "loading": "Musik wird geladen…",
+    "error": "Diese Musik kann nicht abgespielt werden."
   },
   "editor": {
     "button": "OST",
