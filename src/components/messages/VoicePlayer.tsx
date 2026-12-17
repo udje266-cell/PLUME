@@ -1,30 +1,60 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Play } from 'lucide-react';
+import { Mic, Pause, Play } from 'lucide-react';
 
-// Interactive soundwave visual playback player mockup
-export default function VoicePlayerMockup({ durationStr, isSentByMe, audioUrl }: { durationStr: string; isSentByMe: boolean; audioUrl?: string }) {
+const BARS = 34;
+
+/** Onde « stable » propre a chaque note (meme dessin a chaque affichage). */
+function waveform(seed: string): number[] {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return Array.from({ length: BARS }, (_, i) => {
+    h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+    const r = ((h >>> 0) % 1000) / 1000;
+    const envelope = 0.55 + 0.45 * Math.sin((i / BARS) * Math.PI);
+    return Math.max(0.18, r * envelope);
+  });
+}
+
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/**
+ * Note vocale facon WhatsApp : bouton lecture, onde avec point de progression
+ * (appui pour se placer), duree a gauche, heure a droite, photo de
+ * l'expediteur avec un petit micro.
+ */
+export default function VoicePlayerMockup({ durationStr, isSentByMe, audioUrl, avatar, footer }: {
+  durationStr: string;
+  isSentByMe: boolean;
+  audioUrl?: string;
+  /** Photo de l'expediteur (affichee a droite avec un micro). */
+  avatar?: string | null;
+  /** Heure + coches, en bas a droite. */
+  footer?: ReactNode;
+}) {
   const { t } = useTranslation('messages');
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
-  const progressRef = useRef<any>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const bars = useMemo(() => waveform(audioUrl || durationStr), [audioUrl, durationStr]);
 
-  // Lecture RÉELLE quand une URL est disponible (notes vocales récentes).
   useEffect(() => {
     if (!audioUrl) return;
     const a = audioRef.current;
     if (!a) return;
-    const onTime = () => setProgress(a.duration ? (a.currentTime / a.duration) * 100 : 0);
-    const onEnd = () => { setIsPlaying(false); setProgress(0); };
+    const onTime = () => { setElapsed(a.currentTime); setProgress(a.duration ? a.currentTime / a.duration : 0); };
+    const onEnd = () => { setIsPlaying(false); setProgress(0); setElapsed(0); };
+    const onPause = () => setIsPlaying(false);
     a.addEventListener('timeupdate', onTime);
     a.addEventListener('ended', onEnd);
-    return () => { a.removeEventListener('timeupdate', onTime); a.removeEventListener('ended', onEnd); };
+    a.addEventListener('pause', onPause);
+    return () => { a.removeEventListener('timeupdate', onTime); a.removeEventListener('ended', onEnd); a.removeEventListener('pause', onPause); };
   }, [audioUrl]);
 
   const togglePlay = () => {
-    // Pas d'URL audio (anciennes notes heritees) : on NE SIMULE PLUS une fausse
-    // lecture. Le bouton est inactif et la note est clairement « indisponible ».
+    // Pas d'URL audio (anciennes notes) : bouton inactif, note « indisponible ».
     if (!audioUrl) return;
     const a = audioRef.current;
     if (!a) return;
@@ -32,53 +62,56 @@ export default function VoicePlayerMockup({ durationStr, isSentByMe, audioUrl }:
     else { a.play().then(() => setIsPlaying(true)).catch(() => {}); }
   };
 
+  const seek = (e: React.MouseEvent<HTMLDivElement>) => {
+    const a = audioRef.current;
+    if (!a || !audioUrl) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const go = () => { if (a.duration) { a.currentTime = ratio * a.duration; setProgress(ratio); } };
+    if (a.readyState >= 1) go(); else { a.preload = 'metadata'; a.addEventListener('loadedmetadata', go, { once: true }); a.load(); }
+  };
+
+  const played = isSentByMe ? '#FFFFFF' : '#7C3AED';
+  const rest = isSentByMe ? 'rgba(255,255,255,0.45)' : 'rgba(107,90,72,0.35)';
+  const dot = isSentByMe ? '#F7C85C' : '#7C3AED';
+  const sub = isSentByMe ? 'text-[#FAF8FD]/85' : 'text-[#6B5A48] dark:text-[#B8A992]';
+
   return (
-    <div className="flex items-center space-x-3 py-1 px-1">
+    <div className="flex items-center gap-2 min-w-[240px] w-[min(72vw,300px)]">
       {audioUrl && <audio ref={audioRef} src={audioUrl} preload="none" />}
       <button
         type="button"
         onClick={togglePlay}
         disabled={!audioUrl}
-        className={`w-10 h-10 rounded-full flex items-center justify-center transition-transform active:scale-95 shrink-0 ${!audioUrl ? 'opacity-40 cursor-not-allowed' : ''} ${
-          isSentByMe
-            ? 'bg-[#EBE4FB] text-[#241A14] border border-[#ECE7F3]'
-            : 'bg-[#7C3AED] text-[#FAF8FD] border border-[#ECE7F3]'
-        }`}
+        aria-label={!audioUrl ? t('voice.unavailable') : (isPlaying ? t('voice.pause') : t('voice.play'))}
         title={!audioUrl ? t('voice.unavailable') : (isPlaying ? t('voice.pause') : t('voice.play'))}
+        className={`w-10 h-10 shrink-0 flex items-center justify-center active:scale-95 transition-transform ${!audioUrl ? 'opacity-40 cursor-not-allowed' : ''}`}
       >
-        {isPlaying ? (
-          <span className="flex space-x-0.75 items-center justify-center">
-            <span className="w-1 h-3.5 bg-current animate-pulse"></span>
-            <span className="w-1 h-3.5 bg-current animate-pulse delay-75"></span>
-          </span>
-         ) : (
-          <Play className="w-3 h-3 fill-current ms-0.5" />
-        )}
+        {isPlaying ? <Pause className="w-7 h-7 fill-current" /> : <Play className="w-7 h-7 fill-current ms-0.5" />}
       </button>
 
-      {/* Waveform representation */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-end space-x-0.5 h-6 w-28 sm:w-36 md:w-44 mb-0.5">
-          {[12, 18, 8, 22, 14, 25, 10, 16, 28, 12, 20, 8, 15, 24, 18, 10, 22, 14, 26, 8, 16, 12].map((height, idx) => {
-            const hasPassed = (idx / 22) * 100 <= progress;
-            return (
-              <span 
-                key={idx} 
-                className="w-0.75 rounded-t-full transition-colors duration-200"
-                style={{ 
-                  height: `${height}px`,
-                  backgroundColor: hasPassed 
-                    ? (isSentByMe ? '#EBE4FB' : '#7C3AED') 
-                    : (isSentByMe ? 'rgba(251,247,239,0.35)' : 'rgba(107,90,72,0.3)')
-                }}
-              ></span>
-            );
-          })}
+        {/* Onde : appui pour se placer dans la note. */}
+        <div className="relative h-8 flex items-center gap-[2px] cursor-pointer" onClick={seek} role="presentation">
+          {bars.map((v, i) => (
+            <span key={i} className="flex-1 rounded-full" style={{ height: `${Math.round(v * 26)}px`, minHeight: 3, backgroundColor: i / BARS <= progress ? played : rest }} />
+          ))}
+          <span className="absolute w-3.5 h-3.5 rounded-full -translate-x-1/2 shadow" style={{ left: `${progress * 100}%`, backgroundColor: dot }} />
         </div>
-        <div className={`text-[11px] font-semibold select-none ${isSentByMe ? 'text-[#FAF8FD]/85' : 'text-[#6B5A48] dark:text-[#B8A992]'}`}>
-          {!audioUrl ? t('voice.unavailableShort') : (isPlaying ? t('voice.playing') : t('voice.duration', { duration: durationStr }))}
+        <div className={`mt-0.5 flex items-center justify-between text-[11px] font-semibold select-none ${sub}`}>
+          <span>{!audioUrl ? t('voice.unavailableShort') : (isPlaying || elapsed > 0 ? fmt(elapsed) : durationStr)}</span>
+          {footer}
         </div>
       </div>
+
+      {avatar !== undefined && (
+        <span className="relative shrink-0">
+          {avatar && !avatarFailed
+            ? <img src={avatar} alt="" className="w-12 h-12 rounded-full object-cover" referrerPolicy="no-referrer" onError={() => setAvatarFailed(true)} />
+            : <span className="w-12 h-12 rounded-full bg-[#EBE4FB] block" />}
+          <Mic className={`absolute -bottom-0.5 -start-1 w-4 h-4 ${isSentByMe ? 'text-[#F7C85C]' : 'text-[#7C3AED]'}`} aria-hidden />
+        </span>
+      )}
     </div>
   );
 }

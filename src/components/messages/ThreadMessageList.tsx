@@ -231,8 +231,8 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                           <button type="button" aria-label={t('actions.label')} onClick={() => setActionMsg(msg)} className="absolute -top-2 -end-2 rounded-full p-1 bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] opacity-0 focus:opacity-100 group-hover:opacity-100"><MoreVertical className="w-3 h-3" /></button>
                           {isStickerUrl(sticker)
                             ? (isVideoSticker(sticker)
-                                ? <video src={sticker} className="w-28 h-28 object-contain drop-shadow rounded-lg" muted loop autoPlay playsInline />
-                                : <img src={sticker} alt={t('preview.sticker')} className="w-28 h-28 object-contain drop-shadow" referrerPolicy="no-referrer" />)
+                                ? <video src={sticker} className="w-40 h-40 object-contain rounded-lg" muted loop autoPlay playsInline />
+                                : <img src={sticker} alt={t('preview.sticker')} className="w-40 h-40 object-contain" referrerPolicy="no-referrer" />)
                             : <span className="text-[64px] leading-none">{sticker}</span>}
                           {/* Enregistrer le sticker d'un autre (comme sur WhatsApp). */}
                           {savable && (
@@ -246,7 +246,7 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                             </button>
                           )}
                         </div>
-                        <div className="flex items-center gap-1 mt-0.5 text-[9px] font-mono text-[#8A7A68]">
+                        <div className={`flex items-center gap-1 mt-1 rounded-full px-2.5 py-1 text-[10px] font-mono ${isSentByMe ? 'bg-[#7C3AED] text-[#FAF8FD]' : 'bg-[#FAF8FD] dark:bg-[#1E1814] text-[#6B5A48] dark:text-[#B8A992] border border-[#ECE7F3] dark:border-[#3A2F27]'}`}>
                           <span>{formatDate(msg.date, { hour: '2-digit', minute: '2-digit' })}</span>
                           {isSentByMe && <MessageTicks isDelivered={msg.isDelivered} isRead={msg.isRead} />}
                         </div>
@@ -263,8 +263,8 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                   const photoShare = msg.content.startsWith(CHAT_SHARE_PREFIX) ? parseChatShare(msg.content) : null;
                   const isPhoto = photoShare?.kind === 'photo' && !repliedMsg;
                   const photoBare = isPhoto && !photoShare?.caption;
-                  const timeRow = (overlay: boolean) => (
-                    <div className={`flex items-center justify-end space-x-1 text-[9px] font-mono ${overlay ? 'absolute bottom-1.5 end-2 text-white drop-shadow' : `mt-1 ${isSentByMe ? 'text-[#D7C9F7]' : 'text-[#8A7A68]'}`}`}>
+                  const timeRow = (overlay: boolean, inline = false) => (
+                    <div className={`flex items-center justify-end space-x-1 text-[9px] font-mono ${overlay ? 'absolute bottom-1.5 end-2 text-white drop-shadow' : `${inline ? '' : 'mt-1 '}${isSentByMe ? 'text-[#D7C9F7]' : 'text-[#8A7A68]'}`}`}>
                       {msg.editedAt && <span className="italic opacity-80">{t('badges.edited')}</span>}
                       <span>{formatDate(msg.date, { hour: '2-digit', minute: '2-digit' })}</span>
                       {isSentByMe && <MessageTicks isDelivered={msg.isDelivered} isRead={msg.isRead} />}
@@ -298,6 +298,8 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                             durationStr={msg.content.match(/Note Vocale - ([\d:]+)/)?.[1] || '0:05'}
                             isSentByMe={isSentByMe}
                             audioUrl={msg.content.match(/\|(https?:\/\/[^\]]+)\]/)?.[1]}
+                            avatar={(isSentByMe ? currentUser.avatar : interlocutor?.avatar) || null}
+                            footer={timeRow(false, true)}
                           />
                         ) : (
                           <p className="text-sm leading-relaxed break-words whitespace-pre-wrap pe-1 text-start">
@@ -305,7 +307,7 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                           </p>
                         )}
 
-                        {!photoBare && <div className={isPhoto ? 'px-2.5' : ''}>{timeRow(false)}</div>}
+                        {!photoBare && !isVoiceStr && <div className={isPhoto ? 'px-2.5' : ''}>{timeRow(false)}</div>}
 
                         {!!msg.reactions?.length && <div aria-label={t('reactions.label')} className="flex flex-wrap gap-1.5 mt-1.5">
                           {msg.reactions.map(reaction => <button type="button" key={reaction.emoji} disabled={reactionBusy} aria-label={t('reactions.item', { emoji: reaction.emoji, count: reaction.count })} aria-pressed={!!reaction.userIds?.includes(currentUser.id)} onClick={() => void reactDirectMessage(msg, reaction.emoji)} className={`rounded-full border px-2 py-0.5 text-xs ${reaction.userIds?.includes(currentUser.id) ? 'border-[#7C3AED] bg-[#F5F2FD] text-[#241A14] dark:bg-[#7C3AED]/25 dark:text-[#F1E8DA]' : 'border-[#ECE7F3] bg-[#FAF8FD] text-[#241A14] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#F1E8DA]'}`}>{reaction.emoji} {reaction.count}</button>)}
