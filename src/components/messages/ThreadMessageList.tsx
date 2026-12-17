@@ -298,7 +298,6 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                             durationStr={msg.content.match(/Note Vocale - ([\d:]+)/)?.[1] || '0:05'}
                             isSentByMe={isSentByMe}
                             audioUrl={msg.content.match(/\|(https?:\/\/[^\]]+)\]/)?.[1]}
-                            avatar={(isSentByMe ? currentUser.avatar : interlocutor?.avatar) || null}
                             footer={timeRow(false, true)}
                           />
                         ) : (
