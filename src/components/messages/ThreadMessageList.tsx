@@ -44,6 +44,17 @@ function justSent(msg: { date: string }, mine: boolean): boolean {
   return mine && Date.now() - Date.parse(msg.date) < JUST_SENT_MS;
 }
 
+/** Defile jusqu'au message cite et le met brievement en surbrillance. */
+function jumpToMessage(prefix: 'dmsg' | 'gmsg', id: string) {
+  const el = document.getElementById(`${prefix}-${id}`);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.remove('plume-msg-flash');
+  void el.offsetWidth;
+  el.classList.add('plume-msg-flash');
+  window.setTimeout(() => el.classList.remove('plume-msg-flash'), 1600);
+}
+
 export default function ThreadMessageList({ activeGroupId, activeGroupMessages, deletedForMe, currentUser, startLongPress, cancelLongPress, setActionMsg, stories, openStory, groupRenderOpts, groupReadByAll, reactGroupMsg, threadMessages, interlocutor, customStickers, setCustomStickers, onSyncStickers, reactionBusy, reactDirectMessage, startReply }: ThreadMessageListProps) {
   const { t } = useTranslation('messages');
   const swipe = (msg: Message) => swipeReplyHandlers({ onReply: () => startReply(msg), onLongPressStart: () => startLongPress(msg), onLongPressCancel: cancelLongPress });
@@ -126,10 +137,10 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
 
                         {/* Citation du message auquel on répond. */}
                         {repliedMsg && (
-                          <div className={`mb-1 px-2 py-1 rounded-lg border-s-2 text-start ${isSentByMe ? 'bg-[#FAF8FD]/15 border-[#EBE4FB]' : 'bg-[#F5F2FD] dark:bg-white/5 border-[#7C3AED] dark:border-[#B9A2F1]'}`}>
+                          <button type="button" onClick={(e) => { e.stopPropagation(); jumpToMessage('gmsg', repliedMsg.id); }} aria-label={t('reply.goTo')} className={`block w-full mb-1 px-2 py-1 rounded-lg border-s-2 text-start cursor-pointer active:opacity-70 ${isSentByMe ? 'bg-[#FAF8FD]/15 border-[#EBE4FB]' : 'bg-[#F5F2FD] dark:bg-white/5 border-[#7C3AED] dark:border-[#B9A2F1]'}`}>
                             <p className={`text-[9px] font-bold truncate ${isSentByMe ? 'opacity-90' : 'text-[#7C3AED] dark:text-[#B9A2F1]'}`}>{repliedMsg.senderId === currentUser.id ? t('you') : repliedMsg.senderName}</p>
                             <p className="text-[10px] opacity-80 truncate">{repliedMsg.deletedForEveryone ? t('deleted.short') : parseSticker(repliedMsg.content) ? `🪶 ${t('preview.sticker')}` : (repliedMsg.content || '').startsWith('[🎙️ Note Vocale') ? `🎙️ ${t('preview.voice')}` : (repliedMsg.content || '').startsWith('[poll]') ? `📊 ${t('poll.badge')}` : maskSpoilers(repliedMsg.content)}</p>
-                          </div>
+                          </button>
                         )}
 
                         {/* Indicateur epingle / annonce */}
@@ -297,10 +308,10 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                         <button type="button" aria-label={t('actions.label')} onClick={() => setActionMsg(msg)} className="absolute -top-2 -end-2 rounded-full p-1 bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] border border-[#ECE7F3] opacity-0 focus:opacity-100 group-hover:opacity-100"><MoreVertical className="w-3 h-3" /></button>
                         {/* Citation du message auquel on répond. */}
                         {repliedMsg && (
-                          <div className={`mb-1 px-2 py-1 rounded-lg border-s-2 text-start ${isSentByMe ? 'bg-[#FAF8FD]/15 border-[#EBE4FB]' : 'bg-[#F5F2FD] dark:bg-white/5 border-[#7C3AED] dark:border-[#B9A2F1]'}`}>
+                          <button type="button" onClick={(e) => { e.stopPropagation(); jumpToMessage('dmsg', repliedMsg.id); }} aria-label={t('reply.goTo')} className={`block w-full mb-1 px-2 py-1 rounded-lg border-s-2 text-start cursor-pointer active:opacity-70 ${isSentByMe ? 'bg-[#FAF8FD]/15 border-[#EBE4FB]' : 'bg-[#F5F2FD] dark:bg-white/5 border-[#7C3AED] dark:border-[#B9A2F1]'}`}>
                             <p className={`text-[9px] font-bold truncate ${isSentByMe ? 'opacity-90' : 'text-[#7C3AED] dark:text-[#B9A2F1]'}`}>{repliedMsg.senderId === currentUser.id ? t('you') : (interlocutor?.username || t('author'))}</p>
                             <p className="text-[10px] opacity-80 truncate">{messagePreview(repliedMsg)}</p>
-                          </div>
+                          </button>
                         )}
 
                         {msg.content.startsWith(CHAT_SHARE_PREFIX) ? <SharedChatContent content={msg.content} stories={stories} onSelectStory={openStory} renderCaption={caption => renderMessageText(caption, true)} photoOverlay={isPhoto ? timeRow(true) : undefined} /> : isVoiceStr ? (

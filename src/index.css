@@ -876,3 +876,8 @@ html, body { touch-action: manipulation; }
 }
 .dark .plume-swipe-reply[data-swipe]::before { background-color: #2A2140; }
 .plume-swipe-reply[data-swipe='ready']::before { background-color: #7C3AED; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 17 4 12 9 7'/%3E%3Cpath d='M20 18v-2a4 4 0 0 0-4-4H4'/%3E%3C/svg%3E"); }
+
+/* Message cite retrouve : courte surbrillance (appui sur une citation). */
+@keyframes plume-msg-flash { 0%, 60% { background-color: rgba(124, 58, 237, 0.18); } 100% { background-color: transparent; } }
+.plume-msg-flash { animation: plume-msg-flash 1.6s ease-out; border-radius: 16px; }
+@media (prefers-reduced-motion: reduce) { .plume-msg-flash { animation: none; background-color: rgba(124, 58, 237, 0.18); } }

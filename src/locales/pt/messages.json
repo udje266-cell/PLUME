@@ -341,5 +341,8 @@
     "close": "Fechar",
     "zoomIn": "Ampliar",
     "zoomOut": "Reduzir"
+  },
+  "reply": {
+    "goTo": "Ir para a mensagem original"
   }
 }
