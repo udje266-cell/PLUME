@@ -336,5 +336,10 @@
     "emptyClubUnread": "Tu es à jour dans tes clubs.",
     "emptyClubs": "Trouve ton prochain cercle de lecteurs.",
     "footer": "Une bonne histoire mérite d’être partagée."
+  },
+  "viewer": {
+    "close": "Fermer",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer"
   }
 }

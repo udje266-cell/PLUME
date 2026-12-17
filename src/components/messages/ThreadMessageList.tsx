@@ -1,6 +1,6 @@
 import SharedChatContent from '../SharedChatContent';
 import LegendName from '../LegendName';
-import { CHAT_SHARE_PREFIX } from '../../utils/chatContent';
+import { CHAT_SHARE_PREFIX, parseChatShare } from '../../utils/chatContent';
 import { messagePreview } from '../../utils/inbox';
 import { formatDate } from '../../i18n/format';
 import React from 'react';
@@ -259,6 +259,17 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                   }
 
                   const repliedMsg = msg.replyToId ? threadMessages.find((m) => m.id === msg.replyToId) || msg.replyTo : null;
+                  // Photo : bulle bord a bord, sans marge ni cadre (comme WhatsApp).
+                  const photoShare = msg.content.startsWith(CHAT_SHARE_PREFIX) ? parseChatShare(msg.content) : null;
+                  const isPhoto = photoShare?.kind === 'photo' && !repliedMsg;
+                  const photoBare = isPhoto && !photoShare?.caption;
+                  const timeRow = (overlay: boolean) => (
+                    <div className={`flex items-center justify-end space-x-1 text-[9px] font-mono ${overlay ? 'absolute bottom-1.5 end-2 text-white drop-shadow' : `mt-1 ${isSentByMe ? 'text-[#D7C9F7]' : 'text-[#8A7A68]'}`}`}>
+                      {msg.editedAt && <span className="italic opacity-80">{t('badges.edited')}</span>}
+                      <span>{formatDate(msg.date, { hour: '2-digit', minute: '2-digit' })}</span>
+                      {isSentByMe && <MessageTicks isDelivered={msg.isDelivered} isRead={msg.isRead} />}
+                    </div>
+                  );
                   return (
                     <React.Fragment key={msg.clientKey || msg.id}>{dateSep}
                     <div id={`dmsg-${msg.id}`} data-message-id={msg.id}
@@ -267,7 +278,7 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                       <div
                         {...swipe(msg)}
                         onContextMenu={(e) => { e.preventDefault(); setActionMsg(msg); }}
-                        className={`plume-swipe-reply relative max-w-[80.5%] md:max-w-[70%] px-3 py-2 ${
+                        className={`plume-swipe-reply relative max-w-[80.5%] md:max-w-[70%] ${isPhoto ? `overflow-hidden ${photoBare ? '!p-0 !border-0 !bg-transparent' : '!p-0 pb-2'}` : 'px-3 py-2'} ${
                         isSentByMe
                           ? 'bg-[#7C3AED] text-[#FAF8FD] border-[1.5px] border-[#5626A8] dark:border-[#B9A2F1]/40 rounded-[20px] rounded-ee-md'
                           : 'bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] rounded-[20px] rounded-es-md border border-[#ECE7F3] dark:border-[#3A2F27]'
@@ -282,7 +293,7 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                           </div>
                         )}
 
-                        {msg.content.startsWith(CHAT_SHARE_PREFIX) ? <SharedChatContent content={msg.content} stories={stories} onSelectStory={openStory} renderCaption={caption => renderMessageText(caption, true)} /> : isVoiceStr ? (
+                        {msg.content.startsWith(CHAT_SHARE_PREFIX) ? <SharedChatContent content={msg.content} stories={stories} onSelectStory={openStory} renderCaption={caption => renderMessageText(caption, true)} photoOverlay={isPhoto ? timeRow(true) : undefined} /> : isVoiceStr ? (
                           <VoicePlayerMockup
                             durationStr={msg.content.match(/Note Vocale - ([\d:]+)/)?.[1] || '0:05'}
                             isSentByMe={isSentByMe}
@@ -294,15 +305,7 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                           </p>
                         )}
 
-                        <div className={`flex items-center justify-end space-x-1 mt-1 text-[9px] font-mono ${
-                          isSentByMe ? 'text-[#D7C9F7]' : 'text-[#8A7A68]'
-                        }`}>
-                          {msg.editedAt && <span className="italic opacity-80">{t('badges.edited')}</span>}
-                          <span>
-                            {formatDate(msg.date, { hour: '2-digit', minute: '2-digit' })}
-                          </span>
-                          {isSentByMe && <MessageTicks isDelivered={msg.isDelivered} isRead={msg.isRead} />}
-                        </div>
+                        {!photoBare && <div className={isPhoto ? 'px-2.5' : ''}>{timeRow(false)}</div>}
 
                         {!!msg.reactions?.length && <div aria-label={t('reactions.label')} className="flex flex-wrap gap-1.5 mt-1.5">
                           {msg.reactions.map(reaction => <button type="button" key={reaction.emoji} disabled={reactionBusy} aria-label={t('reactions.item', { emoji: reaction.emoji, count: reaction.count })} aria-pressed={!!reaction.userIds?.includes(currentUser.id)} onClick={() => void reactDirectMessage(msg, reaction.emoji)} className={`rounded-full border px-2 py-0.5 text-xs ${reaction.userIds?.includes(currentUser.id) ? 'border-[#7C3AED] bg-[#F5F2FD] text-[#241A14] dark:bg-[#7C3AED]/25 dark:text-[#F1E8DA]' : 'border-[#ECE7F3] bg-[#FAF8FD] text-[#241A14] dark:border-[#3A2F27] dark:bg-[#1E1814] dark:text-[#F1E8DA]'}`}>{reaction.emoji} {reaction.count}</button>)}

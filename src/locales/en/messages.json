@@ -336,5 +336,10 @@
     "emptyClubUnread": "You're all caught up in your clubs.",
     "emptyClubs": "Find your next circle of readers.",
     "footer": "A good story deserves to be shared."
+  },
+  "viewer": {
+    "close": "Close",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
   }
 }
