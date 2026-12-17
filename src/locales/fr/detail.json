@@ -51,5 +51,9 @@
     "showMore_one": "Voir l'autre chapitre annoncé",
     "showMore_other": "Voir les {{count}} autres chapitres annoncés",
     "showLess": "Replier les annonces"
+  },
+  "preview": {
+    "draftBadge": "Brouillon",
+    "scheduledBadge": "Programmé"
   }
 }

@@ -309,5 +309,10 @@
     "comingSoon": "Coming soon",
     "standardShort": "Standard voice",
     "lockedNote": "Narrators are coming soon. Meanwhile, the standard voice reads on your device (falling back to your phone’s voice)."
+  },
+  "preview": {
+    "title": "Author preview",
+    "draft": "This chapter is a draft: your readers can't see it yet.",
+    "scheduled": "This chapter will be published {{date}}. Your readers can't see it yet."
   }
 }

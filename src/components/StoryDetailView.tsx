@@ -53,7 +53,10 @@ export default function StoryDetailView({
   const [synopsisOpen, setSynopsisOpen] = useState(false);
   const [authorSheetOpen, setAuthorSheetOpen] = useState(false);
 
-  const chapters = (story.chapters || []).filter((c) => c.isPublished !== false);
+  // L'auteur voit AUSSI ses brouillons et chapitres programmes (apercu) ;
+  // les lecteurs ne recoivent de toute facon que les chapitres publies.
+  const isAuthor = story.authorId === currentUser.id;
+  const chapters = (story.chapters || []).filter((c) => isAuthor || c.isPublished !== false);
   // Chapitres annonces par l'auteur (compte a rebours, « Me prevenir »).
   const [announcements, setAnnouncements] = useState<ChapterAnnouncement[]>([]);
   const [showAllAnnouncements, setShowAllAnnouncements] = useState(false);
@@ -264,6 +267,11 @@ export default function StoryDetailView({
                             <span className={`block text-[14px] font-semibold truncate ${isCurrent ? 'text-[#7C3AED] dark:text-[#B9A2F1]' : ''}`}>{t('chapterTitle', { n: formatNumber(idx + 1), title: ch.title })}</span>
                             <span className="flex items-center gap-1.5 text-[12px] text-[#9A8F86]">
                               <span className="truncate">{isCurrent ? t('inProgressTime', { time: formatMinutes(chapterMinutes(ch)) }) : t('readTime', { time: formatMinutes(chapterMinutes(ch)) })}</span>
+                              {ch.isPublished === false && (
+                                <span className="shrink-0 rounded-full bg-[#FFF3CC] text-[#6B4A06] dark:bg-[#3A2F1A] dark:text-[#F7C85C] px-2 py-0.5 text-[11px] font-bold">
+                                  {ch.scheduledAt && Date.parse(ch.scheduledAt) > Date.now() ? t('preview.scheduledBadge') : t('preview.draftBadge')}
+                                </span>
+                              )}
                             </span>
                           </span>
                           <ChevronRight className="rtl:rotate-180 w-5 h-5 shrink-0 text-[#B9A2F1]" />

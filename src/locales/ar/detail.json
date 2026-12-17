@@ -51,5 +51,9 @@
     "showMore_one": "عرض الفصل المعلن الآخر",
     "showMore_other": "عرض الفصول المعلنة الأخرى ({{count}})",
     "showLess": "طيّ الإعلانات"
+  },
+  "preview": {
+    "draftBadge": "مسودة",
+    "scheduledBadge": "مجدول"
   }
 }

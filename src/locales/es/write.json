@@ -219,5 +219,8 @@
     "title": "¿Eliminar «{{title}}»?",
     "desc": "Esta acción es irreversible. La obra, sus capítulos, borradores, comentarios y estadísticas de lectura se borrarán para siempre.",
     "confirm": "Confirmar"
+  },
+  "preview": {
+    "read": "Leer en vista previa"
   }
 }

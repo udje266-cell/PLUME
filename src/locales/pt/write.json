@@ -219,5 +219,8 @@
     "title": "Excluir “{{title}}”?",
     "desc": "Esta ação é irreversível. A obra, seus capítulos, rascunhos, comentários e estatísticas de leitura serão apagados definitivamente.",
     "confirm": "Confirmar"
+  },
+  "preview": {
+    "read": "Ler como prévia"
   }
 }

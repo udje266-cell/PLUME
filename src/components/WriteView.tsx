@@ -35,6 +35,7 @@ import {
   Clock,
   Image as ImageIcon,
   Music2,
+  BookOpenCheck,
 } from 'lucide-react';
 import { Story, Chapter, User, Comment } from '../types';
 import ScheduleChapterModal from './write/ScheduleChapterModal';
@@ -139,6 +140,8 @@ interface WriteViewProps {
   onDeleteTome: (storyId: string, tomeId: string) => void;
   // Charge le texte des chapitres si le récit vient de la liste résumé.
   onEnsureStoryContent?: (storyId: string) => Promise<Story | null>;
+  /** Ouvre la liseuse sur ce chapitre, meme brouillon ou programme (apercu auteur). */
+  onPreviewChapter?: (story: Story, chapterId: string) => void;
   onImportChapters: (storyId: string, chapters: { title: string; content: string }[], tomeId?: string | null) => Promise<number>;
   comments: Comment[];
 }
@@ -159,6 +162,7 @@ export default function WriteView({
   onDeleteTome,
   onImportChapters,
   onEnsureStoryContent,
+  onPreviewChapter,
   comments
 }: WriteViewProps) {
   const { t } = useTranslation('write');
@@ -1306,6 +1310,18 @@ export default function WriteView({
                           <option value="">{t('tomes.none')}</option>
                           {tomes.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
                         </select>
+                      )}
+                      {onPreviewChapter && (
+                        <button
+                          type="button"
+                          id={`btn-preview-chapter-${chapter.id}`}
+                          onClick={() => onPreviewChapter(story, chapter.id)}
+                          title={t('preview.read')}
+                          aria-label={t('preview.read')}
+                          className="min-h-[44px] min-w-[44px] px-3 rounded-full bg-[#EFE9F7] dark:bg-[#2A221C] text-[#5B3FA8] dark:text-[#F1E8DA] text-[12px] font-bold flex items-center justify-center gap-1.5"
+                        >
+                          <BookOpenCheck className="w-3.5 h-3.5" aria-hidden />
+                        </button>
                       )}
                       <button
                         type="button"

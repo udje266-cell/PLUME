@@ -309,5 +309,10 @@
     "comingSoon": "Bald verfügbar",
     "standardShort": "Standardstimme",
     "lockedNote": "Die Erzähler kommen bald. Bis dahin liest die Standardstimme auf deinem Gerät (sonst die Stimme des Telefons)."
+  },
+  "preview": {
+    "title": "Autorenvorschau",
+    "draft": "Dieses Kapitel ist ein Entwurf: Deine Lesenden sehen es noch nicht.",
+    "scheduled": "Dieses Kapitel erscheint {{date}}. Deine Lesenden sehen es noch nicht."
   }
 }

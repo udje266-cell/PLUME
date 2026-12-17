@@ -219,5 +219,8 @@
     "title": "Supprimer « {{title}} » ?",
     "desc": "Cette action est irréversible. L'œuvre, ses chapitres, ses brouillons, ses commentaires et ses statistiques de lecture seront définitivement effacés.",
     "confirm": "Confirmer"
+  },
+  "preview": {
+    "read": "Lire en aperçu"
   }
 }

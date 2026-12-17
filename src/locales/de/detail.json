@@ -51,5 +51,9 @@
     "showMore_one": "Das andere angekündigte Kapitel ansehen",
     "showMore_other": "Die {{count}} weiteren angekündigten Kapitel ansehen",
     "showLess": "Ankündigungen einklappen"
+  },
+  "preview": {
+    "draftBadge": "Entwurf",
+    "scheduledBadge": "Geplant"
   }
 }

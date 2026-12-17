@@ -51,5 +51,9 @@
     "showMore_one": "Ver el otro capítulo anunciado",
     "showMore_other": "Ver los otros {{count}} capítulos anunciados",
     "showLess": "Plegar los anuncios"
+  },
+  "preview": {
+    "draftBadge": "Borrador",
+    "scheduledBadge": "Programado"
   }
 }

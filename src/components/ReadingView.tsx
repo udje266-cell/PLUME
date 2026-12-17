@@ -2893,6 +2893,19 @@ export default function ReadingView({
             </div>
           )}
 
+          {/* APERCU AUTEUR : chapitre pas encore publie, lu comme un lecteur le verra. */}
+          {isOwnStory && activeChapter.isPublished === false && activeChapter.id !== '__empty__' && (
+            <div role="status" data-testid="author-preview-banner" className="mb-5 rounded-2xl px-4 py-3 text-[13px] font-sans flex items-start gap-2" style={{ background: '#FFF3CC', color: '#6B4A06' }}>
+              <span aria-hidden className="text-[16px] leading-none mt-0.5">👁</span>
+              <span>
+                <span className="block font-bold">{t('preview.title')}</span>
+                {activeChapter.scheduledAt && Date.parse(activeChapter.scheduledAt) > Date.now()
+                  ? t('preview.scheduled', { date: new Date(activeChapter.scheduledAt).toLocaleString(i18nInstance.language, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) })
+                  : t('preview.draft')}
+              </span>
+            </div>
+          )}
+
           {/* CINEMA AND TEXT DISPLAY LAYOUT */}
           <article 
             id={`chapter-content-${activeChapter.id}`}

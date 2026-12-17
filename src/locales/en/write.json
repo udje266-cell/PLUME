@@ -219,5 +219,8 @@
     "title": "Delete “{{title}}”?",
     "desc": "This can't be undone. The work, its chapters, drafts, comments and reading stats will be permanently deleted.",
     "confirm": "Confirm"
+  },
+  "preview": {
+    "read": "Read as a preview"
   }
 }

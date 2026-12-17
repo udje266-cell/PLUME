@@ -575,6 +575,11 @@ export default function App() {
                       onDeleteTome={handleDeleteTome}
                       onImportChapters={handleImportChapters}
                       onEnsureStoryContent={ensureStoryContent}
+                      onPreviewChapter={(story, chapterId) => {
+                        const idx = (story.chapters || []).findIndex((c) => c.id === chapterId);
+                        setStartChapterIndex(idx >= 0 ? idx : 0);
+                        handleSelectStoryForReading(story, { force: true });
+                      }}
                       comments={comments}
                     />
                   )}

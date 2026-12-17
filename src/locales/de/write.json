@@ -219,5 +219,8 @@
     "title": "„{{title}}“ löschen?",
     "desc": "Diese Aktion kann nicht rückgängig gemacht werden. Das Werk, seine Kapitel, Entwürfe, Kommentare und Lesestatistiken werden endgültig gelöscht.",
     "confirm": "Bestätigen"
+  },
+  "preview": {
+    "read": "Als Vorschau lesen"
   }
 }

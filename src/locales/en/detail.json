@@ -51,5 +51,9 @@
     "showMore_one": "See the other announced chapter",
     "showMore_other": "See the {{count}} other announced chapters",
     "showLess": "Fold the announcements"
+  },
+  "preview": {
+    "draftBadge": "Draft",
+    "scheduledBadge": "Scheduled"
   }
 }

@@ -309,5 +309,10 @@
     "comingSoon": "Em breve",
     "standardShort": "Voz padrão",
     "lockedNote": "Os narradores chegam em breve. Enquanto isso, a voz padrão lê no seu aparelho (ou a voz do telefone)."
+  },
+  "preview": {
+    "title": "Prévia do autor",
+    "draft": "Este capítulo é um rascunho: seus leitores ainda não o veem.",
+    "scheduled": "Este capítulo será publicado {{date}}. Seus leitores ainda não o veem."
   }
 }
