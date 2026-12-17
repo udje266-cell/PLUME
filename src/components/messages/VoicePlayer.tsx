@@ -77,7 +77,7 @@ export default function VoicePlayerMockup({ durationStr, isSentByMe, audioUrl, a
   const sub = isSentByMe ? 'text-[#FAF8FD]/85' : 'text-[#6B5A48] dark:text-[#B8A992]';
 
   return (
-    <div className="flex items-center gap-2 min-w-[240px] w-[min(72vw,300px)]">
+    <div className="flex items-center gap-2 w-[min(64vw,280px)] max-w-full">
       {audioUrl && <audio ref={audioRef} src={audioUrl} preload="none" />}
       <button
         type="button"
@@ -92,11 +92,11 @@ export default function VoicePlayerMockup({ durationStr, isSentByMe, audioUrl, a
 
       <div className="flex-1 min-w-0">
         {/* Onde : appui pour se placer dans la note. */}
-        <div className="relative h-8 flex items-center gap-[2px] cursor-pointer" onClick={seek} role="presentation">
+        <div className="relative h-8 flex items-center gap-[2px] cursor-pointer overflow-hidden" onClick={seek} role="presentation">
           {bars.map((v, i) => (
             <span key={i} className="flex-1 rounded-full" style={{ height: `${Math.round(v * 26)}px`, minHeight: 3, backgroundColor: i / BARS <= progress ? played : rest }} />
           ))}
-          <span className="absolute w-3.5 h-3.5 rounded-full -translate-x-1/2 shadow" style={{ left: `${progress * 100}%`, backgroundColor: dot }} />
+          <span className="absolute w-3.5 h-3.5 rounded-full shadow pointer-events-none" style={{ left: `calc(${progress} * (100% - 14px))`, backgroundColor: dot }} />
         </div>
         <div className={`mt-0.5 flex items-center justify-between text-[11px] font-semibold select-none ${sub}`}>
           <span>{!audioUrl ? t('voice.unavailableShort') : (isPlaying || elapsed > 0 ? fmt(elapsed) : durationStr)}</span>

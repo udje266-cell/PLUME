@@ -510,7 +510,7 @@ export default function HomeView({
         </section>}
 
         {/* Bientot : chapitres annonces de la bibliotheque et des auteurs suivis. */}
-        <UpcomingRow stories={stories} cover={cover} onSelect={onOpenStoryDetail ?? onSelectStory} title={(label) => sectionHead(label)} />
+        <UpcomingRow stories={stories} cover={cover} onSelect={onOpenStoryDetail ?? onSelectStory} title={(label) => sectionHead(label)} currentUserId={currentUser.id} />
 
         <section aria-label={t('forYou.title')}>
           {sectionHead(t('forYou.title'), () => onOpenLibrary?.())}

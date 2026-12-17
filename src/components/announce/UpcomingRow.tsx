@@ -6,11 +6,12 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bell, ChevronDown } from 'lucide-react';
 import { Story } from '../../types';
-import { ChapterAnnouncement, fetchUpcomingAnnouncements } from '../../utils/chapterAnnouncements';
+import { ChapterAnnouncement, fetchUpcomingAnnouncements, setChapterReminder } from '../../utils/chapterAnnouncements';
 import { formatNumber } from '../../i18n/format';
 
 const FOLD_KEY = 'plume_upcoming_folded';
 const MAX_BOOKS = 5;
+const COVER_W = 220;
 function readFolded(): boolean {
   try { return localStorage.getItem(FOLD_KEY) === '1'; } catch { return false; }
 }
@@ -27,11 +28,13 @@ function inLabel(t: (k: string, o?: any) => string, ms: number): string {
   return t('upcoming.inDays', { d: Math.floor(h / 24), h: h % 24 });
 }
 
-export default function UpcomingRow({ stories, cover, onSelect, title }: {
+export default function UpcomingRow({ stories, cover, onSelect, title, currentUserId }: {
   stories: Story[];
   cover: (story: Story, width: number) => string;
   onSelect: (story: Story) => void;
   title: (label: string) => React.ReactNode;
+  /** Pas de cloche sur ses propres livres. */
+  currentUserId?: string;
 }) {
   const { t } = useTranslation('home');
   const [items, setItems] = useState<ChapterAnnouncement[]>([]);
@@ -42,6 +45,22 @@ export default function UpcomingRow({ stories, cover, onSelect, title }: {
   }, []);
 
   const [folded, setFolded] = useState(readFolded);
+  const [busy, setBusy] = useState<string | null>(null);
+  // Active / retire « Me prevenir » sur le prochain chapitre, sans quitter l'accueil.
+  const toggleReminder = async (a: ChapterAnnouncement) => {
+    if (busy) return;
+    setBusy(a.chapterId);
+    const on = !a.reminded;
+    setItems((list) => list.map((x) => (x.chapterId === a.chapterId ? { ...x, reminded: on } : x)));
+    try {
+      const updated = await setChapterReminder(a.chapterId, on);
+      if (updated) setItems((list) => list.map((x) => (x.chapterId === a.chapterId ? { ...x, ...updated } : x)));
+    } catch {
+      setItems((list) => list.map((x) => (x.chapterId === a.chapterId ? { ...x, reminded: !on } : x)));
+    } finally {
+      setBusy(null);
+    }
+  };
   const toggleFold = () => setFolded((f) => { writeFolded(!f); return !f; });
 
   // Une ligne PAR LIVRE (prochain chapitre + nombre d'autres annonces) : un
@@ -52,7 +71,7 @@ export default function UpcomingRow({ stories, cover, onSelect, title }: {
     const story = byId.get(a.storyId);
     if (!story || Date.parse(a.scheduledAt) <= Date.now()) continue;
     const g = groups.get(a.storyId);
-    if (g) { g.more += 1; g.reminded = g.reminded || !!a.reminded; } else groups.set(a.storyId, { story, next: a, more: 0, reminded: !!a.reminded });
+    if (g) g.more += 1; else groups.set(a.storyId, { story, next: a, more: 0, reminded: !!a.reminded });
   }
   const rows = [...groups.values()];
   if (!rows.length) return null;
@@ -76,28 +95,33 @@ export default function UpcomingRow({ stories, cover, onSelect, title }: {
         </button>
       </div>
       {!folded && (
-      <div id="home-upcoming-list" className="space-y-2">
+      <div id="home-upcoming-list" className="-mx-[18px] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[18px] pb-2 scrollbar-none sm:-mx-7 sm:px-7 lg:mx-0 lg:px-0">
         {rows.slice(0, MAX_BOOKS).map(({ story, next: a, more, reminded }) => (
-          <button
-            key={story.id}
-            type="button"
-            onClick={() => onSelect(story)}
-            className="w-full flex items-center gap-3 rounded-[16px] bg-[#F3EFF9] dark:bg-[#1E1814] p-2.5 text-start"
-          >
-            <img src={cover(story, 120)} alt="" className="h-[60px] w-[42px] shrink-0 rounded-[8px] object-cover" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-serif text-[15px] font-semibold text-[#241A14] dark:text-[#F1E8DA]">{story.title}</span>
-              <span className="block truncate text-[12px] text-[#6B5A48] dark:text-[#B8A992]">
-                {t('upcoming.chapterIn', { n: formatNumber(a.number), when: inLabel(t, Date.parse(a.scheduledAt) - Date.now()) })}
-                {more > 0 && <span className="font-bold text-[#7C3AED] dark:text-[#B9A2F1]"> · {t('upcoming.more', { count: more })}</span>}
-              </span>
-            </span>
-            <Bell
-              className={`w-5 h-5 shrink-0 ${reminded ? 'text-[#7C3AED] dark:text-[#B9A2F1]' : 'text-[#B7ABA0]'}`}
-              fill={reminded ? 'currentColor' : 'none'}
-              aria-label={reminded ? t('upcoming.reminderOn') : t('upcoming.reminderOff')}
-            />
-          </button>
+          <article key={story.id} className="relative flex w-[82%] max-w-[380px] shrink-0 snap-start gap-3.5 rounded-[20px] bg-[#F3EFF9] p-3 dark:bg-[#1E1814]">
+            <button type="button" onClick={() => onSelect(story)} aria-label={story.title} className="h-[150px] w-[100px] shrink-0 overflow-hidden rounded-[12px] shadow-[0_4px_14px_rgba(36,26,20,.14)]">
+              <img src={cover(story, COVER_W)} alt="" className="h-full w-full object-cover" />
+            </button>
+            <button type="button" onClick={() => onSelect(story)} className="flex min-w-0 flex-1 flex-col py-0.5 pe-9 text-start">
+              <span className="line-clamp-2 font-serif text-[16px] font-semibold leading-snug text-[#241A14] dark:text-[#F1E8DA]">{story.title}</span>
+              <span className="mt-1 text-[13px] font-bold text-[#7C3AED] dark:text-[#B9A2F1]">{t('upcoming.chapterIn', { n: formatNumber(a.number), when: inLabel(t, Date.parse(a.scheduledAt) - Date.now()) })}</span>
+              {a.teaser && <span className="mt-1.5 line-clamp-3 font-serif text-[12px] italic leading-snug text-[#6B5A48] dark:text-[#B8A992]">{a.teaser}</span>}
+              {more > 0 && <span className="mt-auto pt-1.5 text-[12px] font-bold text-[#6B5A48] dark:text-[#B8A992]">{t('upcoming.more', { count: more })}</span>}
+            </button>
+            {/* Cloche : « Me prevenir » directement depuis l'accueil (prochain chapitre). */}
+            {(!currentUserId || story.authorId !== currentUserId) && (
+              <button
+                type="button"
+                onClick={() => { void toggleReminder(a); }}
+                disabled={busy === a.chapterId}
+                aria-pressed={reminded}
+                aria-label={reminded ? t('upcoming.reminderOn') : t('upcoming.reminderOff')}
+                title={reminded ? t('upcoming.reminderOn') : t('upcoming.reminderOff')}
+                className="absolute end-1 top-1 flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-50"
+              >
+                <Bell className={`w-5 h-5 ${reminded ? 'text-[#7C3AED] dark:text-[#B9A2F1]' : 'text-[#B7ABA0]'}`} fill={reminded ? 'currentColor' : 'none'} aria-hidden />
+              </button>
+            )}
+          </article>
         ))}
       </div>
       )}
