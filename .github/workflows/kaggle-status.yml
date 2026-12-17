@@ -37,7 +37,14 @@ jobs:
           def show(l):
               print(re.sub(r"(api_key|secret|token|signature)=[^&\s]+", r"\1=***", l, flags=re.I)[:400])
           print("=== lignes [plume] (debut) ===")
-          for l in [l for l in lines if "[plume]" in l][:40]:
+          pl = [l for l in lines if "[plume]" in l]
+          for l in pl[:25]:
+              show(l)
+          print(f"=== lignes [plume] (fin, {len(pl)} au total) ===")
+          for l in pl[-40:]:
+              show(l)
+          print("=== fin brute du journal ===")
+          for l in lines[-25:]:
               show(l)
           for pat in ("Assertion", "device-side assert", "torchvision::nms"):
               idx = next((i for i, l in enumerate(lines) if pat in l), None)
