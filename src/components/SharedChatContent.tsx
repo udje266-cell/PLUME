@@ -29,7 +29,7 @@ export default function SharedChatContent({ content, stories, onSelectStory, ren
     </button> : <a href={share.url} download={share.name} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-[14px] border-[1.5px] border-current/40 p-3 hover:bg-black/5" aria-label={t('share.download', { name: share.name })}>
       <FileText className="h-7 w-7 shrink-0" /><span className="min-w-0 flex-1"><span className="block text-xs font-semibold break-all">{share.name}</span><span className="text-[11px] opacity-70">{share.size < 1024 ? t('share.bytes', { size: formatNumber(share.size) }) : t('share.kilobytes', { size: formatNumber(Math.ceil(share.size / 1024)) })}</span></span><Download className="h-4 w-4 shrink-0" />
     </a>}
-    {share.caption && <div className={`text-sm leading-relaxed break-words ${photoOverlay !== undefined ? 'px-2.5 pt-1' : ''}`}>{renderCaption(share.caption)}</div>}
+    {share.caption && <div className={`text-sm leading-[1.35] break-words ${photoOverlay !== undefined ? 'px-2.5 pt-1' : ''}`}>{renderCaption(share.caption)}</div>}
     {viewing && share.kind === 'photo' && <ImageViewer src={share.url} alt={share.name} onClose={() => setViewing(false)} />}
   </div>;
 }

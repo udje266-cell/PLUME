@@ -3185,13 +3185,16 @@ export default function ReadingView({
                     >
                       {isLiked ? t('end.likedBook') : t('end.likeBook')}
                     </button>
+                    {!isOwnStory && !isAnonymousAuthorId(story.authorId) && (
                     <button
                       id="end-of-book-follow"
                       onClick={() => onFollowAuthor(story.authorId)}
-                      className="px-5 min-h-[44px] rounded-full border border-[#ECE7F3] dark:border-[#F1E8DA] bg-[#FBF7EF] dark:bg-transparent text-[#241A14] dark:text-[#F1E8DA] text-[13px] font-extrabold hover:bg-[#EFE6D6] dark:hover:bg-[#3A2F27] transition"
+                      aria-pressed={isFollowing}
+                      className={`px-5 min-h-[44px] rounded-full border border-[#ECE7F3] dark:border-[#F1E8DA] text-[13px] font-extrabold transition inline-flex items-center gap-1.5 ${isFollowing ? 'bg-[#EFE6D6] dark:bg-[#3A2F27] text-[#241A14] dark:text-[#F1E8DA]' : 'bg-[#FBF7EF] dark:bg-transparent text-[#241A14] dark:text-[#F1E8DA] hover:bg-[#EFE6D6] dark:hover:bg-[#3A2F27]'}`}
                     >
-                      {t('end.follow', { author: story.authorName || t('end.theAuthor') })}
+                      {isFollowing ? <><Check className="w-3.5 h-3.5" aria-hidden />{t('author.following')}</> : t('end.follow', { author: story.authorName || t('end.theAuthor') })}
                     </button>
+                    )}
                   </div>
                 )}
               </>
@@ -3275,7 +3278,7 @@ export default function ReadingView({
               </div>
 
               <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
-                {!isAnonymousAuthorId(story.authorId) && <button
+                {!isAnonymousAuthorId(story.authorId) && !isOwnStory && <button
                   id="reader-follow-author-btn"
                   onClick={() => onFollowAuthor(story.authorId)}
                   className={`px-4 min-h-[44px] whitespace-nowrap shrink-0 rounded-full border border-[#ECE7F3] text-[13px] font-extrabold transition-all flex items-center space-x-1 ${

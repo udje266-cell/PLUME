@@ -83,6 +83,19 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                   }
 
                   const repliedMsg = msg.replyToId ? activeGroupMessages.find((m) => m.id === msg.replyToId) : null;
+                  // Meme rendu que les messages prives : photo bord a bord, sticker sans bulle, note vocale complete.
+                  const plain = !msg.deletedForEveryone && !repliedMsg && !msg.pinned && !msg.isAnnouncement;
+                  const gSticker = plain ? parseSticker(msg.content) : null;
+                  const gShare = plain && msg.content.startsWith(CHAT_SHARE_PREFIX) ? parseChatShare(msg.content) : null;
+                  const gPhoto = gShare?.kind === 'photo';
+                  const gBare = (gPhoto && isSentByMe && !gShare?.caption) || !!gSticker;
+                  const gTime = (overlay: boolean, inline = false) => (
+                    <div className={`flex items-center justify-end space-x-1 text-[8.5px] font-mono ${overlay ? 'absolute bottom-1.5 end-2 text-white drop-shadow' : `${inline ? '' : 'mt-1 '}${isSentByMe ? 'text-[#D7C9F7]' : 'text-[#8A7A68]'}`}`}>
+                      {msg.editedAt && <span className="italic opacity-80">{t('badges.edited')}</span>}
+                      <span>{formatDate(msg.date, { hour: '2-digit', minute: '2-digit' })}</span>
+                      {isSentByMe && <MessageTicks isDelivered isRead={groupReadByAll(msg.date)} />}
+                    </div>
+                  );
 
                   return (
                     <React.Fragment key={msg.clientKey || msg.id}>{dateSep}
@@ -93,7 +106,7 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                       <div
                         {...swipe(msg as any)}
                         onContextMenu={(e) => { e.preventDefault(); setActionMsg(msg as any); }}
-                        className={`plume-swipe-reply relative max-w-[85.5%] md:max-w-[75%] px-3.5 py-2 ${
+                        className={`plume-swipe-reply relative max-w-[85.5%] md:max-w-[75%] ${gBare ? '!p-0 !border-0 !bg-transparent overflow-visible' : gPhoto ? 'overflow-hidden !p-0 pb-2' : 'px-3.5 py-2'} ${
                         isSentByMe
                           ? 'bg-[#7C3AED] text-[#FAF8FD] border-[1.5px] border-[#5626A8] dark:border-[#B9A2F1]/40 rounded-[20px] rounded-ee-md text-end'
                           : 'bg-[#FAF8FD] dark:bg-[#1E1814] text-[#241A14] dark:text-[#F1E8DA] rounded-[20px] rounded-es-md border border-[#ECE7F3] dark:border-[#3A2F27] text-start'
@@ -101,7 +114,7 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
 
                         {/* Group member identifier tag top */}
                         {!isSentByMe && (
-                          <div className="flex items-center space-x-1 mb-1 border-b border-dashed border-[#D7C9F7] dark:border-[#3A2F27] pb-0.5">
+                          <div className={`flex items-center space-x-1 mb-1 pb-0.5 ${gSticker ? '' : 'border-b border-dashed border-[#D7C9F7] dark:border-[#3A2F27]'} ${gPhoto ? 'px-2.5 pt-1.5' : ''}`}>
                             <img
                               src={msg.senderAvatar}
                               alt={msg.senderName}
@@ -133,32 +146,29 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                         ) : parseSticker(msg.content) ? (
                           isStickerUrl(parseSticker(msg.content)!)
                             ? (isVideoSticker(parseSticker(msg.content)!)
-                                ? <video src={parseSticker(msg.content)!} className="w-24 h-24 object-contain rounded-lg" muted loop autoPlay playsInline />
-                                : <img src={parseSticker(msg.content)!} alt={t('preview.sticker')} className="w-24 h-24 object-contain" referrerPolicy="no-referrer" />)
-                            : <span className="text-5xl leading-none">{parseSticker(msg.content)}</span>
+                                ? <video src={parseSticker(msg.content)!} className="w-40 h-40 object-contain rounded-lg" muted loop autoPlay playsInline />
+                                : <img src={parseSticker(msg.content)!} alt={t('preview.sticker')} className="w-40 h-40 object-contain" referrerPolicy="no-referrer" />)
+                            : <span className="text-[64px] leading-none">{parseSticker(msg.content)}</span>
                         ) : isVoiceStr ? (
                           <VoicePlayerMockup
                             durationStr={msg.content.match(/Note Vocale - ([\d:]+)/)?.[1] || '0:05'}
                             isSentByMe={isSentByMe}
                             audioUrl={msg.content.match(/\|(https?:\/\/[^\]]+)\]/)?.[1]}
+                            footer={gTime(false, true)}
                           />
-                        ) : msg.content.startsWith(CHAT_SHARE_PREFIX) ? <SharedChatContent content={msg.content} stories={stories} onSelectStory={openStory} renderCaption={caption => renderMessageText(caption, true, groupRenderOpts)} /> : parsePollContent(msg.content) ? (
+                        ) : msg.content.startsWith(CHAT_SHARE_PREFIX) ? <SharedChatContent content={msg.content} stories={stories} onSelectStory={openStory} renderCaption={caption => renderMessageText(caption, true, groupRenderOpts)} photoOverlay={gPhoto ? gTime(true) : undefined} /> : parsePollContent(msg.content) ? (
                           (() => { const p = parsePollContent(msg.content)!; return <PollCard messageId={msg.id} question={p.q} options={p.o} />; })()
                         ) : (
-                          <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-start">
+                          <p className="text-sm leading-[1.35] break-words whitespace-pre-wrap text-start">
                             {renderMessageText(msg.content, true, groupRenderOpts)}
                           </p>
                         )}
 
-                        <div className={`flex items-center justify-end space-x-1 mt-1 text-[8.5px] font-mono ${
-                          isSentByMe ? 'text-[#D7C9F7]' : 'text-[#8A7A68]'
-                        }`}>
-                          {msg.editedAt && <span className="italic opacity-80">{t('badges.edited')}</span>}
-                          <span>
-                            {formatDate(msg.date, { hour: '2-digit', minute: '2-digit' })}
-                          </span>
-                          {isSentByMe && <MessageTicks isDelivered isRead={groupReadByAll(msg.date)} />}
-                        </div>
+                        {gSticker ? (
+                          <div className={`flex ${isSentByMe ? 'justify-end' : 'justify-start'}`}>
+                            <div className={`mt-1 rounded-full px-2.5 py-1 ${isSentByMe ? 'bg-[#7C3AED]' : 'bg-[#FAF8FD] dark:bg-[#1E1814] border border-[#ECE7F3] dark:border-[#3A2F27]'}`}>{gTime(false, true)}</div>
+                          </div>
+                        ) : !(gPhoto && !gShare?.caption) && !isVoiceStr && <div className={gPhoto ? 'px-2.5' : ''}>{gTime(false)}</div>}
 
                         {/* Reactions */}
                         {!msg.deletedForEveryone && Array.isArray(msg.reactions) && msg.reactions.length > 0 && (
@@ -301,7 +311,7 @@ export default function ThreadMessageList({ activeGroupId, activeGroupMessages, 
                             footer={timeRow(false, true)}
                           />
                         ) : (
-                          <p className="text-sm leading-relaxed break-words whitespace-pre-wrap pe-1 text-start">
+                          <p className="text-sm leading-[1.35] break-words whitespace-pre-wrap pe-1 text-start">
                             {renderMessageText(msg.content, true)}
                           </p>
                         )}
