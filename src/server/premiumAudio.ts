@@ -14,6 +14,8 @@ export const PREMIUM_LANGS = ['fr', 'en'] as const;
 export type PremiumLang = typeof PREMIUM_LANGS[number];
 /** Langues que le generateur Kaggle traite en ce moment (francais seulement). */
 export const GENERATED_LANGS: readonly PremiumLang[] = ['fr'];
+/** Voix que le generateur Kaggle produit en ce moment, dans cet ordre (Rani puis Ryan). */
+export const GENERATED_VOICES: readonly PremiumVoiceId[] = ['chatterbox_f', 'ryan'];
 
 export const MAX_JOBS_LIMIT = 20;
 const CANDIDATE_SCAN = 2000;
@@ -119,10 +121,10 @@ function oldestRequest(c: JobCandidate, voices: string[]): number {
  * lecteurs (plus ancienne demande d'abord, voix demandees en tete), puis
  * lectures recentes desc, puis publication recente.
  */
-export function planJobs(cands: JobCandidate[], limit: number) {
+export function planJobs(cands: JobCandidate[], limit: number, voices: readonly string[] = GENERATED_VOICES) {
   return cands
     .map((c) => {
-      const stale = PREMIUM_VOICES.filter((v) => c.existing[v] !== c.contentHash);
+      const stale = voices.filter((v) => c.existing[v] !== c.contentHash);
       const asked = stale.filter((v) => c.requested?.[v] !== undefined);
       return { ...c, voices: [...asked, ...stale.filter((v) => !asked.includes(v))], requestedAt: oldestRequest(c, asked) };
     })

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   bearerMatches, cloudinaryPublicId, cloudinarySignature, isAllowedAudioUrl, parseCompletePayload,
-  chapterAudioRecipients, pickPremiumAudio, planJobs, premiumContentHash, premiumParagraphs, registerPremiumAudioRoutes, type JobCandidate,
+  chapterAudioRecipients, pickPremiumAudio, planJobs, PREMIUM_VOICES, premiumContentHash, premiumParagraphs, registerPremiumAudioRoutes, type JobCandidate,
 } from './premiumAudio';
 
 const TOKEN = 'abcdefghijklmnop0123';
@@ -74,8 +74,12 @@ describe('planJobs', () => {
     const jobs = planJobs([cand('a', 0, 5), cand('b', 3, 1), cand('c', 0, 9), cand('d', 9, 9, done)], 10);
     expect(jobs.map((j) => j.chapterId)).toEqual(['b', 'c', 'a']);
   });
+  it('only plans Rani then Ryan by default', () => {
+    const jobs = planJobs([cand('a', 0, 0, { ryan: 'h' }), cand('b', 0, 1, { ryan: 'h', chatterbox_f: 'h' }), cand('c', 0, 2)], 5);
+    expect(jobs.map((j) => [j.chapterId, j.voices])).toEqual([['c', ['chatterbox_f', 'ryan']], ['a', ['chatterbox_f']]]);
+  });
   it('lists only stale voices', () => {
-    const jobs = planJobs([cand('a', 0, 0, { ryan: 'h', aiden: 'old' })], 5);
+    const jobs = planJobs([cand('a', 0, 0, { ryan: 'h', aiden: 'old' })], 5, PREMIUM_VOICES);
     expect(jobs[0].voices).toEqual(['aiden', 'serena', 'chatterbox_f']);
   });
 });
@@ -85,7 +89,7 @@ describe('planJobs with reader requests', () => {
     chapterId: id, lang: 'fr', contentHash: 'h', paragraphs: ['x'], recentReads: reads, publishedAt: 0, existing: {}, requested,
   });
   it('serves requested (chapter, voice) first, oldest request first, requested voice in front', () => {
-    const jobs = planJobs([cand('popular', 50), cand('late', 0, { serena: 200 }), cand('early', 0, { aiden: 100 })], 10);
+    const jobs = planJobs([cand('popular', 50), cand('late', 0, { serena: 200 }), cand('early', 0, { aiden: 100 })], 10, PREMIUM_VOICES);
     expect(jobs.map((j) => j.chapterId)).toEqual(['early', 'late', 'popular']);
     expect(jobs[0].voices[0]).toBe('aiden');
     expect(jobs[1].voices).toEqual(['serena', 'ryan', 'aiden', 'chatterbox_f']);
