@@ -78,6 +78,11 @@
     "inHours": "in {{h}} Std.",
     "inDays": "in {{d}} T. {{h}} Std.",
     "reminderOn": "Erinnerung an",
-    "reminderOff": "Erinnerung aus"
+    "reminderOff": "Erinnerung aus",
+    "show_one": "Anzeigen ({{count}})",
+    "show_other": "Anzeigen ({{count}})",
+    "hide": "Einklappen",
+    "more_one": "+{{count}} folgt",
+    "more_other": "+{{count}} folgen"
   }
 }

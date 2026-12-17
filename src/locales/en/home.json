@@ -78,6 +78,11 @@
     "inHours": "in {{h}} h",
     "inDays": "in {{d}} d {{h}} h",
     "reminderOn": "Reminder on",
-    "reminderOff": "Reminder off"
+    "reminderOff": "Reminder off",
+    "show_one": "Show ({{count}})",
+    "show_other": "Show ({{count}})",
+    "hide": "Fold",
+    "more_one": "+{{count}} coming",
+    "more_other": "+{{count}} coming"
   }
 }

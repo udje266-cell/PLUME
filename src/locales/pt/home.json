@@ -78,6 +78,11 @@
     "inHours": "em {{h}} h",
     "inDays": "em {{d}} d {{h}} h",
     "reminderOn": "Lembrete ativado",
-    "reminderOff": "Lembrete desativado"
+    "reminderOff": "Lembrete desativado",
+    "show_one": "Mostrar ({{count}})",
+    "show_other": "Mostrar ({{count}})",
+    "hide": "Recolher",
+    "more_one": "+{{count}} a caminho",
+    "more_other": "+{{count}} a caminho"
   }
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import StoryLanguageNote from './translation/StoryLanguageNote';
 import LicenseNotice from './license/LicenseNotice';
-import { ArrowLeft, BookOpen, Heart, Eye, Clock, Check, Play, Bookmark, Star, Share2, ChevronRight, User as UserIcon } from 'lucide-react';
+import { ArrowLeft, BookOpen, Heart, Eye, Clock, Check, Play, Bookmark, Star, Share2, ChevronRight, ChevronDown, User as UserIcon } from 'lucide-react';
 import { Story, User } from '../types';
 import { chapterMinutes, formatMinutes, storyMinutes } from '../utils/readingTime';
 import { getBookProgress } from '../utils/readingProgress';
@@ -56,6 +56,7 @@ export default function StoryDetailView({
   const chapters = (story.chapters || []).filter((c) => c.isPublished !== false);
   // Chapitres annonces par l'auteur (compte a rebours, « Me prevenir »).
   const [announcements, setAnnouncements] = useState<ChapterAnnouncement[]>([]);
+  const [showAllAnnouncements, setShowAllAnnouncements] = useState(false);
   useEffect(() => {
     let cancelled = false;
     fetchStoryAnnouncements(story.id).then((list) => { if (!cancelled) setAnnouncements(list); }).catch(() => {});
@@ -212,9 +213,22 @@ export default function StoryDetailView({
           )}
         </div>
 
-        {announcements.map((a) => (
+        {/* Annonces : seul le PROCHAIN chapitre est deplie ; les suivants se
+            rangent derriere un bouton (un auteur peut en programmer beaucoup). */}
+        {announcements.slice(0, showAllAnnouncements ? undefined : 1).map((a) => (
           <ChapterAnnouncementCard key={a.chapterId} announcement={a} canRemind={story.authorId !== currentUser.id} onError={(m) => showToast(m, 'error')} />
         ))}
+        {announcements.length > 1 && (
+          <button
+            type="button"
+            onClick={() => setShowAllAnnouncements((v) => !v)}
+            aria-expanded={showAllAnnouncements}
+            className="w-full min-h-[44px] rounded-full border border-[#D7C9F7] dark:border-[#3A2F27] text-[13px] font-bold text-[#5626A8] dark:text-[#D7C9F7] inline-flex items-center justify-center gap-1.5"
+          >
+            {showAllAnnouncements ? t('announce.showLess') : t('announce.showMore', { count: announcements.length - 1 })}
+            <ChevronDown className={`w-4 h-4 transition-transform ${showAllAnnouncements ? 'rotate-180' : ''}`} aria-hidden />
+          </button>
+        )}
 
         {/* Liste des chapitres (groupés par tome si besoin) */}
         <section className="rounded-[20px] bg-[#F3EFF9] dark:bg-[#1E1814] p-4">

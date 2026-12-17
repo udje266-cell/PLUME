@@ -47,6 +47,9 @@
     "waiting_other": "{{n}} readers waiting",
     "remind": "Notify me",
     "reminded": "You'll be notified",
-    "error": "Couldn't save your request. Try again."
+    "error": "Couldn't save your request. Try again.",
+    "showMore_one": "See the other announced chapter",
+    "showMore_other": "See the {{count}} other announced chapters",
+    "showLess": "Fold the announcements"
   }
 }

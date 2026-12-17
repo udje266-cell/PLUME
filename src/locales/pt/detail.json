@@ -47,6 +47,9 @@
     "waiting_other": "{{n}} leitores aguardando",
     "remind": "Avise-me",
     "reminded": "Você será avisado",
-    "error": "Não foi possível salvar seu pedido. Tente de novo."
+    "error": "Não foi possível salvar seu pedido. Tente de novo.",
+    "showMore_one": "Ver o outro capítulo anunciado",
+    "showMore_other": "Ver os outros {{count}} capítulos anunciados",
+    "showLess": "Recolher os anúncios"
   }
 }

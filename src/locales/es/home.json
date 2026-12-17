@@ -78,6 +78,11 @@
     "inHours": "en {{h}} h",
     "inDays": "en {{d}} d {{h}} h",
     "reminderOn": "Aviso activado",
-    "reminderOff": "Aviso desactivado"
+    "reminderOff": "Aviso desactivado",
+    "show_one": "Mostrar ({{count}})",
+    "show_other": "Mostrar ({{count}})",
+    "hide": "Plegar",
+    "more_one": "+{{count}} por venir",
+    "more_other": "+{{count}} por venir"
   }
 }

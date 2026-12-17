@@ -78,6 +78,11 @@
     "inHours": "dans {{h}} h",
     "inDays": "dans {{d}} j {{h}} h",
     "reminderOn": "Rappel activé",
-    "reminderOff": "Rappel non activé"
+    "reminderOff": "Rappel non activé",
+    "show_one": "Afficher ({{count}})",
+    "show_other": "Afficher ({{count}})",
+    "hide": "Plier",
+    "more_one": "+{{count}} à venir",
+    "more_other": "+{{count}} à venir"
   }
 }

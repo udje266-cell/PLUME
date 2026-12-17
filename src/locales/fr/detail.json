@@ -47,6 +47,9 @@
     "waiting_other": "{{n}} lecteurs attendent",
     "remind": "Me prévenir",
     "reminded": "Tu seras prévenu",
-    "error": "Impossible d'enregistrer ta demande. Réessaie."
+    "error": "Impossible d'enregistrer ta demande. Réessaie.",
+    "showMore_one": "Voir l'autre chapitre annoncé",
+    "showMore_other": "Voir les {{count}} autres chapitres annoncés",
+    "showLess": "Replier les annonces"
   }
 }

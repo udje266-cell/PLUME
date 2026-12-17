@@ -78,6 +78,11 @@
     "inHours": "بعد {{h}} ساعة",
     "inDays": "بعد {{d}} يوم و{{h}} ساعة",
     "reminderOn": "التنبيه مفعّل",
-    "reminderOff": "التنبيه غير مفعّل"
+    "reminderOff": "التنبيه غير مفعّل",
+    "show_one": "عرض ({{count}})",
+    "show_other": "عرض ({{count}})",
+    "hide": "طيّ",
+    "more_one": "+{{count}} قادم",
+    "more_other": "+{{count}} قادم"
   }
 }

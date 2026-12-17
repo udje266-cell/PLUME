@@ -47,6 +47,9 @@
     "waiting_other": "{{n}} Leser warten",
     "remind": "Benachrichtigen",
     "reminded": "Du wirst benachrichtigt",
-    "error": "Deine Anfrage konnte nicht gespeichert werden. Versuch es erneut."
+    "error": "Deine Anfrage konnte nicht gespeichert werden. Versuch es erneut.",
+    "showMore_one": "Das andere angekündigte Kapitel ansehen",
+    "showMore_other": "Die {{count}} weiteren angekündigten Kapitel ansehen",
+    "showLess": "Ankündigungen einklappen"
   }
 }
