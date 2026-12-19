@@ -168,7 +168,8 @@
     "faq1q": "F: Wie füge ich ein Buch hinzu?",
     "faq1a": "A: Öffne den Tab „Schreiben“ (wenn du ein Autor-Konto hast) und tippe auf das Federsymbol.",
     "faq2q": "F: Sehen Leser, wer ich bin?",
-    "faq2a": "A: Ja, aber du kannst dein Profil privat machen oder deine Follower unter „Datenschutz“ ausblenden."
+    "faq2a": "A: Ja, aber du kannst dein Profil privat machen oder deine Follower unter „Datenschutz“ ausblenden.",
+    "openGuide": "Anleitung öffnen"
   },
   "writing": {
     "intro": "Einstellungen für deine Schreibwerkstatt.",

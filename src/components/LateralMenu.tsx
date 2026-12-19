@@ -12,7 +12,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Home, Compass, LibraryBig, PenTool, MessageSquare, Bell, Trophy, ShieldCheck,
   Settings, Lock, HelpCircle, Moon, Sun, LogOut, X, ChevronRight, Bug, CalendarHeart, Feather, Target } from 'lucide-react';
-import { showToast } from '../utils/native';
 import { Trans, useTranslation } from 'react-i18next';
 import { getCurrentLanguage, isRtl } from '../i18n';
 import DiscoverSection from './lateralMenu/DiscoverSection';
@@ -22,6 +21,7 @@ import { canUserWrite } from './MainNavigation';
 import ApkDownloadLink from './ApkDownloadLink';
 import { BUG_REPORT_EVENT } from './support/BugReportSheet';
 import { RECAP_EVENT } from './recap/MonthlyRecap';
+import { openUserGuide } from './guide/UserGuide';
 import { useSecretTaps, useShopFound, SHOP_OPEN_EVENT } from '../utils/shopSecret';
 import { challengeBadgeLabel, refreshChallengeBadge, useChallengeBadge } from '../utils/challengeBadge';
 
@@ -232,10 +232,10 @@ export default function LateralMenu({ isOpen, onClose, onFilterSelect, activeFil
             <button
               id="sidebar-help-btn"
               type="button"
-              onClick={act(() => showToast(t('menu.helpToast')))}
+              onClick={act(() => openUserGuide())}
               className={`${rowBase} ${rowIdle}`}
             >
-              <HelpCircle className="w-5 h-5 shrink-0" aria-hidden /><span>{t('menu.help')}</span>
+              <HelpCircle className="w-5 h-5 shrink-0" aria-hidden /><span>{t('menu.guide')}</span>
             </button>
             <button type="button" role="switch" aria-checked={ctx.darkMode} onClick={() => emitMenuEvent(MENU_EVENTS.toggleTheme)} className={`${rowBase} ${rowIdle}`}>
               {ctx.darkMode ? <Sun className="w-5 h-5 shrink-0" aria-hidden /> : <Moon className="w-5 h-5 shrink-0" aria-hidden />}

@@ -36,6 +36,7 @@ import PullToRefresh from './components/PullToRefresh';
 import InstallPrompt from './components/InstallPrompt';
 import NotificationPrompt from './components/NotificationPrompt';
 import BugReportSheet from './components/support/BugReportSheet';
+import UserGuide from './components/guide/UserGuide';
 import ConfirmHost from './components/ui/ConfirmHost';
 import PlumeLoader from './components/PlumeLoader';
 import MonthlyRecap from './components/recap/MonthlyRecap';
@@ -321,6 +322,7 @@ export default function App() {
       {/* Invitation a activer les notifications (web/PWA), une fois par personne. */}
       <NotificationPrompt active={isAuthenticated && !!currentUser && !selectedStoryForReading} />
       <BugReportSheet />
+      <UserGuide />
       <ConfirmHost />
       {currentUser && <MonthlyRecap username={currentUser.username} />}
       {currentUser && <ShopView key={currentUser.id} userId={currentUser.id} initial={(currentUser.username || 'P').slice(0, 1).toUpperCase()} />}

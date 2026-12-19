@@ -168,7 +168,8 @@
     "faq1q": "Q: How do I add a book?",
     "faq1a": "A: Go to the “Write” tab (if your account is an Author account) and tap the feather icon.",
     "faq2q": "Q: Can readers see who I am?",
-    "faq2a": "A: Yes, but you can make your profile private or hide your followers under “Privacy”."
+    "faq2a": "A: Yes, but you can make your profile private or hide your followers under “Privacy”.",
+    "openGuide": "Open the user guide"
   },
   "writing": {
     "intro": "Settings for your writing workshop.",

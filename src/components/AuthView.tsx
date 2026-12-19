@@ -13,6 +13,7 @@ import { extractOtpDigits } from '../utils/otpInput';
 import Logo from './Logo';
 import GoogleSignInButton from './GoogleSignInButton';
 import ApkDownloadLink from './ApkDownloadLink';
+import { openUserGuide } from './guide/UserGuide';
 import LanguagePicker from './LanguagePicker';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -985,6 +986,10 @@ export default function AuthView({ onLoginSuccess, onRegisterSuccess }: AuthView
       </div>
 
       <ApkDownloadLink className="mt-6 w-full max-w-sm" />
+
+      <button type="button" id="auth-guide-btn" onClick={() => openUserGuide('account')} className="mt-4 text-[14px] font-bold text-[#7C3AED] dark:text-[#B9A2F1] underline underline-offset-4">
+        {t('guideLink')}
+      </button>
 
       {/* Liens légaux (requis stores) */}
       <p className="mt-6 max-w-sm text-[12px] leading-relaxed text-[#6B5A48] dark:text-[#B8A992] text-center">

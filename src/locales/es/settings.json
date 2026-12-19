@@ -168,7 +168,8 @@
     "faq1q": "P: ¿Cómo agrego un libro?",
     "faq1a": "R: Ve a la pestaña «Escribir» (si tu cuenta es de Autor) y toca el icono de la pluma.",
     "faq2q": "P: ¿Los lectores ven quién soy?",
-    "faq2a": "R: Sí, pero puedes hacer tu perfil privado u ocultar a tus seguidores en «Privacidad»."
+    "faq2a": "R: Sí, pero puedes hacer tu perfil privado u ocultar a tus seguidores en «Privacidad».",
+    "openGuide": "Abrir la guía de uso"
   },
   "writing": {
     "intro": "Ajustes de tu taller de escritura.",

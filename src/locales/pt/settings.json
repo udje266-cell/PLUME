@@ -168,7 +168,8 @@
     "faq1q": "P: Como adiciono um livro?",
     "faq1a": "R: Vá até a aba “Escrever” (se sua conta for de Autor) e toque no ícone da pena.",
     "faq2q": "P: Os leitores veem quem eu sou?",
-    "faq2a": "R: Sim, mas você pode deixar seu perfil privado ou ocultar seus seguidores em “Privacidade”."
+    "faq2a": "R: Sim, mas você pode deixar seu perfil privado ou ocultar seus seguidores em “Privacidade”.",
+    "openGuide": "Abrir o guia de utilização"
   },
   "writing": {
     "intro": "Configurações do seu ateliê de escrita.",

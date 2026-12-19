@@ -168,7 +168,8 @@
     "faq1q": "Q : Comment ajouter un livre ?",
     "faq1a": "R : Va dans l’onglet « Écrire » (si ton compte est Auteur) et touche l’icône de plume.",
     "faq2q": "Q : Les lecteurs voient-ils qui je suis ?",
-    "faq2a": "R : Oui, mais tu peux rendre ton profil privé ou masquer tes abonnés dans « Confidentialité »."
+    "faq2a": "R : Oui, mais tu peux rendre ton profil privé ou masquer tes abonnés dans « Confidentialité ».",
+    "openGuide": "Ouvrir le guide d'utilisation"
   },
   "writing": {
     "intro": "Réglages de ton atelier d'écriture.",

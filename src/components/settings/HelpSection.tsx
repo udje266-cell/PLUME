@@ -9,6 +9,8 @@ import { authHeaders } from '../../utils/auth';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LegacySettingsCtx } from './types';
+import { BookOpenText } from 'lucide-react';
+import { openUserGuide } from '../guide/UserGuide';
 
 export default function HelpSection({ ctx }: { ctx: LegacySettingsCtx }) {
   const {
@@ -25,6 +27,10 @@ export default function HelpSection({ ctx }: { ctx: LegacySettingsCtx }) {
                     <p className="text-[11px] text-[#8A7A6A] font-serif leading-relaxed">
                       {t('help.intro')}
                     </p>
+
+                    <button type="button" id="settings-open-guide" onClick={() => openUserGuide()} className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-2xl bg-[#7C3AED] dark:bg-[#B9A2F1] text-white dark:text-[#14100D] text-[14px] font-bold">
+                      <BookOpenText className="w-5 h-5" aria-hidden />{t('help.openGuide')}
+                    </button>
 
                     <div className="bg-[#FAF8FD] dark:bg-[#1E1814]/20 border border-[#8656E6]/5 p-4 rounded-2xl space-y-4">
                       
