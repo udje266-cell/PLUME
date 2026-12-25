@@ -48,13 +48,17 @@ export default function LiveReadingProgress({ userId, storyId, groupId, embedded
     };
     const schedule = () => { clearTimeout(timer); timer = setTimeout(load, 300); };
     void load();
-    const interval = setInterval(load, 15_000);
+    // Onglet ou appli en arriere-plan : pas de requete (laisse la base dormir).
+    const interval = setInterval(() => { if (!document.hidden) void load(); }, 15_000);
+    const onVisible = () => { if (!document.hidden) schedule(); };
     window.addEventListener('plume:reading-progress', schedule);
     window.addEventListener('online', schedule);
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       controller.abort(); clearTimeout(timer); clearInterval(interval);
       window.removeEventListener('plume:reading-progress', schedule);
       window.removeEventListener('online', schedule);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [userId, storyId, groupId]);
   // Dans un club, personne ne lit : une seule ligne discrète au lieu d'un

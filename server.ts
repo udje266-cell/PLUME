@@ -96,6 +96,7 @@ import { COMMENT_BANNER_IDS } from './src/utils/commentBanners';
 import { maskAnonymousAuthor, type AnonymityViewer } from './src/utils/anonymousAuthor';
 import { MERCHANT_PACK, DAWN_PACK, SHOP_ITEMS, SHOP_ITEM_BY_ID, EQUIP_SLOTS, isOnSale, packPriceFor, featuredRotation, weekEndsAt, type EquipSlot, type Equipped } from './src/utils/shopCatalog';
 import { activeChallenges, challengeProgress, dayKey, weekKey, weekNumber, monthlyChallengeTotal, monthlyUnlocked, STREAK_WEEKS, STREAK_BONUS, LOGIN_CHALLENGE_IDS, type ChallengeDef } from './src/server/challenges';
+import { createNextRunScheduler } from './src/server/nextRunScheduler';
 
 // Garde-fou : une promesse rejetée non gérée (ex. erreur Prisma dans un handler
 // sans try/catch) ne doit jamais faire planter le process en production.
@@ -4957,6 +4958,10 @@ export async function createServerInstance() {
           .then((sent) => (firstPublication ? notifyFollowersNewChapter(existingChapter.story, updatedChapter, sent) : undefined))
           .catch(() => {});
       }
+      // Programmation ajoutee, deplacee ou annulee : relire la prochaine echeance.
+      if (process.env.NODE_ENV !== 'test' && (existingChapter.scheduledAt?.getTime() ?? null) !== (updatedChapter.scheduledAt?.getTime() ?? null)) {
+        void scheduledPublisher.rearm();
+      }
       res.json(serializeChapter(updatedChapter));
     } catch (error) {
       console.error(error);
@@ -5027,9 +5032,26 @@ export async function createServerInstance() {
       schedulingRunning = false;
     }
   };
+  // Plus de requete chaque minute (elle empechait la base Neon de se mettre en
+  // veille et epuisait son quota de calcul) : on dort jusqu'a la prochaine
+  // echeance connue, au plus 6 h ; nouvel essai apres 10 min si la base ne
+  // repond pas. Une programmation de chapitre relance la minuterie (rearm).
+  const scheduledPublisher = createNextRunScheduler({
+    findNextDue: async () => {
+      const next = await prisma.chapter.findFirst({
+        where: { isPublished: false, scheduledAt: { not: null } },
+        orderBy: { scheduledAt: 'asc' },
+        select: { scheduledAt: true },
+      });
+      return next?.scheduledAt ?? null;
+    },
+    run: runScheduledPublishing,
+    safetyMs: 6 * 60 * 60 * 1000,
+    retryMs: 10 * 60 * 1000,
+    onError: (e) => console.warn('[SCHEDULE] prochaine echeance illisible :', (e as any)?.message || e),
+  });
   if (process.env.NODE_ENV !== 'test') {
-    setTimeout(runScheduledPublishing, 20 * 1000).unref?.();
-    setInterval(runScheduledPublishing, 60 * 1000).unref?.();
+    setTimeout(() => { void scheduledPublisher.start(); }, 20 * 1000).unref?.();
   }
 
   // ----- ANNONCES DE CHAPITRES PROGRAMMES -----
@@ -9085,14 +9107,17 @@ if (process.env.NODE_ENV !== 'test') {
 
     // MOTEUR DE RECOMMANDATION — agrégation StoryStats depuis la télémétrie.
     // Premier passage 90 s après le démarrage (laisser le boot se stabiliser),
-    // puis toutes les heures. Best-effort : n'interrompt jamais le service.
+    // puis toutes les 6 heures. Best-effort : n'interrompt jamais le service.
     const runAggregation = () => {
       aggregateStoryStats()
         .then((n) => { if (n) console.log(`[RECO] StoryStats recalculés : ${n} récits`); })
         .catch((e) => console.warn('[RECO] agrégation échouée :', (e as any)?.message || e));
     };
+    // Toutes les 6 h (avant : chaque heure). Chaque passage relit 60 jours de
+    // lectures : le faire 24 fois par jour reveillait la base et consommait
+    // l'essentiel du transfert reseau Neon. Meme rythme que les TrustScore.
     setTimeout(runAggregation, 90 * 1000).unref?.();
-    setInterval(runAggregation, 60 * 60 * 1000).unref?.();
+    setInterval(runAggregation, 6 * 60 * 60 * 1000).unref?.();
 
     // Anti-fraude (Phase 3) : recalcul des TrustScore toutes les 6 h.
     const runTrust = () => {

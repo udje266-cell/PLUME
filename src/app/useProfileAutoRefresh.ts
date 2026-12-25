@@ -36,7 +36,9 @@ export function useProfileAutoRefresh({ viewedUser, currentUser, authHeaders, se
     window.addEventListener('plume:reading-progress', refresh);
     window.addEventListener('online', refresh);
     window.addEventListener('focus', refresh);
-    const interval = activeTab === 'profile' ? setInterval(refresh, 15_000) : undefined;
+    // Ecran cache : pas de requete (laisse la base dormir) ; le retour au premier
+    // plan declenche 'focus', donc un rafraichissement.
+    const interval = activeTab === 'profile' ? setInterval(() => { if (!document.hidden) refresh(); }, 15_000) : undefined;
     refresh();
     return () => {
       disposed = true; clearTimeout(timer); clearInterval(interval);
